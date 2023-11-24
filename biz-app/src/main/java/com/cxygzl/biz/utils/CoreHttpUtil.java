@@ -402,5 +402,19 @@ public class CoreHttpUtil {
 
     }
 
+    /**
+     * 检查条件是否符合
+     * @param processInstanceParamDto
+     * @return
+     */
+    public static com.cxygzl.common.dto.R<Boolean> checkConditionMatch(CheckConditionMatchDto processInstanceParamDto) {
+
+        String s = post(processInstanceParamDto,StrUtil.format("/base/checkConditionMatch"));
+        com.cxygzl.common.dto.R<Boolean> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Boolean>>() {
+        });
+        return r;
+
+    }
+
 
 }

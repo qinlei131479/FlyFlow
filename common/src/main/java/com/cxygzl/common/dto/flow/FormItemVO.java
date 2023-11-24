@@ -39,7 +39,7 @@ public class FormItemVO {
 
     private Props props;
 
-    private DynamicFormConfig dynamicFormConfig;
+    private List<DynamicFormConfig> dynamicFormConfig;
 
     private Object dynamicForm;
 
@@ -50,11 +50,20 @@ public class FormItemVO {
     @Data
     public static class DynamicFormConfig{
 
-        private List<HttpSettingData> list;
+        private List<FormConfig> list;
 
         private Node condition;
 
+
+        @Data
+        public static class FormConfig {
+            private Object value;
+            private String contentConfig;
+        }
+
+
     }
+
 
     @Data
     public static class Props{

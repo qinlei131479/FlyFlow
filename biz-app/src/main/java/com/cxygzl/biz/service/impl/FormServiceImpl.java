@@ -21,6 +21,7 @@ import com.cxygzl.biz.vo.QueryFormListParamVo;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.constants.NodeUserTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
+import com.cxygzl.common.dto.CheckConditionMatchDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.TaskResultDto;
 import com.cxygzl.common.dto.VariableQueryParamDto;
@@ -143,11 +144,7 @@ public class FormServiceImpl implements IFormService {
 
 
         }
-
-
-        String nodeId = taskDto.getNodeId();
-
-        handleDynamicForm(nodeId, process.getProcess(), taskDto.getParamMap(), formItemVOList, flowId, processInstanceId,
+        handleDynamicForm(process.getProcess(), taskDto.getParamMap(), formItemVOList, flowId, processInstanceId,
                 taskId);
 
 
@@ -162,18 +159,68 @@ public class FormServiceImpl implements IFormService {
      * @param flowId
      * @param processInstanceId
      */
-    private void handleDynamicForm(String nodeId, String process, Map<String, Object> paramMap,
+    private void handleDynamicForm(String process, Map<String, Object> paramMap,
                                    List<FormItemVO> formItemVOList, String flowId, String processInstanceId, String taskId) {
 
-        Node node = null;
-        if (StrUtil.isNotBlank(nodeId)) {
-            node = nodeDataService.getNode(flowId, nodeId).getData();
-        } else {
-            node = JsonUtil.parseObject(process, Node.class);
-        }
+        Node node = JsonUtil.parseObject(process, Node.class);
+
         HttpSetting dynamicFormConfig = node.getDynamicFormConfig();
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
                 !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
+
+            //没有配置远程动态表单
+
+            //查看本地是否配置了
+            for (FormItemVO formItemVO : formItemVOList) {
+                List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
+                if (CollUtil.isEmpty(dynamicFormConfig1)) {
+                    continue;
+                }
+
+                //处理条件是否匹配
+                for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
+                    CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
+                    conditionMatchDto.setNode(formConfig.getCondition());
+
+                    Map<String, Object> p=new HashMap<>();
+                    if(StrUtil.isNotBlank(processInstanceId)){
+                        //先处理流程变量
+                        VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
+                        variableQueryParamDto.setExecutionId(processInstanceId);
+                        Map<String, Object> data = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+                        p.putAll(data);
+                    }
+                    //再存储实时变量
+                    p.putAll(paramMap);
+
+
+                    conditionMatchDto.setParamMap(p);
+
+                    Boolean match = CoreHttpUtil.checkConditionMatch(conditionMatchDto).getData();
+                    if(match){
+                        List<FormItemVO.DynamicFormConfig.FormConfig> list = formConfig.getList();
+                        for (FormItemVO.DynamicFormConfig.FormConfig config : list) {
+
+
+
+                            Object value = config.getValue();
+
+                            String contentConfig = config.getContentConfig();
+                            if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
+                                ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
+
+                            } else {
+                                ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, value);
+
+                            }
+                        }
+                        break;
+                    }
+
+                }
+
+            }
+
             return;
         }
 
@@ -583,7 +630,7 @@ public class FormServiceImpl implements IFormService {
 
                 }
 
-                List list=new ArrayList();
+                List list = new ArrayList();
                 list.add(subList);
 
                 formItemVOProps.setValue(list);
