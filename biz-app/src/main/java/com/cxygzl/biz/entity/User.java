@@ -37,6 +37,12 @@ public class User  extends BaseEntity {
     private String pinyin;
 
     /**
+     * 直属领导id
+     */
+    @TableField("`parent_id`")
+    private Long parentId;
+
+    /**
      * 拼音, 首字母缩写
      */
     @TableField("`py`")

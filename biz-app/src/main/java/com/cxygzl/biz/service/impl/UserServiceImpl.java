@@ -54,7 +54,6 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     private IMenuService menuService;
 
 
-
     /**
      * 修改密码
      *
@@ -64,7 +63,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     @Override
     public com.cxygzl.common.dto.R password(User user) {
 
-        this.lambdaUpdate().set(User::getPassword,user.getPassword()).eq(User::getId,user.getId()).update(new User());
+        this.lambdaUpdate().set(User::getPassword, user.getPassword()).eq(User::getId, user.getId()).update(new User());
 
         return com.cxygzl.common.dto.R.success();
     }
@@ -77,7 +76,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
      */
     @Override
     public com.cxygzl.common.dto.R status(User user) {
-        this.lambdaUpdate().set(User::getStatus,user.getStatus()).eq(User::getId,user.getId()).update(new User());
+        this.lambdaUpdate().set(User::getStatus, user.getStatus()).eq(User::getId, user.getId()).update(new User());
 
         return com.cxygzl.common.dto.R.success();
     }
@@ -95,7 +94,6 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
 
 
-
         UserDtoExtension userDtoExtension = BeanUtil.copyProperties(user, UserDtoExtension.class);
 
 
@@ -104,10 +102,10 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
 
         userDtoExtension.setRoles(roleKeySet);
-        if(CollUtil.isNotEmpty(roleKeySet)){
+        if (CollUtil.isNotEmpty(roleKeySet)) {
             userDtoExtension.setPerms(menuService.listRolePerms(roleKeySet).getData());
 
-        }else{
+        } else {
             userDtoExtension.setPerms(new HashSet<>());
         }
 
@@ -184,6 +182,12 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     @Override
     public R editUser(UserBizVO userBizVO) {
 
+        if (userBizVO.getParentId() != null) {
+            if (userBizVO.getParentId().longValue() == userBizVO.getId().longValue()) {
+                return R.fail("直属领导不能是用户自己");
+            }
+        }
+
 
         String phone = userBizVO.getPhone();
         Long count = this.lambdaQuery().eq(User::getPhone, phone).ne(User::getId, userBizVO.getId()).count();
@@ -259,12 +263,12 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
                 .leftJoin(Dept.class, Dept::getId, User::getDeptId)
                 .like(StrUtil.isNotBlank(userListQueryVO.getName()), User::getName, userListQueryVO.getName())
                 .in(CollUtil.isNotEmpty(userListQueryVO.getDepIdList()), User::getDeptId, userListQueryVO.getDepIdList())
-                .eq(userListQueryVO.getDeptId()!=null,User::getDeptId,userListQueryVO.getDeptId())
-                .eq(userListQueryVO.getStatus()!=null,User::getStatus,userListQueryVO.getStatus())
+                .eq(userListQueryVO.getDeptId() != null, User::getDeptId, userListQueryVO.getDeptId())
+                .eq(userListQueryVO.getStatus() != null, User::getStatus, userListQueryVO.getStatus())
                 .and(StrUtil.isNotBlank(userListQueryVO.getKeywords()),
-                        k->k.like(User::getName,userListQueryVO.getKeywords()).or().like(User::getPhone,
+                        k -> k.like(User::getName, userListQueryVO.getKeywords()).or().like(User::getPhone,
                                 userListQueryVO.getKeywords())
-                        )
+                )
                 .orderByDesc(User::getCreateTime);
 
 

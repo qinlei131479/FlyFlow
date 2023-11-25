@@ -261,6 +261,11 @@ public class NodeFormatUtil {
             } else if (assignedType == ProcessInstanceConstant.AssignedTypeClass.SELF) {
                 //发起人自己
                 nodeFormatUserVoList.addAll(CollUtil.newArrayList(buildUser(StpUtil.getLoginIdAsString())));
+            }  else if (assignedType == ProcessInstanceConstant.AssignedTypeClass.PARENT_LEADER) {
+                //直属领导
+                String loginIdAsString = StpUtil.getLoginIdAsString();
+                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
+                nodeFormatUserVoList.addAll(CollUtil.newArrayList(buildUser(userDto.getParentId())));
             } else if (assignedType == ProcessInstanceConstant.AssignedTypeClass.LEADER) {
                 //制定主管
 
@@ -588,6 +593,9 @@ public class NodeFormatUtil {
      * @return
      */
     private static NodeFormatUserVo buildUser(String userId) {
+        if(StrUtil.isBlank(userId)){
+            return null;
+        }
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
 

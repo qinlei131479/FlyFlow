@@ -179,6 +179,9 @@ public class FormServiceImpl implements IFormService {
 
                 //处理条件是否匹配
                 for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
+                    if(formConfig.getCondition()==null||CollUtil.isEmpty(formConfig.getCondition().getConditionList())){
+                        continue;
+                    }
                     CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
                     conditionMatchDto.setNode(formConfig.getCondition());
 
@@ -205,7 +208,9 @@ public class FormServiceImpl implements IFormService {
 
                             Object value = config.getValue();
 
+
                             String contentConfig = config.getContentConfig();
+                            log.info("{}-{}-{}",formItemVO.getName(),contentConfig,value);
                             if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
                                 ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
 

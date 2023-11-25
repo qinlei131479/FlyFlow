@@ -1,6 +1,7 @@
 package com.cxygzl.biz.vo;
 
 import com.cxygzl.biz.entity.User;
+import com.cxygzl.common.dto.flow.NodeUser;
 import lombok.*;
 
 import java.util.List;
@@ -15,6 +16,8 @@ import java.util.Set;
 public class UserBizVO extends User {
 
     private String deptName;
+
+    private List<NodeUser> parentShow;
 
     private List<String> depIdList;
     private Set<String> roles;

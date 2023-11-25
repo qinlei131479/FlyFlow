@@ -15,6 +15,11 @@ public class UserDto {
      */
     private String id;
     /**
+     * 直属领导id
+     */
+    private String parentId;
+
+    /**
      * 用户姓名 不能为空
      */
     private String name;

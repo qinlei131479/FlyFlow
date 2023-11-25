@@ -23,6 +23,7 @@ import com.cxygzl.common.dto.PageResultDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.TaskDto;
 import com.cxygzl.common.dto.TaskQueryParamDto;
+import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.dto.third.RoleDto;
 import com.cxygzl.common.dto.third.UserDto;
@@ -286,6 +287,19 @@ public class OrgServiceImpl implements IOrgService {
 
                 .eq(User::getId, userId);
         UserBizVO userBizVO = userService.selectJoinOne(UserBizVO.class, lambdaQueryWrapper);
+
+        if(userBizVO.getParentId()!=null){
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userBizVO.getParentId()));
+            NodeUser nodeUser=new NodeUser();
+            nodeUser.setId(userDto.getId());
+            nodeUser.setName(userDto.getName());
+            nodeUser.setType(NodeUserTypeEnum.USER.getKey());
+            nodeUser.setSelected(true);
+            nodeUser.setAvatar(userDto.getAvatarUrl());
+            userBizVO.setParentShow(CollUtil.newArrayList(nodeUser));
+
+        }
+
         if (userBizVO != null) {
             List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadAllDept(null);
 
