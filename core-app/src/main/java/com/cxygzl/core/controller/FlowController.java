@@ -402,6 +402,7 @@ public class FlowController {
             //流程id
             String flowId = NodeUtil.getFlowId(processDefinitionId);
 
+
             TaskDto taskDto = new TaskDto();
             taskDto.setFlowId(flowId);
             taskDto.setTaskCreateTime(task.getCreateTime());
@@ -411,7 +412,6 @@ public class FlowController {
             taskDto.setTaskId(taskId);
             taskDto.setAssign(task.getAssignee());
             taskDto.setTaskName(task.getName());
-
             taskDtoList.add(taskDto);
 
         }

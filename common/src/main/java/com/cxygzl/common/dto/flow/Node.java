@@ -120,6 +120,10 @@ public class Node  implements Cloneable, Serializable {
     private Integer yPosition;
 
 
+    //文件列表
+    private List<UploadValue> fileList;
+
+
 
 
 }

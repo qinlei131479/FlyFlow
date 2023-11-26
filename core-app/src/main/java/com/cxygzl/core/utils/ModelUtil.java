@@ -325,6 +325,12 @@ public class ModelUtil {
 
             flowElementList.addAll(buildApproveNode(node));
         }
+        //签署合同
+        if (node.getType() == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
+
+
+            flowElementList.addAll(buildSignContractNode(node));
+        }
 
         //抄送
         if (node.getType() == NodeTypeEnum.CC.getValue().intValue()) {
@@ -483,6 +489,91 @@ public class ModelUtil {
 
         ServiceTask serviceTask = new ServiceTask();
         serviceTask.setId(StrUtil.format("approve_service_task_{}", node.getId()));
+        serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(ApproveServiceTask.class.getCanonicalName());
+        serviceTask.setAsynchronous(false);
+
+
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(node.getId()));
+
+        flowElementList.add(serviceTask);
+
+
+        {
+
+
+            //执行人处理
+
+            String inputDataItem = "${multiInstanceHandler.resolveAssignee(execution)}";
+
+
+            //默认并行
+            boolean isSequential = false;
+
+            Integer multipleMode = node.getMultipleMode();
+            //多人
+            if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME)) {
+                //并行会签
+                isSequential = false;
+            }
+            if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SORT)) {
+
+                //串行会签
+                isSequential = true;
+            }
+            if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ONE)) {
+
+                //或签
+                isSequential = false;
+            }
+
+            MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
+            loopCharacteristics.setSequential(isSequential);
+            loopCharacteristics.setInputDataItem(inputDataItem);
+            loopCharacteristics.setElementVariable(StrUtil.format("{}_assignee_temp", node.getId()));
+
+            loopCharacteristics.setCompletionCondition("${multiInstanceHandler.completionCondition(execution)}");
+
+            userTask.setLoopCharacteristics(loopCharacteristics);
+            String format = StrUtil.format("${{}_assignee_temp}", node.getId());
+            userTask.setAssignee(format);
+
+        }
+        return flowElementList;
+    }
+
+
+    /**
+     * 构建签署合同节点
+     *
+     * @param node
+     * @return
+     */
+    private static List<FlowElement> buildSignContractNode(Node node) {
+        List<FlowElement> flowElementList = new ArrayList<>();
+
+
+        node.setTailId(StrUtil.format("sign_contract_service_task_{}", node.getId()));
+
+
+        //创建了任务执行监听器
+        //先执行指派人 后创建
+        //https://tkjohn.github.io/flowable-userguide/#eventDispatcher
+        FlowableListener createListener = new FlowableListener();
+        createListener.setImplementation(ApprovalCreateListener.class.getCanonicalName());
+        createListener.setImplementationType("class");
+        createListener.setEvent("create");
+
+
+        UserTask userTask = buildUserTask(node, node.getId(), createListener);
+        //1分钟过期
+//        userTask.setDueDate(DateUtil);
+        flowElementList.add(userTask);
+
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(StrUtil.format("sign_contract_service_task_{}", node.getId()));
         serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(ApproveServiceTask.class.getCanonicalName());

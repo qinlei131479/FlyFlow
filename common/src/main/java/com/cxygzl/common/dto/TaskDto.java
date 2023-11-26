@@ -1,6 +1,7 @@
 package com.cxygzl.common.dto;
 
 import cn.hutool.core.lang.Dict;
+import com.cxygzl.common.dto.flow.UploadValue;
 import lombok.Data;
 
 import java.util.Date;
@@ -16,6 +17,9 @@ public class TaskDto {
      * 流程id
      */
     private String flowId;
+
+    //文件列表
+    private List<UploadValue> fileList;
     /**
      * 参数集合
      */
@@ -74,6 +78,10 @@ public class TaskDto {
      * 发起人头像
      */
     private String rootUserAvatarUrl;
+    /**
+     * 节点类型
+     */
+    private Integer nodeType;
     /**
      * 发起时间
      */

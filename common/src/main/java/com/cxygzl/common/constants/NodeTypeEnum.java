@@ -15,6 +15,7 @@ public enum NodeTypeEnum {
     MERGE_GATEWAY( "聚合网关",-2,false),
 
     APPROVAL( "审批节点",1,false),
+    SIGN_CONTRACT( "签署合同",12,false),
     CC( "抄送节点",2,false),
     EXCLUSIVE_GATEWAY( "条件分支",4,true),
     INCLUSIVE_GATEWAY( "包容分支",8,true),

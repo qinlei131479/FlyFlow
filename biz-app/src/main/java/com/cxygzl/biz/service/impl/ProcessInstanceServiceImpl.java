@@ -174,6 +174,13 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         for (TaskDto record : records) {
 
+            Node node =processNodeDataService.getNode(record.getFlowId(), record.getNodeId()).getData();
+            if(node!=null&&node.getType().intValue()==NodeTypeEnum.SIGN_CONTRACT.getValue()){
+                record.setNodeType(node.getType());
+                record.setFileList(node.getFileList());
+            }
+
+
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> StrUtil.equals(w.getProcessInstanceId(),
                     record.getProcessInstanceId())).findAny().orElse(null);
 
@@ -749,10 +756,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Map<String, String> formPermMap = new HashMap<>();
 
         if (StrUtil.isNotBlank(nodeId)) {
-            String data = processNodeDataService.getNodeData(flowId, nodeId).getData();
-            Node node = JsonUtil.parseObject(data, Node.class);
+            Node node = processNodeDataService.getNode(flowId,nodeId).getData();
             Map<String, String> map = node.getFormPerms();
-            formPermMap.putAll(map);
+            if(node.getType().intValue()!=NodeTypeEnum.SIGN_CONTRACT.getValue()){
+                formPermMap.putAll(map);
+
+            }
         } else {
             for (FormItemVO formItemVO : formItemVOList) {
                 formPermMap.put(formItemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
