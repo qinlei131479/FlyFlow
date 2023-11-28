@@ -138,6 +138,8 @@ public class TaskServiceImpl implements ITaskService {
 
         R<String> save = fileService.save(FileUtil.readBytes(path), FileUtil.getName(path));
 
+        log.info("签章后的地址:{}",save.getData());
+
         String userId = StpUtil.getLoginIdAsString();
         taskParamDto.setUserId(String.valueOf(userId));
         taskParamDto.setSignUrl(save.getData());

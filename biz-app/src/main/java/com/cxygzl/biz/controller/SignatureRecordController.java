@@ -3,10 +3,7 @@ package com.cxygzl.biz.controller;
 import com.cxygzl.biz.entity.SignatureRecord;
 import com.cxygzl.biz.service.ISignatureRecordService;
 import com.cxygzl.common.dto.R;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
@@ -29,6 +26,15 @@ public class SignatureRecordController {
     @PostMapping("/create")
     public R create(@RequestBody SignatureRecord signatureRecord){
         return service.create(signatureRecord);
+    }
+
+    /**
+     * 获取用户上传的签名url
+     * @return
+     */
+    @GetMapping("/getUserLastUrl")
+    public R getUserLastUrl(){
+        return service.getUserLastUrl();
     }
 
 }
