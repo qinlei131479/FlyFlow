@@ -504,6 +504,7 @@ public class FormServiceImpl implements IFormService {
 
             String id = formItemVO.getId();
 
+
             String perm = formPerms.get(id);
 
 

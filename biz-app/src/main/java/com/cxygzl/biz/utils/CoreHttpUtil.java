@@ -242,6 +242,19 @@ public class CoreHttpUtil {
     }
 
     /**
+     * 完成合同签署任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R completeSignContractTask(TaskParamDto jsonObject) {
+
+        String post = post(jsonObject, "/task/completeSignContractTask");
+        return JsonUtil.parseObject(post, R.class);
+
+    }
+
+    /**
      * 转交
      *
      * @param jsonObject

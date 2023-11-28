@@ -51,6 +51,20 @@ public class TaskController {
 
     }
 
+    /**
+     * 完成签署合同任务
+     *
+     * @param completeParamDto
+     * @return
+     */
+    @SneakyThrows
+    @PostMapping("completeSignContractTask")
+    public R completeSignContractTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.completeSignContractTask(completeParamDto);
+
+    }
+
 
     /**
      * 前加签

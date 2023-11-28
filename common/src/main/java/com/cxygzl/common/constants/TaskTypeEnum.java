@@ -21,6 +21,7 @@ public enum TaskTypeEnum {
     CANCEL( "取消","cancel"),
     ADD_ASSIGNEE( "加签","addAssignee"),
     DEL_ASSIGNEE( "减签","delAssignee"),
+    COMPLETE_SIGN_CONTRACT( "签署合同","CompleteSignContract"),
     ;
 
     public static TaskTypeEnum getByValue(String value){

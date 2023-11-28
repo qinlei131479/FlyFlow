@@ -119,6 +119,40 @@ public class TaskServiceImpl implements ITaskService {
     }
 
     /**
+     * 完成任务签署合同
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R completeSignContractTask(TaskParamDto taskParamDto) {
+        Task task = taskService.createTaskQuery().taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+        boolean approveResult = taskParamDto.getApproveResult();
+        runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.APPROVE_RESULT,
+                approveResult);
+        //保存任务类型
+
+
+        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.COMPLETE_SIGN_CONTRACT.getValue() );
+
+        taskService.createAttachment(ApproveAttachmentTypeEnum.CONTRACT.getType(), task.getId(),
+                task.getProcessInstanceId(), null
+                , null, taskParamDto.getSignUrl());
+
+
+
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
+        taskService.complete(task.getId(), paramMap);
+
+        return R.success();
+    }
+
+    /**
      * 委派任务
      *
      * @param taskParamDto

@@ -74,5 +74,41 @@ public class TaskParamDto {
      * 签名url
      */
     private String signUrl;
+    /**
+     * 原始文件地址
+     */
+    private String oriFileUrl;
+    /**
+     * 签章图片的集合
+     */
+    private List<SignContractImg> signContractImgList;
+    /**
+     * 页面的宽度
+     */
+    private Float pageWidth;
+    /**
+     * 页面高度
+     */
+    private Float pageHeight;
+
+    /**
+     * 签署合同签章图片信息
+     */
+    @Data
+    public static class SignContractImg{
+
+        private String url;
+
+        private Float fx;
+
+        private Float fy;
+
+        private Float width;
+
+        private Float height;
+
+        private Integer page;
+
+    }
 
 }

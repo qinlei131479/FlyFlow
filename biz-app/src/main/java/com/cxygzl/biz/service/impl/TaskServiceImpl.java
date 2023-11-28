@@ -2,6 +2,7 @@ package com.cxygzl.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -14,6 +15,7 @@ import com.cxygzl.biz.entity.ProcessInstanceNodeRecord;
 import com.cxygzl.biz.entity.ProcessInstanceRecord;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
+import com.cxygzl.biz.utils.PdfUtil;
 import com.cxygzl.biz.vo.NextNodeQueryVO;
 import com.cxygzl.common.constants.ApproveDescTypeEnum;
 import com.cxygzl.common.constants.NodeTypeEnum;
@@ -40,7 +42,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class TaskServiceImpl implements ITaskService {
     @Resource
-    private IRemoteService remoteService;
+    private IFileService fileService;
     @Resource
     private IProcessInstanceNodeRecordService processInstanceNodeRecordService;
     @Resource
@@ -120,6 +122,32 @@ public class TaskServiceImpl implements ITaskService {
         return R.success();
     }
 
+    /**
+     * 完成签署合同任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R completeSignContractTask(TaskParamDto taskParamDto) {
+
+
+
+
+        String path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
+
+        R<String> save = fileService.save(FileUtil.readBytes(path), FileUtil.getName(path));
+
+        String userId = StpUtil.getLoginIdAsString();
+        taskParamDto.setUserId(String.valueOf(userId));
+        taskParamDto.setSignUrl(save.getData());
+
+
+        com.cxygzl.common.dto.R r = CoreHttpUtil.completeSignContractTask(taskParamDto);
+
+
+        return r;
+    }
 
     /**
      * 前加签
