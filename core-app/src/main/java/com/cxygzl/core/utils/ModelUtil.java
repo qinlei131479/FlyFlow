@@ -1188,6 +1188,19 @@ public class ModelUtil {
 
 
         }
+        if (node.getType() == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
+
+
+            String gatewayId = StrUtil.format("sign_contract_service_task_{}", nodeId);
+
+
+            {
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null);
+                sequenceFlowList.add(sequenceFlow);
+            }
+
+
+        }
         if (node.getType() == NodeTypeEnum.ASYN_TRIGGER.getValue().intValue()) {
 
 

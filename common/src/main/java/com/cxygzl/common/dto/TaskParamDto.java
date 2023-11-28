@@ -20,6 +20,10 @@ public class TaskParamDto {
     private Boolean approveResult;
     private String approveDesc;
     private List<String> processInstanceIdList;
+    /**
+     * 签署顺序
+     */
+    private Integer signOrder;
 
     private List<UploadValue> approveFileList;
     private List<UploadValue> approveImageList;

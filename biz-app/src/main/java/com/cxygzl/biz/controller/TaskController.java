@@ -5,10 +5,7 @@ import com.cxygzl.common.dto.AdminHandOverDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.TaskParamDto;
 import lombok.SneakyThrows;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
@@ -62,6 +59,19 @@ public class TaskController {
     public R completeSignContractTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.completeSignContractTask(completeParamDto);
+
+    }
+
+    /**
+     * 获取待签署的合同
+     * @param taskId
+     * @return
+     */
+    @SneakyThrows
+    @GetMapping("querySignContractInfo")
+    public R querySignContractInfo( String taskId) {
+
+        return taskService.querySignContractInfo(taskId);
 
     }
 

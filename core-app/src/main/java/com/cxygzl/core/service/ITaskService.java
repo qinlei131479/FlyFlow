@@ -5,6 +5,9 @@ import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.TaskParamDto;
 import com.cxygzl.common.dto.VariableQueryParamDto;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * @author Huijun Zhao
  * @description
@@ -25,6 +28,13 @@ public interface ITaskService {
      * @return
      */
     R completeSignContractTask(TaskParamDto taskParamDto);
+
+    /**
+     * 查询签署合同的url
+     * @param taskIdList
+     * @return
+     */
+    R<Map<String,String>> queryTaskSignContractUrl(List<String> taskIdList);
 
     /**
      * 委派任务

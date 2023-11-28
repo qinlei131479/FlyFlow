@@ -26,7 +26,7 @@ public class NodeFormatUserVo {
     private Date showTime;
     private String showTimeStr;
 
-
+private String signUrl;
     private String avatar;
 
 

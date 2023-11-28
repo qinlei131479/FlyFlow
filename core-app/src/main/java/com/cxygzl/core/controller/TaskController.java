@@ -10,6 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * 任务控制器
  */
@@ -22,7 +25,6 @@ public class TaskController {
     private ITaskService taskService;
 
 
-
     /**
      * 查询任务变量
      *
@@ -31,7 +33,7 @@ public class TaskController {
      */
     @PostMapping("queryTaskVariables")
     public R queryTaskVariables(@RequestBody VariableQueryParamDto paramDto) {
-        return  taskService.queryTaskVariables(paramDto);
+        return taskService.queryTaskVariables(paramDto);
 
     }
 
@@ -43,8 +45,9 @@ public class TaskController {
      */
     @PostMapping("queryTaskComments")
     public R queryTaskComments(@RequestBody VariableQueryParamDto paramDto) {
-            return taskService.queryTaskComments(paramDto);
+        return taskService.queryTaskComments(paramDto);
     }
+
     /**
      * 查询流程实例评论
      *
@@ -52,7 +55,7 @@ public class TaskController {
      * @return
      */
     @GetMapping("queryProcessInstanceComments")
-    public R queryProcessInstanceComments(String processInstanceId){
+    public R queryProcessInstanceComments(String processInstanceId) {
         return taskService.queryProcessInstanceComments(processInstanceId);
     }
 
@@ -79,6 +82,7 @@ public class TaskController {
     public R submitComment(@RequestBody TaskParamDto taskParamDto) {
         return taskService.submitComment(taskParamDto);
     }
+
     /**
      * 完成任务
      *
@@ -101,6 +105,17 @@ public class TaskController {
     @PostMapping("/completeSignContractTask")
     public R completeSignContractTask(@RequestBody TaskParamDto taskParamDto) {
         return taskService.completeSignContractTask(taskParamDto);
+    }
+
+    /**
+     * 查询签署合同的url
+     *
+     * @param taskIdList
+     * @return
+     */
+    @PostMapping("queryTaskSignContractUrl")
+    public R<Map<String, String>> queryTaskSignContractUrl(@RequestBody List<String> taskIdList) {
+        return taskService.queryTaskSignContractUrl(taskIdList);
     }
 
     /**
@@ -148,7 +163,6 @@ public class TaskController {
     }
 
 
-
     /**
      * 删除执行人
      *
@@ -171,9 +185,6 @@ public class TaskController {
     public R back(@RequestBody TaskParamDto taskParamDto) {
         return taskService.back(taskParamDto);
     }
-
-
-
 
 
     /**

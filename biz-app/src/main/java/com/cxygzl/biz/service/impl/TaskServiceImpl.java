@@ -20,6 +20,7 @@ import com.cxygzl.biz.vo.NextNodeQueryVO;
 import com.cxygzl.common.constants.ApproveDescTypeEnum;
 import com.cxygzl.common.constants.NodeTypeEnum;
 import com.cxygzl.common.constants.OperTypeEnum;
+import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.*;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.dto.flow.NodeUser;
@@ -28,6 +29,8 @@ import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.DefaultTypedTuple;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +60,9 @@ public class TaskServiceImpl implements ITaskService {
     private IProcessInstanceAssignUserRecordService processInstanceAssignUserRecordService;
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
+
+    @Resource
+    private RedisTemplate redisTemplate;
 
     /**
      * 提交评论
@@ -130,25 +136,90 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Override
     public R completeSignContractTask(TaskParamDto taskParamDto) {
+        //判断签署顺序
+        String userId = StpUtil.getLoginIdAsString();
 
+        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId).getData();
+        String processInstanceId = taskResultDto.getProcessInstanceId();
+        String nodeId = taskResultDto.getNodeId();
 
+        String redisKey = StrUtil.format("sign_contract_key_{}_{}", processInstanceId, nodeId);
+        {
+            Set set = redisTemplate.opsForZSet().rangeByScore(redisKey, taskParamDto.getSignOrder() + 1, Long.MAX_VALUE);
+            if (!set.isEmpty()) {
+                return R.fail("当前合同已签署完成，请刷新页面重新签署");
+            }
+        }
 
 
         String path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
 
         R<String> save = fileService.save(FileUtil.readBytes(path), FileUtil.getName(path));
 
-        log.info("签章后的地址:{}",save.getData());
 
-        String userId = StpUtil.getLoginIdAsString();
+        log.info("签章后的地址:{}", save.getData());
+
+
         taskParamDto.setUserId(String.valueOf(userId));
         taskParamDto.setSignUrl(save.getData());
 
 
         com.cxygzl.common.dto.R r = CoreHttpUtil.completeSignContractTask(taskParamDto);
 
+        if (r.isOk()) {
+
+            redisTemplate.opsForZSet().add(redisKey, save.getData(), taskParamDto.getSignOrder()+1);
+        }
 
         return r;
+    }
+
+    /**
+     * 查询待签署的合同
+     *
+     * @param taskId
+     * @return
+     */
+    @Override
+    public R querySignContractInfo(String taskId) {
+        String userId = StpUtil.getLoginIdAsString();
+        R<TaskResultDto> taskResultDtoR = CoreHttpUtil.queryTask(taskId, userId);
+        if (!taskResultDtoR.isOk()) {
+            return taskResultDtoR;
+        }
+        TaskResultDto taskResultDto = taskResultDtoR.getData();
+        if (!taskResultDto.getCurrentTask()) {
+            return R.fail("任务已结束，不能签署合同");
+        }
+        String flowId = taskResultDto.getFlowId();
+        String nodeId = taskResultDto.getNodeId();
+        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+
+        List<UploadValue> fileList = node.getFileList();
+
+
+        String url = fileList.get(0).getUrl();
+        if (node.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
+            //每个人不同文件
+
+            return R.success(Dict.create().set("url", url).set("index", 0));
+        }
+        String processInstanceId = taskResultDto.getProcessInstanceId();
+
+        String redisKey = StrUtil.format("sign_contract_key_{}_{}", processInstanceId, nodeId);
+
+        Set range = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey, 0, Long.MAX_VALUE);
+        if (range.isEmpty()) {
+            return R.success(Dict.create().set("url", url).set("index", 0));
+        }
+        for (Object o : range) {
+            System.out.println(o.getClass().getCanonicalName());
+            DefaultTypedTuple<String> v = (DefaultTypedTuple<String>) o;
+            String value = v.getValue();
+            return R.success(Dict.create().set("url", value).set("index", v.getScore()));
+        }
+
+        return R.success(Dict.create().set("url", url).set("index", 0));
     }
 
     /**
@@ -563,11 +634,11 @@ public class TaskServiceImpl implements ITaskService {
         adminHandOverDto.setCurrentUserName(u.getName());
         NodeUser user = adminHandOverDto.getUser();
         R r = CoreHttpUtil.setAssigneeByAdmin(adminHandOverDto);
-        if(!r.isOk()){
+        if (!r.isOk()) {
             return r;
         }
         for (TaskDto taskDto : adminHandOverDto.getTaskDtoList()) {
-            TaskParamDto taskParamDto=new  TaskParamDto();
+            TaskParamDto taskParamDto = new TaskParamDto();
             taskParamDto.setProcessInstanceId(taskDto.getProcessInstanceId());
             taskParamDto.setTaskId(taskDto.getTaskId());
             taskParamDto.setApproveDesc(StrUtil.format("管理员[{}]转交任务给:{}", adminHandOverDto.getCurrentUserName(),

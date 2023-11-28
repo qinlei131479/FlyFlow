@@ -127,7 +127,7 @@ public class NodeFormatUtil {
 
 
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
-        if (type == NodeTypeEnum.APPROVAL.getValue().intValue()||type==NodeTypeEnum.CC.getValue().intValue()) {
+        if (type == NodeTypeEnum.APPROVAL.getValue().intValue() || type == NodeTypeEnum.CC.getValue().intValue() || type == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
 
             Integer assignedType = node.getAssignedType();
 
@@ -139,9 +139,17 @@ public class NodeFormatUtil {
 
 
             // 用户列表
-            if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())&&type!=NodeTypeEnum.CC.getValue().intValue()) {
+            if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) && type != NodeTypeEnum.CC.getValue().intValue()) {
 
-                buildApproveDesc(node, processInstanceId, nodeVo, nodeFormatUserVoList);
+                if (type == NodeTypeEnum.APPROVAL.getValue().intValue()) {
+                    buildApproveDesc(node, processInstanceId, nodeVo, nodeFormatUserVoList);
+
+                }
+                if (type == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
+                    buildApproveDesc(node, processInstanceId, nodeVo, nodeFormatUserVoList);
+                    buildSignContract(node, processInstanceId, nodeVo, nodeFormatUserVoList);
+
+                }
 
             } else if (assignedType == ProcessInstanceConstant.AssignedTypeClass.SELF_SELECT) {
                 //发起人自选
@@ -261,7 +269,7 @@ public class NodeFormatUtil {
             } else if (assignedType == ProcessInstanceConstant.AssignedTypeClass.SELF) {
                 //发起人自己
                 nodeFormatUserVoList.addAll(CollUtil.newArrayList(buildUser(StpUtil.getLoginIdAsString())));
-            }  else if (assignedType == ProcessInstanceConstant.AssignedTypeClass.PARENT_LEADER) {
+            } else if (assignedType == ProcessInstanceConstant.AssignedTypeClass.PARENT_LEADER) {
                 //直属领导
                 String loginIdAsString = StpUtil.getLoginIdAsString();
                 UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
@@ -360,15 +368,15 @@ public class NodeFormatUtil {
                 buildApproveDesc(node, processInstanceId, nodeVo, nodeFormatUserVoList);
 
             }
-        }  else if (node.getType().intValue() == NodeTypeEnum.COMMENT.getValue()) {
+        } else if (node.getType().intValue() == NodeTypeEnum.COMMENT.getValue()) {
             //评论节点
 
             nodeVo.setStatus(NodeStatusEnum.YJS.getCode());
-            buildCommentDesc(node,nodeVo);
+            buildCommentDesc(node, nodeVo);
 
 
         }
-        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())&&type==NodeTypeEnum.CC.getValue().intValue()) {
+        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) && type == NodeTypeEnum.CC.getValue().intValue()) {
             for (NodeFormatUserVo nodeFormatUserVo : nodeFormatUserVoList) {
                 nodeFormatUserVo.setStatus(NodeStatusEnum.YJS.getCode());
             }
@@ -430,7 +438,17 @@ public class NodeFormatUtil {
         return list;
     }
 
-    private static List<ProcessInstanceAssignUserRecord> buildApproveDesc(Node node, String processInstanceId, NodeVo nodeVo, List<NodeFormatUserVo> nodeFormatUserVoList) {
+    /**
+     * 构建审批评论内容
+     *
+     * @param node
+     * @param processInstanceId
+     * @param nodeVo
+     * @param nodeFormatUserVoList
+     * @return
+     */
+    private static void buildApproveDesc(Node node, String processInstanceId, NodeVo nodeVo,
+                                         List<NodeFormatUserVo> nodeFormatUserVoList) {
         IProcessInstanceExecutionService processExecutionService = SpringUtil.getBean(IProcessInstanceExecutionService.class);
         List<ProcessInstanceExecution> processExecutionList = processExecutionService.lambdaQuery()
                 .eq(ProcessInstanceExecution::getExecutionId, node.getExecutionId())
@@ -535,13 +553,76 @@ public class NodeFormatUtil {
             nodeFormatUserVo.setStatus(w.getStatus());
             nodeFormatUserVo.setOperType(w.getTaskType());
 
+
             nodeFormatUserVoList.add(nodeFormatUserVo);
         }
-        return processInstanceAssignUserRecordList;
     }
 
-    private static void buildCommentDesc(Node node,  NodeVo nodeVo) {
+    /**
+     * 构建签署合同节点
+     *
+     * @param node
+     * @param processInstanceId
+     * @param nodeVo
+     * @param nodeFormatUserVoList
+     * @return
+     */
+    private static void buildSignContract(Node node, String processInstanceId, NodeVo nodeVo,
+                                          List<NodeFormatUserVo> nodeFormatUserVoList) {
+        IProcessInstanceExecutionService processExecutionService = SpringUtil.getBean(IProcessInstanceExecutionService.class);
+        List<ProcessInstanceExecution> processExecutionList = processExecutionService.lambdaQuery()
+                .eq(ProcessInstanceExecution::getExecutionId, node.getExecutionId())
+                .list();
+        List<String> childExecutionIdList = processExecutionList.stream().map(w -> w.getChildExecutionId()).collect(Collectors.toList());
 
+        if (CollUtil.isEmpty(processExecutionList)) {
+            childExecutionIdList.add(node.getExecutionId());
+        }
+
+        IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
+        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
+                .lambdaQuery()
+                .ne(ProcessInstanceAssignUserRecord::getUserId, DEFAULT_EMPTY_ASSIGN)
+                .eq(!StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.STARTER), ProcessInstanceAssignUserRecord::getNodeId, node.getId())
+                .like(StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.STARTER),
+                        ProcessInstanceAssignUserRecord::getNodeId, ProcessInstanceConstant.VariableKey.STARTER)
+                .in(ProcessInstanceAssignUserRecord::getExecutionId, childExecutionIdList)
+                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
+                .list();
+
+        //处理用户评论
+        if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
+            List<String> taskIdList =
+                    processInstanceAssignUserRecordList.stream().map(w -> w.getTaskId()).collect(Collectors.toList());
+
+            Map<String, String> taskUrlMap = new HashMap<>();
+
+            if (CollUtil.isNotEmpty(taskIdList)) {
+                Map<String, String> data = CoreHttpUtil.queryTaskSignContractUrl(taskIdList).getData();
+                taskUrlMap.putAll(data);
+            }
+            for (ProcessInstanceAssignUserRecord processInstanceAssignUserRecord : processInstanceAssignUserRecordList) {
+                String taskId = processInstanceAssignUserRecord.getTaskId();
+
+                String url = taskUrlMap.get(taskId);
+                if (StrUtil.isNotBlank(url)) {
+                    NodeFormatUserVo nodeFormatUserVo = nodeFormatUserVoList.stream().filter(w -> StrUtil.equals(w.getId(),
+                            processInstanceAssignUserRecord.getUserId())).findAny().orElse(null);
+                    if (nodeFormatUserVo != null) {
+                        nodeFormatUserVo.setSignUrl(url);
+                    }
+                }
+
+
+            }
+
+        }
+
+
+    }
+
+    private static void buildCommentDesc(Node node, NodeVo nodeVo) {
 
 
         //处理用户评论
@@ -556,19 +637,19 @@ public class NodeFormatUtil {
                 SimpleApproveDescDto simpleApproveDescDto = Convert.convert(SimpleApproveDescDto.class, value);
 
                 NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId());
-                    ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
-                            .user(nodeFormatUserVo)
-                            .desc(simpleApproveDescDto.getMessage())
-                            .descType(simpleApproveDescDto.getType())
-                            .sys(simpleApproveDescDto.getSys())
-                            .descTypeStr(ApproveDescTypeEnum.get(simpleApproveDescDto.getType()).getName())
-                            .showTimeStr(nodeDateShow(simpleApproveDescDto.getDate()))
-                            .date(simpleApproveDescDto.getDate())
-                            .approveImageList(simpleApproveDescDto.getApproveImageList())
-                            .approveFileList(simpleApproveDescDto.getApproveFileList())
-                            .build();
+                ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
+                        .user(nodeFormatUserVo)
+                        .desc(simpleApproveDescDto.getMessage())
+                        .descType(simpleApproveDescDto.getType())
+                        .sys(simpleApproveDescDto.getSys())
+                        .descTypeStr(ApproveDescTypeEnum.get(simpleApproveDescDto.getType()).getName())
+                        .showTimeStr(nodeDateShow(simpleApproveDescDto.getDate()))
+                        .date(simpleApproveDescDto.getDate())
+                        .approveImageList(simpleApproveDescDto.getApproveImageList())
+                        .approveFileList(simpleApproveDescDto.getApproveFileList())
+                        .build();
 
-                    descList.add(descVo);
+                descList.add(descVo);
 
 
             }
@@ -577,10 +658,6 @@ public class NodeFormatUtil {
             nodeVo.setApproveDescList(descList);
 
         }
-
-
-
-
 
 
     }
@@ -593,7 +670,7 @@ public class NodeFormatUtil {
      * @return
      */
     private static NodeFormatUserVo buildUser(String userId) {
-        if(StrUtil.isBlank(userId)){
+        if (StrUtil.isBlank(userId)) {
             return null;
         }
 

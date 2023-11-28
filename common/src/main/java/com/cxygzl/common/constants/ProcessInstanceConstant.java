@@ -54,6 +54,15 @@ public class ProcessInstanceConstant {
     }
 
     /**
+     * 签署合同节点--签署类型
+     */
+    public static class SignContractSignTypeClass {
+        //同一份文件签署
+        public static final int SAME_FILE=1;
+        //每人一份文件
+        public static final int DIFFERENT_FILE=2;
+    }
+    /**
      * 审批人员类型
      */
     public static class AssignedTypeClass {

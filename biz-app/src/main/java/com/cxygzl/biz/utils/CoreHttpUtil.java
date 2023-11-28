@@ -255,6 +255,22 @@ public class CoreHttpUtil {
     }
 
     /**
+     * 查询签署的合同地址
+     *
+     * @param taskIdList
+     * @return
+     */
+    public static R<Map<String,String>> queryTaskSignContractUrl(List<String> taskIdList) {
+
+        String post = post(taskIdList, "/task/queryTaskSignContractUrl");
+
+        com.cxygzl.common.dto.R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String,String>>>() {
+        });
+        return r;
+
+    }
+
+    /**
      * 转交
      *
      * @param jsonObject

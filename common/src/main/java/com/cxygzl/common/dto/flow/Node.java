@@ -67,6 +67,7 @@ public class Node  implements Cloneable, Serializable {
     private String formUserId;
     private String formUserName;
     private List<NodeUser> nodeUserList;
+    private List<NodeUser> signAllUser;
     private List<Node> conditionNodes;
     private List<Node> list;
 
@@ -111,6 +112,8 @@ public class Node  implements Cloneable, Serializable {
     private List operList;
 
 
+    //签署类型
+    private Integer signType;
 
     //分支下的最大数量
     private Integer containNodeNum;

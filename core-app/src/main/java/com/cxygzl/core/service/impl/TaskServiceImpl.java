@@ -138,18 +138,43 @@ public class TaskServiceImpl implements ITaskService {
 
 
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
-                TaskTypeEnum.COMPLETE_SIGN_CONTRACT.getValue() );
+                TaskTypeEnum.COMPLETE_SIGN_CONTRACT.getValue());
 
         taskService.createAttachment(ApproveAttachmentTypeEnum.CONTRACT.getType(), task.getId(),
                 task.getProcessInstanceId(), null
                 , null, taskParamDto.getSignUrl());
 
 
-
         Map<String, Object> paramMap = taskParamDto.getParamMap();
         taskService.complete(task.getId(), paramMap);
 
         return R.success();
+    }
+
+    /**
+     * 查询签署合同的url
+     *
+     * @param taskIdList
+     * @return
+     */
+    @Override
+    public R<Map<String, String>> queryTaskSignContractUrl(List<String> taskIdList) {
+
+        Map<String, String> map = new HashMap<>();
+
+        for (String s : taskIdList) {
+            List<Attachment> attachmentList = taskService.getTaskAttachments(s);
+            if (CollUtil.isEmpty(attachmentList)) {
+                continue;
+            }
+            Attachment attachment = attachmentList.stream().filter(w -> StrUtil.equals(ApproveAttachmentTypeEnum.CONTRACT.getType(),
+                    w.getType())).findAny().orElse(null);
+            if (attachment != null) {
+                map.put(s, attachment.getUrl());
+            }
+
+        }
+        return R.success(map);
     }
 
     /**
