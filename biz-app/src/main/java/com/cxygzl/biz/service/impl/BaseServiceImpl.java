@@ -2,6 +2,7 @@ package com.cxygzl.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
@@ -15,6 +16,7 @@ import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
+import com.cxygzl.biz.utils.ImgUtil;
 import com.cxygzl.biz.utils.NodeFormatUtil;
 import com.cxygzl.biz.vo.*;
 import com.cxygzl.biz.vo.node.NodeVo;
@@ -31,10 +33,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Component
 @Slf4j
@@ -59,6 +58,10 @@ public class BaseServiceImpl implements IBaseService {
 
     @Resource
     private RedisTemplate redisTemplate;
+    @Resource
+    private IFileService fileService;
+    @Resource
+    private ISignatureRecordService signatureRecordService;
     /**
      * 修改前端版本号
      *
@@ -490,5 +493,38 @@ public class BaseServiceImpl implements IBaseService {
         printDataResultVO.setApproveList(approveList);
 
         return R.success(printDataResultVO);
+    }
+
+    /**
+     * 获取用户默认的所有签署合同的印章url
+     *
+     * @return
+     */
+    @Override
+    public R<List<String>> getUserSignContractUrl() {
+        List<String> list=new ArrayList<>();
+        String userId = StpUtil.getLoginIdAsString();
+        {
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+            String s = ImgUtil.buildTextImg(user.getName());
+            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
+            list.add(url);
+        }
+        {
+
+            String s = ImgUtil.buildTextImg(DateUtil.format(new Date(),"yyyy年MM月dd日"));
+            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
+            list.add(url);
+        }
+        List<SignatureRecord> signatureRecordList = signatureRecordService.lambdaQuery().eq(SignatureRecord::getUserId, userId)
+                .orderByDesc(SignatureRecord::getCreateTime)
+                .list();
+        if (CollUtil.isNotEmpty(signatureRecordList)) {
+            SignatureRecord signatureRecord = signatureRecordList.get(0);
+
+            list.add(signatureRecord.getUrl());
+
+        }
+        return R.success(list);
     }
 }

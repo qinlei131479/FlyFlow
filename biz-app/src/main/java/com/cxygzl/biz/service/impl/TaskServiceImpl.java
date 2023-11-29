@@ -191,9 +191,12 @@ public class TaskServiceImpl implements ITaskService {
         if (!taskResultDto.getCurrentTask()) {
             return R.fail("任务已结束，不能签署合同");
         }
-        String flowId = taskResultDto.getFlowId();
+
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId()).one();
+        Node rootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
         String nodeId = taskResultDto.getNodeId();
-        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+
+        Node node= NodeUtil.getNode(rootNode, nodeId, true);
 
         List<UploadValue> fileList = node.getFileList();
 

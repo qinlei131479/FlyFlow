@@ -8,6 +8,7 @@ import com.cxygzl.common.dto.R;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 @RestController
 @RequestMapping(value = {"base", "api/base"})
@@ -110,5 +111,15 @@ public class BaseController {
     @GetMapping("queryPrintData")
     public R queryPrintData(String processInstanceId) {
         return baseService.queryPrintData(processInstanceId);
+    }
+
+    /**
+     * 获取用户默认的所有签署合同的印章url
+     *
+     * @return
+     */
+    @GetMapping("getUserSignContractUrl")
+    public R<List<String>> getUserSignContractUrl(){
+        return baseService.getUserSignContractUrl();
     }
 }

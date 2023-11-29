@@ -5,6 +5,8 @@ import com.cxygzl.biz.vo.QueryFormListParamVo;
 import com.cxygzl.biz.vo.WebVersionVO;
 import com.cxygzl.common.dto.R;
 
+import java.util.List;
+
 public interface IBaseService {
 
 
@@ -71,4 +73,11 @@ public interface IBaseService {
      * @return
      */
     R queryPrintData(String processInstanceId);
+
+    /**
+     * 获取用户默认的所有签署合同的印章url
+     *
+     * @return
+     */
+    R<List<String>> getUserSignContractUrl();
 }

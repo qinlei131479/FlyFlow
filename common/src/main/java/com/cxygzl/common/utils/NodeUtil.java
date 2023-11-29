@@ -346,7 +346,7 @@ public class NodeUtil {
             for (Node branch : branchs) {
 
                 if (containEmptyNode) {
-                    if (isNode(branch)&&StrUtil.equals(branch.getId(), nodeId)) {
+                    if (isNode(branch) && StrUtil.equals(branch.getId(), nodeId)) {
                         return node;
                     }
                     Node parentNode = getParentNode(branch, nodeId, containEmptyNode);
@@ -370,6 +370,48 @@ public class NodeUtil {
         }
 
         return getParentNode(childNode, nodeId, containEmptyNode);
+    }
+
+    public static Node getNode(Node node, String nodeId, boolean containEmptyNode) {
+
+        if (!isNode(node)) {
+            return null;
+        }
+
+
+        if (StrUtil.equals(node.getId(), nodeId)) {
+            return node;
+        }
+        Node childNode = node.getChildNode();
+
+        Integer type = node.getType();
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+
+            //条件分支
+            List<Node> branchs = node.getConditionNodes();
+            for (Node branch : branchs) {
+
+                if (containEmptyNode) {
+
+                    Node parentNode = getNode(branch, nodeId, containEmptyNode);
+                    if (parentNode != null) {
+                        return parentNode;
+                    }
+                    continue;
+                }
+
+                Node children = branch.getChildNode();
+
+                Node parentNode = getNode(children, nodeId, containEmptyNode);
+                if (parentNode != null) {
+                    return parentNode;
+                }
+
+            }
+        }
+
+        return getNode(childNode, nodeId, containEmptyNode);
     }
 
     /**
