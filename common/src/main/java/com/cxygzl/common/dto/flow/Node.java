@@ -125,6 +125,8 @@ public class Node  implements Cloneable, Serializable {
 
     //文件列表
     private List<UploadValue> fileList;
+    //骑缝章
+    private List<UploadValue> pagingSeal;
 
 
 

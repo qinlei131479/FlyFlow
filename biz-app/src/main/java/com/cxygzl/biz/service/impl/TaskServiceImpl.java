@@ -151,10 +151,26 @@ public class TaskServiceImpl implements ITaskService {
             }
         }
 
+        //盖章
 
         String path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
+        //盖骑缝章
+//        String flowId = taskResultDto.getFlowId();
+//        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+//        List<UploadValue> pagingSeal = node.getPagingSeal();
+//        if(CollUtil.isNotEmpty(pagingSeal)){
+//            String url = pagingSeal.get(0).getUrl();
+//
+//            String p = StrUtil.format("/tmp/{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(url));
+//
+//            HttpUtil.downloadFile(url,p);
+//
+//            path= PdfUtil.buildPagingSeal(path, p);
+//        }
 
         R<String> save = fileService.save(FileUtil.readBytes(path), FileUtil.getName(path));
+
+
 
 
         log.info("签章后的地址:{}", save.getData());
