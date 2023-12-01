@@ -144,47 +144,45 @@ public class TaskServiceImpl implements ITaskService {
         String nodeId = taskResultDto.getNodeId();
 
         String redisKey = StrUtil.format("sign_contract_key_{}_{}", processInstanceId, nodeId);
-        {
-            Set set = redisTemplate.opsForZSet().rangeByScore(redisKey, taskParamDto.getSignOrder() + 1, Long.MAX_VALUE);
-            if (!set.isEmpty()) {
-                return R.fail("当前合同已签署完成，请刷新页面重新签署");
+        String signUrl = "";
+        if (taskParamDto.getApproveResult()) {
+            {
+                Set set = redisTemplate.opsForZSet().rangeByScore(redisKey, taskParamDto.getSignOrder() + 1, Long.MAX_VALUE);
+                if (!set.isEmpty()) {
+                    return R.fail("当前合同已签署完成，请刷新页面重新签署");
+                }
             }
+
+
+            //盖章
+
+            String path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
+
+            if (StrUtil.isBlank(path)) {
+                return R.fail("签章失败");
+            }
+
+            R<String> save = fileService.save(FileUtil.readBytes(path), FileUtil.getName(path));
+            if (!save.isOk()) {
+                return R.fail("签章失败");
+            }
+
+
+            signUrl = save.getData();
+            log.info("签章后的地址:{}", signUrl);
+            taskParamDto.setSignUrl(signUrl);
+
         }
-
-        //盖章
-
-        String path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
-        //盖骑缝章
-//        String flowId = taskResultDto.getFlowId();
-//        Node node = nodeDataService.getNode(flowId, nodeId).getData();
-//        List<UploadValue> pagingSeal = node.getPagingSeal();
-//        if(CollUtil.isNotEmpty(pagingSeal)){
-//            String url = pagingSeal.get(0).getUrl();
-//
-//            String p = StrUtil.format("/tmp/{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(url));
-//
-//            HttpUtil.downloadFile(url,p);
-//
-//            path= PdfUtil.buildPagingSeal(path, p);
-//        }
-
-        R<String> save = fileService.save(FileUtil.readBytes(path), FileUtil.getName(path));
-
-
-
-
-        log.info("签章后的地址:{}", save.getData());
 
 
         taskParamDto.setUserId(String.valueOf(userId));
-        taskParamDto.setSignUrl(save.getData());
 
 
         com.cxygzl.common.dto.R r = CoreHttpUtil.completeSignContractTask(taskParamDto);
 
-        if (r.isOk()) {
+        if (r.isOk() && taskParamDto.getApproveResult()) {
 
-            redisTemplate.opsForZSet().add(redisKey, save.getData(), taskParamDto.getSignOrder()+1);
+            redisTemplate.opsForZSet().add(redisKey, signUrl, taskParamDto.getSignOrder() + 1);
         }
 
         return r;
@@ -212,7 +210,7 @@ public class TaskServiceImpl implements ITaskService {
         Node rootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
         String nodeId = taskResultDto.getNodeId();
 
-        Node node= NodeUtil.getNode(rootNode, nodeId, true);
+        Node node = NodeUtil.getNode(rootNode, nodeId, true);
 
         List<UploadValue> fileList = node.getFileList();
 

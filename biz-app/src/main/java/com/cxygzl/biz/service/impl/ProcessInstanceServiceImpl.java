@@ -178,6 +178,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             if(node!=null&&node.getType().intValue()==NodeTypeEnum.SIGN_CONTRACT.getValue()){
                 record.setNodeType(node.getType());
                 record.setFileList(node.getFileList());
+                Boolean refuseAble = node.getRefuseAble();
+                record.setRefuseAble(refuseAble);
             }
 
 

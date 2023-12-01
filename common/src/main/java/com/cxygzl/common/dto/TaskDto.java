@@ -106,5 +106,7 @@ public class TaskDto {
     private Integer processInstanceResult;
     private String userName;
 
+    private Boolean refuseAble;
+
 
 }
