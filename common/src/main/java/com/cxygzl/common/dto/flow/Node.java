@@ -122,6 +122,9 @@ public class Node  implements Cloneable, Serializable {
     private Integer xPosition;
     private Integer yPosition;
 
+    //是否可以拒签---签署合同
+    private Boolean refuseAble;
+
 
     //文件列表
     private List<UploadValue> fileList;

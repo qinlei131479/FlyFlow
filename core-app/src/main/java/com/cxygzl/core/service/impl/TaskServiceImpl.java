@@ -132,7 +132,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         boolean approveResult = taskParamDto.getApproveResult();
-        runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.APPROVE_RESULT,
+        runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT,
                 approveResult);
         //保存任务类型
 
@@ -140,9 +140,12 @@ public class TaskServiceImpl implements ITaskService {
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.COMPLETE_SIGN_CONTRACT.getValue());
 
-        taskService.createAttachment(ApproveAttachmentTypeEnum.CONTRACT.getType(), task.getId(),
-                task.getProcessInstanceId(), null
-                , null, taskParamDto.getSignUrl());
+        if(approveResult){
+            taskService.createAttachment(ApproveAttachmentTypeEnum.CONTRACT.getType(), task.getId(),
+                    task.getProcessInstanceId(), null
+                    , null, taskParamDto.getSignUrl());
+        }
+
 
 
         Map<String, Object> paramMap = taskParamDto.getParamMap();

@@ -112,29 +112,29 @@ public class MultiInstanceHandler {
             FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId).getData();
             FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
             if (distinct != null && distinct.getEnable()) {
-                List<String> existUserIdList=new ArrayList<>();
+                List<String> existUserIdList = new ArrayList<>();
                 for (String s : userIdList) {
                     List<TaskDto> taskDtos = FlowableUtils.queryApproveDataAtUnFinishedProcess(entity.getProcessInstanceId(), s);
-                    if(!taskDtos.isEmpty()){
+                    if (!taskDtos.isEmpty()) {
                         //存在已经审批过的了
-                        if(distinct.getValue().intValue()==ProcessInstanceConstant.ProcessSettingDistinctValueClass.ALL){
+                        if (distinct.getValue().intValue() == ProcessInstanceConstant.ProcessSettingDistinctValueClass.ALL) {
                             existUserIdList.add(s);
 
                         }
-                        if(distinct.getValue().intValue()==ProcessInstanceConstant.ProcessSettingDistinctValueClass.CONTINUED){
+                        if (distinct.getValue().intValue() == ProcessInstanceConstant.ProcessSettingDistinctValueClass.CONTINUED) {
                             //判断上一个节点是否是审批节点 并且 也是同一个人
 
                             Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId, ProcessInstanceConstant.VariableKey.STARTER);
 
                             List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
-                            log.info("上级所有的节点：{}",parentNodeUntilRoot.stream().map(w->w.getId()).collect(Collectors.toList()));
+                            log.info("上级所有的节点：{}", parentNodeUntilRoot.stream().map(w -> w.getId()).collect(Collectors.toList()));
 
-                            if(CollUtil.isNotEmpty(parentNodeUntilRoot)){
+                            if (CollUtil.isNotEmpty(parentNodeUntilRoot)) {
                                 Node node1 = parentNodeUntilRoot.get(0);
-                                if(node1.getType().intValue()== NodeTypeEnum.APPROVAL.getValue()){
+                                if (node1.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()) {
                                     long count = taskDtos.stream().filter(w -> w.getNodeId().equals(node1.getId()))
                                             .filter(w -> w.getAssign().equals(s)).count();
-                                    if(count>0){
+                                    if (count > 0) {
                                         existUserIdList.add(s);
                                     }
                                 }
@@ -355,6 +355,89 @@ public class MultiInstanceHandler {
 
                 return false;
             }
+
+        }
+
+
+        return false;
+    }
+
+    /**
+     * 签署合同会签或者或签完成条件检查
+     *
+     * @param execution
+     */
+    public boolean completionConditionAtSignContract(DelegateExecution execution) {
+
+        ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
+        String flowId = entity.getProcessDefinitionKey();
+
+        UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
+        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+
+
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId);
+
+        Integer multipleMode = node.getMultipleMode();
+
+        //实例总数
+        int nrOfInstances = (int) execution.getVariable("nrOfInstances");
+        //完成的实例数
+        int nrOfCompletedInstances = (int) execution.getVariable("nrOfCompletedInstances");
+
+
+        //完成比例
+        BigDecimal modePercentage = BigDecimal.valueOf(100);
+        if (node.getCompleteRate() != null) {
+            modePercentage = node.getCompleteRate();
+        }
+        log.debug("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
+
+
+
+        if (
+                multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ONE
+        ) {
+            //或签
+
+
+
+            return true;
+
+        }
+        if (
+                multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SORT
+        ) {
+            //顺签
+
+            if (nrOfCompletedInstances == nrOfInstances) {
+
+
+                return true;
+            }
+
+            return false;
+        }
+
+
+        if (
+                multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME
+
+        ) {
+
+
+            //会签
+
+
+            if (nrOfCompletedInstances == nrOfInstances) {
+
+
+                return true;
+            }
+
+
+            return false;
+
 
         }
 

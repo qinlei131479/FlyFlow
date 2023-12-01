@@ -15,6 +15,7 @@ import com.cxygzl.common.utils.NodeUtil;
 import com.cxygzl.core.expression.condition.NodeExpressionStrategyFactory;
 import com.cxygzl.core.listeners.AllEventListener;
 import com.cxygzl.core.listeners.ApprovalCreateListener;
+import com.cxygzl.core.listeners.SignContractCreateListener;
 import com.cxygzl.core.listeners.StarterUserTaskCreateListener;
 import com.cxygzl.core.node.IDataStoreHandler;
 import com.cxygzl.core.node.NodeDataStoreFactory;
@@ -561,7 +562,7 @@ public class ModelUtil {
         //先执行指派人 后创建
         //https://tkjohn.github.io/flowable-userguide/#eventDispatcher
         FlowableListener createListener = new FlowableListener();
-        createListener.setImplementation(ApprovalCreateListener.class.getCanonicalName());
+        createListener.setImplementation(SignContractCreateListener.class.getCanonicalName());
         createListener.setImplementationType("class");
         createListener.setEvent("create");
 
@@ -576,7 +577,7 @@ public class ModelUtil {
         serviceTask.setId(StrUtil.format("sign_contract_service_task_{}", node.getId()));
         serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
         serviceTask.setImplementationType("class");
-        serviceTask.setImplementation(ApproveServiceTask.class.getCanonicalName());
+        serviceTask.setImplementation(SignContractServiceTask.class.getCanonicalName());
         serviceTask.setAsynchronous(false);
 
 
@@ -618,7 +619,7 @@ public class ModelUtil {
             loopCharacteristics.setInputDataItem(inputDataItem);
             loopCharacteristics.setElementVariable(StrUtil.format("{}_assignee_temp", node.getId()));
 
-            loopCharacteristics.setCompletionCondition("${multiInstanceHandler.completionCondition(execution)}");
+            loopCharacteristics.setCompletionCondition("${multiInstanceHandler.completionConditionAtSignContract(execution)}");
 
             userTask.setLoopCharacteristics(loopCharacteristics);
             String format = StrUtil.format("${{}_assignee_temp}", node.getId());

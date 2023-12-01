@@ -130,6 +130,9 @@ public class ProcessInstanceConstant {
 
         //审批结果 boolean
         public static final String APPROVE_RESULT = "approveResult";
+
+        //签署合同结果 boolean
+        public static final String SIGN_CONTRACT_RESULT = "signContractResult";
         //任务类型
         public static final String TASK_TYPE = "taskType";
 
