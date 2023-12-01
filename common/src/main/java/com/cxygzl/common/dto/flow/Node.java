@@ -95,6 +95,10 @@ public class Node  implements Cloneable, Serializable {
      * 动态表单配置
      */
     private HttpSetting dynamicFormConfig;
+    /**
+     * 通知http设置
+     */
+    private HttpSetting notifySetting;
 
     private Object value;
 

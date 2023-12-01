@@ -36,7 +36,7 @@ public class HttpUtil {
 
 
     public static String post(String url, Map<String, String> headerParamMap, Object bodyMap) {
-        log.info("请求地址：{}  请求头：{} 请求体：{}",url,headerParamMap,bodyMap);
+        log.info("请求地址：{}  请求头：{} 请求体：{}", url, headerParamMap, bodyMap);
         if (headerParamMap == null) {
             headerParamMap = new HashMap<>();
         }
@@ -54,9 +54,9 @@ public class HttpUtil {
             int status = httpResponse.getStatus();
 
             result = httpResponse.body();
-            log.info("  返回值:{}  状态码：{}", result,status);
+            log.info("  返回值:{}  状态码：{}", result, status);
             if (HttpStatus.HTTP_OK != status) {
-               return null;
+                return null;
             }
 
         } catch (Exception e) {
@@ -68,7 +68,7 @@ public class HttpUtil {
 
     public static String get(String url, String baseUrl) {
 
-        log.info("get请求地址：{} {}",url,baseUrl);
+        log.info("get请求地址：{} {}", url, baseUrl);
 
         return HttpRequest
                 .get(StrUtil.format("{}{}", baseUrl, url))
@@ -88,10 +88,11 @@ public class HttpUtil {
      * @param processInstanceId
      * @param messageNotifyId
      * @param cancel
+     * @param extraMap
      * @return
      */
     public static String flowExtenstionHttpRequest(HttpSetting httpSetting, Map<String, Object> paramMap, String flowId,
-                                                   String processInstanceId, String messageNotifyId,Boolean cancel ) {
+                                                   String processInstanceId, String messageNotifyId, Boolean cancel, Map<String, Object> extraMap) {
         Map<String, String> headerParamMap = new HashMap<>();
         {
             List<HttpSettingData> headerSetting = httpSetting.getHeader();
@@ -116,6 +117,9 @@ public class HttpUtil {
             bodyMap.put("processInstanceId", processInstanceId);
             bodyMap.put("messageNotifyId", messageNotifyId);
             bodyMap.put("isCancel", cancel);
+            if (extraMap != null) {
+                bodyMap.putAll(extraMap);
+            }
             List<HttpSettingData> bodySetting = httpSetting.getBody();
             for (HttpSettingData httpSettingData : bodySetting) {
                 String field = httpSettingData.getField();

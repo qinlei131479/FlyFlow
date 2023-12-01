@@ -27,8 +27,7 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.APPROVE_NODE_RESULT;
-import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.APPROVE_RESULT;
+import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.*;
 
 /**
  * 多实例任务处理
@@ -393,7 +392,11 @@ public class MultiInstanceHandler {
         }
         log.debug("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
 
+        List<? extends DelegateExecution> executionList = execution.getExecutions();
+        for (DelegateExecution delegateExecution : executionList) {
+            Boolean signContractResult = delegateExecution.getVariableLocal(SIGN_CONTRACT_RESULT, Boolean.class);
 
+        }
 
         if (
                 multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ONE

@@ -21,6 +21,7 @@ import com.cxygzl.common.dto.third.*;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +54,8 @@ public class RemoteServiceImpl implements IRemoteService {
     @Resource
     private IProcessGroupService processGroupService;
 
+    @Resource
+    private RedisTemplate redisTemplate;
     @Resource
     private IProcessNodeDataService processNodeDataService;
     @Resource
@@ -407,6 +410,9 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R endNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
+        //删除合同
+        String redisKey = StrUtil.format("sign_contract_key_{}_{}", recordParamDto.getProcessInstanceId(), recordParamDto.getNodeId());
+        redisTemplate.delete(redisKey);
         //处理任务
         List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
