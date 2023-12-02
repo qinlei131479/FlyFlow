@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
-import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID;
+import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.NODE_JUMP_KEY;
 
 /**
  * 分支执行
@@ -67,8 +67,8 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
             processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(processVariables));
             processInstanceNodeRecordParamDto.setNodeId(activityId);
 //        processInstanceNodeRecordParamDto.setFromNodeId();
-            processInstanceNodeRecordParamDto.setParentNodeId(MapUtil.getStr(processVariables, StrUtil.format("{}_parent_id", activityId)));
-            processInstanceNodeRecordParamDto.setFlowUniqueId(MapUtil.getStr(processVariables, FLOW_UNIQUE_ID));
+            processInstanceNodeRecordParamDto.setParentNodeId(MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId)));
+            processInstanceNodeRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(activityId,flowId,processInstanceId));
 
 
             processInstanceNodeRecordParamDto.setNodeType((node.getType()));

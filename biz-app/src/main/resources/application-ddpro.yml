@@ -33,3 +33,11 @@ api:
   ori: dingtalk
 server:
   port: 26869
+
+##是否开启pdf加签
+pdf:
+  encrypt:
+    enable: false
+    path: /home/cxygzl/server/biz_dd/cxygzl.p12  # 证书磁盘路径
+    password: 20231202 # 证书密码
+

@@ -1,6 +1,5 @@
 package com.cxygzl.core.servicetask;
 
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.alibaba.fastjson2.JSONObject;
@@ -80,12 +79,11 @@ public class ApproveServiceTask implements JavaDelegate {
                     runtimeService.setVariable(execution.getId(),
                             ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
                 }
-
-                runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
+//                runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
 
                 if(!StrUtil.equals(END,targetKey)){
                     //不是结束节点的时候 再添加变量
-                    runtimeService.setVariable(execution.getId(), StrUtil.format("{}_parent_id", targetKey), nodeId);
+                    runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
 
                 }
 

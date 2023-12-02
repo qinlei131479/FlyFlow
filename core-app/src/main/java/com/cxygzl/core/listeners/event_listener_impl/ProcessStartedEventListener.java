@@ -23,6 +23,7 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableProcessStartedEventImpl;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -61,7 +62,16 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
         String nestedProcessInstanceId = flowableProcessStartedEvent.getNestedProcessInstanceId();
         {
             //设置唯一id
-            execution.setVariable(FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
+
+            String s = IdUtil.fastSimpleUUID();
+            RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate",RedisTemplate.class);
+
+
+            redisTemplate.opsForZSet().add(StrUtil.format("flow_unique_id_{}",entity.getProcessInstanceId()),StrUtil.format(
+                            "{}||||{}",STARTER,s),
+                    System.currentTimeMillis());
+
+
             execution.setVariable(FLOW_ID, flowId);
 //                //判断整体流程默认是通过
 //                execution.setVariable(StrUtil.format("{}_{}", flowId, APPROVE_RESULT),

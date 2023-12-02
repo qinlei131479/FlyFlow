@@ -28,3 +28,10 @@ sa-token:
 ##流程的数据api开关
 api:
   ori: local
+
+##是否开启pdf加签
+pdf:
+  encrypt:
+    enable: true
+    path: /home/cxygzl/server/biz/cxygzl.p12  # 证书磁盘路径
+    password: 20231202 # 证书密码

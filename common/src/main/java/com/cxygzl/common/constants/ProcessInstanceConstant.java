@@ -141,6 +141,9 @@ public class ProcessInstanceConstant {
 
         //流程唯一id
         public static final String FLOW_UNIQUE_ID = "flowUniqueId";
+
+        //节点跳转的key
+        public static final String NODE_JUMP_KEY = "{}_parent_id";
         //流程id
         public static final String FLOW_ID = "flowDefinitionId";
 

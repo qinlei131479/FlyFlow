@@ -411,7 +411,8 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R endNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
         //删除合同
-        String redisKey = StrUtil.format("sign_contract_key_{}_{}", recordParamDto.getProcessInstanceId(), recordParamDto.getNodeId());
+        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", recordParamDto.getProcessInstanceId(),
+                recordParamDto.getNodeId(),recordParamDto.getFlowUniqueId());
         redisTemplate.delete(redisKey);
         //处理任务
         List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()

@@ -1,6 +1,5 @@
 package com.cxygzl.core.servicetask;
 
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.alibaba.fastjson2.JSONObject;
@@ -26,7 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID;
+import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.NODE_JUMP_KEY;
 
 /**
  * 触发器任务处理器--java服务任务
@@ -61,8 +60,9 @@ public class RouteServiceTask implements JavaDelegate {
                             ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
                 }
 
-                runtimeService.setVariable(execution.getId(), StrUtil.format("{}_parent_id", targetKey), nodeId);
-                runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
+                runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
+               // runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
+
 
                 //跳转
                 runtimeService.createChangeActivityStateBuilder()

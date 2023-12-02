@@ -4,7 +4,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.common.constants.ApproveAttachmentTypeEnum;
@@ -43,6 +42,7 @@ import java.util.stream.Collectors;
 
 import static com.cxygzl.common.constants.ProcessInstanceConstant.MERGE_GATEWAY_FLAG;
 import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID;
+import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.NODE_JUMP_KEY;
 
 /**
  * @author Huijun Zhao
@@ -130,6 +130,8 @@ public class TaskServiceImpl implements ITaskService {
         if (task == null) {
             return R.fail("任务不存在");
         }
+
+
 
         boolean approveResult = taskParamDto.getApproveResult();
         runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT,
@@ -484,8 +486,8 @@ public class TaskServiceImpl implements ITaskService {
                     ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
         runtimeService.setVariables(task.getExecutionId(), taskParamDto.getParamMap());
-        runtimeService.setVariable(task.getExecutionId(), StrUtil.format("{}_parent_id", targetKey), task.getTaskDefinitionKey());
-        runtimeService.setVariable(task.getExecutionId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
+        runtimeService.setVariable(task.getExecutionId(), StrUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
+//        runtimeService.setVariable(task.getExecutionId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
         runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.REJECT.getValue());
 
@@ -556,8 +558,8 @@ public class TaskServiceImpl implements ITaskService {
         if (CollUtil.isNotEmpty(taskParamDto.getParamMap())) {
             runtimeService.setVariables(processInstanceId, taskParamDto.getParamMap());
         }
-        runtimeService.setVariable(processInstanceId, StrUtil.format("{}_parent_id", targetKey), gatewayId);
-        runtimeService.setVariable(processInstanceId, FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
+        runtimeService.setVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, targetKey), gatewayId);
+//        runtimeService.setVariable(processInstanceId, FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
 
         for (Task task : taskList) {
             runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,

@@ -54,7 +54,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
 
             //nodeid
-            String taskDefinitionKey = task.getTaskDefinitionKey();
+            String nodeId = task.getTaskDefinitionKey();
 
             //实例id
             String processInstanceId = task.getProcessInstanceId();
@@ -67,12 +67,15 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
             processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
             //  processNodeRecordAssignUserParamDto.setParentExecutionId();
 //        processNodeRecordAssignUserParamDto.setData();
-            processInstanceAssignUserRecordParamDto.setNodeId(taskDefinitionKey);
+            processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
             processInstanceAssignUserRecordParamDto.setUserId((assignee));
             processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
             processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
-            processInstanceAssignUserRecordParamDto.setFlowUniqueId(
-                    task.getVariable(ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,String.class));
+
+
+            processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId,flowId,
+                    processInstanceId));
+
 
             String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
 

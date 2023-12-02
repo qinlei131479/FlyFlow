@@ -42,7 +42,9 @@ public class ApprovalCreateListener implements TaskListener {
         String flowId = NodeUtil.getFlowId(processDefinitionId);
 
         //设置流程唯一id
-        taskService.setVariableLocal(taskEntity.getId(),ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,taskService.getVariable(taskEntity.getId(),ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID));
+        taskService.setVariableLocal(taskEntity.getId(),ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
+               NodeUtil.getFlowUniqueId(nodeId,flowId,processInstanceId)
+        );
 
 
         if (StrUtil.isBlank(assignee) || StrUtil.equals(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN, assignee)) {

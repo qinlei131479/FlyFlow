@@ -29,6 +29,7 @@ import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.DefaultTypedTuple;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -60,6 +61,9 @@ public class TaskServiceImpl implements ITaskService {
     private IProcessInstanceAssignUserRecordService processInstanceAssignUserRecordService;
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
+
+    @Value("${pdf.encrypt.enable}")
+    private boolean enablePdfEncrypt;
 
     @Resource
     private RedisTemplate redisTemplate;
@@ -143,7 +147,7 @@ public class TaskServiceImpl implements ITaskService {
         String processInstanceId = taskResultDto.getProcessInstanceId();
         String nodeId = taskResultDto.getNodeId();
 
-        String redisKey = StrUtil.format("sign_contract_key_{}_{}", processInstanceId, nodeId);
+        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId,taskResultDto.getFlowUniqueId());
         String signUrl = "";
         if (taskParamDto.getApproveResult()) {
             {
@@ -156,7 +160,16 @@ public class TaskServiceImpl implements ITaskService {
 
             //盖章
 
-            String path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
+            String path="";
+            if(enablePdfEncrypt){
+                  path = PdfUtil.buildPdfWithItext(taskParamDto.getOriFileUrl(),
+                          taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
+
+            }else{
+                  path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(),
+                        taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
+
+            }
 
             if (StrUtil.isBlank(path)) {
                 return R.fail("签章失败");
@@ -202,6 +215,7 @@ public class TaskServiceImpl implements ITaskService {
             return taskResultDtoR;
         }
         TaskResultDto taskResultDto = taskResultDtoR.getData();
+        String flowUniqueId = taskResultDto.getFlowUniqueId();
         if (!taskResultDto.getCurrentTask()) {
             return R.fail("任务已结束，不能签署合同");
         }
@@ -214,18 +228,19 @@ public class TaskServiceImpl implements ITaskService {
 
         List<UploadValue> fileList = node.getFileList();
 
+        String processInstanceId = taskResultDto.getProcessInstanceId();
 
+        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId,flowUniqueId);
+
+        Set range = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey, 0, Long.MAX_VALUE);
         String url = fileList.get(0).getUrl();
         if (node.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
             //每个人不同文件
 
-            return R.success(Dict.create().set("url", url).set("index", 0));
+            return R.success(Dict.create().set("url", url).set("index", range.size()));
         }
-        String processInstanceId = taskResultDto.getProcessInstanceId();
 
-        String redisKey = StrUtil.format("sign_contract_key_{}_{}", processInstanceId, nodeId);
 
-        Set range = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey, 0, Long.MAX_VALUE);
         if (range.isEmpty()) {
             return R.success(Dict.create().set("url", url).set("index", 0));
         }
