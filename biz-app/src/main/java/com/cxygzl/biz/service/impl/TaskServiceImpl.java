@@ -163,7 +163,7 @@ public class TaskServiceImpl implements ITaskService {
 
             String path = "";
             if (enablePdfEncrypt) {
-                path = PdfUtil.buildPdfWithItext(taskParamDto.getOriFileUrl(),
+                path = PdfUtil.buildPdfWithSignature(taskParamDto.getOriFileUrl(),
                         taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
 
             } else {
