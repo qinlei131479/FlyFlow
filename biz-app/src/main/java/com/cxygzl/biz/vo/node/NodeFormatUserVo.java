@@ -26,15 +26,16 @@ public class NodeFormatUserVo {
     private Date showTime;
     private String showTimeStr;
 
-private String signUrl;
+    private String signUrl;
     private String avatar;
 
+    private Boolean signContractResult;
 
 
     private String operType;
     /**
      * 状态 1进行中2已完成
      */
-    private Integer status=0;
+    private Integer status = 0;
 
 }

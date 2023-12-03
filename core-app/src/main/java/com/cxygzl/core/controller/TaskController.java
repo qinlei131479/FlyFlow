@@ -1,9 +1,6 @@
 package com.cxygzl.core.controller;
 
-import com.cxygzl.common.dto.AdminHandOverDto;
-import com.cxygzl.common.dto.R;
-import com.cxygzl.common.dto.TaskParamDto;
-import com.cxygzl.common.dto.VariableQueryParamDto;
+import com.cxygzl.common.dto.*;
 import com.cxygzl.core.service.ITaskService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -108,14 +105,14 @@ public class TaskController {
     }
 
     /**
-     * 查询签署合同的url
+     * 查询签署合同的信息
      *
      * @param taskIdList
      * @return
      */
-    @PostMapping("queryTaskSignContractUrl")
-    public R<Map<String, String>> queryTaskSignContractUrl(@RequestBody List<String> taskIdList) {
-        return taskService.queryTaskSignContractUrl(taskIdList);
+    @PostMapping("queryTaskSignContractInfo")
+    public R<Map<String, SignContractInfoDto>> queryTaskSignContractInfo(@RequestBody List<String> taskIdList) {
+        return taskService.queryTaskSignContractInfo(taskIdList);
     }
 
     /**

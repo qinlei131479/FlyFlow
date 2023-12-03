@@ -1,9 +1,6 @@
 package com.cxygzl.core.service;
 
-import com.cxygzl.common.dto.AdminHandOverDto;
-import com.cxygzl.common.dto.R;
-import com.cxygzl.common.dto.TaskParamDto;
-import com.cxygzl.common.dto.VariableQueryParamDto;
+import com.cxygzl.common.dto.*;
 
 import java.util.List;
 import java.util.Map;
@@ -34,7 +31,7 @@ public interface ITaskService {
      * @param taskIdList
      * @return
      */
-    R<Map<String,String>> queryTaskSignContractUrl(List<String> taskIdList);
+    R<Map<String, SignContractInfoDto>> queryTaskSignContractInfo(List<String> taskIdList);
 
     /**
      * 委派任务

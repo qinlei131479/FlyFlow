@@ -260,11 +260,11 @@ public class CoreHttpUtil {
      * @param taskIdList
      * @return
      */
-    public static R<Map<String,String>> queryTaskSignContractUrl(List<String> taskIdList) {
+    public static R<Map<String,SignContractInfoDto>> queryTaskSignContractInfo(List<String> taskIdList) {
 
-        String post = post(taskIdList, "/task/queryTaskSignContractUrl");
+        String post = post(taskIdList, "/task/queryTaskSignContractInfo");
 
-        com.cxygzl.common.dto.R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String,String>>>() {
+        com.cxygzl.common.dto.R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String,SignContractInfoDto>>>() {
         });
         return r;
 

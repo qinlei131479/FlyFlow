@@ -26,6 +26,7 @@ import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.flow.UploadValue;
 import com.cxygzl.common.dto.third.UserDto;
+import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -147,7 +148,7 @@ public class TaskServiceImpl implements ITaskService {
         String processInstanceId = taskResultDto.getProcessInstanceId();
         String nodeId = taskResultDto.getNodeId();
 
-        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId,taskResultDto.getFlowUniqueId());
+        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId, taskResultDto.getFlowUniqueId());
         String signUrl = "";
         if (taskParamDto.getApproveResult()) {
             {
@@ -160,13 +161,13 @@ public class TaskServiceImpl implements ITaskService {
 
             //盖章
 
-            String path="";
-            if(enablePdfEncrypt){
-                  path = PdfUtil.buildPdfWithItext(taskParamDto.getOriFileUrl(),
-                          taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
+            String path = "";
+            if (enablePdfEncrypt) {
+                path = PdfUtil.buildPdfWithItext(taskParamDto.getOriFileUrl(),
+                        taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
 
-            }else{
-                  path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(),
+            } else {
+                path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(),
                         taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
 
             }
@@ -224,16 +225,35 @@ public class TaskServiceImpl implements ITaskService {
         Node rootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
         String nodeId = taskResultDto.getNodeId();
 
+
         Node node = NodeUtil.getNode(rootNode, nodeId, true);
+
+        //判断是否来自上传
+        Boolean fileFromUpload = node.getFileFromUpload();
+
+        String url = null;
 
         List<UploadValue> fileList = node.getFileList();
 
+        if (!fileFromUpload) {
+            String s = HttpUtil.flowExtenstionHttpRequest(node.getFileFromRemoteSetting(), taskResultDto.getVariableAll(),
+                    taskResultDto.getFlowId(),
+                    taskResultDto.getProcessInstanceId(), null, null, null);
+            if (StrUtil.isBlank(s)) {
+                return R.fail("获取合同失败，请联系管理员");
+            }
+            SignContractInfoDto signContractInfoDto = JsonUtil.parseObject(s, SignContractInfoDto.class);
+            url = signContractInfoDto.getUrl();
+        } else {
+            url = fileList.get(0).getUrl();
+        }
+
+
         String processInstanceId = taskResultDto.getProcessInstanceId();
 
-        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId,flowUniqueId);
+        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId, flowUniqueId);
 
         Set range = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey, 0, Long.MAX_VALUE);
-        String url = fileList.get(0).getUrl();
         if (node.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
             //每个人不同文件
 

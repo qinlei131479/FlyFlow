@@ -99,6 +99,14 @@ public class Node  implements Cloneable, Serializable {
      * 通知http设置
      */
     private HttpSetting notifySetting;
+    /**
+     * 文件来源http配置
+     */
+    private HttpSetting fileFromRemoteSetting;
+    /**
+     * 是否是否来自上传
+     */
+    private Boolean fileFromUpload;
 
     private Object value;
 

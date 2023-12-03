@@ -157,26 +157,60 @@ public class TaskServiceImpl implements ITaskService {
     }
 
     /**
-     * 查询签署合同的url
+     * 查询签署合同的信息
      *
      * @param taskIdList
      * @return
      */
     @Override
-    public R<Map<String, String>> queryTaskSignContractUrl(List<String> taskIdList) {
+    public R<Map<String, SignContractInfoDto>> queryTaskSignContractInfo(List<String> taskIdList) {
 
-        Map<String, String> map = new HashMap<>();
+        Map<String, SignContractInfoDto> map = new HashMap<>();
 
         for (String s : taskIdList) {
+
+
             List<Attachment> attachmentList = taskService.getTaskAttachments(s);
-            if (CollUtil.isEmpty(attachmentList)) {
-                continue;
+
+            Object result=null;
+            Date finishTime=null;
+            {
+                Task task = taskService.createTaskQuery().taskId(s).singleResult();
+                if(task!=null){
+                    result = runtimeService.getVariableLocal(task.getExecutionId(),
+                            ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT);
+
+                }else{
+                    HistoricTaskInstance historicTaskInstance = historyService.createHistoricTaskInstanceQuery().taskId(s).singleResult();
+
+                    HistoricVariableInstance historicVariableInstance = historyService.createHistoricVariableInstanceQuery()
+                            .executionId(historicTaskInstance.getExecutionId()).variableName(ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT).singleResult();
+
+
+
+                    if(historicVariableInstance!=null){
+                        result=historicVariableInstance.getValue();
+                    }
+
+
+                    if(historicTaskInstance!=null){
+                        finishTime=historicTaskInstance.getEndTime();
+
+                    }
+                }
             }
+
+
+
+            SignContractInfoDto signContractInfoDto=new SignContractInfoDto();
+            signContractInfoDto.setResult(Convert.toBool(result));
+            signContractInfoDto.setFinishTime(finishTime);
             Attachment attachment = attachmentList.stream().filter(w -> StrUtil.equals(ApproveAttachmentTypeEnum.CONTRACT.getType(),
                     w.getType())).findAny().orElse(null);
             if (attachment != null) {
-                map.put(s, attachment.getUrl());
+                signContractInfoDto.setUrl(attachment.getUrl());
             }
+            map.put(s, signContractInfoDto);
 
         }
         return R.success(map);

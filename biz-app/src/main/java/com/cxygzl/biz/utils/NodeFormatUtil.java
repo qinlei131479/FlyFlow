@@ -22,6 +22,7 @@ import com.cxygzl.common.constants.NodeUserTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.ProcessInstanceNodeRecordParamDto;
 import com.cxygzl.common.dto.R;
+import com.cxygzl.common.dto.SignContractInfoDto;
 import com.cxygzl.common.dto.SimpleApproveDescDto;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.dto.flow.NodeUser;
@@ -596,21 +597,29 @@ public class NodeFormatUtil {
             List<String> taskIdList =
                     processInstanceAssignUserRecordList.stream().map(w -> w.getTaskId()).collect(Collectors.toList());
 
-            Map<String, String> taskUrlMap = new HashMap<>();
+            Map<String, SignContractInfoDto> taskUrlMap = new HashMap<>();
 
             if (CollUtil.isNotEmpty(taskIdList)) {
-                Map<String, String> data = CoreHttpUtil.queryTaskSignContractUrl(taskIdList).getData();
+                Map<String, SignContractInfoDto> data = CoreHttpUtil.queryTaskSignContractInfo(taskIdList).getData();
                 taskUrlMap.putAll(data);
             }
             for (ProcessInstanceAssignUserRecord processInstanceAssignUserRecord : processInstanceAssignUserRecordList) {
                 String taskId = processInstanceAssignUserRecord.getTaskId();
 
-                String url = taskUrlMap.get(taskId);
-                if (StrUtil.isNotBlank(url)) {
+                SignContractInfoDto signContractInfoDto = taskUrlMap.get(taskId);
+                if (signContractInfoDto != null) {
                     NodeFormatUserVo nodeFormatUserVo = nodeFormatUserVoList.stream().filter(w -> StrUtil.equals(w.getId(),
                             processInstanceAssignUserRecord.getUserId())).findAny().orElse(null);
                     if (nodeFormatUserVo != null) {
-                        nodeFormatUserVo.setSignUrl(url);
+                        nodeFormatUserVo.setSignUrl(signContractInfoDto.getUrl());
+                        nodeFormatUserVo.setShowTimeStr(nodeDateShow(signContractInfoDto.getFinishTime()));
+                        if (nodeFormatUserVo.getStatus() != null && nodeFormatUserVo.getStatus().intValue() == NodeStatusEnum.YJS.getCode()) {
+                            if (signContractInfoDto.getResult() != null) {
+                                nodeFormatUserVo.setSignContractResult(signContractInfoDto.getResult());
+                            }
+
+
+                        }
                     }
                 }
 
