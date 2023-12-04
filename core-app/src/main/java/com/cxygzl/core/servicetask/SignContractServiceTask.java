@@ -73,7 +73,7 @@ public class SignContractServiceTask implements JavaDelegate {
 
 
                     //数据结果
-                    List<ContractInfo> dataList=new ArrayList();
+                    List<ContractInfo> dataList = new ArrayList();
 
 
                     String flowUniqueId = NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId);
@@ -87,7 +87,7 @@ public class SignContractServiceTask implements JavaDelegate {
                                 continue;
                             }
 
-                            ContractInfo contractInfo=new ContractInfo();
+                            ContractInfo contractInfo = new ContractInfo();
 
 
                             Object result = runtimeService.getVariableLocal(task.getExecutionId(),
@@ -100,10 +100,10 @@ public class SignContractServiceTask implements JavaDelegate {
 
                             List<Attachment> attachmentList = taskService.getTaskAttachments(taskId);
 
-                            if(CollUtil.isNotEmpty(attachmentList)){
+                            if (CollUtil.isNotEmpty(attachmentList)) {
                                 Attachment attachment = attachmentList.stream().filter(w -> StrUtil.equals(w.getType(),
                                         ApproveAttachmentTypeEnum.CONTRACT.getType())).findAny().orElse(null);
-                                if(attachment!=null){
+                                if (attachment != null) {
                                     contractInfo.setUrl(attachment.getUrl());
                                 }
                             }
@@ -121,16 +121,16 @@ public class SignContractServiceTask implements JavaDelegate {
 
                             Map<String, Object> paramMap =
                                     variableInstanceList.stream().collect(Collectors.toMap(w -> w.getVariableName(),
-                                    e -> e.getValue()));
+                                            e -> e.getValue()));
 
-                            if(paramMap.get(ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID).equals(flowUniqueId)){
+                            if (paramMap.get(ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID).equals(flowUniqueId)) {
 
 
                                 Object result = runtimeService.getVariableLocal(historicTaskInstance.getExecutionId(),
                                         ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT
                                 );
 
-                                ContractInfo contractInfo=new ContractInfo();
+                                ContractInfo contractInfo = new ContractInfo();
                                 contractInfo.setResult(result);
 
                                 contractInfo.setUserId(assignee);
@@ -138,19 +138,15 @@ public class SignContractServiceTask implements JavaDelegate {
 
 
                                 List<Attachment> attachmentList = taskService.getTaskAttachments(taskId);
-                                if(CollUtil.isNotEmpty(attachmentList)){
+                                if (CollUtil.isNotEmpty(attachmentList)) {
                                     Attachment attachment = attachmentList.stream().filter(w -> StrUtil.equals(w.getType(),
                                             ApproveAttachmentTypeEnum.CONTRACT.getType())).findAny().orElse(null);
-                                    if(attachment!=null){
+                                    if (attachment != null) {
                                         contractInfo.setUrl(attachment.getUrl());
                                     }
                                 }
                                 dataList.add(contractInfo);
                             }
-
-
-
-
 
 
                         }
@@ -171,20 +167,26 @@ public class SignContractServiceTask implements JavaDelegate {
                     extraMap.put("contractSignType", node.getSignType());
                     if (node.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
                         //每人一份
-                        extraMap.put("dataList",dataList);
+                        dataList.forEach(w -> w.setEffective(true));
+                        extraMap.put("dataList", dataList);
 
                     }
                     if (node.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.SAME_FILE) {
                         //所有人签一份
-                        List<ContractInfo> collect = dataList.stream().filter(w -> StrUtil.isNotBlank(w.getUrl())).collect(Collectors.toList());
-                        if(!collect.isEmpty()){
-                            extraMap.put("dataList",CollUtil.newArrayList(collect.get(0)));
+                        boolean exist = false;
+                        for (ContractInfo contractInfo : dataList) {
+                            contractInfo.setEffective(false);
+                            if (StrUtil.isNotBlank(contractInfo.getUrl()) && !exist) {
+                                contractInfo.setEffective(true);
+                                exist = true;
+                            }
                         }
 
+                        extraMap.put("dataList", dataList);
 
 
                     }
-                      HttpUtil.flowExtenstionHttpRequest(notifySetting, runtimeService.getVariables(processInstanceId), flowId, processInstanceId, null, null, extraMap);
+                    HttpUtil.flowExtenstionHttpRequest(notifySetting, runtimeService.getVariables(processInstanceId), flowId, processInstanceId, null, null, extraMap);
 
                 }
             }
@@ -194,13 +196,13 @@ public class SignContractServiceTask implements JavaDelegate {
     }
 
 
-
     @Data
-    private static class ContractInfo{
+    private static class ContractInfo {
         private String url;
         private Object result;
         private String userId;
         private Date finishTime;
+        private Boolean effective;
     }
 
 }
