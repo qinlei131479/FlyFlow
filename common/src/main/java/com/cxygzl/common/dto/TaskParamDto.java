@@ -17,15 +17,29 @@ public class TaskParamDto {
      * 实例id
      */
     private String processInstanceId;
+    /**
+     * 审批结果 同意还是拒绝
+     */
     private Boolean approveResult;
+    /**
+     * 审批意见
+     */
     private String approveDesc;
+    /**
+     * 多实例id集合
+     */
     private List<String> processInstanceIdList;
     /**
      * 签署顺序
      */
     private Integer signOrder;
-
+    /**
+     * 审批上传的文件
+     */
     private List<UploadValue> approveFileList;
+    /**
+     * 审批上传的图片
+     */
     private List<UploadValue> approveImageList;
 
     /**

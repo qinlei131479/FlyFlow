@@ -13,6 +13,8 @@ public enum OperTypeEnum {
     START( "开始","start"),
 
     PASS( "同意","pass"),
+    PASS_SIGN_CONTRACT( "签署合同","passSignContract"),
+    REFUSE_SIGN_CONTRACT( "拒签合同","refuseSignContract"),
     RESOLVE( "同意","resolve"),
     REFUSE( "拒绝","refuse"),
     REJECT( "驳回","reject"),

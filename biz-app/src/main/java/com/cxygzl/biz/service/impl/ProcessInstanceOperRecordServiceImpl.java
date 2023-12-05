@@ -50,13 +50,13 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
     public R saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc) {
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
 
-        ProcessInstanceOperRecord processInstanceOperRecord=new ProcessInstanceOperRecord();
+        ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
         processInstanceOperRecord.setUserId(userId);
         processInstanceOperRecord.setProcessInstanceId(taskParamDto.getProcessInstanceId());
         processInstanceOperRecord.setComment(taskParamDto.getApproveDesc());
 
         R<TaskResultDto> taskResultDtoR = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), null);
-        if(!taskResultDtoR.isOk()){
+        if (!taskResultDtoR.isOk()) {
             return taskResultDtoR;
         }
         TaskResultDto taskResultDto = taskResultDtoR.getData();
@@ -68,16 +68,17 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         List<UploadValue> approveImageList = taskParamDto.getApproveImageList();
         List<UploadValue> approveFileList = taskParamDto.getApproveFileList();
 
+
         processInstanceOperRecord.setImageList(JsonUtil.toJSONString(approveImageList));
         processInstanceOperRecord.setFileList(JsonUtil.toJSONString(approveFileList));
 
-            processInstanceOperRecord.setOperType(operType);
-            processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {} ",user.getName(),
-                    userId,
-                    taskResultDto.getNodeName(), DateUtil.formatDateTime(new Date()),desc,
-                    OperTypeEnum.getByValue(operType).getName(), taskParamDto.getApproveDesc()
+        processInstanceOperRecord.setOperType(operType);
+        processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {} ", user.getName(),
+                userId,
+                taskResultDto.getNodeName(), DateUtil.formatDateTime(new Date()), desc,
+                OperTypeEnum.getByValue(operType).getName(), taskParamDto.getApproveDesc()
 
-            ));
+        ));
 
 
         this.save(processInstanceOperRecord);
@@ -98,17 +99,16 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
 
-        ProcessInstanceOperRecord processInstanceOperRecord=new ProcessInstanceOperRecord();
+        ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
         processInstanceOperRecord.setUserId(userId);
         processInstanceOperRecord.setProcessInstanceId(processInstanceId);
         processInstanceOperRecord.setFlowId(processInstanceRecord.getFlowId());
 
 
-
         processInstanceOperRecord.setOperType(OperTypeEnum.CANCEL.getValue());
-        processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {}",user.getName(),
+        processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {}", user.getName(),
                 userId,
-                "", DateUtil.formatDateTime(new Date()),"撤销流程",
+                "", DateUtil.formatDateTime(new Date()), "撤销流程",
                 OperTypeEnum.CANCEL.getName(), ""
 
         ));
@@ -131,17 +131,16 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
 
-        ProcessInstanceOperRecord processInstanceOperRecord=new ProcessInstanceOperRecord();
+        ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
         processInstanceOperRecord.setUserId(userId);
         processInstanceOperRecord.setProcessInstanceId(processInstanceId);
         processInstanceOperRecord.setFlowId(flowId);
 
 
-
         processInstanceOperRecord.setOperType(OperTypeEnum.START.getValue());
-        processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {}",user.getName(),
+        processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {}", user.getName(),
                 userId,
-                "开始节点", DateUtil.formatDateTime(new Date()),"发起流程",
+                "开始节点", DateUtil.formatDateTime(new Date()), "发起流程",
                 OperTypeEnum.START.getName(), ""
 
         ));

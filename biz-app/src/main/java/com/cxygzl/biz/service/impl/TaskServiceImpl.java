@@ -198,6 +198,14 @@ public class TaskServiceImpl implements ITaskService {
 
             redisTemplate.opsForZSet().add(redisKey, signUrl, taskParamDto.getSignOrder() + 1);
         }
+        if(r.isOk()){
+            if (taskParamDto.getApproveResult()) {
+                processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.PASS_SIGN_CONTRACT.getValue(), "完成签署");
+            } else {
+                processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE_SIGN_CONTRACT.getValue(), "拒绝签署");
+            }
+
+        }
 
         return r;
     }
