@@ -8,6 +8,9 @@ import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.service.IFileService;
 import com.cxygzl.biz.vo.FileVO;
 import com.cxygzl.common.config.NotWriteLogAnno;
+import com.cxygzl.common.dto.R;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +24,7 @@ import java.io.File;
  * 文件控制器
  */
 @RestController
+@Api(value = "文件控制器")
 @RequestMapping(value = {"file","api/file"})
 public class FileController {
 
@@ -37,9 +41,10 @@ public class FileController {
      * @return
      */
     @SneakyThrows
+    @ApiOperation(value = "上传文件", notes = "返回类型为String")
     @PostMapping("upload")
     @NotWriteLogAnno(exclude = false,all = true)
-    public Object upload(MultipartFile file){
+    public R<String> upload(MultipartFile file){
 
 
         String originalFilename = file.getOriginalFilename();
@@ -54,9 +59,10 @@ public class FileController {
      * @return
      */
     @SneakyThrows
+    @ApiOperation(value = "上传base64文件", notes = "返回类型为String")
     @PostMapping("uploadBase64")
     @NotWriteLogAnno(exclude = false,all = true)
-    public Object uploadBase64(@RequestBody FileVO file){
+    public R<String> uploadBase64(@RequestBody FileVO file){
 
         File f=new File(StrUtil.format("/tmp/{}_{}", IdUtil.fastSimpleUUID(),file.getFileName()));
 
@@ -74,6 +80,7 @@ public class FileController {
      * 显示文件
      * @param key
      */
+    @ApiOperation(value = "显示文件", notes = "无返回值，渲染字节流")
     @SneakyThrows
     @GetMapping("/show/{key}")
     @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")
@@ -86,6 +93,7 @@ public class FileController {
      * 显示文件
      * @param key
      */
+    @ApiOperation(value = "显示文件", notes = "无返回值，渲染字节流")
     @SneakyThrows
     @GetMapping("/show/{s}/{key}")
     @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")

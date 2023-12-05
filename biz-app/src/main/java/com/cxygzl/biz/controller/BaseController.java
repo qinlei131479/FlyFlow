@@ -5,6 +5,9 @@ import com.cxygzl.biz.vo.NodeFormatParamVo;
 import com.cxygzl.biz.vo.QueryFormListParamVo;
 import com.cxygzl.biz.vo.WebVersionVO;
 import com.cxygzl.common.dto.R;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -12,6 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(value = {"base", "api/base"})
+@Api(value = "基础接口控制器")
 public class BaseController {
 
     @Resource
@@ -23,6 +27,8 @@ public class BaseController {
      * @param webVersionVO
      * @return
      */
+    @ApiOperation(value = "设置前端版本号", notes = "根据版本号拦截请求，防止旧的接口请求导致数据错误")
+    @ApiImplicitParam(name = "webVersionVO", required = true, dataType = "WebVersionVO")
     @PostMapping("setWebVersion")
     public R setWebVersion(@RequestBody WebVersionVO webVersionVO) {
         return baseService.setWebVersion(webVersionVO);
@@ -30,6 +36,7 @@ public class BaseController {
 
     /**
      * 获取当前系统版本号
+     *
      * @return
      */
     @GetMapping("getWebVersion")
@@ -119,7 +126,7 @@ public class BaseController {
      * @return
      */
     @GetMapping("getUserSignContractUrl")
-    public R<List<String>> getUserSignContractUrl(){
+    public R<List<String>> getUserSignContractUrl() {
         return baseService.getUserSignContractUrl();
     }
 }
