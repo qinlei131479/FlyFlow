@@ -131,6 +131,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         userBizVO.setNickName(userBizVO.getName());
         userBizVO.setPy(PinYinUtil.getFirstPinYin(userBizVO.getName()));
         userBizVO.setPinyin(PinYinUtil.getAllPinyin(userBizVO.getName()));
+        userBizVO.setPassword("123456");
         this.save(userBizVO);
 
         //额外的字段
@@ -274,7 +275,9 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
         Page<UserBizVO> objectPage = this.selectJoinListPage(new Page<>(userListQueryVO.getPageNum(),
                 userListQueryVO.getPageSize()), UserBizVO.class, lambdaQueryWrapper);
-
+        for (UserBizVO record : objectPage.getRecords()) {
+            record.setPassword(null);
+        }
 
         return com.cxygzl.common.dto.R.success(objectPage);
     }

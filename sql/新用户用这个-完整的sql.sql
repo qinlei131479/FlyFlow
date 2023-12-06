@@ -3,15 +3,15 @@
 
  Source Server         : 本地
  Source Server Type    : MySQL
- Source Server Version : 80021
- Source Host           : localhost:3307
- Source Schema         : simple_flow_biz
+ Source Server Version : 80032
+ Source Host           : localhost:3306
+ Source Schema         : simple_flow_biz_vue3
 
  Target Server Type    : MySQL
- Target Server Version : 80021
+ Target Server Version : 80032
  File Encoding         : 65001
 
- Date: 03/12/2023 22:41:31
+ Date: 06/12/2023 16:14:32
 */
 
 SET NAMES utf8mb4;
@@ -129,6 +129,7 @@ INSERT INTO `menu` VALUES (102, 36, '0,36', '签名', 1, 'signature', 'demo/sign
 INSERT INTO `menu` VALUES (1706144197164838914, 89, '0,89', '流程报表', 1, '/flow/data', 'cxygzl/views/flow/flowdata', NULL, 0, 1, 'document', NULL, '2023-09-25 11:10:50', '2023-09-25 11:10:50', 0);
 INSERT INTO `menu` VALUES (1716270348700979202, 1, '0,1', '前端版本维护', 1, 'system/version', 'cxygzl/views/system/version', NULL, 1, 1, 'language', NULL, '2023-10-23 09:48:33', '2023-10-23 09:48:33', 0);
 INSERT INTO `menu` VALUES (1722242469999517698, 89, '0,89', '数据管理', 1, '/flow/datamanage', 'cxygzl/views/flow/data', NULL, 1, 1, 'cascader', NULL, '2023-11-08 21:19:37', '2023-11-08 21:20:12', 0);
+INSERT INTO `menu` VALUES (1732310200470892545, 3, '0,1,3', '分配权限', 4, '', NULL, 'sys:role:perm', 1, 1, '', NULL, '2023-12-06 16:05:11', '2023-12-06 16:05:11', 0);
 
 -- ----------------------------
 -- Table structure for message
@@ -1049,19 +1050,126 @@ INSERT INTO `role_menu` VALUES (33, 71, 1731321591392423942, 1, '2023-12-03 22:3
 INSERT INTO `role_menu` VALUES (33, 5, 1731321591392423943, 1, '2023-12-03 22:36:48', '2023-12-03 22:36:48');
 INSERT INTO `role_menu` VALUES (33, 76, 1731321591392423944, 1, '2023-12-03 22:36:48', '2023-12-03 22:36:48');
 INSERT INTO `role_menu` VALUES (33, 77, 1731321591392423945, 1, '2023-12-03 22:36:48', '2023-12-03 22:36:48');
-INSERT INTO `role_menu` VALUES (33, 95, 1731322488436609025, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 96, 1731322488436609026, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 97, 1731322488436609027, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 98, 1731322488436609028, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 99, 1731322488436609029, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 89, 1731322488436609030, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 1722242469999517698, 1731322488436609031, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 91, 1731322488436609032, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 94, 1731322488436609033, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 90, 1731322488436609034, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 1, 1731322488436609035, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 101, 1731322488436609036, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
-INSERT INTO `role_menu` VALUES (33, 100, 1731322488436609037, 0, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 95, 1731322488436609025, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 96, 1731322488436609026, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 97, 1731322488436609027, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 98, 1731322488436609028, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 99, 1731322488436609029, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 89, 1731322488436609030, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 1722242469999517698, 1731322488436609031, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 91, 1731322488436609032, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 94, 1731322488436609033, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 90, 1731322488436609034, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 1, 1731322488436609035, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 101, 1731322488436609036, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 100, 1731322488436609037, 1, '2023-12-03 22:40:22', '2023-12-03 22:40:22');
+INSERT INTO `role_menu` VALUES (33, 1, 1732310295044059138, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 2, 1732310295044059139, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 31, 1732310295044059140, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 32, 1732310295044059141, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 100, 1732310295044059142, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 101, 1732310295044059143, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 3, 1732310295044059144, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 70, 1732310295044059145, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 71, 1732310295044059146, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 5, 1732310295044059147, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 76, 1732310295044059148, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 77, 1732310295044059149, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 89, 1732310295044059150, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 1722242469999517698, 1732310295044059151, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 91, 1732310295044059152, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 94, 1732310295044059153, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 90, 1732310295044059154, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 95, 1732310295044059155, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 96, 1732310295044059156, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 97, 1732310295044059157, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 98, 1732310295044059158, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 99, 1732310295044059159, 1, '2023-12-06 16:05:34', '2023-12-06 16:05:34');
+INSERT INTO `role_menu` VALUES (33, 1, 1732311721749164034, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 2, 1732311721749164035, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 31, 1732311721749164036, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 32, 1732311721749164037, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 100, 1732311721782718466, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 101, 1732311721782718467, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 3, 1732311721782718468, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 70, 1732311721782718469, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 5, 1732311721782718470, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 76, 1732311721782718471, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 77, 1732311721782718472, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 89, 1732311721782718473, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 1722242469999517698, 1732311721782718474, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 91, 1732311721782718475, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 94, 1732311721782718476, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 90, 1732311721782718477, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 95, 1732311721782718478, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 96, 1732311721782718479, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 97, 1732311721782718480, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 98, 1732311721782718481, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 99, 1732311721782718482, 1, '2023-12-06 16:11:14', '2023-12-06 16:11:14');
+INSERT INTO `role_menu` VALUES (33, 1, 1732311764476538881, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 2, 1732311764543647746, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 31, 1732311764543647747, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 32, 1732311764543647748, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 100, 1732311764543647749, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 101, 1732311764543647750, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 3, 1732311764543647751, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 71, 1732311764543647752, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 5, 1732311764543647753, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 76, 1732311764543647754, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 77, 1732311764543647755, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 89, 1732311764543647756, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 1722242469999517698, 1732311764543647757, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 91, 1732311764543647758, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 94, 1732311764543647759, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 90, 1732311764543647760, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 95, 1732311764543647761, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 96, 1732311764543647762, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 97, 1732311764543647763, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 98, 1732311764543647764, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 99, 1732311764543647765, 1, '2023-12-06 16:11:24', '2023-12-06 16:11:24');
+INSERT INTO `role_menu` VALUES (33, 1, 1732311815256977410, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 2, 1732311815256977411, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 31, 1732311815256977412, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 32, 1732311815256977413, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 100, 1732311815256977414, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 101, 1732311815256977415, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 3, 1732311815256977416, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 70, 1732311815256977417, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 5, 1732311815256977418, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 76, 1732311815256977419, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 77, 1732311815256977420, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 89, 1732311815256977421, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 1722242469999517698, 1732311815256977422, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 91, 1732311815256977423, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 94, 1732311815256977424, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 90, 1732311815256977425, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 95, 1732311815256977426, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 96, 1732311815256977427, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 97, 1732311815256977428, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 98, 1732311815256977429, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 99, 1732311815256977430, 1, '2023-12-06 16:11:36', '2023-12-06 16:11:36');
+INSERT INTO `role_menu` VALUES (33, 1, 1732311877680803842, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 2, 1732311877680803843, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 31, 1732311877680803844, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 32, 1732311877680803845, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 100, 1732311877680803846, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 101, 1732311877680803847, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 3, 1732311877680803848, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 70, 1732311877680803849, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 71, 1732311877680803850, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 5, 1732311877680803851, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 76, 1732311877680803852, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 77, 1732311877680803853, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 89, 1732311877680803854, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 1722242469999517698, 1732311877680803855, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 91, 1732311877680803856, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 94, 1732311877680803857, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 90, 1732311877680803858, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 95, 1732311877680803859, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 96, 1732311877680803860, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 97, 1732311877680803861, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 98, 1732311877680803862, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
+INSERT INTO `role_menu` VALUES (33, 99, 1732311877680803863, 0, '2023-12-06 16:11:51', '2023-12-06 16:11:51');
 
 -- ----------------------------
 -- Table structure for signature_record
@@ -1148,105 +1256,6 @@ CREATE TABLE `user_field`  (
 -- ----------------------------
 -- Records of user_field
 -- ----------------------------
-INSERT INTO `user_field` VALUES (17, '哈哈', 1, '2023-06-10 18:48:33', '2023-06-10 18:48:35', 'Number', 1, NULL, 'asdfas');
-INSERT INTO `user_field` VALUES (18, 'a', 1, '2023-07-17 23:46:12', '2023-07-17 23:46:12', 'Number', 1, '[]', 'cxygzl_087646546015');
-INSERT INTO `user_field` VALUES (19, 'b', 1, '2023-07-17 23:46:12', '2023-07-17 23:46:12', 'Input', 0, '[]', 'cxygzl_087671491569');
-INSERT INTO `user_field` VALUES (20, 'a', 1, '2023-07-17 23:46:59', '2023-07-17 23:46:59', 'Number', 1, '[]', 'cxygzl_087646546015');
-INSERT INTO `user_field` VALUES (21, 'b', 1, '2023-07-17 23:46:59', '2023-07-17 23:46:59', 'Input', 0, '[]', 'cxygzl_087671491569');
-INSERT INTO `user_field` VALUES (22, 'c', 1, '2023-07-17 23:46:59', '2023-07-17 23:46:59', 'Time', 0, '[]', 'cxygzl_088003845841');
-INSERT INTO `user_field` VALUES (23, 'd', 1, '2023-07-17 23:46:59', '2023-07-17 23:46:59', 'Select', 0, '[{\"key\":\"1\",\"value\":\"a收到\"},{\"key\":\"2\",\"value\":\"阿斯蒂芬\"}]', 'cxygzl_088052122430');
-INSERT INTO `user_field` VALUES (24, 'a', 1, '2023-07-17 23:49:04', '2023-07-17 23:49:04', 'Number', 1, '[]', 'cxygzl_087646546015');
-INSERT INTO `user_field` VALUES (25, 'b', 1, '2023-07-17 23:49:04', '2023-07-17 23:49:04', 'Input', 0, '[]', 'cxygzl_087671491569');
-INSERT INTO `user_field` VALUES (26, 'c', 1, '2023-07-17 23:49:04', '2023-07-17 23:49:04', 'Time', 1, '[]', 'cxygzl_088003845841');
-INSERT INTO `user_field` VALUES (27, 'd', 1, '2023-07-17 23:49:04', '2023-07-17 23:49:04', 'Select', 0, '[{\"key\":\"1\",\"value\":\"a收到\"},{\"key\":\"2\",\"value\":\"阿斯蒂芬\"}]', 'cxygzl_088052122430');
-INSERT INTO `user_field` VALUES (28, 'a', 1, '2023-07-17 23:50:01', '2023-07-17 23:50:01', 'Number', 1, '[]', 'cxygzl_087646546015');
-INSERT INTO `user_field` VALUES (29, 'c', 1, '2023-07-17 23:50:01', '2023-07-17 23:50:01', 'Time', 1, '[]', 'cxygzl_088003845841');
-INSERT INTO `user_field` VALUES (30, 'd', 1, '2023-07-17 23:50:01', '2023-07-17 23:50:01', 'Select', 0, '[{\"key\":\"1\",\"value\":\"a收到\"},{\"key\":\"2\",\"value\":\"阿斯蒂芬\"}]', 'cxygzl_088052122430');
-INSERT INTO `user_field` VALUES (31, 'a', 1, '2023-07-17 23:50:06', '2023-07-17 23:50:06', 'Number', 1, '[]', 'cxygzl_087646546015');
-INSERT INTO `user_field` VALUES (32, 'c', 1, '2023-07-17 23:50:06', '2023-07-17 23:50:06', 'Time', 0, '[]', 'cxygzl_088003845841');
-INSERT INTO `user_field` VALUES (33, 'd', 1, '2023-07-17 23:50:06', '2023-07-17 23:50:06', 'Select', 0, '[{\"key\":\"1\",\"value\":\"a收到\"},{\"key\":\"2\",\"value\":\"阿斯蒂芬\"}]', 'cxygzl_088052122430');
-INSERT INTO `user_field` VALUES (34, '数字', 1, '2023-07-20 21:15:51', '2023-07-20 21:15:51', 'Number', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (35, '单行文本', 1, '2023-07-20 21:15:51', '2023-07-20 21:15:51', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (36, '数字', 1, '2023-07-20 22:39:01', '2023-07-20 22:39:01', 'Number', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (37, '单行文本', 1, '2023-07-20 22:39:01', '2023-07-20 22:39:01', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (38, '单选', 1, '2023-07-20 22:39:01', '2023-07-20 22:39:01', 'Select', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"啊啊\"},{\"key\":\"2\",\"value\":\"版本\"}],\"radixNum\":0}', 'cxygzl_639227109812');
-INSERT INTO `user_field` VALUES (39, '数字', 1, '2023-07-20 23:18:26', '2023-07-20 23:18:26', 'Number', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (40, '单行文本', 1, '2023-07-20 23:18:26', '2023-07-20 23:18:26', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (41, '单选', 1, '2023-07-20 23:18:26', '2023-07-20 23:18:26', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (42, '数字', 1, '2023-07-21 23:07:22', '2023-07-21 23:07:22', 'Number', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (43, '单行文本', 1, '2023-07-21 23:07:22', '2023-07-21 23:07:22', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (44, '单选', 1, '2023-07-21 23:07:23', '2023-07-21 23:07:23', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (45, '数字', 1, '2023-07-21 23:18:48', '2023-07-21 23:18:48', 'Number', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (46, '单行文本', 1, '2023-07-21 23:18:48', '2023-07-21 23:18:48', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (47, '单选', 1, '2023-07-21 23:18:48', '2023-07-21 23:18:48', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (48, '日期', 1, '2023-07-21 23:18:48', '2023-07-21 23:18:48', 'Date', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526833808878');
-INSERT INTO `user_field` VALUES (49, '日期时间', 1, '2023-07-21 23:18:48', '2023-07-21 23:18:48', 'DateTime', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526917176344');
-INSERT INTO `user_field` VALUES (50, '时间', 1, '2023-07-21 23:18:48', '2023-07-21 23:18:48', 'Time', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526978033309');
-INSERT INTO `user_field` VALUES (51, '多选', 1, '2023-07-21 23:18:48', '2023-07-21 23:18:48', 'MultiSelect', 0, '{\"options\":[{\"key\":\"a\",\"value\":\"aa\"},{\"key\":\"b\",\"value\":\"bb\"}],\"radixNum\":0}', 'cxygzl_527041476634');
-INSERT INTO `user_field` VALUES (52, '数字', 1, '2023-07-21 23:35:40', '2023-07-21 23:35:40', 'Number', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (53, '单行文本', 1, '2023-07-21 23:35:40', '2023-07-21 23:35:40', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (54, '单选', 1, '2023-07-21 23:35:40', '2023-07-21 23:35:40', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (55, '日期', 1, '2023-07-21 23:35:40', '2023-07-21 23:35:40', 'Date', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526833808878');
-INSERT INTO `user_field` VALUES (56, '日期时间', 1, '2023-07-21 23:35:40', '2023-07-21 23:35:40', 'DateTime', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526917176344');
-INSERT INTO `user_field` VALUES (57, '时间', 1, '2023-07-21 23:35:40', '2023-07-21 23:35:40', 'Time', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526978033309');
-INSERT INTO `user_field` VALUES (58, '多选', 1, '2023-07-21 23:35:40', '2023-07-21 23:35:40', 'MultiSelect', 0, '{\"options\":[{\"key\":\"a\",\"value\":\"aa\"},{\"key\":\"b\",\"value\":\"bb\"}],\"radixNum\":0}', 'cxygzl_527041476634');
-INSERT INTO `user_field` VALUES (59, '金额', 1, '2023-07-21 23:35:40', '2023-07-21 23:35:40', 'Number', 0, '{\"options\":[],\"radixNum\":4}', 'cxygzl_537339762010');
-INSERT INTO `user_field` VALUES (60, '年龄', 1, '2023-07-21 23:43:04', '2023-07-21 23:43:04', 'Number', 0, '{\"options\":[],\"radixNum\":2}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (61, '单行文本', 1, '2023-07-21 23:43:04', '2023-07-21 23:43:04', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (62, '单选', 1, '2023-07-21 23:43:04', '2023-07-21 23:43:04', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (63, '日期', 1, '2023-07-21 23:43:04', '2023-07-21 23:43:04', 'Date', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526833808878');
-INSERT INTO `user_field` VALUES (64, '日期时间', 1, '2023-07-21 23:43:04', '2023-07-21 23:43:04', 'DateTime', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526917176344');
-INSERT INTO `user_field` VALUES (65, '时间', 1, '2023-07-21 23:43:04', '2023-07-21 23:43:04', 'Time', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526978033309');
-INSERT INTO `user_field` VALUES (66, '多选', 1, '2023-07-21 23:43:04', '2023-07-21 23:43:04', 'MultiSelect', 0, '{\"options\":[{\"key\":\"a\",\"value\":\"aa\"},{\"key\":\"b\",\"value\":\"bb\"}],\"radixNum\":0}', 'cxygzl_527041476634');
-INSERT INTO `user_field` VALUES (67, '金额', 1, '2023-07-21 23:43:04', '2023-07-21 23:43:04', 'Number', 0, '{\"options\":[],\"radixNum\":1}', 'cxygzl_537339762010');
-INSERT INTO `user_field` VALUES (68, '年龄', 1, '2023-07-21 23:43:14', '2023-07-21 23:43:14', 'Number', 0, '{\"options\":[],\"radixNum\":2}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (69, '单行文本', 1, '2023-07-21 23:43:14', '2023-07-21 23:43:14', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (70, '单选', 1, '2023-07-21 23:43:14', '2023-07-21 23:43:14', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (71, '日期', 1, '2023-07-21 23:43:14', '2023-07-21 23:43:14', 'Date', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526833808878');
-INSERT INTO `user_field` VALUES (72, '日期时间', 1, '2023-07-21 23:43:14', '2023-07-21 23:43:14', 'DateTime', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526917176344');
-INSERT INTO `user_field` VALUES (73, '时间', 1, '2023-07-21 23:43:14', '2023-07-21 23:43:14', 'Time', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526978033309');
-INSERT INTO `user_field` VALUES (74, '多选', 1, '2023-07-21 23:43:14', '2023-07-21 23:43:14', 'MultiSelect', 0, '{\"options\":[{\"key\":\"a\",\"value\":\"aa\"},{\"key\":\"b\",\"value\":\"bb\"}],\"radixNum\":0}', 'cxygzl_527041476634');
-INSERT INTO `user_field` VALUES (75, '金额', 1, '2023-07-21 23:43:14', '2023-07-21 23:43:14', 'Number', 0, '{\"options\":[],\"radixNum\":1}', 'cxygzl_537339762010');
-INSERT INTO `user_field` VALUES (76, '年龄', 1, '2023-07-21 23:45:14', '2023-07-21 23:45:14', 'Number', 0, '{\"options\":[],\"radixNum\":2}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (77, '单行文本', 1, '2023-07-21 23:45:14', '2023-07-21 23:45:14', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (78, '单选', 1, '2023-07-21 23:45:14', '2023-07-21 23:45:14', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (79, '日期', 1, '2023-07-21 23:45:14', '2023-07-21 23:45:14', 'Date', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526833808878');
-INSERT INTO `user_field` VALUES (80, '日期时间', 1, '2023-07-21 23:45:14', '2023-07-21 23:45:14', 'DateTime', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526917176344');
-INSERT INTO `user_field` VALUES (81, '时间', 1, '2023-07-21 23:45:14', '2023-07-21 23:45:14', 'Time', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526978033309');
-INSERT INTO `user_field` VALUES (82, '多选', 1, '2023-07-21 23:45:14', '2023-07-21 23:45:14', 'MultiSelect', 0, '{\"options\":[{\"key\":\"a\",\"value\":\"aa\"},{\"key\":\"b\",\"value\":\"bb\"}],\"radixNum\":0}', 'cxygzl_527041476634');
-INSERT INTO `user_field` VALUES (83, '金额', 1, '2023-07-21 23:45:14', '2023-07-21 23:45:14', 'Number', 0, '{\"options\":[],\"radixNum\":1}', 'cxygzl_537339762010');
-INSERT INTO `user_field` VALUES (84, '年龄', 1, '2023-07-21 23:45:22', '2023-07-21 23:45:22', 'Number', 0, '{\"options\":[],\"radixNum\":2}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (85, '单行文本', 1, '2023-07-21 23:45:22', '2023-07-21 23:45:22', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (86, '单选', 1, '2023-07-21 23:45:22', '2023-07-21 23:45:22', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (87, '日期', 1, '2023-07-21 23:45:22', '2023-07-21 23:45:22', 'Date', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526833808878');
-INSERT INTO `user_field` VALUES (88, '日期时间', 1, '2023-07-21 23:45:22', '2023-07-21 23:45:22', 'DateTime', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526917176344');
-INSERT INTO `user_field` VALUES (89, '时间', 1, '2023-07-21 23:45:22', '2023-07-21 23:45:22', 'Time', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526978033309');
-INSERT INTO `user_field` VALUES (90, '多选', 1, '2023-07-21 23:45:22', '2023-07-21 23:45:22', 'MultiSelect', 0, '{\"options\":[{\"key\":\"a\",\"value\":\"aa\"},{\"key\":\"b\",\"value\":\"bb\"}],\"radixNum\":0}', 'cxygzl_527041476634');
-INSERT INTO `user_field` VALUES (91, '金额', 1, '2023-07-21 23:45:22', '2023-07-21 23:45:22', 'Number', 0, '{\"options\":[],\"radixNum\":1}', 'cxygzl_537339762010');
-INSERT INTO `user_field` VALUES (92, '年龄', 1, '2023-07-21 23:45:38', '2023-07-21 23:45:38', 'Number', 0, '{\"options\":[],\"radixNum\":2}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (93, '单行文本', 1, '2023-07-21 23:45:38', '2023-07-21 23:45:38', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (94, '单选', 1, '2023-07-21 23:45:38', '2023-07-21 23:45:38', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (95, '日期', 1, '2023-07-21 23:45:38', '2023-07-21 23:45:38', 'Date', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526833808878');
-INSERT INTO `user_field` VALUES (96, '日期时间', 1, '2023-07-21 23:45:38', '2023-07-21 23:45:38', 'DateTime', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526917176344');
-INSERT INTO `user_field` VALUES (97, '时间', 1, '2023-07-21 23:45:38', '2023-07-21 23:45:38', 'Time', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526978033309');
-INSERT INTO `user_field` VALUES (98, '多选', 1, '2023-07-21 23:45:38', '2023-07-21 23:45:38', 'MultiSelect', 0, '{\"options\":[{\"key\":\"a\",\"value\":\"aa\"},{\"key\":\"b\",\"value\":\"bb\"}],\"radixNum\":0}', 'cxygzl_527041476634');
-INSERT INTO `user_field` VALUES (99, '金额', 1, '2023-07-21 23:45:38', '2023-07-21 23:45:38', 'Number', 0, '{\"options\":[],\"radixNum\":1}', 'cxygzl_537339762010');
-INSERT INTO `user_field` VALUES (100, '年龄', 1, '2023-07-21 23:45:40', '2023-07-21 23:45:40', 'Number', 0, '{\"options\":[],\"radixNum\":2}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (101, '单行文本', 1, '2023-07-21 23:45:40', '2023-07-21 23:45:40', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (102, '单选', 1, '2023-07-21 23:45:40', '2023-07-21 23:45:40', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (103, '日期', 1, '2023-07-21 23:45:40', '2023-07-21 23:45:40', 'Date', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526833808878');
-INSERT INTO `user_field` VALUES (104, '日期时间', 1, '2023-07-21 23:45:40', '2023-07-21 23:45:40', 'DateTime', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526917176344');
-INSERT INTO `user_field` VALUES (105, '时间', 1, '2023-07-21 23:45:40', '2023-07-21 23:45:40', 'Time', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526978033309');
-INSERT INTO `user_field` VALUES (106, '多选', 1, '2023-07-21 23:45:40', '2023-07-21 23:45:40', 'MultiSelect', 0, '{\"options\":[{\"key\":\"a\",\"value\":\"aa\"},{\"key\":\"b\",\"value\":\"bb\"}],\"radixNum\":0}', 'cxygzl_527041476634');
-INSERT INTO `user_field` VALUES (107, '金额', 1, '2023-07-21 23:45:40', '2023-07-21 23:45:40', 'Number', 0, '{\"options\":[],\"radixNum\":1}', 'cxygzl_537339762010');
-INSERT INTO `user_field` VALUES (108, '年龄', 0, '2023-07-21 23:47:43', '2023-07-21 23:47:43', 'Number', 0, '{\"options\":[],\"radixNum\":2}', 'cxygzl_589340798480');
-INSERT INTO `user_field` VALUES (109, '单行文本', 0, '2023-07-21 23:47:43', '2023-07-21 23:47:43', 'Input', 1, '{\"options\":[],\"radixNum\":0}', 'cxygzl_589401979402');
-INSERT INTO `user_field` VALUES (110, '单选', 0, '2023-07-21 23:47:43', '2023-07-21 23:47:43', 'SingleSelect', 0, '{\"options\":[{\"key\":\"1\",\"value\":\"给各个\"},{\"key\":\"2\",\"value\":\"订单的\"}],\"radixNum\":0}', 'cxygzl_662901137717');
-INSERT INTO `user_field` VALUES (111, '日期', 0, '2023-07-21 23:47:43', '2023-07-21 23:47:43', 'Date', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526833808878');
-INSERT INTO `user_field` VALUES (112, '日期时间', 0, '2023-07-21 23:47:43', '2023-07-21 23:47:43', 'DateTime', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526917176344');
-INSERT INTO `user_field` VALUES (113, '时间', 0, '2023-07-21 23:47:43', '2023-07-21 23:47:43', 'Time', 0, '{\"options\":[],\"radixNum\":0}', 'cxygzl_526978033309');
-INSERT INTO `user_field` VALUES (114, '多选', 0, '2023-07-21 23:47:43', '2023-07-21 23:47:43', 'MultiSelect', 0, '{\"options\":[{\"key\":\"a\",\"value\":\"aa\"},{\"key\":\"b\",\"value\":\"bb\"}],\"radixNum\":0}', 'cxygzl_527041476634');
-INSERT INTO `user_field` VALUES (115, '金额', 0, '2023-07-21 23:47:43', '2023-07-21 23:47:43', 'Number', 0, '{\"options\":[],\"radixNum\":6}', 'cxygzl_537339762010');
 
 -- ----------------------------
 -- Table structure for user_field_data
@@ -1267,105 +1276,6 @@ CREATE TABLE `user_field_data`  (
 -- ----------------------------
 -- Records of user_field_data
 -- ----------------------------
-INSERT INTO `user_field_data` VALUES (30, 15, 1, '2023-07-20 21:19:58', '2023-07-20 21:19:58', '啊啊', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (31, 15, 1, '2023-07-20 21:20:04', '2023-07-20 21:20:04', '2', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (32, 15, 1, '2023-07-20 21:20:04', '2023-07-20 21:20:04', '啊啊', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (33, 13, 1, '2023-07-20 23:49:05', '2023-07-20 23:49:05', '3', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (34, 13, 1, '2023-07-20 23:49:05', '2023-07-20 23:49:05', '啊333', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (35, 13, 1, '2023-07-20 23:49:05', '2023-07-20 23:49:05', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (36, 15, 1, '2023-07-20 23:49:29', '2023-07-20 23:49:29', '2', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (37, 15, 1, '2023-07-20 23:49:29', '2023-07-20 23:49:29', '啊啊', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (38, 15, 1, '2023-07-20 23:49:29', '2023-07-20 23:49:29', '2', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (39, 13, 1, '2023-07-21 22:55:31', '2023-07-21 22:55:31', '3', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (40, 13, 1, '2023-07-21 22:55:31', '2023-07-21 22:55:31', '44', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (41, 13, 1, '2023-07-21 22:55:31', '2023-07-21 22:55:31', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (42, 13, 1, '2023-07-21 23:03:33', '2023-07-21 23:03:33', '3', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (43, 13, 1, '2023-07-21 23:03:33', '2023-07-21 23:03:33', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (44, 13, 1, '2023-07-21 23:03:33', '2023-07-21 23:03:33', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (45, 13, 1, '2023-07-21 23:07:02', '2023-07-21 23:07:02', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (46, 13, 1, '2023-07-21 23:07:02', '2023-07-21 23:07:02', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (47, 13, 1, '2023-07-21 23:07:02', '2023-07-21 23:07:02', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (48, 13, 1, '2023-07-21 23:19:07', '2023-07-21 23:19:07', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (49, 13, 1, '2023-07-21 23:19:07', '2023-07-21 23:19:07', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (50, 13, 1, '2023-07-21 23:19:07', '2023-07-21 23:19:07', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (51, 13, 1, '2023-07-21 23:19:07', '2023-07-21 23:19:07', '2023-07-20T16:00:00.000Z', 'cxygzl_526833808878');
-INSERT INTO `user_field_data` VALUES (52, 13, 1, '2023-07-21 23:19:07', '2023-07-21 23:19:07', '2023-07-21T15:18:58.000Z', 'cxygzl_526917176344');
-INSERT INTO `user_field_data` VALUES (53, 13, 1, '2023-07-21 23:19:07', '2023-07-21 23:19:07', '2023-07-21T15:18:52.263Z', 'cxygzl_526978033309');
-INSERT INTO `user_field_data` VALUES (54, 13, 1, '2023-07-21 23:19:07', '2023-07-21 23:19:07', '[\"a\",\"b\"]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (55, 13, 1, '2023-07-21 23:22:42', '2023-07-21 23:22:42', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (56, 13, 1, '2023-07-21 23:22:42', '2023-07-21 23:22:42', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (57, 13, 1, '2023-07-21 23:22:42', '2023-07-21 23:22:42', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (58, 13, 1, '2023-07-21 23:22:42', '2023-07-21 23:22:42', '2023-07-20T16:00:00.000Z', 'cxygzl_526833808878');
-INSERT INTO `user_field_data` VALUES (59, 13, 1, '2023-07-21 23:22:42', '2023-07-21 23:22:42', '2023-07-21T15:18:58.000Z', 'cxygzl_526917176344');
-INSERT INTO `user_field_data` VALUES (60, 13, 1, '2023-07-21 23:22:42', '2023-07-21 23:22:42', '2023-07-21T15:18:52.263Z', 'cxygzl_526978033309');
-INSERT INTO `user_field_data` VALUES (61, 13, 1, '2023-07-21 23:22:42', '2023-07-21 23:22:42', '[\"a\",\"b\"]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (62, 13, 1, '2023-07-21 23:23:13', '2023-07-21 23:23:13', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (63, 13, 1, '2023-07-21 23:23:13', '2023-07-21 23:23:13', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (64, 13, 1, '2023-07-21 23:23:13', '2023-07-21 23:23:13', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (65, 13, 1, '2023-07-21 23:23:13', '2023-07-21 23:23:13', '2023-07-19', 'cxygzl_526833808878');
-INSERT INTO `user_field_data` VALUES (66, 13, 1, '2023-07-21 23:23:13', '2023-07-21 23:23:13', '2023-07-21 23:23:03', 'cxygzl_526917176344');
-INSERT INTO `user_field_data` VALUES (67, 13, 1, '2023-07-21 23:23:13', '2023-07-21 23:23:13', '20:03:07', 'cxygzl_526978033309');
-INSERT INTO `user_field_data` VALUES (68, 13, 1, '2023-07-21 23:23:13', '2023-07-21 23:23:13', '[\"\\\"a\\\"\",\"\\\"b\\\"\"]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (69, 13, 1, '2023-07-21 23:24:17', '2023-07-21 23:24:17', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (70, 13, 1, '2023-07-21 23:24:17', '2023-07-21 23:24:17', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (71, 13, 1, '2023-07-21 23:24:17', '2023-07-21 23:24:17', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (72, 13, 1, '2023-07-21 23:24:17', '2023-07-21 23:24:17', '2023-07-21', 'cxygzl_526833808878');
-INSERT INTO `user_field_data` VALUES (73, 13, 1, '2023-07-21 23:24:17', '2023-07-21 23:24:17', '2023-07-21 23:23:03', 'cxygzl_526917176344');
-INSERT INTO `user_field_data` VALUES (74, 13, 1, '2023-07-21 23:24:17', '2023-07-21 23:24:17', '20:03:07', 'cxygzl_526978033309');
-INSERT INTO `user_field_data` VALUES (75, 13, 1, '2023-07-21 23:24:17', '2023-07-21 23:24:17', '[\"\\\"\\\\\\\"a\\\\\\\"\\\"\",\"\\\"\\\\\\\"b\\\\\\\"\\\"\"]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (76, 13, 1, '2023-07-21 23:27:58', '2023-07-21 23:27:58', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (77, 13, 1, '2023-07-21 23:27:58', '2023-07-21 23:27:58', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (78, 13, 1, '2023-07-21 23:27:58', '2023-07-21 23:27:58', '2', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (79, 13, 1, '2023-07-21 23:27:58', '2023-07-21 23:27:58', '2023-07-21', 'cxygzl_526833808878');
-INSERT INTO `user_field_data` VALUES (80, 13, 1, '2023-07-21 23:27:58', '2023-07-21 23:27:58', '2023-07-21 23:23:03', 'cxygzl_526917176344');
-INSERT INTO `user_field_data` VALUES (81, 13, 1, '2023-07-21 23:27:58', '2023-07-21 23:27:58', '20:03:07', 'cxygzl_526978033309');
-INSERT INTO `user_field_data` VALUES (82, 13, 1, '2023-07-21 23:27:58', '2023-07-21 23:27:58', '[\"\\\"\\\\\\\"\\\\\\\\\\\\\\\"a\\\\\\\\\\\\\\\"\\\\\\\"\\\"\",\"\\\"\\\\\\\"\\\\\\\\\\\\\\\"b\\\\\\\\\\\\\\\"\\\\\\\"\\\"\"]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (83, 13, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (84, 13, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (85, 13, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', '2', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (86, 13, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', '2023-07-21', 'cxygzl_526833808878');
-INSERT INTO `user_field_data` VALUES (87, 13, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', '2023-07-21 23:23:03', 'cxygzl_526917176344');
-INSERT INTO `user_field_data` VALUES (88, 13, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', '20:03:07', 'cxygzl_526978033309');
-INSERT INTO `user_field_data` VALUES (89, 13, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', '[]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (90, 13, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', '6', 'cxygzl_537339762010');
-INSERT INTO `user_field_data` VALUES (91, 15, 1, '2023-07-26 21:40:43', '2023-07-26 21:40:43', '2', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (92, 15, 1, '2023-07-26 21:40:43', '2023-07-26 21:40:43', '啊啊', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (93, 15, 1, '2023-07-26 21:40:43', '2023-07-26 21:40:43', '2', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (94, 15, 1, '2023-07-26 21:40:43', '2023-07-26 21:40:43', '[]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (95, 15, 1, '2023-07-26 21:51:42', '2023-07-26 21:51:42', '2', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (96, 15, 1, '2023-07-26 21:51:42', '2023-07-26 21:51:42', '啊啊', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (97, 15, 1, '2023-07-26 21:51:42', '2023-07-26 21:51:42', '2', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (98, 15, 1, '2023-07-26 21:51:42', '2023-07-26 21:51:42', '[]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (99, 13, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (100, 13, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (101, 13, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', '2', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (102, 13, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', '2023-07-21', 'cxygzl_526833808878');
-INSERT INTO `user_field_data` VALUES (103, 13, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', '2023-07-21 23:23:03', 'cxygzl_526917176344');
-INSERT INTO `user_field_data` VALUES (104, 13, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', '20:03:07', 'cxygzl_526978033309');
-INSERT INTO `user_field_data` VALUES (105, 13, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', '[\"a\",\"b\"]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (106, 13, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', '6', 'cxygzl_537339762010');
-INSERT INTO `user_field_data` VALUES (107, 13, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (108, 13, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (109, 13, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (110, 13, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', '2023-07-21', 'cxygzl_526833808878');
-INSERT INTO `user_field_data` VALUES (111, 13, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', '2023-07-21 23:23:03', 'cxygzl_526917176344');
-INSERT INTO `user_field_data` VALUES (112, 13, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', '20:03:07', 'cxygzl_526978033309');
-INSERT INTO `user_field_data` VALUES (113, 13, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', '[\"\\\"a\\\"\",\"\\\"b\\\"\"]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (114, 13, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', '6', 'cxygzl_537339762010');
-INSERT INTO `user_field_data` VALUES (115, 12, 0, '2023-07-30 00:51:57', '2023-07-30 00:51:57', '234', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (116, 12, 0, '2023-07-30 00:51:57', '2023-07-30 00:51:57', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (117, 13, 0, '2023-08-13 20:46:12', '2023-08-13 20:46:12', '1', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (118, 13, 0, '2023-08-13 20:46:12', '2023-08-13 20:46:12', '441', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (119, 13, 0, '2023-08-13 20:46:12', '2023-08-13 20:46:12', '1', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (120, 13, 0, '2023-08-13 20:46:12', '2023-08-13 20:46:12', '2023-07-21', 'cxygzl_526833808878');
-INSERT INTO `user_field_data` VALUES (121, 13, 0, '2023-08-13 20:46:12', '2023-08-13 20:46:12', '2023-07-21 23:23:03', 'cxygzl_526917176344');
-INSERT INTO `user_field_data` VALUES (122, 13, 0, '2023-08-13 20:46:12', '2023-08-13 20:46:12', '20:03:07', 'cxygzl_526978033309');
-INSERT INTO `user_field_data` VALUES (123, 13, 0, '2023-08-13 20:46:12', '2023-08-13 20:46:12', '[]', 'cxygzl_527041476634');
-INSERT INTO `user_field_data` VALUES (124, 13, 0, '2023-08-13 20:46:12', '2023-08-13 20:46:12', '6', 'cxygzl_537339762010');
-INSERT INTO `user_field_data` VALUES (125, 15, 0, '2023-08-13 20:54:06', '2023-08-13 20:54:06', '2', 'cxygzl_589340798480');
-INSERT INTO `user_field_data` VALUES (126, 15, 0, '2023-08-13 20:54:06', '2023-08-13 20:54:06', '啊啊', 'cxygzl_589401979402');
-INSERT INTO `user_field_data` VALUES (127, 15, 0, '2023-08-13 20:54:06', '2023-08-13 20:54:06', '2', 'cxygzl_662901137717');
-INSERT INTO `user_field_data` VALUES (128, 15, 0, '2023-08-13 20:54:06', '2023-08-13 20:54:06', '[]', 'cxygzl_527041476634');
 
 -- ----------------------------
 -- Table structure for user_role
