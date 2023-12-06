@@ -1,9 +1,15 @@
 package com.cxygzl.biz.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.cxygzl.biz.entity.Message;
 import com.cxygzl.biz.service.IMessageService;
 import com.cxygzl.common.config.NotWriteLogAnno;
 import com.cxygzl.common.dto.MessageDto;
 import com.cxygzl.common.dto.R;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,8 +18,9 @@ import javax.annotation.Resource;
 /**
  * 消息控制器
  */
+@Api(value = "message", tags = {"消息控制器"})
 @RestController
-@RequestMapping(value = {"message", "api/message"})
+@RequestMapping(value = {"message"})
 public class MessageController {
 
     @Resource
@@ -21,8 +28,9 @@ public class MessageController {
 
 
     /**
-     * 未读数量
+     * 获取未读数量
      */
+    @ApiOperation(value = "获取未读数量", notes = "获取未读数量", httpMethod = "GET")
     @NotWriteLogAnno(printResultLog = false)
     @SneakyThrows
     @GetMapping("/unreadNum")
@@ -36,8 +44,12 @@ public class MessageController {
      * @param pageDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "MessageDto", name = "pageDto", value = "", required = true)
+    })
+    @ApiOperation(value = "查询列表", notes = "查询列表", httpMethod = "POST")
     @PostMapping("queryList")
-    public R queryList(@RequestBody MessageDto pageDto) {
+    public R<Page<Message>> queryList(@RequestBody MessageDto pageDto) {
         return messageService.queryList(pageDto);
     }
 
@@ -47,6 +59,10 @@ public class MessageController {
      * @param messageDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "MessageDto", name = "messageDto", value = "", required = true)
+    })
+    @ApiOperation(value = "删除消息", notes = "删除消息", httpMethod = "DELETE")
     @DeleteMapping("delete")
     public R delete(@RequestBody com.cxygzl.common.dto.MessageDto messageDto) {
         return messageService.delete(messageDto);
@@ -58,6 +74,10 @@ public class MessageController {
      * @param messageDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "MessageDto", name = "messageDto", value = "", required = true)
+    })
+    @ApiOperation(value = "置为已读", notes = "置为已读", httpMethod = "POST")
     @PostMapping("read")
     public R read(@RequestBody com.cxygzl.common.dto.MessageDto messageDto) {
         return messageService.read(messageDto);

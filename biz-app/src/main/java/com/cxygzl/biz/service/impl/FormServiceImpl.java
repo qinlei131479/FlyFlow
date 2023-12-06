@@ -66,7 +66,7 @@ public class FormServiceImpl implements IFormService {
      * @return
      */
     @Override
-    public Object selectOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
+    public R selectOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
 
         String remoteUrl = formRemoteSelectOptionParamVo.getRemoteUrl();
         String s = HttpUtil.post(remoteUrl, "");
@@ -84,11 +84,10 @@ public class FormServiceImpl implements IFormService {
      * 获取表单数据
      *
      * @param taskDto
-     * @param handleForm
      * @return
      */
     @Override
-    public R getFormList(QueryFormListParamVo taskDto, boolean handleForm1) {
+    public R<List<FormItemVO>> getFormList(QueryFormListParamVo taskDto) {
         String processInstanceId = taskDto.getProcessInstanceId();
         String flowId = taskDto.getFlowId();
         String taskId = taskDto.getTaskId();
@@ -125,7 +124,7 @@ public class FormServiceImpl implements IFormService {
      * @return
      */
     @Override
-    public R dynamicFormList(QueryFormListParamVo taskDto) {
+    public R<List<FormItemVO>> dynamicFormList(QueryFormListParamVo taskDto) {
         String flowId = taskDto.getFlowId();
         String processInstanceId = taskDto.getProcessInstanceId();
         String taskId = taskDto.getTaskId();

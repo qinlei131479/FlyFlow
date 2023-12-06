@@ -15,7 +15,8 @@ import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.DataUtil;
 import com.cxygzl.biz.utils.DeptUtil;
-import com.cxygzl.biz.vo.OrgTreeVo;
+import com.cxygzl.biz.vo.OrgDataVo;
+import com.cxygzl.biz.vo.OrgSelectShowVo;
 import com.cxygzl.biz.vo.UserFieldDataVo;
 import com.cxygzl.biz.vo.UserBizVO;
 import com.cxygzl.common.constants.NodeUserTypeEnum;
@@ -67,84 +68,87 @@ public class OrgServiceImpl implements IOrgService {
      * @return 组织架构树数据
      */
     @Override
-    public R getOrgTreeData(String deptId, String type, Boolean showLeave) {
-        List<OrgTreeVo> orgs = new LinkedList<>();
+    public R<OrgSelectShowVo.OrgSelectShowVoBuilder> getOrgTreeData(String deptId, String type, Boolean showLeave) {
 
         if (StrUtil.equals(type, NodeUserTypeEnum.ROLE.getKey())) {
             //角色
 
             List<RoleDto> roleList = ApiStrategyFactory.getStrategy().loadAllRole();
 
+            List<OrgDataVo> orgs = new LinkedList<>();
 
             for (RoleDto role : roleList) {
-                OrgTreeVo orgTreeVo = new OrgTreeVo();
-                orgTreeVo.setId(role.getId());
-                orgTreeVo.setName(role.getName());
-                orgTreeVo.setStatus(role.getStatus());
-                orgTreeVo.setType(NodeUserTypeEnum.ROLE.getKey());
-                orgTreeVo.setSelected(false);
-                orgs.add(orgTreeVo);
+                OrgDataVo orgTreeDataVo = new OrgDataVo();
+                orgTreeDataVo.setId(role.getId());
+                orgTreeDataVo.setName(role.getName());
+                orgTreeDataVo.setStatus(role.getStatus());
+                orgTreeDataVo.setType(NodeUserTypeEnum.ROLE.getKey());
+                orgTreeDataVo.setSelected(false);
+                orgs.add(orgTreeDataVo);
             }
+            OrgSelectShowVo.OrgSelectShowVoBuilder builder = OrgSelectShowVo.builder().titleDepartments(new ArrayList<>())
+                    .roleList(orgs)
+                    .childDepartments(orgs)
+                    .employees(new ArrayList<>())
+                    ;
 
-            Dict dict = Dict.create()
-                    .set("roleList", orgs)
-                    .set("childDepartments", orgs)
-                    .set("employees", new ArrayList<>());
 
-            return com.cxygzl.common.dto.R.success(dict);
+            return com.cxygzl.common.dto.R.success(builder);
 
         }
 
-        Dict dict = Dict.create()
-                .set("titleDepartments", new ArrayList<>())
-                .set("roleList", new ArrayList<>())
-                .set("employees", new ArrayList<>());
+        OrgSelectShowVo.OrgSelectShowVoBuilder builder = OrgSelectShowVo.builder().titleDepartments(new ArrayList<>())
+                .roleList(new ArrayList<>())
+                .employees(new ArrayList<>())
+                ;
+
+
 
 
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadAllDept(deptId);
 
         //查询所有部门及员工
         {
-            List deptVoList = new ArrayList();
+            List<OrgDataVo> deptVoList = new ArrayList();
             for (DeptDto dept : deptList) {
-                OrgTreeVo orgTreeVo = new OrgTreeVo();
-                orgTreeVo.setId(dept.getId());
-                orgTreeVo.setName(dept.getName());
-                orgTreeVo.setType(NodeUserTypeEnum.DEPT.getKey());
-                orgTreeVo.setSelected(false);
-                orgTreeVo.setStatus(dept.getStatus());
-                deptVoList.add(orgTreeVo);
+                OrgDataVo orgTreeDataVo = new OrgDataVo();
+                orgTreeDataVo.setId(dept.getId());
+                orgTreeDataVo.setName(dept.getName());
+                orgTreeDataVo.setType(NodeUserTypeEnum.DEPT.getKey());
+                orgTreeDataVo.setSelected(false);
+                orgTreeDataVo.setStatus(dept.getStatus());
+                deptVoList.add(orgTreeDataVo);
             }
-            dict.set("childDepartments", deptVoList);
+            builder=builder.childDepartments(deptVoList);
         }
         if (!StrUtil.equals(type, NodeUserTypeEnum.DEPT.getKey())) {
 
-            List userVoList = new ArrayList();
+            List<OrgDataVo> userVoList = new ArrayList();
 
 
             List<UserDto> userList = ApiStrategyFactory.getStrategy().loadUserByDept((deptId));
 
             for (UserDto user : userList) {
-                OrgTreeVo orgTreeVo = new OrgTreeVo();
-                orgTreeVo.setId(user.getId());
-                orgTreeVo.setName(user.getName());
-                orgTreeVo.setType(NodeUserTypeEnum.USER.getKey());
-                orgTreeVo.setSelected(false);
-                orgTreeVo.setStatus(user.getStatus());
-                orgTreeVo.setAvatar(user.getAvatarUrl());
-                userVoList.add(orgTreeVo);
+                OrgDataVo orgTreeDataVo = new OrgDataVo();
+                orgTreeDataVo.setId(user.getId());
+                orgTreeDataVo.setName(user.getName());
+                orgTreeDataVo.setType(NodeUserTypeEnum.USER.getKey());
+                orgTreeDataVo.setSelected(false);
+                orgTreeDataVo.setStatus(user.getStatus());
+                orgTreeDataVo.setAvatar(user.getAvatarUrl());
+                userVoList.add(orgTreeDataVo);
 
             }
-            dict.set("employees", userVoList);
+            builder= builder.employees(userVoList);
         }
 
         if (StrUtil.isNotBlank(deptId)) {
             List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
             List<DeptDto> depts = DataUtil.selectParentByDept(deptId, allDept);
-            dict.set("titleDepartments", CollUtil.reverse(depts));
+            builder=builder.titleDepartments(CollUtil.reverse(depts));
         }
 
-        return com.cxygzl.common.dto.R.success(dict);
+        return com.cxygzl.common.dto.R.success(builder);
     }
 
 
@@ -154,7 +158,7 @@ public class OrgServiceImpl implements IOrgService {
      * @return
      */
     @Override
-    public com.cxygzl.common.dto.R getOrgTreeDataAll(String keywords, Integer status) {
+    public R getOrgTreeDataAll(String keywords, Integer status) {
 
         List<Dept> deptListDb = deptService.lambdaQuery()
                 .eq(status != null, Dept::getStatus, status)
@@ -221,25 +225,25 @@ public class OrgServiceImpl implements IOrgService {
      * @return 匹配到的用户
      */
     @Override
-    public Object getOrgTreeUser(String userName) {
+    public R<List<OrgDataVo>> getOrgTreeUser(String userName) {
 
         List<UserDto> userList = ApiStrategyFactory.getStrategy().searchUser(userName);
 
-        List<OrgTreeVo> orgTreeVoList = new ArrayList<>();
+        List<OrgDataVo> orgTreeDataVoList = new ArrayList<>();
 
         for (UserDto user : userList) {
-            OrgTreeVo orgTreeVo = new OrgTreeVo();
-            orgTreeVo.setId(user.getId());
-            orgTreeVo.setName(user.getName());
-            orgTreeVo.setType(NodeUserTypeEnum.USER.getKey());
-            orgTreeVo.setAvatar(user.getAvatarUrl());
+            OrgDataVo orgTreeDataVo = new OrgDataVo();
+            orgTreeDataVo.setId(user.getId());
+            orgTreeDataVo.setName(user.getName());
+            orgTreeDataVo.setType(NodeUserTypeEnum.USER.getKey());
+            orgTreeDataVo.setAvatar(user.getAvatarUrl());
 
-            orgTreeVo.setStatus(user.getStatus());
-            orgTreeVoList.add(orgTreeVo);
+            orgTreeDataVo.setStatus(user.getStatus());
+            orgTreeDataVoList.add(orgTreeDataVo);
 
         }
 
-        return com.cxygzl.common.dto.R.success(orgTreeVoList);
+        return com.cxygzl.common.dto.R.success(orgTreeDataVoList);
     }
 
 
@@ -250,7 +254,7 @@ public class OrgServiceImpl implements IOrgService {
      * @return
      */
     @Override
-    public Object delete(Dept dept) {
+    public R delete(Dept dept) {
         long id = dept.getId();
 
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
@@ -335,7 +339,7 @@ public class OrgServiceImpl implements IOrgService {
      * @return
      */
     @Override
-    public Object delete(User user) {
+    public R delete(User user) {
 
         //判断是否有待办任务
         {

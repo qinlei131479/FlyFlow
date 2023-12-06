@@ -94,7 +94,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R index() {
+    public R<IndexPageStatistics> index() {
 
         String userId = StpUtil.getLoginIdAsString();
 
@@ -172,7 +172,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R formatStartNodeShow(NodeFormatParamVo nodeFormatParamVo) {
+    public R<NodeFormatResultVo> formatStartNodeShow(NodeFormatParamVo nodeFormatParamVo) {
 
         String flowId = nodeFormatParamVo.getFlowId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
@@ -301,7 +301,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R queryHeaderShow(QueryFormListParamVo nodeFormatParamVo) {
+    public R<TaskHeaderShowResultVO> queryHeaderShow(QueryFormListParamVo nodeFormatParamVo) {
         String taskId = nodeFormatParamVo.getTaskId();
         String flowId = nodeFormatParamVo.getFlowId();
         Long ccId = nodeFormatParamVo.getCcId();
@@ -347,7 +347,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R queryTaskOperData(String taskId) {
+    public R<TaskOperDataResultVO> queryTaskOperData(String taskId) {
         String userId = StpUtil.getLoginIdAsString();
 
 
@@ -410,7 +410,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R queryPrintData(String processInstanceId) {
+    public R<PrintDataResultVO> queryPrintData(String processInstanceId) {
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId,

@@ -71,6 +71,12 @@ public class LoginServiceImpl implements ILoginService {
         return loginAtWeb(userBizVO, LoginPlatEnum.H5);
     }
 
+    /**
+     * 网页登录
+     * @param userBizVO
+     * @param platform
+     * @return
+     */
     private R loginAtWeb(UserBizVO userBizVO, LoginPlatEnum platform) {
         Object cacheVerifyCode =
                 redisTemplate.opsForValue().get(SecurityConstants.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());

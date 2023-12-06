@@ -74,7 +74,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R queryList(com.cxygzl.common.dto.MessageDto pageDto) {
+    public R<Page<Message>> queryList(com.cxygzl.common.dto.MessageDto pageDto) {
         Page<Message> messagePage = this.lambdaQuery()
                 .eq(Message::getUserId, StpUtil.getLoginIdAsString())
                 .eq(pageDto.getReaded()!=null,Message::getReaded,pageDto.getReaded())

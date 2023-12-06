@@ -33,7 +33,7 @@ public class EasyCaptchaService {
      *
      * @return
      */
-    public R getCaptcha() {
+    public R<CaptchaResult> getCaptcha() {
         // 获取验证码
         Captcha captcha = easyCaptchaProducer.getCaptcha();
         String captchaText = captcha.text(); // 验证码文本

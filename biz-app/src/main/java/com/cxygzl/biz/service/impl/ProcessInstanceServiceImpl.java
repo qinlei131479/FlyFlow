@@ -7,7 +7,6 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
-import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.poi.excel.ExcelWriter;
@@ -18,13 +17,18 @@ import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.service.*;
-import com.cxygzl.biz.utils.*;
-import com.cxygzl.biz.vo.*;
+import com.cxygzl.biz.utils.CoreHttpUtil;
+import com.cxygzl.biz.utils.DataUtil;
+import com.cxygzl.biz.utils.NodeImageUtil;
+import com.cxygzl.biz.vo.ProcessDataQueryVO;
+import com.cxygzl.biz.vo.ProcessInstanceCopyVo;
+import com.cxygzl.biz.vo.ProcessInstanceRecordVO;
 import com.cxygzl.biz.vo.node.NodeImageVO;
-import com.cxygzl.biz.vo.node.NodeVo;
 import com.cxygzl.common.constants.*;
 import com.cxygzl.common.dto.*;
-import com.cxygzl.common.dto.flow.*;
+import com.cxygzl.common.dto.flow.FormItemVO;
+import com.cxygzl.common.dto.flow.Node;
+import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
@@ -32,7 +36,9 @@ import com.cxygzl.common.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
 import org.anyline.service.AnylineService;
-import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -833,186 +839,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         return com.cxygzl.common.dto.R.success(imageVO);
     }
 
-    /**
-     * 格式化流程显示
-     *
-     * @param nodeFormatParamVo
-     * @return
-     */
-    @Override
-    public R formatStartNodeShow(NodeFormatParamVo nodeFormatParamVo) {
-        String flowId = nodeFormatParamVo.getFlowId();
-        String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
-        if (StrUtil.isAllBlank(flowId, processInstanceId)) {
-            return com.cxygzl.common.dto.R.success(new ArrayList<>());
-        }
 
-        String process = null;
-        if (StrUtil.isNotBlank(processInstanceId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,
-                    processInstanceId).one();
-            flowId = processInstanceRecord.getFlowId();
-            process = processInstanceRecord.getProcess();
-
-        }
-        Map<String, Object> paramMap = nodeFormatParamVo.getParamMap();
-        if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
-            String s = CoreHttpUtil.queryTaskVariables(nodeFormatParamVo.getTaskId(), null);
-            com.cxygzl.common.dto.R<Map<String, Object>> r = JsonUtil.parseObject(s,
-                    new JsonUtil.TypeReference<com.cxygzl.common.dto.R<Map<String, Object>>>() {
-                    });
-            if (!r.isOk()) {
-
-                List<ProcessInstanceAssignUserRecord> list = processNodeRecordAssignUserService.lambdaQuery()
-                        .eq(ProcessInstanceAssignUserRecord::getTaskId, nodeFormatParamVo.getTaskId())
-                        .orderByDesc(ProcessInstanceAssignUserRecord::getEndTime)
-                        .list();
-
-                String data = list.get(0).getData();
-                Map<String, Object> variableMap = JsonUtil.parseObject(data, new JsonUtil.TypeReference<Map<String, Object>>() {
-                });
-                if (variableMap == null) {
-                    variableMap = new HashMap<>();
-                }
-                variableMap.putAll(paramMap);
-                paramMap.putAll(variableMap);
-            } else {
-                Map<String, Object> variableMap = r.getData();
-                variableMap.putAll(paramMap);
-                paramMap.putAll(variableMap);
-            }
-
-        } else if (StrUtil.isNotBlank(processInstanceId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,
-                    processInstanceId).one();
-            //任务里没有
-            String formData = processInstanceRecord.getFormData();
-            Map<String, Object> map = JsonUtil.parseObject(formData, new JsonUtil.TypeReference<Map<String, Object>>() {
-            });
-            for (Map.Entry<String, Object> entry : map.entrySet()) {
-                String key = entry.getKey();
-                Object value = entry.getValue();
-                if (paramMap.get(key) == null) {
-                    paramMap.put(key, value);
-                }
-            }
-        }
-
-
-        if (StrUtil.isBlank(process)) {
-            Process oaForms = processService.getByFlowId(flowId);
-            process = oaForms.getProcess();
-        }
-        Node nodeDto = JsonUtil.parseObject(process, Node.class);
-
-        //查询所有的节点
-        List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList = new ArrayList<>();
-        if (StrUtil.isNotBlank(processInstanceId)) {
-            List<ProcessInstanceNodeRecord> list = processNodeRecordService.lambdaQuery().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId).list();
-            processInstanceNodeRecordParamDtoList.addAll(BeanUtil.copyToList(list, ProcessInstanceNodeRecordParamDto.class));
-        }
-        List<NodeVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
-                processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, null);
-
-        return com.cxygzl.common.dto.R.success(processNodeShowDtos);
-    }
-
-    /**
-     * 流程详情
-     *
-     * @param processInstanceId
-     * @return
-     */
-    @Override
-    public R detail(String processInstanceId) {
-
-
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
-
-
-        Process oaForms = processService.getByFlowId(processInstanceRecord.getFlowId());
-        if (oaForms == null) {
-            return com.cxygzl.common.dto.R.fail("流程不存在");
-        }
-
-
-        //发起人变量数据
-        String formData = processInstanceRecord.getFormData();
-        Map<String, Object> variableMap = JsonUtil.parseObject(formData, new JsonUtil.TypeReference<Map<String, Object>>() {
-        });
-        //发起人表单权限
-        String process = oaForms.getProcess();
-        Node nodeDto = JsonUtil.parseObject(process, Node.class);
-        Map<String, String> formPerms1 = nodeDto.getFormPerms();
-
-
-        List<FormItemVO> jsonObjectList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
-        for (FormItemVO formItemVO : jsonObjectList) {
-            String id = formItemVO.getId();
-            String perm = formPerms1.get(id);
-
-            formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? ProcessInstanceConstant.FormPermClass.READ :
-                    (StrUtil.equals(perm, ProcessInstanceConstant.FormPermClass.HIDE) ?
-                            perm : ProcessInstanceConstant.FormPermClass.READ
-                    )
-            );
-
-            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
-                //明细
-
-                List<Map<String, Object>> subParamList = MapUtil.get(variableMap, id, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
-                });
-
-                Object value = formItemVO.getProps().getValue();
-
-                List<List<FormItemVO>> l = new ArrayList<>();
-                for (Map<String, Object> map : subParamList) {
-                    List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
-                    for (FormItemVO itemVO : subItemList) {
-                        Object value1 = map.get(itemVO.getId());
-                        FormUtil.handValue(itemVO, value1);
-
-
-                        String permSub = formPerms1.get(itemVO.getId());
-
-                        itemVO.setPerm(StrUtil.isBlankIfStr(permSub) ? ProcessInstanceConstant.FormPermClass.READ :
-                                (StrUtil.equals(permSub, ProcessInstanceConstant.FormPermClass.HIDE) ?
-                                        permSub : ProcessInstanceConstant.FormPermClass.READ
-                                ));
-
-
-                    }
-                    l.add(subItemList);
-                }
-                formItemVO.getProps().setValue(l);
-
-
-            } else {
-                Object value = variableMap.get(id);
-                FormUtil.handValue(formItemVO, value);
-
-            }
-
-
-        }
-
-
-        UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
-
-        TaskDetailViewVO taskDetailViewVO = TaskDetailViewVO.builder()
-                .formItems(jsonObjectList)
-                .processInstanceId(processInstanceId)
-                .process(oaForms.getProcess())
-                .processName(oaForms.getName())
-                .starterAvatarUrl(starterUser.getAvatarUrl())
-                .starterName(starterUser.getName())
-                .startTime(processInstanceRecord.getCreateTime())
-                .processInstanceStatus(processInstanceRecord.getStatus())
-                .processInstanceResult(processInstanceRecord.getResult())
-                .build();
-
-        return com.cxygzl.common.dto.R.success(taskDetailViewVO);
-    }
 
     /**
      * 导出流程实例数据
@@ -1352,22 +1179,5 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         return listR;
     }
 
-    /**
-     * 删除流程
-     *
-     * @param processInstanceId
-     * @return
-     */
-    @Override
-    public R deleteProcessInstance(String processInstanceId) {
 
-        String userId = StpUtil.getLoginIdAsString();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
-
-        ProcessInstanceParamDto processInstanceParamDto = new ProcessInstanceParamDto();
-        processInstanceParamDto.setProcessInstanceId(processInstanceId);
-        processInstanceParamDto.setReason(StrUtil.format("管理员[{}]删除流程",userDto.getName()));
-        R r = CoreHttpUtil.deleteProcessInstance(processInstanceParamDto);
-        return r;
-    }
 }

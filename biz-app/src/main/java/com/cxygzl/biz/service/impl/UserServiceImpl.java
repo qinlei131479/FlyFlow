@@ -120,7 +120,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
      * @return
      */
     @Override
-    public Object createUser(UserBizVO userBizVO) {
+    public R createUser(UserBizVO userBizVO) {
 
         String phone = userBizVO.getPhone();
         Long count = this.lambdaQuery().eq(User::getPhone, phone).count();
@@ -255,7 +255,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
      * @return
      */
     @Override
-    public Object queryList(UserListQueryVO userListQueryVO) {
+    public R queryList(UserListQueryVO userListQueryVO) {
 
         MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
                 .selectAll(User.class)

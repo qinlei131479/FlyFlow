@@ -1,18 +1,23 @@
 package com.cxygzl.biz.controller;
 
 import com.cxygzl.biz.service.ICombinationGroupService;
+import com.cxygzl.biz.vo.FormGroupVo;
 import com.cxygzl.common.dto.R;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
- * 组聚合接口控制器
+ * 流程组聚合接口控制器
  */
+@Api(value = "combination/group", tags = {"流程组聚合接口控制器"})
 @RestController
-@RequestMapping(value = {"combination/group","api/combination/group"})
+@RequestMapping(value = {"combination/group"})
 public class CombinationGroupController {
 
     @Resource
@@ -21,11 +26,12 @@ public class CombinationGroupController {
 
     /**
      * 查询表单组包含流程
-     *
+     * @param hidden 是否查询隐藏的
      * @return 表单组数据
      */
+    @ApiOperation(value = "查询表单组包含流程", notes = "查询表单组包含流程", httpMethod = "GET")
     @GetMapping("listGroupWithProcess")
-    public R listGroupWithProcess(Boolean hidden){
+    public R<List<FormGroupVo>> listGroupWithProcess(Boolean hidden){
         return combinationGroupService.listGroupWithProcess(hidden);
     }
 
@@ -34,8 +40,9 @@ public class CombinationGroupController {
      *
      * @return
      */
+    @ApiOperation(value = "查询所有我可以发起的表单组", notes = "查询所有我可以发起的表单组", httpMethod = "GET")
     @GetMapping("listCurrentUserStartGroup")
-    public R listCurrentUserStartGroup(){
+    public R<List<FormGroupVo>> listCurrentUserStartGroup(){
         return combinationGroupService.listCurrentUserStartGroup();
     }
 }

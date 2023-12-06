@@ -1,7 +1,10 @@
 package com.cxygzl.biz.service;
 
 
+import com.cxygzl.biz.vo.FormGroupVo;
 import com.cxygzl.common.dto.R;
+
+import java.util.List;
 
 /**
  * 聚合接口
@@ -13,13 +16,13 @@ public interface ICombinationGroupService {
      *
      * @return 表单组数据
      */
-    R listGroupWithProcess(Boolean hidden);
+    R<List<FormGroupVo>> listGroupWithProcess(Boolean hidden);
 
     /**
      * 查询所有我可以发起的表单组
      *
      * @return
      */
-    R listCurrentUserStartGroup( );
+    R<List<FormGroupVo>> listCurrentUserStartGroup( );
 
 }

@@ -1,5 +1,6 @@
 package com.cxygzl.biz.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cxygzl.biz.entity.Message;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.cxygzl.common.dto.R;
@@ -29,10 +30,11 @@ public interface IMessageService extends IService<Message> {
 
     /**
      * 查询列表
+     *
      * @param pageDto
      * @return
      */
-    R queryList(com.cxygzl.common.dto.MessageDto pageDto);
+    R<Page<Message>> queryList(com.cxygzl.common.dto.MessageDto pageDto);
 
     /**
      * 删除消息

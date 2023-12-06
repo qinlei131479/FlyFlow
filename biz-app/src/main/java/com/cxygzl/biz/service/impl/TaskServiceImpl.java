@@ -2,6 +2,7 @@ package com.cxygzl.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
@@ -265,21 +266,34 @@ public class TaskServiceImpl implements ITaskService {
         if (node.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
             //每个人不同文件
 
-            return R.success(Dict.create().set("url", url).set("index", range.size()));
+            SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
+            signContractInfoDto.setUrl(url);
+            signContractInfoDto.setIndex(range.size());
+            return R.success(signContractInfoDto);
         }
 
 
         if (range.isEmpty()) {
-            return R.success(Dict.create().set("url", url).set("index", 0));
+            SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
+            signContractInfoDto.setUrl(url);
+            signContractInfoDto.setIndex(0);
+            return R.success(signContractInfoDto);
         }
         for (Object o : range) {
             System.out.println(o.getClass().getCanonicalName());
             DefaultTypedTuple<String> v = (DefaultTypedTuple<String>) o;
             String value = v.getValue();
-            return R.success(Dict.create().set("url", value).set("index", v.getScore()));
-        }
 
-        return R.success(Dict.create().set("url", url).set("index", 0));
+            SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
+            signContractInfoDto.setUrl(value);
+            signContractInfoDto.setIndex(Convert.toInt(v.getScore()));
+
+            return R.success(signContractInfoDto);
+        }
+        SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
+        signContractInfoDto.setUrl(url);
+        signContractInfoDto.setIndex(0);
+        return R.success(signContractInfoDto);
     }
 
     /**

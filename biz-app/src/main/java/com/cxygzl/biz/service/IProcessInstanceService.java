@@ -1,6 +1,5 @@
 package com.cxygzl.biz.service;
 
-import com.cxygzl.biz.vo.NodeFormatParamVo;
 import com.cxygzl.biz.vo.ProcessDataQueryVO;
 import com.cxygzl.common.dto.*;
 
@@ -88,21 +87,8 @@ public interface IProcessInstanceService  {
      */
     R showImg(String procInsId);
 
-    /**
-     * 格式化流程显示
-     *
-     * @param nodeFormatParamVo
-     * @return
-     */
-    R formatStartNodeShow(NodeFormatParamVo nodeFormatParamVo);
 
-    /**
-     * 流程详情
-     *
-     * @param processInstanceId
-     * @return
-     */
-    R detail(String processInstanceId);
+
 
     /**
      * 导出流程实例数据
@@ -131,11 +117,6 @@ public interface IProcessInstanceService  {
      */
     R queryTaskListInProgress(String processInstanceId);
 
-    /**
-     * 删除流程
-     * @param processInstanceId
-     * @return
-     */
-    R deleteProcessInstance(String processInstanceId);
+
 
 }

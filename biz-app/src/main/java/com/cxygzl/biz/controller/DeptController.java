@@ -9,9 +9,11 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
-
+/**
+ * 部门接口控制器
+ */
 @RestController
-@RequestMapping(value = {"dept","api/dept"})
+@RequestMapping(value = {"dept"})
 public class DeptController {
 
     @Autowired
@@ -43,7 +45,7 @@ public class DeptController {
      * @return
      */
     @PutMapping("update")
-    public Object update(@RequestBody Dept dept){
+    public R update(@RequestBody Dept dept){
         return deptService.updateDept(dept);
     }
 
@@ -55,7 +57,7 @@ public class DeptController {
      * @return
      */
     @DeleteMapping("delete")
-    public Object delete(@RequestBody Dept dept){
+    public R delete(@RequestBody Dept dept){
         return orgService.delete(dept);
     }
 

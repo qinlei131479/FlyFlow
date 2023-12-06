@@ -24,8 +24,8 @@ import java.io.File;
  * 文件控制器
  */
 @RestController
-@Api(value = "文件控制器")
-@RequestMapping(value = {"file","api/file"})
+@Api(tags = "文件控制器",value = "file")
+@RequestMapping(value = {"file"})
 public class FileController {
 
 

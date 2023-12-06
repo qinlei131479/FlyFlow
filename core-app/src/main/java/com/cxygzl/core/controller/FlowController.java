@@ -9,6 +9,10 @@ import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.*;
 import com.cxygzl.core.service.IFlowService;
 import com.cxygzl.core.utils.NodeUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.BpmnAutoLayout;
@@ -42,6 +46,7 @@ import java.util.Map;
  * 工作流控制器
  * 负责流程创建编辑发起等功能
  */
+@Api(value = "flow", tags = {"工作流控制器 负责流程创建编辑发起等功能"})
 @RestController
 @Slf4j
 @RequestMapping("flow")
@@ -64,19 +69,27 @@ public class FlowController {
      * 创建流程
      *
      * @param createFlowDto
-     * @return
+     * @return flowId流程id
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "CreateFlowDto", name = "createFlowDto", value = "", required = true)
+    })
+    @ApiOperation(value = "创建流程", notes = "创建流程", httpMethod = "POST")
     @PostMapping("create")
-    public R create(@RequestBody CreateFlowDto createFlowDto) {
+    public R<String> create(@RequestBody CreateFlowDto createFlowDto) {
         return flowService.create(createFlowDto);
     }
 
     /**
-     * 启动
+     * 启动流程
      *
      * @param processInstanceParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceParamDto", name = "processInstanceParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "启动流程", notes = "启动流程", httpMethod = "POST")
     @PostMapping("/start")
     public R start(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
         return flowService.start(processInstanceParamDto);
@@ -90,6 +103,10 @@ public class FlowController {
      * @param messageDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "NotifyMessageDto", name = "messageDto", value = "", required = true)
+    })
+    @ApiOperation(value = "唤醒消息事件", notes = "唤醒消息事件", httpMethod = "POST")
     @PostMapping("notifyMsg")
     public R notifyMsg(@RequestBody NotifyMessageDto messageDto) {
 
@@ -103,6 +120,7 @@ public class FlowController {
      * @param processInstanceId
      * @param response
      */
+    @ApiOperation(value = "查看流程实例执行图片", notes = "查看流程实例执行图片", httpMethod = "GET")
     @NotWriteLogAnno(all = true, printResultLog = false)
     @GetMapping("/showImg")
     @SneakyThrows
@@ -189,6 +207,10 @@ public class FlowController {
      * @param taskParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "taskParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "终止流程", notes = "终止流程", httpMethod = "POST")
     @Deprecated
     @PostMapping("stopProcessInstance")
     public R stopProcessInstance(@RequestBody TaskParamDto taskParamDto) {
@@ -216,8 +238,12 @@ public class FlowController {
      * @param processQueryParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "ProcessQueryParamDto", name = "processQueryParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "获取我已办的流程实例", notes = "获取我已办的流程实例", httpMethod = "POST")
     @PostMapping("queryCompletedProcessInstance")
-    public R queryCompletedProcessInstance(@RequestBody ProcessQueryParamDto processQueryParamDto) {
+    public R<PageResultDto<ProcessInstanceDto>> queryCompletedProcessInstance(@RequestBody ProcessQueryParamDto processQueryParamDto) {
         HistoricProcessInstanceQuery historicProcessInstanceQuery = historyService.createHistoricProcessInstanceQuery();
 
         if (CollUtil.isNotEmpty(processQueryParamDto.getFlowIdList())) {
@@ -271,8 +297,12 @@ public class FlowController {
      * @param taskQueryParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskQueryParamDto", name = "taskQueryParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "查询用户已办任务", notes = "查询用户已办任务", httpMethod = "POST")
     @PostMapping("/queryCompletedTask")
-    public R queryCompletedTask(@RequestBody TaskQueryParamDto taskQueryParamDto) {
+    public R<PageResultDto<TaskDto>> queryCompletedTask(@RequestBody TaskQueryParamDto taskQueryParamDto) {
         HistoricActivityInstanceQuery historicActivityInstanceQuery = historyService.createHistoricActivityInstanceQuery();
 
         List<HistoricActivityInstance> list = historicActivityInstanceQuery
@@ -330,8 +360,12 @@ public class FlowController {
      * @param taskParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "taskParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "查询任务的执行人", notes = "查询任务的执行人", httpMethod = "POST")
     @PostMapping("/queryTaskAssignee")
-    public R queryTaskAssignee(@RequestBody TaskParamDto taskParamDto) {
+    public R<List<TaskDto>> queryTaskAssignee(@RequestBody TaskParamDto taskParamDto) {
 
         TaskQuery taskQuery = taskService.createTaskQuery();
         if(StrUtil.isNotBlank(taskParamDto.getNodeId())){
@@ -369,8 +403,12 @@ public class FlowController {
      * @param taskQueryParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskQueryParamDto", name = "taskQueryParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "查询用户待办任务", notes = "查询用户待办任务", httpMethod = "POST")
     @PostMapping("/queryTodoTask")
-    public R queryTodoTask(@RequestBody TaskQueryParamDto taskQueryParamDto) {
+    public R<PageResultDto<TaskDto>> queryTodoTask(@RequestBody TaskQueryParamDto taskQueryParamDto) {
 
         String assign = taskQueryParamDto.getAssign();
 

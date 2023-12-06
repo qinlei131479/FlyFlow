@@ -3,17 +3,23 @@ package com.cxygzl.biz.controller;
 import com.cxygzl.biz.service.ITaskService;
 import com.cxygzl.common.dto.AdminHandOverDto;
 import com.cxygzl.common.dto.R;
+import com.cxygzl.common.dto.SignContractInfoDto;
 import com.cxygzl.common.dto.TaskParamDto;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
 /**
- * 任务实例
+ * 任务实例接口
  */
+@Api(value = "task", tags = {"任务实例接口"})
 @RestController
-@RequestMapping(value = {"task", "api/task"})
+@RequestMapping(value = "task")
 public class TaskController {
 
     @Resource
@@ -26,6 +32,10 @@ public class TaskController {
      * @param completeParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "completeParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "提交评论", notes = "提交评论", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("submitComment")
     public R submitComment(@RequestBody TaskParamDto completeParamDto) {
@@ -40,6 +50,10 @@ public class TaskController {
      * @param completeParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "completeParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "完成任务", notes = "完成任务", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("completeTask")
     public R completeTask(@RequestBody TaskParamDto completeParamDto) {
@@ -54,6 +68,10 @@ public class TaskController {
      * @param completeParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "completeParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "完成签署合同任务", notes = "完成签署合同任务", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("completeSignContractTask")
     public R completeSignContractTask(@RequestBody TaskParamDto completeParamDto) {
@@ -67,9 +85,10 @@ public class TaskController {
      * @param taskId
      * @return
      */
+    @ApiOperation(value = "获取待签署的合同", notes = "获取待签署的合同", httpMethod = "GET")
     @SneakyThrows
     @GetMapping("querySignContractInfo")
-    public R querySignContractInfo( String taskId) {
+    public R<SignContractInfoDto> querySignContractInfo(String taskId) {
 
         return taskService.querySignContractInfo(taskId);
 
@@ -82,6 +101,10 @@ public class TaskController {
      * @param completeParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "completeParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "前加签", notes = "前加签", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("delegateTask")
     public R delegateTask(@RequestBody TaskParamDto completeParamDto) {
@@ -97,6 +120,10 @@ public class TaskController {
      * @param completeParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "completeParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "加签完成任务", notes = "加签完成任务", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("resolveTask")
     public R resolveTask(@RequestBody TaskParamDto completeParamDto) {
@@ -111,6 +138,10 @@ public class TaskController {
      * @param completeParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "completeParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "设置执行人", notes = "设置执行人", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("setAssignee")
     public R setAssignee(@RequestBody TaskParamDto completeParamDto) {
@@ -125,6 +156,10 @@ public class TaskController {
      * @param completeParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "completeParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "加签", notes = "加签", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("addAssignee")
     public R addAssignee(@RequestBody TaskParamDto completeParamDto) {
@@ -139,6 +174,10 @@ public class TaskController {
      * @param completeParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "completeParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "减签", notes = "减签", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("delAssignee")
     public R delAssignee(@RequestBody TaskParamDto completeParamDto) {
@@ -154,6 +193,10 @@ public class TaskController {
      * @param taskParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "taskParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "退回", notes = "退回", httpMethod = "POST")
     @PostMapping("back")
     public R back(@RequestBody TaskParamDto taskParamDto) {
         return taskService.back(taskParamDto);
@@ -166,6 +209,10 @@ public class TaskController {
      * @param taskParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "taskParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "撤回", notes = "撤回", httpMethod = "POST")
     @PostMapping("revoke")
     public R revoke(@RequestBody TaskParamDto taskParamDto) {
         return taskService.revoke(taskParamDto);
@@ -178,6 +225,10 @@ public class TaskController {
      * @param adminHandOverDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "AdminHandOverDto", name = "adminHandOverDto", value = "", required = true)
+    })
+    @ApiOperation(value = "管理员设置执行人--转交", notes = "管理员设置执行人--转交", httpMethod = "POST")
     @PostMapping("setAssigneeByAdmin")
     public R setAssigneeByAdmin(@RequestBody AdminHandOverDto adminHandOverDto) {
         return taskService.setAssigneeByAdmin(adminHandOverDto);

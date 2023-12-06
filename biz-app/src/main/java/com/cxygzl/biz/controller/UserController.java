@@ -6,16 +6,21 @@ import com.cxygzl.biz.service.IUserService;
 import com.cxygzl.biz.vo.UserListQueryVO;
 import com.cxygzl.biz.vo.UserBizVO;
 import com.cxygzl.common.dto.R;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
 /**
- * 用户
+ * 用户接口
  */
+@Api(value = "user", tags = {"用户接口"})
 @RestController
-@RequestMapping(value = {"user","api/user"})
+@RequestMapping(value = {"user"})
 public class UserController {
 
     @Resource
@@ -29,8 +34,12 @@ public class UserController {
      * @param user
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "UserBizVO", name = "user", value = "", required = true)
+    })
+    @ApiOperation(value = "创建用户", notes = "创建用户", httpMethod = "POST")
     @PostMapping("create")
-    public Object create(@RequestBody UserBizVO user){
+    public R create(@RequestBody UserBizVO user){
         return userService.createUser(user);
     }
     /**
@@ -38,6 +47,10 @@ public class UserController {
      * @param user
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "UserBizVO", name = "user", value = "", required = true)
+    })
+    @ApiOperation(value = "修改用户", notes = "修改用户", httpMethod = "PUT")
     @PutMapping("edit")
     public R editUser(@RequestBody UserBizVO user){
         return userService.editUser(user);
@@ -50,6 +63,10 @@ public class UserController {
      * @param user
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "User", name = "user", value = "", required = true)
+    })
+    @ApiOperation(value = "修改密码", notes = "修改密码", httpMethod = "POST")
     @PostMapping("password")
     public R password(@RequestBody User user){
         return userService.password(user);
@@ -59,6 +76,10 @@ public class UserController {
      * @param user
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "User", name = "user", value = "", required = true)
+    })
+    @ApiOperation(value = "修改状态", notes = "修改状态", httpMethod = "POST")
     @PostMapping("status")
     public R status(@RequestBody User user){
         return userService.status(user);
@@ -70,6 +91,7 @@ public class UserController {
 
      * @return
      */
+    @ApiOperation(value = "获取当前用户详细信息", notes = "获取当前用户详细信息", httpMethod = "GET")
     @SneakyThrows
     @GetMapping("getCurrentUserDetail")
     public R getCurrentUserDetail() {
@@ -83,6 +105,7 @@ public class UserController {
      * @param user
      * @return
      */
+    @ApiOperation(value = "获取用户详细信息", notes = "获取用户详细信息", httpMethod = "GET")
     @GetMapping("getUserDetail")
     public R getUserDetail(long userId){
         return orgService.getUserDetail(userId);
@@ -94,8 +117,12 @@ public class UserController {
      * @param userListQueryVO
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "UserListQueryVO", name = "userListQueryVO", value = "", required = true)
+    })
+    @ApiOperation(value = "查询用户列表", notes = "查询用户列表", httpMethod = "POST")
     @PostMapping("queryList")
-    public Object queryList(@RequestBody UserListQueryVO userListQueryVO){
+    public R queryList(@RequestBody UserListQueryVO userListQueryVO){
         return userService.queryList(userListQueryVO);
     }
     /**
@@ -103,8 +130,12 @@ public class UserController {
      * @param userListQueryVO
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "User", name = "userListQueryVO", value = "", required = true)
+    })
+    @ApiOperation(value = "删除用户", notes = "删除用户", httpMethod = "DELETE")
     @DeleteMapping("delete")
-    public Object delete(@RequestBody User userListQueryVO){
+    public R delete(@RequestBody User userListQueryVO){
         return orgService.delete(userListQueryVO);
     }
 }

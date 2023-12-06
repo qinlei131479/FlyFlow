@@ -1,21 +1,29 @@
 package com.cxygzl.biz.controller;
 
+import cn.dev33.satoken.stp.SaTokenInfo;
 import com.cxygzl.biz.security.captcha.EasyCaptchaService;
 import com.cxygzl.biz.service.ILoginService;
+import com.cxygzl.biz.vo.CaptchaResult;
 import com.cxygzl.biz.vo.UserBizVO;
 import com.cxygzl.common.config.NotWriteLogAnno;
+import com.cxygzl.common.dto.LoginUrlDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.WeixinMiniAppQueryPhoneDto;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
 /**
- * 用户
+ * 用户接口
  */
+@Api(value = "login", tags = {"用户接口"})
 @RestController
-@RequestMapping(value = {"login", "api/login"})
+@RequestMapping(value = {"login"})
 public class LoginController {
 
     @Resource
@@ -29,9 +37,10 @@ public class LoginController {
      *
      * @return
      */
+    @ApiOperation(value = "获取验证码", notes = "获取验证码", httpMethod = "GET")
     @GetMapping("/captcha")
     @NotWriteLogAnno(printResultLog = false)
-    public R getCaptcha() {
+    public R<CaptchaResult> getCaptcha() {
         return captchaService.getCaptcha();
     }
 
@@ -41,6 +50,10 @@ public class LoginController {
      * @param user
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "UserBizVO", name = "user", value = "", required = true)
+    })
+    @ApiOperation(value = "用户登录", notes = "用户登录", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("login")
     public R login(@RequestBody UserBizVO user) {
@@ -55,9 +68,13 @@ public class LoginController {
      * @param user
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "UserBizVO", name = "user", value = "", required = true)
+    })
+    @ApiOperation(value = "h5用户登录", notes = "h5用户登录", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("loginAtH5")
-    public R loginAtH5(@RequestBody UserBizVO user) {
+    public R<SaTokenInfo> loginAtH5(@RequestBody UserBizVO user) {
 
         return loginService.loginAtH5(user);
 
@@ -69,9 +86,10 @@ public class LoginController {
      * @param token
      * @return
      */
+    @ApiOperation(value = "用户token自动登录", notes = "用户token自动登录", httpMethod = "GET")
     @SneakyThrows
     @GetMapping("loginByToken")
-    public R loginByToken(String token) {
+    public R<SaTokenInfo> loginByToken(String token) {
 
         return loginService.loginByToken(token);
 
@@ -82,6 +100,7 @@ public class LoginController {
      *
      * @return
      */
+    @ApiOperation(value = "用户退出登录", notes = "用户退出登录", httpMethod = "POST")
     @SneakyThrows
     @PostMapping("logout")
     public R logout() {
@@ -91,21 +110,23 @@ public class LoginController {
     /**
      * 钉钉登录
      *
-     * @param authCode
+     * @param authCode 授权码
      * @return
      */
+    @ApiOperation(value = "钉钉登录", notes = "钉钉登录", httpMethod = "GET")
     @GetMapping("/loginAtDingTalk")
-    public R loginAtDingTalk(String authCode) {
+    public R<SaTokenInfo> loginAtDingTalk(String authCode) {
         return loginService.loginAtDingTalk(authCode);
     }
 
     /**
-     * 获取登录地址
+     * 根据不同平台获取登录地址，设计网页登录、钉钉登录
      *
      * @return
      */
+    @ApiOperation(value = "根据不同平台获取登录地址，设计网页登录、钉钉登录", notes = "根据不同平台获取登录地址，设计网页登录、钉钉登录", httpMethod = "GET")
     @GetMapping("/getLoginUrl")
-    public R getLoginUrl() {
+    public R<LoginUrlDto> getLoginUrl() {
         return loginService.getLoginUrl();
     }
 
@@ -114,6 +135,7 @@ public class LoginController {
      *
      * @return
      */
+    @ApiOperation(value = "获取登录参数", notes = "获取登录参数", httpMethod = "GET")
     @GetMapping("/getLoginParam")
     public R getLoginParam() {
         return loginService.getLoginParam();
@@ -125,17 +147,24 @@ public class LoginController {
      * @param code
      * @return
      */
+    @ApiOperation(value = "微信小程序--根据code登录", notes = "微信小程序--根据code登录", httpMethod = "GET")
     @GetMapping("loginAtWxMiniAppByCode")
     public R loginAtWxMiniAppByCode(String code) {
         return loginService.loginAtWxMiniAppByCode(code);
     }
+
     /**
      * 微信小程序获取手机号登录
+     *
      * @param appQueryPhoneDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "WeixinMiniAppQueryPhoneDto", name = "appQueryPhoneDto", value = "", required = true)
+    })
+    @ApiOperation(value = "微信小程序获取手机号登录", notes = "微信小程序获取手机号登录", httpMethod = "POST")
     @PostMapping("getPhoneDataAndLoginAtWxMiniApp")
-   public R getPhoneDataAndLoginAtWxMiniApp(@RequestBody WeixinMiniAppQueryPhoneDto appQueryPhoneDto){
+    public R getPhoneDataAndLoginAtWxMiniApp(@RequestBody WeixinMiniAppQueryPhoneDto appQueryPhoneDto) {
         return loginService.getPhoneDataAndLoginAtWxMiniApp(appQueryPhoneDto);
     }
 

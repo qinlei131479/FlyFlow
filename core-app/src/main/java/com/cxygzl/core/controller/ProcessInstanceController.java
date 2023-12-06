@@ -5,6 +5,10 @@ import com.cxygzl.common.dto.ProcessInstanceParamDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.VariableQueryParamDto;
 import com.cxygzl.core.service.IProcessInstanceService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.HistoryService;
 import org.flowable.engine.RuntimeService;
@@ -21,8 +25,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 任务控制器
+ * 流程实例接口
  */
+@Api(value = "process-instance", tags = {"流程实例接口"})
 @RestController
 @Slf4j
 @RequestMapping("process-instance")
@@ -48,6 +53,7 @@ public class ProcessInstanceController {
      * @param userId
      * @return
      */
+    @ApiOperation(value = "查询统计数量", notes = "查询统计数量", httpMethod = "GET")
     @GetMapping("querySimpleData")
     public R<IndexPageStatistics> querySimpleData(String userId) {
         TaskQuery taskQuery = taskService.createTaskQuery();
@@ -71,8 +77,12 @@ public class ProcessInstanceController {
      * @param paramDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "VariableQueryParamDto", name = "paramDto", value = "", required = true)
+    })
+    @ApiOperation(value = "查询变量", notes = "查询变量", httpMethod = "POST")
     @PostMapping("queryVariables")
-    public R queryVariables(@RequestBody VariableQueryParamDto paramDto) {
+    public R<Map<String, Object>> queryVariables(@RequestBody VariableQueryParamDto paramDto) {
 
         long count = runtimeService.createProcessInstanceQuery().processInstanceId(paramDto.getExecutionId()).count();
         if(count>0){
@@ -100,6 +110,10 @@ public class ProcessInstanceController {
      * @param processInstanceParamDto
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceParamDto", name = "processInstanceParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "删除流程", notes = "删除流程", httpMethod = "POST")
     @PostMapping("delete")
     public R delete(@RequestBody ProcessInstanceParamDto processInstanceParamDto){
         return processInstanceService.delete(processInstanceParamDto);

@@ -1,8 +1,7 @@
 package com.cxygzl.biz.service;
 
-import com.cxygzl.biz.vo.NodeFormatParamVo;
-import com.cxygzl.biz.vo.QueryFormListParamVo;
-import com.cxygzl.biz.vo.WebVersionVO;
+import com.cxygzl.biz.vo.*;
+import com.cxygzl.common.dto.IndexPageStatistics;
 import com.cxygzl.common.dto.R;
 
 import java.util.List;
@@ -28,7 +27,7 @@ public interface IBaseService {
      *
      * @return
      */
-    R index();
+    R<IndexPageStatistics> index();
 
     /**
      * 获取所有地区数据
@@ -50,7 +49,7 @@ public interface IBaseService {
      * @param nodeFormatParamVo
      * @return
      */
-    R formatStartNodeShow(NodeFormatParamVo nodeFormatParamVo);
+    R<NodeFormatResultVo> formatStartNodeShow(NodeFormatParamVo nodeFormatParamVo);
 
     /**
      * 查询头部显示数据
@@ -58,21 +57,23 @@ public interface IBaseService {
      * @param nodeFormatParamVo
      * @return
      */
-    R queryHeaderShow(QueryFormListParamVo nodeFormatParamVo);
+    R<TaskHeaderShowResultVO> queryHeaderShow(QueryFormListParamVo nodeFormatParamVo);
 
     /**
      * 获取任务操作列表
+     *
      * @param taskId
      * @return
      */
-    R queryTaskOperData(String taskId);
+    R<TaskOperDataResultVO> queryTaskOperData(String taskId);
 
     /**
      * 查询打印数据
+     *
      * @param processInstanceId
      * @return
      */
-    R queryPrintData(String processInstanceId);
+    R<PrintDataResultVO> queryPrintData(String processInstanceId);
 
     /**
      * 获取用户默认的所有签署合同的印章url

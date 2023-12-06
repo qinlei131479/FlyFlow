@@ -39,10 +39,11 @@ public interface IUserService extends MPJBaseService<User> {
     R getCurrentUserDetail();
     /**
      * 创建用户
+     *
      * @param userBizVO
      * @return
      */
-    Object createUser(UserBizVO userBizVO);
+    R createUser(UserBizVO userBizVO);
 
     /**
      * 修改用户
@@ -57,10 +58,11 @@ public interface IUserService extends MPJBaseService<User> {
 
     /**
      * 查询用户列表
+     *
      * @param userListQueryVO
      * @return
      */
-    Object queryList(UserListQueryVO userListQueryVO);
+    R queryList(UserListQueryVO userListQueryVO);
 
 
 }

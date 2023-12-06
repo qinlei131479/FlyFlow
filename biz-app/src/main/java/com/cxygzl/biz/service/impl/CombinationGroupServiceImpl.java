@@ -44,7 +44,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @return 表单组数据
      */
     @Override
-    public R listGroupWithProcess(Boolean hidden) {
+    public R<List<FormGroupVo>> listGroupWithProcess(Boolean hidden) {
 
         List<FormGroupVo> formGroupVos = new LinkedList<>();
 
@@ -103,7 +103,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @return
      */
     @Override
-    public R listCurrentUserStartGroup() {
+    public R<List<FormGroupVo>> listCurrentUserStartGroup() {
 
 
         String userId = StpUtil.getLoginIdAsString();

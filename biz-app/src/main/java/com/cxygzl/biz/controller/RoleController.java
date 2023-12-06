@@ -15,7 +15,7 @@ import java.util.List;
  * 角色
  */
 @RestController
-@RequestMapping(value = {"role","api/role"})
+@RequestMapping(value = {"role"})
 public class RoleController {
 
 
