@@ -33,4 +33,9 @@ public class ProcessInstanceRecordVO extends ProcessInstanceRecord {
      */
     @ApiModelProperty(value = "发起人头像", position = 3)
     private String rootUserAvatarUrl;
+    /**
+     * 是否允许撤销
+     */
+    @ApiModelProperty(value = "是否允许撤销", position = 4)
+    private Boolean cancelEnable;
 }

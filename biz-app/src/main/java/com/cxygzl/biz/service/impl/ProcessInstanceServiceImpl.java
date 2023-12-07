@@ -180,8 +180,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         for (TaskDto record : records) {
 
-            Node node =processNodeDataService.getNode(record.getFlowId(), record.getNodeId()).getData();
-            if(node!=null&&node.getType().intValue()==NodeTypeEnum.SIGN_CONTRACT.getValue()){
+            Node node = processNodeDataService.getNode(record.getFlowId(), record.getNodeId()).getData();
+            if (node != null && node.getType().intValue() == NodeTypeEnum.SIGN_CONTRACT.getValue()) {
                 record.setNodeType(node.getType());
                 record.setFileList(node.getFileList());
                 Boolean refuseAble = node.getRefuseAble();
@@ -544,11 +544,26 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), ProcessInstanceConstant.VariableKey.STARTER, JsonUtil.parseObject(formData, new JsonUtil.TypeReference<Map<String, Object>>() {
             }));
 
+            String settings = process.getSettings();
+            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+
             record.setFormValueShowList(formValueShowList);
             record.setFormData(null);
             record.setProcess(null);
             record.setRootUserAvatarUrl(userDto.getAvatarUrl());
             record.setRootUserName(userDto.getName());
+            record.setCancelEnable(false);
+            if (record.getStatus() == NodeStatusEnum.JXZ.getCode()) {
+                FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
+                if (cancel != null && cancel.getEnable()) {
+                    Integer num = cancel.getNum();
+                    if (DateUtil.offsetDay(record.getCreateTime(), num).after(new Date())) {
+
+                        record.setCancelEnable(true);
+                    }
+                }
+            }
+
         }
         Page page = BeanUtil.copyProperties(instanceRecordPage, Page.class);
         page.setRecords(processInstanceRecordVOList);
@@ -764,9 +779,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Map<String, String> formPermMap = new HashMap<>();
 
         if (StrUtil.isNotBlank(nodeId)) {
-            Node node = processNodeDataService.getNode(flowId,nodeId).getData();
+            Node node = processNodeDataService.getNode(flowId, nodeId).getData();
             Map<String, String> map = node.getFormPerms();
-            if(node.getType().intValue()!=NodeTypeEnum.SIGN_CONTRACT.getValue()){
+            if (node.getType().intValue() != NodeTypeEnum.SIGN_CONTRACT.getValue()) {
                 formPermMap.putAll(map);
 
             }
@@ -838,7 +853,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         return com.cxygzl.common.dto.R.success(imageVO);
     }
-
 
 
     /**
@@ -1081,12 +1095,33 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         ProcessInstanceParamDto processInstanceParamDto = new ProcessInstanceParamDto();
 
+        {
+            //查询流程信息
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
+            if (processInstanceRecord.getStatus() != NodeStatusEnum.JXZ.getCode()) {
+                return R.fail("流程已结束，不允许撤销");
+            }
+            String flowId = processInstanceRecord.getFlowId();
+            Process process = processService.getByFlowId(flowId);
+            String settings = process.getSettings();
+            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+            FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
+            if (cancel == null || !cancel.getEnable()) {
+                return R.fail("流程不允许撤销");
+            }
+            Integer num = cancel.getNum();
+            if(DateUtil.offsetDay(processInstanceRecord.getCreateTime(),num).before(new Date())){
+                return R.fail(StrUtil.format("不允许撤销超过{}天的流程",num));
+            }
+        }
+
+
         List<String> allStopProcessInstanceIdList = getAllStopProcessInstanceIdList(processInstanceId);
         CollUtil.reverse(allStopProcessInstanceIdList);
         allStopProcessInstanceIdList.add(processInstanceId);
 
         processInstanceParamDto.setProcessInstanceIdList(allStopProcessInstanceIdList);
-        processInstanceParamDto.setReason(StrUtil.format("发起人[{}]撤销流程",userDto.getName()));
+        processInstanceParamDto.setReason(StrUtil.format("发起人[{}]撤销流程", userDto.getName()));
 
         com.cxygzl.common.dto.R r = CoreHttpUtil.stopProcessInstance(processInstanceParamDto);
 

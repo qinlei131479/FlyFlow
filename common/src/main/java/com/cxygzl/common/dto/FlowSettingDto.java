@@ -34,24 +34,29 @@ public class FlowSettingDto {
      * 启动报表对象
      */
     @ApiModelProperty(value = "启动报表对象", position = 4)
-    private DbRecord  dbRecord;
+    private DbRecord dbRecord;
     /**
      * 去重
      */
     @ApiModelProperty(value = "去重", position = 5)
-    private Distinct  distinct;
+    private Distinct distinct;
     /**
      * 自定义流程编码对象
      */
     @ApiModelProperty(value = "自定义流程编码对象", position = 6)
-    private CustomRule  customRule;
+    private CustomRule customRule;
+    /**
+     * 撤销
+     */
+    @ApiModelProperty(value = "撤销", position = 7)
+    private Cancel cancel;
 
     /**
      * 自定义编码
      */
     @ApiModel(description = "自定义编码")
     @Data
-    public static class CustomRule{
+    public static class CustomRule {
         /**
          * 是否启用
          */
@@ -79,7 +84,7 @@ public class FlowSettingDto {
      */
     @ApiModel(description = "是否记录报表")
     @Data
-    public static class DbRecord{
+    public static class DbRecord {
         /**
          * 是否启用
          */
@@ -88,12 +93,30 @@ public class FlowSettingDto {
     }
 
     /**
+     * 撤销配置
+     */
+    @ApiModel(description = "撤销配置")
+    @Data
+    public static class Cancel {
+        /**
+         * 是否启用
+         */
+        @ApiModelProperty(value = "是否启用", position = 1)
+        private Boolean enable = false;
+        /**
+         * 天数
+         */
+        @ApiModelProperty(value = "天数", position = 2)
+        private Integer num;
+    }
+
+    /**
      * 是否去重
      * {@link com.cxygzl.common.constants.ProcessInstanceConstant.ProcessSettingDistinctValueClass}
      */
     @ApiModel(description = "是否去重 {@link com.cxygzl.common.constants.ProcessInstanceConstant.ProcessSettingDistinctValueClass}")
     @Data
-    public static class Distinct{
+    public static class Distinct {
         /**
          * 是否启用
          */
