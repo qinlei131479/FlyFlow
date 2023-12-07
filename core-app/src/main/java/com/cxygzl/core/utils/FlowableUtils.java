@@ -51,24 +51,34 @@ public class FlowableUtils {
         List<TaskDto> taskDtoList = new ArrayList<>();
 
         for (HistoricActivityInstance historicActivityInstance : list) {
-            Object variableLocal = null;
+            Object taskTypeObj = null;
+
+            Object flowUniqueIdObj=null;
 
 
             String taskId = historicActivityInstance.getTaskId();
             if (taskService.createTaskQuery().taskId(taskId).count() > 0) {
-                variableLocal = taskService.getVariableLocal(taskId, ProcessInstanceConstant.VariableKey.TASK_TYPE);
+                taskTypeObj = taskService.getVariableLocal(taskId, ProcessInstanceConstant.VariableKey.TASK_TYPE);
+                flowUniqueIdObj = taskService.getVariableLocal(taskId, ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID);
 
             } else {
-                HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(ProcessInstanceConstant.VariableKey.TASK_TYPE).singleResult();
-                variableLocal = historicVariableInstance.getValue();
+                {
+                    HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(ProcessInstanceConstant.VariableKey.TASK_TYPE).singleResult();
+                    taskTypeObj = historicVariableInstance.getValue();
+                }
+                {
+                    HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID).singleResult();
+                    flowUniqueIdObj = historicVariableInstance.getValue();
+                }
             }
 
 
-            String taskType = Convert.toStr(variableLocal);
+            String taskType = Convert.toStr(taskTypeObj);
             log.info("用户：{} 流程实例：{} 任务类型：{}  节点：{}", userId, processInstanceId, taskType, historicActivityInstance.getActivityName());
             if (StrUtil.equals(taskType, TaskTypeEnum.PASS.getValue())) {
                 TaskDto taskDto = new TaskDto();
                 taskDto.setAssign(userId);
+                taskDto.setFlowUniqueId(Convert.toStr(flowUniqueIdObj));
                 taskDto.setNodeId(historicActivityInstance.getActivityId());
                 taskDto.setTaskName(historicActivityInstance.getActivityName());
                 taskDtoList.add(taskDto);

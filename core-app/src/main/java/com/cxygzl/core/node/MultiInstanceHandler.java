@@ -53,6 +53,7 @@ public class MultiInstanceHandler {
 
         String flowId = entity.getProcessDefinitionKey();
         String nodeId = entity.getActivityId();
+        String processInstanceId = entity.getProcessInstanceId();
 
         log.debug("nodeId={} nodeName={}", nodeId, entity.getActivityName());
 
@@ -108,17 +109,20 @@ public class MultiInstanceHandler {
                 }
             }
             //处理是否去重的问题
+
+            String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId);
+
             FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId).getData();
             FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
             if (distinct != null && distinct.getEnable()) {
                 List<String> existUserIdList = new ArrayList<>();
-                for (String s : userIdList) {
-                    List<TaskDto> taskDtos = FlowableUtils.queryApproveDataAtUnFinishedProcess(entity.getProcessInstanceId(), s);
+                for (String userId : userIdList) {
+                    //找出当前流程里 所有处理过的任务
+                    List<TaskDto> taskDtos = FlowableUtils.queryApproveDataAtUnFinishedProcess(processInstanceId, userId);
                     if (!taskDtos.isEmpty()) {
                         //存在已经审批过的了
                         if (distinct.getValue().intValue() == ProcessInstanceConstant.ProcessSettingDistinctValueClass.ALL) {
-                            existUserIdList.add(s);
-
+                            existUserIdList.add(userId);
                         }
                         if (distinct.getValue().intValue() == ProcessInstanceConstant.ProcessSettingDistinctValueClass.CONTINUED) {
                             //判断上一个节点是否是审批节点 并且 也是同一个人
@@ -129,12 +133,17 @@ public class MultiInstanceHandler {
                             log.info("上级所有的节点：{}", parentNodeUntilRoot.stream().map(w -> w.getId()).collect(Collectors.toList()));
 
                             if (CollUtil.isNotEmpty(parentNodeUntilRoot)) {
+                                //找到上面的第一个节点
                                 Node node1 = parentNodeUntilRoot.get(0);
                                 if (node1.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()) {
+                                    //如果是审批节点
+                                    //同一个执行人 同一个唯一id
                                     long count = taskDtos.stream().filter(w -> w.getNodeId().equals(node1.getId()))
-                                            .filter(w -> w.getAssign().equals(s)).count();
+                                            .filter(w -> w.getAssign().equals(userId))
+                                            .filter(w->StrUtil.equals(w.getFlowUniqueId(),flowUniqueId))
+                                            .count();
                                     if (count > 0) {
-                                        existUserIdList.add(s);
+                                        existUserIdList.add(userId);
                                     }
                                 }
                             }

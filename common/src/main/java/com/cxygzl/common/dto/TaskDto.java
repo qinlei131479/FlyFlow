@@ -148,6 +148,10 @@ public class TaskDto {
      */
     @ApiModelProperty(value = "是否可以拒绝", position = 26)
     private Boolean refuseAble;
-
+    /**
+     * 流程唯一id
+     */
+    @ApiModelProperty(value = "流程唯一id", position = 27)
+    private String flowUniqueId;
 
 }
