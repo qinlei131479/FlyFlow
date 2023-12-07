@@ -23,7 +23,7 @@ import java.util.List;
  */
 @Api(value = "process-instance", tags = {"流程实例接口"})
 @RestController
-@RequestMapping(value = {"process-instance"})
+@RequestMapping( "process-instance")
 public class ProcessInstanceController {
 
     @Resource
@@ -224,6 +224,20 @@ public class ProcessInstanceController {
     @PostMapping("export/{processInstanceId}")
     public R<String> export(@PathVariable String processInstanceId) {
         return processInstanceService.export(processInstanceId);
+    }
+
+    /**
+     * 批量导出
+     * @param processInstanceParamDto
+     * @return
+     */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceParamDto", name = "processInstanceParamDto", value = "", required = true)
+    })
+    @ApiOperation(value = "批量导出", notes = "批量导出", httpMethod = "POST")
+    @PostMapping("exportBatch")
+    public R<String> exportBatch(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
+        return processInstanceService.exportBatch(processInstanceParamDto);
     }
 
     /**

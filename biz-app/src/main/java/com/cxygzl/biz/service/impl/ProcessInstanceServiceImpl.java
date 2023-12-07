@@ -36,9 +36,6 @@ import com.cxygzl.common.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
 import org.anyline.service.AnylineService;
-import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.HorizontalAlignment;
-import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -863,6 +860,48 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     @Override
     public R export(String processInstanceId) {
+
+        List records = exportData(processInstanceId);
+
+        String format = StrUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
+        ExcelWriter writer = new ExcelWriter(format, "sheet1");
+
+//        for (int k = 1; k < records.size(); k++) {
+//            for (int x : brColList) {
+//                CellStyle cellStyle = writer.getOrCreateCellStyle(x + 11, k);
+//                cellStyle.setWrapText(true);
+//                cellStyle.setAlignment(HorizontalAlignment.CENTER);
+//                cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+//                writer.setStyle(cellStyle, x + 11, k);
+//            }
+//
+//        }
+
+        //定义宽度
+        writer.setColumnWidth(1, 20);
+        writer.setColumnWidth(2, 20);
+        writer.setColumnWidth(3, 20);
+        writer.setColumnWidth(4, 20);
+        writer.setColumnWidth(5, 20);
+        writer.setColumnWidth(6, 20);
+        writer.setColumnWidth(7, 20);
+        writer.setColumnWidth(8, 20);
+        writer.setColumnWidth(9, 20);
+        writer.setColumnWidth(10, 50);
+
+        writer.write(records, true);
+        //writer.autoSizeColumnAll();
+
+        writer.close();
+
+        //拼装url
+
+        R<String> r = fileService.save(FileUtil.readBytes(format), StrUtil.format("{}.xls", IdUtil.fastSimpleUUID()));
+
+        return r;
+    }
+
+    public List exportData(String processInstanceId){
         //查询变量参数
         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
         variableQueryParamDto.setExecutionId(processInstanceId);
@@ -991,19 +1030,37 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             }
         }
 
-        String format = StrUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
-        ExcelWriter writer = new ExcelWriter(format, "表1");
+        return records;
+    }
 
-        for (int k = 1; k < records.size(); k++) {
-            for (int x : brColList) {
-                CellStyle cellStyle = writer.getOrCreateCellStyle(x + 11, k);
-                cellStyle.setWrapText(true);
-                cellStyle.setAlignment(HorizontalAlignment.CENTER);
-                cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                writer.setStyle(cellStyle, x + 11, k);
-            }
-
+    /**
+     * 批量导出
+     *
+     * @param processInstanceParamDto
+     * @return
+     */
+    @Override
+    public R exportBatch(ProcessInstanceParamDto processInstanceParamDto) {
+        List records=new ArrayList();
+        for (String processInstanceId : processInstanceParamDto.getProcessInstanceIdList()) {
+            List list = exportData(processInstanceId);
+            records.addAll(list);
         }
+
+
+        String format = StrUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
+        ExcelWriter writer = new ExcelWriter(format, "sheet1");
+
+//        for (int k = 1; k < records.size(); k++) {
+//            for (int x : brColList) {
+//                CellStyle cellStyle = writer.getOrCreateCellStyle(x + 11, k);
+//                cellStyle.setWrapText(true);
+//                cellStyle.setAlignment(HorizontalAlignment.CENTER);
+//                cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+//                writer.setStyle(cellStyle, x + 11, k);
+//            }
+//
+//        }
 
         //定义宽度
         writer.setColumnWidth(1, 20);
@@ -1024,9 +1081,10 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //拼装url
 
-        R<String> r = fileService.save(FileUtil.readBytes(format), StrUtil.format("{}.xls", process.getName()));
+        R<String> r = fileService.save(FileUtil.readBytes(format), StrUtil.format("{}.xls", IdUtil.fastSimpleUUID()));
 
         return r;
+
     }
 
     private static Dict createExcelCommonContent(ProcessInstanceRecord processInstanceRecord, UserDto user,

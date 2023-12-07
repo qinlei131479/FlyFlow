@@ -98,6 +98,13 @@ public interface IProcessInstanceService  {
     R export(String processInstanceId);
 
     /**
+     * 批量导出
+     * @param processInstanceParamDto
+     * @return
+     */
+    R exportBatch(ProcessInstanceParamDto processInstanceParamDto);
+
+    /**
      * 终止流程
      * @param processInstanceId
      * @return
