@@ -48,7 +48,7 @@ public class OrgController {
     })
     @ApiOperation(value = "按层级查询组织架构树", notes = "按层级查询组织架构树", httpMethod = "GET")
     @GetMapping("tree")
-    public R<OrgSelectShowVo.OrgSelectShowVoBuilder> getOrgTreeData(@RequestParam(defaultValue ="0") String deptId,
+    public R<OrgSelectShowVo> getOrgTreeData(@RequestParam(defaultValue ="0") String deptId,
                                                                     String type,
                                                                     @RequestParam(defaultValue = "false") Boolean showLeave){
         return orgService.getOrgTreeData(deptId, type, showLeave);

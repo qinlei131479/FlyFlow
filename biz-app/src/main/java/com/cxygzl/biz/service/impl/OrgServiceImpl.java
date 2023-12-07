@@ -68,7 +68,7 @@ public class OrgServiceImpl implements IOrgService {
      * @return 组织架构树数据
      */
     @Override
-    public R<OrgSelectShowVo.OrgSelectShowVoBuilder> getOrgTreeData(String deptId, String type, Boolean showLeave) {
+    public R<OrgSelectShowVo> getOrgTreeData(String deptId, String type, Boolean showLeave) {
 
         if (StrUtil.equals(type, NodeUserTypeEnum.ROLE.getKey())) {
             //角色
@@ -86,21 +86,15 @@ public class OrgServiceImpl implements IOrgService {
                 orgTreeDataVo.setSelected(false);
                 orgs.add(orgTreeDataVo);
             }
-            OrgSelectShowVo.OrgSelectShowVoBuilder builder = OrgSelectShowVo.builder().titleDepartments(new ArrayList<>())
-                    .roleList(orgs)
-                    .childDepartments(orgs)
-                    .employees(new ArrayList<>())
-                    ;
+            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(),orgs,orgs,new ArrayList<>());
 
 
-            return com.cxygzl.common.dto.R.success(builder);
+
+            return com.cxygzl.common.dto.R.success(orgSelectShowVo);
 
         }
+        OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(),new ArrayList<>(),new ArrayList<>(),new ArrayList<>());
 
-        OrgSelectShowVo.OrgSelectShowVoBuilder builder = OrgSelectShowVo.builder().titleDepartments(new ArrayList<>())
-                .roleList(new ArrayList<>())
-                .employees(new ArrayList<>())
-                ;
 
 
 
@@ -119,7 +113,7 @@ public class OrgServiceImpl implements IOrgService {
                 orgTreeDataVo.setStatus(dept.getStatus());
                 deptVoList.add(orgTreeDataVo);
             }
-            builder=builder.childDepartments(deptVoList);
+            orgSelectShowVo.setChildDepartments(deptVoList);
         }
         if (!StrUtil.equals(type, NodeUserTypeEnum.DEPT.getKey())) {
 
@@ -139,16 +133,16 @@ public class OrgServiceImpl implements IOrgService {
                 userVoList.add(orgTreeDataVo);
 
             }
-            builder= builder.employees(userVoList);
+            orgSelectShowVo.setEmployees(userVoList);
         }
 
         if (StrUtil.isNotBlank(deptId)) {
             List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
             List<DeptDto> depts = DataUtil.selectParentByDept(deptId, allDept);
-            builder=builder.titleDepartments(CollUtil.reverse(depts));
+            orgSelectShowVo.setTitleDepartments(CollUtil.reverse(depts));
         }
 
-        return com.cxygzl.common.dto.R.success(builder);
+        return com.cxygzl.common.dto.R.success(orgSelectShowVo);
     }
 
 

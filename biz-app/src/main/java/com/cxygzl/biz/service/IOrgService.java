@@ -22,7 +22,7 @@ public interface IOrgService {
      * @param showLeave 是否显示离职员工
      * @return 组织架构树数据
      */
-    R<OrgSelectShowVo.OrgSelectShowVoBuilder> getOrgTreeData(String deptId, String type, Boolean showLeave);
+    R<OrgSelectShowVo> getOrgTreeData(String deptId, String type, Boolean showLeave);
 
 
     /**
