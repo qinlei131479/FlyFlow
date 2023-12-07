@@ -9,6 +9,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cxygzl.biz.api.ApiStrategyFactory;
@@ -20,6 +21,7 @@ import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.DataUtil;
 import com.cxygzl.biz.utils.NodeImageUtil;
+import com.cxygzl.biz.vo.ExportDataVo;
 import com.cxygzl.biz.vo.ProcessDataQueryVO;
 import com.cxygzl.biz.vo.ProcessInstanceCopyVo;
 import com.cxygzl.biz.vo.ProcessInstanceRecordVO;
@@ -861,7 +863,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R export(String processInstanceId) {
 
-        List records = exportData(processInstanceId);
+        List records = exportData(processInstanceId).getRecords();
 
         String format = StrUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
         ExcelWriter writer = new ExcelWriter(format, "sheet1");
@@ -901,7 +903,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         return r;
     }
 
-    public List exportData(String processInstanceId){
+    /**
+     * 导出数据
+     * @param processInstanceId
+     * @return
+     */
+    public ExportDataVo exportData(String processInstanceId){
         //查询变量参数
         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
         variableQueryParamDto.setExecutionId(processInstanceId);
@@ -1030,7 +1037,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             }
         }
 
-        return records;
+        return new ExportDataVo(records,processInstanceRecord.getFlowId());
     }
 
     /**
@@ -1041,40 +1048,51 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     @Override
     public R exportBatch(ProcessInstanceParamDto processInstanceParamDto) {
-        List records=new ArrayList();
+        List<ExportDataVo> records=new ArrayList();
         for (String processInstanceId : processInstanceParamDto.getProcessInstanceIdList()) {
-            List list = exportData(processInstanceId);
-            records.addAll(list);
+            ExportDataVo exportDataVo = exportData(processInstanceId);
+            records.add(exportDataVo);
         }
 
 
         String format = StrUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
-        ExcelWriter writer = new ExcelWriter(format, "sheet1");
 
-//        for (int k = 1; k < records.size(); k++) {
-//            for (int x : brColList) {
-//                CellStyle cellStyle = writer.getOrCreateCellStyle(x + 11, k);
-//                cellStyle.setWrapText(true);
-//                cellStyle.setAlignment(HorizontalAlignment.CENTER);
-//                cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-//                writer.setStyle(cellStyle, x + 11, k);
-//            }
-//
-//        }
+        //根据flowid分组导出
+        Set<String> flowIdSet = records.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
+        ExcelWriter writer = ExcelUtil.getWriter(format,DateUtil.format(new Date(),"yyyyMMddHHmmssSSS"));
 
-        //定义宽度
-        writer.setColumnWidth(1, 20);
-        writer.setColumnWidth(2, 20);
-        writer.setColumnWidth(3, 20);
-        writer.setColumnWidth(4, 20);
-        writer.setColumnWidth(5, 20);
-        writer.setColumnWidth(6, 20);
-        writer.setColumnWidth(7, 20);
-        writer.setColumnWidth(8, 20);
-        writer.setColumnWidth(9, 20);
-        writer.setColumnWidth(10, 50);
+        int index=0;
+        for (String flowId : flowIdSet) {
 
-        writer.write(records, true);
+            if (index > 0) {
+                writer.setSheet(DateUtil.format(new Date(), "yyyyMMddHHmmssSSS"));
+            }
+
+            //过滤数据
+            List<ExportDataVo> collect = records.stream().filter(w -> StrUtil.equals(w.getFlowId(), flowId)).collect(Collectors.toList());
+
+            List list=new ArrayList();
+            for (ExportDataVo exportDataVo : collect) {
+                list.addAll(exportDataVo.getRecords());
+            }
+
+
+            //定义宽度
+            writer.setColumnWidth(1, 20);
+            writer.setColumnWidth(2, 20);
+            writer.setColumnWidth(3, 20);
+            writer.setColumnWidth(4, 20);
+            writer.setColumnWidth(5, 20);
+            writer.setColumnWidth(6, 20);
+            writer.setColumnWidth(7, 20);
+            writer.setColumnWidth(8, 20);
+            writer.setColumnWidth(9, 20);
+            writer.setColumnWidth(10, 50);
+
+            writer.write(list, true);
+
+            index++;
+        }
         //writer.autoSizeColumnAll();
 
         writer.close();
