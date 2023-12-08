@@ -20,6 +20,7 @@ import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.DataUtil;
+import com.cxygzl.biz.utils.FormUtil;
 import com.cxygzl.biz.utils.NodeImageUtil;
 import com.cxygzl.biz.vo.ExportDataVo;
 import com.cxygzl.biz.vo.ProcessDataQueryVO;
@@ -1037,7 +1038,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             }
         }
 
-        return new ExportDataVo(records,processInstanceRecord.getFlowId());
+        return new ExportDataVo(records,processInstanceRecord.getFlowId(),null);
     }
 
     /**
@@ -1051,6 +1052,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<ExportDataVo> records=new ArrayList();
         for (String processInstanceId : processInstanceParamDto.getProcessInstanceIdList()) {
             ExportDataVo exportDataVo = exportData(processInstanceId);
+            String flowId = exportDataVo.getFlowId();
+            Process process = processService.getByFlowId(flowId);
+            String formItems = process.getFormItems();
+            List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+            String flowUniqueFormId = FormUtil.getFlowUniqueFormId(formItemVOList);
+            exportDataVo.setUniqueFormId(flowUniqueFormId);
             records.add(exportDataVo);
         }
 
@@ -1058,18 +1065,18 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         String format = StrUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
 
         //根据flowid分组导出
-        Set<String> flowIdSet = records.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
+        Set<String> uniqueFormIdSet = records.stream().map(w -> w.getUniqueFormId()).collect(Collectors.toSet());
         ExcelWriter writer = ExcelUtil.getWriter(format,DateUtil.format(new Date(),"yyyyMMddHHmmssSSS"));
 
         int index=0;
-        for (String flowId : flowIdSet) {
+        for (String fid : uniqueFormIdSet) {
 
             if (index > 0) {
                 writer.setSheet(DateUtil.format(new Date(), "yyyyMMddHHmmssSSS"));
             }
 
             //过滤数据
-            List<ExportDataVo> collect = records.stream().filter(w -> StrUtil.equals(w.getFlowId(), flowId)).collect(Collectors.toList());
+            List<ExportDataVo> collect = records.stream().filter(w -> StrUtil.equals(w.getUniqueFormId(), fid)).collect(Collectors.toList());
 
             List list=new ArrayList();
             for (ExportDataVo exportDataVo : collect) {

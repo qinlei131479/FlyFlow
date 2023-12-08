@@ -131,7 +131,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
                 Object value1 = map.get(itemVO.getId());
 
-                FormUtil.handValue(itemVO, value1);
+                FormUtil.handDefaultNullValue(itemVO, value1);
 
 
                 Dict formItem = Dict.create()

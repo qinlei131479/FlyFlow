@@ -22,5 +22,9 @@ public class ExportDataVo {
      * 流程id
      */
     private String flowId;
+    /**
+     * 唯一表单id
+     */
+    private String uniqueFormId;
 
 }

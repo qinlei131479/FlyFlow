@@ -325,7 +325,7 @@ public class FormServiceImpl implements IFormService {
                         Object value1 = map.get(itemVO.getId());
 
 
-                        FormUtil.handValue(itemVO, value1);
+                        FormUtil.handDefaultNullValue(itemVO, value1);
 
 
                         String permSub = formPerms.get(itemVO.getId());
@@ -348,7 +348,7 @@ public class FormServiceImpl implements IFormService {
             } else {
                 Object value = variableMap.get(fid);
 
-                FormUtil.handValue(formItemVO, value);
+                FormUtil.handDefaultNullValue(formItemVO, value);
             }
 
         }
@@ -405,7 +405,7 @@ public class FormServiceImpl implements IFormService {
                     List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
                     for (FormItemVO itemVO : subItemList) {
                         Object value1 = map.get(itemVO.getId());
-                        FormUtil.handValue(itemVO, value1);
+                        FormUtil.handDefaultNullValue(itemVO, value1);
 
 
                         String permSub = formPerms1.get(itemVO.getId());
@@ -424,7 +424,7 @@ public class FormServiceImpl implements IFormService {
 
             } else {
                 Object value = variableMap.get(id);
-                FormUtil.handValue(formItemVO, value);
+                FormUtil.handDefaultNullValue(formItemVO, value);
 
             }
 
@@ -534,7 +534,7 @@ public class FormServiceImpl implements IFormService {
                     for (FormItemVO itemVO : subItemList) {
                         Object value1 = map.get(itemVO.getId());
 
-                        FormUtil.handValue(itemVO, value1);
+                        FormUtil.handDefaultNullValue(itemVO, value1);
 
 
                         String permSub = formPerms.get(itemVO.getId());
@@ -575,7 +575,7 @@ public class FormServiceImpl implements IFormService {
             } else {
 
                 Object value = paramMap.get(id);
-                FormUtil.handValue(formItemVO, value);
+                FormUtil.handDefaultNullValue(formItemVO, value);
 
 
             }
@@ -653,7 +653,7 @@ public class FormServiceImpl implements IFormService {
                         List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
                         for (FormItemVO itemVO : subItemList) {
                             Object value1 = map.get(itemVO.getId());
-                            FormUtil.handValue(itemVO, value1);
+                            FormUtil.handDefaultNullValue(itemVO, value1);
                         }
                         l.add(subItemList);
                     }
