@@ -38,4 +38,9 @@ public class ProcessInstanceRecordVO extends ProcessInstanceRecord {
      */
     @ApiModelProperty(value = "是否允许撤销", position = 4)
     private Boolean cancelEnable;
+    /**
+     * 正在处理的人员显示
+     */
+    @ApiModelProperty(value = "正在处理的人员显示", position = 5)
+    private String taskAssignShow;
 }

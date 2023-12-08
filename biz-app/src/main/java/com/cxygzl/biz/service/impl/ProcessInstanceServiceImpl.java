@@ -562,6 +562,21 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                         record.setCancelEnable(true);
                     }
                 }
+                //进行中  查询谁在处理
+                List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
+                if(!taskDtoList.isEmpty()){
+                    //正则处理人
+                    Set<String> taskAssign = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
+                    String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
+                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
+                    if(taskAssign.size()==1){
+                        record.setTaskAssignShow(userDto1.getName());
+                    }else{
+                        String format = StrUtil.format("{}等{}人", userDto1.getName(),taskAssign.size());
+                        record.setTaskAssignShow(format);
+                    }
+                }
+
             }
 
         }
@@ -684,7 +699,25 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         record.setProcess(null);
         record.setRootUserAvatarUrl(userDto.getAvatarUrl());
         record.setRootUserName(userDto.getName());
+        record.setCancelEnable(false);
 
+        if (record.getStatus() == NodeStatusEnum.JXZ.getCode()) {
+
+
+            String settings = process.getSettings();
+            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+
+            FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
+            if (cancel != null && cancel.getEnable()) {
+                Integer num = cancel.getNum();
+                if (DateUtil.offsetDay(record.getCreateTime(), num).after(new Date())) {
+
+                    record.setCancelEnable(true);
+                }
+            }
+
+
+        }
 
         return com.cxygzl.common.dto.R.success(record);
     }
