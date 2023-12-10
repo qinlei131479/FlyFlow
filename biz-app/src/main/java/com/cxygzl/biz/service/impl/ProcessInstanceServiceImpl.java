@@ -554,12 +554,14 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             record.setRootUserName(userDto.getName());
             record.setCancelEnable(false);
             if (record.getStatus() == NodeStatusEnum.JXZ.getCode()) {
-                FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
-                if (cancel != null && cancel.getEnable()) {
-                    Integer num = cancel.getNum();
-                    if (DateUtil.offsetDay(record.getCreateTime(), num).after(new Date())) {
+                if(flowSettingDto!=null) {
+                    FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
+                    if (cancel != null && cancel.getEnable()) {
+                        Integer num = cancel.getNum();
+                        if (DateUtil.offsetDay(record.getCreateTime(), num).after(new Date())) {
 
-                        record.setCancelEnable(true);
+                            record.setCancelEnable(true);
+                        }
                     }
                 }
                 //进行中  查询谁在处理

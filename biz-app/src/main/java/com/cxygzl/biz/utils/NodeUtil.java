@@ -1,11 +1,13 @@
 package com.cxygzl.biz.utils;
 
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.service.IProcessService;
+import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.constants.NodeTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.flow.FormItemVO;
@@ -54,10 +56,21 @@ public class NodeUtil {
         if (type.intValue() == NodeTypeEnum.APPROVAL.getValue()) {
             Map<String, String> formPerms = node.getFormPerms();
             for (FormItemVO formItemVO : formItemVOList) {
-                if (formPerms.get(formItemVO.getId()) != null) {
-                    continue;
+                if (formPerms.get(formItemVO.getId()) == null) {
+                    formPerms.put(formItemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
+
                 }
-                formPerms.put(formItemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
+                if(StrUtil.equals(FormTypeEnum.LAYOUT.getType(),formItemVO.getType())){
+                    Object value = formItemVO.getProps().getValue();
+                    List<FormItemVO> subFormItemVoList = Convert.toList(FormItemVO.class, value);
+                    for (FormItemVO itemVO : subFormItemVoList) {
+                        if (formPerms.get(itemVO.getId()) == null) {
+                            formPerms.put(itemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
+
+                        }
+                    }
+                }
+
             }
         }
 
