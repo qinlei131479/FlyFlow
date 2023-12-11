@@ -70,7 +70,8 @@ public class VersionInterceptor implements WebMvcConfigurer {
                 }
                 return true;
             }
-        }).addPathPatterns("/**");
+        })
+                .addPathPatterns("/process/**","/process-instance/**","/task/**");
     }
 
 
