@@ -22,6 +22,12 @@
 
 
     <dependencies>
+<!--为了支持jdk17 如果使用jdk17 请引入-->
+<!--        <dependency>-->
+<!--            <groupId>org.openjdk.nashorn</groupId>-->
+<!--            <artifactId>nashorn-core</artifactId>-->
+<!--            <version>15.4</version>-->
+<!--        </dependency>-->
 
 <!--        pdf文件处理-->
 
