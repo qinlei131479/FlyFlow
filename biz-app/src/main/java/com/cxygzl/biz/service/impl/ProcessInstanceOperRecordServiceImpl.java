@@ -76,7 +76,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {} ", user.getName(),
                 userId,
                 taskResultDto.getNodeName(), DateUtil.formatDateTime(new Date()), desc,
-                OperTypeEnum.getByValue(operType).getName(), taskParamDto.getApproveDesc()
+                OperTypeEnum.getByValue(operType).getName(), StrUtil.blankToDefault(taskParamDto.getApproveDesc(),"")
 
         ));
 
