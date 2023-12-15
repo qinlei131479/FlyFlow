@@ -117,6 +117,18 @@ public class TaskServiceImpl implements ITaskService {
         String userId = StpUtil.getLoginIdAsString();
         taskParamDto.setUserId(String.valueOf(userId));
 
+        //判断任务是否是合同 如果是合同 不能提交
+        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId).getData();
+        String nodeId = taskResultDto.getNodeId();
+        String flowId = taskResultDto.getFlowId();
+        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+        if(node!=null){
+            Integer type = node.getType();
+            if(type==NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()){
+                return R.fail("签署合同节点禁止提交");
+            }
+        }
+
 
         com.cxygzl.common.dto.R r = CoreHttpUtil.completeTask(taskParamDto);
 
