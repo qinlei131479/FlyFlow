@@ -103,6 +103,15 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R startProcessInstance(ProcessInstanceParamDto processInstanceParamDto) {
 
+        //业务key
+        Process process = processService.getByFlowId(processInstanceParamDto.getFlowId());
+        if (process == null) {
+            return R.fail("流程不存在");
+        }
+        if (process.getHidden() || process.getStop()) {
+            return R.fail("流程被禁用");
+        }
+
         String userId = StpUtil.getLoginIdAsString();
 
 
@@ -114,8 +123,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
         paramMap.put(ProcessInstanceConstant.VariableKey.STARTER, CollUtil.newArrayList(rootUser));
 
-        //业务key
-        Process process = processService.getByFlowId(processInstanceParamDto.getFlowId());
+
         processInstanceParamDto.setBizKey(process.getUniqueId());
 
 
@@ -554,7 +562,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             record.setRootUserName(userDto.getName());
             record.setCancelEnable(false);
             if (record.getStatus() == NodeStatusEnum.JXZ.getCode()) {
-                if(flowSettingDto!=null) {
+                if (flowSettingDto != null) {
                     FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
                     if (cancel != null && cancel.getEnable()) {
                         Integer num = cancel.getNum();
@@ -566,15 +574,15 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 }
                 //进行中  查询谁在处理
                 List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
-                if(!taskDtoList.isEmpty()){
+                if (!taskDtoList.isEmpty()) {
                     //正则处理人
                     Set<String> taskAssign = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
                     String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
                     UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
-                    if(taskAssign.size()==1){
+                    if (taskAssign.size() == 1) {
                         record.setTaskAssignShow(userDto1.getName());
-                    }else{
-                        String format = StrUtil.format("{}等{}人", userDto1.getName(),taskAssign.size());
+                    } else {
+                        String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
                         record.setTaskAssignShow(format);
                     }
                 }
@@ -941,10 +949,11 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
     /**
      * 导出数据
+     *
      * @param processInstanceId
      * @return
      */
-    public ExportDataVo exportData(String processInstanceId){
+    public ExportDataVo exportData(String processInstanceId) {
         //查询变量参数
         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
         variableQueryParamDto.setExecutionId(processInstanceId);
@@ -1073,7 +1082,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             }
         }
 
-        return new ExportDataVo(records,processInstanceRecord.getFlowId(),null);
+        return new ExportDataVo(records, processInstanceRecord.getFlowId(), null);
     }
 
     /**
@@ -1084,7 +1093,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     @Override
     public R exportBatch(ProcessInstanceParamDto processInstanceParamDto) {
-        List<ExportDataVo> records=new ArrayList();
+        List<ExportDataVo> records = new ArrayList();
         for (String processInstanceId : processInstanceParamDto.getProcessInstanceIdList()) {
             ExportDataVo exportDataVo = exportData(processInstanceId);
             String flowId = exportDataVo.getFlowId();
@@ -1101,9 +1110,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //根据flowid分组导出
         Set<String> uniqueFormIdSet = records.stream().map(w -> w.getUniqueFormId()).collect(Collectors.toSet());
-        ExcelWriter writer = ExcelUtil.getWriter(format,DateUtil.format(new Date(),"yyyyMMddHHmmssSSS"));
+        ExcelWriter writer = ExcelUtil.getWriter(format, DateUtil.format(new Date(), "yyyyMMddHHmmssSSS"));
 
-        int index=0;
+        int index = 0;
         for (String fid : uniqueFormIdSet) {
 
             if (index > 0) {
@@ -1113,7 +1122,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             //过滤数据
             List<ExportDataVo> collect = records.stream().filter(w -> StrUtil.equals(w.getUniqueFormId(), fid)).collect(Collectors.toList());
 
-            List list=new ArrayList();
+            List list = new ArrayList();
             for (ExportDataVo exportDataVo : collect) {
                 list.addAll(exportDataVo.getRecords());
             }
@@ -1228,8 +1237,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 return R.fail("流程不允许撤销");
             }
             Integer num = cancel.getNum();
-            if(DateUtil.offsetDay(processInstanceRecord.getCreateTime(),num).before(new Date())){
-                return R.fail(StrUtil.format("不允许撤销超过{}天的流程",num));
+            if (DateUtil.offsetDay(processInstanceRecord.getCreateTime(), num).before(new Date())) {
+                return R.fail(StrUtil.format("不允许撤销超过{}天的流程", num));
             }
         }
 
