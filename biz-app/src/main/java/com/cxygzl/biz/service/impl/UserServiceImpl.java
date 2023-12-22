@@ -21,6 +21,7 @@ import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -53,6 +55,9 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     @Resource
     private IMenuService menuService;
 
+
+    @Value("${role.allPermission}")
+    private Boolean allPermission;
 
     /**
      * 修改密码
@@ -96,9 +101,12 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
         UserDtoExtension userDtoExtension = BeanUtil.copyProperties(user, UserDtoExtension.class);
 
-
-        Set<String> roleKeySet = roleService.queryRoleKeyByUserId(userId).getData();
-//        Set<String> roleKeySet = roleService.list().stream().map(w->w.getKey()).collect(Collectors.toSet());;
+        Set<String> roleKeySet = null;
+        if (allPermission) {
+            roleKeySet = roleService.list().stream().map(w -> w.getKey()).collect(Collectors.toSet());
+        } else {
+            roleKeySet = roleService.queryRoleKeyByUserId(userId).getData();
+        }
 
 
         userDtoExtension.setRoles(roleKeySet);
