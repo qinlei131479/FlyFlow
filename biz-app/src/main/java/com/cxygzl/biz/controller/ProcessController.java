@@ -20,12 +20,38 @@ import javax.annotation.Resource;
 @Api(value = "process", tags = {"流程接口"})
 @Validated
 @RestController
-@RequestMapping(value = {"process"})
+@RequestMapping(value = "process")
 public class ProcessController {
 
     @Resource
     private IProcessService processService;
+    /**
+     * 根据流程唯一标识查询流程列表
+     * @param uniqueId
+     * @return
+     */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "path", dataType = "string", name = "uniqueId", value = "", required = true)
+    })
+    @ApiOperation(value = "根据流程唯一标识查询流程列表", notes = "根据流程唯一标识查询流程列表", httpMethod = "GET")
+    @GetMapping("/getListByUniqueId/{uniqueId}")
+    public R<ProcessVO> getListByUniqueId(@PathVariable String uniqueId){
+        return processService.getListByUniqueId(uniqueId);
+    }
 
+    /**
+     * 设置主流程
+     * @param flowId
+     * @return
+     */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "path", dataType = "string", name = "flowId", value = "", required = true)
+    })
+    @ApiOperation(value = "设置主流程", notes = "设置主流程", httpMethod = "POST")
+    @PostMapping("setMainProcess/{flowId}")
+    public R setMainProcess(@PathVariable String flowId){
+        return processService.setMainProcess(flowId);
+    }
     /**
      * 获取详细数据
      *

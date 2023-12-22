@@ -102,6 +102,8 @@ public class Process  extends BaseEntity {
     @TableField("`is_hidden`")
     private Boolean hidden;
 
+
+
     /**
      * 0 正常 1=停用
      */
@@ -116,12 +118,6 @@ public class Process  extends BaseEntity {
     @TableField("`admin_id`")
     private String adminId;
 
-    /**
-     * 唯一性id
-     */
-    @ApiModelProperty(value = "唯一性id", position = 13)
-    @TableField("`unique_id`")
-    private String uniqueId;
 
     /**
      * 管理员
@@ -137,4 +133,20 @@ public class Process  extends BaseEntity {
     @ApiModelProperty(value = "范围描述显示", position = 15)
     @TableField("`range_show`")
     private String rangeShow;
+
+    /**
+     * 唯一性id
+     */
+    @ApiModelProperty(value = "唯一性id", position = 16)
+    @TableField("`unique_id`")
+    private String uniqueId;
+
+
+    /**
+     * 版本
+     */
+    @ApiModelProperty(value = "版本", position = 17)
+    @TableField("`version`")
+    private Integer version;
+
 }

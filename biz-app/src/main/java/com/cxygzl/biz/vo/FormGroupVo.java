@@ -22,18 +22,18 @@ public class FormGroupVo {
     /**
      * id
      */
-    @ApiModelProperty(value = "id", position = 1)
+    @ApiModelProperty("id")
     private Long id;
     /**
      * 名字
      */
-    @ApiModelProperty(value = "名字", position = 2)
+    @ApiModelProperty("名字")
     private String name;
 
     /**
      * 流程
      */
-    @ApiModelProperty(value = "流程", position = 3)
+    @ApiModelProperty("流程")
     private List<FlowVo> items;
 
     /**
@@ -47,44 +47,49 @@ public class FormGroupVo {
         /**
          * 流程id
          */
-        @ApiModelProperty(value = "流程id", position = 1)
+        @ApiModelProperty("流程id")
         private String flowId;
 
         /**
          * 发起范围
          */
-        @ApiModelProperty(value = "发起范围", position = 2)
+        @ApiModelProperty("发起范围")
         private String rangeShow;
         /**
          * 名字
          */
-        @ApiModelProperty(value = "名字", position = 3)
+        @ApiModelProperty("名字")
         private String name;
         /**
          * 图标
          */
-        @ApiModelProperty(value = "图标", position = 4)
+        @ApiModelProperty("图标")
         private String logo;
         /**
          * 是否已停止
          */
-        @ApiModelProperty(value = "是否已停止", position = 5)
+        @ApiModelProperty("是否已停止")
         private Boolean stop;
         /**
          * 备注
          */
-        @ApiModelProperty(value = "备注", position = 6)
+        @ApiModelProperty("备注")
         private String remark;
         /**
          * 更新日期
          */
-        @ApiModelProperty(value = "更新日期", position = 7)
+        @ApiModelProperty("更新日期")
         private Date updated;
         /**
          * 是否记录报表
          */
-        @ApiModelProperty(value = "是否记录报表", position = 8)
+        @ApiModelProperty("是否记录报表")
         private Boolean dbRecordEnable;
+        /**
+         * 流程唯一id
+         */
+        @ApiModelProperty("流程唯一id")
+        private String uniqueId;
     }
 
 

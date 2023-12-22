@@ -26,12 +26,25 @@ public interface IProcessService extends IService<Process> {
      */
     R<ProcessVO> getDetail(String flowId,boolean handleForm);
 
+    /**
+     * 根据流程唯一标识查询流程列表
+     * @param uniqueId
+     * @return
+     */
+    R<ProcessVO> getListByUniqueId(String uniqueId);
+
+    /**
+     * 设置主流程
+     * @param flowId
+     * @return
+     */
+    R setMainProcess(String flowId);
 
     Process getByFlowId(String flowId);
 
     void updateByFlowId(Process process);
 
-    void hide(String flowId);
+    void stop(String flowId);
 
     /**
      * 创建流程

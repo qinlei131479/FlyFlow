@@ -61,6 +61,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             List<Process> processList = processService.lambdaQuery()
                     .eq(Process::getGroupId, group.getId())
                     .eq(hidden != null, Process::getHidden, hidden)
+                    .eq( Process::getStop, false)
                     .orderByAsc(Process::getSort).orderByDesc(Process::getCreateTime).list();
 
             processList.forEach(process -> {
@@ -89,6 +90,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         .logo(process.getLogo())
                         .remark(process.getRemark())
                         .stop(process.getStop())
+                        .uniqueId(process.getUniqueId())
                         .updated(process.getUpdateTime())
                         .dbRecordEnable(dbRecordEnable)
                         .build());

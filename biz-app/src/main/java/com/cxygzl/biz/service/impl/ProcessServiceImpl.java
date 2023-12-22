@@ -16,10 +16,8 @@ import cn.hutool.poi.excel.ExcelWriter;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.biz.api.ApiStrategyFactory;
+import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.entity.Process;
-import com.cxygzl.biz.entity.ProcessInstanceRecord;
-import com.cxygzl.biz.entity.ProcessStarter;
-import com.cxygzl.biz.entity.ProcessSubProcess;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.mapper.ProcessMapper;
 import com.cxygzl.biz.service.*;
@@ -51,6 +49,7 @@ import org.anyline.service.AnylineService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -82,6 +81,62 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Resource
     public IFileService fileService;
+
+    @PostConstruct
+    public void init() {
+        List<Process> processList = this.lambdaQuery().orderByAsc(Process::getSort).orderByAsc(Process::getCreateTime).list();
+
+        long count = processList.stream().filter(w -> w.getVersion() != null).count();
+        if (count == 0) {
+            Set<String> uniqueIdSet = processList.stream().map(w -> w.getUniqueId()).collect(Collectors.toSet());
+            for (String s : uniqueIdSet) {
+                int index = 1;
+                List<Process> collect = processList.stream().filter(w -> StrUtil.equals(w.getUniqueId(), s)).collect(Collectors.toList());
+                for (Process process : collect) {
+                    process.setVersion(index++);
+                    this.updateById(process);
+                }
+            }
+        }
+
+    }
+
+    /**
+     * 根据流程唯一标识查询流程列表
+     *
+     * @param uniqueId
+     * @return
+     */
+    @Override
+    public R<ProcessVO> getListByUniqueId(String uniqueId) {
+        List<Process> processList =
+                this.lambdaQuery()
+                        .eq(Process::getUniqueId, uniqueId)
+                        .eq(Process::getHidden, false)
+                        .orderByDesc(Process::getCreateTime).list();
+
+        List<ProcessVO> processVOS = BeanUtil.copyToList(processList, ProcessVO.class);
+
+
+        return R.success(processVOS);
+    }
+
+    /**
+     * 设置主流程
+     *
+     * @param flowId
+     * @return
+     */
+    @Override
+    public R setMainProcess(String flowId) {
+        Process byFlowId = this.getByFlowId(flowId);
+        //先停用了
+        this.lambdaUpdate().set(Process::getStop, true).eq(Process::getUniqueId, byFlowId.getUniqueId()).update(new Process());
+        //设置为主流程
+        byFlowId.setStop(false);
+        this.updateById(byFlowId);
+        return R.success();
+    }
 
     /**
      * 获取详细数据
@@ -207,8 +262,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     }
 
     @Override
-    public void hide(String flowId) {
-        this.lambdaUpdate().set(Process::getHidden, true).eq(Process::getFlowId, flowId).update(new Process());
+    public void stop(String flowId) {
+        this.lambdaUpdate().set(Process::getStop, true).eq(Process::getFlowId, flowId).update(new Process());
     }
 
     /**
@@ -282,7 +337,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         if (StrUtil.isNotBlank(processVO.getFlowId())) {
 
             Process oldProcess = this.getByFlowId(processVO.getFlowId());
-            this.hide(processVO.getFlowId());
+            if(processVO.getPublish()) {
+                //如果是发布
+                this.stop(processVO.getFlowId());
+            }
             //修改所有的管理员
             this.lambdaUpdate().set(Process::getAdminId, nodeUser.getId()).eq(Process::getUniqueId,
                     oldProcess.getUniqueId()).update(new Process());
@@ -310,6 +368,17 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             }
         }
 
+        int version = 1;
+
+        if (StrUtil.isNotBlank(uniqueId)) {
+            List<Process> processList = this.lambdaQuery().eq(Process::getUniqueId, uniqueId).orderByDesc(Process::getVersion).list();
+            if (CollUtil.isNotEmpty(processList)) {
+                version = processList.get(0).getVersion() + 1;
+            }
+
+        }
+
+
         Process p = new Process();
         p.setFlowId(flowId);
         p.setName(processVO.getName());
@@ -321,11 +390,15 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setRemark(processVO.getRemark());
         p.setSort(0);
         p.setHidden(false);
-        p.setStop(false);
+        p.setStop(true);
+        if(processVO.getPublish()){
+            p.setStop(false);
+        }
         p.setAdminId(nodeUser.getId());
         p.setUniqueId(StrUtil.isBlank(uniqueId) ? IdUtil.fastSimpleUUID() : uniqueId);
         p.setAdmin(processVO.getAdmin());
         p.setRangeShow(stringBuilder.toString());
+        p.setVersion(version);
 
 
         this.save(p);

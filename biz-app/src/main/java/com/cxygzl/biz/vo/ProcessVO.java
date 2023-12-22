@@ -18,16 +18,21 @@ public class ProcessVO extends Process {
     /**
      * 需要发起人选择的节点id
      */
-    @ApiModelProperty(value = "需要发起人选择的节点id", position = 1)
+    @ApiModelProperty("需要发起人选择的节点id")
     private List<String> selectUserNodeId;
     /**
      * 发起人范围
      */
-    @ApiModelProperty(value = "发起人范围", position = 2)
+    @ApiModelProperty("发起人范围")
     private List<NodeUser> rangeList;
     /**
      * 变量参数集合
      */
-    @ApiModelProperty(value = "变量参数集合", position = 3)
+    @ApiModelProperty("变量参数集合")
     private Map<String, Object> variableMap;
+    /**
+     * 是否直接发布
+     */
+    @ApiModelProperty("是否直接发布")
+    private Boolean publish=true;
 }
