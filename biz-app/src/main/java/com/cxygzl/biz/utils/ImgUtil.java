@@ -51,7 +51,7 @@ public class ImgUtil {
 
 
 // 画图
-        g.setColor(new Color(0,51,255));
+        g.setColor(new Color(218,37,29));
         g.setStroke(new BasicStroke(1));
 
         g.setFont(font);
