@@ -80,5 +80,5 @@ public interface IBaseService {
      *
      * @return
      */
-    R<List<String>> getUserSignContractUrl();
+    R<List<String>> getUserSignContractUrl(String taskId);
 }

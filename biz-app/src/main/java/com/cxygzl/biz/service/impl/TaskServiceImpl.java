@@ -292,7 +292,6 @@ public class TaskServiceImpl implements ITaskService {
             return R.success(signContractInfoDto);
         }
         for (Object o : range) {
-            System.out.println(o.getClass().getCanonicalName());
             DefaultTypedTuple<String> v = (DefaultTypedTuple<String>) o;
             String value = v.getValue();
 

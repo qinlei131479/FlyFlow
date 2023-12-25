@@ -391,7 +391,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setSort(0);
         p.setHidden(false);
         p.setStop(true);
-        if(processVO.getPublish()){
+        if(processVO.getPublish()||StrUtil.isBlank(processVO.getFlowId())){
             p.setStop(false);
         }
         p.setAdminId(nodeUser.getId());

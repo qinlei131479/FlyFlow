@@ -2,7 +2,6 @@ package com.cxygzl.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
@@ -16,16 +15,17 @@ import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
-import com.cxygzl.biz.utils.ImgUtil;
 import com.cxygzl.biz.utils.NodeFormatUtil;
 import com.cxygzl.biz.vo.*;
 import com.cxygzl.biz.vo.node.NodeVo;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.*;
 import com.cxygzl.common.dto.flow.FormItemVO;
+import com.cxygzl.common.dto.flow.HttpSetting;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.dto.third.UserDto;
+import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +33,10 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Component
 @Slf4j
@@ -501,30 +504,45 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R<List<String>> getUserSignContractUrl() {
-        List<String> list=new ArrayList<>();
+    public R<List<String>> getUserSignContractUrl(String taskId) {
         String userId = StpUtil.getLoginIdAsString();
-        {
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
-            String s = ImgUtil.buildTextImg(user.getName());
-            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-            list.add(url);
-        }
-        {
 
-            String s = ImgUtil.buildTextImg(DateUtil.format(new Date(),"yyyy年MM月dd日"));
-            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-            list.add(url);
-        }
-        List<SignatureRecord> signatureRecordList = signatureRecordService.lambdaQuery().eq(SignatureRecord::getUserId, userId)
-                .orderByDesc(SignatureRecord::getCreateTime)
-                .list();
-        if (CollUtil.isNotEmpty(signatureRecordList)) {
-            SignatureRecord signatureRecord = signatureRecordList.get(0);
 
-            list.add(signatureRecord.getUrl());
+        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId).getData();
 
-        }
+        String nodeId = taskResultDto.getNodeId();
+        String flowId = taskResultDto.getFlowId();
+        Node node = processNodeDataService.getNode(flowId, nodeId).getData();
+        HttpSetting signatureFromRemoteSetting = node.getSignatureFromRemoteSetting();
+        HashMap<String, Object> extraMap = new HashMap<>();
+        extraMap.put("currentUserId",userId);
+        String s = HttpUtil.flowExtenstionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
+                taskResultDto.getProcessInstanceId(), null, null, extraMap);
+
+        List<String> list = JsonUtil.parseArray(s, String.class);
+
+
+//        {
+//            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+//            String s = ImgUtil.buildTextImg(user.getName());
+//            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
+//            list.add(url);
+//        }
+//        {
+//
+//            String s = ImgUtil.buildTextImg(DateUtil.format(new Date(),"yyyy年MM月dd日"));
+//            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
+//            list.add(url);
+//        }
+//        List<SignatureRecord> signatureRecordList = signatureRecordService.lambdaQuery().eq(SignatureRecord::getUserId, userId)
+//                .orderByDesc(SignatureRecord::getCreateTime)
+//                .list();
+//        if (CollUtil.isNotEmpty(signatureRecordList)) {
+//            SignatureRecord signatureRecord = signatureRecordList.get(0);
+//
+//            list.add(signatureRecord.getUrl());
+//
+//        }
         return R.success(list);
     }
 }

@@ -16,9 +16,9 @@ import java.util.List;
 /**
  * 基础的控制器接口
  */
-@Api(value =  "base", tags = {"基础的控制器接口"})
+@Api(value = "base", tags = {"基础的控制器接口"})
 @RestController
-@RequestMapping(value = {"base"})
+@RequestMapping(value = "base")
 public class BaseController {
 
     @Resource
@@ -141,12 +141,12 @@ public class BaseController {
 
     /**
      * 获取用户默认的所有签署合同的印章url
-     *
+     * @param taskId 任务id
      * @return
      */
     @ApiOperation(value = "获取用户默认的所有签署合同的印章url", notes = "获取用户默认的所有签署合同的印章url", httpMethod = "GET")
     @GetMapping("getUserSignContractUrl")
-    public R<List<String>> getUserSignContractUrl() {
-        return baseService.getUserSignContractUrl();
+    public R<List<String>> getUserSignContractUrl(String taskId) {
+        return baseService.getUserSignContractUrl(taskId);
     }
 }

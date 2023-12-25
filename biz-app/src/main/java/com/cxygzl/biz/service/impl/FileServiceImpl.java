@@ -1,6 +1,5 @@
 package com.cxygzl.biz.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
@@ -40,8 +39,6 @@ public class FileServiceImpl implements IFileService {
      */
     @Override
     public R<String> save(byte[] data, String fileName) {
-
-        String loginIdAsLong = StpUtil.getLoginIdAsString();
 
 
         String format = StrUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(fileName));

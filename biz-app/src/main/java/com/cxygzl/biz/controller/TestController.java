@@ -1,26 +1,74 @@
 package com.cxygzl.biz.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
+import com.cxygzl.biz.api.ApiStrategyFactory;
+import com.cxygzl.biz.entity.SignatureRecord;
+import com.cxygzl.biz.service.IFileService;
+import com.cxygzl.biz.service.ISignatureRecordService;
+import com.cxygzl.biz.utils.ImgUtil;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.SelectValue;
+import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import javax.annotation.Resource;
+import java.util.*;
+
 @Slf4j
 @RestController
 @RequestMapping("test")
 public class TestController {
 
+    @Resource
+    private IFileService fileService;
+    @Resource
+    private ISignatureRecordService signatureRecordService;
 
+    /**
+     * 签署合同返回签章列表
+     * @param map
+     * @return
+     */
+    @PostMapping("/getContractSignatureList")
+    public Object getContractSignatureList(@RequestBody Map map){
+
+        String userId = MapUtil.getStr(map, "currentUserId");
+
+        List list=new ArrayList();
+
+        {
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+            String s = ImgUtil.buildTextImg(user.getName());
+            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
+            list.add(url);
+        }
+        {
+
+            String s = ImgUtil.buildTextImg(DateUtil.format(new Date(),"yyyy年MM月dd日"));
+            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
+            list.add(url);
+        }
+        List<SignatureRecord> signatureRecordList = signatureRecordService.lambdaQuery().eq(SignatureRecord::getUserId, userId)
+                .orderByDesc(SignatureRecord::getCreateTime)
+                .list();
+        if (CollUtil.isNotEmpty(signatureRecordList)) {
+            SignatureRecord signatureRecord = signatureRecordList.get(0);
+
+            list.add(signatureRecord.getUrl());
+
+        }
+        return list;
+    }
 
 
     @PostMapping("getContract")

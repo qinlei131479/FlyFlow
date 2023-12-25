@@ -104,6 +104,10 @@ public class Node  implements Cloneable, Serializable {
      */
     private HttpSetting fileFromRemoteSetting;
     /**
+     * 合同印章来源配置
+     */
+    private HttpSetting signatureFromRemoteSetting;
+    /**
      * 是否是否来自上传
      */
     private Boolean fileFromUpload;
