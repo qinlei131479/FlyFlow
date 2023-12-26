@@ -1,6 +1,7 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
@@ -145,7 +146,8 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                 HttpSetting frontNotify = flowSettingDto.getFrontNotify();
                 if (frontNotify != null && frontNotify.getEnable()) {
 
-                    String result = HttpUtil.flowExtenstionHttpRequest(frontNotify, variables, flowId, processInstanceId, null, null, null);
+                    String result = HttpUtil.flowExtenstionHttpRequest(frontNotify, variables, flowId,
+                            processInstanceId, null, null, Dict.create().set(STARTER,startUserId));
 
 
                     if (StrUtil.isNotBlank(result)) {

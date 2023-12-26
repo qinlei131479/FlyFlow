@@ -281,6 +281,7 @@ public class TaskServiceImpl implements ITaskService {
             SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
             signContractInfoDto.setUrl(url);
             signContractInfoDto.setIndex(range.size());
+            signContractInfoDto.setRefuseAble(node.getRefuseAble());
             return R.success(signContractInfoDto);
         }
 
@@ -289,6 +290,7 @@ public class TaskServiceImpl implements ITaskService {
             SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
             signContractInfoDto.setUrl(url);
             signContractInfoDto.setIndex(0);
+            signContractInfoDto.setRefuseAble(node.getRefuseAble());
             return R.success(signContractInfoDto);
         }
         for (Object o : range) {
@@ -298,12 +300,14 @@ public class TaskServiceImpl implements ITaskService {
             SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
             signContractInfoDto.setUrl(value);
             signContractInfoDto.setIndex(Convert.toInt(v.getScore()));
+            signContractInfoDto.setRefuseAble(node.getRefuseAble());
 
             return R.success(signContractInfoDto);
         }
         SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
         signContractInfoDto.setUrl(url);
         signContractInfoDto.setIndex(0);
+        signContractInfoDto.setRefuseAble(node.getRefuseAble());
         return R.success(signContractInfoDto);
     }
 

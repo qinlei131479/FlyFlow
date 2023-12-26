@@ -12,22 +12,26 @@ public class SignContractInfoDto {
     /**
      * 地址
      */
-    @ApiModelProperty(value = "地址", position = 1)
+    @ApiModelProperty("地址")
     private String url;
     /**
      * 结果
      */
-    @ApiModelProperty(value = "结果", position = 2)
+    @ApiModelProperty("结果")
     private Boolean result;
     /**
      * 结束时间
      */
-    @ApiModelProperty(value = "结束时间", position = 3)
+    @ApiModelProperty("结束时间")
     private Date finishTime;
     /**
      * 顺序
      */
-    @ApiModelProperty(value = "顺序", position = 4)
+    @ApiModelProperty("顺序")
     private Integer index;
-
+    /**
+     * 是否可以拒绝
+     */
+    @ApiModelProperty("是否可以拒绝")
+    private Boolean refuseAble;
 }

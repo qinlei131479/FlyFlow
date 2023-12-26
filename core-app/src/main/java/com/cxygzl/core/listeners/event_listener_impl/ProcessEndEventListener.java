@@ -1,5 +1,6 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.common.dto.FlowSettingDto;
 import com.cxygzl.common.dto.ProcessInstanceParamDto;
@@ -69,7 +70,9 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                     HttpSetting backNotify = flowSettingDto.getBackNotify();
                     if (backNotify != null && backNotify.getEnable()) {
 
-                        String result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId, processInstanceId, null, processInstanceParamDto.getCancel(), null);
+                        String result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId,
+                                processInstanceId, null, processInstanceParamDto.getCancel(), Dict.create().set(
+                                        APPROVE_RESULT,finalResult));
 
 
 
