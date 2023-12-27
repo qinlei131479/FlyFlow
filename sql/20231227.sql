@@ -30,4 +30,5 @@ CREATE TABLE `process_main` (
                                 KEY `idx_id` (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程主表';
 
-insert into process_main select id,0,now(),now(),name,logo,group_id,sort,unique_id,range_show from process where del_flag=0 and is_hidden=0
+insert into process_main select id,0,now(),now(),name,logo,group_id,sort,unique_id,range_show from process where
+                                                                                                               del_flag=0 and is_hidden=0;
