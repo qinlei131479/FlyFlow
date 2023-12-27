@@ -81,6 +81,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Resource
     public IFileService fileService;
+    @Resource
+    public IProcessMainService processMainService;
 
     @PostConstruct
     public void init() {
@@ -135,6 +137,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //设置为主流程
         byFlowId.setStop(false);
         this.updateById(byFlowId);
+
+        //修改主流程
+        ProcessMain processMain = BeanUtil.copyProperties(byFlowId, ProcessMain.class, "id");
+        processMainService.lambdaUpdate().eq(ProcessMain::getUniqueId,byFlowId.getUniqueId()).update(processMain);
+
         return R.success();
     }
 
@@ -288,10 +295,21 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                     .list();
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
                 Process process = this.getByFlowId(processVO.getFlowId());
-                if (process.getHidden()) {
+                if (process==null||process.getHidden()) {
                     return R.fail("流程不存在，请退出流程重新打开编辑");
                 }
+
                 uniqueId = process.getUniqueId();
+                if(process.getStop()){
+                    //已停用了 但是其他的未停用 那该流程不能修改
+                    Long count = this.lambdaQuery().eq(Process::getUniqueId, uniqueId)
+                            .eq(Process::getStop, false)
+                            .eq(Process::getHidden, false)
+                            .count();
+                    if(count>0){
+                        return R.fail("流程状态已变更，请退出流程重新打开编辑");
+                    }
+                }
 
                 String finalUniqueId = uniqueId;
 
@@ -379,6 +397,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
 
 
+
+
         Process p = new Process();
         p.setFlowId(flowId);
         p.setName(processVO.getName());
@@ -391,7 +411,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setSort(0);
         p.setHidden(false);
         p.setStop(true);
-        if(processVO.getPublish()||StrUtil.isBlank(processVO.getFlowId())){
+        if(processVO.getPublish()){
             p.setStop(false);
         }
         p.setAdminId(nodeUser.getId());
@@ -402,6 +422,14 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
 
         this.save(p);
+
+        //保存到主表
+        ProcessMain processMain = BeanUtil.copyProperties(p, ProcessMain.class, "id");
+        if(StrUtil.isBlank(uniqueId)){
+            processMainService.save(processMain);
+        }else if(processVO.getPublish()){
+            processMainService.lambdaUpdate().eq(ProcessMain::getUniqueId,uniqueId).update(processMain);
+        }
 
         //保存范围
 

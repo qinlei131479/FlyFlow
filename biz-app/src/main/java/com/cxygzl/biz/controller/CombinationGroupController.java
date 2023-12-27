@@ -4,10 +4,10 @@ import com.cxygzl.biz.service.ICombinationGroupService;
 import com.cxygzl.biz.vo.FormGroupVo;
 import com.cxygzl.common.dto.R;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.List;
  */
 @Api(value = "combination/group", tags = {"流程组聚合接口控制器"})
 @RestController
-@RequestMapping(value = {"combination/group"})
+@RequestMapping(value = "combination/group")
 public class CombinationGroupController {
 
     @Resource
@@ -36,6 +36,16 @@ public class CombinationGroupController {
     }
 
     /**
+     * 查询流程分组和主流程数据
+     * @return
+     */
+    @ApiOperation(value = "查询流程分组和主流程数据", notes = "查询流程分组和主流程数据", httpMethod = "GET")
+    @GetMapping("listGroupWithProcessMain")
+    public R<List<FormGroupVo>> listGroupWithProcessMain(){
+        return combinationGroupService.listGroupWithProcessMain();
+    }
+
+    /**
      * 查询所有我可以发起的表单组
      *
      * @return
@@ -44,5 +54,20 @@ public class CombinationGroupController {
     @GetMapping("listCurrentUserStartGroup")
     public R<List<FormGroupVo>> listCurrentUserStartGroup(){
         return combinationGroupService.listCurrentUserStartGroup();
+    }
+
+    /**
+     * 删除主流程
+     * @param uniqueId
+     * @return
+     */
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "path", dataType = "string", name = "uniqueId", value = "", required = true)
+    })
+    @ApiOperation(value = "删除主流程", notes = "删除主流程", httpMethod = "DELETE")
+    @DeleteMapping("deleteProcessMain/{uniqueId}")
+    public R deleteProcessMain(@PathVariable String uniqueId){
+        return combinationGroupService.deleteProcessMain(uniqueId);
     }
 }

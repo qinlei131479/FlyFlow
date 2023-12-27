@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.ProcessGroup;
+import com.cxygzl.biz.entity.ProcessMain;
 import com.cxygzl.biz.entity.ProcessStarter;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.vo.FormGroupVo;
@@ -14,6 +15,7 @@ import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -29,7 +31,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     private IUserService userService;
 
     @Resource
-    private IProcessNodeDataService nodeDataService;
+    private IProcessMainService processMainService;
 
     @Resource
     private IProcessService processService;
@@ -61,7 +63,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             List<Process> processList = processService.lambdaQuery()
                     .eq(Process::getGroupId, group.getId())
                     .eq(hidden != null, Process::getHidden, hidden)
-                    .eq( Process::getStop, false)
+                    .eq(Process::getStop, false)
                     .orderByAsc(Process::getSort).orderByDesc(Process::getCreateTime).list();
 
             processList.forEach(process -> {
@@ -70,7 +72,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
                 Boolean dbRecordEnable = false;
 
-                if(flowSettingDto!=null){
+                if (flowSettingDto != null) {
                     FlowSettingDto.DbRecord dbRecord = flowSettingDto.getDbRecord();
 
 
@@ -78,8 +80,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         dbRecordEnable = dbRecord.getEnable();
                     }
 
-                }else{
-                    log.info("流程设置为空:{}",process.getFlowId());
+                } else {
+                    log.info("流程设置为空:{}", process.getFlowId());
                 }
 
 
@@ -93,6 +95,57 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         .uniqueId(process.getUniqueId())
                         .updated(process.getUpdateTime())
                         .dbRecordEnable(dbRecordEnable)
+                        .build());
+            });
+        });
+        return com.cxygzl.common.dto.R.success(formGroupVos);
+    }
+
+    /**
+     * 查询流程组和主流程
+     *
+     * @return
+     */
+    @Override
+    public R<List<FormGroupVo>> listGroupWithProcessMain() {
+
+        List<FormGroupVo> formGroupVos = new LinkedList<>();
+
+        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery().orderByDesc(ProcessGroup::getSort).list();
+
+        processGroupList.forEach(group -> {
+            FormGroupVo formGroupVo = FormGroupVo.builder()
+                    .id((group.getId()))
+                    .name(group.getGroupName())
+                    .items(new LinkedList<>())
+                    .build();
+            formGroupVos.add(formGroupVo);
+
+            List<ProcessMain> processMainList = processMainService.lambdaQuery()
+                    .eq(ProcessMain::getGroupId, group.getId())
+                    .orderByAsc(ProcessMain::getSort).orderByDesc(ProcessMain::getCreateTime).list();
+
+            processMainList.forEach(processMain -> {
+
+                List<Process> processList = processService.lambdaQuery().eq(Process::getUniqueId, processMain.getUniqueId()).eq(Process::getHidden
+                        , false).orderByDesc(Process::getUpdateTime).list();
+                Process process = null;
+                {
+                    process = processList.stream().filter(w -> !w.getStop()).findAny().orElse(null);
+                    if (process == null) {
+                        process = processList.get(0);
+                    }
+                }
+
+
+                formGroupVo.getItems().add(FormGroupVo.FlowVo.builder()
+                        .flowId(process == null ? null : process.getFlowId())
+                        .rangeShow(processMain.getRangeShow())
+                        .name(processMain.getName())
+                        .logo(processMain.getLogo())
+                        .stop(process.getStop())
+                        .uniqueId(processMain.getUniqueId())
+                        .updated(processMain.getUpdateTime())
                         .build());
             });
         });
@@ -178,5 +231,22 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             });
         });
         return com.cxygzl.common.dto.R.success(formGroupVos);
+    }
+
+    /**
+     * 删除主流程
+     *
+     * @param uniqueId
+     * @return
+     */
+    @Transactional
+    @Override
+    public R deleteProcessMain(String uniqueId) {
+        processMainService.lambdaUpdate().eq(ProcessMain::getUniqueId,uniqueId).remove();
+        processService.lambdaUpdate().set(Process::getHidden,true)
+                .eq(Process::getHidden,false)
+                .eq(Process::getUniqueId,uniqueId)
+                .update(new Process());
+        return R.success();
     }
 }

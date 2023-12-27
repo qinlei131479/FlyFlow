@@ -19,10 +19,22 @@ public interface ICombinationGroupService {
     R<List<FormGroupVo>> listGroupWithProcess(Boolean hidden);
 
     /**
+     * 查询流程组和主流程
+     * @return
+     */
+    R<List<FormGroupVo>> listGroupWithProcessMain();
+
+    /**
      * 查询所有我可以发起的表单组
      *
      * @return
      */
     R<List<FormGroupVo>> listCurrentUserStartGroup( );
 
+    /**
+     * 删除主流程
+     * @param uniqueId
+     * @return
+     */
+    R deleteProcessMain(String uniqueId);
 }
