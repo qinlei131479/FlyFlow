@@ -1,6 +1,7 @@
 package com.cxygzl.biz.service;
 
 import com.cxygzl.biz.entity.Dept;
+import com.cxygzl.biz.vo.DeptVO;
 import com.cxygzl.common.dto.R;
 import com.github.yulichang.base.MPJBaseService;
 
@@ -20,15 +21,15 @@ public interface IDeptService extends MPJBaseService<Dept> {
      * @param dept
      * @return
      */
-    R create(Dept dept);
+    R create(DeptVO deptVO);
 
     /**
      * 修改部门
      *
-     * @param dept
+     * @param deptVO
      * @return
      */
-    R updateDept(Dept dept);
+    R updateDept(DeptVO deptVO);
 
 
 

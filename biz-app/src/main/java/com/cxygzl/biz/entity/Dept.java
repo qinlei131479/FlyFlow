@@ -33,11 +33,7 @@ public class Dept  extends BaseEntity {
     private Long parentId;
 
 
-    /**
-     * 主管user_id
-     */
-    @TableField("`leader_user_id`")
-    private Long leaderUserId;
+
 
 
     @TableField("`status`")

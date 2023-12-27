@@ -30,7 +30,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private IUserFieldDataService userFieldDataService;
 
     @Resource
-    private IMessageService messageService;
+    private IDeptLeaderService deptLeaderService;
 
     @Resource
     private IRoleService roleService;
@@ -112,7 +112,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         List<DeptDto> deptDtoList = new ArrayList<>();
         for (Dept dept : deptList) {
             DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
-            deptDto.setLeaderUserIdList(CollUtil.newArrayList(String.valueOf(dept.getLeaderUserId())));
+            deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId())));
             deptDtoList.add(deptDto);
         }
 
@@ -169,7 +169,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     public DeptDto getDept(String deptId) {
         Dept dept = deptService.getById(deptId);
         DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
-        deptDto.setLeaderUserIdList(CollUtil.newArrayList(String.valueOf(dept.getLeaderUserId())));
+        deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(deptId));
 
         return deptDto;
     }

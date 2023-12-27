@@ -3,6 +3,7 @@ package com.cxygzl.biz.controller;
 import com.cxygzl.biz.entity.Dept;
 import com.cxygzl.biz.service.IDeptService;
 import com.cxygzl.biz.service.IOrgService;
+import com.cxygzl.biz.vo.DeptVO;
 import com.cxygzl.common.dto.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -31,22 +32,22 @@ public class DeptController {
 
     /**
      * 创建部门
-     * @param dept 部门对象
+     * @param deptVO 部门对象
      * @return
      */
     @PostMapping("create")
-    public R create(@RequestBody Dept dept){
-        return deptService.create(dept);
+    public R create(@RequestBody DeptVO deptVO){
+        return deptService.create(deptVO);
     }
 
     /**
      * 修改部门
-     * @param dept 部门对象
+     * @param deptVO 部门对象
      * @return
      */
     @PutMapping("update")
-    public R update(@RequestBody Dept dept){
-        return deptService.updateDept(dept);
+    public R update(@RequestBody DeptVO deptVO){
+        return deptService.updateDept(deptVO);
     }
 
 

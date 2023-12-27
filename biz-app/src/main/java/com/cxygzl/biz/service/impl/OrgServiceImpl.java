@@ -44,6 +44,9 @@ public class OrgServiceImpl implements IOrgService {
 
     @Resource
     private IUserService userService;
+
+    @Resource
+    private IDeptLeaderService deptLeaderService;
     @Resource
     private IDeptService deptService;
 
@@ -164,12 +167,25 @@ public class OrgServiceImpl implements IOrgService {
             List list = new ArrayList();
             for (Dept dept : deptListDb) {
 
-                User user = userService.getById(dept.getLeaderUserId());
+                //主管id集合
+                List<String> leaderIdList = deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId()));
+
+                List<NodeUser> leaderUserList=new ArrayList<>();
+                for (String s : leaderIdList) {
+                    User user = userService.getById(s);
+                    NodeUser nodeUser=new NodeUser();
+                    nodeUser.setId(s);
+                    nodeUser.setName(user.getName());
+                    nodeUser.setType(NodeUserTypeEnum.USER.getKey());
+                    nodeUser.setSelected(true);
+                    nodeUser.setAvatar(user.getAvatarUrl());
+                    leaderUserList.add(nodeUser);
+
+                }
 
 
-                Dict set = Dict.create().set("leaderUserId", dept.getLeaderUserId())
-                        .set("leaderName", user.getName())
-                        .set("leaderAvatar", user.getAvatarUrl())
+                Dict set = Dict.create()
+                        .set("leaderUser", leaderUserList)
                         .set("status", dept.getStatus())
                         .set("id", String.valueOf(dept.getId()))
                         .set("name", dept.getName())
@@ -188,14 +204,27 @@ public class OrgServiceImpl implements IOrgService {
 
             TreeNode<String> treeNode = new TreeNode<>(String.valueOf(dept.getId()), String.valueOf(dept.getParentId()),
                     dept.getName(), 1);
-            Long leader = dept.getLeaderUserId();
+          //  Long leader = dept.getLeaderUserId();
 
-            User user = userService.getById(dept.getLeaderUserId());
+          //  User user = userService.getById(dept.getLeaderUserId());
+
+            List<String> leaderIdList = deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId()));
+
+            List<NodeUser> leaderUserList=new ArrayList<>();
+            for (String s : leaderIdList) {
+                User user = userService.getById(s);
+                NodeUser nodeUser=new NodeUser();
+                nodeUser.setId(s);
+                nodeUser.setName(user.getName());
+                nodeUser.setType(NodeUserTypeEnum.USER.getKey());
+                nodeUser.setSelected(true);
+                nodeUser.setAvatar(user.getAvatarUrl());
+                leaderUserList.add(nodeUser);
+
+            }
 
 
-            treeNode.setExtra(Dict.create().set("leaderUserId", leader)
-                    .set("leaderName", user.getName())
-                    .set("leaderAvatar", user.getAvatarUrl())
+            treeNode.setExtra(Dict.create().set("leaderUser", leaderUserList)
 
                     .set("status", dept.getStatus())
                     .set("sort", dept.getSort())
@@ -362,10 +391,15 @@ public class OrgServiceImpl implements IOrgService {
         }
         //判断是否是部门负责人
         {
-            List<Dept> deptList = deptService.lambdaQuery().eq(Dept::getLeaderUserId, user.getId()).list();
-            if (!deptList.isEmpty()) {
-                return com.cxygzl.common.dto.R.fail(StrUtil.format("当前用户是部门[{}]的负责人，请先修改部门负责人之后才能离职", deptList.stream().map(w -> w.getName()).collect(Collectors.joining(","))));
+            List<String> deptIdList = deptLeaderService.queryDeptIdList(String.valueOf(user.getId()));
+
+            if(!deptIdList.isEmpty()){
+                List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId, deptIdList).list();
+                if (!deptList.isEmpty()) {
+                    return com.cxygzl.common.dto.R.fail(StrUtil.format("当前用户是部门[{}]的负责人，请先修改部门负责人之后才能离职", deptList.stream().map(w -> w.getName()).collect(Collectors.joining(","))));
+                }
             }
+
         }
 
 
