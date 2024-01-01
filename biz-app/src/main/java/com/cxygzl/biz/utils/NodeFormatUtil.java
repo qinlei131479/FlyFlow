@@ -47,11 +47,16 @@ public class NodeFormatUtil {
         if (date == null) {
             return "";
         }
-        if (DateUtil.isSameDay(date, new Date())) {
+        Date currentDate = new Date();
+        if (DateUtil.isSameDay(date, currentDate)) {
             return DateUtil.format(date, "HH:mm");
         }
 
-        if (DateUtil.year(date) == DateUtil.year(new Date())) {
+        if (DateUtil.year(date) == DateUtil.year(currentDate)) {
+            return DateUtil.format(date, "MM-dd HH:mm");
+        }
+        if(DateUtil.offsetMonth(date,6).isAfterOrEquals(currentDate)){
+            //半年内
             return DateUtil.format(date, "MM-dd HH:mm");
         }
         return DateUtil.format(date, "yyyy-MM-dd HH:mm");
