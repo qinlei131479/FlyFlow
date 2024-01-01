@@ -41,7 +41,10 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public R<Long> queryUnreadNum() {
         String userId = StpUtil.getLoginIdAsString();
-        Long num = this.lambdaQuery().eq(Message::getReaded,false).eq(Message::getUserId, userId).count();
+        Long num = this.lambdaQuery()
+                .eq(Message::getReaded,false)
+                .eq(Message::getTenantId,TenantUtil.get())
+                .eq(Message::getUserId, userId).count();
         return R.success(num);
     }
 
@@ -79,6 +82,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public R<Page<Message>> queryList(com.cxygzl.common.dto.MessageDto pageDto) {
         Page<Message> messagePage = this.lambdaQuery()
                 .eq(Message::getUserId, StpUtil.getLoginIdAsString())
+                .eq(Message::getTenantId,TenantUtil.get())
                 .eq(pageDto.getReaded()!=null,Message::getReaded,pageDto.getReaded())
                 .orderByDesc(Message::getCreateTime)
                 .page(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()));
@@ -108,6 +112,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         this.lambdaUpdate().set(Message::getReaded,true)
                 .eq(Message::getId,messageDto.getId())
                 .eq(Message::getReaded,false)
+                .eq(Message::getTenantId,TenantUtil.get())
                 .update(new Message());
         return R.success();
     }
