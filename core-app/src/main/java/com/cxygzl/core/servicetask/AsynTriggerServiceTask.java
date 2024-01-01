@@ -25,6 +25,8 @@ public class AsynTriggerServiceTask implements JavaDelegate {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
 
+        String tenantId = entity.getTenantId();
+
         ServiceTask currentFlowElement = (ServiceTask) entity.getCurrentFlowElement();
 
 
@@ -32,7 +34,7 @@ public class AsynTriggerServiceTask implements JavaDelegate {
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
         String messageId = StrUtil.format("message_notify_{}", node.getId());
 
@@ -42,8 +44,8 @@ public class AsynTriggerServiceTask implements JavaDelegate {
         Map<String, Object> variables = execution.getVariables();
 
         String s = IdUtil.fastSimpleUUID();
-        NodeDataStoreFactory.getInstance().saveAll("msgId",s,messageId);
-        NodeDataStoreFactory.getInstance().saveAll("nodeId",s,node.getId());
+        NodeDataStoreFactory.getInstance().saveAll("msgId",s,messageId, tenantId);
+        NodeDataStoreFactory.getInstance().saveAll("nodeId",s,node.getId(), tenantId);
 
 
         //判断后置事件

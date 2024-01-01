@@ -9,11 +9,13 @@ import com.cxygzl.common.utils.JsonUtil;
 public interface IDataStoreHandler {
     /**
      * 节点数据存储
-     * @param flowId 流程id
-     * @param nodeId 节点id
-     * @param data 数据
+     *
+     * @param flowId   流程id
+     * @param nodeId   节点id
+     * @param data     数据
+     * @param tenantId
      */
-    void saveAll(String flowId, String nodeId, Object data);
+    void saveAll(String flowId, String nodeId, Object data,String tenantId);
 
     /**
      * 节点数据存储
@@ -24,17 +26,19 @@ public interface IDataStoreHandler {
     void save(String flowId,String nodeId,Node data);
     /**
      * 获取节点数据
-     * @param flowId 流程id
-     * @param nodeId 节点id
+     *
+     * @param flowId   流程id
+     * @param nodeId   节点id
+     * @param tenantId
      * @return
      */
-    String get(String flowId,String nodeId);
+    String get(String flowId,String nodeId,String tenantId);
 
 
 
 
-    default Node getNode(String flowId, String nodeId){
-        String text = this.get(flowId, nodeId);
+    default Node getNode(String flowId, String nodeId,String tenantId){
+        String text = this.get(flowId, nodeId, tenantId);
         return JsonUtil.parseObject(text,Node.class);
     }
 

@@ -190,10 +190,12 @@ public interface IRemoteService {
 
     /**
      * 查询流程设置
+     *
      * @param flowId
+     * @param tenantId
      * @return
      */
-    R<FlowSettingDto> queryProcessSetting(String flowId);
+    R<FlowSettingDto> queryProcessSetting(String flowId,String tenantId);
 
     /**
      * 查询流程数据

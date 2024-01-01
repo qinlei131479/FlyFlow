@@ -22,30 +22,30 @@ public class ProcessInstanceRecordParamDto {
     /**
      * 用户id
      */
-    @ApiModelProperty(value = "用户id", position = 1)
+    @ApiModelProperty("用户id")
     private String userId;
 
 
     /**
      * 流程id
      */
-    @ApiModelProperty(value = "流程id", position = 2)
+    @ApiModelProperty("流程id")
     private String flowId;
 
     /**
      * 流程实例id
      */
-    @ApiModelProperty(value = "流程实例id", position = 3)
+    @ApiModelProperty("流程实例id")
     private String processInstanceId;
     /**
      * 流程实例业务key
      */
-    @ApiModelProperty(value = "流程实例业务key", position = 4)
+    @ApiModelProperty("流程实例业务key")
     private String processInstanceBizKey;
     /**
      * 业务编码
      */
-    @ApiModelProperty(value = "业务编码", position = 5)
+    @ApiModelProperty("业务编码")
     private String processInstanceBizCode;
 
     @ApiModelProperty(hidden = true)
@@ -54,7 +54,12 @@ public class ProcessInstanceRecordParamDto {
     /**
      * 表单数据
      */
-    @ApiModelProperty(value = "表单数据", position = 7)
+    @ApiModelProperty("表单数据")
     private String formData;
 
+    /**
+     * 租户id
+     */
+    @ApiModelProperty("租户id")
+    private String tenantId;
 }

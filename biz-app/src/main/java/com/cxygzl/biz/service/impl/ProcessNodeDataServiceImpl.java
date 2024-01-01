@@ -62,9 +62,9 @@ public class ProcessNodeDataServiceImpl extends ServiceImpl<ProcessNodeDataMappe
             nodeId = ProcessInstanceConstant.VariableKey.STARTER;
         }
 
+        String tenantId = TenantUtil.get();
         ProcessNodeData processNodeData = this.lambdaQuery()
                 .eq(ProcessNodeData::getFlowId, flowId)
-                .eq(ProcessNodeData::getTenantId, TenantUtil.get())
                 .eq(ProcessNodeData::getNodeId, nodeId).one();
 
 

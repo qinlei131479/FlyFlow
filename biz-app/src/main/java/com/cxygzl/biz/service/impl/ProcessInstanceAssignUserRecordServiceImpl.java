@@ -11,7 +11,6 @@ import com.cxygzl.biz.service.IProcessInstanceAssignUserRecordService;
 import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.third.TaskParamDto;
-import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +44,6 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                     .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                     .eq(ProcessInstanceAssignUserRecord::getExecutionId, processInstanceAssignUserRecordParamDto.getExecutionId())
                     .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
-                    .eq(ProcessInstanceAssignUserRecord::getTenantId, TenantUtil.get())
                     .orderByDesc(ProcessInstanceAssignUserRecord::getCreateTime)
                     .list();
 
@@ -75,7 +73,6 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
         processInstanceAssignUserRecord.setStartTime(new Date());
         processInstanceAssignUserRecord.setStatus(NodeStatusEnum.JXZ.getCode());
         processInstanceAssignUserRecord.setTaskType("");
-        processInstanceAssignUserRecord.setTenantId(TenantUtil.get());
         this.save(processInstanceAssignUserRecord);
 
         //添加待办
@@ -100,7 +97,6 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
     @Override
     public R taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = this.lambdaQuery()
-                .eq(ProcessInstanceAssignUserRecord::getTenantId, TenantUtil.get())
                 .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
@@ -134,7 +130,6 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
     @Override
     public R taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = this.lambdaQuery()
-                .eq(ProcessInstanceAssignUserRecord::getTenantId, TenantUtil.get())
                 .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())

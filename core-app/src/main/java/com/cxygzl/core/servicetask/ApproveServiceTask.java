@@ -66,7 +66,7 @@ public class ApproveServiceTask implements JavaDelegate {
                 //跳转
                 String targetKey = ProcessInstanceConstant.VariableKey.END;
 
-                Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId);
+                Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
                 Refuse refuse = node.getRefuse();
                 if (refuse != null) {
                     String handler = refuse.getHandler();

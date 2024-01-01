@@ -36,7 +36,7 @@ public class SignContractCreateListener implements TaskListener {
 
         //设置流程唯一id
         taskService.setVariableLocal(taskEntity.getId(), ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
-                NodeUtil.getFlowUniqueId(nodeId,flowId,processInstanceId));
+                NodeUtil.getFlowUniqueId(nodeId,flowId,processInstanceId, delegateTask.getTenantId()));
 
 
         if (StrUtil.isBlank(assignee) || StrUtil.equals(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN, assignee)) {

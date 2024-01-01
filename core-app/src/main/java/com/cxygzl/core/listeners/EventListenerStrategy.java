@@ -43,13 +43,13 @@ public interface EventListenerStrategy {
 
 
     default void saveStartEventContent(String flowId, String processInstanceId,
-                                       String activityId, String activityName, String executionId) {
+                                       String activityId, String activityName, String executionId,String tenantId) {
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         Map<String, Object> processVariables = runtimeService.getVariables(executionId);
 
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -70,7 +70,8 @@ public interface EventListenerStrategy {
             processInstanceNodeRecordParamDto.setFlowUniqueId(s);
         } else {
 
-            String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(activityId, flowId, processInstanceId);
+            String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(activityId, flowId,
+                    processInstanceId, tenantId);
 
             processInstanceNodeRecordParamDto.setFlowUniqueId(flowUniqueId);
 
@@ -84,6 +85,7 @@ public interface EventListenerStrategy {
         }
         processInstanceNodeRecordParamDto.setNodeName(activityName);
         processInstanceNodeRecordParamDto.setExecutionId(executionId);
+        processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto);
 
 

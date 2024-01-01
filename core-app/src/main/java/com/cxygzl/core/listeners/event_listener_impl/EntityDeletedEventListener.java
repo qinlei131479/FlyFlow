@@ -77,7 +77,8 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             processInstanceAssignUserRecordParamDto.setUserId((assignee));
             processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
             processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
-            processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId,flowId,processInstanceId));
+            processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId,flowId,
+                    processInstanceId, task.getTenantId()));
             String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
             //RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
             processInstanceAssignUserRecordParamDto.setTaskType(taskType);

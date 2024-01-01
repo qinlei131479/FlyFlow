@@ -91,7 +91,6 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         //设置来源的上级id
         String lastNodeId = com.cxygzl.biz.utils.NodeUtil.getLastNodeId(flowId, nodeId, parentNodeId);
         processNodeRecord.setParentNodeId(lastNodeId);
-        processNodeRecord.setTenantId(TenantUtil.get());
 
         this.save(processNodeRecord);
 
@@ -104,7 +103,6 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         //当前流程
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceNodeRecordParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .one();
         Node currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
 

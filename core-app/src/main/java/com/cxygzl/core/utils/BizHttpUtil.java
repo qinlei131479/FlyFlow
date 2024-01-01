@@ -213,10 +213,11 @@ public class BizHttpUtil {
     /**
      * 查询流程设置
      *
-     * @param flowId 流程id
+     * @param flowId   流程id
+     * @param tenantId
      */
-    public static R<FlowSettingDto> queryProcessSetting(String flowId) {
-        String s = get("/remote/queryProcessSetting?flowId=" + flowId);
+    public static R<FlowSettingDto> queryProcessSetting(String flowId,String tenantId) {
+        String s = get("/remote/queryProcessSetting?flowId=" + flowId+"&tenantId="+tenantId);
         R<FlowSettingDto> longR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<FlowSettingDto>>() {
         });
         return longR;

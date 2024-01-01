@@ -28,7 +28,7 @@ public class NodeExpressionStrategyFactory {
      */
     public static String handleSingleConditionExpression(Condition nodeConditionDto) {
         String s = IdUtil.fastSimpleUUID();
-        NodeDataStoreFactory.getInstance().saveAll(s, s, nodeConditionDto);
+        NodeDataStoreFactory.getInstance().saveAll(s, s, nodeConditionDto, null);
 
         return StrUtil.format("(expressionHandler.handle(execution,\"{}\"))", s);
 

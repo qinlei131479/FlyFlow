@@ -40,9 +40,10 @@ public class NodeUtil {
      * @param nodeId
      * @param flowId
      * @param processInstanceId
+     * @param tenantId
      * @return
      */
-    public static String getFlowUniqueId(String nodeId, String flowId, String processInstanceId) {
+    public static String getFlowUniqueId(String nodeId, String flowId, String processInstanceId,String tenantId) {
 
         String redisKey = StrUtil.format("flow_unique_id_{}", processInstanceId);
 
@@ -70,7 +71,8 @@ public class NodeUtil {
 
 
 
-        Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId, ProcessInstanceConstant.VariableKey.STARTER);
+        Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId,
+                ProcessInstanceConstant.VariableKey.STARTER, tenantId);
         List<Node> parentNodeUntilRoot = com.cxygzl.common.utils.NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
         for (Node n : parentNodeUntilRoot) {
             for (ZSetOperations.TypedTuple<String> t : set) {

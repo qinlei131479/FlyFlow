@@ -405,7 +405,7 @@ public class ExpressionHandler {
      * @return
      */
     public boolean handle(DelegateExecution execution, String uniqueId) {
-        String s = NodeDataStoreFactory.getInstance().get(uniqueId, uniqueId);
+        String s = NodeDataStoreFactory.getInstance().get(uniqueId, uniqueId, null);
         Condition condition = JsonUtil.parseObject(s, Condition.class);
         Map<String, Object> variables = execution.getVariables();
         return NodeExpressionResultStrategyFactory.handleSingleConditionResult(condition, variables);

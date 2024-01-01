@@ -475,7 +475,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set(processInstanceParamDto.getCancel(), ProcessInstanceRecord::getResult, ApproveResultEnum.CANCEL.getValue())
                 .set(!processInstanceParamDto.getCancel(), ProcessInstanceRecord::getResult, processInstanceParamDto.getResult())
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .eq(ProcessInstanceRecord::getStatus, NodeStatusEnum.JXZ.getCode())
                 .update(new ProcessInstanceRecord());
 
@@ -1292,7 +1291,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     private List<String> getAllStopProcessInstanceIdList(String processInstanceId) {
         List<ProcessInstanceRecord> list = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getParentProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .list();
 
         List<String> collect = list.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toList());
@@ -1341,6 +1339,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                     taskParamDto.getApproveDesc()));
             messageDto.setTitle("催办任务");
             messageDto.setFlowId(taskDto.getFlowId());
+            messageDto.setTenantId(processInstanceRecord.getTenantId());
 
 
             messageDto.setProcessInstanceId(taskParamDto.getProcessInstanceId());

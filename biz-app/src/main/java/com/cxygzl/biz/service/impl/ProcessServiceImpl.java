@@ -275,7 +275,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     public Process getByFlowId(String flowId) {
         return this.lambdaQuery()
                 .eq(Process::getFlowId, flowId)
-                .eq(Process::getTenantId, TenantUtil.get())
                 .one();
     }
 
@@ -283,7 +282,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     public void updateByFlowId(Process process) {
         this.lambdaUpdate()
                 .eq(Process::getFlowId, process.getFlowId())
-                .eq(Process::getTenantId, TenantUtil.get())
                 .update(process);
     }
 
@@ -291,7 +289,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     public void stop(String flowId) {
         this.lambdaUpdate().set(Process::getStop, true)
                 .eq(Process::getFlowId, flowId)
-                .eq(Process::getTenantId, TenantUtil.get())
                 .update(new Process());
     }
 

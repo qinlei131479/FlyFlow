@@ -57,13 +57,15 @@ public class MultiInstanceHandler {
 
         log.debug("nodeId={} nodeName={}", nodeId, entity.getActivityName());
 
+        String tenantId = execution.getTenantId();
+
         //发起人
         Object rootUserObj = execution.getVariable(ProcessInstanceConstant.VariableKey.STARTER);
         NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
         String rootUserId = rootUser.getId();
 
         //节点数据
-        Node node = nodeDataStoreHandler.getNode(flowId, nodeId);
+        Node node = nodeDataStoreHandler.getNode(flowId, nodeId, tenantId);
         if (node != null) {
 
             Map<String, Object> variables = execution.getVariables();
@@ -110,9 +112,9 @@ public class MultiInstanceHandler {
             }
             //处理是否去重的问题
 
-            String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId);
+            String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId,tenantId );
 
-            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId).getData();
+            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, entity.getTenantId()).getData();
             FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
             if (distinct != null && distinct.getEnable()) {
                 List<String> existUserIdList = new ArrayList<>();
@@ -127,7 +129,7 @@ public class MultiInstanceHandler {
                         if (distinct.getValue().intValue() == ProcessInstanceConstant.ProcessSettingDistinctValueClass.CONTINUED) {
                             //判断上一个节点是否是审批节点 并且 也是同一个人
 
-                            Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId, ProcessInstanceConstant.VariableKey.STARTER);
+                            Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId, ProcessInstanceConstant.VariableKey.STARTER, tenantId);
 
                             List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
                             log.info("上级所有的节点：{}", parentNodeUntilRoot.stream().map(w -> w.getId()).collect(Collectors.toList()));
@@ -188,7 +190,7 @@ public class MultiInstanceHandler {
 
         String flowId = entity.getProcessDefinitionKey();
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
         Integer multipleMode = node.getMultipleMode();
 
 
@@ -255,7 +257,7 @@ public class MultiInstanceHandler {
         String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
 
         Integer multipleMode = node.getMultipleMode();
 
@@ -384,7 +386,7 @@ public class MultiInstanceHandler {
         String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
 
         Integer multipleMode = node.getMultipleMode();
 

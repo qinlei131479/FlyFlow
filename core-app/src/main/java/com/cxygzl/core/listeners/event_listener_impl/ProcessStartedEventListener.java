@@ -96,7 +96,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
         log.info("流程开始了变量是：{}", JsonUtil.toJSONString(variables));
 
 
-        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId).getData();
+        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, execution.getTenantId()).getData();
         {
 
 
@@ -134,6 +134,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             processInstanceRecordParamDto.setUserId(startUserId);
             processInstanceRecordParamDto.setParentProcessInstanceId(nestedProcessInstanceId);
             processInstanceRecordParamDto.setFlowId(flowId);
+            processInstanceRecordParamDto.setTenantId(entity.getTenantId());
             processInstanceRecordParamDto.setProcessInstanceId(processInstanceId);
             processInstanceRecordParamDto.setProcessInstanceBizKey(entity.getProcessInstanceBusinessKey());
             processInstanceRecordParamDto.setProcessInstanceBizCode(processInstanceBizCode);

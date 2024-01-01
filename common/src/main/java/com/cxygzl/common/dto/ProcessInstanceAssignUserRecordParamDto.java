@@ -15,13 +15,13 @@ public class ProcessInstanceAssignUserRecordParamDto {
     /**
      * 流程id
      */
-    @ApiModelProperty(value = "流程id", position = 1)
+    @ApiModelProperty("流程id")
     private String flowId;
 
     /**
      * 流程实例id
      */
-    @ApiModelProperty(value = "流程实例id", position = 2)
+    @ApiModelProperty("流程实例id")
     private String processInstanceId;
 
 
@@ -29,50 +29,54 @@ public class ProcessInstanceAssignUserRecordParamDto {
     /**
      * 表单数据
      */
-    @ApiModelProperty(value = "表单数据", position = 3)
+    @ApiModelProperty("表单数据")
     private String data;
     /**
      * 流程本地数据
      */
-    @ApiModelProperty(value = "流程本地数据", position = 4)
+    @ApiModelProperty("流程本地数据")
     private String localData;
     /**
      * 节点id
      */
-    @ApiModelProperty(value = "节点id", position = 5)
+    @ApiModelProperty("节点id")
     private String nodeId;
 
     /**
      * 用户id
      */
-    @ApiModelProperty(value = "用户id", position = 6)
+    @ApiModelProperty("用户id")
     private String userId;
     /**
      * 执行id
      */
-    @ApiModelProperty(value = "执行id", position = 7)
+    @ApiModelProperty("执行id")
     private String executionId;
     /**
      * 任务id
      */
-    @ApiModelProperty(value = "任务id", position = 8)
+    @ApiModelProperty("任务id")
     private String taskId;
     /**
      * 节点名称
      */
-    @ApiModelProperty(value = "节点名称", position = 9)
+    @ApiModelProperty("节点名称")
     private String nodeName;
     /**
      * 流程唯一id
      */
-    @ApiModelProperty(value = "流程唯一id", position = 10)
+    @ApiModelProperty("流程唯一id")
     private String flowUniqueId;
     /**
      * 任务类型
      */
-    @ApiModelProperty(value = "任务类型", position = 11)
+    @ApiModelProperty("任务类型")
     private String taskType;
 
-
+    /**
+     * 租户id
+     */
+    @ApiModelProperty("租户id")
+    private String tenantId;
 
 }

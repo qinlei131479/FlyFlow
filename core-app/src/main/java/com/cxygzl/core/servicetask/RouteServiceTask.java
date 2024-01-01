@@ -41,7 +41,7 @@ public class RouteServiceTask implements JavaDelegate {
         String processInstanceId = entity.getProcessInstanceId();
 
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, entity.getTenantId());
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 

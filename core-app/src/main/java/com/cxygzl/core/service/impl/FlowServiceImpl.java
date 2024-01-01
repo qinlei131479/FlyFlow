@@ -119,7 +119,7 @@ public class FlowServiceImpl implements IFlowService {
         String flowId = processInstanceParamDto.getFlowId();
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
         //前置检查
-        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId).getData();
+        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId,TenantUtil.get() ).getData();
 
         if (flowSettingDto != null) {
             HttpSetting frontCheck = flowSettingDto.getFrontCheck();
@@ -150,8 +150,9 @@ public class FlowServiceImpl implements IFlowService {
     @Transactional
     @Override
     public R notifyMsg(NotifyMessageDto messageDto) {
-        String msgId = NodeDataStoreFactory.getInstance().get("msgId", messageDto.getMessageNotifyId());
-        String nodeId = NodeDataStoreFactory.getInstance().get("nodeId", messageDto.getMessageNotifyId());
+        String msgId = NodeDataStoreFactory.getInstance().get("msgId", messageDto.getMessageNotifyId(), TenantUtil.get());
+        String nodeId = NodeDataStoreFactory.getInstance().get("nodeId", messageDto.getMessageNotifyId(),
+                TenantUtil.get());
 
 
         Execution execution = runtimeService.createExecutionQuery()

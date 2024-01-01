@@ -378,8 +378,8 @@ public class RemoteController {
      */
     @ApiOperation(value = "查询流程设置", notes = "查询流程设置", httpMethod = "GET")
     @GetMapping("queryProcessSetting")
-    public R<FlowSettingDto> queryProcessSetting(String flowId) {
-        return remoteService.queryProcessSetting(flowId);
+    public R<FlowSettingDto> queryProcessSetting(String flowId,String tenantId) {
+        return remoteService.queryProcessSetting(flowId, tenantId);
     }
 
     /**

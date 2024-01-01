@@ -57,7 +57,6 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public R saveMessage(MessageDto messageDto) {
         Message message = BeanUtil.copyProperties(messageDto, Message.class);
-        message.setTenantId(TenantUtil.get());
         if(StrUtil.equals(message.getType(), MessageTypeEnum.TODO_TASK.getType())){
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, message.getProcessInstanceId()).one();
 

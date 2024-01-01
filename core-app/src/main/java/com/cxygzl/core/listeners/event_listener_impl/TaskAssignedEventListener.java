@@ -74,14 +74,14 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
 
             processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId,flowId,
-                    processInstanceId));
+                    processInstanceId,task.getTenantId() ));
 
 
             String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
 
             processInstanceAssignUserRecordParamDto.setTaskType(taskType);
             processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
-
+            processInstanceAssignUserRecordParamDto.setTenantId(task.getTenantId());
 
 
 
@@ -110,6 +110,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                     .processInstanceId(processInstanceId)
 
                     .uniqueId(taskId)
+                    .tenantId(taskEntity.getTenantId())
                     .param(JsonUtil.toJSONString(taskEntity.getVariables()))
 
                     .type(MessageTypeEnum.TODO_TASK.getType())

@@ -37,6 +37,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         String activityId = flowableActivityEvent.getActivityId();
         String activityName = flowableActivityEvent.getActivityName();
         DelegateExecution execution = flowableActivityEvent.getExecution();
+        String tenantId = execution.getTenantId();
 
         String executionId = flowableActivityEvent.getExecutionId();
         log.info("节点开始  节点id：{} 名字:{} executionId:{}", activityId, activityName,executionId);
@@ -50,6 +51,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
                     ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
                     processInstanceNodeRecordParamDto.setExecutionId(parent.getId());
                     processInstanceNodeRecordParamDto.setChildExecutionId(childExecutionIdList);
+                    processInstanceNodeRecordParamDto.setTenantId(execution.getTenantId());
                     BizHttpUtil.saveParentChildExecution(processInstanceNodeRecordParamDto);
 
 
@@ -67,7 +69,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         String flowId = NodeUtil.getFlowId(processDefinitionId);
 
 
-        saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId());
+        saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(),tenantId );
     }
 
     @Override

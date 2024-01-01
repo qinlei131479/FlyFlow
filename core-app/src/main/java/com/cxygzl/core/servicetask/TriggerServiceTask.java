@@ -28,7 +28,7 @@ public class TriggerServiceTask implements JavaDelegate {
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, entity.getTenantId());
 
 
         Map<String, Object> variables = execution.getVariables();

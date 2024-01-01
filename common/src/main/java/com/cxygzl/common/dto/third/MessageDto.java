@@ -28,52 +28,58 @@ public class MessageDto   implements Serializable {
      * 类型
      * {@link MessageTypeEnum}
      */
-    @ApiModelProperty(value = "类型 {@link MessageTypeEnum}", position = 1)
+    @ApiModelProperty("类型 {@link MessageTypeEnum}")
     private String type;
 
     /**
      * 是否已读
      */
-    @ApiModelProperty(value = "是否已读", position = 2)
+    @ApiModelProperty("是否已读")
     private Boolean readed;
 
     /**
      * 用户id
      */
-    @ApiModelProperty(value = "用户id", position = 3)
+    @ApiModelProperty("用户id")
     private String userId;
 
     /**
      * 唯一id
      */
-    @ApiModelProperty(value = "唯一id", position = 4)
+    @ApiModelProperty("唯一id")
     private String uniqueId;
 
     /**
      * 消息参数
      */
-    @ApiModelProperty(value = "消息参数", position = 5)
+    @ApiModelProperty("消息参数")
     private String param;
 
     /**
      * 消息内容
      */
-    @ApiModelProperty(value = "消息内容", position = 6)
+    @ApiModelProperty("消息内容")
     private String content;
 
     /**
      * 消息头
      */
-    @ApiModelProperty(value = "消息头", position = 7)
+    @ApiModelProperty("消息头")
     private String title;
     /**
      * 流程id
      */
-    @ApiModelProperty(value = "流程id", position = 8)
+    @ApiModelProperty("流程id")
     private String flowId;
     /**
      *  流程实例id
      */
-    @ApiModelProperty(value = "流程实例id", position = 9)
+    @ApiModelProperty("流程实例id")
     private String processInstanceId;
+    /**
+     * 租户id
+     */
+    @ApiModelProperty("租户id")
+    private String tenantId;
+
 }

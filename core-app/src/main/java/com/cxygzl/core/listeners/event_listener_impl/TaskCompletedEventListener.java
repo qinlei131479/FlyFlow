@@ -64,7 +64,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
 
         processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId,flowId,
-                processInstanceId));
+                processInstanceId, task.getTenantId()));
 
         String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
         //RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);

@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
+import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableSequenceFlowTakenEventImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -50,8 +51,9 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
         String flowId = NodeUtil.getFlowId(processDefinitionId);
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
+        DelegateExecution execution = e.getExecution();
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, execution.getTenantId());
         if (node == null) {
             return;
         }
@@ -68,13 +70,15 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
             processInstanceNodeRecordParamDto.setNodeId(activityId);
 //        processInstanceNodeRecordParamDto.setFromNodeId();
             processInstanceNodeRecordParamDto.setParentNodeId(MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId)));
-            processInstanceNodeRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(activityId,flowId,processInstanceId));
+            processInstanceNodeRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(activityId,flowId,
+                    processInstanceId,execution.getTenantId() ));
 
 
             processInstanceNodeRecordParamDto.setNodeType((node.getType()));
 
             processInstanceNodeRecordParamDto.setNodeName(node.getNodeName());
             processInstanceNodeRecordParamDto.setExecutionId(executionId);
+            processInstanceNodeRecordParamDto.setTenantId(execution.getTenantId());
             BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto);
         }
         {

@@ -55,7 +55,7 @@ public class SignContractServiceTask implements JavaDelegate {
 
         //合同签署完了 通知业务
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, entity.getTenantId());
         if (node != null) {
             HttpSetting notifySetting = node.getNotifySetting();
             if (notifySetting != null) {
@@ -76,7 +76,7 @@ public class SignContractServiceTask implements JavaDelegate {
                     List<ContractInfo> dataList = new ArrayList();
 
 
-                    String flowUniqueId = NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId);
+                    String flowUniqueId = NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId,entity.getTenantId() );
                     for (HistoricActivityInstance historicActivityInstance : list) {
                         String taskId = historicActivityInstance.getTaskId();
 

@@ -10,17 +10,22 @@ public class ProcessNodeDataDto {
     /**
      * 流程id
      */
-    @ApiModelProperty(value = "流程id", position = 1)
+    @ApiModelProperty("流程id")
     private String flowId;
     /**
      * 节点id
      */
-    @ApiModelProperty(value = "节点id", position = 2)
+    @ApiModelProperty("节点id")
     private String nodeId;
     /**
      * 数据
      */
-    @ApiModelProperty(value = "数据", position = 3)
+    @ApiModelProperty("数据")
     private String data;
+    /**
+     * 租户id
+     */
+    @ApiModelProperty("租户id")
+    private String tenantId;
 
 }

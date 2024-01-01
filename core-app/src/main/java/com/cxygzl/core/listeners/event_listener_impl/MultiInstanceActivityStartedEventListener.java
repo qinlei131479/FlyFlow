@@ -4,6 +4,7 @@ import com.cxygzl.core.listeners.EventListenerStrategy;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
+import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableMultiInstanceActivityEventImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -39,7 +40,11 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
         String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId);
 
 
-        saveStartEventContent(flowId, processInstanceId, activityId, activityName, flowableActivityEvent.getExecutionId());
+        DelegateExecution execution = flowableActivityEvent.getExecution();
+        String tenantId = execution.getTenantId();
+
+        saveStartEventContent(flowId, processInstanceId, activityId, activityName,
+                flowableActivityEvent.getExecutionId(), tenantId);
 
     }
 
