@@ -7,6 +7,7 @@ import com.cxygzl.common.dto.*;
 import com.cxygzl.common.dto.flow.HttpSetting;
 import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.service.IFlowService;
 import com.cxygzl.core.utils.BizHttpUtil;
@@ -70,6 +71,7 @@ public class FlowServiceImpl implements IFlowService {
             FileUtil.writeBytes(bpmnBytess, filename);
         }
         repositoryService.createDeployment()
+                .tenantId(TenantUtil.get())
                 .addBpmnModel(StrUtil.format("{}.bpmn20.xml", flowId), bpmnModel).deploy();
 
 
@@ -98,8 +100,10 @@ public class FlowServiceImpl implements IFlowService {
         //支持自动跳过
         paramMap.put(ENABLE_SKIP_EXPRESSION, true);
 
-        ProcessInstance processInstance = runtimeService.startProcessInstanceByKey(flowId,processInstanceParamDto.getBizKey(),
-                paramMap);
+
+        ProcessInstance processInstance = runtimeService.startProcessInstanceByKeyAndTenantId(flowId,
+                processInstanceParamDto.getBizKey(),
+                paramMap,TenantUtil.get());
 
         String processInstanceId = processInstance.getProcessInstanceId();
         return R.success(processInstanceId);
@@ -152,6 +156,7 @@ public class FlowServiceImpl implements IFlowService {
 
         Execution execution = runtimeService.createExecutionQuery()
                 .activityId(nodeId)
+                .executionTenantId(TenantUtil.get())
                 .processInstanceId(messageDto.getProcessInstanceId())
                 .singleResult();
 

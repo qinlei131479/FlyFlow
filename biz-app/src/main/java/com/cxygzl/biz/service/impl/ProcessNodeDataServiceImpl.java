@@ -11,6 +11,7 @@ import com.cxygzl.common.dto.ProcessNodeDataDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.utils.JsonUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,7 @@ public class ProcessNodeDataServiceImpl extends ServiceImpl<ProcessNodeDataMappe
     public R saveNodeData(ProcessNodeDataDto processNodeDataDto) {
 
         ProcessNodeData processNodeData = BeanUtil.copyProperties(processNodeDataDto, ProcessNodeData.class);
+        processNodeData.setTenantId(TenantUtil.get());
         this.save(processNodeData);
 
 
@@ -60,7 +62,10 @@ public class ProcessNodeDataServiceImpl extends ServiceImpl<ProcessNodeDataMappe
             nodeId = ProcessInstanceConstant.VariableKey.STARTER;
         }
 
-        ProcessNodeData processNodeData = this.lambdaQuery().eq(ProcessNodeData::getFlowId, flowId).eq(ProcessNodeData::getNodeId, nodeId).one();
+        ProcessNodeData processNodeData = this.lambdaQuery()
+                .eq(ProcessNodeData::getFlowId, flowId)
+                .eq(ProcessNodeData::getTenantId, TenantUtil.get())
+                .eq(ProcessNodeData::getNodeId, nodeId).one();
 
 
         if (processNodeData == null) {

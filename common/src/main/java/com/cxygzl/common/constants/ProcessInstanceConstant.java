@@ -110,6 +110,10 @@ public class ProcessInstanceConstant {
      * 变量key
      */
     public static class VariableKey {
+
+        //http租户id的key
+        public static final String HTTP_HEADER_TENANT_ID_KEY="Cxygzl-Tenant-Id";
+
         //系统编码
         public static final String SYS_CODE = "cxygzl";
         //发起人

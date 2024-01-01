@@ -5,6 +5,7 @@ import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.common.utils.JsonUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.utils.BizHttpUtil;
 import com.cxygzl.core.vo.MqQueueObject;
 import lombok.SneakyThrows;
@@ -46,10 +47,16 @@ public class MqQueue {
             try {
                 while (true){
                     MqQueueObject take = ARRAY_BLOCKING_QUEUE.take();
-                    log.info("开始处理队列数据:{}",JsonUtil.toJSONString(take));
-                    BizHttpUtil.post(take.getObject(),take.getUrl());
+                    TenantUtil.put(take.getTenantId());
+                    try {
+                        log.info("开始处理队列数据:{}",JsonUtil.toJSONString(take));
+                        BizHttpUtil.post(take.getObject(),take.getUrl());
 
-                    redisTemplate.opsForHash().delete("cxygzl_queue",take.getKey());
+
+                        redisTemplate.opsForHash().delete("cxygzl_queue",take.getKey());
+                    } finally {
+                        TenantUtil.clear();
+                    }
                 }
             }catch (Exception e){
                 log.error("Error",e);
@@ -59,10 +66,12 @@ public class MqQueue {
 
     @SneakyThrows
     public static void put(Object o,String url){
-        log.info("存入队列数据：{} {}", JsonUtil.toJSONString(o),url);
+        String tenantId = TenantUtil.get();
+        log.info("存入队列数据：{} {} {}", JsonUtil.toJSONString(o),url, tenantId);
         MqQueueObject mqQueueObject=new MqQueueObject();
         mqQueueObject.setObject(o);
         mqQueueObject.setUrl(url);
+        mqQueueObject.setTenantId(tenantId);
         String key = IdUtil.fastSimpleUUID();
         mqQueueObject.setKey(key);
         ARRAY_BLOCKING_QUEUE.put(mqQueueObject);

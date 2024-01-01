@@ -13,6 +13,7 @@ import com.cxygzl.common.dto.FlowSettingDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,7 +51,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<FormGroupVo> formGroupVos = new LinkedList<>();
 
-        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery().orderByDesc(ProcessGroup::getSort).list();
+        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery()
+                .eq(ProcessGroup::getTenantId, TenantUtil.get())
+                .orderByDesc(ProcessGroup::getSort).list();
 
         processGroupList.forEach(group -> {
             FormGroupVo formGroupVo = FormGroupVo.builder()
@@ -62,6 +65,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             List<Process> processList = processService.lambdaQuery()
                     .eq(Process::getGroupId, group.getId())
+                    .eq(Process::getTenantId,TenantUtil.get())
                     .eq(hidden != null, Process::getHidden, hidden)
                     .eq(Process::getStop, false)
                     .orderByAsc(Process::getSort).orderByDesc(Process::getCreateTime).list();
@@ -111,7 +115,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<FormGroupVo> formGroupVos = new LinkedList<>();
 
-        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery().orderByDesc(ProcessGroup::getSort).list();
+        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery()
+
+                .eq(ProcessGroup::getTenantId,TenantUtil.get())
+                .orderByDesc(ProcessGroup::getSort).list();
 
         processGroupList.forEach(group -> {
             FormGroupVo formGroupVo = FormGroupVo.builder()
@@ -122,12 +129,18 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             formGroupVos.add(formGroupVo);
 
             List<ProcessMain> processMainList = processMainService.lambdaQuery()
+                    .eq(ProcessMain::getTenantId, TenantUtil.get())
                     .eq(ProcessMain::getGroupId, group.getId())
+                    .eq(ProcessMain::getTenantId, TenantUtil.get())
                     .orderByAsc(ProcessMain::getSort).orderByDesc(ProcessMain::getCreateTime).list();
 
             processMainList.forEach(processMain -> {
 
-                List<Process> processList = processService.lambdaQuery().eq(Process::getUniqueId, processMain.getUniqueId()).eq(Process::getHidden
+                List<Process> processList = processService.lambdaQuery()
+
+                        .eq(Process::getUniqueId, processMain.getUniqueId())
+                        .eq(Process::getTenantId,TenantUtil.get())
+                        .eq(Process::getHidden
                         , false).orderByDesc(Process::getUpdateTime).list();
                 Process process = null;
                 {
@@ -167,7 +180,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<FormGroupVo> formGroupVos = new LinkedList<>();
 
-        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery().orderByDesc(ProcessGroup::getSort).list();
+        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery()
+                .eq(ProcessGroup::getTenantId,TenantUtil.get())
+                .orderByDesc(ProcessGroup::getSort).list();
 
         processGroupList.forEach(group -> {
             FormGroupVo formGroupVo = FormGroupVo.builder()
@@ -178,6 +193,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             formGroupVos.add(formGroupVo);
 
             List<Process> processList = processService.lambdaQuery()
+                    .eq(Process::getTenantId, TenantUtil.get())
                     .eq(Process::getGroupId, group.getId())
                     .eq(Process::getHidden, false)
                     .eq(Process::getStop, false)
@@ -188,7 +204,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             if (!processList.isEmpty()) {
                 List<Long> idList = processList.stream().map(w -> w.getId()).collect(Collectors.toList());
                 //查询发起人集合
-                List<ProcessStarter> processStarterList = processStarterService.lambdaQuery().in(ProcessStarter::getProcessId, idList).list();
+                List<ProcessStarter> processStarterList = processStarterService.lambdaQuery()
+                        .eq(ProcessStarter::getTenantId,TenantUtil.get())
+                        .in(ProcessStarter::getProcessId, idList).list();
                 Map<Long, List<ProcessStarter>> groupmap = processStarterList.stream().collect(Collectors.groupingBy(ProcessStarter::getProcessId));
 
                 for (Process process : processList) {
@@ -242,10 +260,14 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Transactional
     @Override
     public R deleteProcessMain(String uniqueId) {
-        processMainService.lambdaUpdate().eq(ProcessMain::getUniqueId,uniqueId).remove();
+        processMainService.lambdaUpdate()
+                .eq(ProcessMain::getUniqueId,uniqueId)
+                .eq(ProcessMain::getTenantId,TenantUtil.get())
+                .remove();
         processService.lambdaUpdate().set(Process::getHidden,true)
                 .eq(Process::getHidden,false)
                 .eq(Process::getUniqueId,uniqueId)
+                .eq(Process::getTenantId,TenantUtil.get())
                 .update(new Process());
         return R.success();
     }

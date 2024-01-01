@@ -75,6 +75,12 @@ public class ProcessMain extends BaseEntity {
     @TableField("`unique_id`")
     private String uniqueId;
 
+    /**
+     * 租户id
+     */
+    @ApiModelProperty("租户id")
+    @TableField("`tenant_id`")
+    private String tenantId;
 
 
 }

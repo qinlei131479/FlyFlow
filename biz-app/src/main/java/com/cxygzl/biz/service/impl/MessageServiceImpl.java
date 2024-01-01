@@ -15,6 +15,7 @@ import com.cxygzl.common.constants.MessageTypeEnum;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.third.MessageDto;
 import com.cxygzl.common.dto.third.UserDto;
+import com.cxygzl.common.utils.TenantUtil;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -53,6 +54,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public R saveMessage(MessageDto messageDto) {
         Message message = BeanUtil.copyProperties(messageDto, Message.class);
+        message.setTenantId(TenantUtil.get());
         if(StrUtil.equals(message.getType(), MessageTypeEnum.TODO_TASK.getType())){
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, message.getProcessInstanceId()).one();
 

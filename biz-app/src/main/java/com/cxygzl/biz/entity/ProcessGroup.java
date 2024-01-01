@@ -30,4 +30,12 @@ public class ProcessGroup  extends BaseEntity {
     @ApiModelProperty(value = "排序", position = 2)
     @TableField("`sort`")
     private Integer sort;
+
+
+    /**
+     * 租户id
+     */
+    @ApiModelProperty("租户id")
+    @TableField("`tenant_id`")
+    private String tenantId;
 }

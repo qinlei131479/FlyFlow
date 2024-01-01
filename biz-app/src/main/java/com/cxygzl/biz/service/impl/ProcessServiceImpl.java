@@ -38,6 +38,7 @@ import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
@@ -114,6 +115,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         List<Process> processList =
                 this.lambdaQuery()
                         .eq(Process::getUniqueId, uniqueId)
+                        .eq(Process::getTenantId, TenantUtil.get())
                         .eq(Process::getHidden, false)
                         .orderByDesc(Process::getCreateTime).list();
 
@@ -133,14 +135,21 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     public R setMainProcess(String flowId) {
         Process byFlowId = this.getByFlowId(flowId);
         //先停用了
-        this.lambdaUpdate().set(Process::getStop, true).eq(Process::getUniqueId, byFlowId.getUniqueId()).update(new Process());
+        this.lambdaUpdate()
+                .set(Process::getStop, true)
+                .eq(Process::getUniqueId, byFlowId.getUniqueId())
+                .eq(Process::getTenantId, TenantUtil.get())
+                .update(new Process());
         //设置为主流程
         byFlowId.setStop(false);
         this.updateById(byFlowId);
 
         //修改主流程
         ProcessMain processMain = BeanUtil.copyProperties(byFlowId, ProcessMain.class, "id");
-        processMainService.lambdaUpdate().eq(ProcessMain::getUniqueId,byFlowId.getUniqueId()).update(processMain);
+        processMainService.lambdaUpdate()
+                .eq(ProcessMain::getUniqueId,byFlowId.getUniqueId())
+                .eq(ProcessMain::getTenantId,TenantUtil.get())
+                .update(processMain);
 
         return R.success();
     }
@@ -206,7 +215,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         processVO.setSelectUserNodeId(selectUserNodeId);
 
         //发起人范围
-        List<ProcessStarter> processStarterList = processStarterService.lambdaQuery().eq(ProcessStarter::getProcessId, oaForms.getId()).list();
+        List<ProcessStarter> processStarterList = processStarterService
+                .lambdaQuery()
+                .eq(ProcessStarter::getProcessId, oaForms.getId())
+                .eq(ProcessStarter::getTenantId, TenantUtil.get())
+                .list();
         List<NodeUser> rangeList = new ArrayList<>();
         for (ProcessStarter processStarter : processStarterList) {
             NodeUser nodeUser = JsonUtil.parseObject(processStarter.getData(), NodeUser.class);
@@ -260,17 +273,26 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Override
     public Process getByFlowId(String flowId) {
-        return this.lambdaQuery().eq(Process::getFlowId, flowId).one();
+        return this.lambdaQuery()
+                .eq(Process::getFlowId, flowId)
+                .eq(Process::getTenantId, TenantUtil.get())
+                .one();
     }
 
     @Override
     public void updateByFlowId(Process process) {
-        this.lambdaUpdate().eq(Process::getFlowId, process.getFlowId()).update(process);
+        this.lambdaUpdate()
+                .eq(Process::getFlowId, process.getFlowId())
+                .eq(Process::getTenantId, TenantUtil.get())
+                .update(process);
     }
 
     @Override
     public void stop(String flowId) {
-        this.lambdaUpdate().set(Process::getStop, true).eq(Process::getFlowId, flowId).update(new Process());
+        this.lambdaUpdate().set(Process::getStop, true)
+                .eq(Process::getFlowId, flowId)
+                .eq(Process::getTenantId, TenantUtil.get())
+                .update(new Process());
     }
 
     /**
@@ -291,6 +313,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             String name = processVO.getName();
             List<Process> processList = this.lambdaQuery()
                     .eq(Process::getName, name)
+                    .eq(Process::getTenantId, TenantUtil.get())
                     .eq(Process::getHidden, false)
                     .list();
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
@@ -302,7 +325,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 uniqueId = process.getUniqueId();
                 if(process.getStop()){
                     //已停用了 但是其他的未停用 那该流程不能修改
-                    Long count = this.lambdaQuery().eq(Process::getUniqueId, uniqueId)
+                    Long count = this.lambdaQuery()
+                            .eq(Process::getTenantId, TenantUtil.get())
+                            .eq(Process::getUniqueId, uniqueId)
                             .eq(Process::getStop, false)
                             .eq(Process::getHidden, false)
                             .count();
@@ -346,6 +371,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             ProcessSubProcess entity = new ProcessSubProcess();
             entity.setFlowId(flowId);
             entity.setSubFlowId(subFlowId);
+            entity.setTenantId(TenantUtil.get());
             processSubProcessService.save(entity);
         }
 
@@ -360,8 +386,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 this.stop(processVO.getFlowId());
             }
             //修改所有的管理员
-            this.lambdaUpdate().set(Process::getAdminId, nodeUser.getId()).eq(Process::getUniqueId,
-                    oldProcess.getUniqueId()).update(new Process());
+            this.lambdaUpdate().set(Process::getAdminId, nodeUser.getId())
+                    .eq(Process::getUniqueId,  oldProcess.getUniqueId())
+                    .eq(Process::getTenantId,  TenantUtil.get())
+                    .update(new Process());
 
         }
 
@@ -389,7 +417,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         int version = 1;
 
         if (StrUtil.isNotBlank(uniqueId)) {
-            List<Process> processList = this.lambdaQuery().eq(Process::getUniqueId, uniqueId).orderByDesc(Process::getVersion).list();
+            List<Process> processList = this.lambdaQuery()
+                    .eq(Process::getUniqueId, uniqueId)
+                    .eq(Process::getTenantId, TenantUtil.get())
+                    .orderByDesc(Process::getVersion).list();
             if (CollUtil.isNotEmpty(processList)) {
                 version = processList.get(0).getVersion() + 1;
             }
@@ -400,6 +431,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
 
         Process p = new Process();
+        p.setTenantId(TenantUtil.get());
         p.setFlowId(flowId);
         p.setName(processVO.getName());
         p.setLogo(processVO.getLogo());
@@ -428,7 +460,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         if(StrUtil.isBlank(uniqueId)){
             processMainService.save(processMain);
         }else if(processVO.getPublish()){
-            processMainService.lambdaUpdate().eq(ProcessMain::getUniqueId,uniqueId).update(processMain);
+            processMainService.lambdaUpdate()
+                    .eq(ProcessMain::getUniqueId,uniqueId)
+                    .eq(ProcessMain::getTenantId,TenantUtil.get())
+                    .update(processMain);
         }
 
         //保存范围
@@ -436,6 +471,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         if (CollUtil.isNotEmpty(nodeUserList)) {
             for (NodeUser nodeUserDto : nodeUserList) {
                 ProcessStarter processStarter = new ProcessStarter();
+                processStarter.setTenantId(TenantUtil.get());
 
                 processStarter.setProcessId(p.getId());
                 processStarter.setTypeId((nodeUserDto.getId()));
@@ -892,9 +928,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      */
     @Override
     public R<List<String>> getAllRelatedFlowId(List<String> flowIdList) {
-        List<Process> list = this.lambdaQuery().in(Process::getFlowId, flowIdList).list();
+        List<Process> list = this.lambdaQuery().eq(Process::getTenantId,TenantUtil.get()).in(Process::getFlowId, flowIdList).list();
         Set<String> uniqueIdSet = list.stream().map(w -> w.getUniqueId()).collect(Collectors.toSet());
-        List<Process> processList = this.lambdaQuery().in(Process::getUniqueId, uniqueIdSet).list();
+        List<Process> processList = this.lambdaQuery().eq(Process::getTenantId,TenantUtil.get()).in(Process::getUniqueId,
+                uniqueIdSet).list();
         List<String> collect = processList.stream().map(w -> w.getFlowId()).collect(Collectors.toList());
         return R.success(collect);
     }

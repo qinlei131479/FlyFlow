@@ -14,6 +14,7 @@ import com.cxygzl.common.dto.*;
 import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.flow.UploadValue;
 import com.cxygzl.common.utils.JsonUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.cmd.InjectRevokeGatewayCmd;
 import com.cxygzl.core.service.ITaskService;
 import com.cxygzl.core.utils.NodeUtil;
@@ -77,7 +78,10 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R complete(TaskParamDto taskParamDto) {
 
-        Task task = taskService.createTaskQuery().taskId(taskParamDto.getTaskId()).singleResult();
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -126,7 +130,8 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Override
     public R completeSignContractTask(TaskParamDto taskParamDto) {
-        Task task = taskService.createTaskQuery().taskId(taskParamDto.getTaskId()).singleResult();
+        Task task =
+                taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -175,16 +180,18 @@ public class TaskServiceImpl implements ITaskService {
             Object result=null;
             Date finishTime=null;
             {
-                Task task = taskService.createTaskQuery().taskId(s).singleResult();
+                Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(s).singleResult();
                 if(task!=null){
                     result = runtimeService.getVariableLocal(task.getExecutionId(),
                             ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT);
 
                 }else{
-                    HistoricTaskInstance historicTaskInstance = historyService.createHistoricTaskInstanceQuery().taskId(s).singleResult();
+                    HistoricTaskInstance historicTaskInstance =
+                            historyService.createHistoricTaskInstanceQuery().taskTenantId(TenantUtil.get()).taskId(s).singleResult();
 
                     HistoricVariableInstance historicVariableInstance = historyService.createHistoricVariableInstanceQuery()
-                            .executionId(historicTaskInstance.getExecutionId()).variableName(ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT).singleResult();
+                            .executionId(historicTaskInstance.getExecutionId())
+                            .variableName(ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT).singleResult();
 
 
 
@@ -226,7 +233,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R delegateTask(TaskParamDto taskParamDto) {
 
-        Task task = taskService.createTaskQuery().taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -274,7 +281,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R resolveTask(TaskParamDto taskParamDto) {
 
-        Task task = taskService.createTaskQuery().taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -317,7 +324,7 @@ public class TaskServiceImpl implements ITaskService {
     public R setAssignee(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -361,7 +368,7 @@ public class TaskServiceImpl implements ITaskService {
     public R delAssignee(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -422,7 +429,7 @@ public class TaskServiceImpl implements ITaskService {
     public R addAssignee(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -488,7 +495,7 @@ public class TaskServiceImpl implements ITaskService {
         String taskId = taskParamDto.getTaskId();
         String targetKey = taskParamDto.getTargetNodeId();
 
-        TaskQuery taskQuery = taskService.createTaskQuery();
+        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
         Task task = taskQuery.taskId(taskId).singleResult();
 
         if (task == null) {
@@ -502,6 +509,7 @@ public class TaskServiceImpl implements ITaskService {
         //判断 如果有其他人已经完成任务 则不能驳回
         {
             long count = historyService.createHistoricTaskInstanceQuery()
+                    .taskTenantId(TenantUtil.get())
                     .taskDefinitionKey(task.getTaskDefinitionKey())
                     .processInstanceId(task.getProcessInstanceId())
                     .finished()
@@ -566,7 +574,8 @@ public class TaskServiceImpl implements ITaskService {
 
         List<String> taskIdList = taskParamDto.getTaskIdList();
 
-        List<Task> taskList = taskService.createTaskQuery().processInstanceId(processInstanceId).taskIds(taskIdList).active().list();
+        List<Task> taskList =
+                taskService.createTaskQuery().taskTenantId(TenantUtil.get()).processInstanceId(processInstanceId).taskIds(taskIdList).active().list();
         if (taskList.size() != taskIdList.size()) {
             return R.fail("有已完成的任务，不能撤回");
         }
@@ -630,6 +639,7 @@ public class TaskServiceImpl implements ITaskService {
     private Map<String, UserTask> getAllUserTaskMap(String processDefinitionId) {
         ProcessDefinition processDefinition = repositoryService
                 .createProcessDefinitionQuery()
+                .processDefinitionTenantId(TenantUtil.get())
                 .processDefinitionId(processDefinitionId).singleResult();
         BpmnModel bpmnModel = repositoryService.getBpmnModel(processDefinition.getId());
         Process process = bpmnModel.getProcesses().get(0);
@@ -714,11 +724,12 @@ public class TaskServiceImpl implements ITaskService {
         boolean taskExist = true;
 
         {
-            TaskQuery taskQuery = taskService.createTaskQuery();
+            TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
 
             Task task = taskQuery.taskId(taskId).singleResult();
             if (task == null) {
-                HistoricTaskInstance historicTaskInstance = historyService.createHistoricTaskInstanceQuery().taskId(taskId).singleResult();
+                HistoricTaskInstance historicTaskInstance =
+                        historyService.createHistoricTaskInstanceQuery().taskTenantId(TenantUtil.get()).taskId(taskId).singleResult();
                 if (historicTaskInstance == null) {
                     return R.fail("任务不存在");
                 }
@@ -968,7 +979,7 @@ public class TaskServiceImpl implements ITaskService {
 
         List<String> keyList = paramDto.getKeyList();
         if (CollUtil.isEmpty(keyList)) {
-            TaskQuery taskQuery = taskService.createTaskQuery();
+            TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
 
             Task task = taskQuery.taskId(paramDto.getTaskId()).singleResult();
             if (task == null) {
@@ -995,7 +1006,7 @@ public class TaskServiceImpl implements ITaskService {
     public R submitComment(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
 
         if (task == null) {
             return R.fail("任务不存在");
@@ -1019,7 +1030,7 @@ public class TaskServiceImpl implements ITaskService {
     public R setAssigneeByAdmin(AdminHandOverDto adminHandOverDto) {
         String processInstanceId = adminHandOverDto.getProcessInstanceId();
 
-        long count = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).count();
+        long count = runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count();
         if (count < 1) {
             return R.fail("流程实例不存在");
         }
@@ -1037,7 +1048,7 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail("请选择要转交的任务");
         }
 
-        List<Task> existList = taskService.createTaskQuery().processInstanceId(processInstanceId).list();
+        List<Task> existList = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).processInstanceId(processInstanceId).list();
 
 
         for (TaskDto taskDto : taskDtoList) {

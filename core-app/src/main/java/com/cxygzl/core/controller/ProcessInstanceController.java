@@ -4,6 +4,7 @@ import com.cxygzl.common.dto.IndexPageStatistics;
 import com.cxygzl.common.dto.ProcessInstanceParamDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.VariableQueryParamDto;
+import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.service.IProcessInstanceService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -56,12 +57,13 @@ public class ProcessInstanceController {
     @ApiOperation(value = "查询统计数量", notes = "查询统计数量", httpMethod = "GET")
     @GetMapping("querySimpleData")
     public R<IndexPageStatistics> querySimpleData(String userId) {
-        TaskQuery taskQuery = taskService.createTaskQuery();
+        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
 
         //待办数量
         long pendingNum = taskQuery.taskAssignee((userId)).count();
         //已完成任务
-        HistoricActivityInstanceQuery historicActivityInstanceQuery = historyService.createHistoricActivityInstanceQuery();
+        HistoricActivityInstanceQuery historicActivityInstanceQuery =
+                historyService.createHistoricActivityInstanceQuery().activityTenantId(TenantUtil.get());
 
         long completedNum = historicActivityInstanceQuery.taskAssignee(String.valueOf(userId)).finished().count();
 
@@ -84,7 +86,8 @@ public class ProcessInstanceController {
     @PostMapping("queryVariables")
     public R<Map<String, Object>> queryVariables(@RequestBody VariableQueryParamDto paramDto) {
 
-        long count = runtimeService.createProcessInstanceQuery().processInstanceId(paramDto.getExecutionId()).count();
+        long count =
+                runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(paramDto.getExecutionId()).count();
         if(count>0){
 
             Map<String, Object> variables = runtimeService.getVariables(paramDto.getExecutionId());
@@ -93,7 +96,8 @@ public class ProcessInstanceController {
             return R.success(variables);
         }
 
-        List<HistoricVariableInstance> list = historyService.createHistoricVariableInstanceQuery().processInstanceId(paramDto.getExecutionId()).list();
+        List<HistoricVariableInstance> list =
+                historyService.createHistoricVariableInstanceQuery().processInstanceId(paramDto.getExecutionId()).list();
 
         Map<String, Object> variables=new HashMap<>();
         for (HistoricVariableInstance historicVariableInstance : list) {

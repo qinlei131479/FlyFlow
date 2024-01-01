@@ -45,6 +45,8 @@ public class HttpUtil {
             HttpResponse httpResponse = HttpRequest.post(url)
                     //头信息，多个头信息多次调用此方法即可
                     .header(Header.USER_AGENT, ProcessInstanceConstant.VariableKey.SYS_CODE)
+                    //设置租户id
+                    .header(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, TenantUtil.get())
                     .headerMap(headerParamMap, true)
                     .body(JsonUtil.toJSONString(bodyMap))
                     //超时，毫秒
@@ -72,6 +74,7 @@ public class HttpUtil {
 
         return HttpRequest
                 .get(StrUtil.format("{}{}", baseUrl, url))
+                .header(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, TenantUtil.get())
                 .timeout(TIME_OUT)
                 .addInterceptor(tLogHutoolhttpInterceptor).execute().body();
 

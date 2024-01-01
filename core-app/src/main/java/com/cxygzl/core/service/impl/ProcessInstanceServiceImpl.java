@@ -2,8 +2,8 @@ package com.cxygzl.core.service.impl;
 
 import com.cxygzl.common.dto.ProcessInstanceParamDto;
 import com.cxygzl.common.dto.R;
+import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.service.IProcessInstanceService;
-import org.flowable.engine.HistoryService;
 import org.flowable.engine.RuntimeService;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,8 +21,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
     @Resource
     private RuntimeService runtimeService;
-    @Resource
-    private HistoryService historyService;
+
 
     /**
      * 删除流程
@@ -37,7 +36,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         List<String> processInstanceIdList = processInstanceParamDto.getProcessInstanceIdList();
         for (String processInstanceId : processInstanceIdList) {
-            if (runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).count() > 0) {
+            if (runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count() > 0) {
                 runtimeService.deleteProcessInstance(processInstanceId, processInstanceParamDto.getReason());
             }
         }

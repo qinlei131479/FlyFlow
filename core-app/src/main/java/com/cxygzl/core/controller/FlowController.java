@@ -7,6 +7,7 @@ import cn.hutool.json.JSONUtil;
 import com.cxygzl.common.config.NotWriteLogAnno;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.*;
+import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.service.IFlowService;
 import com.cxygzl.core.utils.NodeUtil;
 import io.swagger.annotations.Api;
@@ -245,7 +246,8 @@ public class FlowController {
     @ApiOperation(value = "获取我已办的流程实例", notes = "获取我已办的流程实例", httpMethod = "POST")
     @PostMapping("queryCompletedProcessInstance")
     public R<PageResultDto<ProcessInstanceDto>> queryCompletedProcessInstance(@RequestBody ProcessQueryParamDto processQueryParamDto) {
-        HistoricProcessInstanceQuery historicProcessInstanceQuery = historyService.createHistoricProcessInstanceQuery();
+        HistoricProcessInstanceQuery historicProcessInstanceQuery =
+                historyService.createHistoricProcessInstanceQuery().processInstanceTenantId(TenantUtil.get());
 
         if (CollUtil.isNotEmpty(processQueryParamDto.getFlowIdList())) {
             historicProcessInstanceQuery = historicProcessInstanceQuery.processDefinitionKeyIn(processQueryParamDto.getFlowIdList());
@@ -304,7 +306,7 @@ public class FlowController {
     @ApiOperation(value = "查询用户已办任务", notes = "查询用户已办任务", httpMethod = "POST")
     @PostMapping("/queryCompletedTask")
     public R<PageResultDto<TaskDto>> queryCompletedTask(@RequestBody TaskQueryParamDto taskQueryParamDto) {
-        HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery();
+        HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery().taskTenantId(TenantUtil.get());
 
         List<HistoricTaskInstance> list = historicTaskInstanceQuery
                 .taskAssignee(taskQueryParamDto.getAssign())
@@ -369,7 +371,7 @@ public class FlowController {
     @PostMapping("/queryTaskAssignee")
     public R<List<TaskDto>> queryTaskAssignee(@RequestBody TaskParamDto taskParamDto) {
 
-        TaskQuery taskQuery = taskService.createTaskQuery();
+        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
         if(StrUtil.isNotBlank(taskParamDto.getNodeId())){
             taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getNodeId());
         }
@@ -414,7 +416,7 @@ public class FlowController {
 
         String assign = taskQueryParamDto.getAssign();
 
-        TaskQuery taskQuery = taskService.createTaskQuery();
+        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
 
 
         List<Task> tasks =

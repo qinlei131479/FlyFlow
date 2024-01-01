@@ -7,6 +7,7 @@ import com.cxygzl.biz.mapper.ProcessGroupMapper;
 import com.cxygzl.biz.service.IProcessGroupService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.common.dto.R;
+import com.cxygzl.common.utils.TenantUtil;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
@@ -26,7 +27,9 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
     @PostConstruct
     public void init(){
         int index=0;
-        List<ProcessGroup> processGroupList = this.lambdaQuery().orderByAsc(ProcessGroup::getSort).list();
+        List<ProcessGroup> processGroupList = this.lambdaQuery()
+                .eq(ProcessGroup::getTenantId,TenantUtil.get())
+                .orderByAsc(ProcessGroup::getSort).list();
         for (ProcessGroup processGroup : processGroupList) {
 
             this.lambdaUpdate().set(ProcessGroup::getSort,index)
@@ -44,7 +47,9 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      */
     @Override
     public R<List<ProcessGroup>> queryList() {
-        List<ProcessGroup> processGroupList = this.lambdaQuery().orderByDesc(ProcessGroup::getSort).list();
+        List<ProcessGroup> processGroupList = this.lambdaQuery()
+                .eq(ProcessGroup::getTenantId,TenantUtil.get())
+                .orderByDesc(ProcessGroup::getSort).list();
 
         return com.cxygzl.common.dto.R.success(processGroupList);
     }
@@ -61,6 +66,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
         ProcessGroup pg = new ProcessGroup();
         pg.setSort(list.isEmpty()?0:list.get(0).getSort()+1);
         pg.setGroupName(processGroup.getGroupName());
+        pg.setTenantId(TenantUtil.get());
 
         this.save(pg);
         return com.cxygzl.common.dto.R.success();
@@ -79,6 +85,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
 
         List<ProcessGroup> list = this.lambdaQuery()
                 .gt(ProcessGroup::getSort, sort)
+                .eq(ProcessGroup::getTenantId,TenantUtil.get())
                 .orderByAsc(ProcessGroup::getSort).list();
         ProcessGroup pg1 = list.get(0);
         Integer sort1 = pg1.getSort();
@@ -107,6 +114,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
 
         List<ProcessGroup> list = this.lambdaQuery()
                 .lt(ProcessGroup::getSort, sort)
+                .eq(ProcessGroup::getTenantId, TenantUtil.get())
                 .orderByDesc(ProcessGroup::getSort).list();
         ProcessGroup pg1 = list.get(0);
         Integer sort1 = pg1.getSort();

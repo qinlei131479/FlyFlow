@@ -20,6 +20,7 @@ import com.cxygzl.common.dto.third.TaskParamDto;
 import com.cxygzl.common.dto.third.*;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -136,6 +137,7 @@ public class RemoteServiceImpl implements IRemoteService {
         processInstanceCopy.setGroupName(processInstanceRecord.getGroupName());
         processInstanceCopy.setProcessName(processInstanceRecord.getName());
         processInstanceCopy.setStartTime(processInstanceRecord.getCreateTime());
+        processInstanceCopy.setTenantId(TenantUtil.get());
 
 
         processCopyService.save(processInstanceCopy);
@@ -233,7 +235,7 @@ public class RemoteServiceImpl implements IRemoteService {
         UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId));
 
 
-        Map<String, Object> map = BeanUtil.beanToMap(user, "id", "name", "deptId","parentId"
+        Map<String, Object> map = BeanUtil.beanToMap(user, "id", "name", "deptId", "parentId"
         );
 
         Map<String, String> fieldMap = ApiStrategyFactory.getStrategy().queryUserFieldData(String.valueOf(userId));
@@ -338,6 +340,7 @@ public class RemoteServiceImpl implements IRemoteService {
             for (String s : childExecutionId) {
                 Long count = processExecutionService.lambdaQuery()
                         .eq(ProcessInstanceExecution::getExecutionId, recordParamDto.getExecutionId())
+                        .eq(ProcessInstanceExecution::getTenantId, TenantUtil.get())
                         .eq(ProcessInstanceExecution::getChildExecutionId, s).count();
                 if (count > 0) {
                     continue;
@@ -345,6 +348,7 @@ public class RemoteServiceImpl implements IRemoteService {
                 ProcessInstanceExecution entity = new ProcessInstanceExecution();
                 entity.setChildExecutionId(s);
                 entity.setExecutionId(recordParamDto.getExecutionId());
+                entity.setTenantId(TenantUtil.get());
                 processExecutionService.save(entity);
             }
         }
@@ -370,6 +374,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
         entity.setName(process.getName());
         entity.setLogo(process.getLogo());
+        entity.setTenantId(TenantUtil.get());
         entity.setUserId(processInstanceRecordParamDto.getUserId());
         entity.setFlowId(processInstanceRecordParamDto.getFlowId());
         entity.setProcessInstanceId(processInstanceRecordParamDto.getProcessInstanceId());
@@ -383,6 +388,7 @@ public class RemoteServiceImpl implements IRemoteService {
         NodeUtil.addEndNode(node);
         entity.setProcess(JsonUtil.toJSONString(node));
 
+        entity.setTenantId(TenantUtil.get());
         processInstanceRecordService.save(entity);
 
 
@@ -412,11 +418,12 @@ public class RemoteServiceImpl implements IRemoteService {
     public R endNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
         //删除合同
         String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", recordParamDto.getProcessInstanceId(),
-                recordParamDto.getNodeId(),recordParamDto.getFlowUniqueId());
+                recordParamDto.getNodeId(), recordParamDto.getFlowUniqueId());
         redisTemplate.delete(redisKey);
         //处理任务
         List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
+                .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
                 .eq(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.JXZ.getCode())
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId()).list();
         if (!processNodeRecordList.isEmpty()) {
@@ -428,15 +435,19 @@ public class RemoteServiceImpl implements IRemoteService {
                         recordParamDto.getExecutionId())).findAny().orElse(null);
             }
 
-            List<ProcessInstanceExecution> processExecutionList = processExecutionService.lambdaQuery().eq(ProcessInstanceExecution::getExecutionId,
-                    processNodeRecord.getExecutionId()).list();
+            List<ProcessInstanceExecution> processExecutionList = processExecutionService.lambdaQuery()
+                    .eq(ProcessInstanceExecution::getExecutionId, processNodeRecord.getExecutionId())
+                    .eq(ProcessInstanceExecution::getTenantId, TenantUtil.get())
+                    .list();
             if (!processExecutionList.isEmpty()) {
 
                 List<String> collect = processExecutionList.stream().map(w -> w.getChildExecutionId()).collect(Collectors.toList());
 
                 {
                     //处理
-                    List<ProcessInstanceAssignUserRecord> list = processNodeRecordAssignUserService.lambdaQuery().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
+                    List<ProcessInstanceAssignUserRecord> list = processNodeRecordAssignUserService.lambdaQuery()
+                            .eq(ProcessInstanceAssignUserRecord::getTenantId, TenantUtil.get())
+                            .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                             .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
                             .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
                             .in(ProcessInstanceAssignUserRecord::getExecutionId, collect).list();
@@ -462,6 +473,7 @@ public class RemoteServiceImpl implements IRemoteService {
                         .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                         .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
+                        .eq(ProcessInstanceAssignUserRecord::getTenantId, TenantUtil.get())
                         .in(ProcessInstanceAssignUserRecord::getExecutionId, collect)
                         .update(new ProcessInstanceAssignUserRecord());
 
@@ -485,13 +497,16 @@ public class RemoteServiceImpl implements IRemoteService {
         //处理任务
         ProcessInstanceNodeRecord processInstanceNodeRecord = processNodeRecordService.lambdaQuery()
 
+                .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.JXZ.getCode())
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId()).one();
         if (processInstanceNodeRecord != null) {
 
-            List<ProcessInstanceExecution> processInstanceExecutionList = processExecutionService.lambdaQuery().eq(ProcessInstanceExecution::getExecutionId,
-                    processInstanceNodeRecord.getExecutionId()).list();
+            List<ProcessInstanceExecution> processInstanceExecutionList = processExecutionService.lambdaQuery()
+                    .eq(ProcessInstanceExecution::getExecutionId, processInstanceNodeRecord.getExecutionId())
+                    .eq(ProcessInstanceExecution::getTenantId, TenantUtil.get())
+                    .list();
             if (!processInstanceExecutionList.isEmpty()) {
 
                 List<String> collect = processInstanceExecutionList.stream().map(w -> w.getChildExecutionId()).collect(Collectors.toList());
@@ -502,6 +517,7 @@ public class RemoteServiceImpl implements IRemoteService {
                         .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                         .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
+                        .eq(ProcessInstanceAssignUserRecord::getTenantId, TenantUtil.get())
                         .in(ProcessInstanceAssignUserRecord::getExecutionId, collect)
                         .update(new ProcessInstanceAssignUserRecord());
             }

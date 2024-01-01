@@ -15,6 +15,7 @@ import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -90,6 +91,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         //设置来源的上级id
         String lastNodeId = com.cxygzl.biz.utils.NodeUtil.getLastNodeId(flowId, nodeId, parentNodeId);
         processNodeRecord.setParentNodeId(lastNodeId);
+        processNodeRecord.setTenantId(TenantUtil.get());
 
         this.save(processNodeRecord);
 
@@ -100,7 +102,10 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         Node parentNode = NodeUtil.getParentNode(rootNode, nodeId, false);
 
         //当前流程
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceNodeRecordParamDto.getProcessInstanceId()).one();
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
+                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceNodeRecordParamDto.getProcessInstanceId())
+                .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                .one();
         Node currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
 
 
@@ -190,6 +195,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.JXZ.getCode())
                 .eq(ProcessInstanceNodeRecord::getNodeId, processInstanceNodeRecordParamDto.getNodeId())
+                .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
 
                 .update(new ProcessInstanceNodeRecord());
 
@@ -209,6 +215,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         String nodeId = processInstanceNodeRecordParamDto.getNodeId();
         this.lambdaUpdate().set(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.YCX.getCode())
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
                 .eq(ProcessInstanceNodeRecord::getNodeId, nodeId)
                 .eq(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.JXZ.getCode())
                 .update(new ProcessInstanceNodeRecord());

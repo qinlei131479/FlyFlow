@@ -128,4 +128,12 @@ public class ProcessInstanceRecord  extends BaseEntity {
     @ApiModelProperty(value = "结果", position = 18)
     @TableField("`result`")
     private Integer result;
+
+
+    /**
+     * 租户id
+     */
+    @ApiModelProperty("租户id")
+    @TableField("`tenant_id`")
+    private String tenantId;
 }

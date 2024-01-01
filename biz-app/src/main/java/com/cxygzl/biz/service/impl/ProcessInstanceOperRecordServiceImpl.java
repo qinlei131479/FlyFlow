@@ -17,6 +17,7 @@ import com.cxygzl.common.dto.TaskResultDto;
 import com.cxygzl.common.dto.flow.UploadValue;
 import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -73,6 +74,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setFileList(JsonUtil.toJSONString(approveFileList));
 
         processInstanceOperRecord.setOperType(operType);
+        processInstanceOperRecord.setTenantId(TenantUtil.get());
         processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {} ", user.getName(),
                 userId,
                 taskResultDto.getNodeName(), DateUtil.formatDateTime(new Date()), desc,
@@ -101,6 +103,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
         ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
         processInstanceOperRecord.setUserId(userId);
+        processInstanceOperRecord.setTenantId(TenantUtil.get());
         processInstanceOperRecord.setProcessInstanceId(processInstanceId);
         processInstanceOperRecord.setFlowId(processInstanceRecord.getFlowId());
 
@@ -135,6 +138,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setUserId(userId);
         processInstanceOperRecord.setProcessInstanceId(processInstanceId);
         processInstanceOperRecord.setFlowId(flowId);
+        processInstanceOperRecord.setTenantId(TenantUtil.get());
 
 
         processInstanceOperRecord.setOperType(OperTypeEnum.START.getValue());
