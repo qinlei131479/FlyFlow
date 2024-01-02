@@ -72,7 +72,8 @@ public class MultiInstanceHandler {
 
             Integer assignedType = node.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUser, variables);
+            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUser,
+                    variables, tenantId);
 
             //处理发起人和审批人一致的问题
             SameAsStarter sameAsStarter = node.getSameAsStarter();
@@ -81,7 +82,7 @@ public class MultiInstanceHandler {
                 if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_PASS, handler)) {
                     userIdList.remove(rootUserId);
                 } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
-                    R<String> longR = BizHttpUtil.queryProcessAdmin(flowId);
+                    R<String> longR = BizHttpUtil.queryProcessAdmin(flowId,execution.getTenantId() );
                     String adminId = longR.getData();
                     int index = userIdList.indexOf(rootUserId);
                     userIdList.remove(rootUserId);
@@ -94,7 +95,8 @@ public class MultiInstanceHandler {
                         //去获取主管
 
 
-                        R<List<com.cxygzl.common.dto.third.DeptDto>> r = BizHttpUtil.queryParentDepListByUserId(rootUserId);
+                        R<List<com.cxygzl.common.dto.third.DeptDto>> r =
+                                BizHttpUtil.queryParentDepListByUserId(rootUserId, tenantId);
 
                         List<com.cxygzl.common.dto.third.DeptDto> deptDtoList = r.getData();
                         if (CollUtil.isNotEmpty(deptDtoList)) {

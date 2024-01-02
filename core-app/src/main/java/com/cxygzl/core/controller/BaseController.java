@@ -2,6 +2,7 @@ package com.cxygzl.core.controller;
 
 import com.cxygzl.common.dto.CheckConditionMatchDto;
 import com.cxygzl.common.dto.R;
+import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.expression.condition.NodeExpressionResultStrategyFactory;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -31,7 +32,7 @@ public class BaseController {
     @PostMapping("/checkConditionMatch")
     public R<Boolean> checkConditionMatch(@RequestBody CheckConditionMatchDto checkConditionMatchDto){
         boolean match = NodeExpressionResultStrategyFactory.handle(checkConditionMatchDto.getNode(),
-                checkConditionMatchDto.getParamMap());
+                checkConditionMatchDto.getParamMap(), TenantUtil.get());
         return R.success(match);
     }
 

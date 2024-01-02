@@ -40,13 +40,14 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         String activityName = flowableActivityEvent.getActivityName();
 
         log.info("实例完成1 节点id：{} 名字:{}", activityId, activityName);
+        String tenantId = flowableActivityEvent.getExecution().getTenantId();
 
         Map<String, Object> variables = runtimeService.getVariables(flowableActivityEvent.getExecutionId());
 
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
-        String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId);
+        String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId, tenantId);
 
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
@@ -56,7 +57,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         processInstanceNodeRecordParamDto.setNodeId(activityId);
 //            processNodeRecordParamDto.setNodeType(nodeDto.getType());
         processInstanceNodeRecordParamDto.setNodeName(activityName);
-
+        processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
 
 

@@ -28,11 +28,13 @@ public interface NodeConditionStrategy {
 
     /**
      * 处理数据
+     *
      * @param condition
      * @param paramMap
+     * @param tenantId
      * @return
      */
-    boolean handleResult(Condition condition, Map<String,Object> paramMap);
+    boolean handleResult(Condition condition, Map<String,Object> paramMap,String  tenantId);
 
 
 

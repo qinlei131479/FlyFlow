@@ -35,11 +35,12 @@ public class ApprovalCreateListener implements TaskListener {
         org.flowable.task.service.impl.persistence.entity.TaskEntityImpl taskEntity = (TaskEntityImpl) delegateTask;
 
 
+        String tenantId = taskEntity.getTenantId();
 
         String nodeId = taskEntity.getTaskDefinitionKey();
         String processDefinitionId = taskEntity.getProcessDefinitionId();
         //流程id
-        String flowId = NodeUtil.getFlowId(processDefinitionId);
+        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
 
         //设置流程唯一id
         taskService.setVariableLocal(taskEntity.getId(),ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
@@ -49,7 +50,6 @@ public class ApprovalCreateListener implements TaskListener {
 
         if (StrUtil.isBlank(assignee) || StrUtil.equals(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN, assignee)) {
 
-            String tenantId = taskEntity.getTenantId();
 
             Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
@@ -66,7 +66,7 @@ public class ApprovalCreateListener implements TaskListener {
             if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
                 //指派给管理员
 
-                R<String> longR  = BizHttpUtil.queryProcessAdmin(flowId);
+                R<String> longR  = BizHttpUtil.queryProcessAdmin(flowId, taskEntity.getTenantId());
 
                 String adminId = longR.getData();
 

@@ -26,8 +26,9 @@ public interface AssignUserStrategy {
      * @param node
      * @param rootUser
      * @param variables
+     * @param tenantId
      */
-    List<String> handle(Node node, NodeUser rootUser, Map<String,Object> variables);
+    List<String> handle(Node node, NodeUser rootUser, Map<String,Object> variables,String tenantId);
 
 
 }

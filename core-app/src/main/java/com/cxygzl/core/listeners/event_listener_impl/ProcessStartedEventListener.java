@@ -97,6 +97,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
 
         FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, execution.getTenantId()).getData();
+        String tenantId = entity.getTenantId();
         {
 
 
@@ -134,7 +135,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             processInstanceRecordParamDto.setUserId(startUserId);
             processInstanceRecordParamDto.setParentProcessInstanceId(nestedProcessInstanceId);
             processInstanceRecordParamDto.setFlowId(flowId);
-            processInstanceRecordParamDto.setTenantId(entity.getTenantId());
+            processInstanceRecordParamDto.setTenantId(tenantId);
             processInstanceRecordParamDto.setProcessInstanceId(processInstanceId);
             processInstanceRecordParamDto.setProcessInstanceBizKey(entity.getProcessInstanceBusinessKey());
             processInstanceRecordParamDto.setProcessInstanceBizCode(processInstanceBizCode);
@@ -148,7 +149,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                 if (frontNotify != null && frontNotify.getEnable()) {
 
                     String result = HttpUtil.flowExtenstionHttpRequest(frontNotify, variables, flowId,
-                            processInstanceId, null, null, Dict.create().set(STARTER,startUserId));
+                            processInstanceId, null, null, Dict.create().set(STARTER,startUserId), tenantId);
 
 
                     if (StrUtil.isNotBlank(result)) {

@@ -45,10 +45,12 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
         //流程开完成
         org.flowable.engine.delegate.event.impl.FlowableProcessCancelledEventImpl e = (org.flowable.engine.delegate.event.impl.FlowableProcessCancelledEventImpl) event;
         DelegateExecution execution = e.getExecution();
+        String tenantId = execution.getTenantId();
+
         String processInstanceId = e.getProcessInstanceId();
 
         String processDefinitionId = e.getProcessDefinitionId();
-        String flowId = NodeUtil.getFlowId(processDefinitionId);
+        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
         Map<String, Object> variables = runtimeService.getVariables(processInstanceId);
@@ -64,17 +66,19 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
         processInstanceParamDto.setResult(finalResult);
         processInstanceParamDto.setFlowId(flowId);
         processInstanceParamDto.setParamMap(variables);
+        processInstanceParamDto.setTenantId(tenantId);
         BizHttpUtil.endProcessEvent(processInstanceParamDto);
         {
 
             {
                 //判断后置事件
-                FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, execution.getTenantId()).getData();
+                FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, tenantId).getData();
                 if (flowSettingDto != null) {
                     HttpSetting backNotify = flowSettingDto.getBackNotify();
                     if (backNotify != null && backNotify.getEnable()) {
 
-                        String result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId, processInstanceId, null, processInstanceParamDto.getCancel(), null);
+                        String result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId,
+                                processInstanceId, null, processInstanceParamDto.getCancel(), null, tenantId);
 
 
 

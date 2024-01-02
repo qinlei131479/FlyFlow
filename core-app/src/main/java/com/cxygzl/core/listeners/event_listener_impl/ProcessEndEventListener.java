@@ -50,6 +50,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
         Map<String, Object> variables = execution.getVariables();
         String flowId = entity.getProcessDefinitionKey();
 
+        String tenantId = execution.getTenantId();
 
         //结果
         Integer finalResult = execution.getVariable(StrUtil.format("{}_{}", flowId, APPROVE_RESULT), Integer.class);
@@ -60,19 +61,20 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
         processInstanceParamDto.setResult(finalResult);
         processInstanceParamDto.setFlowId(flowId);
         processInstanceParamDto.setParamMap(variables);
+        processInstanceParamDto.setTenantId(tenantId);
         BizHttpUtil.endProcessEvent(processInstanceParamDto);
         {
 
             {
                 //判断后置事件
-                FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId,execution.getTenantId() ).getData();
+                FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, tenantId).getData();
                 if (flowSettingDto != null) {
                     HttpSetting backNotify = flowSettingDto.getBackNotify();
                     if (backNotify != null && backNotify.getEnable()) {
 
                         String result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId,
                                 processInstanceId, null, processInstanceParamDto.getCancel(), Dict.create().set(
-                                        APPROVE_RESULT,finalResult));
+                                        APPROVE_RESULT,finalResult), tenantId);
 
 
 

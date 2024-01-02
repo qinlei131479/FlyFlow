@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.DEFAULT_TENANT_ID;
+
 @Slf4j
 public class HttpUtil {
 
@@ -27,26 +29,34 @@ public class HttpUtil {
     public static final int TIME_OUT = 60000;
 
 
-    public static String post(Object object, String url, String baseUrl) {
+    public static String post(Object object, String url, String baseUrl,String tenantId) {
 
 
-        return post(StrUtil.format("{}{}", baseUrl, url), null, object);
+        return post(StrUtil.format("{}{}", baseUrl, url), null, object, tenantId);
 
     }
 
 
-    public static String post(String url, Map<String, String> headerParamMap, Object bodyMap) {
+    public static String post(String url, Map<String, String> headerParamMap, Object bodyMap,String tenantId) {
         log.info("请求地址：{}  请求头：{} 请求体：{}", url, headerParamMap, bodyMap);
         if (headerParamMap == null) {
             headerParamMap = new HashMap<>();
         }
         String result = null;
         try {
+            String value = TenantUtil.get();
+            if(StrUtil.isNotBlank(tenantId)){
+                value=tenantId;
+            }
+
+            if(StrUtil.isBlank(value)||StrUtil.equals(value,DEFAULT_TENANT_ID)){
+                log.warn("未找到租户id:{}  url:{}",value,url);
+            }
             HttpResponse httpResponse = HttpRequest.post(url)
                     //头信息，多个头信息多次调用此方法即可
                     .header(Header.USER_AGENT, ProcessInstanceConstant.VariableKey.SYS_CODE)
                     //设置租户id
-                    .header(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, TenantUtil.get())
+                    .header(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                     .headerMap(headerParamMap, true)
                     .body(JsonUtil.toJSONString(bodyMap))
                     //超时，毫秒
@@ -68,13 +78,22 @@ public class HttpUtil {
     }
 
 
-    public static String get(String url, String baseUrl) {
+    public static String get(String url, String baseUrl,String tenantId) {
 
         log.info("get请求地址：{} {}", url, baseUrl);
 
+        String value = TenantUtil.get();
+        if(StrUtil.isNotBlank(tenantId)){
+            value=tenantId;
+        }
+
+        if(StrUtil.isBlank(value)||StrUtil.equals(value,DEFAULT_TENANT_ID)){
+            log.warn("未找到租户id:{}  url:{}",value,url);
+        }
+
         return HttpRequest
                 .get(StrUtil.format("{}{}", baseUrl, url))
-                .header(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, TenantUtil.get())
+                .header(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                 .timeout(TIME_OUT)
                 .addInterceptor(tLogHutoolhttpInterceptor).execute().body();
 
@@ -92,10 +111,12 @@ public class HttpUtil {
      * @param messageNotifyId
      * @param cancel
      * @param extraMap
+     * @param tenantId
      * @return
      */
     public static String flowExtenstionHttpRequest(HttpSetting httpSetting, Map<String, Object> paramMap, String flowId,
-                                                   String processInstanceId, String messageNotifyId, Boolean cancel, Map<String, Object> extraMap) {
+                                                   String processInstanceId, String messageNotifyId, Boolean cancel,
+                                                   Map<String, Object> extraMap,String tenantId) {
         Map<String, String> headerParamMap = new HashMap<>();
         {
             List<HttpSettingData> headerSetting = httpSetting.getHeader();
@@ -141,7 +162,7 @@ public class HttpUtil {
         }
         log.info("url：{} 请求头：{} 请求体：{} ", httpSetting.getUrl(), JsonUtil.toJSONString(headerParamMap), JsonUtil.toJSONString(bodyMap));
 
-        return com.cxygzl.common.utils.HttpUtil.post(httpSetting.getUrl(), headerParamMap, bodyMap);
+        return com.cxygzl.common.utils.HttpUtil.post(httpSetting.getUrl(), headerParamMap, bodyMap, tenantId);
 
     }
 }

@@ -125,7 +125,8 @@ public class FlowServiceImpl implements IFlowService {
             HttpSetting frontCheck = flowSettingDto.getFrontCheck();
             if (frontCheck != null && frontCheck.getEnable()) {
 
-                String result = HttpUtil.flowExtenstionHttpRequest(frontCheck, paramMap, flowId, null, null, null, null);
+                String result = HttpUtil.flowExtenstionHttpRequest(frontCheck, paramMap, flowId, null, null, null,
+                        null, TenantUtil.get());
 
 
                 if (StrUtil.isNotBlank(result)) {

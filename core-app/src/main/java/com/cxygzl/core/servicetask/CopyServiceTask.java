@@ -27,7 +27,8 @@ public class CopyServiceTask implements JavaDelegate {
         String nodeId = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        String tenantId = execution.getTenantId();
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
 //发起人
         Object rootUserObj = execution.getVariable(ProcessInstanceConstant.VariableKey.STARTER);
@@ -39,7 +40,8 @@ public class CopyServiceTask implements JavaDelegate {
 
             Integer assignedType = node.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUser, variables);
+            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUser,
+                    variables, tenantId);
 
 
 
@@ -54,7 +56,7 @@ public class CopyServiceTask implements JavaDelegate {
                 processInstanceCopyDto.setNodeName(node.getNodeName());
                 processInstanceCopyDto.setFormData(JsonUtil.toJSONString(variables));
                 processInstanceCopyDto.setUserId((userIds));
-                processInstanceCopyDto.setTenantId(execution.getTenantId());
+                processInstanceCopyDto.setTenantId(tenantId);
 
                 BizHttpUtil.saveCC(processInstanceCopyDto);
             }

@@ -111,6 +111,9 @@ public class ProcessInstanceConstant {
      */
     public static class VariableKey {
 
+        //默认租户id
+        public static final String DEFAULT_TENANT_ID="-1";
+
         //http租户id的key
         public static final String HTTP_HEADER_TENANT_ID_KEY="Cxygzl-Tenant-Id";
 

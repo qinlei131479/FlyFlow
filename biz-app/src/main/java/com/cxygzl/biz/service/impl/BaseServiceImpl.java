@@ -28,6 +28,7 @@ import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
@@ -517,7 +518,7 @@ public class BaseServiceImpl implements IBaseService {
         HashMap<String, Object> extraMap = new HashMap<>();
         extraMap.put("currentUserId",userId);
         String s = HttpUtil.flowExtenstionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
-                taskResultDto.getProcessInstanceId(), null, null, extraMap);
+                taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get());
 
         List<String> list = JsonUtil.parseArray(s, String.class);
 

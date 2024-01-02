@@ -26,9 +26,9 @@ import java.util.Map;
 @Component
 public class AssignParentStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables) {
+    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
 
-        Map<String, Object> data = BizHttpUtil.queryUserInfo(rootUser.getId()).getData();
+        Map<String, Object> data = BizHttpUtil.queryUserInfo(rootUser.getId(),tenantId ).getData();
         UserDto userDto = BeanUtil.mapToBean(data, UserDto.class, true, CopyOptions.create());
 
         String parentId = userDto.getParentId();

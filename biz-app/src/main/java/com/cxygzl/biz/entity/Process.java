@@ -150,11 +150,5 @@ public class Process  extends BaseEntity {
     private Integer version;
 
 
-    /**
-     * 租户id
-     */
-    @ApiModelProperty("租户id")
-    @TableField("`tenant_id`")
-    private String tenantId;
 
 }

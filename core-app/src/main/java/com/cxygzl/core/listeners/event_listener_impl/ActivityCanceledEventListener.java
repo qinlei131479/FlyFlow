@@ -63,7 +63,7 @@ public class ActivityCanceledEventListener implements EventListenerStrategy, Ini
             processInstanceNodeRecordParamDto.setNodeId(activityId);
             processInstanceNodeRecordParamDto.setNodeName(activityName);
 
-
+            processInstanceNodeRecordParamDto.setTenantId(execution.getTenantId());
             BizHttpUtil.cancelNodeEvent(processInstanceNodeRecordParamDto);
         }
 

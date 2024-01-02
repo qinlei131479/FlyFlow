@@ -30,6 +30,8 @@ public class TenantInterceptor implements WebMvcConfigurer {
                         String tenantId = request.getHeader(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY);
                         if(StrUtil.isNotBlank(tenantId)){
                             TenantUtil.put(tenantId);
+                        }else{
+                            log.warn("http请求头未找到租户id:{}",request.getServletPath());
                         }
 
                         return true;

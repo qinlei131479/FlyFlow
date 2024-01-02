@@ -6,6 +6,7 @@ import com.cxygzl.common.dto.*;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.HttpUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import org.springframework.core.env.Environment;
 
 import java.util.List;
@@ -24,7 +25,7 @@ public class CoreHttpUtil {
 
         String baseUrl = getBaseUrl();
 
-        return HttpUtil.post(object, url, baseUrl);
+        return HttpUtil.post(object, url, baseUrl, null);
 
 
     }
@@ -33,7 +34,7 @@ public class CoreHttpUtil {
 
         String baseUrl = getBaseUrl();
 
-        return HttpUtil.get(url, baseUrl);
+        return HttpUtil.get(url, baseUrl, TenantUtil.get());
 
 
     }

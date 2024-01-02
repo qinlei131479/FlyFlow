@@ -2,6 +2,8 @@ package com.cxygzl.common.utils;
 
 import cn.hutool.core.util.StrUtil;
 
+import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.DEFAULT_TENANT_ID;
+
 /**
  * 租户工具
  */
@@ -17,12 +19,12 @@ public class TenantUtil {
     public static String get(){
         String s = THREAD_LOCAL.get();
         if(StrUtil.isBlank(s)){
-            return "-1";
+            return DEFAULT_TENANT_ID;
         }
         return s;
     }
 
     public static void clear(){
-        THREAD_LOCAL.set(null);
+        THREAD_LOCAL.remove();
     }
 }

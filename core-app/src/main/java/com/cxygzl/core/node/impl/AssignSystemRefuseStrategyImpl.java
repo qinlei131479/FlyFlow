@@ -17,7 +17,7 @@ import java.util.Map;
 @Component
 public class AssignSystemRefuseStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables) {
+    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
         return new ArrayList<>();
     }
 

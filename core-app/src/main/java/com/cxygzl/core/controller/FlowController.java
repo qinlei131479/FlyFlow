@@ -331,7 +331,7 @@ public class FlowController {
 
             String processDefinitionId = instance.getProcessDefinitionId();
             //流程id
-            String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId);
+            String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId, TenantUtil.get());
 
 
             TaskDto taskDto = new TaskDto();
@@ -391,7 +391,7 @@ public class FlowController {
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = NodeUtil.getFlowId(processDefinitionId);
+            String flowId = NodeUtil.getFlowId(processDefinitionId, TenantUtil.get());
 
             taskDto.setFlowId(flowId);
             taskDtoList.add(taskDto);
@@ -442,7 +442,7 @@ public class FlowController {
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = NodeUtil.getFlowId(processDefinitionId);
+            String flowId = NodeUtil.getFlowId(processDefinitionId, TenantUtil.get());
 
 
             TaskDto taskDto = new TaskDto();

@@ -24,7 +24,7 @@ import java.util.Map;
 @Component
 public class AssignUserLeaderStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables) {
+    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
 
         List<String> userIdList=new ArrayList<>();
 
@@ -34,7 +34,7 @@ public class AssignUserLeaderStrategyImpl implements InitializingBean, AssignUse
 
         //去获取主管
 
-        R<List<com.cxygzl.common.dto.third.DeptDto>> r = BizHttpUtil.queryParentDepListByUserId((rootUser.getId()));
+        R<List<com.cxygzl.common.dto.third.DeptDto>> r = BizHttpUtil.queryParentDepListByUserId((rootUser.getId()), tenantId);
 
         List<com.cxygzl.common.dto.third.DeptDto> deptDtoList = r.getData();
         if (CollUtil.isNotEmpty(deptDtoList)) {

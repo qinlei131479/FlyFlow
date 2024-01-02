@@ -61,7 +61,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId);
+            String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId, task.getTenantId());
             ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
             processInstanceAssignUserRecordParamDto.setFlowId(flowId);
             processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -100,7 +100,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
             String processInstanceId = taskEntity.getProcessInstanceId();
             String processDefinitionId = taskEntity.getProcessDefinitionId();
 
-            String flowId = NodeUtil.getFlowId(processDefinitionId);
+            String flowId = NodeUtil.getFlowId(processDefinitionId, taskEntity.getTenantId());
 
             String taskId = taskEntity.getId();
             String assignee = taskEntity.getAssignee();

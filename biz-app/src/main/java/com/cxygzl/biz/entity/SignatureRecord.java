@@ -40,10 +40,4 @@ public class SignatureRecord extends BaseEntity {
     private String userId;
 
 
-    /**
-     * 租户id
-     */
-    @ApiModelProperty("租户id")
-    @TableField("`tenant_id`")
-    private String tenantId;
 }

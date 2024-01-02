@@ -12,6 +12,7 @@ import com.cxygzl.common.dto.ProcessDto;
 import com.cxygzl.common.dto.flow.HttpSettingData;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.utils.NodeUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.expression.condition.NodeExpressionStrategyFactory;
 import com.cxygzl.core.listeners.AllEventListener;
 import com.cxygzl.core.listeners.ApprovalCreateListener;
@@ -961,7 +962,7 @@ public class ModelUtil {
         callActivity.setId(node.getId());
         callActivity.setName(node.getNodeName());
         callActivity.setCalledElement(node.getSubFlowId());
-        ProcessDto processDto = BizHttpUtil.queryProcess(node.getSubFlowId()).getData();
+        ProcessDto processDto = BizHttpUtil.queryProcess(node.getSubFlowId(), TenantUtil.get()).getData();
         callActivity.setBusinessKey(processDto.getUniqueId());
         if (node.getMultiple()) {
 

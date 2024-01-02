@@ -44,16 +44,17 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
 
         org.flowable.engine.delegate.event.impl.FlowableSequenceFlowTakenEventImpl e = (FlowableSequenceFlowTakenEventImpl) event;
 
+        DelegateExecution execution = e.getExecution();
+
+        String tenantId = execution.getTenantId();
         String executionId = e.getExecutionId();
         String activityId = e.getId();
         String processInstanceId = e.getProcessInstanceId();
         String processDefinitionId = e.getProcessDefinitionId();
-        String flowId = NodeUtil.getFlowId(processDefinitionId);
+        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
-        DelegateExecution execution = e.getExecution();
-
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, execution.getTenantId());
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
         if (node == null) {
             return;
         }
@@ -71,14 +72,14 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
 //        processInstanceNodeRecordParamDto.setFromNodeId();
             processInstanceNodeRecordParamDto.setParentNodeId(MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId)));
             processInstanceNodeRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(activityId,flowId,
-                    processInstanceId,execution.getTenantId() ));
+                    processInstanceId, tenantId));
 
 
             processInstanceNodeRecordParamDto.setNodeType((node.getType()));
 
             processInstanceNodeRecordParamDto.setNodeName(node.getNodeName());
             processInstanceNodeRecordParamDto.setExecutionId(executionId);
-            processInstanceNodeRecordParamDto.setTenantId(execution.getTenantId());
+            processInstanceNodeRecordParamDto.setTenantId(tenantId);
             BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto);
         }
         {
@@ -91,7 +92,7 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
             processInstanceNodeRecordParamDto.setNodeId(activityId);
 //            processNodeRecordParamDto.setNodeType(nodeDto.getType());
             processInstanceNodeRecordParamDto.setNodeName(node.getNodeName());
-
+            processInstanceNodeRecordParamDto.setTenantId(tenantId);
             BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
         }
     }

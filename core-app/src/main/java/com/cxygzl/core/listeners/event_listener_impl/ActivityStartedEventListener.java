@@ -66,7 +66,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
-        String flowId = NodeUtil.getFlowId(processDefinitionId);
+        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
 
 
         saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(),tenantId );

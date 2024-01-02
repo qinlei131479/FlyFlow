@@ -8,6 +8,15 @@ import java.util.Date;
 
 @Data
 public class BaseEntity {
+
+
+    /**
+     * 租户id
+     */
+    @ApiModelProperty("租户id")
+    @TableField("`tenant_id`")
+    private String tenantId;
+
     /**
      * 用户id
      */

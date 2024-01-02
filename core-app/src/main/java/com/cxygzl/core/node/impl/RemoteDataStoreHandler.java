@@ -64,7 +64,7 @@ public class RemoteDataStoreHandler implements IDataStoreHandler {
 
 
 
-            R<String> r = BizHttpUtil.queryNodeOriData(flowId, nodeId);
+            R<String> r = BizHttpUtil.queryNodeOriData(flowId, nodeId,tenantId );
 
 
             log.debug("flowId={} nodeId={} data={} tenantId={}", flowId, nodeId, JsonUtil.toJSONString(r),tenantId);

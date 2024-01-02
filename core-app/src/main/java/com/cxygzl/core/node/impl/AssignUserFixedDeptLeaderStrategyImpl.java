@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @Component
 public class AssignUserFixedDeptLeaderStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables) {
+    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
 
         Set<String> userIdList = new HashSet<>();
 
@@ -42,7 +42,7 @@ public class AssignUserFixedDeptLeaderStrategyImpl implements InitializingBean, 
 
         if (CollUtil.isNotEmpty(deptIdList)) {
 
-            List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList);
+            List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList, tenantId);
             for (DeptDto deptDto : deptDtoList) {
                 List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
 

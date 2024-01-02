@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
+import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableActivityEventImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -38,6 +39,8 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         //节点完成执行
 
         FlowableActivityEventImpl flowableActivityEvent = (FlowableActivityEventImpl) event;
+        DelegateExecution execution = flowableActivityEvent.getExecution();
+
         String activityId = flowableActivityEvent.getActivityId();
         String activityName = flowableActivityEvent.getActivityName();
         log.info("实例完成2 节点id：{} 名字:{}", activityId, activityName);
@@ -46,7 +49,8 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
-        String flowId = NodeUtil.getFlowId(processDefinitionId);
+        String tenantId = execution.getTenantId();
+        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
 
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
@@ -56,7 +60,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         processInstanceNodeRecordParamDto.setNodeId(activityId);
 //            processNodeRecordParamDto.setNodeType(nodeDto.getType());
         processInstanceNodeRecordParamDto.setNodeName(activityName);
-
+        processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
 
     }

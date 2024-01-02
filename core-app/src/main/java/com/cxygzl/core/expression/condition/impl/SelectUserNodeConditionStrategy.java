@@ -45,10 +45,11 @@ public class SelectUserNodeConditionStrategy implements NodeConditionStrategy, I
      *
      * @param condition
      * @param paramMap
+     * @param tenantId
      * @return
      */
     @Override
-    public boolean handleResult(Condition condition, Map<String, Object> paramMap) {
+    public boolean handleResult(Condition condition, Map<String, Object> paramMap, String tenantId) {
 
         String compare = condition.getExpression();
         String id = condition.getKey();
@@ -61,7 +62,7 @@ public class SelectUserNodeConditionStrategy implements NodeConditionStrategy, I
 
 
         return bean.userCompare( id,
-                EscapeUtil.escape(JsonUtil.toJSONString(list)),compare,paramMap,condition.getUserKey());
+                EscapeUtil.escape(JsonUtil.toJSONString(list)),compare,paramMap,condition.getUserKey(), tenantId);
     }
 
     @Override

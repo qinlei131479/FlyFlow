@@ -49,28 +49,32 @@ public class NodeExpressionResultStrategyFactory {
      *
      * @param condition 表达式对象
      * @param paramMap  所有的参数
+     * @param tenantId
      * @return
      */
-    public static boolean handleSingleConditionResult(Condition condition, Map<String, Object> paramMap) {
+    public static boolean handleSingleConditionResult(Condition condition, Map<String, Object> paramMap,
+                                                      String tenantId) {
 
         NodeConditionStrategy nodeConditionHandler = getStrategy(condition.getKeyType());
 
-        return nodeConditionHandler.handleResult(condition, paramMap);
+        return nodeConditionHandler.handleResult(condition, paramMap, tenantId);
     }
 
     /**
      * 组内处理表达式结果
      *
      * @param groupDto
+     * @param tenantId
      * @return
      */
-    public static boolean handleGroupConditionResult(GroupCondition groupDto, Map<String, Object> paramMap) {
+    public static boolean handleGroupConditionResult(GroupCondition groupDto, Map<String, Object> paramMap,
+                                                     String tenantId) {
 
         List<Boolean> exps = new ArrayList<>();
 
 
         for (Condition condition : groupDto.getConditionList()) {
-            boolean b = handleSingleConditionResult(condition, paramMap);
+            boolean b = handleSingleConditionResult(condition, paramMap, tenantId);
             exps.add(b);
         }
         Boolean mode = groupDto.getMode();
@@ -90,7 +94,7 @@ public class NodeExpressionResultStrategyFactory {
     }
 
 
-    public static boolean handle(Node node, Map<String, Object> paramMap) {
+    public static boolean handle(Node node, Map<String, Object> paramMap,String  tenantId) {
         List<Boolean> exps = new ArrayList<>();
 
 
@@ -99,7 +103,7 @@ public class NodeExpressionResultStrategyFactory {
             return true;
         }
         for (GroupCondition group : groups) {
-            boolean s = handleGroupConditionResult(group,paramMap);
+            boolean s = handleGroupConditionResult(group,paramMap, tenantId);
             exps.add(s);
         }
 

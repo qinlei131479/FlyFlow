@@ -55,7 +55,8 @@ public class AsynTriggerServiceTask implements JavaDelegate {
         String result = null;
         try {
 
-            result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId, processInstanceId, s, null, null);
+            result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId, processInstanceId, s, null,
+                    null, tenantId);
 
             log.info(" 返回值:{}", result);
         } catch (Exception e) {

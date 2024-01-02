@@ -29,14 +29,15 @@ public class SignContractCreateListener implements TaskListener {
         TaskEntityImpl taskEntity = (TaskEntityImpl) delegateTask;
 
 
+        String tenantId = delegateTask.getTenantId();
         String nodeId = taskEntity.getTaskDefinitionKey();
         String processDefinitionId = taskEntity.getProcessDefinitionId();
         //流程id
-        String flowId = NodeUtil.getFlowId(processDefinitionId);
+        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
 
         //设置流程唯一id
         taskService.setVariableLocal(taskEntity.getId(), ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
-                NodeUtil.getFlowUniqueId(nodeId,flowId,processInstanceId, delegateTask.getTenantId()));
+                NodeUtil.getFlowUniqueId(nodeId,flowId,processInstanceId, tenantId));
 
 
         if (StrUtil.isBlank(assignee) || StrUtil.equals(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN, assignee)) {

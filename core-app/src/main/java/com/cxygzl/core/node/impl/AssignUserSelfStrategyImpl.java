@@ -20,7 +20,7 @@ import java.util.Map;
 @Component
 public class AssignUserSelfStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables) {
+    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
 
         List<String> userIdList = CollUtil.newArrayList(String.valueOf(rootUser.getId()));
         return userIdList;

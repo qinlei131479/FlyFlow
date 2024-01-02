@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @Component
 public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables) {
+    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
 
 
         Set<String> assignList=new HashSet<>();
@@ -51,7 +51,7 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
 
                 if(!ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)){
                     //人员
-                    R<List<String>> r= BizHttpUtil.queryUserIdListByDepIdList(deptIdList);
+                    R<List<String>> r= BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
 
                     List<String> data = r.getData();
                     if (CollUtil.isNotEmpty(data)) {
@@ -59,7 +59,7 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
                     }
                 }else{
                     //主管
-                    List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList);
+                    List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList,tenantId );
                     for (DeptDto deptDto : deptDtoList) {
                         assignList.addAll(deptDto.getLeaderUserIdList());
                     }

@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class AssignUserSelfSelectStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables) {
+    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
 
 
         List<String> assignList = new ArrayList<>();

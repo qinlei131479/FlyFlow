@@ -762,7 +762,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //流程id
-        String flowId = NodeUtil.getFlowId(processDefinitionId);
+        String flowId = NodeUtil.getFlowId(processDefinitionId, TenantUtil.get());
 
         Map<String, Object> variableAll = new HashMap<>();
 

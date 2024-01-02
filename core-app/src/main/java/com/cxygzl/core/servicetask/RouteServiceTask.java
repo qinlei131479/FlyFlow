@@ -41,7 +41,8 @@ public class RouteServiceTask implements JavaDelegate {
         String processInstanceId = entity.getProcessInstanceId();
 
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, entity.getTenantId());
+        String tenantId = entity.getTenantId();
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
@@ -49,7 +50,8 @@ public class RouteServiceTask implements JavaDelegate {
         List<Node> list = node.getList();
 
         for (Node routeNode : list) {
-            boolean match = NodeExpressionResultStrategyFactory.handle(routeNode, execution.getVariables());
+            boolean match = NodeExpressionResultStrategyFactory.handle(routeNode, execution.getVariables(),
+                    tenantId);
             if(match){
 
                 //判断发起人

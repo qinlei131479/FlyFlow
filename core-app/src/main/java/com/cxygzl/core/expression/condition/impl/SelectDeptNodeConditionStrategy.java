@@ -39,10 +39,11 @@ public class SelectDeptNodeConditionStrategy implements NodeConditionStrategy, I
      *
      * @param condition
      * @param paramMap
+     * @param tenantId
      * @return
      */
     @Override
-    public boolean handleResult(Condition condition, Map<String, Object> paramMap) {
+    public boolean handleResult(Condition condition, Map<String, Object> paramMap, String tenantId) {
 
         String compare = condition.getExpression();
         String id = condition.getKey();
@@ -52,7 +53,7 @@ public class SelectDeptNodeConditionStrategy implements NodeConditionStrategy, I
         ExpressionHandler bean = SpringUtil.getBean(ExpressionHandler.class);
 
         return bean.deptCompare(EscapeUtil.escape(JsonUtil.toJSONString(value)),compare,
-                paramMap.get(id));
+                paramMap.get(id), tenantId);
     }
 
     @Override

@@ -30,6 +30,7 @@ import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.DefaultTypedTuple;
@@ -259,7 +260,7 @@ public class TaskServiceImpl implements ITaskService {
         if (!fileFromUpload) {
             String s = HttpUtil.flowExtenstionHttpRequest(node.getFileFromRemoteSetting(), taskResultDto.getVariableAll(),
                     taskResultDto.getFlowId(),
-                    taskResultDto.getProcessInstanceId(), null, null, null);
+                    taskResultDto.getProcessInstanceId(), null, null, null, TenantUtil.get());
             if (StrUtil.isBlank(s)) {
                 return R.fail("获取合同失败，请联系管理员");
             }

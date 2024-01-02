@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @Component
 public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables) {
+    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
 
 
         //指定人员
@@ -38,7 +38,7 @@ public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUser
 
         if (CollUtil.isNotEmpty(deptIdList)) {
 
-            R<List<String>> r= BizHttpUtil.queryUserIdListByDepIdList(deptIdList);
+            R<List<String>> r= BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
 
             List<String> data = r.getData();
             if (CollUtil.isNotEmpty(data)) {

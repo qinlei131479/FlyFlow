@@ -405,10 +405,10 @@ public class ExpressionHandler {
      * @return
      */
     public boolean handle(DelegateExecution execution, String uniqueId) {
-        String s = NodeDataStoreFactory.getInstance().get(uniqueId, uniqueId, null);
+        String s = NodeDataStoreFactory.getInstance().get(uniqueId, uniqueId, execution.getTenantId());
         Condition condition = JsonUtil.parseObject(s, Condition.class);
         Map<String, Object> variables = execution.getVariables();
-        return NodeExpressionResultStrategyFactory.handleSingleConditionResult(condition, variables);
+        return NodeExpressionResultStrategyFactory.handleSingleConditionResult(condition, variables, execution.getTenantId());
     }
 
     /**
@@ -562,10 +562,10 @@ public class ExpressionHandler {
 
     public boolean deptCompare(String key, String param, String symbol, DelegateExecution execution) {
         Map<String, Object> variables = execution.getVariables();
-        return deptCompare(param, symbol, variables.get(key));
+        return deptCompare(param, symbol, variables.get(key), execution.getTenantId());
     }
 
-    public boolean deptCompare(  String param, String symbol,Object value) {
+    public boolean deptCompare(  String param, String symbol,Object value,String tenantId) {
         param = EscapeUtil.unescape(param);
 
 
@@ -603,7 +603,7 @@ public class ExpressionHandler {
         String deptId = nodeUserDto.getId();
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.IN_CHILD)) {
             //属于
-            List<DeptDto> deptDtoList = BizHttpUtil.queryParentDepList(deptId).getData();
+            List<DeptDto> deptDtoList = BizHttpUtil.queryParentDepList(deptId, tenantId).getData();
             List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
 
             int oldSize = deptIdList.size();
@@ -614,7 +614,7 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_IN_CHILD)) {
             //不属于
-            List<DeptDto> deptDtoList = BizHttpUtil.queryParentDepList(deptId).getData();
+            List<DeptDto> deptDtoList = BizHttpUtil.queryParentDepList(deptId, tenantId).getData();
             List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
 
             int oldSize = deptIdList.size();
@@ -638,7 +638,7 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.CONTAIN)) {
             //包含
-            List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId).getData();
+            List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId, tenantId).getData();
             List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
 
             deptIdList.removeAll(collect);
@@ -647,7 +647,7 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_CONTAIN)) {
             //不包含
-            List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId).getData();
+            List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId,tenantId ).getData();
             List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
 
             int size = deptIdList.size();
@@ -671,10 +671,11 @@ public class ExpressionHandler {
      * @return
      */
     public boolean userCompare(String key, String param1, String symbol, DelegateExecution execution, String userKey) {
-        return userCompare(key, param1, symbol, execution.getVariables(), userKey);
+        return userCompare(key, param1, symbol, execution.getVariables(), userKey, execution.getTenantId());
     }
 
-    public boolean userCompare(String key, String param1, String symbol, Map<String, Object> execution, String userKey) {
+    public boolean userCompare(String key, String param1, String symbol, Map<String, Object> execution,
+                               String userKey,String tenantId) {
 
         param1 = EscapeUtil.unescape(param1);
         Object o = JsonUtil.parseArray(param1, Object.class).get(0);
@@ -752,14 +753,14 @@ public class ExpressionHandler {
         if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.RANGE_DEPT, userKey)) {
             //参数
 
-            Map<String, Object> map = BizHttpUtil.queryUserInfo(nodeUserDto.getId()).getData();
+            Map<String, Object> map = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
             String deptId = MapUtil.getStr(map, "deptId");
             NodeUser n=new NodeUser();
             n.setId(deptId);
             n.setType(NodeUserTypeEnum.DEPT.getKey());
 
 
-            return deptCompare( Convert.toStr(o), symbol,CollUtil.newArrayList(n) );
+            return deptCompare( Convert.toStr(o), symbol,CollUtil.newArrayList(n),tenantId );
 
         }
         if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.ROLE, userKey)) {
@@ -770,15 +771,15 @@ public class ExpressionHandler {
             //当前用户
             String userId = nodeUserDto.getId();
 
-            List<String> roleIdList = BizHttpUtil.queryRoleIdListByUserId(userId);
+            List<String> roleIdList = BizHttpUtil.queryRoleIdListByUserId(userId, tenantId);
 
             return selectHandler(roleIdList, paramList.stream().map(w -> w.getId()).collect(Collectors.toList()), symbol);
 
         }
-        Map<String, Object> userInfo = BizHttpUtil.queryUserInfo(nodeUserDto.getId()).getData();
+        Map<String, Object> userInfo = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
         log.debug("查询到的用户信息:{}", JSONUtil.toJsonStr(userInfo));
         //查询变量属性
-        List<UserFieldDto> userFieldDtoList = BizHttpUtil.queryUseField().getData();
+        List<UserFieldDto> userFieldDtoList = BizHttpUtil.queryUseField(tenantId).getData();
         UserFieldDto userFieldDto = userFieldDtoList.stream().filter(w -> StrUtil.equals(w.getKey(), userKey)).findFirst().get();
         Object userValue = userInfo.get(userKey);
         if (StrUtil.equalsAny(userFieldDto.getType(), FormTypeEnum.INPUT.getType(), FormTypeEnum.TEXTAREA.getType())) {

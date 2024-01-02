@@ -28,7 +28,8 @@ public class TriggerServiceTask implements JavaDelegate {
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, entity.getTenantId());
+        String tenantId = entity.getTenantId();
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
 
         Map<String, Object> variables = execution.getVariables();
@@ -41,7 +42,8 @@ public class TriggerServiceTask implements JavaDelegate {
         String result = null;
         try {
 
-            result =  HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId, processInstanceId, null, null, null);
+            result =  HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId, processInstanceId, null, null
+                    , null, tenantId);
 
             log.info(" 返回值:{}", result);
         } catch (Exception e) {

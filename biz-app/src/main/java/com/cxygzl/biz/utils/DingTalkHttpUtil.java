@@ -2,8 +2,9 @@ package com.cxygzl.biz.utils;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.common.dto.R;
-import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.HttpUtil;
+import com.cxygzl.common.utils.JsonUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import org.springframework.core.env.Environment;
 
 public class DingTalkHttpUtil {
@@ -20,7 +21,7 @@ public class DingTalkHttpUtil {
         String baseUrl = getBaseUrl();
 
 
-        return HttpUtil.post(object, url, baseUrl);
+        return HttpUtil.post(object, url, baseUrl, null);
     }
 
     public static String get(String url) {
@@ -28,7 +29,7 @@ public class DingTalkHttpUtil {
         String baseUrl = getBaseUrl();
 
 
-        return HttpUtil.get(url, baseUrl);
+        return HttpUtil.get(url, baseUrl, TenantUtil.get());
 
     }
 

@@ -29,6 +29,7 @@ import com.cxygzl.common.dto.flow.*;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -249,7 +250,7 @@ public class FormServiceImpl implements IFormService {
         String result = com.cxygzl.common.utils.HttpUtil.flowExtenstionHttpRequest(dynamicFormConfig,
                 paramMap,
                 flowId,
-                processInstanceId, null, null, null);
+                processInstanceId, null, null, null, TenantUtil.get());
         if (StrUtil.isBlank(result)) {
             throw new BusinessException("网络请求异常");
         }

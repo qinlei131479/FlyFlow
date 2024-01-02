@@ -43,6 +43,7 @@ public class SignContractServiceTask implements JavaDelegate {
         String processInstanceId = entity.getProcessInstanceId();
         String executionId = entity.getId();
         String parentId = entity.getParentId();
+        String tenantId = entity.getTenantId();
 
         ServiceTask currentFlowElement = (ServiceTask) entity.getCurrentFlowElement();
 
@@ -55,7 +56,7 @@ public class SignContractServiceTask implements JavaDelegate {
 
         //合同签署完了 通知业务
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, entity.getTenantId());
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         if (node != null) {
             HttpSetting notifySetting = node.getNotifySetting();
             if (notifySetting != null) {
@@ -76,7 +77,7 @@ public class SignContractServiceTask implements JavaDelegate {
                     List<ContractInfo> dataList = new ArrayList();
 
 
-                    String flowUniqueId = NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId,entity.getTenantId() );
+                    String flowUniqueId = NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
                     for (HistoricActivityInstance historicActivityInstance : list) {
                         String taskId = historicActivityInstance.getTaskId();
 
@@ -186,7 +187,8 @@ public class SignContractServiceTask implements JavaDelegate {
 
 
                     }
-                    HttpUtil.flowExtenstionHttpRequest(notifySetting, runtimeService.getVariables(processInstanceId), flowId, processInstanceId, null, null, extraMap);
+                    HttpUtil.flowExtenstionHttpRequest(notifySetting, runtimeService.getVariables(processInstanceId),
+                            flowId, processInstanceId, null, null, extraMap, tenantId);
 
                 }
             }

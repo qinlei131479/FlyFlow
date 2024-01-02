@@ -2,7 +2,6 @@ package com.cxygzl.biz.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -77,10 +76,5 @@ public class Message  extends BaseEntity {
     private String processInstanceId;
 
 
-    /**
-     * 租户id
-     */
-    @ApiModelProperty("租户id")
-    @TableField("`tenant_id`")
-    private String tenantId;
+
 }

@@ -50,7 +50,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
         String processDefinitionId = task.getProcessDefinitionId();
         //流程id
-        String flowId = NodeUtil.getFlowId(processDefinitionId);
+        String flowId = NodeUtil.getFlowId(processDefinitionId, task.getTenantId());
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -74,6 +74,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
 
         processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
+        processInstanceAssignUserRecordParamDto.setTenantId(task.getTenantId());
 
         BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
 

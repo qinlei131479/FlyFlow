@@ -30,18 +30,18 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
 
 
         org.flowable.engine.delegate.event.impl.FlowableMultiInstanceActivityEventImpl flowableActivityEvent = (FlowableMultiInstanceActivityEventImpl) event;
-
+        DelegateExecution execution = flowableActivityEvent.getExecution();
+        String tenantId = execution.getTenantId();
         String activityId = flowableActivityEvent.getActivityId();
         String activityName = flowableActivityEvent.getActivityName();
 
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
-        String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId);
+        String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId, tenantId);
 
 
-        DelegateExecution execution = flowableActivityEvent.getExecution();
-        String tenantId = execution.getTenantId();
+
 
         saveStartEventContent(flowId, processInstanceId, activityId, activityName,
                 flowableActivityEvent.getExecutionId(), tenantId);

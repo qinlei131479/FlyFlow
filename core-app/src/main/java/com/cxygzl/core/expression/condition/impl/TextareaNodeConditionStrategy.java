@@ -33,10 +33,11 @@ public class TextareaNodeConditionStrategy implements NodeConditionStrategy, Ini
      *
      * @param condition
      * @param paramMap
+     * @param tenantId
      * @return
      */
     @Override
-    public boolean handleResult(Condition condition, Map<String, Object> paramMap) {
+    public boolean handleResult(Condition condition, Map<String, Object> paramMap, String tenantId) {
 
         String compare = condition.getExpression();
         String id = condition.getKey();

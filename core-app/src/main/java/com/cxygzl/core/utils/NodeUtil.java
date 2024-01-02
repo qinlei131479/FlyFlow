@@ -22,12 +22,13 @@ import java.util.Set;
 @Slf4j
 public class NodeUtil {
 
-    public static String getFlowId(String processDefinitionId) {
+    public static String getFlowId(String processDefinitionId,String tenantId) {
         RepositoryService repositoryService = SpringUtil.getBean(RepositoryService.class);
 
 
         ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
                 .processDefinitionId(processDefinitionId)
+                .processDefinitionTenantId(tenantId)
                 .singleResult();
 
 
