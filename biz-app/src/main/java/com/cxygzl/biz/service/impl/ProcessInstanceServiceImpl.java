@@ -21,7 +21,6 @@ import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.DataUtil;
 import com.cxygzl.biz.utils.FormUtil;
-import com.cxygzl.biz.utils.NodeImageUtil;
 import com.cxygzl.biz.vo.ExportDataVo;
 import com.cxygzl.biz.vo.ProcessDataQueryVO;
 import com.cxygzl.biz.vo.ProcessInstanceCopyVo;
@@ -194,11 +193,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         for (TaskDto record : records) {
 
             Node node = processNodeDataService.getNode(record.getFlowId(), record.getNodeId()).getData();
-            if (node != null && node.getType().intValue() == NodeTypeEnum.SIGN_CONTRACT.getValue()) {
+            if(node!=null) {
                 record.setNodeType(node.getType());
-                record.setFileList(node.getFileList());
-                Boolean refuseAble = node.getRefuseAble();
-                record.setRefuseAble(refuseAble);
             }
 
 
@@ -886,7 +882,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         // NodeUtil.addEndNode(node);
 
 
-        NodeImageVO imageVO = NodeImageUtil.initPosition(node, procInsId);
+        NodeImageVO imageVO = new NodeImageVO();
 //        imageVO.setNode(JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class));
         imageVO.setNode(node);
 
