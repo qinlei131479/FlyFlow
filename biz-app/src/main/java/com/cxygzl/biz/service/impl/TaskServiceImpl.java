@@ -3,6 +3,7 @@ package com.cxygzl.biz.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
@@ -185,13 +186,18 @@ public class TaskServiceImpl implements ITaskService {
 
 
 
-                UserCert userCert = userCertService.lambdaQuery().eq(UserCert::getUserId, userId).gt(UserCert::getExpireDate, new Date()).one();
+                //查询已经存在的证书
+                //过期时间剩余10分钟 防止正好过期的
+                List<UserCert> userCertList = userCertService.lambdaQuery()
+                        .eq(UserCert::getUserId, userId)
+                        .gt(UserCert::getExpireDate, DateUtil.offsetMinute(new Date(), 10))
+                        .list();
 
                 String password=null;
 
                 byte []certContent=null;
 
-                if(userCert==null){
+                if(CollUtil.isEmpty(userCertList)){
                     UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
                     String subject = "C=CN,ST=山东,L=青岛,O=程序员工作流 CA,OU=技术部,CN=CXYGZL@" + userDto.getName();
@@ -201,6 +207,7 @@ public class TaskServiceImpl implements ITaskService {
                     password=generateCertificateInfo.getPassword();
                     certContent=generateCertificateInfo.getPfx();
 
+                    //生成新的 保存到库
                     UserCert cert = new UserCert();
                     cert.setUserId(userId);
                     cert.setExpireDate(generateCertificateInfo.getTermOfValidityEndTime());
@@ -208,6 +215,7 @@ public class TaskServiceImpl implements ITaskService {
                     cert.setPassword(password);
                     userCertService.save(cert);
                 }else{
+                    UserCert userCert = userCertList.get(0);
                     password=userCert.getPassword();
                     certContent=userCert.getContent();
                 }
