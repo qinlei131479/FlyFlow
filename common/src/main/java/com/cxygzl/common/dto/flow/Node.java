@@ -228,6 +228,11 @@ public class Node  implements Cloneable, Serializable {
     @ApiModelProperty("文件来源http配置")
     private HttpSetting fileFromRemoteSetting;
     /**
+     * 过期设置
+     */
+    @ApiModelProperty("过期设置")
+    private ExpireSetting expireSetting;
+    /**
      * 合同印章来源配置
      */
     @ApiModelProperty("合同印章来源配置")

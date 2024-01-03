@@ -16,6 +16,7 @@ import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.engine.history.HistoricActivityInstanceQuery;
+import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.flowable.variable.api.history.HistoricVariableInstanceQuery;
 
@@ -127,6 +128,17 @@ public class FlowableUtils {
         ea.setNamespacePrefix("custom");
         ea.setValue(val);
         return ea;
+    }
+
+    /**
+     * 获取流程名称
+     * @param processDefinitionId
+     * @return
+     */
+    public static String getFlowName(String processDefinitionId){
+        RepositoryService repositoryService = SpringUtil.getBean(RepositoryService.class);
+        ProcessDefinition processDefinition = repositoryService.getProcessDefinition(processDefinitionId);
+        return processDefinition.getName();
     }
 
     /**

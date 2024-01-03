@@ -38,3 +38,4 @@ flowable:
     enabled: false
   idm:
     enabled: false
+  async-executor-activate: true

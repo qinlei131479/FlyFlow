@@ -1,12 +1,15 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.cxygzl.common.constants.MessageTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
+import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.third.MessageDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
 import com.cxygzl.core.utils.BizHttpUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import com.cxygzl.core.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -16,6 +19,8 @@ import org.flowable.task.service.impl.persistence.entity.TaskEntity;
 import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
+
+import java.util.Map;
 
 /**
  * 任务被设置执行人了
@@ -102,6 +107,16 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
             String flowId = NodeUtil.getFlowId(processDefinitionId, taskEntity.getTenantId());
 
+            Map<String, Object> variables = taskEntity.getVariables();
+
+            //发起人
+            Object rootUserObj = variables.get(ProcessInstanceConstant.VariableKey.STARTER);
+            NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+
+            //获取流程名称
+            String flowName = FlowableUtils.getFlowName(processDefinitionId);
+
+
             String taskId = taskEntity.getId();
             String assignee = taskEntity.getAssignee();
             MessageDto messageDto = MessageDto.builder()
@@ -109,9 +124,12 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                     .flowId(flowId)
                     .processInstanceId(processInstanceId)
 
+                    .title("您有一条待办任务")
+                    .content(StrUtil.format("[{}]提交的任务[{}]需要您来处理，请及时查看",rootUser.getName(),
+                           flowName))
                     .uniqueId(taskId)
                     .tenantId(taskEntity.getTenantId())
-                    .param(JsonUtil.toJSONString(taskEntity.getVariables()))
+                    .param(JsonUtil.toJSONString(variables))
 
                     .type(MessageTypeEnum.TODO_TASK.getType())
                     .readed(false).build();
