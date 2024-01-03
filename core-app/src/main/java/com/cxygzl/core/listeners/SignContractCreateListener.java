@@ -47,6 +47,8 @@ public class SignContractCreateListener implements TaskListener {
 
             RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
             runtimeService.setVariableLocal(taskEntity.getExecutionId(), ProcessInstanceConstant.VariableKey.APPROVE_RESULT, true);
+            runtimeService.setVariableLocal(taskEntity.getExecutionId(),
+                    ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
             taskService.complete(taskEntity.getId());
 
 

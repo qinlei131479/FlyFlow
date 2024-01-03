@@ -61,6 +61,8 @@ public class ApprovalCreateListener implements TaskListener {
 
                 RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
                 runtimeService.setVariableLocal(taskEntity.getExecutionId(),ProcessInstanceConstant.VariableKey.APPROVE_RESULT, true);
+                runtimeService.setVariableLocal(taskEntity.getExecutionId(),
+                        ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
                 taskService.complete(taskEntity.getId());
             }
             if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
@@ -85,6 +87,8 @@ public class ApprovalCreateListener implements TaskListener {
                 //自动拒绝
                 RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
                 runtimeService.setVariableLocal(taskEntity.getExecutionId(),ProcessInstanceConstant.VariableKey.APPROVE_RESULT, false);
+                runtimeService.setVariableLocal(taskEntity.getExecutionId(),
+                        ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
                 taskService.complete(taskEntity.getId());
 
 

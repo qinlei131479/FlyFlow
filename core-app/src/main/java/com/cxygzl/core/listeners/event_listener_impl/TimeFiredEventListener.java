@@ -110,6 +110,8 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                         for (Task task : taskList) {
                             runtimeService.setVariableLocal(task.getExecutionId(),
                                     ProcessInstanceConstant.VariableKey.APPROVE_RESULT, true);
+                            runtimeService.setVariableLocal(task.getExecutionId(),
+                                    ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
                             taskService.complete(task.getId());
                         }
 
@@ -119,6 +121,8 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                         for (Task task : taskList) {
                             runtimeService.setVariableLocal(task.getExecutionId(),
                                     ProcessInstanceConstant.VariableKey.APPROVE_RESULT, false);
+                            runtimeService.setVariableLocal(task.getExecutionId(),
+                                    ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
                             taskService.complete(task.getId());
                         }
 

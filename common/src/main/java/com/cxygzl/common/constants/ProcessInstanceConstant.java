@@ -156,6 +156,8 @@ public class ProcessInstanceConstant {
 
         //委派的状态
         public static final String PENDING = "PENDING";
+        //自动完成任务
+        public static final String AUTO_COMPLETE_TASK = "autoCompleteTask";
 
     }
 

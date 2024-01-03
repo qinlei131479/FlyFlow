@@ -1,5 +1,6 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
+import cn.hutool.core.convert.Convert;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
+import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
@@ -35,6 +37,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
     public void handle(FlowableEvent event) {
 
         TaskService taskService = SpringUtil.getBean(TaskService.class);
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         //任务完成
         FlowableEntityEvent flowableEntityEvent = (FlowableEntityEvent) event;
@@ -67,7 +70,6 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                 processInstanceId, task.getTenantId()));
 
         String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
-        //RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
 
 
@@ -76,7 +78,13 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
         processInstanceAssignUserRecordParamDto.setTenantId(task.getTenantId());
 
-        BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
+        //判断下 如果是自动完成的 不处理
+        Object autoCompleteObj = runtimeService.getVariableLocal(task.getExecutionId(),
+                ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK);
+        if( !Convert.toBool(autoCompleteObj,false)){
+            BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
+        }
+
 
     }
 

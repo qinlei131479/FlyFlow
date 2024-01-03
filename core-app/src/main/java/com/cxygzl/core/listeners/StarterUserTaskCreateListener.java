@@ -2,7 +2,9 @@ package com.cxygzl.core.listeners;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.cxygzl.common.constants.ProcessInstanceConstant;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.task.service.delegate.DelegateTask;
 import org.flowable.task.service.delegate.TaskListener;
@@ -26,10 +28,12 @@ public class StarterUserTaskCreateListener implements TaskListener {
         String nodeId = taskEntity.getTaskDefinitionKey();
         String processDefinitionId = taskEntity.getProcessDefinitionId();
         //流程id
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         if (StrUtil.isBlank(assignee)) {
 
-
+            runtimeService.setVariableLocal(taskEntity.getExecutionId(),
+                    ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
             taskService.complete(taskEntity.getId());
 
 
