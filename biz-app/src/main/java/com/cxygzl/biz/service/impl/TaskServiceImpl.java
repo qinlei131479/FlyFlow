@@ -10,14 +10,13 @@ import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.config.exception.BusinessException;
 import com.cxygzl.biz.constants.NodeStatusEnum;
-import com.cxygzl.biz.entity.ProcessInstanceAssignUserRecord;
-import com.cxygzl.biz.entity.ProcessInstanceExecution;
-import com.cxygzl.biz.entity.ProcessInstanceNodeRecord;
-import com.cxygzl.biz.entity.ProcessInstanceRecord;
+import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.service.*;
+import com.cxygzl.biz.utils.CertUtil;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.PdfUtil;
 import com.cxygzl.biz.vo.NextNodeQueryVO;
+import com.cxygzl.biz.vo.cert.GenerateCertificateInfo;
 import com.cxygzl.common.constants.ApproveDescTypeEnum;
 import com.cxygzl.common.constants.NodeTypeEnum;
 import com.cxygzl.common.constants.OperTypeEnum;
@@ -31,6 +30,7 @@ import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import com.cxygzl.common.utils.TenantUtil;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.DefaultTypedTuple;
@@ -70,6 +70,9 @@ public class TaskServiceImpl implements ITaskService {
 
     @Resource
     private RedisTemplate redisTemplate;
+
+    @Resource
+    private IUserCertService userCertService;
 
     /**
      * 提交评论
@@ -153,10 +156,12 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskParamDto
      * @return
      */
+    @SneakyThrows
     @Override
     public R completeSignContractTask(TaskParamDto taskParamDto) {
         //判断签署顺序
         String userId = StpUtil.getLoginIdAsString();
+
 
         TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId).getData();
         String processInstanceId = taskResultDto.getProcessInstanceId();
@@ -177,8 +182,41 @@ public class TaskServiceImpl implements ITaskService {
 
             String path = "";
             if (enablePdfEncrypt) {
+
+
+
+                UserCert userCert = userCertService.lambdaQuery().eq(UserCert::getUserId, userId).gt(UserCert::getExpireDate, new Date()).one();
+
+                String password=null;
+
+                byte []certContent=null;
+
+                if(userCert==null){
+                    UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+
+                    String subject = "C=CN,ST=山东,L=青岛,O=程序员工作流 CA,OU=技术部,CN=CXYGZL@" + userDto.getName();
+
+                    GenerateCertificateInfo generateCertificateInfo = CertUtil.generateCertificate(null, subject, 10);
+
+                    password=generateCertificateInfo.getPassword();
+                    certContent=generateCertificateInfo.getPfx();
+
+                    UserCert cert = new UserCert();
+                    cert.setUserId(userId);
+                    cert.setExpireDate(generateCertificateInfo.getTermOfValidityEndTime());
+                    cert.setContent(certContent);
+                    cert.setPassword(password);
+                    userCertService.save(cert);
+                }else{
+                    password=userCert.getPassword();
+                    certContent=userCert.getContent();
+                }
+
+
+
                 path = PdfUtil.buildPdfWithSignature(taskParamDto.getOriFileUrl(),
-                        taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
+                        taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(),
+                        taskParamDto.getPageHeight(),password,certContent);
 
             } else {
                 path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(),

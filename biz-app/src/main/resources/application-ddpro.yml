@@ -38,8 +38,6 @@ server:
 pdf:
   encrypt:
     enable: false
-    path: /home/cxygzl/server/biz_dd/cxygzl.p12  # 证书磁盘路径
-    password: 20231202 # 证书密码
 
 #钉钉这边显示所有的角色权限
 role:

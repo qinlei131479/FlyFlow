@@ -4,7 +4,6 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.vo.pdfbox.PdfboxSignManager;
@@ -20,7 +19,6 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
-import org.springframework.core.env.Environment;
 
 import java.io.*;
 import java.util.List;
@@ -110,7 +108,9 @@ public class PdfUtil {
     }
 
     @SneakyThrows
-    public static String buildPdfWithSignature(String oriPdfUrl, List<TaskParamDto.SignContractImg> signContractImgList, float pageWidth, float pageHeight) {
+    public static String buildPdfWithSignature(String oriPdfUrl,
+                                               List<TaskParamDto.SignContractImg> signContractImgList,
+                                               float pageWidth, float pageHeight,String password,byte[] certContent) {
         String dir = StrUtil.format("/tmp/{}", IdUtil.fastSimpleUUID());
 
         if (!FileUtil.exist(dir)) {
@@ -127,7 +127,8 @@ public class PdfUtil {
             HttpUtil.downloadFile(signContractImg.getUrl(), imgPath);
 
             // 初始化
-            SignatureInfo signInfo = initSignatureInfo(oriPdfPath,imgPath,pageWidth,pageHeight,signContractImg);
+            SignatureInfo signInfo = initSignatureInfo(oriPdfPath,imgPath,pageWidth,pageHeight,signContractImg,
+                    password,certContent);
 
             PdfboxSignManager pdfboxSign = new PdfboxSignManager(signInfo);
 
@@ -150,16 +151,15 @@ public class PdfUtil {
      * 初始化签章信息
      * @return
      */
+    @SneakyThrows
     private static SignatureInfo initSignatureInfo(String pdfPath,String imgPath, float pageWidth, float pageHeight,
-                                                   TaskParamDto.SignContractImg signContractImg) throws FileNotFoundException {
+                                                   TaskParamDto.SignContractImg signContractImg,
+                                                   String password,byte[] certContent)  {
 
-        Environment environment = SpringUtil.getBean(Environment.class);
-        String pkPath = environment.getProperty("pdf.encrypt.path");
-        String password = environment.getProperty("pdf.encrypt.password");
 
 
         SignatureInfo signInfo = new SignatureInfo();
-        signInfo.setCertificateInputStream(new FileInputStream(pkPath));
+        signInfo.setCertificateInputStream(new ByteArrayInputStream(certContent));
         signInfo.setPassword(password);
         signInfo.setImageInputStream(new FileInputStream(imgPath));
         signInfo.setSignPdfInputStream(new FileInputStream(pdfPath));

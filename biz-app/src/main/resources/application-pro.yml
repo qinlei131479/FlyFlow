@@ -33,5 +33,3 @@ api:
 pdf:
   encrypt:
     enable: true
-    path: /home/cxygzl/server/biz/cxygzl.p12  # 证书磁盘路径
-    password: 20231202 # 证书密码

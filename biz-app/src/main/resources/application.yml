@@ -103,9 +103,7 @@ ko-time:
 ##是否开启pdf加签
 pdf:
   encrypt:
-    enable: false
-    path: F:/Desktop/cxygzl.p12  # 证书磁盘路径
-    password: 20231202 # 证书密码
+    enable: true
 
 ## 是否每个用户都是所有的权限
 role:
