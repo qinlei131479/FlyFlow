@@ -7,7 +7,8 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
-import com.cxygzl.biz.constants.NodeStatusEnum;
+import com.cxygzl.biz.constants.NodeFormatUserVoStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import com.cxygzl.biz.entity.ProcessInstanceAssignUserRecord;
 import com.cxygzl.biz.entity.ProcessInstanceExecution;
 import com.cxygzl.biz.entity.ProcessInstanceNodeRecord;
@@ -93,7 +94,7 @@ public class NodeFormatUtil {
         nodeVo.setId(node.getId());
         nodeVo.setName(name);
         nodeVo.setType(type);
-        nodeVo.setStatus(NodeStatusEnum.WKS.getCode());
+        nodeVo.setStatus(ProcessInstanceNodeRecordStatusEnum.WKS.getCode());
         String executionId = node.getExecutionId();
         ProcessInstanceNodeRecord processNodeRecord = null;
         if (StrUtil.isAllNotBlank(executionId, processInstanceId)) {
@@ -377,14 +378,14 @@ public class NodeFormatUtil {
         } else if (node.getType().intValue() == NodeTypeEnum.COMMENT.getValue()) {
             //评论节点
 
-            nodeVo.setStatus(NodeStatusEnum.YJS.getCode());
+            nodeVo.setStatus(ProcessInstanceNodeRecordStatusEnum.YJS.getCode());
             buildCommentDesc(node, nodeVo);
 
 
         }
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) && type == NodeTypeEnum.CC.getValue().intValue()) {
             for (NodeFormatUserVo nodeFormatUserVo : nodeFormatUserVoList) {
-                nodeFormatUserVo.setStatus(NodeStatusEnum.YJS.getCode());
+                nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getCode());
             }
         }
         nodeVo.setUserVoList(nodeFormatUserVoList);
@@ -536,7 +537,7 @@ public class NodeFormatUtil {
             NodeFormatUserVo nodeFormatUserVo = buildUser((userId));
             nodeFormatUserVo.setShowTime(processInstanceRecord.getCreateTime());
             nodeFormatUserVo.setShowTimeStr(nodeDateShow(processInstanceRecord.getCreateTime()));
-            nodeFormatUserVo.setStatus(NodeStatusEnum.YJS.getCode());
+            nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getCode());
 //            userVo.setOperType(w.getTaskType());
 
             nodeFormatUserVoList.add(nodeFormatUserVo);
@@ -618,7 +619,7 @@ public class NodeFormatUtil {
                     if (nodeFormatUserVo != null) {
                         nodeFormatUserVo.setSignUrl(signContractInfoDto.getUrl());
                         nodeFormatUserVo.setShowTimeStr(nodeDateShow(signContractInfoDto.getFinishTime()));
-                        if (nodeFormatUserVo.getStatus() != null && nodeFormatUserVo.getStatus().intValue() == NodeStatusEnum.YJS.getCode()) {
+                        if (nodeFormatUserVo.getStatus() != null && nodeFormatUserVo.getStatus().intValue() == NodeFormatUserVoStatusEnum.YJS.getCode()) {
                             if (signContractInfoDto.getResult() != null) {
                                 nodeFormatUserVo.setSignContractResult(signContractInfoDto.getResult());
                             }

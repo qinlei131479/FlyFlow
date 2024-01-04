@@ -109,5 +109,11 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
     @TableField("`local_data`")
     private String localData;
 
+    /**
+     * 是否是自动完成
+     */
+    @TableField("`auto`")
+    private Boolean auto;
+
 
 }

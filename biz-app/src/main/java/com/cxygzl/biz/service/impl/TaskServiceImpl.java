@@ -10,7 +10,8 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.config.exception.BusinessException;
-import com.cxygzl.biz.constants.NodeStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
 import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CertUtil;
@@ -620,7 +621,7 @@ public class TaskServiceImpl implements ITaskService {
         //判断流程是否进行中
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getCode())
                 .one();
         if (processInstanceRecord == null) {
             return R.fail("流程已结束，不能撤回了");
@@ -655,7 +656,7 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail("下级节点非审批节点，不能撤回");
             }
             //判断是否进行中
-            if (instanceNodeRecord.getStatus() != NodeStatusEnum.JXZ.getCode()) {
+            if (instanceNodeRecord.getStatus() != ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()) {
                 return R.fail("审批节点已完成，不能撤回");
             }
         }

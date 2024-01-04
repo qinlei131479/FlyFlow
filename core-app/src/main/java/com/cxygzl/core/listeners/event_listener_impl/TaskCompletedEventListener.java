@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 任务完成
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-10-10 10:12
@@ -66,24 +67,24 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
 
 
-        processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId,flowId,
+        processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId, flowId,
                 processInstanceId, task.getTenantId()));
 
         String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
 
 
-
-
         processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
         processInstanceAssignUserRecordParamDto.setTenantId(task.getTenantId());
+
 
         //判断下 如果是自动完成的 不处理
         Object autoCompleteObj = runtimeService.getVariableLocal(task.getExecutionId(),
                 ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK);
-        if( !Convert.toBool(autoCompleteObj,false)){
-            BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
-        }
+        processInstanceAssignUserRecordParamDto.setAuto(Convert.toBool(autoCompleteObj, false));
+
+
+        BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
 
 
     }

@@ -3,7 +3,7 @@ package com.cxygzl.biz.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.cxygzl.biz.constants.NodeStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.ProcessInstanceNodeRecord;
 import com.cxygzl.biz.entity.ProcessInstanceRecord;
@@ -75,8 +75,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                             processInstanceNodeRecordParamDto.getFlowUniqueId())
                     .eq(ProcessInstanceNodeRecord::getExecutionId,
                             processInstanceNodeRecordParamDto.getExecutionId())
-                    .eq(ProcessInstanceNodeRecord::getStatus,
-                            NodeStatusEnum.JXZ.getCode()).count();
+                    .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()).count();
             if (count > 0) {
                 log.info("有进行中的 不处理了 直接返回");
                 return R.success();
@@ -85,9 +84,9 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         }
         ProcessInstanceNodeRecord processNodeRecord = BeanUtil.copyProperties(processInstanceNodeRecordParamDto, ProcessInstanceNodeRecord.class);
         processNodeRecord.setStartTime(new Date());
-        processNodeRecord.setStatus(NodeStatusEnum.JXZ.getCode());
+        processNodeRecord.setStatus(ProcessInstanceNodeRecordStatusEnum.JXZ.getCode());
         if (processInstanceNodeRecordParamDto.getNodeType() != null && processInstanceNodeRecordParamDto.getNodeType() == NodeTypeEnum.END.getValue().intValue()) {
-            processNodeRecord.setStatus(NodeStatusEnum.YJS.getCode());
+            processNodeRecord.setStatus(ProcessInstanceNodeRecordStatusEnum.YJS.getCode());
 
         }
 
@@ -190,11 +189,11 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
 
         this.lambdaUpdate()
-                .set(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.YJS.getCode())
+                .set(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.YJS.getCode())
                 .set(ProcessInstanceNodeRecord::getEndTime, new Date())
                 .set(ProcessInstanceNodeRecord::getData, processInstanceNodeRecordParamDto.getData())
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
                 .eq(ProcessInstanceNodeRecord::getNodeId, processInstanceNodeRecordParamDto.getNodeId())
                 .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
 
@@ -214,11 +213,11 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         log.info("节点取消：{}-{}", processInstanceNodeRecordParamDto.getNodeId(), processInstanceNodeRecordParamDto.getNodeName());
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
         String nodeId = processInstanceNodeRecordParamDto.getNodeId();
-        this.lambdaUpdate().set(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.YCX.getCode())
+        this.lambdaUpdate().set(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.YCX.getCode())
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
                 .eq(ProcessInstanceNodeRecord::getNodeId, nodeId)
-                .eq(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
                 .update(new ProcessInstanceNodeRecord());
         return R.success();
     }

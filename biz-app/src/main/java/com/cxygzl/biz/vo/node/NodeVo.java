@@ -31,9 +31,9 @@ public class NodeVo {
     @ApiModelProperty(value = "显示", position = 3)
     private String placeholder;
     /**
-     * 状态 1进行中2已完成3已撤销0未开始 {@link com.cxygzl.biz.constants.NodeStatusEnum}
+     * 状态 1进行中2已完成3已撤销0未开始 {@link com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum}
      */
-    @ApiModelProperty(value = "状态 1进行中2已完成3已撤销0未开始 {@link com.cxygzl.biz.constants.NodeStatusEnum}", position = 4)
+    @ApiModelProperty(value = "状态 1进行中2已完成3已撤销0未开始 {@link com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum}", position = 4)
     private Integer status;
 
 

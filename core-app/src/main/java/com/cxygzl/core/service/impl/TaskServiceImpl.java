@@ -89,6 +89,10 @@ public class TaskServiceImpl implements ITaskService {
         boolean approveResult = taskParamDto.getApproveResult();
         runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.APPROVE_RESULT,
                 approveResult);
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, false);
         //保存任务类型
 
 
@@ -141,6 +145,10 @@ public class TaskServiceImpl implements ITaskService {
         boolean approveResult = taskParamDto.getApproveResult();
         runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT,
                 approveResult);
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, false);
         //保存任务类型
 
 

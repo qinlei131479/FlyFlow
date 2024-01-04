@@ -4,7 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.biz.api.ApiStrategyFactory;
-import com.cxygzl.biz.constants.NodeStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
 import com.cxygzl.biz.entity.ProcessInstanceAssignUserRecord;
 import com.cxygzl.biz.mapper.ProcessInstanceAssignUserRecordMapper;
 import com.cxygzl.biz.service.IProcessInstanceAssignUserRecordService;
@@ -43,14 +43,14 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
             List<ProcessInstanceAssignUserRecord> list = this.lambdaQuery()
                     .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                     .eq(ProcessInstanceAssignUserRecord::getExecutionId, processInstanceAssignUserRecordParamDto.getExecutionId())
-                    .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                    .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                     .orderByDesc(ProcessInstanceAssignUserRecord::getCreateTime)
                     .list();
 
             if (!list.isEmpty()) {
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = list.get(0);
                 processInstanceAssignUserRecord.setTaskType(processInstanceAssignUserRecordParamDto.getTaskType());
-                processInstanceAssignUserRecord.setStatus(NodeStatusEnum.YJS.getCode());
+                processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode());
                 processInstanceAssignUserRecord.setEndTime(new Date());
                 this.updateById(processInstanceAssignUserRecord);
 
@@ -71,7 +71,7 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
 
         ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = BeanUtil.copyProperties(processInstanceAssignUserRecordParamDto, ProcessInstanceAssignUserRecord.class);
         processInstanceAssignUserRecord.setStartTime(new Date());
-        processInstanceAssignUserRecord.setStatus(NodeStatusEnum.JXZ.getCode());
+        processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode());
         processInstanceAssignUserRecord.setTaskType("");
         this.save(processInstanceAssignUserRecord);
 
@@ -100,13 +100,19 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                 .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                 .one();
-        processInstanceAssignUserRecord.setStatus(NodeStatusEnum.YJS.getCode());
+        processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode());
+        if(processInstanceAssignUserRecordParamDto.getAuto()){
+            //自动完成的
+            processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode());
+
+        }
         processInstanceAssignUserRecord.setEndTime(new Date());
         processInstanceAssignUserRecord.setData(processInstanceAssignUserRecordParamDto.getData());
         processInstanceAssignUserRecord.setLocalData(processInstanceAssignUserRecordParamDto.getLocalData());
         processInstanceAssignUserRecord.setTaskType(processInstanceAssignUserRecordParamDto.getTaskType());
+        processInstanceAssignUserRecord.setAuto(processInstanceAssignUserRecordParamDto.getAuto());
         this.updateById(processInstanceAssignUserRecord);
 
         //通知第三方
@@ -133,10 +139,10 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                 .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                 .one();
         if(processInstanceAssignUserRecord !=null) {
-            processInstanceAssignUserRecord.setStatus(NodeStatusEnum.YCX.getCode());
+            processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode());
             processInstanceAssignUserRecord.setEndTime(new Date());
             processInstanceAssignUserRecord.setData(processInstanceAssignUserRecordParamDto.getData());
             processInstanceAssignUserRecord.setLocalData(processInstanceAssignUserRecordParamDto.getLocalData());

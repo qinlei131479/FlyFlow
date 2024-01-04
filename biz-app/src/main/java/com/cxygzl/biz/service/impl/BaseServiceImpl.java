@@ -8,7 +8,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
-import com.cxygzl.biz.constants.NodeStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
 import com.cxygzl.biz.constants.SystemConstants;
 import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.*;
@@ -431,7 +431,7 @@ public class BaseServiceImpl implements IBaseService {
         printDataResultVO.setProcessInstanceId(processInstanceRecord.getProcessInstanceId());
         printDataResultVO.setProcessInstanceBizKey(processInstanceRecord.getProcessInstanceBizKey());
         printDataResultVO.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
-        printDataResultVO.setProcessStatusShow(NodeStatusEnum.get(processInstanceRecord.getStatus()).getName());
+        printDataResultVO.setProcessStatusShow(ProcessInstanceRecordStatusEnum.get(processInstanceRecord.getStatus()).getName());
         printDataResultVO.setStarterName(starterUser.getName());
         printDataResultVO.setStarterDeptName(dept.getName());
         printDataResultVO.setProcessName(processInstanceRecord.getName());
@@ -440,7 +440,7 @@ public class BaseServiceImpl implements IBaseService {
 
         //查询所有的变量
         Map<String, Object> paramMap = new HashMap<>();
-        if (processInstanceRecord.getStatus().intValue() == NodeStatusEnum.JXZ.getCode()) {
+        if (processInstanceRecord.getStatus().intValue() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
             VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
             variableQueryParamDto.setExecutionId(processInstanceId);
             paramMap = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();

@@ -5,7 +5,9 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
-import com.cxygzl.biz.constants.NodeStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
 import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.service.*;
@@ -378,7 +380,7 @@ public class RemoteServiceImpl implements IRemoteService {
         entity.setProcessInstanceBizCode(processInstanceRecordParamDto.getProcessInstanceBizCode());
         entity.setGroupId(processGroup.getId());
         entity.setGroupName(processGroup.getGroupName());
-        entity.setStatus(NodeStatusEnum.JXZ.getCode());
+        entity.setStatus(ProcessInstanceRecordStatusEnum.JXZ.getCode());
         String processStr = process.getProcess();
         Node node = JsonUtil.parseObject(processStr, Node.class);
         NodeUtil.addEndNode(node);
@@ -418,7 +420,7 @@ public class RemoteServiceImpl implements IRemoteService {
         //处理任务
         List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId()).list();
         if (!processNodeRecordList.isEmpty()) {
             ProcessInstanceNodeRecord processNodeRecord = null;
@@ -440,7 +442,7 @@ public class RemoteServiceImpl implements IRemoteService {
                     //处理
                     List<ProcessInstanceAssignUserRecord> list = processNodeRecordAssignUserService.lambdaQuery()
                             .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
-                            .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                            .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                             .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
                             .in(ProcessInstanceAssignUserRecord::getExecutionId, collect).list();
                     if (CollUtil.isNotEmpty(list)) {
@@ -460,10 +462,10 @@ public class RemoteServiceImpl implements IRemoteService {
                 }
 
                 processNodeRecordAssignUserService.lambdaUpdate()
-                        .set(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.YCX.getCode())
+                        .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode())
                         .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())
                         .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
-                        .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                        .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
                         .in(ProcessInstanceAssignUserRecord::getExecutionId, collect)
                         .update(new ProcessInstanceAssignUserRecord());
@@ -489,7 +491,7 @@ public class RemoteServiceImpl implements IRemoteService {
         ProcessInstanceNodeRecord processInstanceNodeRecord = processNodeRecordService.lambdaQuery()
 
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceNodeRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId()).one();
         if (processInstanceNodeRecord != null) {
 
@@ -501,10 +503,10 @@ public class RemoteServiceImpl implements IRemoteService {
                 List<String> collect = processInstanceExecutionList.stream().map(w -> w.getChildExecutionId()).collect(Collectors.toList());
 
                 processNodeRecordAssignUserService.lambdaUpdate()
-                        .set(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.YCX.getCode())
+                        .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode())
                         .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())
                         .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
-                        .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                        .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
                         .in(ProcessInstanceAssignUserRecord::getExecutionId, collect)
                         .update(new ProcessInstanceAssignUserRecord());

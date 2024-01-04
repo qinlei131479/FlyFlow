@@ -19,37 +19,37 @@ public class ProcessDataQueryVO extends PageDto {
     /**
      * 流程id
      */
-    @ApiModelProperty(value = "流程id", position = 1)
+    @ApiModelProperty("流程id")
     private String flowId;
     /**
      * 流程编码
      */
-    @ApiModelProperty(value = "流程编码", position = 2)
+    @ApiModelProperty("流程编码")
     private String processBizCode;
     /**
      * 流程id集合
      */
-    @ApiModelProperty(value = "流程id集合", position = 3)
+    @ApiModelProperty("流程id集合")
     private List<String> flowIdList;
     /**
      * 流程结束时间 开始-结束
      */
-    @ApiModelProperty(value = "流程结束时间 开始-结束", position = 4)
+    @ApiModelProperty("流程结束时间 开始-结束")
     private List<String> finishTime;
     /**
      * 流程发起时间  开始结束
      */
-    @ApiModelProperty(value = "流程发起时间  开始结束", position = 5)
+    @ApiModelProperty("流程发起时间  开始结束")
     private List<String> startTime;
     /**
      * 发起人集合
      */
-    @ApiModelProperty(value = "发起人集合", position = 6)
+    @ApiModelProperty("发起人集合")
     private List<NodeUser> starterList;
     /**
-     * 流程状态 {@link com.cxygzl.biz.constants.NodeStatusEnum}
+     * 流程状态 {@link com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum}
      */
-    @ApiModelProperty(value = "流程状态 {@link com.cxygzl.biz.constants.NodeStatusEnum}", position = 7)
+    @ApiModelProperty("流程状态 {@link com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum}")
     private Integer status;
 
 

@@ -79,4 +79,9 @@ public class ProcessInstanceAssignUserRecordParamDto {
     @ApiModelProperty("租户id")
     private String tenantId;
 
+    /**
+     * 是否是自动完成
+     */
+    @ApiModelProperty("是否是自动完成")
+    private Boolean auto;
 }

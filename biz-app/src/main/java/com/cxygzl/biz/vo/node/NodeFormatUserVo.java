@@ -62,9 +62,9 @@ public class NodeFormatUserVo {
     @ApiModelProperty(value = "操作类型 {@link com.cxygzl.common.constants.TaskTypeEnum}", position = 8)
     private String operType;
     /**
-     * 状态 1进行中2已完成 {@link com.cxygzl.biz.constants.NodeStatusEnum}
+     * 状态 1进行中2已完成 {@link com.cxygzl.biz.constants.NodeFormatUserVoStatusEnum}
      */
-    @ApiModelProperty(value = "状态 1进行中2已完成 {@link com.cxygzl.biz.constants.NodeStatusEnum}", position = 9)
+    @ApiModelProperty(value = "状态 1进行中2已完成 {@link com.cxygzl.biz.constants.NodeFormatUserVoStatusEnum}", position = 9)
     private Integer status = 0;
 
 }

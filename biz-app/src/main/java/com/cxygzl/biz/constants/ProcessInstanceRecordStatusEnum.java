@@ -7,9 +7,8 @@ import java.util.Arrays;
 
 @Getter
 @AllArgsConstructor
-public enum NodeStatusEnum {
+public enum ProcessInstanceRecordStatusEnum {
 
-    WKS(0,"未开始"),
     JXZ(1,"进行中"),
     YJS(2,"已结束"),
     YCX(3,"已撤销"),
@@ -20,8 +19,8 @@ public enum NodeStatusEnum {
     private String name;
 
 
-    public static NodeStatusEnum get(int code){
-       return Arrays.stream(NodeStatusEnum.values()).filter(w->w.getCode()==code).findAny().get();
+    public static ProcessInstanceRecordStatusEnum get(int code){
+       return Arrays.stream(ProcessInstanceRecordStatusEnum.values()).filter(w->w.getCode()==code).findAny().get();
     }
 
 }

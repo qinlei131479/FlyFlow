@@ -13,7 +13,9 @@ import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cxygzl.biz.api.ApiStrategyFactory;
-import com.cxygzl.biz.constants.NodeStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum;
+import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
 import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.form.FormStrategyFactory;
@@ -358,7 +360,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                         .eq(ProcessInstanceAssignUserRecord::getTaskId, record.getTaskId())
                         .eq(ProcessInstanceAssignUserRecord::getUserId, StpUtil.getLoginIdAsString())
                         .eq(ProcessInstanceAssignUserRecord::getExecutionId, record.getExecutionId())
-                        .eq(ProcessInstanceAssignUserRecord::getStatus, NodeStatusEnum.YJS.getCode())
+                        .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode())
 
                         .orderByDesc(ProcessInstanceAssignUserRecord::getEndTime)
                         .list();
@@ -466,12 +468,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         processInstanceRecordService.lambdaUpdate()
                 .set(ProcessInstanceRecord::getEndTime, new Date())
                 .set(!processInstanceParamDto.getCancel(), ProcessInstanceRecord::getStatus,
-                        NodeStatusEnum.YJS.getCode())
-                .set(processInstanceParamDto.getCancel(), ProcessInstanceRecord::getStatus, NodeStatusEnum.YCX.getCode())
+                        ProcessInstanceRecordStatusEnum.YJS.getCode())
+                .set(processInstanceParamDto.getCancel(), ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.YCX.getCode())
                 .set(processInstanceParamDto.getCancel(), ProcessInstanceRecord::getResult, ApproveResultEnum.CANCEL.getValue())
                 .set(!processInstanceParamDto.getCancel(), ProcessInstanceRecord::getResult, processInstanceParamDto.getResult())
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceRecord::getStatus, NodeStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getCode())
                 .update(new ProcessInstanceRecord());
 
         //通知第三方
@@ -566,7 +568,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             record.setRootUserAvatarUrl(userDto.getAvatarUrl());
             record.setRootUserName(userDto.getName());
             record.setCancelEnable(false);
-            if (record.getStatus() == NodeStatusEnum.JXZ.getCode()) {
+            if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
                 if (flowSettingDto != null) {
                     FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
                     if (cancel != null && cancel.getEnable()) {
@@ -723,7 +725,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         record.setRootUserName(userDto.getName());
         record.setCancelEnable(false);
 
-        if (record.getStatus() == NodeStatusEnum.JXZ.getCode()) {
+        if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
 
 
             String settings = process.getSettings();
@@ -890,9 +892,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, procInsId)
                 .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
-                .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(NodeStatusEnum.JXZ.getCode(),
-                        NodeStatusEnum.YJS.getCode(),
-                        NodeStatusEnum.YCX.getCode()
+                .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getCode(),
+                        ProcessInstanceNodeRecordStatusEnum.YJS.getCode(),
+                        ProcessInstanceNodeRecordStatusEnum.YCX.getCode()
                 ))
                 .list();
 
@@ -904,9 +906,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             if (s == null) {
                 nodeStatuMap.put(nodeId, status);
             } else {
-                if (status.intValue() == NodeStatusEnum.JXZ.getCode()) {
+                if (status.intValue() == ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()) {
                     nodeStatuMap.put(nodeId, status);
-                } else if (s.intValue() != NodeStatusEnum.JXZ.getCode()) {
+                } else if (s.intValue() != ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()) {
                     nodeStatuMap.put(nodeId, status);
                 }
             }
@@ -1199,7 +1201,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Dict set = Dict.create()
                 .set("标题", processInstanceRecord.getName())
                 .set("编号", processInstanceRecord.getProcessInstanceBizCode())
-                .set("审批状态", NodeStatusEnum.get(processInstanceRecord.getStatus()).getName())
+                .set("审批状态", ProcessInstanceRecordStatusEnum.get(processInstanceRecord.getStatus()).getName())
                 .set("审批结果", result == null ? "" : (ApproveResultEnum.getByValue(result).getName()))
                 .set("发起时间", processInstanceRecord.getCreateTime())
                 .set("完成时间", endTime)
@@ -1249,7 +1251,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                     .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                     .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                     .one();
-            if (processInstanceRecord.getStatus() != NodeStatusEnum.JXZ.getCode()) {
+            if (processInstanceRecord.getStatus() != ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
                 return R.fail("流程已结束，不允许撤销");
             }
             String flowId = processInstanceRecord.getFlowId();
