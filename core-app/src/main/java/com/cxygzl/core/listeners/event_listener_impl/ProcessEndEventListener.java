@@ -2,6 +2,7 @@ package com.cxygzl.core.listeners.event_listener_impl;
 
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.common.dto.FlowSettingDto;
 import com.cxygzl.common.dto.ProcessInstanceParamDto;
 import com.cxygzl.common.dto.flow.HttpSetting;
@@ -17,6 +18,7 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableProcessTerminatedEventImpl;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -91,6 +93,10 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                 }
             }
         }
+
+        //删除flowuniqueid
+        RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate",RedisTemplate.class);
+        redisTemplate.delete(StrUtil.format("flow_unique_id_{}",processInstanceId));
 
     }
 
