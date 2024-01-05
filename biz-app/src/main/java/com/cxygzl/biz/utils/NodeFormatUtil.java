@@ -3,7 +3,6 @@ package com.cxygzl.biz.utils;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
@@ -44,25 +43,7 @@ import static com.cxygzl.common.constants.ProcessInstanceConstant.DEFAULT_EMPTY_
 @Slf4j
 public class NodeFormatUtil {
 
-    private static String nodeDateShow(Date date) {
-        if (date == null) {
-            return "";
-        }
-        Date currentDate = new Date();
-        if (DateUtil.isSameDay(date, currentDate)) {
-            return DateUtil.format(date, "HH:mm");
-        }
 
-        if (DateUtil.year(date) == DateUtil.year(currentDate)) {
-            return DateUtil.format(date, "MM-dd HH:mm");
-        }
-        if(DateUtil.offsetMonth(date,6).isAfterOrEquals(currentDate)){
-            //半年内
-            return DateUtil.format(date, "MM-dd HH:mm");
-        }
-        return DateUtil.format(date, "yyyy-MM-dd HH:mm");
-
-    }
 
 
     /**
@@ -123,9 +104,9 @@ public class NodeFormatUtil {
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId(), node.getFlowUniqueId())) {
 
             if (processNodeRecord != null) {
-                nodeVo.setShowTimeStr(nodeDateShow(processNodeRecord.getStartTime()));
+                nodeVo.setShowTimeStr(com.cxygzl.common.utils.DateUtil.dateShow(processNodeRecord.getStartTime()));
                 if (processNodeRecord.getEndTime() != null) {
-                    nodeVo.setShowTimeStr(nodeDateShow(processNodeRecord.getEndTime()));
+                    nodeVo.setShowTimeStr(com.cxygzl.common.utils.DateUtil.dateShow(processNodeRecord.getEndTime()));
                 }
 
 
@@ -498,7 +479,7 @@ public class NodeFormatUtil {
                             .descType(simpleApproveDescDto.getType())
                             .sys(simpleApproveDescDto.getSys())
                             .descTypeStr(ApproveDescTypeEnum.get(simpleApproveDescDto.getType()).getName())
-                            .showTimeStr(nodeDateShow(simpleApproveDescDto.getDate()))
+                            .showTimeStr(com.cxygzl.common.utils.DateUtil.dateShow(simpleApproveDescDto.getDate()))
                             .date(simpleApproveDescDto.getDate())
                             .approveImageList(simpleApproveDescDto.getApproveImageList())
                             .approveFileList(simpleApproveDescDto.getApproveFileList())
@@ -536,7 +517,7 @@ public class NodeFormatUtil {
 
             NodeFormatUserVo nodeFormatUserVo = buildUser((userId));
             nodeFormatUserVo.setShowTime(processInstanceRecord.getCreateTime());
-            nodeFormatUserVo.setShowTimeStr(nodeDateShow(processInstanceRecord.getCreateTime()));
+            nodeFormatUserVo.setShowTimeStr(com.cxygzl.common.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
             nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getCode());
 //            userVo.setOperType(w.getTaskType());
 
@@ -556,7 +537,7 @@ public class NodeFormatUtil {
                 continue;
             }
             nodeFormatUserVo.setShowTime(w.getEndTime());
-            nodeFormatUserVo.setShowTimeStr(nodeDateShow(w.getEndTime()));
+            nodeFormatUserVo.setShowTimeStr(com.cxygzl.common.utils.DateUtil.dateShow(w.getEndTime()));
             nodeFormatUserVo.setStatus(w.getStatus());
             nodeFormatUserVo.setOperType(w.getTaskType());
 
@@ -618,7 +599,7 @@ public class NodeFormatUtil {
                             processInstanceAssignUserRecord.getUserId())).findAny().orElse(null);
                     if (nodeFormatUserVo != null) {
                         nodeFormatUserVo.setSignUrl(signContractInfoDto.getUrl());
-                        nodeFormatUserVo.setShowTimeStr(nodeDateShow(signContractInfoDto.getFinishTime()));
+                        nodeFormatUserVo.setShowTimeStr(com.cxygzl.common.utils.DateUtil.dateShow(signContractInfoDto.getFinishTime()));
                         if (nodeFormatUserVo.getStatus() != null && nodeFormatUserVo.getStatus().intValue() == NodeFormatUserVoStatusEnum.YJS.getCode()) {
                             if (signContractInfoDto.getResult() != null) {
                                 nodeFormatUserVo.setSignContractResult(signContractInfoDto.getResult());
@@ -658,7 +639,7 @@ public class NodeFormatUtil {
                         .descType(simpleApproveDescDto.getType())
                         .sys(simpleApproveDescDto.getSys())
                         .descTypeStr(ApproveDescTypeEnum.get(simpleApproveDescDto.getType()).getName())
-                        .showTimeStr(nodeDateShow(simpleApproveDescDto.getDate()))
+                        .showTimeStr(com.cxygzl.common.utils.DateUtil.dateShow(simpleApproveDescDto.getDate()))
                         .date(simpleApproveDescDto.getDate())
                         .approveImageList(simpleApproveDescDto.getApproveImageList())
                         .approveFileList(simpleApproveDescDto.getApproveFileList())

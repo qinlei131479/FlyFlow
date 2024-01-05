@@ -153,6 +153,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         .flowId(process == null ? null : process.getFlowId())
                         .rangeShow(processMain.getRangeShow())
                         .name(processMain.getName())
+                        .remark(process.getRemark())
                         .logo(processMain.getLogo())
                                 .dbRecordEnable(dbRecordEnable)
                         .stop(process.getStop())
