@@ -1213,7 +1213,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set("标题", processInstanceRecord.getName())
                 .set("编号", processInstanceRecord.getProcessInstanceBizCode())
                 .set("审批状态", ProcessInstanceRecordStatusEnum.get(processInstanceRecord.getStatus()).getName())
-                .set("审批结果", result == null ? "" : (ApproveResultEnum.getByValue(result).getName()))
+                .set("审批结果", result == null ? "" : (IBaseEnum.getLabelByValue(result,ApproveResultEnum.class)))
                 .set("发起时间", processInstanceRecord.getCreateTime())
                 .set("完成时间", endTime)
                 .set("耗时", DataUtil.getDate(duration))

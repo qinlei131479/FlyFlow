@@ -11,7 +11,6 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * 基础的控制器接口
@@ -146,7 +145,7 @@ public class BaseController {
      */
     @ApiOperation(value = "获取用户默认的所有签署合同的印章url", notes = "获取用户默认的所有签署合同的印章url", httpMethod = "GET")
     @GetMapping("getUserSignContractUrl")
-    public R<List<String>> getUserSignContractUrl(String taskId) {
+    public R getUserSignContractUrl(String taskId) {
         return baseService.getUserSignContractUrl(taskId);
     }
 }

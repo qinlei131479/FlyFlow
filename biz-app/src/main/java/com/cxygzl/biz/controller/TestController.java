@@ -14,6 +14,11 @@ import com.cxygzl.biz.entity.SignatureRecord;
 import com.cxygzl.biz.service.IFileService;
 import com.cxygzl.biz.service.ISignatureRecordService;
 import com.cxygzl.biz.utils.ImgUtil;
+import com.cxygzl.biz.utils.SealUtil;
+import com.cxygzl.biz.vo.seal.SealCircle;
+import com.cxygzl.biz.vo.seal.SealConfiguration;
+import com.cxygzl.biz.vo.seal.SealFont;
+import com.cxygzl.common.constants.SealTypeEnum;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.SelectValue;
 import com.cxygzl.common.dto.third.UserDto;
@@ -22,6 +27,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.awt.*;
+import java.util.List;
 import java.util.*;
 
 @Slf4j
@@ -44,19 +51,153 @@ public class TestController {
 
         String userId = MapUtil.getStr(map, "currentUserId");
 
-        List list=new ArrayList();
+
+        Map m=new HashMap();
 
         {
             UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
-            String s = ImgUtil.buildTextImg(user.getName());
+            SealFont font = new SealFont();
+            font.setFontSize(120).setBold(true).setFontText(user.getName());
+
+            String s=StrUtil.format("/tmp/{}.png",IdUtil.fastSimpleUUID());
+
+            SealUtil.buildAndStorePersonSeal(300,16,font,"",s);
             String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-            list.add(url);
+            m.put(SealTypeEnum.PERSON.getValue(),url);
         }
         {
 
-            String s = ImgUtil.buildTextImg(DateUtil.format(new Date(),"yyyy年MM月dd日"));
+            String s = ImgUtil.buildDateImg(DateUtil.format(new Date(),"yyyy年MM月dd日"));
             String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-            list.add(url);
+            m.put(SealTypeEnum.DATE.getValue(),url);
+
+        }
+        {
+
+            /**
+             * 印章配置文件
+             */
+            SealConfiguration configuration = new SealConfiguration();
+
+            /**
+             * 主文字
+             */
+            SealFont mainFont = new SealFont();
+            mainFont.setBold(true);
+            mainFont.setFontFamily("楷体");
+            mainFont.setMarginSize(10);
+            /**************************************************/
+            mainFont.setFontText("青岛小哥软件开发有限责任公司");
+            mainFont.setFontSize(35);
+            mainFont.setFontSpace(35.0);
+            /**************************************************/
+            //mainFont.setFontText("ZHITUWANG CO.LTDECIDDO SH  NANNINGSHI");
+            //mainFont.setFontSize(20);
+            //mainFont.setFontSpace(15.0);
+            /**************************************************/
+//            mainFont.setFontText("青岛小哥软件有限责任公司");
+//            mainFont.setFontSize(25);
+//            mainFont.setFontSpace(12.0);
+
+            /**
+             * 副文字
+             */
+            SealFont viceFont = new SealFont();
+            viceFont.setBold(true);
+            viceFont.setFontFamily("宋体");
+            viceFont.setMarginSize(5);
+            /**************************************************/
+            viceFont.setFontText("1234567890");
+            viceFont.setFontSize(13);
+            viceFont.setFontSpace(12.0);
+            /**************************************************/
+//            viceFont.setFontText("正版认证");
+//            viceFont.setFontSize(22);
+//            viceFont.setFontSpace(12.0);
+
+            /**
+             * 中心文字
+             */
+            SealFont centerFont = new SealFont();
+            centerFont.setBold(true);
+            centerFont.setFontFamily("宋体");
+            /**************************************************/
+            centerFont.setFontText("★");
+            centerFont.setFontSize(100);
+            /**************************************************/
+            //centerFont.setFontText("淘宝欢乐\n制图网淘宝\n专用章");
+            //centerFont.setFontSize(20);
+            /**************************************************/
+//            centerFont.setFontText("123456789012345");
+//            centerFont.setFontSize(20);
+            /**************************************************/
+//            centerFont.setFontText("发货专用");
+//            centerFont.setFontSize(25);
+
+            /**
+             * 抬头文字
+             */
+            SealFont titleFont = new SealFont();
+            titleFont.setBold(true);
+            titleFont.setFontFamily("宋体");
+            titleFont.setFontSize(22);
+            /**************************************************/
+            titleFont.setFontText("");
+            titleFont.setMarginSize(68);
+            titleFont.setFontSpace(10.0);
+            /**************************************************/
+//            titleFont.setFontText("正版认证");
+//            titleFont.setMarginSize(68);
+//            titleFont.setMarginSize(27);
+
+            /**
+             * 添加主文字
+             */
+            configuration.setMainFont(mainFont);
+            /**
+             * 添加副文字
+             */
+            configuration.setViceFont(viceFont);
+            /**
+             * 添加中心文字
+             */
+            configuration.setCenterFont(centerFont);
+            /**
+             * 添加抬头文字
+             */
+            configuration.setTitleFont(titleFont);
+
+            /**
+             * 图片大小
+             */
+            configuration.setImageSize(300);
+            /**
+             * 背景颜色
+             */
+            configuration.setBackgroudColor(Color.RED);
+            /**
+             * 边线粗细、半径
+             */
+            configuration.setBorderCircle(new SealCircle(3, 140, 140));
+//            configuration.setBorderCircle(new SealCircle(3, 140, 100));
+            /**
+             * 内边线粗细、半径
+             */
+//            configuration.setBorderInnerCircle(new SealCircle(1, 135, 135));
+//            configuration.setBorderInnerCircle(new SealCircle(1, 135, 95));
+            /**
+             * 内环线粗细、半径
+             */
+//            configuration.setInnerCircle(new SealCircle(2, 105, 105));
+//            configuration.setInnerCircle(new SealCircle(2, 85, 45));
+
+            String s=StrUtil.format("/tmp/{}.png",IdUtil.fastSimpleUUID());
+
+            SealUtil.buildAndStoreSeal(configuration,s);
+
+            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
+            m.put(SealTypeEnum.COMPANY.getValue(),url);
+
         }
         List<SignatureRecord> signatureRecordList = signatureRecordService.lambdaQuery().eq(SignatureRecord::getUserId, userId)
                 .orderByDesc(SignatureRecord::getCreateTime)
@@ -64,10 +205,12 @@ public class TestController {
         if (CollUtil.isNotEmpty(signatureRecordList)) {
             SignatureRecord signatureRecord = signatureRecordList.get(0);
 
-            list.add(signatureRecord.getUrl());
+            m.put(SealTypeEnum.SIGN.getValue(),signatureRecord.getUrl());
+
+
 
         }
-        return list;
+        return m;
     }
 
 

@@ -2,13 +2,11 @@ package com.cxygzl.common.constants;
 
 import lombok.Getter;
 
-import java.util.Arrays;
-
 /**
  * 审批结果
  */
 @Getter
-public enum ApproveResultEnum {
+public enum ApproveResultEnum implements IBaseEnum<Integer> {
 
     PASS( "同意",1),
     REFUSE( "拒绝",2),
@@ -16,17 +14,14 @@ public enum ApproveResultEnum {
 
     ;
 
-    public static ApproveResultEnum getByValue(int value){
-        return Arrays.stream(ApproveResultEnum.values()).filter(w->w.getValue()==(value)).findAny().orElse(null);
-    }
 
 
-    ApproveResultEnum(String name, int value) {
-        this.name = name;
+    ApproveResultEnum(String label, int value) {
+        this.label = label;
         this.value = value;
     }
 
-    private String name;
+    private String label;
     private Integer value;
 
 

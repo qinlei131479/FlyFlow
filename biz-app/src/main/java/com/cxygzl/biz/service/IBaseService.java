@@ -4,8 +4,6 @@ import com.cxygzl.biz.vo.*;
 import com.cxygzl.common.dto.IndexPageStatistics;
 import com.cxygzl.common.dto.R;
 
-import java.util.List;
-
 public interface IBaseService {
 
 
@@ -80,5 +78,5 @@ public interface IBaseService {
      *
      * @return
      */
-    R<List<String>> getUserSignContractUrl(String taskId);
+    R getUserSignContractUrl(String taskId);
 }

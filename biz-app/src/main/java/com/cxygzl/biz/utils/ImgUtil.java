@@ -19,17 +19,18 @@ import java.io.File;
 public class ImgUtil {
 
 
-    public static String buildTextImg(String text) {
-        Font font = new Font("黑体", Font.BOLD, 100);
+    public static String buildDateImg(String text) {
+        Font font = new Font("宋体", Font.BOLD, 100);
 
 
         FontRenderContext frc = new FontRenderContext(new AffineTransform(), true, true);
         Rectangle rec = font.getStringBounds(text, frc).getBounds();
 
-        String s = pureColorPictures((int) (rec.width + 100), rec.height + 20,text,font, 0, (int) (rec.getHeight()));
+        String s = pureColorPictures((int) (rec.width ), rec.height+20 ,text,font, 0, (int) (rec.getHeight()));
 //        return addSignatureText(s, text, 0, (int) (rec.getHeight() / 2));
         return s;
     }
+
 
 
     @SneakyThrows
@@ -51,11 +52,11 @@ public class ImgUtil {
 
 
 // 画图
-        g.setColor(new Color(218,37,29));
-        g.setStroke(new BasicStroke(1));
+        g.setColor(Color.RED);
+        g.setStroke(new BasicStroke(2));
 
         g.setFont(font);
-        g.drawString(text,x+20,y+10);
+        g.drawString(text,x,y);
 
 //        g.drawLine(0,0,width-1,0);
 //        g.drawLine(width-1,0,width-1,height-1);

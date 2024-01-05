@@ -7,6 +7,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson2.JSONObject;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
 import com.cxygzl.biz.constants.SystemConstants;
@@ -505,7 +506,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R<List<String>> getUserSignContractUrl(String taskId) {
+    public R getUserSignContractUrl(String taskId) {
         String userId = StpUtil.getLoginIdAsString();
 
 
@@ -520,30 +521,8 @@ public class BaseServiceImpl implements IBaseService {
         String s = HttpUtil.flowExtenstionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
                 taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get());
 
-        List<String> list = JsonUtil.parseArray(s, String.class);
+        JSONObject jsonObject = JsonUtil.parseObject(s);
 
-
-//        {
-//            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
-//            String s = ImgUtil.buildTextImg(user.getName());
-//            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-//            list.add(url);
-//        }
-//        {
-//
-//            String s = ImgUtil.buildTextImg(DateUtil.format(new Date(),"yyyy年MM月dd日"));
-//            String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-//            list.add(url);
-//        }
-//        List<SignatureRecord> signatureRecordList = signatureRecordService.lambdaQuery().eq(SignatureRecord::getUserId, userId)
-//                .orderByDesc(SignatureRecord::getCreateTime)
-//                .list();
-//        if (CollUtil.isNotEmpty(signatureRecordList)) {
-//            SignatureRecord signatureRecord = signatureRecordList.get(0);
-//
-//            list.add(signatureRecord.getUrl());
-//
-//        }
-        return R.success(list);
+        return R.success(jsonObject);
     }
 }
