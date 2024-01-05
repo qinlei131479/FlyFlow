@@ -17,25 +17,10 @@ public class InputFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
         afterPropertiesSet(FormTypeEnum.INPUT.getType());
-        afterPropertiesSet(FormTypeEnum.TEXTAREA.getType());
-        afterPropertiesSet(FormTypeEnum.DESCRIPTION.getType());
-        afterPropertiesSet(FormTypeEnum.SIGNATURE.getType());
-        afterPropertiesSet(FormTypeEnum.FORMULA.getType());
 
     }
 
-    /**
-     * 创建sql
-     *
-     * @param formItemVO
-     * @return
-     */
-    @Override
-    public List<String> getCreateSql(FormItemVO formItemVO) {
-        String format = StrUtil.format("`{}` {} NULL COMMENT '{}'", formItemVO.getId(),
-                "longtext", formItemVO.getName());
-        return CollUtil.newArrayList(format);
-    }
+
 
     /**
      * 获取创建表的列
@@ -44,7 +29,7 @@ public class InputFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<Column> getTableColumn(FormItemVO formItemVO) {
+    public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
         {
@@ -64,7 +49,7 @@ public class InputFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertField(FormItemVO formItemVO) {
+    public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(StrUtil.format("{}", formItemVO.getId()));
     }
 
@@ -76,7 +61,7 @@ public class InputFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertValue(FormItemVO formItemVO, Object value) {
+    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
         return value == null ? CollUtil.newArrayList("") : CollUtil.newArrayList(value.toString());
     }
 

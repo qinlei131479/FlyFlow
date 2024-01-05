@@ -113,6 +113,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             return R.fail("流程被禁用");
         }
 
+
+
         String userId = StpUtil.getLoginIdAsString();
 
 
@@ -126,6 +128,15 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
         processInstanceParamDto.setBizKey(process.getUniqueId());
+
+
+        //判断字段格式
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+        R checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
+        if(!checkValueResult.isOk()){
+            return R.fail(checkValueResult.getMsg());
+        }
 
 
         com.cxygzl.common.dto.R<String> r = CoreHttpUtil.startProcess(processInstanceParamDto);

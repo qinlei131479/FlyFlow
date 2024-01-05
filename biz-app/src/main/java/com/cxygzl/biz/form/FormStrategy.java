@@ -1,5 +1,6 @@
 package com.cxygzl.biz.form;
 
+import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import org.anyline.metadata.Column;
 
@@ -20,26 +21,18 @@ public interface FormStrategy {
     }
 
     /**
-     * 创建sql
-     *
-     * @param formItemVO
-     * @return
-     */
-    List<String> getCreateSql(FormItemVO formItemVO);
-
-    /**
      * 获取创建表的列
      * @param formItemVO
      * @return
      */
-    List<Column> getTableColumn(FormItemVO formItemVO);
+    List<Column> getDbDDLColumn(FormItemVO formItemVO);
 
     /**
      * 查询sql的表字段
      * @param formItemVO
      * @return
      */
-    List<String> getInsertField(FormItemVO formItemVO);
+    List<String> getDbInsertField(FormItemVO formItemVO);
 
     /**
      * 插入sql的值
@@ -48,7 +41,16 @@ public interface FormStrategy {
      * @param value
      * @return
      */
-    List<String> getInsertValue(FormItemVO formItemVO, Object value);
+    List<String> getDbInsertValue(FormItemVO formItemVO, Object value);
+
+    /**
+     * 检查字段格式
+     * @param value
+     * @return
+     */
+    default R checkValue(Object value){
+        return R.success();
+    }
 
     /**
      * 打印显示内容

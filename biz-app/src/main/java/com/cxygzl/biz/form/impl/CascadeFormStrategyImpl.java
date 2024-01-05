@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.form.FormStrategy;
 import com.cxygzl.common.constants.FormTypeEnum;
+import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.CascadeFormValue;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.utils.JsonUtil;
@@ -21,28 +22,7 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
         afterPropertiesSet(FormTypeEnum.CASCADE.getType());
     }
 
-    /**
-     * 创建sql
-     *
-     * @param formItemVO
-     * @return
-     */
-    @Override
-    public List<String> getCreateSql(FormItemVO formItemVO) {
-        List<String> list = new ArrayList<>();
-        {
-            String format = StrUtil.format("`{}_code` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "varchar(20)", formItemVO.getName());
-            list.add(format);
-        }
-        {
-            String format = StrUtil.format("`{}_name` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "varchar(100)", formItemVO.getName());
-            list.add(format);
-        }
 
-        return list;
-    }
 
     /**
      * 获取创建表的列
@@ -51,7 +31,7 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<Column> getTableColumn(FormItemVO formItemVO) {
+    public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
         {
             Column column = new Column(StrUtil.format("{}_code", formItemVO.getId()), "varchar", 20);
@@ -82,7 +62,7 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertField(FormItemVO formItemVO) {
+    public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
                 StrUtil.format("{}_code", formItemVO.getId()),
                 StrUtil.format("{}_name", formItemVO.getId()),
@@ -98,7 +78,7 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertValue(FormItemVO formItemVO, Object value) {
+    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
         if (value == null) {
             return null;
         }
@@ -108,6 +88,24 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
         }
 
         return CollUtil.newArrayList(areaFormValue.getKey(), areaFormValue.getLabel(), JsonUtil.toJSONString(areaFormValue));
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @return
+     */
+    @Override
+    public R checkValue(Object value) {
+        try {
+            CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
+            return R.success();
+        } catch (Exception e) {
+
+        }
+
+        return R.fail("字段格式错误");
     }
 
     /**

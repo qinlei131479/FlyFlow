@@ -22,36 +22,8 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
         afterPropertiesSet(FormTypeEnum.SINGLE_SELECT.getType());
-        afterPropertiesSet(FormTypeEnum.MULTI_SELECT.getType());
     }
 
-    /**
-     * 创建sql
-     *
-     * @param formItemVO
-     * @return
-     */
-    @Override
-    public List<String> getCreateSql(FormItemVO formItemVO) {
-        List<String> list = new ArrayList<>();
-        {
-            String format = StrUtil.format("`{}_key` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
-        {
-            String format = StrUtil.format("`{}_value` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
-        {
-            String format = StrUtil.format("`{}_data` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
-
-        return list;
-    }
 
     /**
      * 获取创建表的列
@@ -60,7 +32,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<Column> getTableColumn(FormItemVO formItemVO) {
+    public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
         {
@@ -99,7 +71,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertField(FormItemVO formItemVO) {
+    public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
                 StrUtil.format("{}_key", formItemVO.getId()),
 
@@ -118,7 +90,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertValue(FormItemVO formItemVO, Object value) {
+    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
         List<SelectValue> selectValueList = BeanUtil.copyToList(Convert.toList(value), SelectValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {

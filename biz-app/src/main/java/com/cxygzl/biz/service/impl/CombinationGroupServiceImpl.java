@@ -150,12 +150,28 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     }
                 }
 
+                String settings = process.getSettings();
+                FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+                Boolean dbRecordEnable = false;
+
+                if (flowSettingDto != null) {
+                    FlowSettingDto.DbRecord dbRecord = flowSettingDto.getDbRecord();
+
+
+                    if (dbRecord != null) {
+                        dbRecordEnable = dbRecord.getEnable();
+                    }
+
+                } else {
+                    log.info("流程设置为空:{}", process.getFlowId());
+                }
 
                 formGroupVo.getItems().add(FormGroupVo.FlowVo.builder()
                         .flowId(process == null ? null : process.getFlowId())
                         .rangeShow(processMain.getRangeShow())
                         .name(processMain.getName())
                         .logo(processMain.getLogo())
+                                .dbRecordEnable(dbRecordEnable)
                         .stop(process.getStop())
                         .uniqueId(processMain.getUniqueId())
                         .updated(processMain.getUpdateTime())

@@ -25,24 +25,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         afterPropertiesSet(FormTypeEnum.LAYOUT.getType());
     }
 
-    /**
-     * 创建sql
-     *
-     * @param formItemVO
-     * @return
-     */
-    @Override
-    public List<String> getCreateSql(FormItemVO formItemVO) {
-        List<String> list = new ArrayList<>();
 
-        {
-            String format = StrUtil.format("`{}` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
-
-        return list;
-    }
 
     /**
      * 获取创建表的列
@@ -51,7 +34,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<Column> getTableColumn(FormItemVO formItemVO) {
+    public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
         {
@@ -71,7 +54,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertField(FormItemVO formItemVO) {
+    public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
 
                 StrUtil.format("{}",
@@ -87,7 +70,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertValue(FormItemVO formItemVO, Object value) {
+    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
         List<?> list = Convert.toList(value);
 
 

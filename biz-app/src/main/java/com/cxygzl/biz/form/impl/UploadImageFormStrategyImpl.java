@@ -24,28 +24,7 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
         afterPropertiesSet(FormTypeEnum.UPLOAD_IMAGE.getType());
     }
 
-    /**
-     * 创建sql
-     *
-     * @param formItemVO
-     * @return
-     */
-    @Override
-    public List<String> getCreateSql(FormItemVO formItemVO) {
-        List<String> list = new ArrayList<>();
-        {
-            String format = StrUtil.format("`{}_url` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
-        {
-            String format = StrUtil.format("`{}_name` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
 
-        return list;
-    }
 
     /**
      * 获取创建表的列
@@ -54,7 +33,7 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
      * @return
      */
     @Override
-    public List<Column> getTableColumn(FormItemVO formItemVO) {
+    public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
         {
@@ -94,7 +73,7 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
      * @return
      */
     @Override
-    public List<String> getInsertField(FormItemVO formItemVO) {
+    public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
                 StrUtil.format("{}_url", formItemVO.getId()),
                 StrUtil.format("{}_name", formItemVO.getId()),
@@ -110,7 +89,7 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
      * @return
      */
     @Override
-    public List<String> getInsertValue(FormItemVO formItemVO, Object value) {
+    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
 
         List<UploadValue> uploadValueList = BeanUtil.copyToList(Convert.toList(value), UploadValue.class);
 

@@ -3,6 +3,7 @@ package com.cxygzl.biz.form;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import org.anyline.data.jdbc.adapter.JDBCAdapter;
 import org.anyline.entity.DataRow;
@@ -64,7 +65,7 @@ public class FormStrategyFactory {
             if (strategy == null) {
                 continue;
             }
-            List<Column> columnList = strategy.getTableColumn(formItemVO);
+            List<Column> columnList = strategy.getDbDDLColumn(formItemVO);
             for (Column column : columnList) {
                 table.addColumn(column);
             }
@@ -72,6 +73,30 @@ public class FormStrategyFactory {
 
 
         return table;
+    }
+
+    /**
+     * 检查字段格式
+     * @param formItemVOList
+     * @param paramMap
+     * @return
+     */
+    public static R checkValue(List<FormItemVO> formItemVOList,Map<String, Object> paramMap ){
+        for (FormItemVO formItemVO : formItemVOList) {
+            FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+            if (strategy == null) {
+                continue;
+            }
+            Object o = paramMap.get(formItemVO.getId());
+            if(o==null||StrUtil.isBlankIfStr(o)){
+                continue;
+            }
+            R r = strategy.checkValue(o);
+            if(!r.isOk()){
+                return R.fail(StrUtil.format("{}格式校验错误：{}",formItemVO.getName(),r.getMsg()));
+            }
+        }
+        return R.success();
     }
 
     /**
@@ -97,8 +122,8 @@ public class FormStrategyFactory {
             if (strategy == null) {
                 continue;
             }
-            List<String> fieldList = strategy.getInsertField(formItemVO);
-            List<String> valueList = strategy.getInsertValue(formItemVO,
+            List<String> fieldList = strategy.getDbInsertField(formItemVO);
+            List<String> valueList = strategy.getDbInsertValue(formItemVO,
                     value);
 
             if (CollUtil.isEmpty(valueList)) {

@@ -6,6 +6,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.form.FormStrategy;
 import com.cxygzl.common.constants.FormTypeEnum;
+import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.utils.JsonUtil;
@@ -18,47 +19,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class OrgFormStrategyImpl implements InitializingBean, FormStrategy {
+public class DeptFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SELECT_USER.getType());
         afterPropertiesSet(FormTypeEnum.SELECT_DEPT.getType());
-        afterPropertiesSet(FormTypeEnum.SELECT_MULTI_DEPT.getType());
-        afterPropertiesSet(FormTypeEnum.SELECT_MULTI_USER.getType());
     }
 
-    /**
-     * 创建sql
-     *
-     * @param formItemVO
-     * @return
-     */
-    @Override
-    public List<String> getCreateSql(FormItemVO formItemVO) {
-        List<String> list = new ArrayList<>();
-        {
-            String format = StrUtil.format("`{}_id` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
-        {
-            String format = StrUtil.format("`{}_name` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
-        {
-            String format = StrUtil.format("`{}_type` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
-        {
-            String format = StrUtil.format("`{}_data` {} NULL COMMENT '{}'", formItemVO.getId(),
-                    "longtext", formItemVO.getName());
-            list.add(format);
-        }
-
-        return list;
-    }
 
     /**
      * 获取创建表的列
@@ -67,7 +33,7 @@ public class OrgFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<Column> getTableColumn(FormItemVO formItemVO) {
+    public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
         {
@@ -113,7 +79,7 @@ public class OrgFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertField(FormItemVO formItemVO) {
+    public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
                 StrUtil.format("{}_id", formItemVO.getId()),
                 StrUtil.format("{}_name", formItemVO.getId()),
@@ -130,7 +96,7 @@ public class OrgFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getInsertValue(FormItemVO formItemVO, Object value) {
+    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
 
         List<NodeUser> nodeUserList = BeanUtil.copyToList(Convert.toList(value), NodeUser.class);
 
@@ -142,6 +108,27 @@ public class OrgFormStrategyImpl implements InitializingBean, FormStrategy {
         String type = nodeUserList.stream().map(w -> w.getType()).collect(Collectors.joining("||"));
 
         return CollUtil.newArrayList(id, name, type, JsonUtil.toJSONString(nodeUserList));
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @return
+     */
+    @Override
+    public R checkValue(Object value) {
+        try {
+            List<NodeUser> nodeUserList = BeanUtil.copyToList(Convert.toList(value), NodeUser.class);
+            if(nodeUserList.size()>1){
+                return R.fail("字段格式错误");
+            }
+            return R.success();
+
+        } catch (Exception e) {
+
+        }
+        return R.fail("字段格式错误");
     }
 
     /**
