@@ -317,7 +317,11 @@ public class Node  implements Cloneable, Serializable {
     @ApiModelProperty("骑缝章暂时未用")
     private List<UploadValue> pagingSeal;
 
-
+    /**
+     * 监听器
+     */
+    @ApiModelProperty("监听器")
+    private Listener listener;
 
 
 }

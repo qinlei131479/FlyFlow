@@ -1,11 +1,17 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
+import com.cxygzl.common.dto.flow.HttpSetting;
+import com.cxygzl.common.dto.flow.Listener;
+import com.cxygzl.common.dto.flow.Node;
+import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
+import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.BizHttpUtil;
 import com.cxygzl.core.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +23,8 @@ import org.flowable.engine.TaskService;
 import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
+
+import java.util.Map;
 
 /**
  * 任务完成
@@ -54,12 +62,14 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
         String processDefinitionId = task.getProcessDefinitionId();
         //流程id
-        String flowId = NodeUtil.getFlowId(processDefinitionId, task.getTenantId());
+        String tenantId = task.getTenantId();
+        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
         //   processNodeRecordAssignUserParamDto.setParentExecutionId();
-        processInstanceAssignUserRecordParamDto.setData(JsonUtil.toJSONString(taskService.getVariables(task.getId())));
+        Map<String, Object> variables = taskService.getVariables(task.getId());
+        processInstanceAssignUserRecordParamDto.setData(JsonUtil.toJSONString(variables));
         processInstanceAssignUserRecordParamDto.setLocalData(JsonUtil.toJSONString(taskService.getVariablesLocal(task.getId())));
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
         processInstanceAssignUserRecordParamDto.setUserId((assignee));
@@ -68,14 +78,14 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
 
         processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId, flowId,
-                processInstanceId, task.getTenantId()));
+                processInstanceId, tenantId));
 
         String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
 
 
         processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
-        processInstanceAssignUserRecordParamDto.setTenantId(task.getTenantId());
+        processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
 
 
         //判断下 如果是自动完成的 不处理
@@ -86,7 +96,28 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
         BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
 
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
+        {
+            //任务监听器
+
+            Listener listener = node.getListener();
+            if(listener!=null){
+                HttpSetting complete = listener.getComplete();
+                if(complete!=null){
+                    Boolean enable = complete.getEnable();
+                    if(enable){
+                        Dict set = Dict.create()
+                                .set("userId", assignee)
+                                .set("nodeId", nodeId)
+                                .set("taskId", task.getId());
+                        HttpUtil.flowExtenstionHttpRequest(complete,variables,flowId,processInstanceId,null,null,
+                                set,
+                                tenantId);
+                    }
+                }
+            }
+        }
     }
 
     @Override

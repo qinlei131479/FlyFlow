@@ -1,13 +1,19 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.common.constants.MessageTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
+import com.cxygzl.common.dto.flow.HttpSetting;
+import com.cxygzl.common.dto.flow.Listener;
+import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.third.MessageDto;
+import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
+import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.BizHttpUtil;
 import com.cxygzl.core.utils.FlowableUtils;
 import com.cxygzl.core.utils.NodeUtil;
@@ -42,7 +48,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
 
 
-        {
+
             //任务被指派了人员
             FlowableEntityEvent flowableEntityEvent = (FlowableEntityEvent) event;
 
@@ -92,20 +98,16 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
             BizHttpUtil.startAssignUser(processInstanceAssignUserRecordParamDto);
 
-        }
-        {
+
+
             //待办消息
 
             //任务被创建了
-            org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl flowableEntityEvent = (org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl) event;
 
             TaskEntity taskEntity = (TaskEntity) flowableEntityEvent.getEntity();
 
 
-            String processInstanceId = taskEntity.getProcessInstanceId();
-            String processDefinitionId = taskEntity.getProcessDefinitionId();
 
-            String flowId = NodeUtil.getFlowId(processDefinitionId, taskEntity.getTenantId());
 
             Map<String, Object> variables = taskEntity.getVariables();
 
@@ -118,8 +120,8 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
 
             String taskId = taskEntity.getId();
-            String assignee = taskEntity.getAssignee();
-            MessageDto messageDto = MessageDto.builder()
+        String tenantId = taskEntity.getTenantId();
+        MessageDto messageDto = MessageDto.builder()
                     .userId(assignee)
                     .flowId(flowId)
                     .processInstanceId(processInstanceId)
@@ -128,12 +130,34 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                     .content(StrUtil.format("[{}]提交的任务[{}]需要您来处理，请及时查看",rootUser.getName(),
                            flowName))
                     .uniqueId(taskId)
-                    .tenantId(taskEntity.getTenantId())
+                    .tenantId(tenantId)
                     .param(JsonUtil.toJSONString(variables))
 
                     .type(MessageTypeEnum.TODO_TASK.getType())
                     .readed(false).build();
             BizHttpUtil.saveMessage(messageDto);
+
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+
+        {
+            //任务监听器
+
+            Listener listener = node.getListener();
+            if(listener!=null){
+                HttpSetting assign = listener.getAssign();
+                if(assign!=null){
+                    Boolean enable = assign.getEnable();
+                    if(enable){
+                        Dict set = Dict.create()
+                                .set("userId", assignee)
+                                .set("nodeId", nodeId)
+                                .set("taskId", taskId);
+                        HttpUtil.flowExtenstionHttpRequest(assign,variables,flowId,processInstanceId,null,null,
+                                set,
+                                tenantId);
+                    }
+                }
+            }
         }
 
     }
