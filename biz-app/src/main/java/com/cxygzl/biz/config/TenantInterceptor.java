@@ -32,7 +32,7 @@ public class TenantInterceptor implements WebMvcConfigurer {
                             TenantUtil.put(tenantId);
                         }else {
                             String servletPath = request.getServletPath();
-                            if(!StrUtil.contains(servletPath,"/file/show")){
+                            if(!StrUtil.containsAny(servletPath,"/file/show","/login/getLoginUrl","/login/captcha")){
                                 log.warn("http请求头未找到租户id:{}", servletPath);
                             }
                         }
