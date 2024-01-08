@@ -4,8 +4,10 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
+import com.cxygzl.biz.service.IFileService;
 import com.cxygzl.biz.vo.pdfbox.PdfboxSignManager;
 import com.cxygzl.biz.vo.pdfbox.SignatureAlgorithm;
 import com.cxygzl.biz.vo.pdfbox.SignatureAppearance;
@@ -19,8 +21,12 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import org.apache.pdfbox.rendering.PDFRenderer;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.*;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -30,7 +36,56 @@ import java.util.List;
  */
 @Slf4j
 public class PdfUtil {
+    /**
+     * pdf远程路径 转图片远程路径
+     * @param url
+     * @return
+     */
+    @SneakyThrows
+    public static List<String> toImgUrlList(String url) {
 
+        IFileService fileService = SpringUtil.getBean(IFileService.class);
+
+        String pdfPath = StrUtil.format("/tmp/{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(url));
+        cn.hutool.http.HttpUtil.download(url,new FileOutputStream(pdfPath),true);
+        List<String> imgList = PdfUtil.toImgPathList(pdfPath);
+        List<String> imgUrlList =new ArrayList<>();
+
+
+        for (String s : imgList) {
+            String imgUrl = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
+            imgUrlList.add(imgUrl);
+        }
+        return imgUrlList;
+    }
+
+    /**
+     * pdf转图片
+     * @param pdfFilePath
+     * @return 本地路径
+     */
+    public static List<String> toImgPathList(String pdfFilePath){
+
+        List<String> imgPath=new ArrayList<>();
+
+        String key = IdUtil.fastSimpleUUID();
+
+        try (PDDocument document = PDDocument.load(new File(pdfFilePath))) {
+            PDFRenderer renderer = new PDFRenderer(document);
+            int numPages = document.getNumberOfPages();
+
+            for (int pageNum = 0; pageNum < numPages; pageNum++) {
+                BufferedImage image = renderer.renderImageWithDPI(pageNum, 300);
+                String outputFileName = StrUtil.format("/tmp/{}-{}.png", key,pageNum + 1);
+                ImageIO.write(image, "PNG", new File(outputFileName));
+                imgPath.add(outputFileName);
+            }
+        } catch (Exception e) {
+            log.error("ERROR",e);
+        }
+
+        return imgPath;
+    }
 
     /**
      * 构建pdf

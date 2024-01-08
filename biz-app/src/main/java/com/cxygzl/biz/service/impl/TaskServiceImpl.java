@@ -277,6 +277,7 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskId
      * @return
      */
+    @SneakyThrows
     @Override
     public R querySignContractInfo(String taskId) {
         String userId = StpUtil.getLoginIdAsString();
@@ -318,6 +319,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
+
         String processInstanceId = taskResultDto.getProcessInstanceId();
 
         String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId, flowUniqueId);
@@ -328,6 +330,7 @@ public class TaskServiceImpl implements ITaskService {
 
             SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
             signContractInfoDto.setUrl(url);
+            signContractInfoDto.setImgUrlList(PdfUtil.toImgUrlList(url));
             signContractInfoDto.setIndex(range.size());
             signContractInfoDto.setRefuseAble(node.getRefuseAble());
             return R.success(signContractInfoDto);
@@ -337,6 +340,9 @@ public class TaskServiceImpl implements ITaskService {
         if (range.isEmpty()) {
             SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
             signContractInfoDto.setUrl(url);
+            signContractInfoDto.setImgUrlList(PdfUtil.toImgUrlList(url));
+
+
             signContractInfoDto.setIndex(0);
             signContractInfoDto.setRefuseAble(node.getRefuseAble());
             return R.success(signContractInfoDto);
@@ -347,6 +353,9 @@ public class TaskServiceImpl implements ITaskService {
 
             SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
             signContractInfoDto.setUrl(value);
+            signContractInfoDto.setImgUrlList(PdfUtil.toImgUrlList(value));
+
+
             signContractInfoDto.setIndex(Convert.toInt(v.getScore()));
             signContractInfoDto.setRefuseAble(node.getRefuseAble());
 
@@ -354,6 +363,9 @@ public class TaskServiceImpl implements ITaskService {
         }
         SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
         signContractInfoDto.setUrl(url);
+        signContractInfoDto.setImgUrlList(PdfUtil.toImgUrlList(url));
+
+
         signContractInfoDto.setIndex(0);
         signContractInfoDto.setRefuseAble(node.getRefuseAble());
         return R.success(signContractInfoDto);

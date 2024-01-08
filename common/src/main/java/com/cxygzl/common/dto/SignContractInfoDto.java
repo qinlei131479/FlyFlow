@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
 
 @ApiModel
 @Data
@@ -14,6 +15,11 @@ public class SignContractInfoDto {
      */
     @ApiModelProperty("地址")
     private String url;
+    /**
+     * pdf文件 转成图片的url集合
+     */
+    @ApiModelProperty("pdf文件 转成图片的url集合")
+    private List<String> imgUrlList;
     /**
      * 结果
      */
