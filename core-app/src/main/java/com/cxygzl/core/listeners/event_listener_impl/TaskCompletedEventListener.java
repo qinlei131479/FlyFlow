@@ -87,6 +87,10 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
         processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
 
+        //审批结果
+        //true同意  false拒绝
+        Object approveResult = runtimeService.getVariableLocal(task.getExecutionId(),
+                ProcessInstanceConstant.VariableKey.APPROVE_RESULT);
 
         //判断下 如果是自动完成的 不处理
         Object autoCompleteObj = runtimeService.getVariableLocal(task.getExecutionId(),
@@ -110,6 +114,9 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                         Dict set = Dict.create()
                                 .set("userId", assignee)
                                 .set("nodeId", nodeId)
+                                .set("taskType", taskType)
+                                .set("autoComplete", processInstanceAssignUserRecordParamDto.getAuto())//是否自动完成
+                                .set("approveResult", approveResult) //true同意  false拒绝
                                 .set("taskId", task.getId());
                         HttpUtil.flowExtenstionHttpRequest(complete,variables,flowId,processInstanceId,null,null,
                                 set,
