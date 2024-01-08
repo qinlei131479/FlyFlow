@@ -1,5 +1,6 @@
 package com.cxygzl.core.servicetask;
 
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.alibaba.fastjson2.JSONObject;
@@ -11,7 +12,6 @@ import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.FlowableUtils;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import liquibase.repackaged.org.apache.commons.collections4.MapUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.common.engine.impl.de.odysseus.el.ExpressionFactoryImpl;
@@ -110,7 +110,7 @@ public class ApproveServiceTask implements JavaDelegate {
     public <T> T getValue(Map<String, Object> params, String exp, Class<T> clazz) {
         ExpressionFactory factory = new ExpressionFactoryImpl();
         SimpleContext context = new SimpleContext();
-        if (MapUtils.isNotEmpty(params)) {
+        if (MapUtil.isNotEmpty(params)) {
             params.forEach((k, v) -> {
                 if (v instanceof ObjectNode) {
                     JSONObject jsonObject = JSONObject.parseObject(v.toString());

@@ -127,6 +127,15 @@ public class FormItemVO {
     @Data
     public static class Props{
         /**
+         * 远程配置
+         */
+        private HttpSetting remoteConfig;
+        /**
+         * 1手动 2远程
+         */
+        private Integer dataFrom;
+
+        /**
          * 表单值
          */
         @ApiModelProperty(value = "表单值", position = 1)

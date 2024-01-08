@@ -7,7 +7,6 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.config.exception.BusinessException;
@@ -69,16 +68,30 @@ public class FormServiceImpl implements IFormService {
     @Override
     public R selectOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
 
-        String remoteUrl = formRemoteSelectOptionParamVo.getRemoteUrl();
-        String s = HttpUtil.post(remoteUrl, "");
-        List<Map> mapList = JsonUtil.parseArray(s, Map.class);
+        String s =
+                com.cxygzl.common.utils.HttpUtil.flowExtenstionHttpRequest(formRemoteSelectOptionParamVo.getHttpSetting(),
+                formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
+                        formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, null,
+                        TenantUtil.get());
 
-        for (Map map : mapList) {
-            String str = MapUtil.getStr(map, "key");
-            map.put("key", str);
+        List<SelectValue> selectValueList = JsonUtil.parseArray(s, SelectValue.class);
+
+        if(CollUtil.isEmpty(selectValueList)){
+            return R.fail("选择配置格式错误");
         }
 
-        return R.success(mapList);
+        Set<String> keySet = selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getKey())).map(w -> w.getKey()).collect(Collectors.toSet());
+        if(keySet.size()<selectValueList.size()){
+            return R.fail("选项值格式错误");
+        }
+
+        Set<String> valueSet =
+                selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getValue())).map(w -> w.getValue()).collect(Collectors.toSet());
+        if(valueSet.size()<selectValueList.size()){
+            return R.fail("选项名称格式错误");
+        }
+
+        return R.success(selectValueList);
     }
 
     /**
@@ -393,6 +406,8 @@ public class FormServiceImpl implements IFormService {
                     )
             );
 
+
+
             if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
                 //明细
 
@@ -407,6 +422,7 @@ public class FormServiceImpl implements IFormService {
                     for (FormItemVO itemVO : subItemList) {
                         Object value1 = map.get(itemVO.getId());
                         FormUtil.handDefaultNullValue(itemVO, value1);
+
 
 
                         String permSub = formPerms1.get(itemVO.getId());
@@ -502,6 +518,7 @@ public class FormServiceImpl implements IFormService {
         for (FormItemVO formItemVO : formItemVOList) {
 
 
+
             String id = formItemVO.getId();
 
 
@@ -516,6 +533,11 @@ public class FormServiceImpl implements IFormService {
             } else {
                 formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.HIDE);
             }
+
+
+            //处理单选多选选项
+            FormUtil.handSelectOptions(formItemVO,paramMap,flowId,taskResultDto.getProcessInstanceId());
+
 
             if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
                 //明细
@@ -536,6 +558,10 @@ public class FormServiceImpl implements IFormService {
                         Object value1 = map.get(itemVO.getId());
 
                         FormUtil.handDefaultNullValue(itemVO, value1);
+
+
+                        //处理单选多选选项
+                        FormUtil.handSelectOptions(itemVO,paramMap,flowId,taskResultDto.getProcessInstanceId());
 
 
                         String permSub = formPerms.get(itemVO.getId());
@@ -631,7 +657,7 @@ public class FormServiceImpl implements IFormService {
                     String perm1 = MapUtil.getStr(formPerms, itemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
                     itemVO.setPerm(perm1);
 
-                    handleForm(itemVO, processParamMap);
+                    handleForm(itemVO, processParamMap, flowId,processInstanceId );
 
 
                 }
@@ -663,7 +689,7 @@ public class FormServiceImpl implements IFormService {
 
             } else {
 
-                handleForm(formItemVO, processParamMap);
+                handleForm(formItemVO, processParamMap, flowId,processInstanceId );
             }
 
         }
@@ -675,9 +701,22 @@ public class FormServiceImpl implements IFormService {
      * 处理表单
      *
      * @param formItemVO
+     * @param flowId
+     * @param processInstanceId
      */
-    private static void handleForm(FormItemVO formItemVO, Map<String, Object> processParamMap) {
+    private static void handleForm(FormItemVO formItemVO, Map<String, Object> processParamMap,String flowId,
+                                   String processInstanceId) {
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
+
+        //处理单选多选选项
+
+        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType(),
+                FormTypeEnum.MULTI_SELECT.getType())) {
+
+            FormUtil.handSelectOptions(formItemVO,processParamMap,flowId,processInstanceId);
+
+
+        }
 
         if (CollUtil.isNotEmpty(processParamMap)) {
             Object o = processParamMap.get(formItemVO.getId());
@@ -730,5 +769,6 @@ public class FormServiceImpl implements IFormService {
                 formItemVOProps.setValue(CollUtil.newArrayList(nodeUserDto));
             }
         }
+
     }
 }

@@ -1,6 +1,9 @@
 package com.cxygzl.biz.vo;
 
+import com.cxygzl.common.dto.flow.HttpSetting;
 import lombok.Data;
+
+import java.util.Map;
 
 /**
  * 表单远程的下拉选项
@@ -8,8 +11,13 @@ import lombok.Data;
 @Data
 public class FormRemoteSelectOptionParamVo {
     /**
-     * 远程请求地址
+     * 流程id
      */
-    private String remoteUrl;
+    private String flowId;
+    private String processInstanceId;
+
+    private HttpSetting httpSetting;
+
+    private Map<String,Object> paramMap;
 
 }

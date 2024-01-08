@@ -7,6 +7,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import com.cxygzl.biz.api.ApiStrategyFactory;
@@ -332,7 +333,7 @@ public class TestController {
         return set;
     }
 
-    @GetMapping("getTestSelectOptions")
+    @PostMapping("getTestSelectOptions")
     public Object getTestSelectOptions(){
 
 
@@ -345,6 +346,11 @@ public class TestController {
 
         {
             Dict set = Dict.create().set("key", "2").set("value", "bbbb");
+            list.add(set);
+        }
+
+        {
+            Dict set = Dict.create().set("key", "3").set("value", RandomUtil.randomString(5));
             list.add(set);
         }
         return list;
