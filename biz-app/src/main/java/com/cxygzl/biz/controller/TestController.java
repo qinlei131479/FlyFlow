@@ -357,4 +357,28 @@ public class TestController {
 
     }
 
+    @PostMapping("getTestSelectOptions1")
+    public Object getTestSelectOptions1(){
+
+
+        List list =new ArrayList();
+
+        {
+            Dict set = Dict.create().set("key", 1).set("value", "aaaa1");
+            list.add(set);
+        }
+
+        {
+            Dict set = Dict.create().set("key", "2").set("value", "bbbb1");
+            list.add(set);
+        }
+
+        {
+            Dict set = Dict.create().set("key", "4").set("value", RandomUtil.randomString(5));
+            list.add(set);
+        }
+        return list;
+
+    }
+
 }
