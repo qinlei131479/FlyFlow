@@ -127,6 +127,7 @@ public class PdfboxSignManager implements SignatureInterface {
         PDVisibleSignDesigner visibleSig = new PDVisibleSignDesigner(doc, signatureInfo.getImageInputStream(), 1);
 
 
+        float v = width / signatureInfo.getPageWidth();
 
         /**
          * 可优化位置
@@ -136,14 +137,19 @@ public class PdfboxSignManager implements SignatureInterface {
         Float y = signatureInfo.getRectllY();
 
 //   6、pageStream对象绘制图片位置及大小，已PDF文件右下角为原点（x,y）是图片左下角左边，width、height是图片的长和宽
-        float x1 = x / signatureInfo.getPageWidth() * width;
-        float y1 =   y / signatureInfo.getPageHeight() * height;
+        float x1 = x *v;
+        float y1 =   y *v;
+
+
+        float imageWidth = signatureInfo.getImageWidth()*v;
+        float imageHight = signatureInfo.getImageHight()*v;
+
 
 
         visibleSig.xAxis(x1)
                 .yAxis(y1)
-                .width(signatureInfo.getImageWidth())
-                .height(signatureInfo.getImageHight())
+                .width(imageWidth)
+                .height(imageHight)
                 .signatureFieldName(IdUtil.fastSimpleUUID());
 
         // 设置印章附加信息

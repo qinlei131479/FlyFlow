@@ -145,16 +145,7 @@ public class TaskParamDto {
      */
     @ApiModelProperty(value = "签章图片的集合", position = 25)
     private List<SignContractImg> signContractImgList;
-    /**
-     * 页面的宽度
-     */
-    @ApiModelProperty(value = "页面的宽度", position = 26)
-    private Float pageWidth;
-    /**
-     * 页面高度
-     */
-    @ApiModelProperty(value = "页面高度", position = 27)
-    private Float pageHeight;
+
 
     /**
      * 签署合同签章图片信息
@@ -162,6 +153,17 @@ public class TaskParamDto {
     @ApiModel(description = "签署合同签章图片信息")
     @Data
     public static class SignContractImg{
+        /**
+         * 页面的宽度
+         */
+        @ApiModelProperty(value = "页面的宽度", position = 26)
+        private Float pageWidth;
+        /**
+         * 页面高度
+         */
+        @ApiModelProperty(value = "页面高度", position = 27)
+        private Float pageHeight;
+
         /**
          * 签署合同的url
          */

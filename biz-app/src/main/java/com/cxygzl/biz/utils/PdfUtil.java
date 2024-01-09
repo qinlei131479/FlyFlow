@@ -92,12 +92,10 @@ public class PdfUtil {
      *
      * @param oriPdfUrl
      * @param signContractImgList
-     * @param pageWidth
-     * @param pageHeight
      * @return
      */
     @SneakyThrows
-    public static String buildPdf(String oriPdfUrl, List<TaskParamDto.SignContractImg> signContractImgList, float pageWidth, float pageHeight) {
+    public static String buildPdf(String oriPdfUrl, List<TaskParamDto.SignContractImg> signContractImgList) {
 
         String dir = StrUtil.format("/tmp/{}", IdUtil.fastSimpleUUID());
 
@@ -138,11 +136,13 @@ public class PdfUtil {
             Float x = signContractImg.getFx();
             Float y = signContractImg.getFy();
 
+            float rate = width / signContractImg.getPageWidth();
+
 //   6、pageStream对象绘制图片位置及大小，已PDF文件右下角为原点（x,y）是图片左下角左边，width、height是图片的长和宽
-            float x1 = x / pageWidth * width;
-            float y1 = height - signContractImg.getHeight() - y / pageHeight * height;
+            float x1 = x * rate;
+            float y1 = height - signContractImg.getHeight()*rate - y *rate;
             log.info("盖章位置：{} {}", x1, y1);
-            pageStream.drawImage(image, x1, y1, signContractImg.getWidth(), signContractImg.getHeight());
+            pageStream.drawImage(image, x1, y1, signContractImg.getWidth()*rate, signContractImg.getHeight()*rate);
             pageStream.close();
 
         }
@@ -165,7 +165,7 @@ public class PdfUtil {
     @SneakyThrows
     public static String buildPdfWithSignature(String oriPdfUrl,
                                                List<TaskParamDto.SignContractImg> signContractImgList,
-                                               float pageWidth, float pageHeight,String password,byte[] certContent) {
+                                              String password,byte[] certContent) {
         String dir = StrUtil.format("/tmp/{}", IdUtil.fastSimpleUUID());
 
         if (!FileUtil.exist(dir)) {
@@ -182,7 +182,7 @@ public class PdfUtil {
             HttpUtil.downloadFile(signContractImg.getUrl(), imgPath);
 
             // 初始化
-            SignatureInfo signInfo = initSignatureInfo(oriPdfPath,imgPath,pageWidth,pageHeight,signContractImg,
+            SignatureInfo signInfo = initSignatureInfo(oriPdfPath,imgPath, signContractImg,
                     password,certContent);
 
             PdfboxSignManager pdfboxSign = new PdfboxSignManager(signInfo);
@@ -207,7 +207,7 @@ public class PdfUtil {
      * @return
      */
     @SneakyThrows
-    private static SignatureInfo initSignatureInfo(String pdfPath,String imgPath, float pageWidth, float pageHeight,
+    private static SignatureInfo initSignatureInfo(String pdfPath,String imgPath,
                                                    TaskParamDto.SignContractImg signContractImg,
                                                    String password,byte[] certContent)  {
 
@@ -225,8 +225,8 @@ public class PdfUtil {
         signInfo.setRectllY(signContractImg.getFy());
         signInfo.setImageWidth(signContractImg.getWidth());
         signInfo.setImageHight(signContractImg.getHeight());
-        signInfo.setPageHeight(pageHeight);
-        signInfo.setPageWidth(pageWidth);
+        signInfo.setPageHeight(signContractImg.getPageHeight());
+        signInfo.setPageWidth(signContractImg.getPageWidth());
         signInfo.setSignatureAlgorithm(SignatureAlgorithm.SHA1);
         return signInfo;
     }

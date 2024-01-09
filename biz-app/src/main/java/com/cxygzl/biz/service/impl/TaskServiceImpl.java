@@ -224,12 +224,12 @@ public class TaskServiceImpl implements ITaskService {
 
 
                 path = PdfUtil.buildPdfWithSignature(taskParamDto.getOriFileUrl(),
-                        taskParamDto.getSignContractImgList(), taskParamDto.getPageWidth(),
-                        taskParamDto.getPageHeight(),password,certContent);
+                        taskParamDto.getSignContractImgList(),
+                        password,certContent);
 
             } else {
-                path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList(),
-                        taskParamDto.getPageWidth(), taskParamDto.getPageHeight());
+                path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList()
+                );
 
             }
 
