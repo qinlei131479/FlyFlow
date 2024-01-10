@@ -227,7 +227,7 @@ public class PdfUtil {
         signInfo.setImageHeight(signContractImg.getHeight());
         signInfo.setPageHeight(signContractImg.getPageHeight());
         signInfo.setPageWidth(signContractImg.getPageWidth());
-        signInfo.setSignatureAlgorithm(SignatureAlgorithm.SHA1);
+        signInfo.setSignatureAlgorithm(SignatureAlgorithm.SHA512);
         return signInfo;
     }
 
@@ -241,8 +241,9 @@ public class PdfUtil {
         String userId = StpUtil.getLoginIdAsString();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
-        sigApp.setContact(StrUtil.format("{}({})",userDto.getName(),userId));
-        sigApp.setLocation("中国");
+        //TODO 自行修改
+        sigApp.setContact(StrUtil.format("{}@CXYGZL",userDto.getName(),userId));
+        sigApp.setLocation("青岛");
         sigApp.setReason("签署合同");
         sigApp.setVisibleSignature(true);
         return sigApp;
