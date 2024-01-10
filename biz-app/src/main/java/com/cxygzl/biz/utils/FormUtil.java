@@ -5,6 +5,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import com.cxygzl.common.constants.FormTypeEnum;
+import com.cxygzl.common.constants.SelectFormOptionsDataFromEnum;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.SelectValue;
 import com.cxygzl.common.utils.HttpUtil;
@@ -54,7 +55,7 @@ public class FormUtil {
         }
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
         Integer dataFrom = formItemVOProps.getDataFrom();
-        if (dataFrom != null && dataFrom == 2) {
+        if (dataFrom != null && dataFrom == SelectFormOptionsDataFromEnum.REMOTE.getValue().intValue()) {
             //处理默认值
             String s = HttpUtil.flowExtenstionHttpRequest(formItemVOProps.getRemoteConfig(), processParamMap, flowId, processInstanceId,
                     null, null, null, TenantUtil.get()

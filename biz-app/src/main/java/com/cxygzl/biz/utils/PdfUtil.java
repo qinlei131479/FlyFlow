@@ -224,7 +224,7 @@ public class PdfUtil {
         signInfo.setRectllX(signContractImg.getFx());
         signInfo.setRectllY(signContractImg.getFy());
         signInfo.setImageWidth(signContractImg.getWidth());
-        signInfo.setImageHight(signContractImg.getHeight());
+        signInfo.setImageHeight(signContractImg.getHeight());
         signInfo.setPageHeight(signContractImg.getPageHeight());
         signInfo.setPageWidth(signContractImg.getPageWidth());
         signInfo.setSignatureAlgorithm(SignatureAlgorithm.SHA1);

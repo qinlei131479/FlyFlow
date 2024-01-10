@@ -42,7 +42,7 @@ public class SignatureInfo {
     /**
      * 印章高度
      */
-    private float imageHight;
+    private float imageHeight;
 
     private float pageWidth;
     private float pageHeight;

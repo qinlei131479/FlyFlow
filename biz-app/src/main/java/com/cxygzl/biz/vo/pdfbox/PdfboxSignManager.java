@@ -1,6 +1,7 @@
 package com.cxygzl.biz.vo.pdfbox;
 
 import cn.hutool.core.util.IdUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -29,7 +30,7 @@ import java.security.cert.Certificate;
 import java.security.cert.*;
 import java.util.*;
 
-
+@Slf4j
 public class PdfboxSignManager implements SignatureInterface {
 
     /**
@@ -70,6 +71,7 @@ public class PdfboxSignManager implements SignatureInterface {
 
     /**
      * 给pdf签章
+     *
      * @param signatureInfo
      * @return
      * @throws IOException
@@ -85,13 +87,12 @@ public class PdfboxSignManager implements SignatureInterface {
         PDDocument doc = PDDocument.load(pdfInputStream);
 
 
-            PDPage page = doc.getPage(signatureInfo.getPageNo() - 1);
+        PDPage page = doc.getPage(signatureInfo.getPageNo() - 1);
 
-            PDRectangle mediaBox = page.getMediaBox();
+        PDRectangle mediaBox = page.getMediaBox();
 
-            float height = mediaBox.getHeight();
-            float width = mediaBox.getWidth();
-
+        float height = mediaBox.getHeight();
+        float width = mediaBox.getWidth();
 
 
         // 创建 签章dictionary
@@ -107,7 +108,7 @@ public class PdfboxSignManager implements SignatureInterface {
         // 注册签名字典和签名接口
         SignatureOptions sigOpts;
         if (signatureAppearance.isVisibleSignature()) {
-            sigOpts = createVisibleSignature(doc, signatureInfo,width,height);
+            sigOpts = createVisibleSignature(doc, signatureInfo, width, height);
         } else {
             sigOpts = new SignatureOptions();
         }
@@ -118,13 +119,16 @@ public class PdfboxSignManager implements SignatureInterface {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         doc.saveIncremental(byteArrayOutputStream);
         sigOpts.close();
+        doc.close();
+        pdfInputStream.close();
         return byteArrayOutputStream;
     }
 
-    private SignatureOptions createVisibleSignature(PDDocument doc, SignatureInfo signatureInfo,float width,
+    private SignatureOptions createVisibleSignature(PDDocument doc, SignatureInfo signatureInfo, float width,
                                                     float height) throws IOException {
         SignatureOptions sigOpts = new SignatureOptions();
-        PDVisibleSignDesigner visibleSig = new PDVisibleSignDesigner(doc, signatureInfo.getImageInputStream(), 1);
+        PDVisibleSignDesigner visibleSig = new PDVisibleSignDesigner(doc, signatureInfo.getImageInputStream(),
+                signatureInfo.getPageNo());
 
 
         float v = width / signatureInfo.getPageWidth();
@@ -137,14 +141,18 @@ public class PdfboxSignManager implements SignatureInterface {
         Float y = signatureInfo.getRectllY();
 
 //   6、pageStream对象绘制图片位置及大小，已PDF文件右下角为原点（x,y）是图片左下角左边，width、height是图片的长和宽
-        float x1 = x *v;
-        float y1 =   y *v;
+        float x1 = x * v;
+        float y1 = y * v ;
 
 
-        float imageWidth = signatureInfo.getImageWidth()*v;
-        float imageHight = signatureInfo.getImageHight()*v;
+        float imageWidth = signatureInfo.getImageWidth() * v;
+        float imageHight = signatureInfo.getImageHeight() * v;
 
 
+        log.info("签署加签合同原位置: x:{} y:{} width:{},height:{} imgWidth:{} imgHeight:{}", x, y, signatureInfo.getPageWidth(),
+                signatureInfo.getPageHeight(), signatureInfo.getImageWidth(), signatureInfo.getImageHeight());
+        log.info("签署加签合同新位置: x:{} y:{} width:{},height:{} imgWidth:{} imgHeight:{}", x1, y1, width, height,
+                imageWidth, imageHight);
 
         visibleSig.xAxis(x1)
                 .yAxis(y1)
@@ -155,7 +163,7 @@ public class PdfboxSignManager implements SignatureInterface {
         // 设置印章附加信息
         PDVisibleSigProperties signatureProperties = new PDVisibleSigProperties();
         signatureProperties
-                .preferredSize(0).page(1).visualSignEnabled(true)
+                .preferredSize(0).page(signatureInfo.getPageNo()-1).visualSignEnabled(true)
                 .setPdVisibleSignature(visibleSig).buildSignature();
 
         sigOpts.setVisualSignature(signatureProperties);
@@ -206,7 +214,7 @@ public class PdfboxSignManager implements SignatureInterface {
             X509CRL crl = (X509CRL) cf.generateCRL(url.openStream());
             crls.add(crl);
         }
-        return crls.toArray(new X509CRL[] {});
+        return crls.toArray(new X509CRL[]{});
     }
 
 }
