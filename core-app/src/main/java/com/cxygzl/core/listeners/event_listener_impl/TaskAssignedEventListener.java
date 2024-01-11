@@ -113,7 +113,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
             //发起人
             Object rootUserObj = variables.get(ProcessInstanceConstant.VariableKey.STARTER);
-            NodeUser rootUser = JsonUtil.parseList(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+            NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
 
             //获取流程名称
             String flowName = FlowableUtils.getFlowName(processDefinitionId);

@@ -37,7 +37,7 @@ public class AssignUserFormUserStrategyImpl implements InitializingBean, AssignU
         } else {
 
             String jsonString = JsonUtil.toJSONString(variable);
-            List<NodeUser> nodeUserDtoList = JsonUtil.parseList(jsonString, NodeUser.class);
+            List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
 
             List<String> userIdList = nodeUserDtoList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
 

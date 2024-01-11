@@ -10,6 +10,7 @@ import com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
 import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.*;
+import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.DataUtil;
 import com.cxygzl.common.constants.TaskTypeEnum;
@@ -23,6 +24,8 @@ import com.cxygzl.common.dto.third.*;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.anyline.entity.DataRow;
+import org.anyline.service.AnylineService;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +40,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class RemoteServiceImpl implements IRemoteService {
 
+    @Resource
+    private AnylineService anylineService;
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
     @Resource
@@ -367,15 +372,17 @@ public class RemoteServiceImpl implements IRemoteService {
                 ProcessInstanceRecord.class);
 
 
-        Process process = processService.getByFlowId(processInstanceRecordParamDto.getFlowId());
+        String flowId = processInstanceRecordParamDto.getFlowId();
+        Process process = processService.getByFlowId(flowId);
+        String processInstanceId = processInstanceRecordParamDto.getProcessInstanceId();
 
         ProcessGroup processGroup = processGroupService.getById(process.getGroupId());
 
         entity.setName(process.getName());
         entity.setLogo(process.getLogo());
         entity.setUserId(processInstanceRecordParamDto.getUserId());
-        entity.setFlowId(processInstanceRecordParamDto.getFlowId());
-        entity.setProcessInstanceId(processInstanceRecordParamDto.getProcessInstanceId());
+        entity.setFlowId(flowId);
+        entity.setProcessInstanceId(processInstanceId);
         entity.setProcessInstanceBizKey(processInstanceRecordParamDto.getProcessInstanceBizKey());
         entity.setProcessInstanceBizCode(processInstanceRecordParamDto.getProcessInstanceBizCode());
         entity.setGroupId(processGroup.getId());
@@ -395,12 +402,32 @@ public class RemoteServiceImpl implements IRemoteService {
         });
         StartProcessDto processDto =
                 StartProcessDto.builder()
-                        .processInstanceId(processInstanceRecordParamDto.getProcessInstanceId())
+                        .processInstanceId(processInstanceId)
                         .userId(processInstanceRecordParamDto.getUserId())
                         .flowId(process.getFlowId())
-                        .formItemVOList(JsonUtil.parseList(process.getFormItems(), FormItemVO.class))
+                        .formItemVOList(JsonUtil.parseArray(process.getFormItems(), FormItemVO.class))
                         .valueMap(valueMap).build();
         ApiStrategyFactory.getStrategy().startProcess(processDto);
+
+
+
+        //保存数据到数据库
+        try {
+            String settings = process.getSettings();
+            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+            if (flowSettingDto.getDbRecord() != null && flowSettingDto.getDbRecord().getEnable()) {
+
+                String formItems = process.getFormItems();
+                List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+                DataRow dataRow = FormStrategyFactory.buildInsertSql(formItemVOList, flowId, processInstanceId,
+                       JsonUtil.parseObject( processInstanceRecordParamDto.getFormData()), entity.getTenantId(),
+                        entity.getStatus(),processInstanceRecordParamDto.getUserId() );
+
+                anylineService.insert(StrUtil.format("tb_{}", process.getUniqueId()), dataRow);
+            }
+        } catch (Exception e) {
+            log.error("Error", e);
+        }
 
         return R.success();
     }

@@ -46,23 +46,23 @@ public class TestNetController {
         if (FileUtil.exist("/tmp/user.json")) {
             {
                 String s = FileUtil.readUtf8String("/tmp/user.json");
-                userList.addAll(JsonUtil.parseList(s, UserDto.class));
+                userList.addAll(JsonUtil.parseArray(s, UserDto.class));
             }
             {
                 String s = FileUtil.readUtf8String("/tmp/dept.json");
-                deptList.addAll(JsonUtil.parseList(s, DeptDto.class));
+                deptList.addAll(JsonUtil.parseArray(s, DeptDto.class));
             }
             {
                 String s = FileUtil.readUtf8String("/tmp/role.json");
-                roleList.addAll(JsonUtil.parseList(s, RoleDto.class));
+                roleList.addAll(JsonUtil.parseArray(s, RoleDto.class));
             }
             {
                 String s = FileUtil.readUtf8String("/tmp/userrole.json");
-                userRoleList.addAll(JsonUtil.parseList(s, UserRole.class));
+                userRoleList.addAll(JsonUtil.parseArray(s, UserRole.class));
             }
             {
                 String s = FileUtil.readUtf8String("/tmp/userfield.json");
-                userFieldList.addAll(JsonUtil.parseList(s, UserFieldDto.class));
+                userFieldList.addAll(JsonUtil.parseArray(s, UserFieldDto.class));
             }
             {
                 String s = FileUtil.readUtf8String("/tmp/userfielddata.json");

@@ -7,6 +7,7 @@ import com.cxygzl.biz.vo.ProcessVO;
 import com.cxygzl.common.dto.R;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -68,10 +69,11 @@ public interface IProcessService extends IService<Process> {
 
     /**
      * 查询数据列表
-     * @param pageDto
+     *
+     * @param param
      * @return
      */
-    R queryDataList(ProcessDataQueryVO pageDto);
+    R queryDataList(Map param);
 
     /**
      * 导出数据报表

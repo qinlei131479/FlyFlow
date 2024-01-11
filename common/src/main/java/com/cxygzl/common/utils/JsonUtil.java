@@ -13,17 +13,17 @@ public class JsonUtil {
 
 
     @SneakyThrows
-    public static <T> List<T> parseList(String json, Class<T> tClass) {
+    public static <T> List<T> parseArray(String json, Class<T> tClass) {
         return JSON.parseArray(json, tClass);
     }
 
     @SneakyThrows
-    public static List<JSONObject> parseJsonObjectList(String json) {
+    public static List<JSONObject> parseArray(String json) {
         return JSON.parseArray(json, JSONObject.class);
     }
 
     @SneakyThrows
-    public static JSONArray parseArray(String json) {
+    public static JSONArray parseOriArray(String json) {
         return JSON.parseArray(json);
 
     }

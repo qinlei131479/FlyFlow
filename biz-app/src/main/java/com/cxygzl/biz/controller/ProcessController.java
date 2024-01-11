@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.Map;
 
 /**
  * 流程接口
@@ -104,7 +105,7 @@ public class ProcessController {
     }
     /**
      * 查询数据报表
-     * @param pageDto
+     * @param param
      * @return
      */
     @ApiImplicitParams({
@@ -112,8 +113,8 @@ public class ProcessController {
     })
     @ApiOperation(value = "查询数据报表", notes = "查询数据报表", httpMethod = "POST")
     @PostMapping("queryDataList")
-    public R queryDataList(@RequestBody ProcessDataQueryVO pageDto){
-        return processService.queryDataList(pageDto);
+    public R queryDataList(@RequestBody Map param){
+        return processService.queryDataList(param);
     }
     /**
      * 导出数据报表

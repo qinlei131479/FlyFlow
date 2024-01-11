@@ -130,7 +130,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
      */
     @Override
     public int length(String s) {
-        List<UploadValue> list = JsonUtil.parseList(s, UploadValue.class);
+        List<UploadValue> list = JsonUtil.parseArray(s, UploadValue.class);
 
         return list.size();
     }
@@ -144,7 +144,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
      */
     @Override
     public String getExcelDataShow(String s, int index) {
-        List<UploadValue> list = JsonUtil.parseList(s, UploadValue.class);
+        List<UploadValue> list = JsonUtil.parseArray(s, UploadValue.class);
 
         return list.get(index).getUrl();
     }
@@ -157,7 +157,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
      */
     @Override
     public String getProcessInstanceExcelShow(String s) {
-        List<UploadValue> list = JsonUtil.parseList(s, UploadValue.class);
+        List<UploadValue> list = JsonUtil.parseArray(s, UploadValue.class);
 
         return list.stream().map(w->w.getUrl()).collect(Collectors.joining(","));
 

@@ -60,7 +60,7 @@ public class FormUtil {
             String s = HttpUtil.flowExtenstionHttpRequest(formItemVOProps.getRemoteConfig(), processParamMap, flowId, processInstanceId,
                     null, null, null, TenantUtil.get()
             );
-            List<SelectValue> selectValueList = JsonUtil.parseList(s, SelectValue.class);
+            List<SelectValue> selectValueList = JsonUtil.parseArray(s, SelectValue.class);
 
 
             formItemVOProps.setOptions(selectValueList);

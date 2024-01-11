@@ -32,7 +32,7 @@ public class CopyServiceTask implements JavaDelegate {
 
 //发起人
         Object rootUserObj = execution.getVariable(ProcessInstanceConstant.VariableKey.STARTER);
-        NodeUser rootUser = JsonUtil.parseList(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
         String rootUserId = rootUser.getId();
         if (node != null) {
 

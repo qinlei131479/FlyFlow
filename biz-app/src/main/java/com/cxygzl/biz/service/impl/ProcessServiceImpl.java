@@ -8,6 +8,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
@@ -17,23 +18,26 @@ import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.lock.annotation.Lock4j;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.biz.api.ApiStrategyFactory;
-import com.cxygzl.biz.entity.*;
+import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
 import com.cxygzl.biz.entity.Process;
+import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.mapper.ProcessMapper;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
+import com.cxygzl.biz.utils.DbUtil;
 import com.cxygzl.biz.vo.ExcelPicVo;
 import com.cxygzl.biz.vo.ProcessDataQueryVO;
 import com.cxygzl.biz.vo.ProcessVO;
+import com.cxygzl.common.constants.ApproveResultEnum;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.constants.NodeUserTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
-import com.cxygzl.common.dto.FlowSettingDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.dto.flow.NodeUser;
+import com.cxygzl.common.dto.flow.SelectValue;
 import com.cxygzl.common.dto.third.CreateProcessDto;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.dto.third.UserDto;
@@ -46,8 +50,8 @@ import org.anyline.entity.DataRow;
 import org.anyline.entity.DataSet;
 import org.anyline.entity.DefaultPageNavi;
 import org.anyline.entity.PageNavi;
-import org.anyline.metadata.Table;
 import org.anyline.service.AnylineService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,6 +80,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
+
+    @Resource
+    @Lazy
+    private IProcessFormService processFormService;
 
 
     @Resource
@@ -176,7 +184,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
 
         Map<String, String> formPerms = startNode.getFormPerms();
-        List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
         for (FormItemVO formItemVO : formItemVOList) {
             String perm = MapUtil.getStr(formPerms, formItemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
@@ -353,8 +361,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         Node node = JsonUtil.parseObject(processStr, Node.class);
         NodeUtil.handleParentId(node, null);
-        com.cxygzl.biz.utils.NodeUtil.handleStarterNode(node, JsonUtil.parseList(processVO.getFormItems(), FormItemVO.class));
-        com.cxygzl.biz.utils.NodeUtil.handleApproveForm(node, JsonUtil.parseList(processVO.getFormItems(), FormItemVO.class));
+        com.cxygzl.biz.utils.NodeUtil.handleStarterNode(node, JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class));
+        com.cxygzl.biz.utils.NodeUtil.handleApproveForm(node, JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class));
         com.cxygzl.biz.utils.NodeUtil.handleApprove(node);
 
 
@@ -375,7 +383,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
 
 
-        NodeUser nodeUser = JsonUtil.parseList(processVO.getAdmin(), NodeUser.class).get(0);
+        NodeUser nodeUser = JsonUtil.parseArray(processVO.getAdmin(), NodeUser.class).get(0);
 
         if (StrUtil.isNotBlank(processVO.getFlowId())) {
 
@@ -479,61 +487,41 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             }
         }
 
+        //保存表单
+        List<FormItemVO> formItemVOS = JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class);
+        for (FormItemVO formItemVO : formItemVOS) {
+
+
+            ProcessForm processForm = new ProcessForm();
+            processForm.setUniqueId(p.getUniqueId());
+            processForm.setFlowId(p.getFlowId());
+            processForm.setFormName(formItemVO.getName());
+            processForm.setFormId(formItemVO.getId());
+            processForm.setFormType(formItemVO.getType());
+            processForm.setProps(JsonUtil.toJSONString(formItemVO.getProps()));
+            processForm.setTenantId(p.getTenantId());
+            processFormService.save(processForm);
+        }
+
+
         //创建第三方对接流程
-        ApiStrategyFactory.getStrategy().createProcess(CreateProcessDto.builder().oriFlowId(processVO.getFlowId()).flowId(flowId).name(processVO.getName()).description(processVO.getRemark()).formItemVOList(JsonUtil.parseList(processVO.getFormItems(), FormItemVO.class)).build());
+        ApiStrategyFactory.getStrategy().createProcess(CreateProcessDto.builder().oriFlowId(processVO.getFlowId()).flowId(flowId).name(processVO.getName()).description(processVO.getRemark()).formItemVOList(JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class)).build());
 
         //建立数据库表
         {
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
-                Process process = this.getByFlowId(processVO.getFlowId());
+                DbUtil.addColumn(formItemVOS, p.getUniqueId(), p.getName());
 
-                FlowSettingDto flowSettingDto = JsonUtil.parseObject(process.getSettings(), FlowSettingDto.class);
-                FlowSettingDto.DbRecord dbRecord = null;
-                if (flowSettingDto != null) {
-                    dbRecord = flowSettingDto.getDbRecord();
-                }
-                if (dbRecord == null || !dbRecord.getEnable()) {
-                    handleDbTable(processVO, p.getUniqueId(), false);
-                } else {
-                    handleDbTable(processVO, p.getUniqueId(), true);
-
-                }
             } else {
-                handleDbTable(processVO, p.getUniqueId(), false);
+                DbUtil.createDbTable(formItemVOS, p.getUniqueId(), p.getName());
             }
         }
         return com.cxygzl.common.dto.R.success();
     }
 
-    /**
-     * 创建数据库表--记录数据
-     *
-     * @param processVO
-     * @param uniqueId
-     */
-    private void handleDbTable(ProcessVO processVO, String uniqueId, boolean oldEnable) {
-        try {
-            FlowSettingDto flowSettingDto = JsonUtil.parseObject(processVO.getSettings(), FlowSettingDto.class);
-            FlowSettingDto.DbRecord dbRecord = flowSettingDto.getDbRecord();
-            if (dbRecord == null || !dbRecord.getEnable()) {
-                if (oldEnable) {
-                    log.info("删除数据库表：tb_{}", uniqueId);
-                    Table table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId), false); //false表示不加载表结构，只简单查询表名
-                    anylineService.ddl().drop(table);
-                }
-
-                return;
-            }
 
 
-            //根据不同数据库长度精度有可能忽略
-            List<FormItemVO> formItemVOS = JsonUtil.parseList(processVO.getFormItems(), FormItemVO.class);
-            Table table = FormStrategyFactory.buildDDLSql(formItemVOS, uniqueId, processVO.getName());
-            anylineService.ddl().create(table);
-        } catch (Exception e) {
-            log.error("Error", e);
-        }
-    }
+
 
     /**
      * 编辑表单
@@ -560,18 +548,20 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     /**
      * 查询数据列表
      *
-     * @param pageDto
+     * @param param
      * @return
      */
     @Override
-    public R queryDataList(ProcessDataQueryVO pageDto) {
+    public R queryDataList(Map param) {
+
+        String flowId = MapUtil.getStr(param, "flowId");
 
         Map dataMap = new HashMap();
 
-        Process process = getByFlowId(pageDto.getFlowId());
+        Process process = getByFlowId(flowId);
 
         String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
         {
             List headList = new ArrayList();
             {
@@ -595,6 +585,20 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                         .set("type", "index")
                 );
             }
+            {
+                headList.add(Dict.create()
+                        .set("id", "status")
+                        .set("name", "状态")
+                        .set("type", "index")
+                );
+            }
+            {
+                headList.add(Dict.create()
+                        .set("id", "result")
+                        .set("name", "审批结果")
+                        .set("type", "index")
+                );
+            }
             for (FormItemVO formItemVO : formItemVOList) {
                 Dict set = Dict.create()
                         .set("id", formItemVO.getId())
@@ -605,18 +609,207 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             dataMap.put("headList", headList);
         }
 
+        {
+            //拼装条件
+            List conditionList = new ArrayList();
+            {
+                Dict set = Dict.create()
+                        .set("id", "user_id")
+                        .set("name", "发起人")
+                        .set("type", FormTypeEnum.SELECT_MULTI_USER.getType());
+                conditionList.add(set);
+            }
+
+            {
+
+                List options = new ArrayList();
+                for (ProcessInstanceRecordStatusEnum value : ProcessInstanceRecordStatusEnum.values()) {
+                    SelectValue selectValue = new SelectValue();
+                    selectValue.setKey(String.valueOf(value.getCode()));
+                    selectValue.setValue(value.getName());
+                    options.add(selectValue);
+                }
+
+                Dict set = Dict.create()
+                        .set("id", "status")
+                        .set("name", "状态")
+                        .set("options", options)
+                        .set("type", FormTypeEnum.MULTI_SELECT.getType());
+                conditionList.add(set);
+            }
+
+
+            {
+                List options = new ArrayList();
+                for (ApproveResultEnum value : ApproveResultEnum.values()) {
+                    SelectValue selectValue = new SelectValue();
+                    selectValue.setKey(String.valueOf(value.getValue()));
+                    selectValue.setValue(value.getLabel());
+                    options.add(selectValue);
+                }
+
+                Dict set = Dict.create()
+                        .set("id", "result")
+                        .set("name", "审批结果")
+                        .set("options", options)
+                        .set("type", FormTypeEnum.MULTI_SELECT.getType());
+                conditionList.add(set);
+            }
+            for (FormItemVO formItemVO : formItemVOList) {
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType()
+                )) {
+                    //单选多选
+
+                    Dict set = Dict.create()
+                            .set("id", formItemVO.getId())
+                            .set("name", formItemVO.getName())
+                            .set("options", formItemVO.getProps().getOptions())
+                            .set("type", FormTypeEnum.MULTI_SELECT.getType());
+                    conditionList.add(set);
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getType()
+                )) {
+                    //人员
+
+                    Dict set = Dict.create()
+                            .set("id", formItemVO.getId())
+                            .set("name", formItemVO.getName())
+                            .set("type", FormTypeEnum.SELECT_MULTI_USER.getType());
+                    conditionList.add(set);
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType()
+                )) {
+                    //部门
+
+                    Dict set = Dict.create()
+                            .set("id", formItemVO.getId())
+                            .set("name", formItemVO.getName())
+                            .set("type", FormTypeEnum.SELECT_MULTI_DEPT.getType());
+                    conditionList.add(set);
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType(), FormTypeEnum.DATE_TIME.getType()
+
+                )) {
+                    //日期
+
+                    Dict set = Dict.create()
+                            .set("id", formItemVO.getId())
+                            .set("name", formItemVO.getName())
+                            .set("type", formItemVO.getType());
+                    conditionList.add(set);
+                }
+            }
+            dataMap.put("conditionList", conditionList);
+        }
+        Integer pageNum = MapUtil.getInt(param, "pageNum");
+        Integer pageSize = MapUtil.getInt(param, "pageSize");
         String uniqueId = process.getUniqueId();
-        PageNavi navi = new DefaultPageNavi(pageDto.getPageNum(), pageDto.getPageSize());
+        PageNavi navi = new DefaultPageNavi(pageNum, pageSize);
 
 
-        DataSet dataSet = anylineService.querys(StrUtil.format("tb_{}", uniqueId), navi, "order by create_time desc");
+        //处理sql条件
+
+        List<String> queryConditionList = new ArrayList<>();
+
+        for (Object key : param.keySet()) {
+            String k = key.toString();
+            if (StrUtil.equalsAny(k, "pageNum", "pageSize")) {
+                continue;
+            }
+            Object o = param.get(k);
+            if (o == null) {
+                continue;
+            }
+            if (StrUtil.equalsAny(k, "user_id")) {
+
+                List<NodeUser> nodeUserList = Convert.toList(NodeUser.class, o);
+
+                if (CollUtil.isNotEmpty(nodeUserList)) {
+                    String collect = nodeUserList.stream().map(w -> StrUtil.format("'{}'", w.getId())).collect(Collectors.joining(","));
+                    queryConditionList.add(StrUtil.format("{} in({})", k, collect));
+
+                }
+
+            } else if (StrUtil.equalsAny(k, "status", "result")) {
+
+                List<String> nodeUserList = Convert.toList(String.class, o);
+
+                if (CollUtil.isNotEmpty(nodeUserList)) {
+                    String collect = nodeUserList.stream().collect(Collectors.joining(","));
+                    queryConditionList.add(StrUtil.format("{} in({})", k, collect));
+
+                }
+
+            } else {
+                FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), k)).findFirst().orElse(null);
+
+                if (formItemVO == null) {
+                    continue;
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType()
+                )) {
+                    //多选
+                    List<String> nodeUserList = Convert.toList(String.class, o);
+
+                    if (CollUtil.isNotEmpty(nodeUserList)) {
+                        String collect = nodeUserList.stream().collect(Collectors.joining(","));
+                        queryConditionList.add(StrUtil.format("{}_key in({})", k, collect));
+
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getType(),
+                        FormTypeEnum.SELECT_DEPT.getType()
+                )) {
+
+                    List<NodeUser> nodeUserList = Convert.toList(NodeUser.class, o);
+
+                    if (CollUtil.isNotEmpty(nodeUserList)) {
+                        String collect = nodeUserList.stream().map(w -> StrUtil.format("'{}'", w.getId())).collect(Collectors.joining(","));
+                        queryConditionList.add(StrUtil.format("{}_id in({})", k, collect));
+
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType(), FormTypeEnum.DATE_TIME.getType()
+                )) {
+                    List<String> list = Convert.toList(String.class, o);
+
+
+                    if (CollUtil.isNotEmpty(list)) {
+                        queryConditionList.add(StrUtil.format("{} >=('{}')", k, list.get(0)));
+                        queryConditionList.add(StrUtil.format("{} <=('{}')", k, list.get(1)));
+
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getType()
+                )) {
+                    List<String> list = Convert.toList(String.class, o);
+
+
+                    if (CollUtil.isNotEmpty(list)) {
+                        queryConditionList.add(StrUtil.format("{}_db >=('2000-01-01 {}')", k, list.get(0)));
+                        queryConditionList.add(StrUtil.format("{}_db <=('2000-01-01 {}')", k, list.get(1)));
+
+                    }
+                }
+
+            }
+        }
+
+        queryConditionList.add("order by create_time desc");
+
+        DataSet dataSet = anylineService.querys(StrUtil.format("tb_{}", uniqueId), navi,
+                ArrayUtil.toArray(queryConditionList, String.class)
+        );
         List<DataRow> rows = dataSet.getRows();
 
         List records = new ArrayList();
         int index = 1;
         for (DataRow row : rows) {
             Dict dict = Dict.create();
-            dict.set("index", (pageDto.getPageNum() - 1) * pageDto.getPageSize() + index);
+            dict.set("index", (pageNum - 1) * pageSize + index);
+            dict.set("status", row.get("status"));
+            dict.set("result", row.get("result"));
+
             for (FormItemVO formItemVO : formItemVOList) {
                 dict.set(formItemVO.getId(), row.get(formItemVO.getId()));
                 if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
@@ -640,7 +833,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                     }
                     Object v = row.get(formItemVO.getId());
                     List<JSONObject> jsonArray = v == null ? new ArrayList<>() :
-                            (v instanceof String ? JsonUtil.parseJsonObjectList(v.toString()) : JsonUtil.parseJsonObjectList(JsonUtil.toJSONString(v)));
+                            (v instanceof String ? JsonUtil.parseArray(v.toString()) : JsonUtil.parseArray(JsonUtil.toJSONString(v)));
 
                     int subIndex = 1;
                     for (Object o : jsonArray) {
@@ -689,7 +882,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         Process process = getByFlowId(pageDto.getFlowId());
 
         String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
 
         //记录每个序号占用的行数

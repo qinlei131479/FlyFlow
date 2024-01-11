@@ -94,7 +94,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             return null;
         }
 
-        List<JSONObject> jsonArray = JsonUtil.parseJsonObjectList(JsonUtil.toJSONString(value));
+        List<JSONObject> jsonArray = JsonUtil.parseArray(JsonUtil.toJSONString(value));
 
         Object propsValue = formItemVO.getProps().getValue();
 

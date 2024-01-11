@@ -132,7 +132,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //判断字段格式
         String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOS = JsonUtil.parseList(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
         R checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
         if(!checkValueResult.isOk()){
             return R.fail(checkValueResult.getMsg());
@@ -484,6 +484,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set(processInstanceParamDto.getCancel(), ProcessInstanceRecord::getResult, ApproveResultEnum.CANCEL.getValue())
                 .set(!processInstanceParamDto.getCancel(), ProcessInstanceRecord::getResult, processInstanceParamDto.getResult())
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceParamDto.getProcessInstanceId())
+                .eq(ProcessInstanceRecord::getTenantId, processInstanceParamDto.getTenantId())
                 .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getCode())
                 .update(new ProcessInstanceRecord());
 
@@ -495,26 +496,25 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
 
-        //保存数据到数据库
-        try {
-            String flowId = processInstanceParamDto.getFlowId();
-            Process process = processService.getByFlowId(flowId);
-            String settings = process.getSettings();
-            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
-            if (flowSettingDto.getDbRecord() != null && flowSettingDto.getDbRecord().getEnable()) {
+        // 流程结束 修改状态
+        String flowId = processInstanceParamDto.getFlowId();
+        Process process = processService.getByFlowId(flowId);
 
-                String formItems = process.getFormItems();
-                List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
-                DataRow dataRow = FormStrategyFactory.buildInsertSql(formItemVOList, flowId, processInstanceParamDto.getProcessInstanceId(),
-                        processInstanceParamDto.getParamMap());
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceParamDto.getProcessInstanceId())
+                .eq(ProcessInstanceRecord::getTenantId, processInstanceParamDto.getTenantId()).one();
 
-                anylineService.insert(StrUtil.format("tb_{}", process.getUniqueId()), dataRow);
-            }
-        } catch (Exception e) {
-            log.error("Error", e);
-        }
+        DataRow dataRow = anylineService.query(StrUtil.format("tb_{}", process.getUniqueId()),
+                StrUtil.format("process_instance_id:{}",processInstanceParamDto.getProcessInstanceId()),
+                StrUtil.format("tenant_id:{}",processInstanceParamDto.getTenantId())
+        );
 
-
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+         FormStrategyFactory.buildUpdateSql(formItemVOList,
+                processInstanceParamDto.getParamMap(),processInstanceRecord.getStatus(),
+                processInstanceRecord.getResult(),dataRow
+              );
+        anylineService.update(dataRow);
         return com.cxygzl.common.dto.R.success();
     }
 
@@ -848,7 +848,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     private List<Dict> getFormValueShowList(Process process, String flowId, String nodeId, Map<String, Object> paramMap) {
         String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
         Map<String, String> formPermMap = new HashMap<>();
 
@@ -1016,7 +1016,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         //计算需要几行
         Process process = processService.getByFlowId(processInstanceRecord.getFlowId());
         String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
         //需要表格内部换行的
         Set<Integer> brColList = new LinkedHashSet<>();
@@ -1139,7 +1139,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             String flowId = exportDataVo.getFlowId();
             Process process = processService.getByFlowId(flowId);
             String formItems = process.getFormItems();
-            List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
+            List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
             String flowUniqueFormId = FormUtil.getFlowUniqueFormId(formItemVOList);
             exportDataVo.setUniqueFormId(flowUniqueFormId);
             records.add(exportDataVo);

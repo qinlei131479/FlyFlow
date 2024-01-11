@@ -236,7 +236,7 @@ public class TestController {
         data.put("perm","E");
         List<SelectValue> selectValueList=new ArrayList<>();
         if(StrUtil.isNotBlank(selectVal)){
-            List<SelectValue> t = JsonUtil.parseList(selectVal, SelectValue.class);
+            List<SelectValue> t = JsonUtil.parseArray(selectVal, SelectValue.class);
             selectValueList.addAll(t);
         }
         if(number>10){

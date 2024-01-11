@@ -61,7 +61,7 @@ public class MultiInstanceHandler {
 
         //发起人
         Object rootUserObj = execution.getVariable(ProcessInstanceConstant.VariableKey.STARTER);
-        NodeUser rootUser = JsonUtil.parseList(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
         String rootUserId = rootUser.getId();
 
         //节点数据
@@ -165,7 +165,7 @@ public class MultiInstanceHandler {
             //默认值
             String format = StrUtil.format("{}_assignee_default_list", nodeId);
             Object variable = execution.getVariable(format);
-            List<NodeUser> nodeUserDtos = JsonUtil.parseList(JsonUtil.toJSONString(variable), NodeUser.class);
+            List<NodeUser> nodeUserDtos = JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class);
             if (CollUtil.isNotEmpty(nodeUserDtos)) {
                 List<String> collect = nodeUserDtos.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
                 assignSet.addAll(collect);
@@ -237,7 +237,7 @@ public class MultiInstanceHandler {
 
         //发起人
         Object rootUserObj = execution.getVariable(ProcessInstanceConstant.VariableKey.STARTER);
-        NodeUser rootUser = JsonUtil.parseList(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
         assignList.add(rootUser.getId());
 
         return assignList;

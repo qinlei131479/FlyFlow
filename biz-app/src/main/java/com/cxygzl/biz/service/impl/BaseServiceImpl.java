@@ -156,7 +156,7 @@ public class BaseServiceImpl implements IBaseService {
 //        List<Tree<String>> treeList = TreeUtil.build(nodeList, "000000");
 
 
-        return R.success(JsonUtil.parseJsonObjectList(json));
+        return R.success(JsonUtil.parseArray(json));
     }
 
     /**
@@ -457,7 +457,7 @@ public class BaseServiceImpl implements IBaseService {
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId);
         String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
             if (formItemVO.getPrintable() != null && !formItemVO.getPrintable()) {
                 continue;

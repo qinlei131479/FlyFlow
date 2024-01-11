@@ -11,6 +11,7 @@ import org.anyline.entity.OriginalDataRow;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Table;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -52,12 +53,17 @@ public class FormStrategyFactory {
     public static Table buildDDLSql(List<FormItemVO> formItemVOList, String uniqueId, String processName) {
 
         Table table = new Table(StrUtil.format("tb_{}", uniqueId));
+        table.setComment(processName);
         table.addColumn("id", "bigint").setPrimaryKey(true).setComment("id主键");
         table.addColumn("create_time", "datetime").setComment("创建时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
         table.addColumn("update_time", "datetime").setComment("修改时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
         table.addColumn("del_flag", "tinyint").setComment("是否删除").setPrecision(1).setDefaultValue(0);
         table.addColumn("process_instance_id", "varchar").setComment("流程实例id").setPrecision(100).setNullable(false);
         table.addColumn("flow_id", "varchar").setPrecision(100).setComment("流程id").setNullable(false);
+        table.addColumn("tenant_id", "varchar").setComment("租户id").setPrecision(100).setNullable(false);
+        table.addColumn("user_id", "varchar").setComment("发起人id").setPrecision(100).setNullable(false);
+        table.addColumn("status", "int").setPrecision(11).setComment("流程状态").setNullable(false);
+        table.addColumn("result", "int").setPrecision(11).setComment("流程结果").setNullable(true);
 
 
         for (FormItemVO formItemVO : formItemVOList) {
@@ -106,10 +112,14 @@ public class FormStrategyFactory {
      * @param flowId
      * @param processInstanceId
      * @param paramMap
+     * @param tenantId
+     * @param processInstanceStatus
+     * @param userId
      * @return
      */
     public static DataRow buildInsertSql(List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
-                                         Map<String, Object> paramMap) {
+                                         Map<String, Object> paramMap,String tenantId,int processInstanceStatus,
+                                         String userId) {
         DataRow dataRow = new OriginalDataRow();
 
         for (FormItemVO formItemVO : formItemVOList) {
@@ -144,9 +154,58 @@ public class FormStrategyFactory {
         dataRow.put("id", snowflakeNextId);
         dataRow.put("process_instance_id", processInstanceId);
         dataRow.put("flow_id", flowId);
+        dataRow.put("tenant_id", tenantId);
+        dataRow.put("user_id", userId);
+        dataRow.put("status", processInstanceStatus);
 
 
         return dataRow;
+    }
+
+    /**
+     * 构建修改的sql'语句
+     *
+     * @param formItemVOList
+     * @param paramMap
+     * @param processInstanceStatus
+     * @param result
+     * @return
+     */
+    public static void buildUpdateSql(List<FormItemVO> formItemVOList,
+                                         Map<String, Object> paramMap,int processInstanceStatus,int result,
+                                         DataRow dataRow) {
+
+        for (FormItemVO formItemVO : formItemVOList) {
+            Object value = paramMap.get(formItemVO.getId());
+            if (value == null || StrUtil.isBlankIfStr(value)) {
+                continue;
+            }
+
+            FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+            if (strategy == null) {
+                continue;
+            }
+            List<String> fieldList = strategy.getDbInsertField(formItemVO);
+            List<String> valueList = strategy.getDbInsertValue(formItemVO,
+                    value);
+
+            if (CollUtil.isEmpty(valueList)) {
+                continue;
+            }
+
+            int index = 0;
+            for (String s : fieldList) {
+                dataRow.set(s, valueList.get(index));
+                index++;
+            }
+
+
+        }
+
+        dataRow.set("status", processInstanceStatus);
+        dataRow.set("result",result );
+        dataRow.set("update_time",new Date());
+
     }
 
     /**
