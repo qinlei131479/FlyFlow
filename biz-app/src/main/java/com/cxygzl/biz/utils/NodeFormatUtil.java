@@ -145,7 +145,7 @@ public class NodeFormatUtil {
                 if (variable == null) {
                     variable = new ArrayList<>();
                 }
-                List<NodeUser> nodeUserDtos = JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class);
+                List<NodeUser> nodeUserDtos = JsonUtil.parseList(JsonUtil.toJSONString(variable), NodeUser.class);
 
                 List<String> collect = nodeUserDtos.stream().map(w -> (w.getId())).collect(Collectors.toList());
                 for (String aLong : collect) {
@@ -168,7 +168,7 @@ public class NodeFormatUtil {
                 if (o != null) {
                     String jsonString = JsonUtil.toJSONString(o);
                     if (StrUtil.isNotBlank(jsonString)) {
-                        List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
+                        List<NodeUser> nodeUserDtoList = JsonUtil.parseList(jsonString, NodeUser.class);
                         List<String> userIdList =
                                 nodeUserDtoList.stream().map(w -> (w.getId())).collect(Collectors.toList());
                         for (String aLong : userIdList) {
@@ -186,7 +186,7 @@ public class NodeFormatUtil {
                 if (o != null) {
                     String jsonString = JsonUtil.toJSONString(o);
                     if (StrUtil.isNotBlank(jsonString)) {
-                        List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
+                        List<NodeUser> nodeUserDtoList = JsonUtil.parseList(jsonString, NodeUser.class);
                         List<String> deptIdList =
                                 nodeUserDtoList.stream().map(w -> (w.getId())).collect(Collectors.toList());
 

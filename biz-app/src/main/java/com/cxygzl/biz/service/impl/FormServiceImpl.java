@@ -74,7 +74,7 @@ public class FormServiceImpl implements IFormService {
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, null,
                         TenantUtil.get());
 
-        List<SelectValue> selectValueList = JsonUtil.parseArray(s, SelectValue.class);
+        List<SelectValue> selectValueList = JsonUtil.parseList(s, SelectValue.class);
 
         if(CollUtil.isEmpty(selectValueList)){
             return R.fail("选择配置格式错误");
@@ -315,7 +315,7 @@ public class FormServiceImpl implements IFormService {
         Map<String, String> formPerms = node.getFormPerms();
 
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseList(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
 
@@ -395,7 +395,7 @@ public class FormServiceImpl implements IFormService {
         Map<String, String> formPerms1 = nodeDto.getFormPerms();
 
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseList(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
             String id = formItemVO.getId();
             String perm = formPerms1.get(id);
@@ -514,7 +514,7 @@ public class FormServiceImpl implements IFormService {
         Map<String, String> formPerms = node.getFormPerms();
 
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseList(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
 
@@ -632,7 +632,7 @@ public class FormServiceImpl implements IFormService {
 
 
         Map<String, String> formPerms = startNode.getFormPerms();
-        List<FormItemVO> t = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> t = JsonUtil.parseList(formItems, FormItemVO.class);
 
 
         Map<String, Object> processParamMap = new HashMap<>();

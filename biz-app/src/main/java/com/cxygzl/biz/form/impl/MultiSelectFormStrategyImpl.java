@@ -134,7 +134,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
      */
     @Override
     public int length(String s) {
-        List<SelectValue> list = JsonUtil.parseArray(s, SelectValue.class);
+        List<SelectValue> list = JsonUtil.parseList(s, SelectValue.class);
 
         return list.size();
     }
@@ -148,7 +148,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
      */
     @Override
     public String getExcelDataShow(String s, int index) {
-        List<SelectValue> list = JsonUtil.parseArray(s, SelectValue.class);
+        List<SelectValue> list = JsonUtil.parseList(s, SelectValue.class);
 
         return list.get(index).getValue();
     }
@@ -161,7 +161,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
      */
     @Override
     public String getProcessInstanceExcelShow(String s) {
-        List<SelectValue> list = JsonUtil.parseArray(s, SelectValue.class);
+        List<SelectValue> list = JsonUtil.parseList(s, SelectValue.class);
 
         return list.stream().map(w->w.getValue()).collect(Collectors.joining(","));
 

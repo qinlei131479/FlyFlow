@@ -134,7 +134,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
 
                             //发起人
                             Object rootUserObj = processVariables.get(ProcessInstanceConstant.VariableKey.STARTER);
-                            NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+                            NodeUser rootUser = JsonUtil.parseList(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
 
                             MessageDto messageDto = MessageDto.builder()
                                     .userId(task.getAssignee())

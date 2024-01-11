@@ -89,7 +89,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
         Object variable = execution.getVariable(
                 ProcessInstanceConstant.VariableKey.STARTER);
-        String startUserId = (JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class).get(0).getId());
+        String startUserId = (JsonUtil.parseList(JsonUtil.toJSONString(variable), NodeUser.class).get(0).getId());
 
 
         Map<String, Object> variables = execution.getVariables();

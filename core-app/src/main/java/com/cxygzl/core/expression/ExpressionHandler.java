@@ -285,7 +285,7 @@ public class ExpressionHandler {
     }
 
     public boolean selectHandler(String key, Map<String, Object> execution, String param, String symbol) {
-        List<SelectValue> paramObjList = JsonUtil.parseArray(EscapeUtil.unescape(param), SelectValue.class);
+        List<SelectValue> paramObjList = JsonUtil.parseList(EscapeUtil.unescape(param), SelectValue.class);
         List<String> paramList = paramObjList.stream().map(w -> w.getKey()).collect(Collectors.toList());
         Object value = execution.get(key);
 
@@ -590,14 +590,14 @@ public class ExpressionHandler {
         }
 
         //表单值
-        List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
+        List<NodeUser> nodeUserDtoList = JsonUtil.parseList(jsonString, NodeUser.class);
         if (CollUtil.isEmpty(nodeUserDtoList) || nodeUserDtoList.size() != 1) {
             return false;
         }
         NodeUser nodeUserDto = nodeUserDtoList.get(0);
 
         //参数
-        List<NodeUser> paramDeptList = JsonUtil.parseArray(param, NodeUser.class);
+        List<NodeUser> paramDeptList = JsonUtil.parseList(param, NodeUser.class);
         List<String> deptIdList = paramDeptList.stream().map(w -> (w.getId())).collect(Collectors.toList());
 
         String deptId = nodeUserDto.getId();
@@ -678,7 +678,7 @@ public class ExpressionHandler {
                                String userKey,String tenantId) {
 
         param1 = EscapeUtil.unescape(param1);
-        Object o = JsonUtil.parseArray(param1, Object.class).get(0);
+        Object o = JsonUtil.parseList(param1, Object.class).get(0);
 
 
         Object value = execution.get(key);
@@ -707,7 +707,7 @@ public class ExpressionHandler {
         }
 
         //表单值
-        List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
+        List<NodeUser> nodeUserDtoList = JsonUtil.parseList(jsonString, NodeUser.class);
         if (CollUtil.isEmpty(nodeUserDtoList) || nodeUserDtoList.size() != 1) {
             return false;
         }
@@ -717,7 +717,7 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.RANGE_USER, userKey)) {
             //参数
-            List<NodeUser> paramDeptList = JsonUtil.parseArray(JsonUtil.toJSONString(o), NodeUser.class);
+            List<NodeUser> paramDeptList = JsonUtil.parseList(JsonUtil.toJSONString(o), NodeUser.class);
 
             List<String> userIdList = paramDeptList.stream().filter(w -> StrUtil.equals(w.getType(),
                     NodeUserTypeEnum.USER.getKey())).map(w -> (w.getId())).collect(Collectors.toList());
@@ -767,7 +767,7 @@ public class ExpressionHandler {
             // 角色
 
             //参数
-            List<NodeUser> paramList = JsonUtil.parseArray(JsonUtil.toJSONString(o), NodeUser.class);
+            List<NodeUser> paramList = JsonUtil.parseList(JsonUtil.toJSONString(o), NodeUser.class);
             //当前用户
             String userId = nodeUserDto.getId();
 
@@ -806,11 +806,23 @@ public class ExpressionHandler {
             return dateTimeHandler(userKey, symbol, Convert.toStr(o), userValue, "HH-mm-ss");
         }
 
-        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.SINGLE_SELECT.getType())) {
+        //单选
+        if (StrUtil.equalsAny(userFieldDto.getType(), FormTypeEnum.SINGLE_SELECT.getType())) {
             List<SelectValue> selectValueList = BeanUtil.copyToList(Convert.toList(o), SelectValue.class);
 
             return selectHandler((userValue == null || StrUtil.isBlankIfStr(userValue)) ? new ArrayList<>() :
-                            CollUtil.newArrayList(userValue),
+                            (CollUtil.newArrayList(userValue)),
+                    CollUtil.isEmpty(selectValueList) ? null :
+                            selectValueList.stream().map(w -> w.getKey()).collect(Collectors.toList()), symbol);
+        }
+
+        //多选
+        if (StrUtil.equalsAny(userFieldDto.getType(),
+                FormTypeEnum.MULTI_SELECT.getType())) {
+            List<SelectValue> selectValueList = BeanUtil.copyToList(Convert.toList(o), SelectValue.class);
+
+            return selectHandler((userValue == null || StrUtil.isBlankIfStr(userValue)) ? new ArrayList<>() :
+                            (JsonUtil.parseArray(Convert.toStr(userValue))),
                     CollUtil.isEmpty(selectValueList) ? null :
                             selectValueList.stream().map(w -> w.getKey()).collect(Collectors.toList()), symbol);
         }

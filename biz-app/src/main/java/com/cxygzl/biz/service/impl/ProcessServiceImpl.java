@@ -176,7 +176,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
 
         Map<String, String> formPerms = startNode.getFormPerms();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
 
         for (FormItemVO formItemVO : formItemVOList) {
             String perm = MapUtil.getStr(formPerms, formItemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
@@ -353,8 +353,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         Node node = JsonUtil.parseObject(processStr, Node.class);
         NodeUtil.handleParentId(node, null);
-        com.cxygzl.biz.utils.NodeUtil.handleStarterNode(node, JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class));
-        com.cxygzl.biz.utils.NodeUtil.handleApproveForm(node, JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class));
+        com.cxygzl.biz.utils.NodeUtil.handleStarterNode(node, JsonUtil.parseList(processVO.getFormItems(), FormItemVO.class));
+        com.cxygzl.biz.utils.NodeUtil.handleApproveForm(node, JsonUtil.parseList(processVO.getFormItems(), FormItemVO.class));
         com.cxygzl.biz.utils.NodeUtil.handleApprove(node);
 
 
@@ -375,7 +375,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
 
 
-        NodeUser nodeUser = JsonUtil.parseArray(processVO.getAdmin(), NodeUser.class).get(0);
+        NodeUser nodeUser = JsonUtil.parseList(processVO.getAdmin(), NodeUser.class).get(0);
 
         if (StrUtil.isNotBlank(processVO.getFlowId())) {
 
@@ -480,7 +480,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
 
         //创建第三方对接流程
-        ApiStrategyFactory.getStrategy().createProcess(CreateProcessDto.builder().oriFlowId(processVO.getFlowId()).flowId(flowId).name(processVO.getName()).description(processVO.getRemark()).formItemVOList(JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class)).build());
+        ApiStrategyFactory.getStrategy().createProcess(CreateProcessDto.builder().oriFlowId(processVO.getFlowId()).flowId(flowId).name(processVO.getName()).description(processVO.getRemark()).formItemVOList(JsonUtil.parseList(processVO.getFormItems(), FormItemVO.class)).build());
 
         //建立数据库表
         {
@@ -527,7 +527,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
 
             //根据不同数据库长度精度有可能忽略
-            List<FormItemVO> formItemVOS = JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class);
+            List<FormItemVO> formItemVOS = JsonUtil.parseList(processVO.getFormItems(), FormItemVO.class);
             Table table = FormStrategyFactory.buildDDLSql(formItemVOS, uniqueId, processVO.getName());
             anylineService.ddl().create(table);
         } catch (Exception e) {
@@ -571,7 +571,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         Process process = getByFlowId(pageDto.getFlowId());
 
         String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
         {
             List headList = new ArrayList();
             {
@@ -640,7 +640,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                     }
                     Object v = row.get(formItemVO.getId());
                     List<JSONObject> jsonArray = v == null ? new ArrayList<>() :
-                            (v instanceof String ? JsonUtil.parseArray(v.toString()) : JsonUtil.parseArray(JsonUtil.toJSONString(v)));
+                            (v instanceof String ? JsonUtil.parseJsonObjectList(v.toString()) : JsonUtil.parseJsonObjectList(JsonUtil.toJSONString(v)));
 
                     int subIndex = 1;
                     for (Object o : jsonArray) {
@@ -689,7 +689,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         Process process = getByFlowId(pageDto.getFlowId());
 
         String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = JsonUtil.parseList(formItems, FormItemVO.class);
 
 
         //记录每个序号占用的行数

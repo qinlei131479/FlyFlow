@@ -36,7 +36,7 @@ public class AssignUserSelfSelectStrategyImpl implements InitializingBean, Assig
         if (variable == null) {
             return assignList;
         }
-        List<NodeUser> nodeUserDtos = JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class);
+        List<NodeUser> nodeUserDtos = JsonUtil.parseList(JsonUtil.toJSONString(variable), NodeUser.class);
 
         List<String> collect = nodeUserDtos.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
 

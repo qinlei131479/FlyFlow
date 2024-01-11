@@ -3,6 +3,7 @@ package com.cxygzl.common.utils;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import lombok.SneakyThrows;
 
@@ -12,13 +13,19 @@ public class JsonUtil {
 
 
     @SneakyThrows
-    public static <T> List<T> parseArray(String json, Class<T> tClass) {
+    public static <T> List<T> parseList(String json, Class<T> tClass) {
         return JSON.parseArray(json, tClass);
     }
 
     @SneakyThrows
-    public static List<JSONObject> parseArray(String json) {
+    public static List<JSONObject> parseJsonObjectList(String json) {
         return JSON.parseArray(json, JSONObject.class);
+    }
+
+    @SneakyThrows
+    public static JSONArray parseArray(String json) {
+        return JSON.parseArray(json);
+
     }
 
     @SneakyThrows

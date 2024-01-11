@@ -398,7 +398,7 @@ public class RemoteServiceImpl implements IRemoteService {
                         .processInstanceId(processInstanceRecordParamDto.getProcessInstanceId())
                         .userId(processInstanceRecordParamDto.getUserId())
                         .flowId(process.getFlowId())
-                        .formItemVOList(JsonUtil.parseArray(process.getFormItems(), FormItemVO.class))
+                        .formItemVOList(JsonUtil.parseList(process.getFormItems(), FormItemVO.class))
                         .valueMap(valueMap).build();
         ApiStrategyFactory.getStrategy().startProcess(processDto);
 

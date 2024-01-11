@@ -140,7 +140,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public int length(String s) {
-        List<NodeUser> nodeUserList = JsonUtil.parseArray(s, NodeUser.class);
+        List<NodeUser> nodeUserList = JsonUtil.parseList(s, NodeUser.class);
 
         return nodeUserList.size();
     }
@@ -154,7 +154,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public String getExcelDataShow(String s, int index) {
-        List<NodeUser> nodeUserList = JsonUtil.parseArray(s, NodeUser.class);
+        List<NodeUser> nodeUserList = JsonUtil.parseList(s, NodeUser.class);
 
         return nodeUserList.get(index).getName();
     }
@@ -167,7 +167,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public String getProcessInstanceExcelShow(String s) {
-        List<NodeUser> nodeUserList = JsonUtil.parseArray(s, NodeUser.class);
+        List<NodeUser> nodeUserList = JsonUtil.parseList(s, NodeUser.class);
         return nodeUserList.stream().map(w->w.getName()).collect(Collectors.joining(","));
     }
 }

@@ -134,7 +134,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
      */
     @Override
     public int length(String s) {
-        List<RelatedProcessValue> list = JsonUtil.parseArray(s, RelatedProcessValue.class);
+        List<RelatedProcessValue> list = JsonUtil.parseList(s, RelatedProcessValue.class);
 
         return list.size();
     }
@@ -148,7 +148,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
      */
     @Override
     public String getExcelDataShow(String s, int index) {
-        List<RelatedProcessValue> list = JsonUtil.parseArray(s, RelatedProcessValue.class);
+        List<RelatedProcessValue> list = JsonUtil.parseList(s, RelatedProcessValue.class);
 
         return list.get(index).getProcessName();
     }
@@ -161,7 +161,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
      */
     @Override
     public String getProcessInstanceExcelShow(String s) {
-        List<RelatedProcessValue> list = JsonUtil.parseArray(s, RelatedProcessValue.class);
+        List<RelatedProcessValue> list = JsonUtil.parseList(s, RelatedProcessValue.class);
 
         return list.stream().map(w->w.getProcessName()).collect(Collectors.joining(","));
 

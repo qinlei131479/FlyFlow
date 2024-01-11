@@ -40,7 +40,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
     public List<String> loadUserIdListByRoleIdList(List<String> roleIdList) {
 
         String post = CoreHttpUtil.post(roleIdList, "/test/net/loadUserIdListByRoleIdList");
-        return JsonUtil.parseArray(post,String.class);
+        return JsonUtil.parseList(post,String.class);
 
 
     }
@@ -64,7 +64,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
     @Override
     public List<RoleDto> loadAllRole() {
         String post = CoreHttpUtil.get( "/test/net/loadUserIdListByRoleIdList");
-        return JsonUtil.parseArray(post,RoleDto.class);
+        return JsonUtil.parseList(post,RoleDto.class);
     }
 
     /**
@@ -77,7 +77,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
     @Override
     public List<String> loadUserIdListByDeptIdList(List<String> deptIdList) {
         String post = CoreHttpUtil.post(deptIdList, "/test/net/loadUserIdListByDeptIdList");
-        return JsonUtil.parseArray(post,String.class);
+        return JsonUtil.parseList(post,String.class);
     }
 
     /**
@@ -88,7 +88,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
     @Override
     public List<DeptDto> loadAllDept(String parentDeptId) {
         String post = CoreHttpUtil.get( "/test/net/loadAllDept?parentDeptId="+(parentDeptId==null?"":parentDeptId));
-        return JsonUtil.parseArray(post,DeptDto.class);
+        return JsonUtil.parseList(post,DeptDto.class);
     }
 
     /**
@@ -100,7 +100,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
     @Override
     public List<UserDto> loadUserByDept(String deptId) {
         String post = CoreHttpUtil.get( "/test/net/loadUserByDept?deptId="+deptId);
-        return JsonUtil.parseArray(post, UserDto.class);
+        return JsonUtil.parseList(post, UserDto.class);
     }
 
     /**
@@ -140,7 +140,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
     @Override
     public List<UserDto> searchUser(String name) {
         String post = CoreHttpUtil.get( "/test/net/searchUser?name="+name);
-        return JsonUtil.parseArray(post,UserDto.class);
+        return JsonUtil.parseList(post,UserDto.class);
     }
 
     /**
@@ -151,7 +151,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
     @Override
     public List<UserFieldDto> queryUserFieldList() {
         String post = CoreHttpUtil.get( "/test/net/queryUserFieldList");
-        return JsonUtil.parseArray(post,UserFieldDto.class);
+        return JsonUtil.parseList(post,UserFieldDto.class);
     }
 
     /**
