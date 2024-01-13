@@ -2,6 +2,8 @@ package com.cxygzl.common.constants;
 
 import lombok.Getter;
 
+import java.util.Arrays;
+
 /**
  * 审批结果
  */
@@ -14,7 +16,9 @@ public enum ApproveResultEnum implements IBaseEnum<Integer> {
 
     ;
 
-
+    public static ApproveResultEnum get(int code){
+        return Arrays.stream(ApproveResultEnum.values()).filter(w->w.getValue()==code).findAny().get();
+    }
 
     ApproveResultEnum(String label, int value) {
         this.label = label;

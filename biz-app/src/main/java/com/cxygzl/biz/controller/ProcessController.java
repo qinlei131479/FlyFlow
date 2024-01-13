@@ -2,7 +2,6 @@ package com.cxygzl.biz.controller;
 
 import com.cxygzl.biz.constants.ValidGroup;
 import com.cxygzl.biz.service.IProcessService;
-import com.cxygzl.biz.vo.ProcessDataQueryVO;
 import com.cxygzl.biz.vo.ProcessVO;
 import com.cxygzl.common.dto.R;
 import io.swagger.annotations.Api;
@@ -13,7 +12,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.Map;
 
 /**
  * 流程接口
@@ -103,31 +101,7 @@ public class ProcessController {
                  @RequestParam(required = false) Long groupId){
         return processService.update(flowId, type, groupId);
     }
-    /**
-     * 查询数据报表
-     * @param param
-     * @return
-     */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessDataQueryVO", name = "pageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "查询数据报表", notes = "查询数据报表", httpMethod = "POST")
-    @PostMapping("queryDataList")
-    public R queryDataList(@RequestBody Map param){
-        return processService.queryDataList(param);
-    }
-    /**
-     * 导出数据报表
-     * @param pageDto
-     * @return 文件url
-     */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessDataQueryVO", name = "pageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "导出数据报表", notes = "导出数据报表", httpMethod = "POST")
-    @PostMapping("exportDataList")
-    public R<String> exportDataList(@RequestBody ProcessDataQueryVO pageDto){
-        return processService.exportDataList(pageDto);
-    }
+
+
 
 }

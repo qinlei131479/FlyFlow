@@ -2,12 +2,10 @@ package com.cxygzl.biz.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.cxygzl.biz.entity.Process;
-import com.cxygzl.biz.vo.ProcessDataQueryVO;
 import com.cxygzl.biz.vo.ProcessVO;
 import com.cxygzl.common.dto.R;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * <p>
@@ -67,20 +65,8 @@ public interface IProcessService extends IService<Process> {
      */
     R update(String flowId, String type, Long groupId);
 
-    /**
-     * 查询数据列表
-     *
-     * @param param
-     * @return
-     */
-    R queryDataList(Map param);
 
-    /**
-     * 导出数据报表
-     * @param pageDto
-     * @return
-     */
-    R exportDataList(ProcessDataQueryVO pageDto);
+
 
     /**
      * 查询所有关联的流程id

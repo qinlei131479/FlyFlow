@@ -1,0 +1,704 @@
+package com.cxygzl.biz.service.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Dict;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
+import cn.hutool.poi.excel.ExcelWriter;
+import com.alibaba.fastjson2.JSONObject;
+import com.cxygzl.biz.api.ApiStrategyFactory;
+import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
+import com.cxygzl.biz.entity.Process;
+import com.cxygzl.biz.form.FormStrategyFactory;
+import com.cxygzl.biz.service.IFileService;
+import com.cxygzl.biz.service.IProcessService;
+import com.cxygzl.biz.service.IReportService;
+import com.cxygzl.biz.vo.ExcelPicVo;
+import com.cxygzl.common.constants.ApproveResultEnum;
+import com.cxygzl.common.constants.FormTypeEnum;
+import com.cxygzl.common.dto.R;
+import com.cxygzl.common.dto.flow.FormItemVO;
+import com.cxygzl.common.dto.flow.NodeUser;
+import com.cxygzl.common.dto.flow.SelectValue;
+import com.cxygzl.common.dto.third.UserDto;
+import com.cxygzl.common.utils.JsonUtil;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.anyline.entity.DataRow;
+import org.anyline.entity.DataSet;
+import org.anyline.entity.DefaultPageNavi;
+import org.anyline.entity.PageNavi;
+import org.anyline.service.AnylineService;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+public class ReportServiceImpl implements IReportService {
+
+    @Resource
+    private IProcessService processService;
+
+    @Resource
+    private IFileService fileService;
+
+
+    @Resource
+    public AnylineService anylineService;
+    /**
+     * 查询数据列表
+     *
+     * @param param
+     * @return
+     */
+    @SneakyThrows
+    @Override
+    public R queryDataList(Map param) {
+
+        String flowId = MapUtil.getStr(param, "flowId");
+
+        Map dataMap = new HashMap();
+
+        Process process = processService.getByFlowId(flowId);
+
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+
+        Integer pageNum = MapUtil.getInt(param, "pageNum");
+        Integer pageSize = MapUtil.getInt(param, "pageSize");
+        String uniqueId = process.getUniqueId();
+        PageNavi navi = new DefaultPageNavi(pageNum, pageSize);
+
+
+        //处理sql条件
+
+        List<String> queryConditionList = buildSqlConditionList(param, formItemVOList);
+
+        queryConditionList.add("order by create_time desc");
+
+        DataSet dataSet = anylineService.querys(StrUtil.format("tb_{}", uniqueId), navi,
+                ArrayUtil.toArray(queryConditionList, String.class)
+        );
+        List<DataRow> rows = dataSet.getRows();
+
+        List records = new ArrayList();
+        int index = 1;
+        for (DataRow row : rows) {
+            Dict dict = Dict.create();
+            dict.set("index", (pageNum - 1) * pageSize + index);
+            dict.set("status", row.get("status"));
+            dict.set("result", row.get("result"));
+
+            for (FormItemVO formItemVO : formItemVOList) {
+                dict.set(formItemVO.getId(), row.get(formItemVO.getId()));
+                if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
+                    //明细
+                    Object value = formItemVO.getProps().getValue();
+                    List<FormItemVO> subFormItemVoList = Convert.toList(FormItemVO.class, value);
+                    List headList = new ArrayList();
+                    {
+                        headList.add(Dict.create()
+                                .set("id", "index")
+                                .set("name", "序号")
+                                .set("type", "index")
+                        );
+                    }
+                    for (FormItemVO formItemVOSub : subFormItemVoList) {
+                        Dict set = Dict.create()
+                                .set("id", formItemVOSub.getId())
+                                .set("name", formItemVOSub.getName())
+                                .set("type", formItemVOSub.getType());
+                        headList.add(set);
+                    }
+                    Object v = row.get(formItemVO.getId());
+                    List<JSONObject> jsonArray = v == null ? new ArrayList<>() :
+                            (v instanceof String ? JsonUtil.parseArray(v.toString()) : JsonUtil.parseArray(JsonUtil.toJSONString(v)));
+
+                    int subIndex = 1;
+                    for (Object o : jsonArray) {
+                        JSONObject jsonObject = (JSONObject) o;
+                        jsonObject.put("index", subIndex);
+                        for (Map.Entry<String, Object> entry : jsonObject.entrySet()) {
+                            String key = entry.getKey();
+                            Object value1 = entry.getValue();
+                            if (value1 == null || value1 instanceof String) {
+                                continue;
+                            }
+                            jsonObject.put(key, JsonUtil.toJSONString(value1));
+                        }
+                        subIndex++;
+                    }
+
+                    Dict set = Dict.create().set("headList", headList).set("dataList", jsonArray);
+                    dict.set(formItemVO.getId(), set);
+
+
+                }
+            }
+            Date startTime = row.getDate("create_time");
+            String userId = row.getString("user_id");
+            dict.set("startTime", DateUtil.formatDateTime(startTime));
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+            dict.set("startUserName", user.getName());
+            records.add(dict);
+            index++;
+        }
+        dataMap.put("records", records);
+        dataMap.put("total", dataSet.total());
+        return R.success(dataMap);
+    }
+
+    private static List<String> buildSqlConditionList(Map param, List<FormItemVO> formItemVOList) {
+        List<String> queryConditionList = new ArrayList<>();
+
+        for (Object key : param.keySet()) {
+            String k = key.toString();
+            if (StrUtil.equalsAny(k, "pageNum", "pageSize")) {
+                continue;
+            }
+            Object o = param.get(k);
+            if (o == null) {
+                continue;
+            }
+            if (StrUtil.equalsAny(k, "user_id")) {
+
+                List<NodeUser> nodeUserList = Convert.toList(NodeUser.class, o);
+
+                if (CollUtil.isNotEmpty(nodeUserList)) {
+                    String collect = nodeUserList.stream().map(w -> StrUtil.format("'{}'", w.getId())).collect(Collectors.joining(","));
+                    queryConditionList.add(StrUtil.format("{} in({})", k, collect));
+
+                }
+
+            } else if (StrUtil.equalsAny(k, "status", "result")) {
+
+                List<String> nodeUserList = Convert.toList(String.class, o);
+
+                if (CollUtil.isNotEmpty(nodeUserList)) {
+                    String collect = nodeUserList.stream().collect(Collectors.joining(","));
+                    queryConditionList.add(StrUtil.format("{} in({})", k, collect));
+
+                }
+
+            } else if (StrUtil.equalsAny(k, "create_time")) {
+
+
+                List<String> list = Convert.toList(String.class, o);
+
+
+                if (CollUtil.isNotEmpty(list)) {
+                    queryConditionList.add(StrUtil.format("{} >=('{}')", k, list.get(0)));
+                    queryConditionList.add(StrUtil.format("{} <=('{}')", k, list.get(1)));
+
+                }
+
+            } else {
+                FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), k)).findFirst().orElse(null);
+
+                if (formItemVO == null) {
+                    continue;
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType()
+                )) {
+                    //多选
+                    List<String> nodeUserList = Convert.toList(String.class, o);
+
+                    if (CollUtil.isNotEmpty(nodeUserList)) {
+                        String collect = nodeUserList.stream().collect(Collectors.joining(","));
+                        queryConditionList.add(StrUtil.format("{}_key in({})", k, collect));
+
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getType(),
+                        FormTypeEnum.SELECT_DEPT.getType()
+                )) {
+
+                    List<NodeUser> nodeUserList = Convert.toList(NodeUser.class, o);
+
+                    if (CollUtil.isNotEmpty(nodeUserList)) {
+                        String collect = nodeUserList.stream().map(w -> StrUtil.format("'{}'", w.getId())).collect(Collectors.joining(","));
+                        queryConditionList.add(StrUtil.format("{}_id in({})", k, collect));
+
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType(), FormTypeEnum.DATE_TIME.getType()
+                )) {
+                    List<String> list = Convert.toList(String.class, o);
+
+
+                    if (CollUtil.isNotEmpty(list)) {
+                        queryConditionList.add(StrUtil.format("{} >=('{}')", k, list.get(0)));
+                        queryConditionList.add(StrUtil.format("{} <=('{}')", k, list.get(1)));
+
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getType()
+                )) {
+                    List<String> list = Convert.toList(String.class, o);
+
+
+                    if (CollUtil.isNotEmpty(list)) {
+                        queryConditionList.add(StrUtil.format("{}_db >=('2000-01-01 {}')", k, list.get(0)));
+                        queryConditionList.add(StrUtil.format("{}_db <=('2000-01-01 {}')", k, list.get(1)));
+
+                    }
+                }
+
+            }
+        }
+        return queryConditionList;
+    }
+
+    /**
+     * 查询表头
+     *
+     * @param flowId
+     * @return
+     */
+    @Override
+    public R queryHeaderList(String flowId) {
+
+        List headerList = new ArrayList();
+
+
+        Process process = processService.getByFlowId(flowId);
+
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        {
+            {
+                headerList.add(Dict.create()
+                        .set("id", "index")
+                        .set("name", "序号")
+                        .set("type", "index")
+                );
+            }
+            {
+                headerList.add(Dict.create()
+                        .set("id", "startUserName")
+                        .set("name", "发起人")
+                        .set("type", "index")
+                );
+            }
+            {
+                headerList.add(Dict.create()
+                        .set("id", "startTime")
+                        .set("name", "发起时间")
+                        .set("type", "index")
+                );
+            }
+            {
+                headerList.add(Dict.create()
+                        .set("id", "status")
+                        .set("name", "状态")
+                        .set("type", "index")
+                );
+            }
+            {
+                headerList.add(Dict.create()
+                        .set("id", "result")
+                        .set("name", "审批结果")
+                        .set("type", "index")
+                );
+            }
+            for (FormItemVO formItemVO : formItemVOList) {
+                Dict set = Dict.create()
+                        .set("id", formItemVO.getId())
+                        .set("name", formItemVO.getName())
+                        .set("type", formItemVO.getType());
+                headerList.add(set);
+            }
+        }
+
+        return R.success(headerList);
+    }
+
+    /**
+     * 查询可以显示的查询条件
+     *
+     * @param flowId
+     * @return
+     */
+    @Override
+    public R queryConditionList(String flowId) {
+        List conditionList = new ArrayList();
+
+
+
+        Process process = processService.getByFlowId(flowId);
+
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+
+        {
+            //拼装条件
+            {
+                Dict set = Dict.create()
+                        .set("id", "user_id")
+                        .set("name", "发起人")
+                        .set("type", FormTypeEnum.SELECT_MULTI_USER.getType());
+                conditionList.add(set);
+            }
+            {
+//发起时间
+                Dict set = Dict.create()
+                        .set("id", "create_time")
+                        .set("name","发起时间")
+                        .set("type",  FormTypeEnum.DATE_TIME.getType());
+                conditionList.add(set);
+            }
+
+            {
+
+                List options = new ArrayList();
+                for (ProcessInstanceRecordStatusEnum value : ProcessInstanceRecordStatusEnum.values()) {
+                    SelectValue selectValue = new SelectValue();
+                    selectValue.setKey(String.valueOf(value.getCode()));
+                    selectValue.setValue(value.getName());
+                    options.add(selectValue);
+                }
+
+                Dict set = Dict.create()
+                        .set("id", "status")
+                        .set("name", "状态")
+                        .set("options", options)
+                        .set("type", FormTypeEnum.MULTI_SELECT.getType());
+                conditionList.add(set);
+            }
+
+
+            {
+                List options = new ArrayList();
+                for (ApproveResultEnum value : ApproveResultEnum.values()) {
+                    SelectValue selectValue = new SelectValue();
+                    selectValue.setKey(String.valueOf(value.getValue()));
+                    selectValue.setValue(value.getLabel());
+                    options.add(selectValue);
+                }
+
+                Dict set = Dict.create()
+                        .set("id", "result")
+                        .set("name", "审批结果")
+                        .set("options", options)
+                        .set("type", FormTypeEnum.MULTI_SELECT.getType());
+                conditionList.add(set);
+            }
+            for (FormItemVO formItemVO : formItemVOList) {
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType()
+                )) {
+                    //单选多选
+
+                    Dict set = Dict.create()
+                            .set("id", formItemVO.getId())
+                            .set("name", formItemVO.getName())
+                            .set("options", formItemVO.getProps().getOptions())
+                            .set("type", FormTypeEnum.MULTI_SELECT.getType());
+                    conditionList.add(set);
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getType()
+                )) {
+                    //人员
+
+                    Dict set = Dict.create()
+                            .set("id", formItemVO.getId())
+                            .set("name", formItemVO.getName())
+                            .set("type", FormTypeEnum.SELECT_MULTI_USER.getType());
+                    conditionList.add(set);
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType()
+                )) {
+                    //部门
+
+                    Dict set = Dict.create()
+                            .set("id", formItemVO.getId())
+                            .set("name", formItemVO.getName())
+                            .set("type", FormTypeEnum.SELECT_MULTI_DEPT.getType());
+                    conditionList.add(set);
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType(), FormTypeEnum.DATE_TIME.getType()
+
+                )) {
+                    //日期
+
+                    Dict set = Dict.create()
+                            .set("id", formItemVO.getId())
+                            .set("name", formItemVO.getName())
+                            .set("type", formItemVO.getType());
+                    conditionList.add(set);
+                }
+            }
+
+        }
+
+        return R.success(conditionList);
+    }
+    /**
+     * 导出数据报表
+     *
+     * @param param
+     * @return
+     */
+    @SneakyThrows
+    @Override
+    public R exportDataList(Map param) {
+
+        String flowId = MapUtil.getStr(param, "flowId");
+
+        Process process = processService.getByFlowId(flowId);
+
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+
+
+        //记录每个序号占用的行数
+        Map<Integer, Integer> indexLengthMap = new HashMap<>();
+
+        int page = 1;
+        int count = 100;
+        List records = new ArrayList();
+
+        //合并的数据集合
+        Map<Integer, Map<Integer, Integer>> mergeMapList = new HashMap();
+
+        List<ExcelPicVo> excelPicVoList = new ArrayList<>();
+
+        while (true) {
+            String uniqueId = process.getUniqueId();
+            PageNavi navi = new DefaultPageNavi(page, count);
+
+            List<String> queryConditionList = buildSqlConditionList(param, formItemVOList);
+
+            queryConditionList.add("order by create_time desc");
+
+            DataSet dataSet = anylineService.querys(StrUtil.format("tb_{}", uniqueId), navi,
+                    ArrayUtil.toArray(queryConditionList, String.class)
+            );
+
+            List<DataRow> rows = dataSet.getRows();
+            if (rows.isEmpty()) {
+                break;
+            }
+
+
+            int index = 1;
+            for (DataRow row : rows) {
+                String userId = row.getString("user_id");
+                Date createTime = row.getDate("create_time");
+                UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+
+                Integer status = row.getInt("status");
+                Integer result = row.getInt("result");
+
+                //每个数据长度数组
+                List<Integer> lengthList = new ArrayList<>();
+
+
+                for (FormItemVO formItemVO : formItemVOList) {
+                    Object value = row.get(formItemVO.getId());
+                    String s = value == null ? null : JsonUtil.toJSONString(value);
+                    //dict.set(formItemVO.getName(), value);
+
+                    int length = FormStrategyFactory.length(s, formItemVO.getType());
+                    if (length > 1) {
+                        lengthList.add(length);
+                    }
+                }
+
+                int minV = 1;
+
+                for (int i = 0; i < lengthList.size(); i++) {
+                    minV = NumberUtil.multiple(lengthList.get(i), minV);
+
+                }
+                int indexNo = (page - 1) * count + index;
+                indexLengthMap.put(indexNo, minV);
+                log.info("最小公倍数:{}", minV);
+
+                //找到每个索引起始位置
+                int startIndex = 0;
+                for (int i = 1; i < indexNo; i++) {
+                    startIndex += indexLengthMap.get(i);
+                }
+                log.info("序号:{} 起始索引位置{}", indexNo, startIndex);
+
+
+                //前三列
+                {
+                    Map<Integer, Integer> mergeMap = mergeMapList.get(0);
+                    if (mergeMap == null) {
+                        mergeMap = new HashMap<>();
+                    }
+
+                    mergeMap.put(startIndex + 1, startIndex + minV);
+                    mergeMapList.put(0, mergeMap);
+                }
+
+                {
+                    Map<Integer, Integer> mergeMap = mergeMapList.get(1);
+                    if (mergeMap == null) {
+                        mergeMap = new HashMap<>();
+                    }
+
+                    mergeMap.put(startIndex + 1, startIndex + minV);
+                    mergeMapList.put(1, mergeMap);
+                }
+
+                {
+                    Map<Integer, Integer> mergeMap = mergeMapList.get(2);
+                    if (mergeMap == null) {
+                        mergeMap = new HashMap<>();
+                    }
+
+                    mergeMap.put(startIndex + 1, startIndex + minV);
+                    mergeMapList.put(2, mergeMap);
+                }
+
+
+                for (int i = 0; i < minV; i++) {
+                    Dict dict = Dict.create();
+                    dict.set("序号", indexNo);
+                    dict.set("发起人", user.getName());
+                    dict.set("发起时间", DateUtil.formatDateTime(createTime));
+                    dict.set("状态", ProcessInstanceRecordStatusEnum.get(status).getName());
+                    dict.set("审批结果",result==null?"": ApproveResultEnum.get(result).getLabel() );
+
+
+                    int tempIndex = 5;
+
+                    for (FormItemVO formItemVO : formItemVOList) {
+
+                        Map<Integer, Integer> mergeMap = mergeMapList.get(tempIndex);
+                        if (mergeMap == null) {
+                            mergeMap = new HashMap<>();
+                        }
+
+
+                        Object value = row.get(formItemVO.getId());
+                        String s = value == null ? null : JsonUtil.toJSONString(value);
+                        dict.set(formItemVO.getName(), "");
+
+
+                        int length = FormStrategyFactory.length(s, formItemVO.getType());
+                        if (length > 1) {
+                            //计算出每条数据占用的行数
+                            int i1 = minV / length;
+                            //计算出当前应该是第几条数据
+                            int i2 = (i) / i1;
+                            String excelShow = FormStrategyFactory.getStrategy(formItemVO.getType()).getExcelDataShow(s, i2);
+                            if (formItemVO.getType().equals(FormTypeEnum.UPLOAD_IMAGE.getType())) {
+                                int tempF = tempIndex;
+                                int startIndexF = startIndex + 1 + i2 * i1;
+                                //签名是图片
+                                long c = excelPicVoList.stream().filter(w -> w.getCol() == tempF && w.getRow() == (startIndexF)).count();
+                                if (c == 0) {
+                                    ExcelPicVo excelPicVo = new ExcelPicVo();
+                                    excelPicVo.setRow(startIndexF);
+                                    excelPicVo.setCol(tempIndex);
+                                    excelPicVo.setUrl(excelShow);
+                                    excelPicVoList.add(excelPicVo);
+                                }
+                                // dict.set(formItemVO.getName(), excelShow);
+
+                            } else {
+                                dict.set(formItemVO.getName(), excelShow);
+                            }
+
+
+                            mergeMap.put(startIndex + 1 + i2 * i1, startIndex + 1 + i2 * i1 + i1 - 1);
+
+
+                        } else {
+                            if (StrUtil.isNotBlank(s)) {
+                                String excelShow =
+                                        FormStrategyFactory.getStrategy(formItemVO.getType()).getExcelDataShow(s, 0);
+
+                                int tempF = tempIndex;
+                                int startIndexF = startIndex + 1;
+
+                                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getType(), FormTypeEnum.SIGNATURE.getType())) {
+
+                                    //签名是图片
+                                    long c = excelPicVoList.stream().filter(w -> w.getCol() == tempF && w.getRow() == (startIndexF)).count();
+                                    if (c == 0) {
+                                        ExcelPicVo excelPicVo = new ExcelPicVo();
+                                        excelPicVo.setRow(startIndex + 1);
+                                        excelPicVo.setCol(tempIndex);
+                                        excelPicVo.setUrl(excelShow);
+                                        excelPicVoList.add(excelPicVo);
+                                    }
+                                    //dict.set(formItemVO.getName(), excelShow);
+
+                                } else {
+                                    dict.set(formItemVO.getName(), excelShow);
+                                }
+                            }
+
+                            mergeMap.put(startIndex + 1, startIndex + minV);
+                        }
+                        mergeMapList.put(tempIndex, mergeMap);
+
+                        tempIndex++;
+
+                    }
+                    records.add(dict);
+
+                }
+
+                index++;
+
+            }
+
+            page++;
+
+        }
+
+        String format = StrUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
+        ExcelWriter writer = new ExcelWriter(format, "表1");
+
+
+        for (Map.Entry<Integer, Map<Integer, Integer>> integerMapEntry : mergeMapList.entrySet()) {
+            Integer key = integerMapEntry.getKey();
+            Map<Integer, Integer> value = integerMapEntry.getValue();
+            for (Map.Entry<Integer, Integer> integerIntegerEntry : value.entrySet()) {
+                if (integerIntegerEntry.getKey().intValue() < integerIntegerEntry.getValue()) {
+                    writer.merge(integerIntegerEntry.getKey(), integerIntegerEntry.getValue(), key, key, "", false);
+
+                }
+
+            }
+
+
+        }
+
+        for (ExcelPicVo excelPicVo : excelPicVoList) {
+            File file = new File(StrUtil.format("/tmp/{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(excelPicVo.getUrl())));
+            FileOutputStream fileOutputStream = new FileOutputStream(file);
+            HttpUtil.download(excelPicVo.getUrl(), fileOutputStream, true);
+            writer.writeImg(file, excelPicVo.getCol(), excelPicVo.getRow(), excelPicVo.getCol() + 1, excelPicVo.getRow() + 1);
+        }
+
+
+        writer.write(records, true);
+        writer.close();
+
+
+        R<String> r = fileService.save(FileUtil.readBytes(format), StrUtil.format("{}-报表.xls", process.getName()));
+
+        return r;
+
+    }
+
+
+}
