@@ -11,6 +11,7 @@ import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.utils.JsonUtil;
 import org.anyline.metadata.Column;
+import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +20,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class DeptFormStrategyImpl implements InitializingBean, FormStrategy {
+public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
         afterPropertiesSet(FormTypeEnum.SELECT_DEPT.getType());
@@ -37,7 +38,7 @@ public class DeptFormStrategyImpl implements InitializingBean, FormStrategy {
         List<Column> list = new ArrayList<>();
 
         {
-            Column column = new Column(StrUtil.format("{}_id", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_id", formItemVO.getId()), "varchar", 100);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -54,7 +55,7 @@ public class DeptFormStrategyImpl implements InitializingBean, FormStrategy {
         }
 
         {
-            Column column = new Column(StrUtil.format("{}_type", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_type", formItemVO.getId()), "varchar", 100);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -71,7 +72,21 @@ public class DeptFormStrategyImpl implements InitializingBean, FormStrategy {
 
         return list;
     }
-
+    /**
+     * 获取索引
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public List<Index> getDbInex(FormItemVO formItemVO) {
+        org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+        String key = StrUtil.format("{}_id", formItemVO.getId());
+        value.addColumn(key);
+        value.setUnique(false);
+        value.setName(StrUtil.format("idx_{}",key));
+        return CollUtil.newArrayList(value);
+    }
     /**
      * 查询sql的表字段
      *

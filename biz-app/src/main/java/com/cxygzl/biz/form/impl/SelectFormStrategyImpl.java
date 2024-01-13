@@ -10,6 +10,7 @@ import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.SelectValue;
 import com.cxygzl.common.utils.JsonUtil;
 import org.anyline.metadata.Column;
+import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -36,8 +37,9 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         List<Column> list = new ArrayList<>();
 
         {
-            Column column = new Column(StrUtil.format("{}_key", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_key", formItemVO.getId()), "varchar", 100);
             column.setNullable(true);
+            column.setIndex(true);
             column.setComment(formItemVO.getName());
 
             list.add(column);
@@ -62,6 +64,22 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         }
 
         return list;
+    }
+
+    /**
+     * 获取索引
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public List<Index> getDbInex(FormItemVO formItemVO) {
+        org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+        String key = StrUtil.format("{}_key", formItemVO.getId());
+        value.addColumn(key);
+        value.setUnique(false);
+        value.setName(StrUtil.format("idx_{}",key));
+        return CollUtil.newArrayList(value);
     }
 
     /**

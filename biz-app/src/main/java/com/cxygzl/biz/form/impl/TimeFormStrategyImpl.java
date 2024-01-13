@@ -7,6 +7,7 @@ import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import org.anyline.metadata.Column;
+import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -47,7 +48,21 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
 
         return list;
     }
-
+    /**
+     * 获取索引
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public List<Index> getDbInex(FormItemVO formItemVO) {
+        org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+        String key = StrUtil.format("{}_db", formItemVO.getId());
+        value.addColumn(key);
+        value.setUnique(false);
+        value.setName(StrUtil.format("idx_{}",key));
+        return CollUtil.newArrayList(value);
+    }
     /**
      * 查询sql的表字段
      *

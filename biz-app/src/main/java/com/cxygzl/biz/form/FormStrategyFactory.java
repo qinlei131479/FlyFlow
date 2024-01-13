@@ -9,8 +9,10 @@ import org.anyline.data.jdbc.adapter.JDBCAdapter;
 import org.anyline.entity.DataRow;
 import org.anyline.entity.OriginalDataRow;
 import org.anyline.metadata.Column;
+import org.anyline.metadata.Index;
 import org.anyline.metadata.Table;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +45,87 @@ public class FormStrategyFactory {
     }
 
     /**
+     * 获取索引
+     * @param formItemVOList
+     * @param uniqueId
+     * @return
+     */
+    public static List< org.anyline.metadata.Index> getDbIndexList(List<FormItemVO> formItemVOList, String uniqueId){
+        //添加索引
+        List<org.anyline.metadata.Index> indexList=new ArrayList<>();
+        {
+            org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+            value.addColumn("process_instance_id");
+            value.setUnique(false);
+            value.setName("idx_process_instance_id");
+            indexList.add(value);
+        }
+
+        {
+            org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+            value.addColumn("flow_id");
+            value.setUnique(false);
+            value.setName("idx_flow_id");
+
+            indexList.add(value);
+
+        }
+
+        {
+            org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+            value.addColumn("tenant_id");
+            value.setUnique(false);
+            value.setName("idx_tenant_id");
+
+            indexList.add(value);
+
+        }
+
+        {
+            org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+            value.addColumn("user_id");
+            value.setUnique(false);
+            value.setName("idx_user_id");
+
+            indexList.add(value);
+
+        }
+
+        {
+            org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+            value.addColumn("status");
+            value.setUnique(false);
+            value.setName("idx_status");
+
+            indexList.add(value);
+
+        }
+
+        {
+            org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+            value.addColumn("result");
+            value.setUnique(false);
+            value.setName("idx_result");
+            indexList.add(value);
+
+        }
+
+        for (FormItemVO formItemVO : formItemVOList) {
+            FormStrategy strategy = getStrategy(formItemVO.getType());
+            if (strategy == null) {
+                continue;
+            }
+            List<Index> dbInex = strategy.getDbInex(formItemVO);
+            indexList.addAll(dbInex);
+
+        }
+
+
+        return indexList;
+    }
+
+
+    /**
      * 获取创建sql语句
      *
      * @param formItemVOList
@@ -58,12 +141,15 @@ public class FormStrategyFactory {
         table.addColumn("create_time", "datetime").setComment("创建时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
         table.addColumn("update_time", "datetime").setComment("修改时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
         table.addColumn("del_flag", "tinyint").setComment("是否删除").setPrecision(1).setDefaultValue(0);
-        table.addColumn("process_instance_id", "varchar").setComment("流程实例id").setPrecision(100).setNullable(false);
-        table.addColumn("flow_id", "varchar").setPrecision(100).setComment("流程id").setNullable(false);
-        table.addColumn("tenant_id", "varchar").setComment("租户id").setPrecision(100).setNullable(false);
-        table.addColumn("user_id", "varchar").setComment("发起人id").setPrecision(100).setNullable(false);
-        table.addColumn("status", "int").setPrecision(11).setComment("流程状态").setNullable(false);
-        table.addColumn("result", "int").setPrecision(11).setComment("流程结果").setNullable(true);
+        table.addColumn("process_instance_id", "varchar").setComment("流程实例id").setPrecision(100).setNullable(false).setIndex(true);
+        table.addColumn("flow_id", "varchar").setPrecision(100).setComment("流程id").setNullable(false).setIndex(true);
+        table.addColumn("tenant_id", "varchar").setComment("租户id").setPrecision(100).setNullable(false).setIndex(true);
+        table.addColumn("user_id", "varchar").setComment("发起人id").setPrecision(100).setNullable(false).setIndex(true);
+        table.addColumn("status", "int").setPrecision(11).setComment("流程状态").setNullable(false).setIndex(true);
+        table.addColumn("result", "int").setPrecision(11).setComment("流程结果").setNullable(true).setIndex(true);
+
+
+
 
 
         for (FormItemVO formItemVO : formItemVOList) {

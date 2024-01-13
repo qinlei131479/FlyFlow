@@ -3,7 +3,9 @@ package com.cxygzl.biz.form;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import org.anyline.metadata.Column;
+import org.anyline.metadata.Index;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -26,6 +28,15 @@ public interface FormStrategy {
      * @return
      */
     List<Column> getDbDDLColumn(FormItemVO formItemVO);
+
+    /**
+     * 获取索引
+     * @param formItemVO
+     * @return
+     */
+    default List<Index> getDbInex(FormItemVO formItemVO){
+        return new ArrayList<>();
+    }
 
     /**
      * 查询sql的表字段

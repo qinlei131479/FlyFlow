@@ -5,6 +5,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import com.cxygzl.common.constants.FormTypeEnum;
+import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.constants.SelectFormOptionsDataFromEnum;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.SelectValue;
@@ -51,6 +52,9 @@ public class FormUtil {
                                          String processInstanceId) {
         if (!StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType(),
                 FormTypeEnum.MULTI_SELECT.getType())) {
+            return;
+        }
+        if (!StrUtil.equals(formItemVO.getPerm(), ProcessInstanceConstant.FormPermClass.EDIT)) {
             return;
         }
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
@@ -100,12 +104,15 @@ public class FormUtil {
     }
 
     /**
-     * 处理表单空值
+     * 处理表单值和选项
      *
      * @param formItemVO
      * @param variableMap
+     * @param flowId
+     * @param processInstanceId
      */
-    public static void handFormNullValue(FormItemVO formItemVO, Map<String, Object> variableMap) {
+    public static void handFormValueAndOptions(FormItemVO formItemVO, Map<String, Object> variableMap, String flowId,
+                                               String processInstanceId) {
 
         String fid = formItemVO.getId();
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
@@ -113,15 +120,18 @@ public class FormUtil {
             List<Map<String, Object>> subParamList = MapUtil.get(variableMap, fid, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
             });
             Object value = formItemVO.getProps().getValue();
-            List l = new ArrayList<>();
+            List<List<FormItemVO>> l = new ArrayList<>();
             for (Map<String, Object> map : subParamList) {
-                List<ArrayList> subItemList = Convert.toList(ArrayList.class, value);
-                for (ArrayList arrayList : subItemList) {
-                    List<FormItemVO> subItemList1 = Convert.toList(FormItemVO.class, arrayList);
-                    for (FormItemVO itemVO : subItemList1) {
-                        Object value1 = map.get(itemVO.getId());
-                        FormUtil.handDefaultNullValue(itemVO, value1);
-                    }
+                List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
+                for (FormItemVO itemVO : subItemList) {
+                    Object value1 = map.get(itemVO.getId());
+
+
+                    FormUtil.handDefaultNullValue(itemVO, value1);
+                    //处理单选多选选项
+                    FormUtil.handSelectOptions(formItemVO, variableMap, flowId, processInstanceId);
+
+
                 }
                 l.add(subItemList);
 
@@ -130,6 +140,9 @@ public class FormUtil {
         } else {
             Object value = variableMap.get(fid);
             FormUtil.handDefaultNullValue(formItemVO, value);
+            //处理单选多选选项
+            FormUtil.handSelectOptions(formItemVO, variableMap, flowId, processInstanceId);
+
         }
 
     }
@@ -139,39 +152,44 @@ public class FormUtil {
      *
      * @param formItemVO
      * @param formPerms
-     * @param defaultPerm
+     * @param defaultPerm      空气权限替换的
+     * @param editPermReplaced 如果是可编辑的 替换的权限
      */
     public static void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm,
-                                    Map<String, Object> variableMap) {
+                                    String editPermReplaced
+    ) {
         String fid = formItemVO.getId();
         String perm = formPerms.get(fid);
         formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
+        if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
+                ProcessInstanceConstant.FormPermClass.EDIT)) {
+            formItemVO.setPerm(editPermReplaced);
+        }
 
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
             //明细
             //这个表单配置
             Object formConfigList = formItemVO.getProps().getValue();
-            List<List<FormItemVO>> l = new ArrayList<>();
-
-            //表单值
-            List<Map<String, Object>> formValueList = MapUtil.get(variableMap, fid, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
-            });
 
 
-            for (Map<String, Object> map : formValueList) {
-                List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, formConfigList);
-                for (FormItemVO itemVO : subItemList) {
+            List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, formConfigList);
+            for (FormItemVO itemVO : subItemList) {
 
 
-                    String permSub = formPerms.get(itemVO.getId());
-                    if (StrUtil.isBlank(permSub)) {
-                        itemVO.setPerm(defaultPerm);
-                    }
+                String permSub = formPerms.get(itemVO.getId());
+                if (StrUtil.isBlank(permSub)) {
+                    itemVO.setPerm(defaultPerm);
+
 
                 }
-                l.add(subItemList);
+
+                if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(itemVO.getPerm(),
+                        ProcessInstanceConstant.FormPermClass.EDIT)) {
+                    itemVO.setPerm(editPermReplaced);
+                }
+
             }
-            formItemVO.getProps().setValue(l);
+
         }
     }
 

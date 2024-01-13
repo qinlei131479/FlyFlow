@@ -1,11 +1,14 @@
 package com.cxygzl.biz.utils;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.common.dto.flow.FormItemVO;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.metadata.Column;
+import org.anyline.metadata.Index;
 import org.anyline.metadata.Table;
 import org.anyline.service.AnylineService;
 
@@ -24,16 +27,24 @@ public class DbUtil {
      * @param uniqueId
      * @param processName
      */
+    @SneakyThrows
     public static void createDbTable(List<FormItemVO> formItemVOS, String uniqueId, String processName) {
 
         AnylineService anylineService = SpringUtil.getBean(AnylineService.class);
 
-        try {
-            Table table = FormStrategyFactory.buildDDLSql(formItemVOS, uniqueId, processName);
-            anylineService.ddl().create(table);
-        } catch (Exception e) {
-            log.error("Error", e);
+        Table table = FormStrategyFactory.buildDDLSql(formItemVOS, uniqueId, StrUtil.format("流程报表：{}",processName));
+        anylineService.ddl().create(table);
+
+        //添加索引
+        List<Index> dbIndexList = FormStrategyFactory.getDbIndexList(formItemVOS, uniqueId);
+        for (Index index : dbIndexList) {
+            index.setTable(table);
+
+
+            anylineService.ddl().add(index);
         }
+
+
     }
 
     /**
@@ -43,32 +54,41 @@ public class DbUtil {
      * @param uniqueId
      * @param processName
      */
+    @SneakyThrows
     public static void addColumn(List<FormItemVO> formItemVOS, String uniqueId, String processName) {
 
         AnylineService anylineService = SpringUtil.getBean(AnylineService.class);
 
-        try {
 
-            Table table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId), true);
-            if (table == null) {
-                //表不存在
-                createDbTable(formItemVOS, uniqueId, processName);
-                table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId), true);
-            }
-            for (FormItemVO formItemVO : formItemVOS) {
-                Column column = table.getColumn(formItemVO.getId());
-                if (column != null) {
-                    continue;
-                }
-                //新增字段
-                List<Column> dbDDLColumn = FormStrategyFactory.getStrategy(formItemVO.getType()).getDbDDLColumn(formItemVO);
-                for (Column c : dbDDLColumn) {
-                    table.addColumn(c);
-                    anylineService.ddl().alter(table);
-                }
-            }
-        } catch (Exception e) {
-            log.error("Error", e);
+        Table table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId), true);
+        if (table == null) {
+            //表不存在
+            createDbTable(formItemVOS, uniqueId, processName);
+            table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId), true);
         }
+        for (FormItemVO formItemVO : formItemVOS) {
+            Column column = table.getColumn(formItemVO.getId());
+            if (column != null) {
+                continue;
+            }
+            //新增字段
+            List<Column> dbDDLColumn = FormStrategyFactory.getStrategy(formItemVO.getType()).getDbDDLColumn(formItemVO);
+            for (Column c : dbDDLColumn) {
+                table.addColumn(c);
+                anylineService.ddl().alter(table);
+
+
+            }
+            List<Index> dbInex = FormStrategyFactory.getStrategy(formItemVO.getType()).getDbInex(formItemVO);
+            if(CollUtil.isNotEmpty(dbInex)){
+                for (Index index : dbInex) {
+                    index.setTable(table);
+
+
+                    anylineService.ddl().add(index);
+                }
+            }
+        }
+
     }
 }
