@@ -118,7 +118,8 @@ public class FormUtil {
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
             //明细
             List<Map<String, Object>> subParamList = MapUtil.get(variableMap, fid, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
-            });
+            },new ArrayList<>());
+
             Object value = formItemVO.getProps().getValue();
             List<List<FormItemVO>> l = new ArrayList<>();
             for (Map<String, Object> map : subParamList) {
@@ -134,6 +135,10 @@ public class FormUtil {
 
                 }
                 l.add(subItemList);
+
+
+                formItemVO.getProps().setOriForm( Convert.toList(FormItemVO.class, value));
+
 
             }
             formItemVO.getProps().setValue(l);

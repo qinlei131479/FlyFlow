@@ -281,7 +281,8 @@ public class FormStrategyFactory {
 
             int index = 0;
             for (String s : fieldList) {
-                dataRow.set(s, valueList.get(index));
+                String value1 = valueList.get(index);
+                dataRow.set(s, value1);
                 index++;
             }
 

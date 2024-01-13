@@ -410,24 +410,18 @@ public class RemoteServiceImpl implements IRemoteService {
         ApiStrategyFactory.getStrategy().startProcess(processDto);
 
 
-
         //保存数据到数据库
-        try {
-            String settings = process.getSettings();
-            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
-            if (flowSettingDto.getDbRecord() != null && flowSettingDto.getDbRecord().getEnable()) {
+        {
 
-                String formItems = process.getFormItems();
-                List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-                DataRow dataRow = FormStrategyFactory.buildInsertSql(formItemVOList, flowId, processInstanceId,
-                       JsonUtil.parseObject( processInstanceRecordParamDto.getFormData()), entity.getTenantId(),
-                        entity.getStatus(),processInstanceRecordParamDto.getUserId() );
+            String formItems = process.getFormItems();
+            List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+            DataRow dataRow = FormStrategyFactory.buildInsertSql(formItemVOList, flowId, processInstanceId,
+                    JsonUtil.parseObject(processInstanceRecordParamDto.getFormData()), entity.getTenantId(),
+                    entity.getStatus(), processInstanceRecordParamDto.getUserId());
 
-                anylineService.insert(StrUtil.format("tb_{}", process.getUniqueId()), dataRow);
-            }
-        } catch (Exception e) {
-            log.error("Error", e);
+            anylineService.insert(StrUtil.format("tb_{}", process.getUniqueId()), dataRow);
         }
+
 
         return R.success();
     }

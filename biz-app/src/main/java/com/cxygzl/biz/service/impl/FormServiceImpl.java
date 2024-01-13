@@ -309,6 +309,8 @@ public class FormServiceImpl implements IFormService {
 
         String nodeId = processCopy.getNodeId();
 
+        String processInstanceId = processCopy.getProcessInstanceId();
+
 
         String data = nodeDataService.getNodeData(flowId, nodeId).getData();
         Node node = JsonUtil.parseObject(data, Node.class);
@@ -318,52 +320,10 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
+            FormUtil.handFormPerm(formItemVO,formPerms,ProcessInstanceConstant.FormPermClass.HIDE,ProcessInstanceConstant.FormPermClass.HIDE);
 
-            String fid = formItemVO.getId();
-            String perm = formPerms.get(fid);
-            formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? ProcessInstanceConstant.FormPermClass.HIDE : perm);
+            FormUtil.handFormValueAndOptions(formItemVO,variableMap,flowId,processInstanceId);
 
-
-            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
-                //明细
-
-                List<Map<String, Object>> subParamList = MapUtil.get(variableMap, fid, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
-                });
-
-                Object value = formItemVO.getProps().getValue();
-
-                List<List<FormItemVO>> l = new ArrayList<>();
-                for (Map<String, Object> map : subParamList) {
-                    List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
-                    for (FormItemVO itemVO : subItemList) {
-                        Object value1 = map.get(itemVO.getId());
-
-
-                        FormUtil.handDefaultNullValue(itemVO, value1);
-
-
-                        String permSub = formPerms.get(itemVO.getId());
-                        if (StrUtil.isNotBlank(permSub)) {
-                            itemVO.setPerm(ProcessInstanceConstant.FormPermClass.EDIT.equals(permSub) ? ProcessInstanceConstant.FormPermClass.READ : permSub
-
-                            );
-
-
-                        } else {
-                            itemVO.setPerm(ProcessInstanceConstant.FormPermClass.HIDE);
-                        }
-
-                    }
-                    l.add(subItemList);
-                }
-                formItemVO.getProps().setValue(l);
-
-
-            } else {
-                Object value = variableMap.get(fid);
-
-                FormUtil.handDefaultNullValue(formItemVO, value);
-            }
 
         }
         return formItemVOList;
@@ -382,7 +342,9 @@ public class FormServiceImpl implements IFormService {
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
 
 
-        Process oaForms = processService.getByFlowId(processInstanceRecord.getFlowId());
+        String flowId = processInstanceRecord.getFlowId();
+        Process oaForms = processService.getByFlowId(flowId);
+
 
 
         //发起人变量数据
@@ -397,53 +359,10 @@ public class FormServiceImpl implements IFormService {
 
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
-            String id = formItemVO.getId();
-            String perm = formPerms1.get(id);
 
-            formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? ProcessInstanceConstant.FormPermClass.READ :
-                    (StrUtil.equals(perm, ProcessInstanceConstant.FormPermClass.HIDE) ?
-                            perm : ProcessInstanceConstant.FormPermClass.READ
-                    )
-            );
+            FormUtil.handFormPerm(formItemVO,formPerms1,ProcessInstanceConstant.FormPermClass.READ,ProcessInstanceConstant.FormPermClass.READ);
 
-
-
-            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
-                //明细
-
-                List<Map<String, Object>> subParamList = MapUtil.get(variableMap, id, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
-                });
-
-                Object value = formItemVO.getProps().getValue();
-
-                List<List<FormItemVO>> l = new ArrayList<>();
-                for (Map<String, Object> map : subParamList) {
-                    List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
-                    for (FormItemVO itemVO : subItemList) {
-                        Object value1 = map.get(itemVO.getId());
-                        FormUtil.handDefaultNullValue(itemVO, value1);
-
-
-
-                        String permSub = formPerms1.get(itemVO.getId());
-
-                        itemVO.setPerm(StrUtil.isBlankIfStr(permSub) ? ProcessInstanceConstant.FormPermClass.READ :
-                                (StrUtil.equals(permSub, ProcessInstanceConstant.FormPermClass.HIDE) ?
-                                        permSub : ProcessInstanceConstant.FormPermClass.READ
-                                ));
-
-
-                    }
-                    l.add(subItemList);
-                }
-                formItemVO.getProps().setValue(l);
-
-
-            } else {
-                Object value = variableMap.get(id);
-                FormUtil.handDefaultNullValue(formItemVO, value);
-
-            }
+            FormUtil.handFormValueAndOptions(formItemVO,variableMap,flowId,processInstanceId);
 
 
         }
@@ -467,6 +386,8 @@ public class FormServiceImpl implements IFormService {
         TaskResultDto taskResultDto = r.getData();
 
         String flowId = taskResultDto.getFlowId();
+
+        String processInstanceId = taskResultDto.getProcessInstanceId();
         Process oaForms = processService.getByFlowId(flowId);
 
 
@@ -517,97 +438,15 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
+            FormUtil.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.HIDE,
+                    (!currentTask) ?
+                            ProcessInstanceConstant.FormPermClass.READ :
+                            null
+            );
 
-
-            String id = formItemVO.getId();
-
-
-            String perm = formPerms.get(id);
-
-
-            if (StrUtil.isNotBlank(perm)) {
-
-                formItemVO.setPerm((!currentTask) ? (ProcessInstanceConstant.FormPermClass.EDIT.equals(perm) ?
-                        ProcessInstanceConstant.FormPermClass.READ : perm) : perm);
-
-            } else {
-                formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.HIDE);
-            }
-
-
-            //处理单选多选选项
-            FormUtil.handSelectOptions(formItemVO,paramMap,flowId,taskResultDto.getProcessInstanceId());
-
-
-            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
-                //明细
-
-                List<Map<String, Object>> subParamList = MapUtil.get(paramMap, id, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
-                });
-
-                if (subParamList == null) {
-                    subParamList = new ArrayList<>();
-                }
-
-                Object value = formItemVO.getProps().getValue();
-
-                List<List<FormItemVO>> l = new ArrayList<>();
-                for (Map<String, Object> map : subParamList) {
-                    List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
-                    for (FormItemVO itemVO : subItemList) {
-                        Object value1 = map.get(itemVO.getId());
-
-                        FormUtil.handDefaultNullValue(itemVO, value1);
-
-
-                        //处理单选多选选项
-                        FormUtil.handSelectOptions(itemVO,paramMap,flowId,taskResultDto.getProcessInstanceId());
-
-
-                        String permSub = formPerms.get(itemVO.getId());
-                        if (StrUtil.isNotBlank(permSub)) {
-                            itemVO.setPerm((!currentTask) ? (ProcessInstanceConstant.FormPermClass.EDIT.equals(permSub) ?
-                                    ProcessInstanceConstant.FormPermClass.READ : permSub)
-                                    : permSub
-                            );
-
-
-                        } else {
-                            itemVO.setPerm(ProcessInstanceConstant.FormPermClass.HIDE);
-                        }
-
-                    }
-                    l.add(subItemList);
-                }
-                formItemVO.getProps().setValue(l);
-                {
-                    List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
-                    for (FormItemVO itemVO : subItemList) {
-
-                        String permSub = formPerms.get(itemVO.getId());
-                        if (StrUtil.isNotBlank(permSub)) {
-
-
-                            itemVO.setPerm(permSub);
-
-                        } else {
-                            itemVO.setPerm(ProcessInstanceConstant.FormPermClass.HIDE);
-                        }
-
-                    }
-                    formItemVO.getProps().setOriForm(subItemList);
-
-                }
-
-            } else {
-
-                Object value = paramMap.get(id);
-                FormUtil.handDefaultNullValue(formItemVO, value);
-
-
-            }
-
+            FormUtil.handFormValueAndOptions(formItemVO, paramMap, flowId, processInstanceId);
         }
+
 
 
         return formItemVOList;
