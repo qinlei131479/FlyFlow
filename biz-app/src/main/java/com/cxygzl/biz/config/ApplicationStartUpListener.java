@@ -16,6 +16,8 @@ import org.springframework.stereotype.Component;
 import javax.annotation.Resource;
 import java.util.List;
 
+import static com.cxygzl.common.constants.ProcessInstanceConstant.PAGE_MAX_COUNT;
+
 /**
  * 应用启动完成
  */
@@ -36,15 +38,16 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
         if(count==0){
 
             int page=1;
-            int pageSize=100;
+
 
             while (true){
-                List<Process> processList = processService.lambdaQuery().page(new Page<>(page, pageSize)).getRecords();
+                List<Process> processList = processService.lambdaQuery().page(new Page<>(page, PAGE_MAX_COUNT)).getRecords();
                 if(processList.isEmpty()){
                     break;
                 }
 
                 for (Process process : processList) {
+
 
                     String formItems = process.getFormItems();
                     List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);

@@ -4,6 +4,11 @@ import lombok.Data;
 
 public class ProcessInstanceConstant {
     /**
+     * 分页最大查询数量
+     */
+    public static final int PAGE_MAX_COUNT=50L;
+
+    /**
      * 空执行人
      */
     public static final String DEFAULT_EMPTY_ASSIGN = "-99999999";

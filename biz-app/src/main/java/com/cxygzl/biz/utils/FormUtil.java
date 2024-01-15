@@ -4,6 +4,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
+import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.constants.SelectFormOptionsDataFromEnum;
@@ -79,27 +80,10 @@ public class FormUtil {
      */
     public static void handDefaultNullValue(FormItemVO formItemVO, Object value) {
 
-        formItemVO.getProps().setValue(value);
+        Object o = FormStrategyFactory.getStrategy(formItemVO.getType()).handleBlankValue(value);
 
-        if (formItemVO.getType().equals(FormTypeEnum.NUMBER.getType())
-                ||
-                formItemVO.getType().equals(FormTypeEnum.MONEY.getType())
-                ||
-                formItemVO.getType().equals(FormTypeEnum.FORMULA.getType())
-        ) {
-            if (StrUtil.isBlankIfStr(value)) {
-                formItemVO.getProps().setValue(null);
+        formItemVO.getProps().setValue(o);
 
-            }
-        }
-
-        if (formItemVO.getType().equals(FormTypeEnum.SCORE.getType())
-
-        ) {
-            if (StrUtil.isBlankIfStr(value)) {
-                formItemVO.getProps().setValue(0);
-            }
-        }
 
     }
 

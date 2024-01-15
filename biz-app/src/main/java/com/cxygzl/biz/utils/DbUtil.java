@@ -60,11 +60,11 @@ public class DbUtil {
         AnylineService anylineService = SpringUtil.getBean(AnylineService.class);
 
 
-        Table table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId), true);
+        Table table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId));
         if (table == null) {
             //表不存在
             createDbTable(formItemVOS, uniqueId, processName);
-            table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId), true);
+            table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId));
         }
         for (FormItemVO formItemVO : formItemVOS) {
             Column column = table.getColumn(formItemVO.getId());

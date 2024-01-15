@@ -21,6 +21,20 @@ public class ScoreFormStrategyImpl implements InitializingBean, FormStrategy {
     }
 
 
+    /**
+     * 处理空值
+     *
+     * @param value
+     * @return
+     */
+    @Override
+    public Object handleBlankValue(Object value) {
+        if (StrUtil.isBlankIfStr(value)) {
+            return 0;
+
+        }
+        return value;
+    }
 
     /**
      * 获取创建表的列

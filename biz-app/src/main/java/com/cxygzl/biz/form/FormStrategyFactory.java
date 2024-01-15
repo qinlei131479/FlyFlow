@@ -55,6 +55,20 @@ public class FormStrategyFactory {
         List<org.anyline.metadata.Index> indexList=new ArrayList<>();
         {
             org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+            value.addColumn("finish_time");
+            value.setUnique(false);
+            value.setName("idx_finish_time");
+            indexList.add(value);
+        }
+        {
+            org.anyline.metadata.Index value = new org.anyline.metadata.Index();
+            value.addColumn("create_time");
+            value.setUnique(false);
+            value.setName("idx_create_time");
+            indexList.add(value);
+        }
+        {
+            org.anyline.metadata.Index value = new org.anyline.metadata.Index();
             value.addColumn("process_instance_id");
             value.setUnique(false);
             value.setName("idx_process_instance_id");
@@ -140,6 +154,7 @@ public class FormStrategyFactory {
         table.addColumn("id", "bigint").setPrimaryKey(true).setComment("id主键");
         table.addColumn("create_time", "datetime").setComment("创建时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
         table.addColumn("update_time", "datetime").setComment("修改时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
+        table.addColumn("finish_time", "datetime").setComment("结束时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
         table.addColumn("del_flag", "tinyint").setComment("是否删除").setPrecision(1).setDefaultValue(0);
         table.addColumn("process_instance_id", "varchar").setComment("流程实例id").setPrecision(100).setNullable(false).setIndex(true);
         table.addColumn("flow_id", "varchar").setPrecision(100).setComment("流程id").setNullable(false).setIndex(true);
@@ -292,6 +307,7 @@ public class FormStrategyFactory {
         dataRow.set("status", processInstanceStatus);
         dataRow.set("result",result );
         dataRow.set("update_time",new Date());
+        dataRow.set("finish_time",new Date());
 
     }
 

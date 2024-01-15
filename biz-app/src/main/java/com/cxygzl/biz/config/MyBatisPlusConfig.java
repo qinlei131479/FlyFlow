@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
+import static com.cxygzl.common.constants.ProcessInstanceConstant.PAGE_MAX_COUNT;
+
 @Slf4j
 @Component
 public class MyBatisPlusConfig implements MetaObjectHandler {
@@ -23,14 +25,13 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         //添加分页插件
         PaginationInnerInterceptor innerInterceptor = new PaginationInnerInterceptor(DbType.MYSQL);
-        innerInterceptor.setMaxLimit(50L);
+        innerInterceptor.setMaxLimit(Long.valueOf(PAGE_MAX_COUNT));
         interceptor.addInnerInterceptor(innerInterceptor);
         return interceptor;
     }
 
     @Override
     public void insertFill(MetaObject metaObject) {
-        log.info("start insert fill ....");
         Date date = new Date();
         this.strictInsertFill(metaObject, "createTime", Date.class, date); // 起始版本 3.3.0(推荐使用)
         this.strictInsertFill(metaObject, "updateTime", Date.class, date); // 起始版本 3.3.0(推荐使用)
@@ -40,7 +41,6 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
 
     @Override
     public void updateFill(MetaObject metaObject) {
-        log.info("start update fill ....");
         Date date = new Date();
 
         this.strictUpdateFill(metaObject, "updateTime", Date.class,date); // 起始版本 3.3.0(推荐)

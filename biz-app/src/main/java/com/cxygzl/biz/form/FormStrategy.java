@@ -39,6 +39,15 @@ public interface FormStrategy {
     }
 
     /**
+     * 处理空值
+     * @param value
+     * @return
+     */
+    default Object handleBlankValue(Object value){
+        return value;
+    }
+
+    /**
      * 查询sql的表字段
      * @param formItemVO
      * @return

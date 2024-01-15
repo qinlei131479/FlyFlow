@@ -51,6 +51,20 @@ public class NumberFormStrategyImpl implements InitializingBean, FormStrategy {
     }
 
     /**
+     * 处理空值
+     *
+     * @param value
+     * @return
+     */
+    @Override
+    public Object handleBlankValue(Object value) {
+        if (StrUtil.isBlankIfStr(value)) {
+            return null;
+
+        }
+        return value;
+    }
+    /**
      * 查询sql的表字段
      *
      * @param formItemVO

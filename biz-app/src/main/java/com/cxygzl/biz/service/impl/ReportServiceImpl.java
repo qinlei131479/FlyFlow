@@ -44,6 +44,8 @@ import java.io.FileOutputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.cxygzl.common.constants.ProcessInstanceConstant.PAGE_MAX_COUNT;
+
 @Slf4j
 @Service
 public class ReportServiceImpl implements IReportService {
@@ -333,7 +335,7 @@ public class ReportServiceImpl implements IReportService {
      */
     @Override
     public R queryConditionList(String flowId) {
-        List conditionList = new ArrayList();
+        List<FormItemVO> conditionList = new ArrayList();
 
 
 
@@ -345,42 +347,52 @@ public class ReportServiceImpl implements IReportService {
         {
             //拼装条件
             {
-                Dict set = Dict.create()
-                        .set("id", "user_id")
-                        .set("name", "发起人")
-                        .set("type", FormTypeEnum.SELECT_MULTI_USER.getType());
-                conditionList.add(set);
+
+                FormItemVO formItemVO = new FormItemVO();
+
+                formItemVO.setId("user_id");
+                formItemVO.setName("发起人");
+                formItemVO.setType(FormTypeEnum.SELECT_MULTI_USER.getType());
+
+
+                conditionList.add(formItemVO);
             }
             {
 //发起时间
-                Dict set = Dict.create()
-                        .set("id", "create_time")
-                        .set("name","发起时间")
-                        .set("type",  FormTypeEnum.DATE_TIME.getType());
-                conditionList.add(set);
+
+                FormItemVO formItemVO = new FormItemVO();
+
+                formItemVO.setId("create_time");
+                formItemVO.setName("发起时间");
+                formItemVO.setType(FormTypeEnum.DATE_TIME.getType());
+
+                conditionList.add(formItemVO);
             }
 
             {
 
-                List options = new ArrayList();
+                List<SelectValue> options = new ArrayList();
                 for (ProcessInstanceRecordStatusEnum value : ProcessInstanceRecordStatusEnum.values()) {
                     SelectValue selectValue = new SelectValue();
                     selectValue.setKey(String.valueOf(value.getCode()));
                     selectValue.setValue(value.getName());
                     options.add(selectValue);
                 }
+                FormItemVO formItemVO = new FormItemVO();
 
-                Dict set = Dict.create()
-                        .set("id", "status")
-                        .set("name", "状态")
-                        .set("options", options)
-                        .set("type", FormTypeEnum.MULTI_SELECT.getType());
-                conditionList.add(set);
+                formItemVO.setId("status");
+                formItemVO.setName("状态");
+                formItemVO.setType(FormTypeEnum.MULTI_SELECT.getType());
+                FormItemVO.Props props = new FormItemVO.Props();
+                props.setOptions(options);
+                formItemVO.setProps(props);
+                conditionList.add(formItemVO);
+
             }
 
 
             {
-                List options = new ArrayList();
+                List<SelectValue> options = new ArrayList();
                 for (ApproveResultEnum value : ApproveResultEnum.values()) {
                     SelectValue selectValue = new SelectValue();
                     selectValue.setKey(String.valueOf(value.getValue()));
@@ -388,55 +400,85 @@ public class ReportServiceImpl implements IReportService {
                     options.add(selectValue);
                 }
 
-                Dict set = Dict.create()
-                        .set("id", "result")
-                        .set("name", "审批结果")
-                        .set("options", options)
-                        .set("type", FormTypeEnum.MULTI_SELECT.getType());
-                conditionList.add(set);
+                FormItemVO formItemVO = new FormItemVO();
+
+                formItemVO.setId("result");
+                formItemVO.setName("审批结果");
+                formItemVO.setType(FormTypeEnum.MULTI_SELECT.getType());
+                FormItemVO.Props props = new FormItemVO.Props();
+                props.setOptions(options);
+                formItemVO.setProps(props);
+                conditionList.add(formItemVO);
+
+
             }
             for (FormItemVO formItemVO : formItemVOList) {
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType()
                 )) {
                     //单选多选
 
-                    Dict set = Dict.create()
-                            .set("id", formItemVO.getId())
-                            .set("name", formItemVO.getName())
-                            .set("options", formItemVO.getProps().getOptions())
-                            .set("type", FormTypeEnum.MULTI_SELECT.getType());
-                    conditionList.add(set);
+
+
+                    List<SelectValue> options = new ArrayList();
+                    for (ApproveResultEnum value : ApproveResultEnum.values()) {
+                        SelectValue selectValue = new SelectValue();
+                        selectValue.setKey(String.valueOf(value.getValue()));
+                        selectValue.setValue(value.getLabel());
+                        options.add(selectValue);
+                    }
+
+
+                    FormItemVO formItemVOTemp = new FormItemVO();
+
+                    formItemVOTemp.setId(formItemVO.getId());
+                    formItemVOTemp.setName(formItemVO.getName());
+                    formItemVOTemp.setType(FormTypeEnum.MULTI_SELECT.getType());
+                    FormItemVO.Props props = new FormItemVO.Props();
+                    props.setOptions(options);
+                    formItemVOTemp.setProps(props);
+                    conditionList.add(formItemVOTemp);
+
                 }
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getType()
                 )) {
                     //人员
 
-                    Dict set = Dict.create()
-                            .set("id", formItemVO.getId())
-                            .set("name", formItemVO.getName())
-                            .set("type", FormTypeEnum.SELECT_MULTI_USER.getType());
-                    conditionList.add(set);
+
+                    FormItemVO formItemVOTemp = new FormItemVO();
+
+                    formItemVOTemp.setId(formItemVO.getId());
+                    formItemVOTemp.setName(formItemVO.getName());
+                    formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_USER.getType());
+
+                    conditionList.add(formItemVOTemp);
+
                 }
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType()
                 )) {
                     //部门
 
-                    Dict set = Dict.create()
-                            .set("id", formItemVO.getId())
-                            .set("name", formItemVO.getName())
-                            .set("type", FormTypeEnum.SELECT_MULTI_DEPT.getType());
-                    conditionList.add(set);
+
+                    FormItemVO formItemVOTemp = new FormItemVO();
+
+                    formItemVOTemp.setId(formItemVO.getId());
+                    formItemVOTemp.setName(formItemVO.getName());
+                    formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_DEPT.getType());
+
+                    conditionList.add(formItemVOTemp);
+
                 }
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType(), FormTypeEnum.DATE_TIME.getType()
 
                 )) {
                     //日期
+                    FormItemVO formItemVOTemp = new FormItemVO();
 
-                    Dict set = Dict.create()
-                            .set("id", formItemVO.getId())
-                            .set("name", formItemVO.getName())
-                            .set("type", formItemVO.getType());
-                    conditionList.add(set);
+                    formItemVOTemp.setId(formItemVO.getId());
+                    formItemVOTemp.setName(formItemVO.getName());
+                    formItemVOTemp.setType(formItemVO.getType());
+
+                    conditionList.add(formItemVOTemp);
+
                 }
             }
 
@@ -466,7 +508,6 @@ public class ReportServiceImpl implements IReportService {
         Map<Integer, Integer> indexLengthMap = new HashMap<>();
 
         int page = 1;
-        int count = 100;
         List records = new ArrayList();
 
         //合并的数据集合
@@ -476,7 +517,7 @@ public class ReportServiceImpl implements IReportService {
 
         while (true) {
             String uniqueId = process.getUniqueId();
-            PageNavi navi = new DefaultPageNavi(page, count);
+            PageNavi navi = new DefaultPageNavi(page,PAGE_MAX_COUNT);
 
             List<String> queryConditionList = buildSqlConditionList(param, formItemVOList);
 
@@ -522,7 +563,7 @@ public class ReportServiceImpl implements IReportService {
                     minV = NumberUtil.multiple(lengthList.get(i), minV);
 
                 }
-                int indexNo = (page - 1) * count + index;
+                int indexNo = (page - 1) * PAGE_MAX_COUNT + index;
                 indexLengthMap.put(indexNo, minV);
                 log.info("最小公倍数:{}", minV);
 
