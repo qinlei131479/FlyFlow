@@ -112,7 +112,7 @@ public class FlowSettingDto {
 
     /**
      * 是否去重
-     * {@link com.cxygzl.common.constants.ProcessInstanceConstant.ProcessSettingDistinctValueClass}
+     * {@link ProcessInstanceConstant.ProcessSettingDistinctValueClass}
      */
     @ApiModel(description = "是否去重 {@link com.cxygzl.common.constants.ProcessInstanceConstant.ProcessSettingDistinctValueClass}")
     @Data

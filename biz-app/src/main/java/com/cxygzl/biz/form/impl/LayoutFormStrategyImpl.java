@@ -71,7 +71,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        List<?> list = Convert.toList(value);
+        List<?> list = com.cxygzl.common.utils.JsonUtil.toList(value);
 
 
         if (CollUtil.isEmpty(list)) {
@@ -103,7 +103,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         for (JSONObject map : jsonArray) {
             List l=new ArrayList();
 
-            List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, propsValue);
+            List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, propsValue);
             for (FormItemVO itemVO : subItemList) {
 
                 if (itemVO.getPrintable() != null && !itemVO.getPrintable()) {

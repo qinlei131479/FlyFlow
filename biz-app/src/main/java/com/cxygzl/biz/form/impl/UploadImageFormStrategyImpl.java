@@ -91,7 +91,7 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
     @Override
     public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
 
-        List<UploadValue> uploadValueList = BeanUtil.copyToList(Convert.toList(value), UploadValue.class);
+        List<UploadValue> uploadValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), UploadValue.class);
 
         if (CollUtil.isEmpty(uploadValueList)) {
             return null;
@@ -114,7 +114,7 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
         if (value == null) {
             return null;
         }
-        List<UploadValue> uploadValueList = BeanUtil.copyToList(Convert.toList(value), UploadValue.class);
+        List<UploadValue> uploadValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), UploadValue.class);
         if(CollUtil.isEmpty(uploadValueList)){
             return null;
         }

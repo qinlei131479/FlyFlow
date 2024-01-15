@@ -60,7 +60,7 @@ public class NodeUtil {
         for (ZSetOperations.TypedTuple<String> t : set) {
             Double score = t.getScore();
             String value = t.getValue();
-            if(StrUtil.startWith(value,nodeId)||StrUtil.startWith(value,ProcessInstanceConstant.VariableKey.STARTER)){
+            if(StrUtil.startWith(value,nodeId)||StrUtil.startWith(value, ProcessInstanceConstant.VariableKey.STARTER)){
 
                 SortFlowUniqueId sortFlowUniqueId=new SortFlowUniqueId(nodeId,StrUtil.subAfter(value,"||||",true),
                         score);

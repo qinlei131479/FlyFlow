@@ -12,6 +12,13 @@ import java.util.List;
 public class JsonUtil {
 
 
+    public static  List<JSONObject> toList(Object object){
+        return parseArray(toJSONString(object));
+    }
+    public static <T> List<T> toList(Class<T> tClass,Object object){
+        return parseArray(toJSONString(object),tClass);
+    }
+
     @SneakyThrows
     public static <T> List<T> parseArray(String json, Class<T> tClass) {
         return JSON.parseArray(json, tClass);

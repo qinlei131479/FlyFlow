@@ -1,6 +1,5 @@
 package com.cxygzl.biz.utils;
 
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -58,15 +57,13 @@ public class NodeUtil {
             for (FormItemVO formItemVO : formItemVOList) {
                 if (formPerms.get(formItemVO.getId()) == null) {
                     formPerms.put(formItemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
-
                 }
                 if(StrUtil.equals(FormTypeEnum.LAYOUT.getType(),formItemVO.getType())){
                     Object value = formItemVO.getProps().getValue();
-                    List<FormItemVO> subFormItemVoList = Convert.toList(FormItemVO.class, value);
+                    List<FormItemVO> subFormItemVoList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
                     for (FormItemVO itemVO : subFormItemVoList) {
                         if (formPerms.get(itemVO.getId()) == null) {
                             formPerms.put(itemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
-
                         }
                     }
                 }

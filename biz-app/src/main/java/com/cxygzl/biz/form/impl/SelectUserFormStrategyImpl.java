@@ -114,7 +114,7 @@ public class SelectUserFormStrategyImpl implements InitializingBean, FormStrateg
     @Override
     public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
 
-        List<NodeUser> nodeUserList = BeanUtil.copyToList(Convert.toList(value), NodeUser.class);
+        List<NodeUser> nodeUserList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), NodeUser.class);
 
         if (CollUtil.isEmpty(nodeUserList)) {
             return null;
@@ -138,7 +138,7 @@ public class SelectUserFormStrategyImpl implements InitializingBean, FormStrateg
         if (value == null) {
             return null;
         }
-        List<NodeUser> nodeUserList = BeanUtil.copyToList(Convert.toList(value), NodeUser.class);
+        List<NodeUser> nodeUserList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), NodeUser.class);
         if(CollUtil.isEmpty(nodeUserList)){
             return null;
         }

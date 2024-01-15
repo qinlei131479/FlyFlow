@@ -20,10 +20,9 @@ public interface IProcessService extends IService<Process> {
      * 获取详细数据
      *
      * @param flowId
-     * @param handleForm
      * @return
      */
-    R<ProcessVO> getDetail(String flowId,boolean handleForm);
+    R<ProcessVO> getDetail(String flowId);
 
     /**
      * 根据流程唯一标识查询流程列表

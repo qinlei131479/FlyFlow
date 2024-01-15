@@ -124,7 +124,7 @@ public class NodeExpressionResultStrategyFactory {
         Object groupRelation = node.getGroupRelation();
 
 
-        List<Map> mapList = Convert.toList(Map.class, groupRelation);
+        List<Map> mapList = com.cxygzl.common.utils.JsonUtil.toList(Map.class, groupRelation);
 
         StringBuilder expStr = new StringBuilder();
         for (Map map : mapList) {

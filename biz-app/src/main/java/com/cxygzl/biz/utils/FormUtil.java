@@ -1,6 +1,5 @@
 package com.cxygzl.biz.utils;
 
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
@@ -32,7 +31,7 @@ public class FormUtil {
         for (FormItemVO formItemVO : formItemVOList) {
             if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
                 Object value = formItemVO.getProps().getValue();
-                List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
+                List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
                 for (FormItemVO itemVO : subItemList) {
                     sb.append(itemVO.getId());
                 }
@@ -101,30 +100,30 @@ public class FormUtil {
         String fid = formItemVO.getId();
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
             //明细
-            List<Map<String, Object>> subParamList = MapUtil.get(variableMap, fid, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
-            },new ArrayList<>());
+            //此处是所有的值
+            List<Map<String, Object>> subVlueList = MapUtil.get(variableMap, fid, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
+            }, new ArrayList<>());
 
             Object value = formItemVO.getProps().getValue();
             List<List<FormItemVO>> l = new ArrayList<>();
-            for (Map<String, Object> map : subParamList) {
-                List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
+            for (Map<String, Object> map : subVlueList) {
+                List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, value);
                 for (FormItemVO itemVO : subItemList) {
                     Object value1 = map.get(itemVO.getId());
 
 
                     FormUtil.handDefaultNullValue(itemVO, value1);
                     //处理单选多选选项
-                    FormUtil.handSelectOptions(formItemVO, variableMap, flowId, processInstanceId);
+                    FormUtil.handSelectOptions(itemVO, variableMap, flowId, processInstanceId);
 
 
                 }
                 l.add(subItemList);
 
 
-                formItemVO.getProps().setOriForm( Convert.toList(FormItemVO.class, value));
-
-
             }
+            formItemVO.getProps().setOriForm(JsonUtil.toList(FormItemVO.class, value));
+
             formItemVO.getProps().setValue(l);
         } else {
             Object value = variableMap.get(fid);
@@ -144,8 +143,7 @@ public class FormUtil {
      * @param defaultPerm      空气权限替换的
      * @param editPermReplaced 如果是可编辑的 替换的权限
      */
-    public static void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm,
-                                    String editPermReplaced
+    public static void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced
     ) {
         String fid = formItemVO.getId();
         String perm = formPerms.get(fid);
@@ -161,11 +159,13 @@ public class FormUtil {
             Object formConfigList = formItemVO.getProps().getValue();
 
 
-            List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, formConfigList);
+            List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, formConfigList);
             for (FormItemVO itemVO : subItemList) {
 
 
                 String permSub = formPerms.get(itemVO.getId());
+                itemVO.setPerm(permSub);
+
                 if (StrUtil.isBlank(permSub)) {
                     itemVO.setPerm(defaultPerm);
 
@@ -178,6 +178,8 @@ public class FormUtil {
                 }
 
             }
+
+            formItemVO.getProps().setValue(subItemList);
 
         }
     }

@@ -55,13 +55,12 @@ public class ProcessController {
      * 获取详细数据
      *
      * @param flowId 流程id
-     * @param handleForm 处理表单数据
      * @return
      */
     @ApiOperation(value = "获取详细数据", notes = "获取详细数据", httpMethod = "GET")
     @GetMapping("getDetail")
-    public R<ProcessVO> getDetail(String flowId,boolean handleForm) {
-        return processService.getDetail(flowId,handleForm );
+    public R<ProcessVO> getDetail(String flowId) {
+        return processService.getDetail(flowId);
     }
 
     /**

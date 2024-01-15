@@ -108,7 +108,7 @@ public class ReportServiceImpl implements IReportService {
                 if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
                     //明细
                     Object value = formItemVO.getProps().getValue();
-                    List<FormItemVO> subFormItemVoList = Convert.toList(FormItemVO.class, value);
+                    List<FormItemVO> subFormItemVoList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
                     List headList = new ArrayList();
                     {
                         headList.add(Dict.create()
@@ -176,7 +176,7 @@ public class ReportServiceImpl implements IReportService {
             }
             if (StrUtil.equalsAny(k, "user_id")) {
 
-                List<NodeUser> nodeUserList = Convert.toList(NodeUser.class, o);
+                List<NodeUser> nodeUserList = com.cxygzl.common.utils.JsonUtil.toList(NodeUser.class, o);
 
                 if (CollUtil.isNotEmpty(nodeUserList)) {
                     String collect = nodeUserList.stream().map(w -> StrUtil.format("'{}'", w.getId())).collect(Collectors.joining(","));
@@ -186,7 +186,7 @@ public class ReportServiceImpl implements IReportService {
 
             } else if (StrUtil.equalsAny(k, "status", "result")) {
 
-                List<String> nodeUserList = Convert.toList(String.class, o);
+                List<String> nodeUserList = com.cxygzl.common.utils.JsonUtil.toList(String.class, o);
 
                 if (CollUtil.isNotEmpty(nodeUserList)) {
                     String collect = nodeUserList.stream().collect(Collectors.joining(","));
@@ -197,7 +197,7 @@ public class ReportServiceImpl implements IReportService {
             } else if (StrUtil.equalsAny(k, "create_time")) {
 
 
-                List<String> list = Convert.toList(String.class, o);
+                List<String> list = com.cxygzl.common.utils.JsonUtil.toList(String.class, o);
 
 
                 if (CollUtil.isNotEmpty(list)) {
@@ -215,7 +215,7 @@ public class ReportServiceImpl implements IReportService {
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType()
                 )) {
                     //多选
-                    List<String> nodeUserList = Convert.toList(String.class, o);
+                    List<String> nodeUserList = com.cxygzl.common.utils.JsonUtil.toList(String.class, o);
 
                     if (CollUtil.isNotEmpty(nodeUserList)) {
                         String collect = nodeUserList.stream().collect(Collectors.joining(","));
@@ -227,7 +227,7 @@ public class ReportServiceImpl implements IReportService {
                         FormTypeEnum.SELECT_DEPT.getType()
                 )) {
 
-                    List<NodeUser> nodeUserList = Convert.toList(NodeUser.class, o);
+                    List<NodeUser> nodeUserList = com.cxygzl.common.utils.JsonUtil.toList(NodeUser.class, o);
 
                     if (CollUtil.isNotEmpty(nodeUserList)) {
                         String collect = nodeUserList.stream().map(w -> StrUtil.format("'{}'", w.getId())).collect(Collectors.joining(","));
@@ -237,7 +237,7 @@ public class ReportServiceImpl implements IReportService {
                 }
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType(), FormTypeEnum.DATE_TIME.getType()
                 )) {
-                    List<String> list = Convert.toList(String.class, o);
+                    List<String> list = com.cxygzl.common.utils.JsonUtil.toList(String.class, o);
 
 
                     if (CollUtil.isNotEmpty(list)) {
@@ -248,7 +248,7 @@ public class ReportServiceImpl implements IReportService {
                 }
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getType()
                 )) {
-                    List<String> list = Convert.toList(String.class, o);
+                    List<String> list = com.cxygzl.common.utils.JsonUtil.toList(String.class, o);
 
 
                     if (CollUtil.isNotEmpty(list)) {

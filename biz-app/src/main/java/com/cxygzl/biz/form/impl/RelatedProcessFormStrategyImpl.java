@@ -2,7 +2,6 @@ package com.cxygzl.biz.form.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.form.FormStrategy;
 import com.cxygzl.common.constants.FormTypeEnum;
@@ -91,7 +90,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
      */
     @Override
     public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        List<RelatedProcessValue> selectValueList = BeanUtil.copyToList(Convert.toList(value), RelatedProcessValue.class);
+        List<RelatedProcessValue> selectValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), RelatedProcessValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {
             return null;
@@ -114,7 +113,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
         if (value == null) {
             return null;
         }
-        List<RelatedProcessValue> selectValueList = BeanUtil.copyToList(Convert.toList(value), RelatedProcessValue.class);
+        List<RelatedProcessValue> selectValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), RelatedProcessValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {
             return null;

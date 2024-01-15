@@ -97,7 +97,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
     @Override
     public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
 
-        List<NodeUser> nodeUserList = BeanUtil.copyToList(Convert.toList(value), NodeUser.class);
+        List<NodeUser> nodeUserList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), NodeUser.class);
 
         if (CollUtil.isEmpty(nodeUserList)) {
             return null;
@@ -121,7 +121,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
         if (value == null) {
             return null;
         }
-        List<NodeUser> nodeUserList = BeanUtil.copyToList(Convert.toList(value), NodeUser.class);
+        List<NodeUser> nodeUserList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), NodeUser.class);
         if(CollUtil.isEmpty(nodeUserList)){
             return null;
         }

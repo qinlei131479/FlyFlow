@@ -2,7 +2,6 @@ package com.cxygzl.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -320,7 +319,8 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
-            FormUtil.handFormPerm(formItemVO,formPerms,ProcessInstanceConstant.FormPermClass.HIDE,ProcessInstanceConstant.FormPermClass.HIDE);
+            FormUtil.handFormPerm(formItemVO,formPerms, ProcessInstanceConstant.FormPermClass.HIDE,
+                    ProcessInstanceConstant.FormPermClass.READ);
 
             FormUtil.handFormValueAndOptions(formItemVO,variableMap,flowId,processInstanceId);
 
@@ -360,7 +360,7 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
-            FormUtil.handFormPerm(formItemVO,formPerms1,ProcessInstanceConstant.FormPermClass.READ,ProcessInstanceConstant.FormPermClass.READ);
+            FormUtil.handFormPerm(formItemVO,formPerms1, ProcessInstanceConstant.FormPermClass.READ, ProcessInstanceConstant.FormPermClass.READ);
 
             FormUtil.handFormValueAndOptions(formItemVO,variableMap,flowId,processInstanceId);
 
@@ -438,7 +438,7 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
-            FormUtil.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.HIDE,
+            FormUtil.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
                     (!currentTask) ?
                             ProcessInstanceConstant.FormPermClass.READ :
                             null
@@ -491,7 +491,7 @@ public class FormServiceImpl implements IFormService {
             if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getType())) {
                 //明细
                 Object value = formItemVOProps.getValue();
-                List<FormItemVO> subList = Convert.toList(FormItemVO.class, value);
+                List<FormItemVO> subList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
                 for (FormItemVO itemVO : subList) {
                     String perm1 = MapUtil.getStr(formPerms, itemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
                     itemVO.setPerm(perm1);
@@ -516,10 +516,11 @@ public class FormServiceImpl implements IFormService {
 
                     List<List<FormItemVO>> l = new ArrayList<>();
                     for (Map<String, Object> map : subParamList) {
-                        List<FormItemVO> subItemList = Convert.toList(FormItemVO.class, value);
+                        List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
                         for (FormItemVO itemVO : subItemList) {
                             Object value1 = map.get(itemVO.getId());
                             FormUtil.handDefaultNullValue(itemVO, value1);
+
                         }
                         l.add(subItemList);
                     }

@@ -292,19 +292,19 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
 
-            return value == null || StrUtil.isBlankIfStr(value) || Convert.toList(value).size() == 0;
+            return value == null || StrUtil.isBlankIfStr(value) || com.cxygzl.common.utils.JsonUtil.toList(value).size() == 0;
 
         }
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
 
-            return value != null && !StrUtil.isBlankIfStr(value) && Convert.toList(value).size() > 0;
+            return value != null && !StrUtil.isBlankIfStr(value) && com.cxygzl.common.utils.JsonUtil.toList(value).size() > 0;
 
         }
 
         if (value == null) {
             return false;
         }
-        List<SelectValue> list = Convert.toList(SelectValue.class, value);
+        List<SelectValue> list = com.cxygzl.common.utils.JsonUtil.toList(SelectValue.class, value);
         return selectHandler(list.stream().map(w -> w.getKey()).collect(Collectors.toList()), paramList, symbol);
     }
 
@@ -316,20 +316,20 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
 
-            return value == null || StrUtil.isBlankIfStr(value) || Convert.toList(value).size() == 0;
+            return value == null || StrUtil.isBlankIfStr(value) || com.cxygzl.common.utils.JsonUtil.toList(value).size() == 0;
 
         }
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
 
-            return value != null && !StrUtil.isBlankIfStr(value) && Convert.toList(value).size() > 0;
+            return value != null && !StrUtil.isBlankIfStr(value) && com.cxygzl.common.utils.JsonUtil.toList(value).size() > 0;
 
         }
 
-        if (value == null || Convert.toList(value).size() == 0) {
+        if (value == null || com.cxygzl.common.utils.JsonUtil.toList(value).size() == 0) {
             return false;
         }
 
-        List<String> valueList = Convert.toList(String.class, value);
+        List<String> valueList = com.cxygzl.common.utils.JsonUtil.toList(String.class, value);
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EQUAL)) {
             //等于
@@ -576,16 +576,16 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
 
-            return value == null || StrUtil.isBlankIfStr(value) || Convert.toList(value).size() == 0;
+            return value == null || StrUtil.isBlankIfStr(value) || com.cxygzl.common.utils.JsonUtil.toList(value).size() == 0;
 
         }
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
 
-            return value != null && !StrUtil.isBlankIfStr(value) && Convert.toList(value).size() > 0;
+            return value != null && !StrUtil.isBlankIfStr(value) && com.cxygzl.common.utils.JsonUtil.toList(value).size() > 0;
 
         }
 
-        if (value == null || Convert.toList(value).size() == 0) {
+        if (value == null || com.cxygzl.common.utils.JsonUtil.toList(value).size() == 0) {
             return false;
         }
 
@@ -690,16 +690,16 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(userKey, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
 
-            return value == null || StrUtil.isBlankIfStr(value) || Convert.toList(value).size() == 0;
+            return value == null || StrUtil.isBlankIfStr(value) || com.cxygzl.common.utils.JsonUtil.toList(value).size() == 0;
 
         }
         if (StrUtil.equals(userKey, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
 
-            return value != null && !StrUtil.isBlankIfStr(value) && Convert.toList(value).size() > 0;
+            return value != null && !StrUtil.isBlankIfStr(value) && com.cxygzl.common.utils.JsonUtil.toList(value).size() > 0;
 
         }
 
-        if (value == null || Convert.toList(value).size() == 0) {
+        if (value == null || com.cxygzl.common.utils.JsonUtil.toList(value).size() == 0) {
             return false;
         }
         if (value == null) {
@@ -808,7 +808,7 @@ public class ExpressionHandler {
 
         //单选
         if (StrUtil.equalsAny(userFieldDto.getType(), FormTypeEnum.SINGLE_SELECT.getType())) {
-            List<SelectValue> selectValueList = BeanUtil.copyToList(Convert.toList(o), SelectValue.class);
+            List<SelectValue> selectValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(o), SelectValue.class);
 
             return selectHandler((userValue == null || StrUtil.isBlankIfStr(userValue)) ? new ArrayList<>() :
                             (CollUtil.newArrayList(userValue)),
@@ -819,7 +819,7 @@ public class ExpressionHandler {
         //多选
         if (StrUtil.equalsAny(userFieldDto.getType(),
                 FormTypeEnum.MULTI_SELECT.getType())) {
-            List<SelectValue> selectValueList = BeanUtil.copyToList(Convert.toList(o), SelectValue.class);
+            List<SelectValue> selectValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(o), SelectValue.class);
 
             return selectHandler((userValue == null || StrUtil.isBlankIfStr(userValue)) ? new ArrayList<>() :
                             (JsonUtil.parseOriArray(Convert.toStr(userValue))),

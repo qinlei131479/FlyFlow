@@ -214,7 +214,7 @@ public class MultiInstanceHandler {
         }
         //多表单
         if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()) {
-            List<?> list = Convert.toList(
+            List<?> list = com.cxygzl.common.utils.JsonUtil.toList(
                     variable);
 
             return list;

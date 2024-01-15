@@ -109,7 +109,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        List<SelectValue> selectValueList = BeanUtil.copyToList(Convert.toList(value), SelectValue.class);
+        List<SelectValue> selectValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), SelectValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {
             return null;
@@ -132,7 +132,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         if (value == null) {
             return null;
         }
-        List<SelectValue> selectValueList = BeanUtil.copyToList(Convert.toList(value), SelectValue.class);
+        List<SelectValue> selectValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), SelectValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {
             return null;

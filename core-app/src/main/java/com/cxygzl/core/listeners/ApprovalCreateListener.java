@@ -46,7 +46,7 @@ public class ApprovalCreateListener implements TaskListener {
 
         //设置流程唯一id
         String taskId = taskEntity.getId();
-        taskService.setVariableLocal(taskId,ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
+        taskService.setVariableLocal(taskId, ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
                NodeUtil.getFlowUniqueId(nodeId,flowId,processInstanceId,delegateTask.getTenantId() )
         );
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
@@ -83,7 +83,7 @@ public class ApprovalCreateListener implements TaskListener {
                 //直接通过
 
                 RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-                runtimeService.setVariableLocal(taskEntity.getExecutionId(),ProcessInstanceConstant.VariableKey.APPROVE_RESULT, true);
+                runtimeService.setVariableLocal(taskEntity.getExecutionId(), ProcessInstanceConstant.VariableKey.APPROVE_RESULT, true);
                 runtimeService.setVariableLocal(taskEntity.getExecutionId(),
                         ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
                 taskService.complete(taskId);
@@ -109,7 +109,7 @@ public class ApprovalCreateListener implements TaskListener {
             if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
                 //自动拒绝
                 RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-                runtimeService.setVariableLocal(taskEntity.getExecutionId(),ProcessInstanceConstant.VariableKey.APPROVE_RESULT, false);
+                runtimeService.setVariableLocal(taskEntity.getExecutionId(), ProcessInstanceConstant.VariableKey.APPROVE_RESULT, false);
                 runtimeService.setVariableLocal(taskEntity.getExecutionId(),
                         ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
                 taskService.complete(taskId);

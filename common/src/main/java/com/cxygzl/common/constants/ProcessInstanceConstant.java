@@ -6,7 +6,7 @@ public class ProcessInstanceConstant {
     /**
      * 分页最大查询数量
      */
-    public static final int PAGE_MAX_COUNT=50L;
+    public static final int PAGE_MAX_COUNT=50;
 
     /**
      * 空执行人

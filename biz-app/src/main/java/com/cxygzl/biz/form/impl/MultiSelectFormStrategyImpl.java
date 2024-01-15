@@ -2,7 +2,6 @@ package com.cxygzl.biz.form.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.form.FormStrategy;
 import com.cxygzl.common.constants.FormTypeEnum;
@@ -91,7 +90,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
      */
     @Override
     public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        List<SelectValue> selectValueList = BeanUtil.copyToList(Convert.toList(value), SelectValue.class);
+        List<SelectValue> selectValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), SelectValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {
             return null;
@@ -114,7 +113,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
         if (value == null) {
             return null;
         }
-        List<SelectValue> selectValueList = BeanUtil.copyToList(Convert.toList(value), SelectValue.class);
+        List<SelectValue> selectValueList = BeanUtil.copyToList(com.cxygzl.common.utils.JsonUtil.toList(value), SelectValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {
             return null;

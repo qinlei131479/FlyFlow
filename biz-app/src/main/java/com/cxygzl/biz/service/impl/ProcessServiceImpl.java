@@ -3,48 +3,27 @@ package com.cxygzl.biz.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.lang.Dict;
-import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.http.HttpUtil;
-import cn.hutool.poi.excel.ExcelWriter;
 import com.baomidou.lock.annotation.Lock4j;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.*;
-import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.mapper.ProcessMapper;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.DbUtil;
-import com.cxygzl.biz.vo.ExcelPicVo;
-import com.cxygzl.biz.vo.ProcessDataQueryVO;
 import com.cxygzl.biz.vo.ProcessVO;
-import com.cxygzl.common.constants.FormTypeEnum;
-import com.cxygzl.common.constants.NodeUserTypeEnum;
-import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.third.CreateProcessDto;
-import com.cxygzl.common.dto.third.DeptDto;
-import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import com.cxygzl.common.utils.TenantUtil;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.anyline.entity.DataRow;
-import org.anyline.entity.DataSet;
-import org.anyline.entity.DefaultPageNavi;
-import org.anyline.entity.PageNavi;
 import org.anyline.service.AnylineService;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -52,9 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -162,54 +141,23 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * 获取详细数据
      *
      * @param flowId
-     * @param handleForm
      * @return
      */
     @Override
-    public R<ProcessVO> getDetail(String flowId, boolean handleForm) {
-        ProcessVO processVO = this.getProcessVO(flowId, handleForm);
+    public R<ProcessVO> getDetail(String flowId) {
+        ProcessVO processVO = this.getProcessVO(flowId);
         return R.success(processVO);
     }
 
-    private ProcessVO getProcessVO(String flowId, boolean handleForm) {
+    private ProcessVO getProcessVO(String flowId) {
         Process oaForms = getByFlowId(flowId);
         String process = oaForms.getProcess();
         String formItems = oaForms.getFormItems();
         Node startNode = JsonUtil.parseObject(process, Node.class);
 
 
-        Map<String, String> formPerms = startNode.getFormPerms();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
-        for (FormItemVO formItemVO : formItemVOList) {
-            String perm = MapUtil.getStr(formPerms, formItemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
-            formItemVO.setPerm(perm);
-
-            FormItemVO.Props formItemVOProps = formItemVO.getProps();
-            if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getType())) {
-                //明细
-                Object value = formItemVOProps.getValue();
-                List<FormItemVO> subList = Convert.toList(FormItemVO.class, value);
-                for (FormItemVO itemVO : subList) {
-                    String perm1 = MapUtil.getStr(formPerms, itemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
-                    itemVO.setPerm(perm1);
-                    if (handleForm) {
-                        handleForm(itemVO);
-
-                    }
-                }
-
-
-                formItemVOProps.setValue(subList);
-
-
-            }
-            if (handleForm) {
-
-                handleForm(formItemVO);
-            }
-
-        }
         oaForms.setFormItems(JsonUtil.toJSONString(formItemVOList));
 
 
@@ -234,45 +182,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         return processVO;
     }
 
-    /**
-     * 处理表单
-     *
-     * @param formItemVO
-     */
-    private static void handleForm(FormItemVO formItemVO) {
-        FormItemVO.Props formItemVOProps = formItemVO.getProps();
-        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getType(), FormTypeEnum.SELECT_MULTI_USER.getType())) {
-            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
-            if (defaultRoot != null && defaultRoot) {
-                //处理默认值
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
-                NodeUser nodeUserDto = new NodeUser();
-                nodeUserDto.setId(String.valueOf(user.getId()));
-                nodeUserDto.setName(user.getName());
-                nodeUserDto.setType(NodeUserTypeEnum.USER.getKey());
-                nodeUserDto.setSelected(true);
-                nodeUserDto.setAvatar(user.getAvatarUrl());
-
-                formItemVOProps.setValue(CollUtil.newArrayList(nodeUserDto));
-            }
-        }
-        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType(), FormTypeEnum.SELECT_MULTI_DEPT.getType())) {
-            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
-            if (defaultRoot != null && defaultRoot) {
-                //处理默认值
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
-                String deptId = user.getDeptId();
-                DeptDto dept = ApiStrategyFactory.getStrategy().getDept(deptId);
-                NodeUser nodeUserDto = new NodeUser();
-                nodeUserDto.setId(String.valueOf(dept.getId()));
-                nodeUserDto.setName(dept.getName());
-                nodeUserDto.setType(NodeUserTypeEnum.DEPT.getKey());
-                nodeUserDto.setSelected(true);
-
-                formItemVOProps.setValue(CollUtil.newArrayList(nodeUserDto));
-            }
-        }
-    }
 
 
     @Override

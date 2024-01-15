@@ -281,9 +281,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             )) {
                 Object formItemListSub = formItemVO.getProps().getValue();
 
-                List<Object> valueList = Convert.toList(Object.class, o);
+                List<Object> valueList = com.cxygzl.common.utils.JsonUtil.toList(Object.class, o);
                 for (Object o1 : valueList) {
-                    buildFormValueShow(Convert.toMap(String.class, Object.class, o1), Convert.toList(FormItemVO.class, formItemListSub), formPermMap, formValueShowList);
+                    buildFormValueShow(Convert.toMap(String.class, Object.class, o1), com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, formItemListSub), formPermMap, formValueShowList);
 
                 }
             } else {
@@ -1045,7 +1045,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 if (o == null) {
                     continue;
                 }
-                List<?> list = Convert.toList(o);
+                List<?> list = com.cxygzl.common.utils.JsonUtil.toList(o);
                 if (list.isEmpty()) {
                     continue;
                 }
@@ -1060,7 +1060,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                 set.put(formItemVO.getName(), StrUtil.format("{}{}", formItemVO.getName(), index));
                                 colIndex++;
                                 Map<String, Object> map = BeanUtil.beanToMap(object);
-                                List<FormItemVO> subItemList = Convert.toList(FormItemVO.class,
+                                List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class,
                                         formItemVO.getProps().getValue());
                                 for (FormItemVO itemVO : subItemList) {
                                     Object value = map.get(itemVO.getId());
@@ -1084,7 +1084,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                             } else {
                                 set.put(formItemVO.getName(), "");
                                 colIndex++;
-                                List<FormItemVO> subItemList = Convert.toList(FormItemVO.class,
+                                List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class,
                                         formItemVO.getProps().getValue());
 
                                 for (FormItemVO itemVO : subItemList) {
