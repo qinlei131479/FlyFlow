@@ -1,7 +1,6 @@
 package com.cxygzl.biz.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
@@ -149,9 +148,11 @@ public class ReportServiceImpl implements IReportService {
 
                 }
             }
-            Date startTime = row.getDate("create_time");
+            Date createTime = row.getDate("create_time");
+            Date finishTime = row.getDate("finish_time");
             String userId = row.getString("user_id");
-            dict.set("startTime", DateUtil.formatDateTime(startTime));
+            dict.set("createTime", DateUtil.formatDateTime(createTime));
+            dict.set("finishTime", DateUtil.formatDateTime(finishTime));
             UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
             dict.set("startUserName", user.getName());
             records.add(dict);
@@ -194,7 +195,7 @@ public class ReportServiceImpl implements IReportService {
 
                 }
 
-            } else if (StrUtil.equalsAny(k, "create_time")) {
+            } else if (StrUtil.equalsAny(k, "create_time","finish_time")) {
 
 
                 List<String> list = com.cxygzl.common.utils.JsonUtil.toList(String.class, o);
@@ -296,8 +297,15 @@ public class ReportServiceImpl implements IReportService {
             }
             {
                 headerList.add(Dict.create()
-                        .set("id", "startTime")
+                        .set("id", "createTime")
                         .set("name", "发起时间")
+                        .set("type", "index")
+                );
+            }
+            {
+                headerList.add(Dict.create()
+                        .set("id", "finishTime")
+                        .set("name", "结束时间")
                         .set("type", "index")
                 );
             }
@@ -364,6 +372,17 @@ public class ReportServiceImpl implements IReportService {
 
                 formItemVO.setId("create_time");
                 formItemVO.setName("发起时间");
+                formItemVO.setType(FormTypeEnum.DATE_TIME.getType());
+
+                conditionList.add(formItemVO);
+            }
+            {
+//结束时间
+
+                FormItemVO formItemVO = new FormItemVO();
+
+                formItemVO.setId("finish_time");
+                formItemVO.setName("结束时间");
                 formItemVO.setType(FormTypeEnum.DATE_TIME.getType());
 
                 conditionList.add(formItemVO);

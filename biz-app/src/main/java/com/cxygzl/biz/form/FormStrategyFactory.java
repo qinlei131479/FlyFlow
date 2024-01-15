@@ -5,7 +5,6 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.FormItemVO;
-import org.anyline.data.jdbc.adapter.JDBCAdapter;
 import org.anyline.entity.DataRow;
 import org.anyline.entity.OriginalDataRow;
 import org.anyline.metadata.Column;
@@ -152,9 +151,9 @@ public class FormStrategyFactory {
         Table table = new Table(StrUtil.format("tb_{}", uniqueId));
         table.setComment(processName);
         table.addColumn("id", "bigint").setPrimaryKey(true).setComment("id主键");
-        table.addColumn("create_time", "datetime").setComment("创建时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
-        table.addColumn("update_time", "datetime").setComment("修改时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
-        table.addColumn("finish_time", "datetime").setComment("结束时间").setDefaultValue(JDBCAdapter.SQL_BUILD_IN_VALUE.CURRENT_TIME);
+        table.addColumn("create_time", "datetime").setComment("创建时间");
+        table.addColumn("update_time", "datetime").setComment("修改时间");
+        table.addColumn("finish_time", "datetime").setComment("结束时间");
         table.addColumn("del_flag", "tinyint").setComment("是否删除").setPrecision(1).setDefaultValue(0);
         table.addColumn("process_instance_id", "varchar").setComment("流程实例id").setPrecision(100).setNullable(false).setIndex(true);
         table.addColumn("flow_id", "varchar").setPrecision(100).setComment("流程id").setNullable(false).setIndex(true);
@@ -258,6 +257,8 @@ public class FormStrategyFactory {
         dataRow.put("tenant_id", tenantId);
         dataRow.put("user_id", userId);
         dataRow.put("status", processInstanceStatus);
+        dataRow.put("create_time", new Date());
+        dataRow.put("update_time", new Date());
 
 
         return dataRow;
