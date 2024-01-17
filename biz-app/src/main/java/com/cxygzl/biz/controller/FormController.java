@@ -22,7 +22,7 @@ import java.util.List;
  */
 @Api(value = "form", tags = {"表单相关控制器"})
 @RestController
-@RequestMapping(value = {"form"})
+@RequestMapping(value = "form")
 public class FormController {
     @Resource
     private IFormService formService;
@@ -55,6 +55,21 @@ public class FormController {
     @PostMapping("getFormList")
     public R<List<FormItemVO>> getFormList(@RequestBody QueryFormListParamVo taskDto) {
         return formService.getFormList(taskDto);
+    }
+
+    /**
+     * 获取表单详细数据
+     *
+     * @param taskDto 参数
+     * @return
+     */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "QueryFormListParamVo", name = "taskDto", value = "参数", required = true)
+    })
+    @ApiOperation(value = "获取表单详细数据", notes = "获取表单详细数据", httpMethod = "POST")
+    @PostMapping("getFormDetail")
+    public R getFormDetail(@RequestBody QueryFormListParamVo taskDto) {
+        return formService.getFormDetail(taskDto);
     }
     /**
      * 动态表单

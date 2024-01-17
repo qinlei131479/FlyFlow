@@ -28,6 +28,13 @@ public interface IFormService {
     R<List<FormItemVO>> getFormList(QueryFormListParamVo taskDto);
 
     /**
+     * 表单详情
+     * @param taskDto
+     * @return
+     */
+    R getFormDetail(QueryFormListParamVo taskDto);
+
+    /**
      * 动态表单
      * @param taskDto
      * @return

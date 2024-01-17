@@ -2,6 +2,7 @@ package com.cxygzl.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -128,6 +129,52 @@ public class FormServiceImpl implements IFormService {
 
 
         return R.success(formItemVOList);
+    }
+
+    /**
+     * 表单详情
+     *
+     * @param taskDto
+     * @return
+     */
+    @Override
+    public R getFormDetail(QueryFormListParamVo taskDto) {
+        List<FormItemVO> formItemVOList = getFormList(taskDto).getData();
+
+
+        String flowId = taskDto.getFlowId();
+
+        Process process = processService.getByFlowId(flowId);
+        if (process == null) {
+            return R.fail("流程不存在");
+        }
+
+        Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
+
+        Boolean dynamic=false;
+
+        HttpSetting dynamicFormConfig = node.getDynamicFormConfig();
+        if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
+                !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
+
+            //没有配置远程动态表单
+
+            //查看本地是否配置了
+            for (FormItemVO formItemVO : formItemVOList) {
+                List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
+                if (CollUtil.isEmpty(dynamicFormConfig1)) {
+                    continue;
+                }
+                dynamic=true;
+                break;
+            }
+        }else{
+            dynamic=true;
+        }
+
+        Dict set = Dict.create().set("formList", formItemVOList).set("dynamic", dynamic);
+
+        return R.success(set);
     }
 
     /**
