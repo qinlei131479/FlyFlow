@@ -70,24 +70,24 @@ public class FormServiceImpl implements IFormService {
 
         String s =
                 com.cxygzl.common.utils.HttpUtil.flowExtenstionHttpRequest(formRemoteSelectOptionParamVo.getHttpSetting(),
-                formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
+                        formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, null,
                         TenantUtil.get());
 
         List<SelectValue> selectValueList = JsonUtil.parseArray(s, SelectValue.class);
 
-        if(CollUtil.isEmpty(selectValueList)){
+        if (CollUtil.isEmpty(selectValueList)) {
             return R.fail("选择配置格式错误");
         }
 
         Set<String> keySet = selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getKey())).map(w -> w.getKey()).collect(Collectors.toSet());
-        if(keySet.size()<selectValueList.size()){
+        if (keySet.size() < selectValueList.size()) {
             return R.fail("选项值格式错误");
         }
 
         Set<String> valueSet =
                 selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getValue())).map(w -> w.getValue()).collect(Collectors.toSet());
-        if(valueSet.size()<selectValueList.size()){
+        if (valueSet.size() < selectValueList.size()) {
             return R.fail("选项名称格式错误");
         }
 
@@ -151,7 +151,7 @@ public class FormServiceImpl implements IFormService {
 
         Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
 
-        Boolean dynamic=false;
+        Boolean dynamic = false;
 
         HttpSetting dynamicFormConfig = node.getDynamicFormConfig();
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
@@ -165,11 +165,19 @@ public class FormServiceImpl implements IFormService {
                 if (CollUtil.isEmpty(dynamicFormConfig1)) {
                     continue;
                 }
-                dynamic=true;
-                break;
+                for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
+
+                    if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
+                        continue;
+                    }
+                    dynamic = true;
+                    break;
+
+                }
+
             }
-        }else{
-            dynamic=true;
+        } else {
+            dynamic = true;
         }
 
         Dict set = Dict.create().set("formList", formItemVOList).set("dynamic", dynamic);
@@ -238,14 +246,14 @@ public class FormServiceImpl implements IFormService {
 
                 //处理条件是否匹配
                 for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
-                    if(formConfig.getCondition()==null||CollUtil.isEmpty(formConfig.getCondition().getConditionList())){
+                    if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
                         continue;
                     }
                     CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
                     conditionMatchDto.setNode(formConfig.getCondition());
 
-                    Map<String, Object> p=new HashMap<>();
-                    if(StrUtil.isNotBlank(processInstanceId)){
+                    Map<String, Object> p = new HashMap<>();
+                    if (StrUtil.isNotBlank(processInstanceId)) {
                         //先处理流程变量
                         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
                         variableQueryParamDto.setExecutionId(processInstanceId);
@@ -259,17 +267,16 @@ public class FormServiceImpl implements IFormService {
                     conditionMatchDto.setParamMap(p);
 
                     Boolean match = CoreHttpUtil.checkConditionMatch(conditionMatchDto).getData();
-                    if(match){
+                    if (match) {
                         List<FormItemVO.DynamicFormConfig.FormConfig> list = formConfig.getList();
                         for (FormItemVO.DynamicFormConfig.FormConfig config : list) {
-
 
 
                             Object value = config.getValue();
 
 
                             String contentConfig = config.getContentConfig();
-                            log.info("{}-{}-{}",formItemVO.getName(),contentConfig,value);
+                            log.info("{}-{}-{}", formItemVO.getName(), contentConfig, value);
                             if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
                                 ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
 
@@ -366,10 +373,10 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
-            FormUtil.handFormPerm(formItemVO,formPerms, ProcessInstanceConstant.FormPermClass.HIDE,
+            FormUtil.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.HIDE,
                     ProcessInstanceConstant.FormPermClass.READ);
 
-            FormUtil.handFormValueAndOptions(formItemVO,variableMap,flowId,processInstanceId);
+            FormUtil.handFormValueAndOptions(formItemVO, variableMap, flowId, processInstanceId);
 
 
         }
@@ -393,7 +400,6 @@ public class FormServiceImpl implements IFormService {
         Process oaForms = processService.getByFlowId(flowId);
 
 
-
         //发起人变量数据
         String formData = processInstanceRecord.getFormData();
         Map<String, Object> variableMap = JsonUtil.parseObject(formData, new JsonUtil.TypeReference<Map<String, Object>>() {
@@ -407,9 +413,9 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
-            FormUtil.handFormPerm(formItemVO,formPerms1, ProcessInstanceConstant.FormPermClass.READ, ProcessInstanceConstant.FormPermClass.READ);
+            FormUtil.handFormPerm(formItemVO, formPerms1, ProcessInstanceConstant.FormPermClass.READ, ProcessInstanceConstant.FormPermClass.READ);
 
-            FormUtil.handFormValueAndOptions(formItemVO,variableMap,flowId,processInstanceId);
+            FormUtil.handFormValueAndOptions(formItemVO, variableMap, flowId, processInstanceId);
 
 
         }
@@ -495,7 +501,6 @@ public class FormServiceImpl implements IFormService {
         }
 
 
-
         return formItemVOList;
 
     }
@@ -543,7 +548,7 @@ public class FormServiceImpl implements IFormService {
                     String perm1 = MapUtil.getStr(formPerms, itemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
                     itemVO.setPerm(perm1);
 
-                    handleForm(itemVO, processParamMap, flowId,processInstanceId );
+                    handleForm(itemVO, processParamMap, flowId, processInstanceId);
 
 
                 }
@@ -576,7 +581,7 @@ public class FormServiceImpl implements IFormService {
 
             } else {
 
-                handleForm(formItemVO, processParamMap, flowId,processInstanceId );
+                handleForm(formItemVO, processParamMap, flowId, processInstanceId);
             }
 
         }
@@ -591,7 +596,7 @@ public class FormServiceImpl implements IFormService {
      * @param flowId
      * @param processInstanceId
      */
-    private static void handleForm(FormItemVO formItemVO, Map<String, Object> processParamMap,String flowId,
+    private static void handleForm(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
                                    String processInstanceId) {
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
 
@@ -600,7 +605,7 @@ public class FormServiceImpl implements IFormService {
         if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType(),
                 FormTypeEnum.MULTI_SELECT.getType())) {
 
-            FormUtil.handSelectOptions(formItemVO,processParamMap,flowId,processInstanceId);
+            FormUtil.handSelectOptions(formItemVO, processParamMap, flowId, processInstanceId);
 
 
         }
