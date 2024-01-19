@@ -165,4 +165,21 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
         return list.stream().map(w->w.getProcessName()).collect(Collectors.joining(","));
 
     }
+
+    /**
+     * 判断是否为空
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public boolean isBlank(Object value, FormItemVO formItemVO) {
+        if(value==null){
+            return true;
+        }
+        List<RelatedProcessValue> nodeUserList = JsonUtil.parseArray(value.toString(), RelatedProcessValue.class);
+
+        return CollUtil.isEmpty(nodeUserList);
+    }
 }

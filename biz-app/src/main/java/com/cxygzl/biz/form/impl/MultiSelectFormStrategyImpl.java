@@ -165,4 +165,21 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
         return list.stream().map(w->w.getValue()).collect(Collectors.joining(","));
 
     }
+
+    /**
+     * 判断是否为空
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public boolean isBlank(Object value, FormItemVO formItemVO) {
+        if(value==null){
+            return true;
+        }
+        List<SelectValue> nodeUserList = JsonUtil.parseArray(value.toString(), SelectValue.class);
+
+        return CollUtil.isEmpty(nodeUserList);
+    }
 }

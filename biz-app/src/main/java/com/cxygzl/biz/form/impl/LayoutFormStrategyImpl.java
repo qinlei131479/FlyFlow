@@ -1,7 +1,6 @@
 package com.cxygzl.biz.form.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSONObject;
@@ -164,5 +163,20 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public String getProcessInstanceExcelShow(String s) {
         return null;
+    }
+
+    /**
+     * 判断是否为空
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public boolean isBlank(Object value, FormItemVO formItemVO) {
+
+
+
+        return StrUtil.isBlankIfStr(value);
     }
 }

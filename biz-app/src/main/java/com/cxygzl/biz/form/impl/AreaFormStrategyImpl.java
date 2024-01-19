@@ -159,4 +159,19 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
         AreaFormValue areaFormValue = JsonUtil.parseObject(s, AreaFormValue.class);
         return areaFormValue.getName();
     }
+    /**
+     * 判断是否为空
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public boolean isBlank(Object value, FormItemVO formItemVO) {
+        if(value==null){
+            return true;
+        }
+        AreaFormValue areaFormValue = JsonUtil.parseObject(value.toString(), AreaFormValue.class);
+        return StrUtil.isBlankIfStr(areaFormValue.getCode());
+    }
 }

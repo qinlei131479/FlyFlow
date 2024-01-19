@@ -169,4 +169,20 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
 
 
     }
+
+    /**
+     * 判断是否为空
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public boolean isBlank(Object value, FormItemVO formItemVO) {
+        if(value==null){
+            return true;
+        }
+        CascadeFormValue areaFormValue = JsonUtil.parseObject(value.toString(), CascadeFormValue.class);
+        return CollUtil.isEmpty(areaFormValue.getValue());
+    }
 }

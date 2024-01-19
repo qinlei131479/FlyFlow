@@ -133,4 +133,15 @@ public class NumberFormStrategyImpl implements InitializingBean, FormStrategy {
     public String getProcessInstanceExcelShow(String s) {
         return s;
     }
+    /**
+     * 判断是否为空
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public boolean isBlank(Object value, FormItemVO formItemVO) {
+        return StrUtil.isBlankIfStr(value);
+    }
 }

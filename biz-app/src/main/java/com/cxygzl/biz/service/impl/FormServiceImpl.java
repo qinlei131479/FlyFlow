@@ -379,6 +379,9 @@ public class FormServiceImpl implements IFormService {
             FormUtil.handFormValueAndOptions(formItemVO, variableMap, flowId, processInstanceId);
 
 
+            FormUtil.handFormBlankValuePerm(formItemVO);
+
+
         }
         return formItemVOList;
     }
@@ -417,6 +420,7 @@ public class FormServiceImpl implements IFormService {
 
             FormUtil.handFormValueAndOptions(formItemVO, variableMap, flowId, processInstanceId);
 
+            FormUtil.handFormBlankValuePerm(formItemVO);
 
         }
         return formItemVOList;
@@ -498,6 +502,8 @@ public class FormServiceImpl implements IFormService {
             );
 
             FormUtil.handFormValueAndOptions(formItemVO, paramMap, flowId, processInstanceId);
+
+            FormUtil.handFormBlankValuePerm(formItemVO);
         }
 
 

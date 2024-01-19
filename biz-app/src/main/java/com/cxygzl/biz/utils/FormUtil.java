@@ -87,6 +87,34 @@ public class FormUtil {
     }
 
     /**
+     * 处理空值权限
+     * @param formItemVO
+     */
+    public static void handFormBlankValuePerm(FormItemVO formItemVO){
+        Object value = formItemVO.getProps().getValue();
+        boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO);
+        if(blank){
+            formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.HIDE );
+        }
+        if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
+
+
+            List<List<FormItemVO>> list= (List<List<FormItemVO>>) value;
+            for (List<FormItemVO> formItemVOS : list) {
+                for (FormItemVO itemVO : formItemVOS) {
+                    boolean blank1 = FormStrategyFactory.getStrategy(itemVO.getType()).isBlank(itemVO.getProps().getValue()
+                            , itemVO);
+                    if(blank1){
+                        itemVO.setPerm(ProcessInstanceConstant.FormPermClass.HIDE );
+
+                    }
+                }
+            }
+
+        }
+    }
+
+    /**
      * 处理表单值和选项
      *
      * @param formItemVO
@@ -153,6 +181,7 @@ public class FormUtil {
             formItemVO.setPerm(editPermReplaced);
         }
 
+
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
             //明细
             //这个表单配置
@@ -176,6 +205,7 @@ public class FormUtil {
                         ProcessInstanceConstant.FormPermClass.EDIT)) {
                     itemVO.setPerm(editPermReplaced);
                 }
+
 
             }
 

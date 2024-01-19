@@ -2,7 +2,6 @@ package com.cxygzl.biz.form.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.form.FormStrategy;
 import com.cxygzl.common.constants.FormTypeEnum;
@@ -161,5 +160,22 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
 
         return list.stream().map(w->w.getUrl()).collect(Collectors.joining(","));
 
+    }
+
+    /**
+     * 判断是否为空
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public boolean isBlank(Object value, FormItemVO formItemVO) {
+        if(value==null){
+            return true;
+        }
+        List<UploadValue> nodeUserList = JsonUtil.parseArray(value.toString(), UploadValue.class);
+
+        return CollUtil.isEmpty(nodeUserList);
     }
 }

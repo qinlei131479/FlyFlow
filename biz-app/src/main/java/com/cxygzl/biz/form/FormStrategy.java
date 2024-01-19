@@ -24,6 +24,7 @@ public interface FormStrategy {
 
     /**
      * 获取创建表的列
+     *
      * @param formItemVO
      * @return
      */
@@ -31,24 +32,27 @@ public interface FormStrategy {
 
     /**
      * 获取索引
+     *
      * @param formItemVO
      * @return
      */
-    default List<Index> getDbInex(FormItemVO formItemVO){
+    default List<Index> getDbInex(FormItemVO formItemVO) {
         return new ArrayList<>();
     }
 
     /**
      * 处理空值
+     *
      * @param value
      * @return
      */
-    default Object handleBlankValue(Object value){
+    default Object handleBlankValue(Object value) {
         return value;
     }
 
     /**
      * 查询sql的表字段
+     *
      * @param formItemVO
      * @return
      */
@@ -65,23 +69,26 @@ public interface FormStrategy {
 
     /**
      * 检查字段格式
+     *
      * @param value
      * @return
      */
-    default R checkValue(Object value){
+    default R checkValue(Object value) {
         return R.success();
     }
 
     /**
      * 打印显示内容
+     *
      * @param formItemVO
      * @param value
      * @return
      */
-    String printShow(FormItemVO formItemVO,Object value);
+    String printShow(FormItemVO formItemVO, Object value);
 
     /**
      * 数据的长度
+     *
      * @param s
      * @return
      */
@@ -89,6 +96,7 @@ public interface FormStrategy {
 
     /**
      * 获取报表excel显示内容
+     *
      * @param s
      * @param index
      * @return
@@ -103,5 +111,15 @@ public interface FormStrategy {
      */
     String getProcessInstanceExcelShow(String s);
 
+    /**
+     * 判断是否为空
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    default boolean isBlank(Object value,FormItemVO formItemVO) {
+        return value == null;
+    }
 
 }
