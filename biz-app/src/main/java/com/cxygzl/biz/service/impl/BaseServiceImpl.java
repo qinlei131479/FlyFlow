@@ -17,6 +17,7 @@ import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.NodeFormatUtil;
+import com.cxygzl.biz.utils.PrintUtil;
 import com.cxygzl.biz.vo.*;
 import com.cxygzl.biz.vo.node.NodeVo;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
@@ -506,7 +507,8 @@ public class BaseServiceImpl implements IBaseService {
             Boolean enable = printTemplate.getEnable();
             if(enable){
                 printDataResultVO.setPrintTemplateEnable(true);
-                printDataResultVO.setPrintTemplateContent(printTemplate.getContent());
+                printDataResultVO.setPrintTemplateContent(PrintUtil.fillContent(printTemplate.getContent(),
+                        StpUtil.getLoginIdAsString(),processInstanceRecord,process));
             }
         }
 

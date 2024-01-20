@@ -73,7 +73,10 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public String printShow(FormItemVO formItemVO, Object value) {
-        return value == null ? null : value.toString();
+        if(StrUtil.isBlankIfStr(value)){
+            return null;
+        }
+       return StrUtil.format("<img height=\"100\" src=\"{}\" />",value);
     }
 
     /**
