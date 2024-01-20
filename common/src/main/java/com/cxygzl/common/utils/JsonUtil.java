@@ -12,9 +12,16 @@ import java.util.List;
 public class JsonUtil {
 
 
-    public static  List<JSONObject> toList(Object object){
-        return parseArray(toJSONString(object));
+    public static  List<?> toList(Object object){
+        String jsonString = toJSONString(object);
+        if(StrUtil.isBlank(jsonString)){
+            return null;
+        }
+
+
+        return parseArray(jsonString,Object.class);
     }
+
     public static <T> List<T> toList(Class<T> tClass,Object object){
         return parseArray(toJSONString(object),tClass);
     }
