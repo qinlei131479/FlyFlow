@@ -24,6 +24,15 @@ spring:
     username: root
     ##数据库密码
     password: 123456
+    hikari:
+      connection-timeout: 10000
+      validation-timeout: 3000
+      idle-timeout: 60000
+      login-timeout: 5
+      max-lifetime: 60000
+      maximum-pool-size: 5
+      minimum-idle: 5
+      read-only: false
   jackson:
     #字段为null时不返回该字段
     default-property-inclusion: non_null

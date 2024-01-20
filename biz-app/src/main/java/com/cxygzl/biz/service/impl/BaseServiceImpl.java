@@ -497,6 +497,19 @@ public class BaseServiceImpl implements IBaseService {
         }
         printDataResultVO.setApproveList(approveList);
 
+        printDataResultVO.setPrintTemplateEnable(false);
+        //判断是否是自定义
+        String settings = process.getSettings();
+        FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+        FlowSettingDto.PrintTemplate printTemplate = flowSettingDto.getPrintTemplate();
+        if(printTemplate!=null){
+            Boolean enable = printTemplate.getEnable();
+            if(enable){
+                printDataResultVO.setPrintTemplateEnable(true);
+                printDataResultVO.setPrintTemplateContent(printTemplate.getContent());
+            }
+        }
+
         return R.success(printDataResultVO);
     }
 

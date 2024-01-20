@@ -16,64 +16,75 @@ import java.util.List;
 @Data
 public class PrintDataResultVO {
     /**
+     * 自定义模板
+     */
+    @ApiModelProperty("自定义模板")
+    private Boolean printTemplateEnable;
+    /**
+     * 自定义模板内容
+     */
+    @ApiModelProperty("自定义模板内容")
+    private String printTemplateContent;
+
+    /**
      * 流程结果
      */
-    @ApiModelProperty(value = "流程结果", position = 1)
+    @ApiModelProperty("流程结果")
     private Integer processInstanceResult;
     /**
      * 流程状态
      */
-    @ApiModelProperty(value = "流程状态", position = 2)
+    @ApiModelProperty("流程状态")
     private Integer processStatus;
     /**
      * 流程实例id
      */
-    @ApiModelProperty(value = "流程实例id", position = 3)
+    @ApiModelProperty("流程实例id")
     private String processInstanceId;
     /**
      * 流程业务key
      */
-    @ApiModelProperty(value = "流程业务key", position = 4)
+    @ApiModelProperty("流程业务key")
     private String processInstanceBizKey;
     /**
      * 流程业务编码
      */
-    @ApiModelProperty(value = "流程业务编码", position = 5)
+    @ApiModelProperty("流程业务编码")
     private String processInstanceBizCode;
     /**
      * 流程状态显示
      */
-    @ApiModelProperty(value = "流程状态显示", position = 6)
+    @ApiModelProperty("流程状态显示")
     private String processStatusShow;
     /**
      * 发起人姓名
      */
-    @ApiModelProperty(value = "发起人姓名", position = 7)
+    @ApiModelProperty("发起人姓名")
     private String starterName;
     /**
      * 发起人部门名称
      */
-    @ApiModelProperty(value = "发起人部门名称", position = 8)
+    @ApiModelProperty("发起人部门名称")
     private String starterDeptName;
     /**
      * 流程名称
      */
-    @ApiModelProperty(value = "流程名称", position = 9)
+    @ApiModelProperty("流程名称")
     private String processName;
     /**
      * 发起时间
      */
-    @ApiModelProperty(value = "发起时间", position = 10)
+    @ApiModelProperty("发起时间")
     private String startTime;
     /**
      * 表单集合
      */
-    @ApiModelProperty(value = "表单集合", position = 11)
+    @ApiModelProperty("表单集合")
     private List<Form> formList;
     /**
      * 审批集合
      */
-    @ApiModelProperty(value = "审批集合", position = 12)
+    @ApiModelProperty("审批集合")
     private List<Approve> approveList;
 
     /**
@@ -85,22 +96,22 @@ public class PrintDataResultVO {
         /**
          * 表单名称
          */
-        @ApiModelProperty(value = "表单名称", position = 1)
+        @ApiModelProperty("表单名称")
         private String formName;
         /**
          * 表单类型
          */
-        @ApiModelProperty(value = "表单类型", position = 2)
+        @ApiModelProperty("表单类型")
         private String formType;
         /**
          * 表单值
          */
-        @ApiModelProperty(value = "表单值", position = 3)
+        @ApiModelProperty("表单值")
         private Object formValue;
         /**
          * 表单值显示
          */
-        @ApiModelProperty(value = "表单值显示", position = 4)
+        @ApiModelProperty("表单值显示")
         private String formValueShow;
     }
 
@@ -113,17 +124,17 @@ public class PrintDataResultVO {
         /**
          * 节点名称
          */
-        @ApiModelProperty(value = "节点名称", position = 1)
+        @ApiModelProperty("节点名称")
         private String nodeName;
         /**
          * 操作类型
          */
-        @ApiModelProperty(value = "操作类型", position = 2)
+        @ApiModelProperty("操作类型")
         private String operType;
         /**
          * 评论
          */
-        @ApiModelProperty(value = "评论", position = 3)
+        @ApiModelProperty("评论")
         private String desc;
     }
 
