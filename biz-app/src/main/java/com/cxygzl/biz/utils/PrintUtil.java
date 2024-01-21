@@ -2,6 +2,7 @@ package com.cxygzl.biz.utils;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.net.URLDecoder;
+import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.cxygzl.biz.api.ApiStrategyFactory;
@@ -9,6 +10,8 @@ import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
 import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.ProcessInstanceRecord;
 import com.cxygzl.biz.form.FormStrategyFactory;
+import com.cxygzl.biz.vo.PrintDataResultVO;
+import com.cxygzl.common.constants.ApproveResultEnum;
 import com.cxygzl.common.dto.VariableQueryParamDto;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.third.DeptDto;
@@ -33,7 +36,8 @@ import java.util.Map;
 public class PrintUtil {
 
     public static String fillContent(String content, String currentUserId,
-                                     ProcessInstanceRecord processInstanceRecord,Process process){
+                                     ProcessInstanceRecord processInstanceRecord,Process process,
+                                     List<PrintDataResultVO.Approve> approveList){
 
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId);
 
@@ -42,19 +46,46 @@ public class PrintUtil {
         String deptId = starterUserDto.getDeptId();
         DeptDto dept = ApiStrategyFactory.getStrategy().getDept(deptId);
 
-        log.info("打印模板：{}",content);
         Document doc = Jsoup.parse(content);
-        Elements mention = doc.getElementsByAttributeValue("data-w-e-type", "mention");
-        for (Element element : mention) {
-            String attr = element.attr("data-info");
-            JSONObject jsonObject = JsonUtil.parseObject(URLDecoder.decode(attr, Charset.defaultCharset()));
-            String id = jsonObject.getString("id");
-            log.info("id:{}",id);
-            String printData = getPrintData(id, userDto, starterUserDto, dept, processInstanceRecord,process);
-            if(printData==null){
-                printData="";
+        {
+            Elements mention = doc.getElementsByAttributeValue("data-w-e-type", "mention");
+            for (Element element : mention) {
+                String attr = element.attr("data-info");
+                JSONObject jsonObject = JsonUtil.parseObject(URLDecoder.decode(attr, Charset.defaultCharset()));
+                String id = jsonObject.getString("id");
+                String printData = getPrintData(id, userDto, starterUserDto, dept, processInstanceRecord, process);
+                if (printData == null) {
+                    printData = "";
+                }
+                element.html(printData);
             }
-            element.html(printData);
+        }
+        //流程记录
+        {
+            String s =
+                    " <tr>" +
+                            "<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>" +
+                            "<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td></tr>"
+                    ;
+            Elements mention = doc.getElementsByAttributeValue("data-w-e-type", "approve-record");
+            for (Element element : mention) {
+
+                StrBuilder strBuilder=new StrBuilder();
+                for (PrintDataResultVO.Approve approve : approveList) {
+                    String format = StrUtil.format(s, approve.getNodeName(), approve.getDesc(), "");
+                    strBuilder.append(format);
+                }
+
+                String format = StrUtil.format("<table style=\"width: 100%;\">" +
+                        "<tbody>" +
+                        "<tr>" +
+                        "<th colSpan=\"2\" rowSpan=\"1\" width=\"auto\">流程节点</th>" +
+                        "</tr>" +
+
+                        "{}</tbody>" +
+                        "</table>");
+                element.html(StrUtil.format(format,strBuilder.toString()));
+            }
         }
         return doc.html();
     }
@@ -84,6 +115,12 @@ public class PrintUtil {
         }
         if(StrUtil.equals("printTime",field)){
             return DateUtil.formatDateTime(new Date());
+        }
+        if(StrUtil.equals("processStatus",field)){
+            return ProcessInstanceRecordStatusEnum.get(processInstanceRecord.getStatus()).getName();
+        }
+        if(StrUtil.equals("processResult",field)&&processInstanceRecord.getResult()!=null){
+            return ApproveResultEnum.get(processInstanceRecord.getResult()).getLabel();
         }
 
         String formItems = process.getFormItems();

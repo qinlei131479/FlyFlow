@@ -139,6 +139,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setProcessInstanceId(processInstanceId);
         processInstanceOperRecord.setFlowId(flowId);
         processInstanceOperRecord.setTenantId(TenantUtil.get());
+        processInstanceOperRecord.setNodeName("开始");
 
 
         processInstanceOperRecord.setOperType(OperTypeEnum.START.getValue());

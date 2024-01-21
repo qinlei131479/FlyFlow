@@ -2,6 +2,7 @@ package com.cxygzl.biz.form.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.cxygzl.biz.form.FormStrategy;
@@ -97,10 +98,12 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
         Object propsValue = formItemVO.getProps().getValue();
 
-        List list=new ArrayList();
+
+
+        List<List<Dict>> list=new ArrayList();
 
         for (JSONObject map : jsonArray) {
-            List l=new ArrayList();
+            List<Dict> l=new ArrayList();
 
             List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, propsValue);
             for (FormItemVO itemVO : subItemList) {
@@ -117,6 +120,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
 
                 Dict formItem = Dict.create()
+                        .set("formId", itemVO.getId())
                         .set("formName", itemVO.getName())
                         .set("formType", itemVO.getType())
                         .set("formValue", value1);
@@ -128,7 +132,43 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             }
             list.add(l);
         }
-        return JsonUtil.toJSONString(list);
+        List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, propsValue);
+
+        String format = StrUtil.format("<table style=\"width: 100%;\">" +
+                "<tbody>" +
+                "<tr>" +
+                "{}" +
+                "</tr>" +
+
+                "{}</tbody>" +
+                "</table>");
+
+        StrBuilder titleBuilder=new StrBuilder();
+        for (FormItemVO itemVO : subItemList) {
+            String f = StrUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</th>", itemVO.getName());
+            titleBuilder.append(f);
+        }
+
+
+
+        StrBuilder contentStrBuilder=new StrBuilder();
+
+        for (List<Dict> dicts : list) {
+            StrBuilder strBuilder=new StrBuilder();
+            for (FormItemVO itemVO : subItemList) {
+                String id = itemVO.getId();
+                Dict d = dicts.stream().filter(w -> StrUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
+                String format1 = StrUtil.format("<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>", d == null ? "" : d.getStr(
+                        "formValueShow"));
+                strBuilder.append(format1);
+            }
+            String format1 = StrUtil.format("<tr>{}</tr>", strBuilder.toString());
+            contentStrBuilder.append(format1);
+        }
+
+
+        String format1 = StrUtil.format(format, titleBuilder.toString(), contentStrBuilder.toString());
+        return format1;
     }
 
     /**
