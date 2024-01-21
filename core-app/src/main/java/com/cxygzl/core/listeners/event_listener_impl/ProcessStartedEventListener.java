@@ -28,6 +28,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -65,11 +66,11 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             //设置唯一id
 
             String s = IdUtil.fastSimpleUUID();
-            RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate",RedisTemplate.class);
+            RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate", RedisTemplate.class);
 
 
-            redisTemplate.opsForZSet().add(StrUtil.format("flow_unique_id_{}",entity.getProcessInstanceId()),StrUtil.format(
-                            "{}||||{}",STARTER,s),
+            redisTemplate.opsForZSet().add(StrUtil.format("flow_unique_id_{}", entity.getProcessInstanceId()), StrUtil.format(
+                            "{}||||{}", STARTER, s),
                     System.currentTimeMillis());
 
 
@@ -122,14 +123,20 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
                 StringRedisTemplate redisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
 
-                Long increment = redisTemplate.opsForValue().increment(StrUtil.format("rediskey-{}-{}",
-                      prefix,middleS));
+                String redisKey = StrUtil.format("rediskey-{}-{}",
+                        prefix, middleS);
+                Long increment = redisTemplate.opsForValue().increment(redisKey);
 
                 processInstanceBizCode = StrUtil.format("{}{}{}", prefix, middleS, StrUtil.fillBefore(String.valueOf(increment), '0', serino));
 
+                if (middle == 4 && increment <= 1) {
+                    //设置过期时间
+                    redisTemplate.expire(redisKey, Duration.ofDays(1));
+                }
+
             }
             RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-            runtimeService.setVariable(processInstanceId, PROCESS_INSTANCE_CODE,processInstanceBizCode);
+            runtimeService.setVariable(processInstanceId, PROCESS_INSTANCE_CODE, processInstanceBizCode);
 
             ProcessInstanceRecordParamDto processInstanceRecordParamDto = new ProcessInstanceRecordParamDto();
             processInstanceRecordParamDto.setUserId(startUserId);
@@ -149,7 +156,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                 if (frontNotify != null && frontNotify.getEnable()) {
 
                     String result = HttpUtil.flowExtenstionHttpRequest(frontNotify, variables, flowId,
-                            processInstanceId, null, null, Dict.create().set(STARTER,startUserId), tenantId);
+                            processInstanceId, null, null, Dict.create().set(STARTER, startUserId), tenantId);
 
 
                     if (StrUtil.isNotBlank(result)) {
