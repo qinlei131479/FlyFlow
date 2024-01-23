@@ -290,6 +290,9 @@ public class FormServiceImpl implements IFormService {
 
                 }
 
+                //处理值
+                FormUtil.handFormMarkBlank(formItemVO);
+
             }
 
             return;
@@ -344,6 +347,9 @@ public class FormServiceImpl implements IFormService {
 
                 }
             }
+
+            FormUtil.handFormMarkBlank(formItemVO);
+
         }
 
     }
@@ -379,7 +385,7 @@ public class FormServiceImpl implements IFormService {
             FormUtil.handFormValueAndOptions(formItemVO, variableMap, flowId, processInstanceId);
 
 
-            FormUtil.handFormBlankValuePerm(formItemVO);
+            FormUtil.handFormMarkBlank(formItemVO);
 
 
         }
@@ -420,7 +426,7 @@ public class FormServiceImpl implements IFormService {
 
             FormUtil.handFormValueAndOptions(formItemVO, variableMap, flowId, processInstanceId);
 
-            FormUtil.handFormBlankValuePerm(formItemVO);
+            FormUtil.handFormMarkBlank(formItemVO);
 
         }
         return formItemVOList;
@@ -503,7 +509,7 @@ public class FormServiceImpl implements IFormService {
 
             FormUtil.handFormValueAndOptions(formItemVO, paramMap, flowId, processInstanceId);
 
-            FormUtil.handFormBlankValuePerm(formItemVO);
+            FormUtil.handFormMarkBlank(formItemVO);
         }
 
 

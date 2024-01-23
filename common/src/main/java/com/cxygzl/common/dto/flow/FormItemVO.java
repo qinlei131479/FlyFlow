@@ -21,63 +21,63 @@ public class FormItemVO {
     /**
      * 表单id
      */
-    @ApiModelProperty(value = "表单id", position = 1)
+    @ApiModelProperty("表单id")
     private String id;
     /**
      * 表单权限  R E H
      */
-    @ApiModelProperty(value = "表单权限  R E H", position = 2)
+    @ApiModelProperty("表单权限  R E H")
     private String perm;
     /**
      *  标题图标
      */
-    @ApiModelProperty(value = "标题图标", position = 3)
+    @ApiModelProperty("标题图标")
     private String icon;
     /**
      * 表单名称
      */
-    @ApiModelProperty(value = "表单名称", position = 4)
+    @ApiModelProperty("表单名称")
     private String name;
     /**
      * 表单类型 {@link com.cxygzl.common.constants.FormTypeEnum}
      */
-    @ApiModelProperty(value = "表单类型 {@link com.cxygzl.common.constants.FormTypeEnum}", position = 5)
+    @ApiModelProperty("表单类型 {@link com.cxygzl.common.constants.FormTypeEnum}")
     private String type;
 
     /**
      * 是否必须
      */
-    @ApiModelProperty(value = "是否必须", position = 6)
+    @ApiModelProperty("是否必须")
     private Boolean required;
     /**
      * 是否可以打印
      */
-    @ApiModelProperty(value = "是否可以打印", position = 7)
+    @ApiModelProperty("是否可以打印")
     private Boolean printable;
     /**
      * 表单类型名称
      */
-    @ApiModelProperty(value = "表单类型名称", position = 8)
+    @ApiModelProperty("表单类型名称")
     private String typeName;
     /**
      * 显示提示语
      */
-    @ApiModelProperty(value = "显示提示语", position = 9)
+    @ApiModelProperty("显示提示语")
     private String placeholder;
     /**
      * 表单属性
      */
-    @ApiModelProperty(value = "表单属性", position = 10)
+    @ApiModelProperty("表单属性")
     private Props props;
     /**
      * 动态表单配置
      */
-    @ApiModelProperty(value = "动态表单配置", position = 11)
+    @ApiModelProperty("动态表单配置")
     private List<DynamicFormConfig> dynamicFormConfig;
     /**
      * 动态表单存储 --后端代码没用到 仅仅存储前端数据使用
      */
-    @ApiModelProperty(value = "动态表单存储 --后端代码没用到 仅仅存储前端数据使用", position = 12)
+    @ApiModelProperty("动态表单存储 --后端代码没用到 仅仅存储前端数据使用")
     private Object dynamicForm;
 
 
@@ -91,12 +91,12 @@ public class FormItemVO {
         /**
          * 表单配置
          */
-        @ApiModelProperty(value = "表单配置", position = 1)
+        @ApiModelProperty("表单配置")
         private List<FormConfig> list;
         /**
          * 节点条件
          */
-        @ApiModelProperty(value = "节点条件", position = 2)
+        @ApiModelProperty("节点条件")
         private Node condition;
 
         /**
@@ -108,12 +108,13 @@ public class FormItemVO {
             /**
              * 配置值
              */
-            @ApiModelProperty(value = "配置值", position = 1)
+            @ApiModelProperty("配置值")
             private Object value;
+
             /**
              * 配置条件
              */
-            @ApiModelProperty(value = "配置条件", position = 2)
+            @ApiModelProperty("配置条件")
             private String contentConfig;
         }
 
@@ -129,118 +130,125 @@ public class FormItemVO {
         /**
          * 远程配置
          */
+        @ApiModelProperty("远程配置")
         private HttpSetting remoteConfig;
         /**
          * 1手动 2远程
          */
+        @ApiModelProperty("1手动 2远程")
         private Integer dataFrom;
 
         /**
          * 表单值
          */
-        @ApiModelProperty(value = "表单值", position = 1)
+        @ApiModelProperty("表单值")
         private Object value;
+        /**
+         * 数据是否是空的
+         */
+        @ApiModelProperty("数据是否是空的")
+        private Boolean isBlank=false;
         /**
          * 表单选项
          */
-        @ApiModelProperty(value = "表单选项", position = 2)
+        @ApiModelProperty("表单选项")
         private Object options;
         /**
          * 是否可以选择自己
          */
-        @ApiModelProperty(value = "是否可以选择自己", position = 3)
+        @ApiModelProperty("是否可以选择自己")
         private Boolean self;
         /**
          * 多选单选
          */
-        @ApiModelProperty(value = "多选单选", position = 4)
+        @ApiModelProperty("多选单选")
         private Boolean multi;
         /**
          * 是否默认值是发起人
          */
-        @ApiModelProperty(value = "是否默认值是发起人", position = 5)
+        @ApiModelProperty("是否默认值是发起人")
         private Boolean defaultRoot;
         /**
          * 旧的表单
          */
-        @ApiModelProperty(value = "旧的表单", position = 6)
+        @ApiModelProperty("旧的表单")
         private Object oriForm;
         /**
          * 最小长度
          */
-        @ApiModelProperty(value = "最小长度", position = 7)
+        @ApiModelProperty("最小长度")
         private Integer minLength;
         /**
          * 最大长度
          */
-        @ApiModelProperty(value = "最大长度", position = 8)
+        @ApiModelProperty("最大长度")
         private Integer maxLength;
         /**
          * 小数位数
          */
-        @ApiModelProperty(value = "小数位数", position = 9)
+        @ApiModelProperty("小数位数")
         private Integer radixNum;
         /**
          * 最大尺寸/数量等
          */
-        @ApiModelProperty(value = "最大尺寸/数量等", position = 10)
+        @ApiModelProperty("最大尺寸/数量等")
         private Integer maxSize;
         /**
          * 是否显示中文大写
          */
-        @ApiModelProperty(value = "是否显示中文大写", position = 11)
+        @ApiModelProperty("是否显示中文大写")
         private Boolean showChinese;
         /**
          * 正则表达式
          */
-        @ApiModelProperty(value = "正则表达式", position = 12)
+        @ApiModelProperty("正则表达式")
         private String regex;
         /**
          * 正则表达式描述
          */
-        @ApiModelProperty(value = "正则表达式描述", position = 13)
+        @ApiModelProperty("正则表达式描述")
         private String regexDesc;
         /**
          * 单位
          */
-        @ApiModelProperty(value = "单位", position = 14)
+        @ApiModelProperty("单位")
         private String unit;
         /**
          * 是否可以选半个  比如评分表单
          */
-        @ApiModelProperty(value = "是否可以选半个  比如评分表单", position = 15)
+        @ApiModelProperty("是否可以选半个  比如评分表单")
         private Boolean halfSelect;
         /**
          * 表达式集合  公式表达中使用
          */
-        @ApiModelProperty(value = "表达式集合  公式表达中使用", position = 16)
+        @ApiModelProperty("表达式集合  公式表达中使用")
         private List expList;
 
         /**
          * 是否使用上次的内容
          * 签名表单
          */
-        @ApiModelProperty(value = "是否使用上次的内容 签名表单", position = 17)
+        @ApiModelProperty("是否使用上次的内容 签名表单")
         private Boolean lastContent;
         /**
          * 是否只读
          */
-        @ApiModelProperty(value = "是否只读", position = 18)
+        @ApiModelProperty("是否只读")
         private Boolean readonly;
         /**
          * 文件后缀集合
          */
-        @ApiModelProperty(value = "文件后缀集合", position = 19)
+        @ApiModelProperty("文件后缀集合")
         private Object suffixArray;
         /**
          * 最大值
          */
-        @ApiModelProperty(value = "最大值", position = 20)
+        @ApiModelProperty("最大值")
         private Object max;
         /**
          * 最小值
          */
-        @ApiModelProperty(value = "最小值", position = 21)
+        @ApiModelProperty("最小值")
         private Object min;
     }
 

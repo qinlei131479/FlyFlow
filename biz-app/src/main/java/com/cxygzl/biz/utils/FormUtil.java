@@ -87,29 +87,37 @@ public class FormUtil {
     }
 
     /**
-     * 处理空值权限
+     * 处理标记是否是空值
      * @param formItemVO
      */
-    public static void handFormBlankValuePerm(FormItemVO formItemVO){
+    public static void handFormMarkBlank(FormItemVO formItemVO){
         Object value = formItemVO.getProps().getValue();
-        boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO);
-        if(blank){
-            formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.HIDE );
-        }
+
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
 
 
             List<List<FormItemVO>> list= (List<List<FormItemVO>>) value;
             for (List<FormItemVO> formItemVOS : list) {
+
                 for (FormItemVO itemVO : formItemVOS) {
+
+                    //非只读的 不处理
+                    if(!ProcessInstanceConstant.FormPermClass.READ.equals(itemVO.getPerm())){
+                        continue;
+                    }
+
                     boolean blank1 = FormStrategyFactory.getStrategy(itemVO.getType()).isBlank(itemVO.getProps().getValue()
                             , itemVO);
-                    if(blank1){
-                        itemVO.setPerm(ProcessInstanceConstant.FormPermClass.HIDE );
 
-                    }
+                        itemVO.getProps().setIsBlank(blank1);
+
                 }
             }
+
+        }else if(ProcessInstanceConstant.FormPermClass.READ.equals(formItemVO.getPerm())){
+            boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO);
+            //非只读的 不处理
+            formItemVO.getProps().setIsBlank(blank);
 
         }
     }
