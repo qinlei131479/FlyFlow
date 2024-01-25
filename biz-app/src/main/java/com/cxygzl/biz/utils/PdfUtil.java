@@ -1,13 +1,12 @@
 package com.cxygzl.biz.utils;
 
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.codec.Base64;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
-import com.cxygzl.biz.service.IFileService;
 import com.cxygzl.biz.vo.pdfbox.PdfboxSignManager;
 import com.cxygzl.biz.vo.pdfbox.SignatureAlgorithm;
 import com.cxygzl.biz.vo.pdfbox.SignatureAppearance;
@@ -26,7 +25,6 @@ import org.apache.pdfbox.rendering.PDFRenderer;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -36,55 +34,46 @@ import java.util.List;
  */
 @Slf4j
 public class PdfUtil {
+
     /**
      * pdf远程路径 转图片远程路径
+     *
      * @param url
-     * @return
+     * @return base64
      */
     @SneakyThrows
-    public static List<String> toImgUrlList(String url) {
+    public static String toImgUrl(String url, int page) {
 
-        IFileService fileService = SpringUtil.getBean(IFileService.class);
 
         String pdfPath = StrUtil.format("/tmp/{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(url));
-        cn.hutool.http.HttpUtil.download(url,new FileOutputStream(pdfPath),true);
-        List<String> imgList = PdfUtil.toImgPathList(pdfPath);
-        List<String> imgUrlList =new ArrayList<>();
+        cn.hutool.http.HttpUtil.download(url, new FileOutputStream(pdfPath), true);
 
-
-        for (String s : imgList) {
-            String imgUrl = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-            imgUrlList.add(imgUrl);
-        }
-        return imgUrlList;
+        String s = PdfUtil.toImgPathList(pdfPath, page);
+        return Base64.encode(new File(s));
     }
 
     /**
      * pdf转图片
+     *
      * @param pdfFilePath
      * @return 本地路径
      */
-    public static List<String> toImgPathList(String pdfFilePath){
+    public static String toImgPathList(String pdfFilePath, int page) {
 
-        List<String> imgPath=new ArrayList<>();
 
         String key = IdUtil.fastSimpleUUID();
 
         try (PDDocument document = PDDocument.load(new File(pdfFilePath))) {
             PDFRenderer renderer = new PDFRenderer(document);
-            int numPages = document.getNumberOfPages();
-
-            for (int pageNum = 0; pageNum < numPages; pageNum++) {
-                BufferedImage image = renderer.renderImageWithDPI(pageNum, 300);
-                String outputFileName = StrUtil.format("/tmp/{}-{}.png", key,pageNum + 1);
-                ImageIO.write(image, "PNG", new File(outputFileName));
-                imgPath.add(outputFileName);
-            }
+            BufferedImage image = renderer.renderImageWithDPI(page - 1, 300);
+            String outputFileName = StrUtil.format("/tmp/{}-{}.png", key, page);
+            ImageIO.write(image, "PNG", new File(outputFileName));
+            return outputFileName;
         } catch (Exception e) {
-            log.error("ERROR",e);
+            log.error("ERROR", e);
         }
 
-        return imgPath;
+        return null;
     }
 
     /**
@@ -140,9 +129,9 @@ public class PdfUtil {
 
 //   6、pageStream对象绘制图片位置及大小，已PDF文件右下角为原点（x,y）是图片左下角左边，width、height是图片的长和宽
             float x1 = x * rate;
-            float y1 = height - signContractImg.getHeight()*rate - y *rate;
+            float y1 = height - signContractImg.getHeight() * rate - y * rate;
             log.info("盖章位置：{} {}", x1, y1);
-            pageStream.drawImage(image, x1, y1, signContractImg.getWidth()*rate, signContractImg.getHeight()*rate);
+            pageStream.drawImage(image, x1, y1, signContractImg.getWidth() * rate, signContractImg.getHeight() * rate);
             pageStream.close();
 
         }
@@ -165,7 +154,7 @@ public class PdfUtil {
     @SneakyThrows
     public static String buildPdfWithSignature(String oriPdfUrl,
                                                List<TaskParamDto.SignContractImg> signContractImgList,
-                                              String password,byte[] certContent) {
+                                               String password, byte[] certContent) {
         String dir = StrUtil.format("/tmp/{}", IdUtil.fastSimpleUUID());
 
         if (!FileUtil.exist(dir)) {
@@ -182,20 +171,19 @@ public class PdfUtil {
             HttpUtil.downloadFile(signContractImg.getUrl(), imgPath);
 
             // 初始化
-            SignatureInfo signInfo = initSignatureInfo(oriPdfPath,imgPath, signContractImg,
-                    password,certContent);
+            SignatureInfo signInfo = initSignatureInfo(oriPdfPath, imgPath, signContractImg,
+                    password, certContent);
 
             PdfboxSignManager pdfboxSign = new PdfboxSignManager(signInfo);
 
             ByteArrayOutputStream outputStream = pdfboxSign.signPDF(signInfo);
 
-            File outputFile = new File(StrUtil.format("{}/{}.{}",dir,IdUtil.fastSimpleUUID(),FileUtil.getSuffix(oriPdfUrl)));
+            File outputFile = new File(StrUtil.format("{}/{}.{}", dir, IdUtil.fastSimpleUUID(), FileUtil.getSuffix(oriPdfUrl)));
             FileOutputStream fos = new FileOutputStream(outputFile);
             outputStream.writeTo(fos);
             fos.close();
-            oriPdfPath= outputFile.getAbsolutePath();
+            oriPdfPath = outputFile.getAbsolutePath();
         }
-
 
 
         return oriPdfPath;
@@ -204,13 +192,13 @@ public class PdfUtil {
 
     /**
      * 初始化签章信息
+     *
      * @return
      */
     @SneakyThrows
-    private static SignatureInfo initSignatureInfo(String pdfPath,String imgPath,
+    private static SignatureInfo initSignatureInfo(String pdfPath, String imgPath,
                                                    TaskParamDto.SignContractImg signContractImg,
-                                                   String password,byte[] certContent)  {
-
+                                                   String password, byte[] certContent) {
 
 
         SignatureInfo signInfo = new SignatureInfo();
@@ -233,6 +221,7 @@ public class PdfUtil {
 
     /**
      * 签章附加信息
+     *
      * @return
      */
     private static SignatureAppearance createSigAppearance() {
@@ -242,13 +231,12 @@ public class PdfUtil {
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
         //TODO 自行修改
-        sigApp.setContact(StrUtil.format("{}@CXYGZL",userDto.getName(),userId));
+        sigApp.setContact(StrUtil.format("{}@CXYGZL", userDto.getName(), userId));
         sigApp.setLocation("青岛");
         sigApp.setReason("签署合同");
         sigApp.setVisibleSignature(true);
         return sigApp;
     }
-
 
 
 }

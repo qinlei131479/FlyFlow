@@ -1,5 +1,6 @@
 package com.cxygzl.biz.service;
 
+import com.cxygzl.biz.vo.ContractImgVo;
 import com.cxygzl.common.dto.AdminHandOverDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.TaskParamDto;
@@ -38,6 +39,13 @@ public interface ITaskService {
      * @return
      */
     R querySignContractInfo(String taskId);
+
+    /**
+     * 查询合同图片
+     * @param contractImgVo
+     * @return
+     */
+    R queryContractImg(ContractImgVo contractImgVo);
 
     /**
      * 前加签

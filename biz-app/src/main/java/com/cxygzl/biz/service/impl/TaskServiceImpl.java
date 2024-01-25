@@ -17,6 +17,7 @@ import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CertUtil;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.PdfUtil;
+import com.cxygzl.biz.vo.ContractImgVo;
 import com.cxygzl.biz.vo.NextNodeQueryVO;
 import com.cxygzl.biz.vo.cert.GenerateCertificateInfo;
 import com.cxygzl.common.constants.ApproveDescTypeEnum;
@@ -369,6 +370,18 @@ public class TaskServiceImpl implements ITaskService {
         signContractInfoDto.setIndex(0);
         signContractInfoDto.setRefuseAble(node.getRefuseAble());
         return R.success(signContractInfoDto);
+    }
+
+    /**
+     * 查询合同图片
+     *
+     * @param contractImgVo
+     * @return
+     */
+    @Override
+    public R queryContractImg(ContractImgVo contractImgVo) {
+        String imgUrl = PdfUtil.toImgUrl(contractImgVo.getUrl(), contractImgVo.getPage());
+        return R.success(imgUrl);
     }
 
     /**

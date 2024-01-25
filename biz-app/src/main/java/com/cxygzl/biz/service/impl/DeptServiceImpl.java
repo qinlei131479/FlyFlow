@@ -38,6 +38,7 @@ public class DeptServiceImpl extends MPJBaseServiceImpl<DeptMapper, Dept> implem
      * @param deptVO
      * @return
      */
+    @Transactional
     @Override
     public R create(DeptVO deptVO) {
 

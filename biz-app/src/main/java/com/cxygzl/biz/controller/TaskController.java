@@ -1,6 +1,8 @@
 package com.cxygzl.biz.controller;
 
 import com.cxygzl.biz.service.ITaskService;
+import com.cxygzl.biz.vo.ContractImgVo;
+import com.cxygzl.common.config.NotWriteLogAnno;
 import com.cxygzl.common.dto.AdminHandOverDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.SignContractInfoDto;
@@ -94,6 +96,16 @@ public class TaskController {
 
     }
 
+    /**
+     * 查询合同图片
+     * @param contractImgVo
+     * @return
+     */
+    @NotWriteLogAnno(exclude = false,all = false,printResultLog = false)
+    @PostMapping("queryContractImg")
+    public R queryContractImg(@RequestBody ContractImgVo contractImgVo){
+        return taskService.queryContractImg(contractImgVo);
+    }
 
     /**
      * 前加签

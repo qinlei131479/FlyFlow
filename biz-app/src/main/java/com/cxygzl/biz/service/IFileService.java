@@ -2,6 +2,8 @@ package com.cxygzl.biz.service;
 
 import com.cxygzl.common.dto.R;
 
+import java.util.List;
+
 /**
  * @author Huijun Zhao
  * @description
@@ -15,4 +17,11 @@ public interface IFileService {
      * @return
      */
     R<String> save(byte[] data, String fileName);
+
+    /**
+     * pdf转图片
+     * @param url
+     * @return
+     */
+    R<List<String>> pdfToImgList(String url);
 }
