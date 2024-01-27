@@ -290,6 +290,15 @@ public class FormServiceImpl implements IFormService {
 
                 }
 
+                if(formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())){
+                    //
+                    Object value = formItemVO.getProps().getValue();
+                    List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                            new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                            });
+                    formItemVO.getProps().setValue(lists);
+                }
+
                 //处理值
                 FormUtil.handFormMarkBlank(formItemVO);
 

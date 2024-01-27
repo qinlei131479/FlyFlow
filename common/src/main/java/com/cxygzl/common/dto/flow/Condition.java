@@ -19,4 +19,6 @@ public class Condition {
 
     private String userKey;
 
+    private String name;
+
 }

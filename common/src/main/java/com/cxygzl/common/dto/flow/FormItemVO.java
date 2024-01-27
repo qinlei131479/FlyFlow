@@ -137,6 +137,11 @@ public class FormItemVO {
          */
         @ApiModelProperty("1手动 2远程")
         private Integer dataFrom;
+        /**
+         * 统计总数
+         */
+        @ApiModelProperty("统计总数")
+        private Boolean sum;
 
         /**
          * 表单值

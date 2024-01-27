@@ -241,6 +241,10 @@ public class ExpressionHandler {
 
     }
 
+    public boolean layoutHandler(String key, String symbol, Object param, Object value){
+        return numberHandler(key,symbol,param,value);
+    }
+
     public boolean numberHandler(String key, String symbol, Object param, Object value) {
 
 
