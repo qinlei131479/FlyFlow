@@ -30,8 +30,8 @@ public class FormUtil {
 
         for (FormItemVO formItemVO : formItemVOList) {
             if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
-                Object value = formItemVO.getProps().getValue();
-                List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
+                Object oriForm = formItemVO.getProps().getOriForm();
+                List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, oriForm);
                 for (FormItemVO itemVO : subItemList) {
                     sb.append(itemVO.getId());
                 }
@@ -140,10 +140,10 @@ public class FormUtil {
             List<Map<String, Object>> subVlueList = MapUtil.get(variableMap, fid, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
             }, new ArrayList<>());
 
-            Object value = formItemVO.getProps().getValue();
+            Object oriForm = formItemVO.getProps().getOriForm();
             List<List<FormItemVO>> l = new ArrayList<>();
             for (Map<String, Object> map : subVlueList) {
-                List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, value);
+                List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
                 for (FormItemVO itemVO : subItemList) {
                     Object value1 = map.get(itemVO.getId());
 
@@ -158,7 +158,6 @@ public class FormUtil {
 
 
             }
-            formItemVO.getProps().setOriForm(JsonUtil.toList(FormItemVO.class, value));
 
             formItemVO.getProps().setValue(l);
         } else {
@@ -193,7 +192,7 @@ public class FormUtil {
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
             //明细
             //这个表单配置
-            Object formConfigList = formItemVO.getProps().getValue();
+            Object formConfigList = formItemVO.getProps().getOriForm();
 
 
             List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, formConfigList);

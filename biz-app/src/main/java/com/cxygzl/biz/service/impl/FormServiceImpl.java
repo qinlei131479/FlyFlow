@@ -563,8 +563,8 @@ public class FormServiceImpl implements IFormService {
             FormItemVO.Props formItemVOProps = formItemVO.getProps();
             if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getType())) {
                 //明细
-                Object value = formItemVOProps.getValue();
-                List<FormItemVO> subList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
+                Object oriForm = formItemVOProps.getOriForm();
+                List<FormItemVO> subList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, oriForm);
                 for (FormItemVO itemVO : subList) {
                     String perm1 = MapUtil.getStr(formPerms, itemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
                     itemVO.setPerm(perm1);
@@ -578,7 +578,7 @@ public class FormServiceImpl implements IFormService {
                 list.add(subList);
 
                 formItemVOProps.setValue(list);
-                formItemVOProps.setOriForm(subList);
+
 
                 if (StrUtil.isNotBlank(processInstanceId)) {
 
@@ -589,7 +589,7 @@ public class FormServiceImpl implements IFormService {
 
                     List<List<FormItemVO>> l = new ArrayList<>();
                     for (Map<String, Object> map : subParamList) {
-                        List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
+                        List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, oriForm);
                         for (FormItemVO itemVO : subItemList) {
                             Object value1 = map.get(itemVO.getId());
                             FormUtil.handDefaultNullValue(itemVO, value1);

@@ -947,16 +947,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         String format = StrUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
         ExcelWriter writer = new ExcelWriter(format, "sheet1");
 
-//        for (int k = 1; k < records.size(); k++) {
-//            for (int x : brColList) {
-//                CellStyle cellStyle = writer.getOrCreateCellStyle(x + 11, k);
-//                cellStyle.setWrapText(true);
-//                cellStyle.setAlignment(HorizontalAlignment.CENTER);
-//                cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-//                writer.setStyle(cellStyle, x + 11, k);
-//            }
-//
-//        }
+
 
         //定义宽度
         writer.setColumnWidth(1, 20);
@@ -1061,18 +1052,19 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                 colIndex++;
                                 Map<String, Object> map = BeanUtil.beanToMap(object);
                                 List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class,
-                                        formItemVO.getProps().getValue());
+                                        formItemVO.getProps().getOriForm());
                                 for (FormItemVO itemVO : subItemList) {
                                     Object value = map.get(itemVO.getId());
                                     String v = value == null ? "" :
                                             FormStrategyFactory.getStrategy(itemVO.getType()).getProcessInstanceExcelShow(JsonUtil.toJSONString(value));
-                                    set.put(itemVO.getName(), v);
+                                    String name = StrUtil.format("[{}]{}",formItemVO.getName(),itemVO.getName());
+                                    set.put(name, v);
 
 
                                     if (StrUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getType())) {
 
                                         if (StrUtil.isNotBlank(v)) {
-                                            set.put(itemVO.getName(), new XSSFRichTextString(v));
+                                            set.put(name, new XSSFRichTextString(v));
 
                                         }
 
@@ -1085,10 +1077,11 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                 set.put(formItemVO.getName(), "");
                                 colIndex++;
                                 List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class,
-                                        formItemVO.getProps().getValue());
+                                        formItemVO.getProps().getOriForm());
 
                                 for (FormItemVO itemVO : subItemList) {
-                                    set.put(itemVO.getName(), "");
+                                    String name = StrUtil.format("[{}]{}",formItemVO.getName(),itemVO.getName());
+                                    set.put(name, "");
 
                                     if (StrUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getType())) {
                                         brColList.add(colIndex);

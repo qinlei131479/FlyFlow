@@ -106,8 +106,8 @@ public class ReportServiceImpl implements IReportService {
                 dict.set(formItemVO.getId(), row.get(formItemVO.getId()));
                 if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
                     //明细
-                    Object value = formItemVO.getProps().getValue();
-                    List<FormItemVO> subFormItemVoList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
+                    Object oriForm = formItemVO.getProps().getOriForm();
+                    List<FormItemVO> subFormItemVoList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, oriForm);
                     List headList = new ArrayList();
                     {
                         headList.add(Dict.create()

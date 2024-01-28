@@ -59,8 +59,8 @@ public class NodeUtil {
                     formPerms.put(formItemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
                 }
                 if(StrUtil.equals(FormTypeEnum.LAYOUT.getType(),formItemVO.getType())){
-                    Object value = formItemVO.getProps().getValue();
-                    List<FormItemVO> subFormItemVoList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, value);
+                    Object oriForm = formItemVO.getProps().getOriForm();
+                    List<FormItemVO> subFormItemVoList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, oriForm);
                     for (FormItemVO itemVO : subFormItemVoList) {
                         if (formPerms.get(itemVO.getId()) == null) {
                             formPerms.put(itemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
