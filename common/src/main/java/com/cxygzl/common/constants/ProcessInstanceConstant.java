@@ -93,6 +93,8 @@ public class ProcessInstanceConstant {
         public static final int LEADER_TOP = 7;
         //发起人自选
         public static final int SELF_SELECT = 4;
+        //其他节点选择
+        public static final int OTHER_NODE_SELECT = 14;
         //角色
         public static final int ROLE = 3;
     }

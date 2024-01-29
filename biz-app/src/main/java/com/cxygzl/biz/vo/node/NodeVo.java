@@ -50,8 +50,10 @@ public class NodeVo {
     /**
      * 发起人选择用户
      */
-    @ApiModelProperty(value = "发起人选择用户", position = 7)
+    @ApiModelProperty(value = "选择用户", position = 7)
     private Boolean selectUser;
+
+
     /**
      * 是否多选
      */

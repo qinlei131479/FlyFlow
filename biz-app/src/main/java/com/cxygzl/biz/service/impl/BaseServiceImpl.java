@@ -2,6 +2,7 @@ package com.cxygzl.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
@@ -194,15 +195,25 @@ public class BaseServiceImpl implements IBaseService {
             process = processInstanceRecord.getProcess();
 
         }
+        if (StrUtil.isBlank(process)) {
+            Process oaForms = processService.getByFlowId(flowId);
+            process = oaForms.getProcess();
+        }
+        Node nodeDto = JsonUtil.parseObject(process, Node.class);
 
-        boolean disableSelectUser = true;
+        //要指定人员的
+        Map<String, List<String>> selectUserNodeIdMap = NodeUtil.selectUserNodeId(nodeDto);
+        List<String> selectUserNodeIdList=new ArrayList<>();
 
+        //禁止指定审批人
+        boolean disableSelectUser=true;
         //处理参数
         Map<String, Object> paramMap = nodeFormatParamVo.getParamMap();
         if (paramMap == null) {
             paramMap = new HashMap<>();
         }
         if (StrUtil.isNotBlank(nodeFormatParamVo.getCcId())) {
+            //抄送节点
 
             ProcessInstanceCopy processInstanceCopy = processCopyService.getById(nodeFormatParamVo.getCcId());
             Map<String, Object> variableMap = JsonUtil.parseObject(processInstanceCopy.getFormData(),
@@ -214,6 +225,7 @@ public class BaseServiceImpl implements IBaseService {
 
             paramMap.putAll(variableMap);
         } else if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
+            //有任务的
 
 
             R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), StpUtil.getLoginIdAsString());
@@ -238,6 +250,7 @@ public class BaseServiceImpl implements IBaseService {
 
 
             } else {
+                //待办任务
                 Map<String, Object> variableMap = taskResultDto.getVariableAll();
                 variableMap.putAll(paramMap);
                 paramMap.putAll(variableMap);
@@ -245,12 +258,23 @@ public class BaseServiceImpl implements IBaseService {
 
                 String nodeId = taskResultDto.getNodeId();
                 //判断是不是子流程的发起人任务
-
                 Object subProcessStarterNode =
                         paramMap.get(ProcessInstanceConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
                 Object rejectStarterNode = paramMap.get(ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE);
                 disableSelectUser =
-                        (!StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) || (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));
+                        (!StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) //不是发起人节点
+                                ||
+                                (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));//!
+
+                List<String> list = selectUserNodeIdMap.get(nodeId);
+                if(CollUtil.isEmpty(list)&&StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)){
+                    list = selectUserNodeIdMap.get( ProcessInstanceConstant.VariableKey.STARTER);
+                }
+                if(CollUtil.isNotEmpty(list)) {
+
+                    disableSelectUser = list.isEmpty();
+                    selectUserNodeIdList.addAll(list);
+                }
 
             }
 
@@ -270,15 +294,18 @@ public class BaseServiceImpl implements IBaseService {
                 }
             }
         } else {
-            disableSelectUser = false;
+            //发起节点
+
+            List<String> list = selectUserNodeIdMap.get(ProcessInstanceConstant.VariableKey.STARTER);
+            if(CollUtil.isNotEmpty(list)) {
+                disableSelectUser = list.isEmpty();
+                selectUserNodeIdList.addAll(list);
+            }
+
         }
 
 
-        if (StrUtil.isBlank(process)) {
-            Process oaForms = processService.getByFlowId(flowId);
-            process = oaForms.getProcess();
-        }
-        Node nodeDto = JsonUtil.parseObject(process, Node.class);
+
 
 
         //查询所有的节点
@@ -289,11 +316,11 @@ public class BaseServiceImpl implements IBaseService {
         }
         List<NodeVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(),"start")?null: processInstanceId, paramMap,
-                processInstanceNodeRecordParamDtoList, disableSelectUser);
+                processInstanceNodeRecordParamDtoList, selectUserNodeIdMap, selectUserNodeIdList);
 
         NodeFormatResultVo nodeFormatResultVo = NodeFormatResultVo.builder()
                 .processNodeShowDtoList(processNodeShowDtos)
-                .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() : NodeUtil.selectUserNodeId(nodeDto))
+                .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)
                 .disableSelectUser(disableSelectUser)
                 .build();
 

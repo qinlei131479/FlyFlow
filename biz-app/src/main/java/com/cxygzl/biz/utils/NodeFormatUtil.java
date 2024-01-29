@@ -44,8 +44,6 @@ import static com.cxygzl.common.constants.ProcessInstanceConstant.DEFAULT_EMPTY_
 public class NodeFormatUtil {
 
 
-
-
     /**
      * 格式化流程节点显示
      *
@@ -53,13 +51,14 @@ public class NodeFormatUtil {
      * @param processInstanceId
      * @param paramMap
      * @param processInstanceNodeRecordParamDtoList
-     * @param disableSelectUser
+     * @param selectUserNodeIdMap
+     * @param selectUserNodeIdList
      */
     public static List<NodeVo> formatProcessNodeShow(Node node,
                                                      String processInstanceId,
                                                      Map<String, Object> paramMap,
                                                      List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList,
-                                                     Boolean disableSelectUser
+                                                     Map<String, List<String>> selectUserNodeIdMap, List<String> selectUserNodeIdList
     ) {
         List<NodeVo> list = new ArrayList();
 
@@ -116,13 +115,16 @@ public class NodeFormatUtil {
 
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
         if (type == NodeTypeEnum.APPROVAL.getValue().intValue() || type == NodeTypeEnum.CC.getValue().intValue() || type == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
-
             Integer assignedType = node.getAssignedType();
+            nodeVo.setSelectUser(false);
+            {
 
-            boolean selfSelect = assignedType == ProcessInstanceConstant.AssignedTypeClass.SELF_SELECT;
-            nodeVo.setSelectUser(selfSelect);
-            if (selfSelect) {
-                nodeVo.setMultiple(node.getMultiple());
+                //是否需要选择用户
+                boolean selectUser = selectUserNodeIdList.contains(node.getId());
+                nodeVo.setSelectUser(selectUser);
+                if (selectUser) {
+                    nodeVo.setMultiple(node.getMultiple());
+                }
             }
 
 
@@ -139,7 +141,8 @@ public class NodeFormatUtil {
 
                 }
 
-            } else if (assignedType == ProcessInstanceConstant.AssignedTypeClass.SELF_SELECT) {
+            } else if (assignedType == ProcessInstanceConstant.AssignedTypeClass.OTHER_NODE_SELECT
+            ) {
                 //发起人自选
                 Object variable = paramMap.get(StrUtil.format("{}_assignee_select", node.getId()));
                 if (variable == null) {
@@ -402,7 +405,7 @@ public class NodeFormatUtil {
 
                 if (!executed || (count > 0)) {
 
-                    List<NodeVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, disableSelectUser);
+                    List<NodeVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, selectUserNodeIdMap, selectUserNodeIdList);
 
                     NodeVo p = new NodeVo();
                     p.setChildren(processNodeShowDtos);
@@ -419,7 +422,7 @@ public class NodeFormatUtil {
 
         list.add(nodeVo);
 
-        List<NodeVo> next = formatProcessNodeShow(node.getChildNode(), processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, disableSelectUser);
+        List<NodeVo> next = formatProcessNodeShow(node.getChildNode(), processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, selectUserNodeIdMap, selectUserNodeIdList);
         list.addAll(next);
 
 

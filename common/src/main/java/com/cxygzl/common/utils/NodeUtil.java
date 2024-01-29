@@ -9,7 +9,9 @@ import com.cxygzl.common.dto.ProcessInstanceNodeRecordParamDto;
 import com.cxygzl.common.dto.flow.Node;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class NodeUtil {
     /**
@@ -654,12 +656,13 @@ public class NodeUtil {
      * 需要发起人选择用户的节点
      *
      * @param node
+     * @return  map key:其他节点 value：可以指定人员的节点
      */
-    public static List<String> selectUserNodeId(Node node) {
-        List<String> list = new ArrayList();
+    public static Map<String,List<String>> selectUserNodeId(Node node) {
+        Map<String,List<String>> map=new HashMap<>();
 
         if (!isNode(node)) {
-            return list;
+            return map;
         }
 
         Integer type = node.getType();
@@ -669,9 +672,19 @@ public class NodeUtil {
 
             Integer assignedType = node.getAssignedType();
 
-            boolean selfSelect = assignedType == ProcessInstanceConstant.AssignedTypeClass.SELF_SELECT;
+            boolean selfSelect =
+                    assignedType == ProcessInstanceConstant.AssignedTypeClass.OTHER_NODE_SELECT
+                     ;
             if (selfSelect) {
-                list.add(node.getId());
+                List<String> fromOtherNodeIdList = node.getFromOtherNodeIdList();
+                for (String s : fromOtherNodeIdList) {
+                    List<String> list = map.get(s);
+                    if(list==null){
+                        list=new ArrayList<>();
+                    }
+                    list.add(node.getId());
+                    map.put(s,list);
+                }
             }
         }
 
@@ -682,14 +695,44 @@ public class NodeUtil {
             List<Node> branchs = node.getConditionNodes();
             for (Node branch : branchs) {
                 Node children = branch.getChildNode();
-                List<String> strings = selectUserNodeId(children);
-                list.addAll(strings);
+                Map<String, List<String>> cMap = selectUserNodeId(children);
+
+                for (Map.Entry<String, List<String>> entry : cMap.entrySet()) {
+                    String key = entry.getKey();
+                    List<String> value = entry.getValue();
+                    if(CollUtil.isEmpty(value)){
+                        continue;
+                    }
+                    List<String> list = map.get(key);
+                    if(list==null){
+                        map.put(key,value);
+                    }else{
+                        list.addAll(value);
+                        map.put(key,list);
+
+                    }
+                }
+
             }
         }
 
-        List<String> next = selectUserNodeId(node.getChildNode());
-        list.addAll(next);
-        return list;
+        Map<String, List<String>> cMap = selectUserNodeId(node.getChildNode());
+        for (Map.Entry<String, List<String>> entry : cMap.entrySet()) {
+            String key = entry.getKey();
+            List<String> value = entry.getValue();
+            if(CollUtil.isEmpty(value)){
+                continue;
+            }
+            List<String> list = map.get(key);
+            if(list==null){
+                map.put(key,value);
+            }else{
+                list.addAll(value);
+                map.put(key,list);
+
+            }
+        }
+        return map;
     }
 
 }

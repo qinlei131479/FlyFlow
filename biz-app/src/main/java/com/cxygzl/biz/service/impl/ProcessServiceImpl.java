@@ -161,10 +161,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         oaForms.setFormItems(JsonUtil.toJSONString(formItemVOList));
 
 
-        List<String> selectUserNodeId = NodeUtil.selectUserNodeId(startNode);
-
         ProcessVO processVO = BeanUtil.copyProperties(oaForms, ProcessVO.class);
-        processVO.setSelectUserNodeId(selectUserNodeId);
+
 
         //发起人范围
         List<ProcessStarter> processStarterList = processStarterService
