@@ -676,14 +676,14 @@ public class NodeUtil {
                     assignedType == ProcessInstanceConstant.AssignedTypeClass.OTHER_NODE_SELECT
                      ;
             if (selfSelect) {
-                List<String> fromOtherNodeIdList = node.getFromOtherNodeIdList();
-                for (String s : fromOtherNodeIdList) {
-                    List<String> list = map.get(s);
+                List<Node> fromOtherNodeList = node.getFromOtherNodeList();
+                for (Node s : fromOtherNodeList) {
+                    List<String> list = map.get(s.getId());
                     if(list==null){
                         list=new ArrayList<>();
                     }
                     list.add(node.getId());
-                    map.put(s,list);
+                    map.put(s.getId(),list);
                 }
             }
         }

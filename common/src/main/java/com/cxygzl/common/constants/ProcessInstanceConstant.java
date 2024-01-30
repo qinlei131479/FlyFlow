@@ -92,6 +92,7 @@ public class ProcessInstanceConstant {
         //连续多级主管
         public static final int LEADER_TOP = 7;
         //发起人自选
+        @Deprecated
         public static final int SELF_SELECT = 4;
         //其他节点选择
         public static final int OTHER_NODE_SELECT = 14;

@@ -51,14 +51,13 @@ public class NodeFormatUtil {
      * @param processInstanceId
      * @param paramMap
      * @param processInstanceNodeRecordParamDtoList
-     * @param selectUserNodeIdMap
      * @param selectUserNodeIdList
      */
     public static List<NodeVo> formatProcessNodeShow(Node node,
                                                      String processInstanceId,
                                                      Map<String, Object> paramMap,
                                                      List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList,
-                                                     Map<String, List<String>> selectUserNodeIdMap, List<String> selectUserNodeIdList
+                                                     List<String> selectUserNodeIdList
     ) {
         List<NodeVo> list = new ArrayList();
 
@@ -405,7 +404,7 @@ public class NodeFormatUtil {
 
                 if (!executed || (count > 0)) {
 
-                    List<NodeVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, selectUserNodeIdMap, selectUserNodeIdList);
+                    List<NodeVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, selectUserNodeIdList);
 
                     NodeVo p = new NodeVo();
                     p.setChildren(processNodeShowDtos);
@@ -422,7 +421,7 @@ public class NodeFormatUtil {
 
         list.add(nodeVo);
 
-        List<NodeVo> next = formatProcessNodeShow(node.getChildNode(), processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, selectUserNodeIdMap, selectUserNodeIdList);
+        List<NodeVo> next = formatProcessNodeShow(node.getChildNode(), processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, selectUserNodeIdList);
         list.addAll(next);
 
 

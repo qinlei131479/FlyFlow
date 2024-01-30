@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
  */
 @Component
 @Slf4j
+@Deprecated
 public class AssignUserSelfSelectStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
     public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {

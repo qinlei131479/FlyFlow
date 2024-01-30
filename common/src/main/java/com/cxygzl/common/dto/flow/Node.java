@@ -25,7 +25,7 @@ public class Node  implements Cloneable, Serializable {
      * 审批节点--审批人是来自其他审批节点指定 此处存储的就是可以指定的其他审批节点id
      */
     @ApiModelProperty("审批节点--审批人是来自其他审批节点指定 此处存储的就是可以指定的其他审批节点id")
-    private List<String> fromOtherNodeIdList;
+    private List<Node> fromOtherNodeList;
     /**
      * 执行id
      */

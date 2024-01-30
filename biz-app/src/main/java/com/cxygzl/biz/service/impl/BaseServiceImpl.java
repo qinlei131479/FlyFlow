@@ -316,7 +316,7 @@ public class BaseServiceImpl implements IBaseService {
         }
         List<NodeVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(),"start")?null: processInstanceId, paramMap,
-                processInstanceNodeRecordParamDtoList, selectUserNodeIdMap, selectUserNodeIdList);
+                processInstanceNodeRecordParamDtoList, selectUserNodeIdList);
 
         NodeFormatResultVo nodeFormatResultVo = NodeFormatResultVo.builder()
                 .processNodeShowDtoList(processNodeShowDtos)
