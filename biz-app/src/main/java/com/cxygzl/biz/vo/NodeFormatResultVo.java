@@ -1,6 +1,6 @@
 package com.cxygzl.biz.vo;
 
-import com.cxygzl.biz.vo.node.NodeVo;
+import com.cxygzl.biz.vo.node.NodeShowVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -20,7 +20,7 @@ public class NodeFormatResultVo {
      * 节点集合
      */
     @ApiModelProperty(value = "节点集合", position = 1)
-    private List<NodeVo> processNodeShowDtoList;
+    private List<NodeShowVo> processNodeShowDtoList;
     /**
      * 是否禁止选择用户
      */

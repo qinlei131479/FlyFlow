@@ -12,73 +12,73 @@ import java.util.List;
  */
 @ApiModel(description = "流程节点显示对象")
 @Data
-public class NodeVo {
+public class NodeShowVo {
     /**
      * 节点id
      */
-    @ApiModelProperty(value = "节点id", position = 1)
+    @ApiModelProperty("节点id")
     private String id;
 
     /**
      * 用户列表
      */
-    @ApiModelProperty(value = "用户列表", position = 2)
+    @ApiModelProperty("用户列表")
     private List<NodeFormatUserVo> userVoList;
 
     /**
      * 显示
      */
-    @ApiModelProperty(value = "显示", position = 3)
+    @ApiModelProperty("显示")
     private String placeholder;
     /**
      * 状态 1进行中2已完成3已撤销0未开始 {@link com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum}
      */
-    @ApiModelProperty(value = "状态 1进行中2已完成3已撤销0未开始 {@link com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum}", position = 4)
+    @ApiModelProperty("状态 1进行中2已完成3已撤销0未开始 {@link com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum}")
     private Integer status;
 
 
     /**
      * 节点名称
      */
-    @ApiModelProperty(value = "节点名称", position = 5)
+    @ApiModelProperty("节点名称")
     private String name;
     /**
      * 节点类型
      */
-    @ApiModelProperty(value = "节点类型", position = 6)
+    @ApiModelProperty("节点类型")
     private Integer type;
     /**
      * 发起人选择用户
      */
-    @ApiModelProperty(value = "选择用户", position = 7)
+    @ApiModelProperty("发起人选择用户")
     private Boolean selectUser;
 
 
     /**
      * 是否多选
      */
-    @ApiModelProperty(value = "是否多选", position = 8)
+    @ApiModelProperty("是否多选")
     private Boolean multiple;
     /**
      * 子级列表
      */
-    @ApiModelProperty(value = "子级列表", position = 9)
-    private List<NodeVo> children;
+    @ApiModelProperty("子级列表")
+    private List<NodeShowVo> children;
     /**
      * 分支列表
      */
-    @ApiModelProperty(value = "分支列表", position = 10)
-    private List<NodeVo> branch;
+    @ApiModelProperty("分支列表")
+    private List<NodeShowVo> branch;
     /**
      * 显示时间
      */
-    @ApiModelProperty(value = "显示时间", position = 11)
+    @ApiModelProperty("显示时间")
     private String showTimeStr;
 
     /**
      * 评论列表
      */
-    @ApiModelProperty(value = "评论列表", position = 12)
+    @ApiModelProperty("评论列表")
     private List<ProcessFormatNodeApproveDescVo> approveDescList;
 
 }

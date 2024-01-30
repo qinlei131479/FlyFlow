@@ -20,7 +20,7 @@ import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.NodeFormatUtil;
 import com.cxygzl.biz.utils.PrintUtil;
 import com.cxygzl.biz.vo.*;
-import com.cxygzl.biz.vo.node.NodeVo;
+import com.cxygzl.biz.vo.node.NodeShowVo;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.*;
 import com.cxygzl.common.dto.flow.FormItemVO;
@@ -314,7 +314,7 @@ public class BaseServiceImpl implements IBaseService {
             List<ProcessInstanceNodeRecord> list = processNodeRecordService.lambdaQuery().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId).list();
             processInstanceNodeRecordParamDtoList.addAll(BeanUtil.copyToList(list, ProcessInstanceNodeRecordParamDto.class));
         }
-        List<NodeVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
+        List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(),"start")?null: processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList);
 
