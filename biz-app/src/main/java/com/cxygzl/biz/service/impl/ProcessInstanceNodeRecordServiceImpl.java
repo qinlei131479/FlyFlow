@@ -1,6 +1,7 @@
 package com.cxygzl.biz.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum;
@@ -8,7 +9,10 @@ import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.ProcessInstanceNodeRecord;
 import com.cxygzl.biz.entity.ProcessInstanceRecord;
 import com.cxygzl.biz.mapper.ProcessInstanceNodeRecordMapper;
-import com.cxygzl.biz.service.*;
+import com.cxygzl.biz.service.IProcessInstanceNodeRecordService;
+import com.cxygzl.biz.service.IProcessInstanceRecordService;
+import com.cxygzl.biz.service.IProcessNodeDataService;
+import com.cxygzl.biz.service.IProcessService;
 import com.cxygzl.common.constants.NodeTypeEnum;
 import com.cxygzl.common.dto.ProcessInstanceNodeRecordParamDto;
 import com.cxygzl.common.dto.R;
@@ -17,6 +21,7 @@ import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -43,8 +48,9 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     private IProcessNodeDataService processNodeDataService;
     @Resource
     private IProcessService processService;
+
     @Resource
-    private IProcessInstanceExecutionService processExecutionService;
+    private RedisTemplate redisTemplate;
 
     /**
      * 节点开始
@@ -120,7 +126,20 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
         log.info("{}-{}上级跳转过来的id:{}", nodeId, processInstanceNodeRecordParamDto.getNodeName(), parentNodeId);
 
-        if (StrUtil.isNotBlank(parentNodeId)) {
+
+        if (StrUtil.startWith(parentNodeId, "REVOKE_") && StrUtil.endWith(parentNodeId, "_merge_gateway")) {
+            //撤回过来的
+            String redisKey = StrUtil.format("revoke_process_temp_{}_{}",
+                    processInstanceNodeRecordParamDto.getProcessInstanceId(),
+                    nodeId
+            );
+            Object o = redisTemplate.opsForValue().get(redisKey);
+            redisTemplate.delete(redisKey);
+            processInstanceRecord.setProcess(Convert.toStr(o));
+            currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
+
+
+        } else if (StrUtil.isNotBlank(parentNodeId)) {
             //说明是跳转过来的 要重新构建流程树
 
             Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();

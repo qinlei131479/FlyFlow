@@ -1,11 +1,15 @@
 package com.cxygzl.biz.utils;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.biz.entity.Process;
+import com.cxygzl.biz.entity.ProcessInstanceNodeRecord;
+import com.cxygzl.biz.service.IProcessInstanceNodeRecordService;
 import com.cxygzl.biz.service.IProcessService;
+import com.cxygzl.biz.vo.NextNodeQueryVO;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.constants.NodeTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
@@ -14,6 +18,8 @@ import com.cxygzl.common.dto.flow.Nobody;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.utils.JsonUtil;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -219,5 +225,51 @@ public class NodeUtil {
         getLastNodeList(node.getChildNode(), node, lastNodeMap);
 
     }
+    /**
+     * 获取下一个节点，不包含分支
+     *
+     * @param processInstanceId
+     * @return
+     */
+    public static NextNodeQueryVO queryNextNode(String processInstanceId,String nodeId,Date startTime) {
 
+        IProcessInstanceNodeRecordService processInstanceNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
+
+        NextNodeQueryVO nodeQueryVO = new NextNodeQueryVO();
+        nodeQueryVO.setContainGateway(false);
+
+        List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = new ArrayList<>();
+
+        List<ProcessInstanceNodeRecord> list = processInstanceNodeRecordService.lambdaQuery()
+                .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceNodeRecord::getParentNodeId, nodeId)
+                .ge(ProcessInstanceNodeRecord::getStartTime, startTime)
+                .list();
+        if (CollUtil.isEmpty(list)) {
+            nodeQueryVO.setProcessInstanceNodeRecordList(processInstanceNodeRecordList);
+            return nodeQueryVO;
+        }
+        for (ProcessInstanceNodeRecord instanceNodeRecord : list) {
+            Integer nodeType = instanceNodeRecord.getNodeType();
+            if (NodeTypeEnum.getByValue(nodeType).getBranch()) {
+                //分支
+                nodeQueryVO.setContainGateway(true);
+                nodeQueryVO.setGatewayId(list.get(0).getNodeId());
+
+                NextNodeQueryVO nodeQueryVO1 = queryNextNode(instanceNodeRecord.getProcessInstanceId(),
+                        instanceNodeRecord.getNodeId(),instanceNodeRecord.getStartTime());
+                processInstanceNodeRecordList.addAll(nodeQueryVO1.getProcessInstanceNodeRecordList());
+                if (nodeQueryVO1.getContainGateway()) {
+                    nodeQueryVO.setContainGateway(true);
+                }
+
+            } else {
+                processInstanceNodeRecordList.add(instanceNodeRecord);
+
+            }
+        }
+
+        nodeQueryVO.setProcessInstanceNodeRecordList(processInstanceNodeRecordList);
+        return nodeQueryVO;
+    }
 }

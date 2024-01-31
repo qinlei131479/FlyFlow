@@ -42,6 +42,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -665,15 +666,12 @@ public class TaskServiceImpl implements ITaskService {
                 .one();
 
         //查询下级的节点
-        NextNodeQueryVO nodeQueryVO = queryNextNode(processInstanceNodeRecord);
+        NextNodeQueryVO nodeQueryVO = com.cxygzl.biz.utils.NodeUtil.queryNextNode(processInstanceNodeRecord.getProcessInstanceId(),
+                processInstanceNodeRecord.getNodeId(), processInstanceNodeRecord.getStartTime());
         List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = nodeQueryVO.getProcessInstanceNodeRecordList();
         if (CollUtil.isEmpty(processInstanceNodeRecordList)) {
             return R.fail("未找到下级节点，不能撤回");
         }
-//        if(processInstanceNodeRecordList.size()>1){
-//            return R.fail("暂不支持多子级节点撤回");
-//        }
-
         for (ProcessInstanceNodeRecord instanceNodeRecord : processInstanceNodeRecordList) {
             //如果不是用户任务 直接不能撤回
             Integer nodeType = instanceNodeRecord.getNodeType();
@@ -692,17 +690,19 @@ public class TaskServiceImpl implements ITaskService {
         Node currentNode = nodeDataService.getNode(processInstanceNodeRecord.getFlowId(), processInstanceNodeRecord.getNodeId()).getData();
         if (!nodeQueryVO.getContainGateway()) {
             NodeUtil.handleChildrenAfterJump(currentProcessRootNode, processInstanceNodeRecordList.get(0).getNodeId(), currentNode);
-            processInstanceRecordService.lambdaUpdate()
-                    .set(ProcessInstanceRecord::getProcess, JsonUtil.toJSONString(currentProcessRootNode))
-                    .eq(ProcessInstanceRecord::getId, processInstanceRecord.getId())
-                    .update(new ProcessInstanceRecord());
+
+            redisTemplate.opsForValue().set(StrUtil.format("revoke_process_temp_{}_{}",
+                    processInstanceNodeRecord.getProcessInstanceId(),
+                    processInstanceNodeRecord.getNodeId()
+                    ),JsonUtil.toJSONString(currentProcessRootNode), Duration.ofDays(1));
+
         } else {
             //经过网关
             NodeUtil.handleChildrenAfterJump(currentProcessRootNode, nodeQueryVO.getGatewayId(), currentNode);
-            processInstanceRecordService.lambdaUpdate()
-                    .set(ProcessInstanceRecord::getProcess, JsonUtil.toJSONString(currentProcessRootNode))
-                    .eq(ProcessInstanceRecord::getId, processInstanceRecord.getId())
-                    .update(new ProcessInstanceRecord());
+            redisTemplate.opsForValue().set(StrUtil.format("revoke_process_temp_{}_{}",
+                    processInstanceNodeRecord.getProcessInstanceId(),
+                    processInstanceNodeRecord.getNodeId()
+            ),JsonUtil.toJSONString(currentProcessRootNode), Duration.ofDays(1));
         }
 
 
@@ -735,50 +735,6 @@ public class TaskServiceImpl implements ITaskService {
         return r;
     }
 
-    /**
-     * 获取下一个节点，不包含分支
-     *
-     * @param processInstanceNodeRecord
-     * @return
-     */
-    private NextNodeQueryVO queryNextNode(ProcessInstanceNodeRecord processInstanceNodeRecord) {
-
-        NextNodeQueryVO nodeQueryVO = new NextNodeQueryVO();
-        nodeQueryVO.setContainGateway(false);
-
-        List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = new ArrayList<>();
-
-        List<ProcessInstanceNodeRecord> list = processInstanceNodeRecordService.lambdaQuery()
-                .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceNodeRecord.getProcessInstanceId())
-                .eq(ProcessInstanceNodeRecord::getParentNodeId, processInstanceNodeRecord.getNodeId())
-                .ge(ProcessInstanceNodeRecord::getStartTime, processInstanceNodeRecord.getStartTime())
-                .list();
-        if (CollUtil.isEmpty(list)) {
-            nodeQueryVO.setProcessInstanceNodeRecordList(processInstanceNodeRecordList);
-            return nodeQueryVO;
-        }
-        for (ProcessInstanceNodeRecord instanceNodeRecord : list) {
-            Integer nodeType = instanceNodeRecord.getNodeType();
-            if (NodeTypeEnum.getByValue(nodeType).getBranch()) {
-                //分支
-                nodeQueryVO.setContainGateway(true);
-                nodeQueryVO.setGatewayId(list.get(0).getNodeId());
-
-                NextNodeQueryVO nodeQueryVO1 = queryNextNode(instanceNodeRecord);
-                processInstanceNodeRecordList.addAll(nodeQueryVO1.getProcessInstanceNodeRecordList());
-                if (nodeQueryVO1.getContainGateway()) {
-                    nodeQueryVO.setContainGateway(true);
-                }
-
-            } else {
-                processInstanceNodeRecordList.add(instanceNodeRecord);
-
-            }
-        }
-
-        nodeQueryVO.setProcessInstanceNodeRecordList(processInstanceNodeRecordList);
-        return nodeQueryVO;
-    }
 
     /**
      * 管理员设置执行人--转交
