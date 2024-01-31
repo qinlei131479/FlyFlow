@@ -103,16 +103,24 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     @Override
     public R startProcessInstance(ProcessInstanceParamDto processInstanceParamDto) {
+        String uniqueId = processInstanceParamDto.getUniqueId();
+
+
 
         //业务key
-        Process process = processService.getByFlowId(processInstanceParamDto.getFlowId());
+        Process process = processService.getByUniqueId(uniqueId);
         if (process == null) {
             return R.fail("流程不存在");
         }
         if (process.getHidden() || process.getStop()) {
             return R.fail("流程被禁用");
         }
-
+        if(StrUtil.isNotBlank(processInstanceParamDto.getFlowId())){
+            if(!StrUtil.equals(process.getFlowId(),processInstanceParamDto.getFlowId())){
+                return R.fail("流程不存在");
+            }
+        }
+        processInstanceParamDto.setFlowId(process.getFlowId());
 
 
         String userId = StpUtil.getLoginIdAsString();

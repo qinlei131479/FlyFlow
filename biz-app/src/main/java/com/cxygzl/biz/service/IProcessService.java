@@ -39,6 +39,7 @@ public interface IProcessService extends IService<Process> {
     R setMainProcess(String flowId);
 
     Process getByFlowId(String flowId);
+    Process getByUniqueId(String uniqueId);
 
     void updateByFlowId(Process process);
 

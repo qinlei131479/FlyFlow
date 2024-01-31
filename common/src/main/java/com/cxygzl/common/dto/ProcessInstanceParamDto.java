@@ -20,6 +20,11 @@ public class ProcessInstanceParamDto {
     @ApiModelProperty("流程id")
     private String flowId;
     /**
+     * 流程主id
+     */
+    @ApiModelProperty("流程主id")
+    private String uniqueId;
+    /**
      * 业务key
      */
     @ApiModelProperty("业务key")

@@ -3,7 +3,6 @@ package com.cxygzl.biz.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -190,6 +189,15 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     }
 
     @Override
+    public Process getByUniqueId(String uniqueId) {
+        return this.lambdaQuery()
+                .eq(Process::getUniqueId, uniqueId)
+                .eq(Process::getHidden, false)
+                .eq(Process::getStop, false)
+                .one();
+    }
+
+    @Override
     public void updateByFlowId(Process process) {
         this.lambdaUpdate()
                 .eq(Process::getFlowId, process.getFlowId())
@@ -210,12 +218,13 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * @return
      */
     @Transactional
-    @Lock4j(keys = {"#processVO.flowId"}, expire = 60000, acquireTimeout = 60000)
+    @Lock4j(keys = {"#processVO.uniqueId"}, expire = 60000, acquireTimeout = 60000)
     @Override
     public R create(ProcessVO processVO) {
 
+        String paramUniqueId = processVO.getUniqueId();
 
-        String uniqueId = "";
+
 
         {
             //名字唯一
@@ -231,7 +240,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                     return R.fail("流程不存在，请退出流程重新打开编辑");
                 }
 
-                uniqueId = process.getUniqueId();
+                String uniqueId = process.getUniqueId();
+                if(!StrUtil.equals(uniqueId,paramUniqueId)){
+                    return R.fail("流程id不匹配");
+                }
                 if (process.getStop()) {
                     //已停用了 但是其他的未停用 那该流程不能修改
                     Long count = this.lambdaQuery()
@@ -245,9 +257,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                     }
                 }
 
-                String finalUniqueId = uniqueId;
 
-                long count = processList.stream().filter(w -> !StrUtil.equals(w.getUniqueId(), finalUniqueId)).count();
+                long count = processList.stream().filter(w -> !StrUtil.equals(w.getUniqueId(), paramUniqueId)).count();
                 if (count > 0) {
                     return R.fail("流程名字已存在，不能重复");
                 }
@@ -255,6 +266,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 if (!processList.isEmpty()) {
                     return R.fail("流程名字已存在，不能重复");
 
+                }
+                //判断unqiueId
+                boolean exists = this.lambdaQuery().eq(Process::getUniqueId, paramUniqueId).exists();
+                if(exists){
+                    return R.fail("流程id已存在");
                 }
             }
         }
@@ -325,9 +341,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         int version = 1;
 
-        if (StrUtil.isNotBlank(uniqueId)) {
+        if (StrUtil.isNotBlank(paramUniqueId)) {
             List<Process> processList = this.lambdaQuery()
-                    .eq(Process::getUniqueId, uniqueId)
+                    .eq(Process::getUniqueId, paramUniqueId)
                     .eq(Process::getTenantId, TenantUtil.get())
                     .orderByDesc(Process::getVersion).list();
             if (CollUtil.isNotEmpty(processList)) {
@@ -354,7 +370,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             p.setStop(false);
         }
         p.setAdminId(nodeUser.getId());
-        p.setUniqueId(StrUtil.isBlank(uniqueId) ? IdUtil.fastSimpleUUID() : uniqueId);
+        p.setUniqueId(paramUniqueId);
         p.setAdmin(processVO.getAdmin());
         p.setRangeShow(stringBuilder.toString());
         p.setVersion(version);
@@ -364,11 +380,12 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         //保存到主表
         ProcessMain processMain = BeanUtil.copyProperties(p, ProcessMain.class, "id");
-        if (StrUtil.isBlank(uniqueId)) {
+        boolean mainExist = processMainService.lambdaQuery().eq(ProcessMain::getUniqueId, paramUniqueId).exists();
+        if (!mainExist) {
             processMainService.save(processMain);
         } else if (processVO.getPublish()) {
             processMainService.lambdaUpdate()
-                    .eq(ProcessMain::getUniqueId, uniqueId)
+                    .eq(ProcessMain::getUniqueId, paramUniqueId)
                     .eq(ProcessMain::getTenantId, TenantUtil.get())
                     .update(processMain);
         }
