@@ -75,6 +75,11 @@ public class Process  extends BaseEntity {
     @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "请设置表单")
     @TableField("`form_items`")
     private String formItems;
+    /**
+     * pc表单内容
+     */
+    @TableField("`form_items_pc`")
+    private String formItemsPc;
 
     /**
      * 流程设置内容

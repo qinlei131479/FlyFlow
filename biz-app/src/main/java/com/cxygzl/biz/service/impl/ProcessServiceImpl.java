@@ -152,7 +152,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         Process oaForms = getByFlowId(flowId);
         String process = oaForms.getProcess();
         String formItems = oaForms.getFormItems();
-        Node startNode = JsonUtil.parseObject(process, Node.class);
 
 
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
@@ -361,6 +360,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setSettings(processVO.getSettings());
         p.setGroupId(processVO.getGroupId());
         p.setFormItems(processVO.getFormItems());
+        p.setFormItemsPc(processVO.getFormItemsPc());
         p.setProcess(JsonUtil.toJSONString(node));
         p.setRemark(processVO.getRemark());
         p.setSort(0);

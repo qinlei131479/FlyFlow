@@ -290,7 +290,7 @@ public class FormServiceImpl implements IFormService {
 
                 }
 
-                if(formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())){
+                if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
                     //
                     Object value = formItemVO.getProps().getValue();
                     List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
@@ -539,7 +539,7 @@ public class FormServiceImpl implements IFormService {
         Process oaForms = processService.getByFlowId(flowId);
 
         String process = oaForms.getProcess();
-        String formItems = oaForms.getFormItems();
+        String formItems = oaForms.getFormItemsPc();
         Node startNode = JsonUtil.parseObject(process, Node.class);
 
 
@@ -561,7 +561,26 @@ public class FormServiceImpl implements IFormService {
             formItemVO.setPerm(perm);
 
             FormItemVO.Props formItemVOProps = formItemVO.getProps();
-            if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getType())) {
+            if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.ARRANGEMENT.getType())) {
+                Object oriForm = formItemVOProps.getOriForm();
+
+                List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                        new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                        });
+                for (List<FormItemVO> formItemVOS : list) {
+                    for (FormItemVO itemVO : formItemVOS) {
+                        String perm1 = MapUtil.getStr(formPerms, itemVO.getId(),
+                                ProcessInstanceConstant.FormPermClass.EDIT);
+                        itemVO.setPerm(perm1);
+                        handleForm(itemVO, processParamMap, flowId, processInstanceId);
+
+
+
+                    }
+                }
+                formItemVOProps.setOriForm(list);
+
+            } else if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getType())) {
                 //明细
                 Object oriForm = formItemVOProps.getOriForm();
                 List<FormItemVO> subList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, oriForm);
