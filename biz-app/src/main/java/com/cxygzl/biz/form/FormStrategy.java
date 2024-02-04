@@ -118,7 +118,7 @@ public interface FormStrategy {
      * @param formItemVO
      * @return
      */
-    default boolean isBlank(Object value,FormItemVO formItemVO) {
+    default boolean isBlank(Object value, FormItemVO formItemVO) {
         return value == null;
     }
 

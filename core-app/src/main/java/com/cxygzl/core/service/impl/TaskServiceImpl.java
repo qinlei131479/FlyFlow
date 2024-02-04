@@ -2,6 +2,7 @@ package com.cxygzl.core.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.RandomUtil;
@@ -597,7 +598,8 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        String gatewayId = StrUtil.format("REVOKE_{}{}{}", DateUtil.format(new Date(), "yyyyMMddHHmmss"), RandomUtil.randomString(6), MERGE_GATEWAY_FLAG);
+        String gatewayId = StrUtil.format("REVOKE_{}{}{}", DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN),
+                RandomUtil.randomString(6), MERGE_GATEWAY_FLAG);
 
         // 当前任务 task
 
@@ -623,9 +625,13 @@ public class TaskServiceImpl implements ITaskService {
 
             if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
                 saveUserCommentToTask(ApproveDescTypeEnum.REVOKE.getType(), taskParamDto.getApproveDesc(), taskParamDto.getUserId(),
-                        "撤回了任务并添加了评论", task.getId(), task.getProcessInstanceId());
+                        StrUtil.format("[{}]撤回了任务并添加了评论",taskParamDto.getUserName()), task.getId(), task.getProcessInstanceId());
             } else {
-                saveSysCommentToTask(ApproveDescTypeEnum.REVOKE.getType(), "撤回了任务", taskParamDto.getUserId(), task.getId(), task.getProcessInstanceId());
+                saveSysCommentToTask(ApproveDescTypeEnum.REVOKE.getType(), StrUtil.format("[{}]撤回了任务",
+                                taskParamDto.getUserName()),
+                        taskParamDto.getUserId(),
+                        task.getId(),
+                        task.getProcessInstanceId());
             }
         }
 

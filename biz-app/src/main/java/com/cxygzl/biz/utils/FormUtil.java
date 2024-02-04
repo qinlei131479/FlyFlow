@@ -1,12 +1,17 @@
 package com.cxygzl.biz.utils;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
+import com.alibaba.fastjson2.JSONObject;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.constants.SelectFormOptionsDataFromEnum;
+import com.cxygzl.common.dto.CheckConditionMatchDto;
+import com.cxygzl.common.dto.VariableQueryParamDto;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.SelectValue;
 import com.cxygzl.common.utils.HttpUtil;
@@ -14,6 +19,7 @@ import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.TenantUtil;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -85,6 +91,121 @@ public class FormUtil {
 
 
     }
+
+    /**
+     * 处理分栏布局表单
+     * @param formItemVO
+     * @param value 分栏布局的表单值
+     * @param formPerms 所有权限
+     */
+    public static void handArrangementForm(FormItemVO formItemVO,Object value,Map<String,String> formPerms, String editPermReplaced){
+        if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
+            formItemVO.setPerm( ProcessInstanceConstant.FormPermClass.READ);
+            List<JSONObject> valueList = JsonUtil.parseArray(JsonUtil.toJSONString(value));
+            FormItemVO.Props formItemVOProps = formItemVO.getProps();
+
+            Object oriForm = formItemVOProps.getOriForm();
+
+            List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                    new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                    });
+
+            int index=0;
+            for (List<FormItemVO> formItemVOS : list) {
+                JSONObject jsonObject = valueList.get(index);
+                for (FormItemVO itemVO : formItemVOS) {
+
+                    FormUtil.handFormPerm(itemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
+                              editPermReplaced
+                    );
+                    itemVO.getProps().setValue(jsonObject.get(itemVO.getId()));
+
+
+                }
+                index++;
+            }
+            formItemVOProps.setValue(list);
+        }
+
+    }
+
+    public static void handPageDynamicFormData(FormItemVO formItemVO,String processInstanceId,Map<String,Object> paramMap){
+
+        if(formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())){
+            Object value = formItemVO.getProps().getValue();
+            List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+            });
+            for (List<FormItemVO> list : lists) {
+                for (FormItemVO itemVO : list) {
+                    handPageDynamicFormData(itemVO,processInstanceId,paramMap);
+                }
+            }
+            formItemVO.getProps().setValue(lists);
+            return;
+        }
+
+        List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
+        if (CollUtil.isEmpty(dynamicFormConfig1)) {
+            return;
+        }
+
+        //处理条件是否匹配
+        for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
+            if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
+                continue;
+            }
+            CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
+            conditionMatchDto.setNode(formConfig.getCondition());
+
+            Map<String, Object> p = new HashMap<>();
+            if (StrUtil.isNotBlank(processInstanceId)) {
+                //先处理流程变量
+                VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
+                variableQueryParamDto.setExecutionId(processInstanceId);
+                Map<String, Object> data = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+                p.putAll(data);
+            }
+            //再存储实时变量
+            p.putAll(paramMap);
+
+
+            conditionMatchDto.setParamMap(p);
+
+            Boolean match = CoreHttpUtil.checkConditionMatch(conditionMatchDto).getData();
+            if (match) {
+                List<FormItemVO.DynamicFormConfig.FormConfig> list = formConfig.getList();
+                for (FormItemVO.DynamicFormConfig.FormConfig config : list) {
+
+
+                    Object value = config.getValue();
+
+
+                    String contentConfig = config.getContentConfig();
+                    if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
+                        ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
+
+                    } else {
+                        ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, value);
+
+                    }
+                }
+            }
+
+        }
+
+        if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
+            //
+            Object value = formItemVO.getProps().getValue();
+            List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                    new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                    });
+            formItemVO.getProps().setValue(lists);
+        }
+
+        //处理值
+        FormUtil.handFormMarkBlank(formItemVO);
+    }
+
 
     /**
      * 处理标记是否是空值

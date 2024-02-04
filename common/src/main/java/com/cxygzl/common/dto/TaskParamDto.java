@@ -74,6 +74,10 @@ public class TaskParamDto {
     @ApiModelProperty(value = "用户id", position = 11)
     private String userId;
     /**
+     * 用户姓名
+     */
+    private String userName;
+    /**
      * 模板用户id
      */
     @ApiModelProperty(value = "模板用户id", position = 12)

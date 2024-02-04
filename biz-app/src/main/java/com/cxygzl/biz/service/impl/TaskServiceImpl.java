@@ -723,14 +723,19 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setTargetNodeId(processInstanceNodeRecord.getNodeId());
         taskParamDto.setNodeIdList(nodeIdList);
         taskParamDto.setTaskIdList(taskIdList);
-        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        String currentUserId = StpUtil.getLoginIdAsString();
+
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId);
+
+        taskParamDto.setUserId(currentUserId);
+        taskParamDto.setUserName(userDto.getName());
         R r = CoreHttpUtil.revoke(taskParamDto);
 
         if (!r.isOk()) {
             throw new BusinessException(r.getMsg());
         }
 
-        processInstanceOperRecordService.saveRecord(StpUtil.getLoginIdAsString(), taskParamDto,
+        processInstanceOperRecordService.saveRecord(currentUserId, taskParamDto,
                 OperTypeEnum.REVOKE.getValue(), "撤回任务");
         return r;
     }
