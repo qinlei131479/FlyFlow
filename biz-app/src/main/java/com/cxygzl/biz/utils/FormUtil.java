@@ -337,7 +337,7 @@ public class FormUtil {
 
             }
 
-            formItemVO.getProps().setValue(subItemList);
+            formItemVO.getProps().setOriForm(subItemList);
 
         }
     }
