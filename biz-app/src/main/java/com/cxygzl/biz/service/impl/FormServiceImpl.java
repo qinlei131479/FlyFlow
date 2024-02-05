@@ -15,6 +15,7 @@ import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.FormUtil;
+import com.cxygzl.biz.utils.ThreadLocalUtil;
 import com.cxygzl.biz.vo.FormRemoteSelectOptionParamVo;
 import com.cxygzl.biz.vo.QueryFormListParamVo;
 import com.cxygzl.common.constants.FormTypeEnum;
@@ -353,7 +354,12 @@ public class FormServiceImpl implements IFormService {
         Map<String, String> formPerms = node.getFormPerms();
 
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItemsPc(), FormItemVO.class);
+        String formItemString = oaForms.getFormItemsPc();
+        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+        if(mobile){
+            formItemString=oaForms.getFormItems();
+        }
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
             FormUtil.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.HIDE,
@@ -400,7 +406,12 @@ public class FormServiceImpl implements IFormService {
         Map<String, String> formPerms1 = nodeDto.getFormPerms();
 
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItemsPc(), FormItemVO.class);
+        String formItemString = oaForms.getFormItemsPc();
+        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+        if(mobile){
+            formItemString=oaForms.getFormItems();
+        }
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
             FormUtil.handFormPerm(formItemVO, formPerms1, ProcessInstanceConstant.FormPermClass.READ, ProcessInstanceConstant.FormPermClass.READ);
@@ -485,7 +496,13 @@ public class FormServiceImpl implements IFormService {
         Map<String, String> formPerms = node.getFormPerms();
 
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(oaForms.getFormItemsPc(), FormItemVO.class);
+        String formItemString = oaForms.getFormItemsPc();
+        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+        if(mobile){
+            formItemString=oaForms.getFormItems();
+        }
+
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
             FormUtil.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
@@ -526,12 +543,16 @@ public class FormServiceImpl implements IFormService {
         Process oaForms = processService.getByFlowId(flowId);
 
         String process = oaForms.getProcess();
-        String formItems = oaForms.getFormItemsPc();
+        String formItemString = oaForms.getFormItemsPc();
+        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+        if(mobile){
+            formItemString=oaForms.getFormItems();
+        }
         Node startNode = JsonUtil.parseObject(process, Node.class);
 
 
         Map<String, String> formPerms = startNode.getFormPerms();
-        List<FormItemVO> t = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> t = JsonUtil.parseArray(formItemString, FormItemVO.class);
 
 
         Map<String, Object> processParamMap = new HashMap<>();

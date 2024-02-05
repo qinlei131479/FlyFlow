@@ -47,7 +47,6 @@ public class TenantInterceptor implements WebMvcConfigurer {
 
                 TenantUtil.clear();
 
-                HandlerInterceptor.super.afterCompletion(request, response, handler, ex);
             }
         }).addPathPatterns("/**");
 
