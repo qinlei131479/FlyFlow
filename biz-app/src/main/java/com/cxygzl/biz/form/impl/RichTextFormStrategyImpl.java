@@ -5,6 +5,8 @@ import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.form.FormStrategy;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.dto.flow.FormItemVO;
+import com.cxygzl.common.dto.flow.RichTextValue;
+import com.cxygzl.common.utils.JsonUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -31,13 +33,29 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
+
+        {
+            Column column = new Column(StrUtil.format("{}_text", formItemVO.getId()), "longtext", 0);
+            column.setNullable(true);
+            column.setComment(formItemVO.getName());
+
+            list.add(column);
+        }
+
+
+        {
+            Column column = new Column(StrUtil.format("{}_html", formItemVO.getId()), "longtext", 0);
+            column.setNullable(true);
+            column.setComment(formItemVO.getName());
+
+            list.add(column);
+        }
         {
             Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "longtext", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
             list.add(column);
         }
-
         return list;
     }
 
@@ -49,7 +67,11 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}", formItemVO.getId()));
+        return CollUtil.newArrayList(
+                StrUtil.format("{}_text", formItemVO.getId()),
+                StrUtil.format("{}_html", formItemVO.getId()),
+                StrUtil.format("{}", formItemVO.getId())
+        );
     }
 
     /**
@@ -61,7 +83,14 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
      */
     @Override
     public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        return value == null ? CollUtil.newArrayList("") : CollUtil.newArrayList(value.toString());
+        if(value==null){
+            return null;
+        }
+
+        RichTextValue richTextValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), RichTextValue.class);
+
+        return CollUtil.newArrayList(richTextValue.getText(), richTextValue.getHtml(),
+                JsonUtil.toJSONString(value));
     }
 
     /**
@@ -73,7 +102,12 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
      */
     @Override
     public String printShow(FormItemVO formItemVO, Object value) {
-        return value == null ? null : value.toString();
+        if(value==null){
+            return null;
+        }
+
+        RichTextValue richTextValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), RichTextValue.class);
+        return richTextValue.getHtml();
     }
 
     /**
@@ -96,7 +130,10 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
      */
     @Override
     public String getExcelDataShow(String s, int index) {
-        return s;
+
+
+        RichTextValue richTextValue = JsonUtil.parseObject(s, RichTextValue.class);
+        return richTextValue.getHtml();
     }
 
     /**
@@ -107,7 +144,8 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
      */
     @Override
     public String getProcessInstanceExcelShow(String s) {
-        return s;
+        RichTextValue richTextValue = JsonUtil.parseObject(s, RichTextValue.class);
+        return richTextValue.getHtml();
     }
 
     /**
@@ -119,6 +157,11 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO) {
-        return StrUtil.isBlankIfStr(value);
+        if(value==null){
+            return true;
+        }
+
+        RichTextValue richTextValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), RichTextValue.class);
+        return StrUtil.isBlankIfStr(richTextValue.getText());
     }
 }

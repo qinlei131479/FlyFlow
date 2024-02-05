@@ -132,6 +132,7 @@ public class FormItemVO {
          */
         @ApiModelProperty("远程配置")
         private HttpSetting remoteConfig;
+
         /**
          * 1手动 2远程
          */
