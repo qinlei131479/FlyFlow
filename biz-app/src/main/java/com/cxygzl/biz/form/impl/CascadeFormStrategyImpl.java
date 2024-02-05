@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
@@ -175,10 +176,11 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
      *
      * @param value
      * @param formItemVO
+     * @param paramMap
      * @return
      */
     @Override
-    public boolean isBlank(Object value, FormItemVO formItemVO) {
+    public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
         if(value==null){
             return true;
         }

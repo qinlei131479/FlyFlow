@@ -7,6 +7,7 @@ import org.anyline.metadata.Index;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 表单接口
@@ -116,9 +117,10 @@ public interface FormStrategy {
      *
      * @param value
      * @param formItemVO
+     * @param paramMap
      * @return
      */
-    default boolean isBlank(Object value, FormItemVO formItemVO) {
+    default boolean isBlank(Object value, FormItemVO formItemVO, Map<String,Object> paramMap) {
         return value == null;
     }
 

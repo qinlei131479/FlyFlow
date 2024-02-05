@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -192,10 +193,11 @@ public class SelectUserFormStrategyImpl implements InitializingBean, FormStrateg
      *
      * @param value
      * @param formItemVO
+     * @param paramMap
      * @return
      */
     @Override
-    public boolean isBlank(Object value, FormItemVO formItemVO) {
+    public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
         if(value==null){
             return true;
         }

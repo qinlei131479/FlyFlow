@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy {
@@ -118,10 +119,11 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
      *
      * @param value
      * @param formItemVO
+     * @param paramMap
      * @return
      */
     @Override
-    public boolean isBlank(Object value, FormItemVO formItemVO) {
+    public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
         return StrUtil.isBlankIfStr(value);
     }
 }

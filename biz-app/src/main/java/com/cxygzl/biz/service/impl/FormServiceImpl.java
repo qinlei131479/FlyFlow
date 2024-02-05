@@ -373,9 +373,7 @@ public class FormServiceImpl implements IFormService {
             FormUtil.handFormMarkBlank(formItemVO);
             //处理分栏布局的表单
 
-            Object o = variableMap.get(formItemVO.getId());
-
-            FormUtil.handArrangementForm(formItemVO, o, formPerms,   ProcessInstanceConstant.FormPermClass.READ);
+            FormUtil.handArrangementForm(formItemVO, variableMap, formPerms,   ProcessInstanceConstant.FormPermClass.READ);
 
         }
         return formItemVOList;
@@ -424,9 +422,8 @@ public class FormServiceImpl implements IFormService {
 
             //处理分栏布局的表单
 
-            Object o = variableMap.get(formItemVO.getId());
 
-            FormUtil.handArrangementForm(formItemVO, o, formPerms1,   ProcessInstanceConstant.FormPermClass.READ);
+            FormUtil.handArrangementForm(formItemVO, variableMap, formPerms1,   ProcessInstanceConstant.FormPermClass.READ);
 
         }
         return formItemVOList;
@@ -519,9 +516,8 @@ public class FormServiceImpl implements IFormService {
 
             //处理分栏布局的表单
 
-            Object o = paramMap.get(formItemVO.getId());
 
-            FormUtil.handArrangementForm(formItemVO, o, formPerms,   (!currentTask) ?
+            FormUtil.handArrangementForm(formItemVO, paramMap, formPerms,   (!currentTask) ?
                     ProcessInstanceConstant.FormPermClass.READ :
                     null);
 

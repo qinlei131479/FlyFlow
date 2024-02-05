@@ -143,10 +143,14 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
      *
      * @param value
      * @param formItemVO
+     * @param paramMap
      * @return
      */
     @Override
-    public boolean isBlank(Object value, FormItemVO formItemVO) {
+    public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
+        if(value==null){
+            return true;
+        }
 
         List<Map<String, Object>> valueMapList = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<Map<String, Object>>>() {
         });
@@ -155,7 +159,6 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
         List<List<FormItemVO>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                 new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
                 });
-        List<String> list = new ArrayList<>();
 
         boolean allBlank=true;
 
@@ -166,7 +169,8 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
             Map<String, Object> map = valueMapList.get(index);
 
             for (FormItemVO itemVO : formItemVOS) {
-                boolean blank = FormStrategyFactory.getStrategy(itemVO.getType()).isBlank(map.get(itemVO.getId()), itemVO);
+                boolean blank = FormStrategyFactory.getStrategy(itemVO.getType()).isBlank(map.get(itemVO.getId()),
+                        itemVO, map);
                 if(!blank){
                     allBlank=false;
                     break;

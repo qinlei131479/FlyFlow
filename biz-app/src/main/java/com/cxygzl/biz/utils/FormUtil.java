@@ -5,7 +5,6 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
-import com.alibaba.fastjson2.JSONObject;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
@@ -98,10 +97,11 @@ public class FormUtil {
      * @param value 分栏布局的表单值
      * @param formPerms 所有权限
      */
-    public static void handArrangementForm(FormItemVO formItemVO,Object value,Map<String,String> formPerms, String editPermReplaced){
+    public static void handArrangementForm(FormItemVO formItemVO,Map<String,Object> paramMap,
+                                           Map<String,String> formPerms,
+                                           String editPermReplaced){
         if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
             formItemVO.setPerm( ProcessInstanceConstant.FormPermClass.READ);
-            List<JSONObject> valueList = JsonUtil.parseArray(JsonUtil.toJSONString(value));
             FormItemVO.Props formItemVOProps = formItemVO.getProps();
 
             Object oriForm = formItemVOProps.getOriForm();
@@ -110,19 +110,17 @@ public class FormUtil {
                     new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
                     });
 
-            int index=0;
+
             for (List<FormItemVO> formItemVOS : list) {
-                JSONObject jsonObject = valueList.get(index);
                 for (FormItemVO itemVO : formItemVOS) {
 
                     FormUtil.handFormPerm(itemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
                               editPermReplaced
                     );
-                    itemVO.getProps().setValue(jsonObject.get(itemVO.getId()));
+                    itemVO.getProps().setValue(paramMap.get(itemVO.getId()));
 
 
                 }
-                index++;
             }
             formItemVOProps.setValue(list);
         }
@@ -228,7 +226,7 @@ public class FormUtil {
                     }
 
                     boolean blank1 = FormStrategyFactory.getStrategy(itemVO.getType()).isBlank(itemVO.getProps().getValue()
-                            , itemVO);
+                            , itemVO, null);
 
                         itemVO.getProps().setIsBlank(blank1);
 
@@ -236,7 +234,7 @@ public class FormUtil {
             }
 
         }else if(ProcessInstanceConstant.FormPermClass.READ.equals(formItemVO.getPerm())){
-            boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO);
+            boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO, null);
             //非只读的 不处理
             formItemVO.getProps().setIsBlank(blank);
 
