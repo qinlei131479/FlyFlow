@@ -2,6 +2,8 @@ package com.cxygzl.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
@@ -676,6 +678,33 @@ public class FormServiceImpl implements IFormService {
                 nodeUserDto.setAvatar(user.getAvatarUrl());
 
                 formItemVOProps.setValue(CollUtil.newArrayList(nodeUserDto));
+            }
+        }
+        if (StrUtil.equalsAny(formItemVO.getType(),  FormTypeEnum.DATE.getType())) {
+            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
+            if (defaultRoot != null && defaultRoot) {
+                //处理默认值
+
+
+                formItemVOProps.setValue(DateUtil.format(new Date(), DatePattern.NORM_DATE_PATTERN));
+            }
+        }
+        if (StrUtil.equalsAny(formItemVO.getType(),  FormTypeEnum.DATE_TIME.getType())) {
+            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
+            if (defaultRoot != null && defaultRoot) {
+                //处理默认值
+
+
+                formItemVOProps.setValue(DateUtil.format(new Date(), DatePattern.NORM_DATETIME_PATTERN));
+            }
+        }
+        if (StrUtil.equalsAny(formItemVO.getType(),  FormTypeEnum.TIME.getType())) {
+            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
+            if (defaultRoot != null && defaultRoot) {
+                //处理默认值
+
+
+                formItemVOProps.setValue(DateUtil.format(new Date(), DatePattern.NORM_TIME_PATTERN));
             }
         }
         if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SIGNATURE.getType()) && formItemVOProps.getLastContent() && StrUtil.isBlankIfStr(formItemVOProps.getValue())) {
