@@ -96,7 +96,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
         List<JSONObject> jsonArray = JsonUtil.parseArray(JsonUtil.toJSONString(value));
 
-        Object propsValue = formItemVO.getProps().getValue();
+        Object oriForm = formItemVO.getProps().getOriForm();
 
 
 
@@ -105,7 +105,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         for (JSONObject map : jsonArray) {
             List<Dict> l=new ArrayList();
 
-            List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, propsValue);
+            List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, oriForm);
             for (FormItemVO itemVO : subItemList) {
 
                 if (itemVO.getPrintable() != null && !itemVO.getPrintable()) {
@@ -132,7 +132,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             }
             list.add(l);
         }
-        List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, propsValue);
+        List<FormItemVO> subItemList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, oriForm);
 
         String format = StrUtil.format("<table style=\"width: 100%;\">" +
                 "<tbody>" +
