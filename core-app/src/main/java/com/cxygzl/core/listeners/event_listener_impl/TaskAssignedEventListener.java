@@ -129,7 +129,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                     .title("您有一条待办任务")
                     .content(StrUtil.format("[{}]提交的任务[{}]需要您来处理，请及时查看",rootUser.getName(),
                            flowName))
-                    .uniqueId(taskId)
+                    .bizUniqueId(taskId)
                     .tenantId(tenantId)
                     .param(JsonUtil.toJSONString(variables))
 

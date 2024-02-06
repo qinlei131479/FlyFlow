@@ -1344,7 +1344,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             messageDto.setType(MessageTypeEnum.URGE_TASK.getType());
             messageDto.setReaded(false);
             messageDto.setUserId(taskDto.getAssign());
-            messageDto.setUniqueId(taskDto.getTaskId());
+            messageDto.setBizUniqueId(taskDto.getTaskId());
             messageDto.setContent(StrUtil.format("[{}]提醒您审批他的[{}]:{}", userDto.getName(), processInstanceRecord.getName(),
                     taskParamDto.getApproveDesc()));
             messageDto.setTitle("催办任务");

@@ -116,7 +116,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
 
         this.lambdaUpdate()
-                .eq(Message::getUniqueId, uniqueId)
+                .in(Message::getFlowId, flowIdList)
                 .eq(Message::getTenantId, tenantId)
                 .remove();
 

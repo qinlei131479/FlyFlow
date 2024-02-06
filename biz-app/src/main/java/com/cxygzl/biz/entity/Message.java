@@ -40,10 +40,10 @@ public class Message  extends BaseEntity {
     private String userId;
 
     /**
-     * 唯一id
+     * 业务唯一id
      */
-    @TableField("`unique_id`")
-    private String uniqueId;
+    @TableField("`biz_unique_id`")
+    private String bizUniqueId;
 
     /**
      * 消息参数

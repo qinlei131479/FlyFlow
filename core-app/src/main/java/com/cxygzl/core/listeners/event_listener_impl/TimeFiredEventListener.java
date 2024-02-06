@@ -145,7 +145,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                                     .content(StrUtil.format("[{}]提交给您的的任务[{}]已超时，请及时处理",
                                             rootUser.getName(),
                                             flowName))
-                                    .uniqueId(task.getId())
+                                    .bizUniqueId(task.getId())
                                     .tenantId(tenantId)
                                     .param(JsonUtil.toJSONString(processVariables))
 

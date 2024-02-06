@@ -47,7 +47,7 @@ public class MessageDto   implements Serializable {
      * 唯一id
      */
     @ApiModelProperty("唯一id")
-    private String uniqueId;
+    private String bizUniqueId;
 
     /**
      * 消息参数
