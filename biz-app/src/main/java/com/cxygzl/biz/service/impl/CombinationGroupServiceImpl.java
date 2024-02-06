@@ -1,14 +1,16 @@
 package com.cxygzl.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
+import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.entity.Process;
-import com.cxygzl.biz.entity.ProcessGroup;
-import com.cxygzl.biz.entity.ProcessMain;
-import com.cxygzl.biz.entity.ProcessStarter;
 import com.cxygzl.biz.service.*;
+import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.vo.FormGroupVo;
 import com.cxygzl.common.constants.NodeUserTypeEnum;
+import com.cxygzl.common.dto.ClearProcessParamDto;
 import com.cxygzl.common.dto.FlowSettingDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.third.UserDto;
@@ -40,6 +42,28 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Resource
     private IProcessStarterService processStarterService;
 
+
+    @Resource
+    private IMessageService messageService;
+
+    @Resource
+    private IProcessFormService processFormService;
+    @Resource
+    private IProcessInstanceAssignUserRecordService processInstanceAssignUserRecordService;
+    @Resource
+    private IProcessInstanceCopyService processInstanceCopyService;
+    @Resource
+    private IProcessInstanceExecutionService processInstanceExecutionService;
+    @Resource
+    private IProcessInstanceNodeRecordService processInstanceNodeRecordService;
+    @Resource
+    private IProcessInstanceOperRecordService processInstanceOperRecordService;
+    @Resource
+    private IProcessInstanceRecordService processInstanceRecordService;
+    @Resource
+    private IProcessInstanceUserCopyService processInstanceUserCopyService;
+    @Resource
+    private IProcessSubProcessService processSubProcessService;
     /**
      * 查询表单组包含流程
      *
@@ -271,6 +295,50 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 .eq(Process::getUniqueId, uniqueId)
                 .eq(Process::getTenantId, TenantUtil.get())
                 .update(new Process());
+        return R.success();
+    }
+
+    /**
+     * 清理所有流程
+     *
+     * @param uniqueId
+     * @return
+     */
+    @Transactional
+    @Override
+    public R clear(String uniqueId) {
+
+        String tenantId = TenantUtil.get();
+        List<Process> processList = processService.lambdaQuery()
+                .eq(Process::getUniqueId, uniqueId)
+                .eq(Process::getTenantId, tenantId)
+                .list();
+        if(CollUtil.isEmpty(processList)){
+            return R.success();
+        }
+        List<String> flowIdList = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
+        List<Long> processIdList = processList.stream().map(BaseEntity::getId).collect(Collectors.toList());
+
+
+        Map<String, IClearService> serviceMap = SpringUtil.getBeansOfType(IClearService.class);
+        for (Map.Entry<String, IClearService> entry : serviceMap.entrySet()) {
+            entry.getValue().clearProcess(uniqueId,flowIdList,processIdList,tenantId);
+        }
+
+        String userId = StpUtil.getLoginIdAsString();
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+
+        //清理flowable
+        ClearProcessParamDto clearProcessParamDto = new ClearProcessParamDto();
+        clearProcessParamDto.setFlowIdList(flowIdList);
+        clearProcessParamDto.setUserId(userId);
+        clearProcessParamDto.setUserName(userDto.getName());
+
+        R r = CoreHttpUtil.clearProcess(clearProcessParamDto);
+        if(!r.isOk()){
+            throw new RuntimeException("清理流程失败");
+        }
+
         return R.success();
     }
 }

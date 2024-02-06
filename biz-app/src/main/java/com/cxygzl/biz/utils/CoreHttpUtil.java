@@ -184,6 +184,20 @@ public class CoreHttpUtil {
 
 
     /**
+     * 清理所有的流程
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R clearProcess(ClearProcessParamDto jsonObject) {
+
+        String post = post(jsonObject, "/flow/clearProcess");
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
+        });
+    }
+
+
+    /**
      * 查询指派任务
      *
      * @param jsonObject

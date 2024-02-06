@@ -1,9 +1,6 @@
 package com.cxygzl.core.service;
 
-import com.cxygzl.common.dto.CreateFlowDto;
-import com.cxygzl.common.dto.NotifyMessageDto;
-import com.cxygzl.common.dto.ProcessInstanceParamDto;
-import com.cxygzl.common.dto.R;
+import com.cxygzl.common.dto.*;
 import org.springframework.web.bind.annotation.RequestBody;
 
 /**
@@ -34,5 +31,11 @@ public interface IFlowService {
      */
     R notifyMsg(@RequestBody NotifyMessageDto messageDto);
 
+    /**
+     * 清理所有的流程
+     * @param clearProcessParamDto 清理数据对象
+     * @return 成功失败
+     */
+    R clearProcess(ClearProcessParamDto clearProcessParamDto);
 
 }

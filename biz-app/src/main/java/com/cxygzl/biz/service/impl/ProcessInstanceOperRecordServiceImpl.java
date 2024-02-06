@@ -7,6 +7,7 @@ import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.entity.ProcessInstanceOperRecord;
 import com.cxygzl.biz.entity.ProcessInstanceRecord;
 import com.cxygzl.biz.mapper.ProcessInstanceOperRecordMapper;
+import com.cxygzl.biz.service.IClearService;
 import com.cxygzl.biz.service.IProcessInstanceOperRecordService;
 import com.cxygzl.biz.service.IProcessInstanceRecordService;
 import com.cxygzl.biz.utils.CoreHttpUtil;
@@ -33,7 +34,7 @@ import java.util.List;
 @Service
 @Slf4j
 public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessInstanceOperRecordMapper, ProcessInstanceOperRecord>
-        implements IProcessInstanceOperRecordService {
+        implements IProcessInstanceOperRecordService , IClearService {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -153,5 +154,22 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
         this.save(processInstanceOperRecord);
         return R.success();
+    }
+
+    /**
+     * 清理数据
+     *
+     * @param uniqueId      流程唯一id
+     * @param flowIdList    process表 流程id集合
+     * @param processIdList process表的注解id集合
+     * @param tenantId      租户id
+     */
+    @Override
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+
+        this.lambdaUpdate()
+                .in(ProcessInstanceOperRecord::getFlowId, flowIdList)
+                .eq(ProcessInstanceOperRecord::getTenantId, tenantId)
+                .remove();
     }
 }

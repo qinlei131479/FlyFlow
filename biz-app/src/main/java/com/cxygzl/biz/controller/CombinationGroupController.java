@@ -70,4 +70,18 @@ public class CombinationGroupController {
     public R deleteProcessMain(@PathVariable String uniqueId){
         return combinationGroupService.deleteProcessMain(uniqueId);
     }
+
+    /**
+     * 清理流程
+     * @param uniqueId  流程唯一id
+     * @return 成功失败
+     */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "path", dataType = "string", name = "uniqueId", value = "流程唯一id", required = true)
+    })
+    @ApiOperation(value = "清理流程", notes = "清理流程", httpMethod = "DELETE")
+    @DeleteMapping("clear/{uniqueId}")
+    public R clear(@PathVariable String uniqueId){
+        return combinationGroupService.clear(uniqueId);
+    }
 }

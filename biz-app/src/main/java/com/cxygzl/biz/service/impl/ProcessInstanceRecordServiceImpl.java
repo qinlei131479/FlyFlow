@@ -2,9 +2,12 @@ package com.cxygzl.biz.service.impl;
 
 import com.cxygzl.biz.entity.ProcessInstanceRecord;
 import com.cxygzl.biz.mapper.ProcessInstanceRecordMapper;
+import com.cxygzl.biz.service.IClearService;
 import com.cxygzl.biz.service.IProcessInstanceRecordService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * <p>
@@ -15,6 +18,25 @@ import org.springframework.stereotype.Service;
  * @since 2023-05-07
  */
 @Service
-public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService {
+public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService, IClearService {
 
+    /**
+     * 清理数据
+     *
+     * @param uniqueId      流程唯一id
+     * @param flowIdList    process表 流程id集合
+     * @param processIdList process表的注解id集合
+     * @param tenantId      租户id
+     */
+    @Override
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+
+
+
+
+        this.lambdaUpdate()
+                .in(ProcessInstanceRecord::getFlowId, flowIdList)
+                .eq(ProcessInstanceRecord::getTenantId, tenantId)
+                .remove();
+    }
 }

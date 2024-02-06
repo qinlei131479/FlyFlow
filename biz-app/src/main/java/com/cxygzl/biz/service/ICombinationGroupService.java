@@ -37,4 +37,11 @@ public interface ICombinationGroupService {
      * @return
      */
     R deleteProcessMain(String uniqueId);
+    /**
+     * 清理所有流程
+     * @param uniqueId 流程唯一id
+     * @return 成功或者失败
+     */
+    R clear(String uniqueId);
+
 }

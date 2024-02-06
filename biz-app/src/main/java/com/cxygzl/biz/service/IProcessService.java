@@ -16,6 +16,8 @@ import java.util.List;
  * @since 2023-05-25
  */
 public interface IProcessService extends IService<Process> {
+
+
     /**
      * 获取详细数据
      *

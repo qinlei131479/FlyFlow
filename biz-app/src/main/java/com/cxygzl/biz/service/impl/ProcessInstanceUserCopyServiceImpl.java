@@ -10,6 +10,7 @@ import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.entity.ProcessInstanceRecord;
 import com.cxygzl.biz.entity.ProcessInstanceUserCopy;
 import com.cxygzl.biz.mapper.ProcessInstanceUserCopyMapper;
+import com.cxygzl.biz.service.IClearService;
 import com.cxygzl.biz.service.IProcessInstanceRecordService;
 import com.cxygzl.biz.service.IProcessInstanceUserCopyService;
 import com.cxygzl.biz.service.IProcessService;
@@ -29,7 +30,7 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInstanceUserCopyMapper,
-        ProcessInstanceUserCopy> implements IProcessInstanceUserCopyService {
+        ProcessInstanceUserCopy> implements IProcessInstanceUserCopyService, IClearService {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -103,5 +104,24 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
         p.setRecords(processCopyVoList);
 
         return com.cxygzl.common.dto.R.success(p);
+    }
+
+    /**
+     * 清理数据
+     *
+     * @param uniqueId      流程唯一id
+     * @param flowIdList    process表 流程id集合
+     * @param processIdList process表的注解id集合
+     * @param tenantId      租户id
+     */
+    @Override
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+
+
+        this.lambdaUpdate()
+                .in(ProcessInstanceUserCopy::getFlowId, flowIdList)
+                .eq(ProcessInstanceUserCopy::getTenantId, tenantId)
+                .remove();
+
     }
 }

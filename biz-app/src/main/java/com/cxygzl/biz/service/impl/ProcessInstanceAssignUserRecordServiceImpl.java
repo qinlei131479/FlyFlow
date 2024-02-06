@@ -7,6 +7,7 @@ import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
 import com.cxygzl.biz.entity.ProcessInstanceAssignUserRecord;
 import com.cxygzl.biz.mapper.ProcessInstanceAssignUserRecordMapper;
+import com.cxygzl.biz.service.IClearService;
 import com.cxygzl.biz.service.IProcessInstanceAssignUserRecordService;
 import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import com.cxygzl.common.dto.R;
@@ -28,7 +29,8 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<ProcessInstanceAssignUserRecordMapper, ProcessInstanceAssignUserRecord> implements IProcessInstanceAssignUserRecordService {
+public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<ProcessInstanceAssignUserRecordMapper, ProcessInstanceAssignUserRecord>
+        implements IProcessInstanceAssignUserRecordService, IClearService {
 
 
     /**
@@ -162,4 +164,20 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
     }
 
 
+    /**
+     * 清理数据
+     *
+     * @param uniqueId      流程唯一id
+     * @param flowIdList    process表 流程id集合
+     * @param processIdList process表的注解id集合
+     * @param tenantId      租户id
+     */
+    @Override
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+        this.lambdaUpdate()
+                .in(ProcessInstanceAssignUserRecord::getFlowId, flowIdList)
+                .eq(ProcessInstanceAssignUserRecord::getTenantId, tenantId)
+                .remove();
+
+    }
 }

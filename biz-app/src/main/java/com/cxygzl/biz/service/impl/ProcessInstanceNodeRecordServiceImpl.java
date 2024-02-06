@@ -9,10 +9,7 @@ import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.ProcessInstanceNodeRecord;
 import com.cxygzl.biz.entity.ProcessInstanceRecord;
 import com.cxygzl.biz.mapper.ProcessInstanceNodeRecordMapper;
-import com.cxygzl.biz.service.IProcessInstanceNodeRecordService;
-import com.cxygzl.biz.service.IProcessInstanceRecordService;
-import com.cxygzl.biz.service.IProcessNodeDataService;
-import com.cxygzl.biz.service.IProcessService;
+import com.cxygzl.biz.service.*;
 import com.cxygzl.common.constants.NodeTypeEnum;
 import com.cxygzl.common.dto.ProcessInstanceNodeRecordParamDto;
 import com.cxygzl.common.dto.R;
@@ -40,7 +37,8 @@ import static com.cxygzl.common.constants.ProcessInstanceConstant.MERGE_GATEWAY_
  */
 @Slf4j
 @Service
-public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessInstanceNodeRecordMapper, ProcessInstanceNodeRecord> implements IProcessInstanceNodeRecordService {
+public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessInstanceNodeRecordMapper, ProcessInstanceNodeRecord>
+        implements IProcessInstanceNodeRecordService , IClearService {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -239,5 +237,22 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
                 .update(new ProcessInstanceNodeRecord());
         return R.success();
+    }
+
+    /**
+     * 清理数据
+     *
+     * @param uniqueId      流程唯一id
+     * @param flowIdList    process表 流程id集合
+     * @param processIdList process表的注解id集合
+     * @param tenantId      租户id
+     */
+    @Override
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+
+        this.lambdaUpdate()
+                .in(ProcessInstanceNodeRecord::getFlowId, flowIdList)
+                .eq(ProcessInstanceNodeRecord::getTenantId, tenantId)
+                .remove();
     }
 }

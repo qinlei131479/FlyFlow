@@ -1,5 +1,6 @@
 package com.cxygzl.core.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
@@ -26,7 +27,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.ENABLE_SKIP_EXPRESSION;
 
@@ -103,7 +107,7 @@ public class FlowServiceImpl implements IFlowService {
 
         ProcessInstance processInstance = runtimeService.startProcessInstanceByKeyAndTenantId(flowId,
                 processInstanceParamDto.getBizKey(),
-                paramMap,TenantUtil.get());
+                paramMap, TenantUtil.get());
 
         String processInstanceId = processInstance.getProcessInstanceId();
         return R.success(processInstanceId);
@@ -119,7 +123,7 @@ public class FlowServiceImpl implements IFlowService {
         String flowId = processInstanceParamDto.getFlowId();
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
         //前置检查
-        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId,TenantUtil.get() ).getData();
+        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, TenantUtil.get()).getData();
 
         if (flowSettingDto != null) {
             HttpSetting frontCheck = flowSettingDto.getFrontCheck();
@@ -166,5 +170,40 @@ public class FlowServiceImpl implements IFlowService {
         return R.success();
     }
 
+    /**
+     * 清理所有的流程
+     *
+     * @param clearProcessParamDto 清理数据对象
+     * @return 成功失败
+     */
+    @Transactional
+    @Override
+    public R clearProcess(ClearProcessParamDto clearProcessParamDto) {
+        String tenantId = TenantUtil.get();
+        List<String> flowIdList = clearProcessParamDto.getFlowIdList();
+        String userName = clearProcessParamDto.getUserName();
+        String userId = clearProcessParamDto.getUserId();
 
+        //清理流程
+        List<ProcessInstance> processInstanceList = runtimeService.createProcessInstanceQuery()
+                .processDefinitionKeys(CollUtil.newHashSet(flowIdList))
+                .processInstanceTenantId(tenantId)
+                .list();
+        if (CollUtil.isNotEmpty(processInstanceList)) {
+            Set<String> processInstanceIdSet = processInstanceList.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
+            runtimeService.bulkDeleteProcessInstances(processInstanceIdSet, StrUtil.format("[{}]({})清理流程",userName,
+                    userId));
+        }
+        //清理历史流程
+        historyService.createHistoricProcessInstanceQuery()
+                .processDefinitionKeyIn(flowIdList)
+                .processInstanceTenantId(tenantId)
+                .list()
+                .forEach(w -> {
+                    historyService.deleteHistoricProcessInstance(w.getId());
+                });
+
+
+        return R.success();
+    }
 }

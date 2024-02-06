@@ -189,33 +189,33 @@ CREATE TABLE `message`  (
 -- Table structure for process
 -- ----------------------------
 DROP TABLE IF EXISTS `process`;
-CREATE TABLE `process`  (
-                            `id` bigint NOT NULL COMMENT 'id',
-                            `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                            `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-                            `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-                            `flow_id` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '表单ID',
-                            `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单名称',
-                            `logo` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '图标配置',
-                            `settings` json NULL COMMENT '设置项',
-                            `group_id` bigint NOT NULL COMMENT '分组ID',
-                            `form_items` json NOT NULL COMMENT '表单设置内容',
-                            `process` json NOT NULL COMMENT '流程设置内容',
-                            `remark` varchar(125) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
-                            `sort` int NOT NULL,
-                            `is_hidden` tinyint(1) NOT NULL COMMENT '0 正常 1=隐藏',
-                            `is_stop` tinyint(1) NOT NULL COMMENT '0 正常 1=停用 ',
-                            `admin_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程管理员',
-                            `unique_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '唯一性id',
-                            `admin` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '管理员',
-                            `range_show` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '范围描述显示',
-                            `version` int NULL DEFAULT NULL COMMENT '版本',
-                            `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                            PRIMARY KEY (`id`) USING BTREE,
-                            UNIQUE INDEX `idx_form_id`(`flow_id` ASC) USING BTREE,
-                            INDEX `idx_id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
-
+CREATE TABLE `process` (
+                           `id` bigint NOT NULL COMMENT 'id',
+                           `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                           `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+                           `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+                           `flow_id` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '表单ID',
+                           `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单名称',
+                           `logo` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '图标配置',
+                           `settings` json DEFAULT NULL COMMENT '设置项',
+                           `group_id` bigint NOT NULL COMMENT '分组ID',
+                           `form_items` json NOT NULL COMMENT '表单设置内容',
+                           `process` json NOT NULL COMMENT '流程设置内容',
+                           `remark` varchar(125) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
+                           `sort` int NOT NULL,
+                           `is_hidden` tinyint(1) NOT NULL COMMENT '0 正常 1=隐藏',
+                           `is_stop` tinyint(1) NOT NULL COMMENT '0 正常 1=停用 ',
+                           `admin_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流程管理员',
+                           `unique_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '唯一性id',
+                           `admin` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '管理员',
+                           `range_show` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '范围描述显示',
+                           `version` int DEFAULT NULL COMMENT '版本',
+                           `tenant_id` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                           `form_items_pc` json NOT NULL COMMENT '表单设置内容pc',
+                           PRIMARY KEY (`id`) USING BTREE,
+                           UNIQUE KEY `idx_form_id` (`flow_id`) USING BTREE,
+                           KEY `idx_id` (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 -- ----------------------------
 -- Records of process
 -- ----------------------------
@@ -491,20 +491,20 @@ CREATE TABLE `process_node_data`  (
 -- Table structure for process_starter
 -- ----------------------------
 DROP TABLE IF EXISTS `process_starter`;
-CREATE TABLE `process_starter`  (
-                                    `id` bigint NOT NULL COMMENT 'id',
-                                    `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                    `create_time` datetime NOT NULL COMMENT '创建时间',
-                                    `update_time` datetime NOT NULL COMMENT '更新时间',
-                                    `type_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id或者部门id',
-                                    `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 类型 user dept',
-                                    `process_id` bigint NOT NULL COMMENT '流程id',
-                                    `data` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '数据',
-                                    `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                    PRIMARY KEY (`id`) USING BTREE,
-                                    INDEX `idx_id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程发起人' ROW_FORMAT = DYNAMIC;
-
+CREATE TABLE `process_starter` (
+                                   `id` bigint NOT NULL COMMENT 'id',
+                                   `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                   `create_time` datetime NOT NULL COMMENT '创建时间',
+                                   `update_time` datetime NOT NULL COMMENT '更新时间',
+                                   `type_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id或者部门id',
+                                   `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 类型 user dept',
+                                   `process_id` bigint NOT NULL COMMENT '流程表id',
+                                   `data` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '数据',
+                                   `tenant_id` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                   `flow_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
+                                   PRIMARY KEY (`id`) USING BTREE,
+                                   KEY `idx_id` (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程发起人';
 -- ----------------------------
 -- Records of process_starter
 -- ----------------------------

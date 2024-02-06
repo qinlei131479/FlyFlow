@@ -117,6 +117,21 @@ public class FlowController {
     }
 
     /**
+     * 清理所有的流程
+     *
+     * @param clearProcessParamDto 清理数据对象
+     * @return 成功失败
+     */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "ClearProcessParamDto", name = "clearProcessParamDto", value = "清理数据对象", required = true)
+    })
+    @ApiOperation(value = "清理所有的流程", notes = "清理所有的流程", httpMethod = "POST")
+    @PostMapping("clearProcess")
+    public R clearProcess(@RequestBody ClearProcessParamDto clearProcessParamDto) {
+        return flowService.clearProcess(clearProcessParamDto);
+    }
+
+    /**
      * 查看流程实例执行图片
      *
      * @param processInstanceId
@@ -372,16 +387,16 @@ public class FlowController {
     public R<List<TaskDto>> queryTaskAssignee(@RequestBody TaskParamDto taskParamDto) {
 
         TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
-        if(StrUtil.isNotBlank(taskParamDto.getNodeId())){
+        if (StrUtil.isNotBlank(taskParamDto.getNodeId())) {
             taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getNodeId());
         }
         List<Task> list =
                 taskQuery.processInstanceId(taskParamDto.getProcessInstanceId()).list();
 
 
-        List<TaskDto> taskDtoList=new ArrayList<>();
+        List<TaskDto> taskDtoList = new ArrayList<>();
         for (Task task : list) {
-            TaskDto taskDto=new TaskDto();
+            TaskDto taskDto = new TaskDto();
             taskDto.setAssign(task.getAssignee());
             taskDto.setExecutionId(task.getExecutionId());
             taskDto.setTaskId(task.getId());

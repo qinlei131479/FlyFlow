@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.biz.entity.Message;
 import com.cxygzl.biz.mapper.MessageMapper;
+import com.cxygzl.biz.service.IClearService;
 import com.cxygzl.biz.service.IMessageService;
 import com.cxygzl.biz.service.IProcessInstanceRecordService;
 import com.cxygzl.common.dto.R;
@@ -14,6 +15,7 @@ import com.cxygzl.common.utils.TenantUtil;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * <p>
@@ -24,7 +26,7 @@ import javax.annotation.Resource;
  * @since 2023-07-25
  */
 @Service
-public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements IMessageService {
+public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements IMessageService, IClearService {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -99,5 +101,24 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
                 .eq(Message::getTenantId,TenantUtil.get())
                 .update(new Message());
         return R.success();
+    }
+
+    /**
+     * 清理数据
+     *
+     * @param uniqueId      流程唯一id
+     * @param flowIdList    process表 流程id集合
+     * @param processIdList process表的注解id集合
+     * @param tenantId      租户id
+     */
+    @Override
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+
+
+        this.lambdaUpdate()
+                .eq(Message::getUniqueId, uniqueId)
+                .eq(Message::getTenantId, tenantId)
+                .remove();
+
     }
 }
