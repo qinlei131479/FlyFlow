@@ -17,12 +17,14 @@ import com.cxygzl.common.dto.third.MessageDto;
 public interface IMessageService extends IService<Message> {
     /**
      * 查询未读数量
+     *
      * @return
      */
     R<Long> queryUnreadNum();
 
     /**
      * 保存消息
+     *
      * @param messageDto
      * @return
      */
@@ -38,16 +40,25 @@ public interface IMessageService extends IService<Message> {
 
     /**
      * 删除消息
+     *
      * @param messageDto
      * @return
      */
-    R delete(com.cxygzl.common.dto.MessageDto messageDto );
+    R delete(com.cxygzl.common.dto.MessageDto messageDto);
 
     /**
      * 置为已读
+     *
      * @param messageDto
      * @return
      */
-    R read(com.cxygzl.common.dto.MessageDto messageDto );
+    R read(com.cxygzl.common.dto.MessageDto messageDto);
+
+    /**
+     * 全部已读
+     *
+     * @return
+     */
+    R readAll();
 
 }

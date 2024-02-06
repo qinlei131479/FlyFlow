@@ -95,8 +95,29 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      */
     @Override
     public R read(com.cxygzl.common.dto.MessageDto messageDto) {
-        this.lambdaUpdate().set(Message::getReaded,true)
+        String userId = StpUtil.getLoginIdAsString();
+        this.lambdaUpdate()
+                .set(Message::getReaded,true)
+                .eq(Message::getUserId,userId)
                 .eq(Message::getId,messageDto.getId())
+                .eq(Message::getReaded,false)
+                .eq(Message::getTenantId,TenantUtil.get())
+                .update(new Message());
+        return R.success();
+    }
+
+    /**
+     * 全部已读
+     *
+     * @return
+     */
+    @Override
+    public R readAll() {
+        String userId = StpUtil.getLoginIdAsString();
+
+        this.lambdaUpdate().set(Message::getReaded,true)
+                .eq(Message::getUserId,userId)
+
                 .eq(Message::getReaded,false)
                 .eq(Message::getTenantId,TenantUtil.get())
                 .update(new Message());

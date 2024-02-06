@@ -83,5 +83,14 @@ public class MessageController {
         return messageService.read(messageDto);
     }
 
+    /**
+     * 全部已读
+     * @return
+     */
+    @PostMapping("readAll")
+    public R readAll() {
+        return messageService.readAll();
+    }
+
 
 }
