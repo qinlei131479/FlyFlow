@@ -367,7 +367,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R startProcessEvent(ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
+    public R processStartEvent(ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
         ProcessInstanceRecord entity = BeanUtil.copyProperties(processInstanceRecordParamDto,
                 ProcessInstanceRecord.class);
 
@@ -582,8 +582,19 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R endProcess(ProcessInstanceParamDto processInstanceParamDto) {
+    public R processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
         return processInstanceService.end(processInstanceParamDto);
+    }
+
+    /**
+     * 变量修改了事件
+     *
+     * @param processInstanceVariableDto 流程实例变量对象
+     * @return
+     */
+    @Override
+    public R variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
+        return processInstanceService.variableUpdatedEvent(processInstanceVariableDto);
     }
 
     /**

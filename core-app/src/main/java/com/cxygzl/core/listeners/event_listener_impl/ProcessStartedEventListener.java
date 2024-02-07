@@ -147,7 +147,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             processInstanceRecordParamDto.setProcessInstanceBizKey(entity.getProcessInstanceBusinessKey());
             processInstanceRecordParamDto.setProcessInstanceBizCode(processInstanceBizCode);
             processInstanceRecordParamDto.setFormData(JsonUtil.toJSONString(variables));
-            BizHttpUtil.startProcessEvent(processInstanceRecordParamDto);
+            BizHttpUtil.processStartEvent(processInstanceRecordParamDto);
         }
         {
             //判断前置事件

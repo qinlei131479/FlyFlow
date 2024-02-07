@@ -45,13 +45,14 @@ public class FormStrategyFactory {
 
     /**
      * 获取索引
+     *
      * @param formItemVOList
      * @param uniqueId
      * @return
      */
-    public static List< org.anyline.metadata.Index> getDbIndexList(List<FormItemVO> formItemVOList, String uniqueId){
+    public static List<org.anyline.metadata.Index> getDbIndexList(List<FormItemVO> formItemVOList, String uniqueId) {
         //添加索引
-        List<org.anyline.metadata.Index> indexList=new ArrayList<>();
+        List<org.anyline.metadata.Index> indexList = new ArrayList<>();
         {
             org.anyline.metadata.Index value = new org.anyline.metadata.Index();
             value.addColumn("finish_time");
@@ -163,9 +164,6 @@ public class FormStrategyFactory {
         table.addColumn("result", "int").setPrecision(11).setComment("流程结果").setNullable(true).setIndex(true);
 
 
-
-
-
         for (FormItemVO formItemVO : formItemVOList) {
             FormStrategy strategy = getStrategy(formItemVO.getType());
             if (strategy == null) {
@@ -183,23 +181,24 @@ public class FormStrategyFactory {
 
     /**
      * 检查字段格式
+     *
      * @param formItemVOList
      * @param paramMap
      * @return
      */
-    public static R checkValue(List<FormItemVO> formItemVOList,Map<String, Object> paramMap ){
+    public static R checkValue(List<FormItemVO> formItemVOList, Map<String, Object> paramMap) {
         for (FormItemVO formItemVO : formItemVOList) {
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
             if (strategy == null) {
                 continue;
             }
             Object o = paramMap.get(formItemVO.getId());
-            if(o==null||StrUtil.isBlankIfStr(o)){
+            if (o == null || StrUtil.isBlankIfStr(o)) {
                 continue;
             }
             R r = strategy.checkValue(o);
-            if(!r.isOk()){
-                return R.fail(StrUtil.format("{}格式校验错误：{}",formItemVO.getName(),r.getMsg()));
+            if (!r.isOk()) {
+                return R.fail(StrUtil.format("{}格式校验错误：{}", formItemVO.getName(), r.getMsg()));
             }
         }
         return R.success();
@@ -218,7 +217,7 @@ public class FormStrategyFactory {
      * @return
      */
     public static DataRow buildInsertSql(List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
-                                         Map<String, Object> paramMap,String tenantId,int processInstanceStatus,
+                                         Map<String, Object> paramMap, String tenantId, int processInstanceStatus,
                                          String userId) {
         DataRow dataRow = new OriginalDataRow();
 
@@ -271,11 +270,12 @@ public class FormStrategyFactory {
      * @param paramMap
      * @param processInstanceStatus
      * @param result
+     * @param finishTime
      * @return
      */
     public static void buildUpdateSql(List<FormItemVO> formItemVOList,
-                                         Map<String, Object> paramMap,int processInstanceStatus,int result,
-                                         DataRow dataRow) {
+                                      Map<String, Object> paramMap, Integer processInstanceStatus, Integer result,
+                                      DataRow dataRow, Date finishTime) {
 
         for (FormItemVO formItemVO : formItemVOList) {
             Object value = paramMap.get(formItemVO.getId());
@@ -304,16 +304,22 @@ public class FormStrategyFactory {
 
 
         }
-
-        dataRow.set("status", processInstanceStatus);
-        dataRow.set("result",result );
-        dataRow.set("update_time",new Date());
-        dataRow.set("finish_time",new Date());
+        if (processInstanceStatus != null) {
+            dataRow.set("status", processInstanceStatus);
+        }
+        if (result != null) {
+            dataRow.set("result", result);
+        }
+        dataRow.set("update_time", new Date());
+        if (finishTime != null) {
+            dataRow.set("finish_time", finishTime);
+        }
 
     }
 
     /**
      * 数据长度
+     *
      * @param s
      * @param formType
      * @return
@@ -324,7 +330,6 @@ public class FormStrategyFactory {
         }
         return getStrategy(formType).length(s);
     }
-
 
 
 }

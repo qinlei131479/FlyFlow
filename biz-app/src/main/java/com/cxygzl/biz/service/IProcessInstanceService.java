@@ -52,6 +52,13 @@ public interface IProcessInstanceService  {
     R end(ProcessInstanceParamDto processInstanceParamDto);
 
     /**
+     * 变量修改了事件
+     * @param processInstanceVariableDto 流程实例变量对象
+     * @return
+     */
+    R variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto);
+
+    /**
      * 查询我发起的
      * @param pageDto
      * @return

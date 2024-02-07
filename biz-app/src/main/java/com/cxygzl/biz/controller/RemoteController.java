@@ -262,9 +262,9 @@ public class RemoteController {
             @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceRecordParamDto", name = "processInstanceRecordParamDto", value = "", required = true)
     })
     @ApiOperation(value = "流程创建了", notes = "流程创建了", httpMethod = "POST")
-    @PostMapping("startProcessEvent")
-    public R createProcessEvent(@RequestBody ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
-        return remoteService.startProcessEvent(processInstanceRecordParamDto);
+    @PostMapping("processStartEvent")
+    public R processStartEvent(@RequestBody ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
+        return remoteService.processStartEvent(processInstanceRecordParamDto);
     }
 
     /**
@@ -353,11 +353,19 @@ public class RemoteController {
             @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceParamDto", name = "processInstanceParamDto", value = "", required = true)
     })
     @ApiOperation(value = "实例结束", notes = "实例结束", httpMethod = "POST")
-    @PostMapping("endProcess")
-    public R endProcess(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
-        return remoteService.endProcess(processInstanceParamDto);
+    @PostMapping("processEndEvent")
+    public R processEndEvent(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
+        return remoteService.processEndEvent(processInstanceParamDto);
     }
-
+    /**
+     * 变量修改了事件
+     * @param processInstanceVariableDto 流程实例变量对象
+     * @return
+     */
+    @PostMapping("variableUpdatedEvent")
+    public R variableUpdatedEvent(@RequestBody ProcessInstanceVariableDto processInstanceVariableDto){
+        return remoteService.variableUpdatedEvent(processInstanceVariableDto);
+    }
     /**
      * 查询流程管理员
      *

@@ -132,7 +132,7 @@ public interface IRemoteService {
      * @param processInstanceRecordParamDto
      * @return
      */
-    R startProcessEvent(ProcessInstanceRecordParamDto processInstanceRecordParamDto);
+    R processStartEvent(ProcessInstanceRecordParamDto processInstanceRecordParamDto);
 
 
 
@@ -178,7 +178,14 @@ public interface IRemoteService {
      * @param processInstanceParamDto
      * @return
      */
-    R endProcess(ProcessInstanceParamDto processInstanceParamDto);
+    R processEndEvent(ProcessInstanceParamDto processInstanceParamDto);
+    /**
+     * 变量修改了事件
+     * @param processInstanceVariableDto 流程实例变量对象
+     * @return
+     */
+    R variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto);
+
 
     /**
      * 查询流程管理员
