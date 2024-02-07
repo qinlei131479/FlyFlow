@@ -543,6 +543,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Process process = processService.getByFlowId(flowId);
 
 
+        //查询报表行数据
         DataRow dataRow = anylineService.query(StrUtil.format("tb_{}", process.getUniqueId()),
                 StrUtil.format("process_instance_id:{}", processInstanceVariableDto.getProcessInstanceId()),
                 StrUtil.format("tenant_id:{}", processInstanceVariableDto.getTenantId())
@@ -560,18 +561,20 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
 
+        //构建变量
         Map<String,Object> paramMap=new HashMap<>();
         paramMap.put(processInstanceVariableDto.getVariableName(),processInstanceVariableDto.getVariableValue());
 
         //处理报表数据
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        if(CollUtil.isEmpty(entries)) {
 
-        //将变量id放到redis中
-        for (FormItemVO formItemVO : formItemVOList) {
-            hashOperations.put(redisKey,formItemVO.getId(),"");
+            //将变量id放到redis中
+            for (FormItemVO formItemVO : formItemVOList) {
+                hashOperations.put(redisKey, formItemVO.getId(), "");
+            }
         }
-
         FormStrategyFactory.buildUpdateSql(formItemVOList,
                 paramMap, processInstanceRecord.getStatus(),
                 processInstanceRecord.getResult(), dataRow,null
