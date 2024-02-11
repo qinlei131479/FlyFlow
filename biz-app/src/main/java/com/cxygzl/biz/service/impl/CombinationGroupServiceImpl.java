@@ -4,10 +4,11 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
-import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.entity.Process;
+import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
+import com.cxygzl.biz.utils.DbUtil;
 import com.cxygzl.biz.vo.FormGroupVo;
 import com.cxygzl.common.constants.NodeUserTypeEnum;
 import com.cxygzl.common.dto.ClearProcessParamDto;
@@ -17,6 +18,7 @@ import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.anyline.service.AnylineService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +40,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
     @Resource
     private IProcessService processService;
-
+    @Resource
+    public AnylineService anylineService;
     @Resource
     private IProcessStarterService processStarterService;
 
@@ -301,7 +304,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     /**
      * 清理所有流程
      *
-     * @param uniqueId
+     * @param uniqueId 流程唯一id
      * @return
      */
     @Transactional
@@ -327,12 +330,16 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         String userId = StpUtil.getLoginIdAsString();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        //删除报表
+        DbUtil.dropTable(uniqueId);
+
 
         //清理flowable
         ClearProcessParamDto clearProcessParamDto = new ClearProcessParamDto();
         clearProcessParamDto.setFlowIdList(flowIdList);
         clearProcessParamDto.setUserId(userId);
         clearProcessParamDto.setUserName(userDto.getName());
+
 
         R r = CoreHttpUtil.clearProcess(clearProcessParamDto);
         if(!r.isOk()){

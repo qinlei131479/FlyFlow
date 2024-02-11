@@ -48,6 +48,21 @@ public class DbUtil {
     }
 
     /**
+     * 删除表
+     * @param uniqueId  表名字唯一id
+     */
+    @SneakyThrows
+    public static void dropTable(String uniqueId){
+        AnylineService anylineService = SpringUtil.getBean(AnylineService.class);
+
+        Table table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId));
+        if (table != null) {
+            anylineService.drop(table);
+        }
+
+    }
+
+    /**
      * 添加列
      *
      * @param formItemVOS
