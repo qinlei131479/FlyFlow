@@ -15,6 +15,8 @@ import java.util.HashMap;
 @AllArgsConstructor
 public enum FormTypeEnum {
 
+    EMPTY("Empty","空",""),
+
     INPUT("Input","单行文本",""),
     TEXTAREA("Textarea","多行文本",""),
     RICHTEXT("RichText","富文本",""),

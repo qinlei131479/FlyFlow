@@ -21,7 +21,6 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
     }
 
 
-
     /**
      * 获取创建表的列
      *
@@ -34,7 +33,7 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
         Object oriForm = formItemVO.getProps().getOriForm();
         List<List<FormItemVO>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                 new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-        });
+                });
         List<Column> list = new ArrayList<>();
 
         for (List<FormItemVO> formItemVOS : formList) {
@@ -43,8 +42,6 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
                 list.addAll(dbDDLColumn);
             }
         }
-
-
 
 
         return list;
@@ -71,7 +68,7 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
                 list.addAll(dbDDLColumn);
             }
         }
-        return  list;
+        return list;
     }
 
     /**
@@ -85,7 +82,7 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
     public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
 
 
-        return  new ArrayList<>();
+        return new ArrayList<>();
     }
 
     /**
@@ -148,7 +145,7 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
 
@@ -160,25 +157,30 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
                 new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
                 });
 
-        boolean allBlank=true;
+        boolean allBlank = true;
 
-        int index=0;
+        int index = 0;
 
         for (List<FormItemVO> formItemVOS : formList) {
 
             Map<String, Object> map = valueMapList.get(index);
 
             for (FormItemVO itemVO : formItemVOS) {
-                boolean blank = FormStrategyFactory.getStrategy(itemVO.getType()).isBlank(map.get(itemVO.getId()),
+                FormStrategy strategy = FormStrategyFactory.getStrategy(itemVO.getType());
+                //未找到策略类处理 比如Empty类型表单
+                if (strategy == null) {
+                    continue;
+                }
+                boolean blank = strategy.isBlank(map.get(itemVO.getId()),
                         itemVO, map);
-                if(!blank){
-                    allBlank=false;
+                if (!blank) {
+                    allBlank = false;
                     break;
                 }
 
             }
             index++;
         }
-        return  allBlank;
+        return allBlank;
     }
 }

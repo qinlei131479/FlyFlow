@@ -113,6 +113,10 @@ public class FormUtil {
 
             for (List<FormItemVO> formItemVOS : list) {
                 for (FormItemVO itemVO : formItemVOS) {
+                    if(StrUtil.equals(itemVO.getType(),FormTypeEnum.EMPTY.getType())){
+                        //空表单不处理
+                        continue;
+                    }
 
                     FormUtil.handFormPerm(itemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
                               editPermReplaced
