@@ -160,17 +160,13 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
         boolean allBlank = true;
 
         int index = 0;
-
+//只要有一个不为空 就是不为空
         for (List<FormItemVO> formItemVOS : formList) {
 
             Map<String, Object> map = valueMapList.get(index);
 
             for (FormItemVO itemVO : formItemVOS) {
                 FormStrategy strategy = FormStrategyFactory.getStrategy(itemVO.getType());
-                //未找到策略类处理 比如Empty类型表单
-                if (strategy == null) {
-                    continue;
-                }
                 boolean blank = strategy.isBlank(map.get(itemVO.getId()),
                         itemVO, map);
                 if (!blank) {

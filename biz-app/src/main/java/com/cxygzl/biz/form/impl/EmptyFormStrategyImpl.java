@@ -1,0 +1,122 @@
+package com.cxygzl.biz.form.impl;
+
+import com.cxygzl.biz.form.FormStrategy;
+import com.cxygzl.common.constants.FormTypeEnum;
+import com.cxygzl.common.dto.flow.FormItemVO;
+import org.anyline.metadata.Column;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 处理空表单
+ */
+@Component
+public class EmptyFormStrategyImpl implements InitializingBean, FormStrategy {
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        afterPropertiesSet(FormTypeEnum.EMPTY.getType());
+
+    }
+
+
+
+    /**
+     * 获取创建表的列
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
+        List<Column> list = new ArrayList<>();
+
+
+        return list;
+    }
+
+    /**
+     * 查询sql的表字段
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public List<String> getDbInsertField(FormItemVO formItemVO) {
+        return new ArrayList<>();
+    }
+
+    /**
+     * 插入sql的值
+     *
+     * @param formItemVO
+     * @param value
+     * @return
+     */
+    @Override
+    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
+        return new ArrayList<>();
+    }
+
+    /**
+     * 打印显示内容
+     *
+     * @param formItemVO
+     * @param value
+     * @return
+     */
+    @Override
+    public String printShow(FormItemVO formItemVO, Object value) {
+        return "";
+    }
+
+    /**
+     * 数据的长度
+     *
+     * @param s
+     * @return
+     */
+    @Override
+    public int length(String s) {
+        return 0;
+    }
+
+    /**
+     * 获取excel显示内容
+     *
+     * @param s
+     * @param index
+     * @return
+     */
+    @Override
+    public String getExcelDataShow(String s, int index) {
+        return s;
+    }
+
+    /**
+     * 获取流程详情 excel显示
+     *
+     * @param s
+     * @return
+     */
+    @Override
+    public String getProcessInstanceExcelShow(String s) {
+        return s;
+    }
+
+    /**
+     * 判断是否为空
+     *
+     * @param value
+     * @param formItemVO
+     * @param paramMap
+     * @return
+     */
+    @Override
+    public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
+        return true;
+    }
+}
