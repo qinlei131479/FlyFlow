@@ -14,10 +14,14 @@ public class UserListQueryVO extends PageDto {
 
     private String name;
     private String keywords;
-
-    private List<Long> depIdList;
-
-    private Long deptId;
+    /**
+     * 部门id集合
+     */
+    private List<String> depIdList;
+    /**
+     * 部门id
+     */
+    private String deptId;
 
 
 }

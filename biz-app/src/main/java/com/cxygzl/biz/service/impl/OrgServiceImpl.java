@@ -157,22 +157,25 @@ public class OrgServiceImpl implements IOrgService {
     @Override
     public R getOrgTreeDataAll(String keywords, Integer status) {
 
-        List<Dept> deptListDb = deptService.lambdaQuery()
-                .eq(status != null, Dept::getStatus, status)
-                .like(StrUtil.isNotBlank(keywords), Dept::getName, keywords)
-                .list();
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadAllDept(null);
+
+//        List<Dept> deptListDb = deptService.lambdaQuery()
+//                .eq(status != null, Dept::getStatus, status)
+//                .like(StrUtil.isNotBlank(keywords), Dept::getName, keywords)
+//                .list();
 
 
         if (StrUtil.isNotBlank(keywords) || status != null) {
             List list = new ArrayList();
-            for (Dept dept : deptListDb) {
+            for (DeptDto dept : deptDtoList) {
+                List<String> leaderIdList = dept.getLeaderUserIdList();
 
                 //主管id集合
-                List<String> leaderIdList = deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId()));
+//                List<String> leaderIdList = deptLeaderService.queryLeaderIdList(dept.getId());
 
                 List<NodeUser> leaderUserList=new ArrayList<>();
                 for (String s : leaderIdList) {
-                    User user = userService.getById(s);
+                    UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
                     NodeUser nodeUser=new NodeUser();
                     nodeUser.setId(s);
                     nodeUser.setName(user.getName());
@@ -189,9 +192,9 @@ public class OrgServiceImpl implements IOrgService {
                         .set("status", dept.getStatus())
                         .set("id", String.valueOf(dept.getId()))
                         .set("name", dept.getName())
-                        .set("sort", dept == null ? null : dept.getSort())
-                        .set("roodIdList", CollUtil.reverse(DeptUtil.queryRootIdList(String.valueOf(dept.getId()),
-                                BeanUtil.copyToList(deptListDb, DeptDto.class))));
+                        .set("sort", dept.getSort())
+                        .set("rootIdList", CollUtil.reverse(DeptUtil.queryRootIdList(dept.getId(),
+                                deptDtoList)));
                 list.add(set);
             }
             return com.cxygzl.common.dto.R.success(list);
@@ -199,20 +202,19 @@ public class OrgServiceImpl implements IOrgService {
 
         List<TreeNode<String>> nodeList = CollUtil.newArrayList();
 
-        for (Dept dept : deptListDb) {
+        for (DeptDto dept : deptDtoList) {
+
 
 
             TreeNode<String> treeNode = new TreeNode<>(String.valueOf(dept.getId()), String.valueOf(dept.getParentId()),
                     dept.getName(), 1);
-          //  Long leader = dept.getLeaderUserId();
 
-          //  User user = userService.getById(dept.getLeaderUserId());
-
-            List<String> leaderIdList = deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId()));
+            List<String> leaderIdList =dept.getLeaderUserIdList();
 
             List<NodeUser> leaderUserList=new ArrayList<>();
             for (String s : leaderIdList) {
-                User user = userService.getById(s);
+                UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+
                 NodeUser nodeUser=new NodeUser();
                 nodeUser.setId(s);
                 nodeUser.setName(user.getName());
@@ -228,8 +230,8 @@ public class OrgServiceImpl implements IOrgService {
 
                     .set("status", dept.getStatus())
                     .set("sort", dept.getSort())
-                    .set("roodIdList", CollUtil.reverse(DeptUtil.queryRootIdList(String.valueOf(dept.getId()),
-                            BeanUtil.copyToList(deptListDb, DeptDto.class))))
+                    .set("rootIdList", CollUtil.reverse(DeptUtil.queryRootIdList(String.valueOf(dept.getId()),
+                            deptDtoList)))
             );
             nodeList.add(treeNode);
 
