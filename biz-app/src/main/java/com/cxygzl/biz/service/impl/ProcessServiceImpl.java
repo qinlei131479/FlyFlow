@@ -69,20 +69,20 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @PostConstruct
     public void init() {
-        List<Process> processList = this.lambdaQuery().orderByAsc(Process::getSort).orderByAsc(Process::getCreateTime).list();
-
-        long count = processList.stream().filter(w -> w.getVersion() != null).count();
-        if (count == 0) {
-            Set<String> uniqueIdSet = processList.stream().map(w -> w.getUniqueId()).collect(Collectors.toSet());
-            for (String s : uniqueIdSet) {
-                int index = 1;
-                List<Process> collect = processList.stream().filter(w -> StrUtil.equals(w.getUniqueId(), s)).collect(Collectors.toList());
-                for (Process process : collect) {
-                    process.setVersion(index++);
-                    this.updateById(process);
-                }
-            }
-        }
+//        List<Process> processList = this.lambdaQuery().orderByAsc(Process::getSort).orderByAsc(Process::getCreateTime).list();
+//
+//        long count = processList.stream().filter(w -> w.getVersion() != null).count();
+//        if (count == 0) {
+//            Set<String> uniqueIdSet = processList.stream().map(w -> w.getUniqueId()).collect(Collectors.toSet());
+//            for (String s : uniqueIdSet) {
+//                int index = 1;
+//                List<Process> collect = processList.stream().filter(w -> StrUtil.equals(w.getUniqueId(), s)).collect(Collectors.toList());
+//                for (Process process : collect) {
+//                    process.setVersion(index++);
+//                    this.updateById(process);
+//                }
+//            }
+//        }
 
     }
 

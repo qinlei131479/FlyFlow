@@ -26,18 +26,18 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
 
     @PostConstruct
     public void init(){
-        int index=0;
-        List<ProcessGroup> processGroupList = this.lambdaQuery()
-                .eq(ProcessGroup::getTenantId,TenantUtil.get())
-                .orderByAsc(ProcessGroup::getSort).list();
-        for (ProcessGroup processGroup : processGroupList) {
-
-            this.lambdaUpdate().set(ProcessGroup::getSort,index)
-                    .eq(ProcessGroup::getId,processGroup.getId())
-                    .update();
-
-            index++;
-        }
+//        int index=0;
+//        List<ProcessGroup> processGroupList = this.lambdaQuery()
+//                .eq(ProcessGroup::getTenantId,TenantUtil.get())
+//                .orderByAsc(ProcessGroup::getSort).list();
+//        for (ProcessGroup processGroup : processGroupList) {
+//
+//            this.lambdaUpdate().set(ProcessGroup::getSort,index)
+//                    .eq(ProcessGroup::getId,processGroup.getId())
+//                    .update();
+//
+//            index++;
+//        }
     }
 
     /**
