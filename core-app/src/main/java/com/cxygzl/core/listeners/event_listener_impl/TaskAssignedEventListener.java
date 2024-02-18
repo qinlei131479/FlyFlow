@@ -30,6 +30,7 @@ import java.util.Map;
 
 /**
  * 任务被设置执行人了
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-10-10 10:12
@@ -47,95 +48,87 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
     public void handle(FlowableEvent event) {
 
 
+        //任务被指派了人员
+        FlowableEntityEvent flowableEntityEvent = (FlowableEntityEvent) event;
 
 
-            //任务被指派了人员
-            FlowableEntityEvent flowableEntityEvent = (FlowableEntityEvent) event;
+        TaskEntityImpl task = (TaskEntityImpl) flowableEntityEvent.getEntity();
 
 
-            TaskEntityImpl task = (TaskEntityImpl) flowableEntityEvent.getEntity();
 
 
-            //执行人id
-            String assignee = task.getAssignee();
-            //任务拥有者
-            String owner = task.getOwner();
-            //
-            String delegationStateString = task.getDelegationStateString();
+        //执行人id
+        String assignee = task.getAssignee();
 
 
-            //nodeid
-            String nodeId = task.getTaskDefinitionKey();
+        //nodeid
+        String nodeId = task.getTaskDefinitionKey();
 
-            //实例id
-            String processInstanceId = task.getProcessInstanceId();
+        //实例id
+        String processInstanceId = task.getProcessInstanceId();
 
-            String processDefinitionId = task.getProcessDefinitionId();
-            //流程id
-            String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId, task.getTenantId());
-            ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
-            processInstanceAssignUserRecordParamDto.setFlowId(flowId);
-            processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
-            //  processNodeRecordAssignUserParamDto.setParentExecutionId();
+        String processDefinitionId = task.getProcessDefinitionId();
+        //流程id
+        String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId, task.getTenantId());
+        ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
+        processInstanceAssignUserRecordParamDto.setFlowId(flowId);
+        processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
+        //  processNodeRecordAssignUserParamDto.setParentExecutionId();
 //        processNodeRecordAssignUserParamDto.setData();
-            processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
-            processInstanceAssignUserRecordParamDto.setUserId((assignee));
-            processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
-            processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
+        processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+        processInstanceAssignUserRecordParamDto.setUserId((assignee));
+        processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
+        processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
 
 
-            processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId,flowId,
-                    processInstanceId,task.getTenantId() ));
+        processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId, flowId,
+                processInstanceId, task.getTenantId()));
 
 
-            String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
+        String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
 
-            processInstanceAssignUserRecordParamDto.setTaskType(taskType);
-            processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
-            processInstanceAssignUserRecordParamDto.setTenantId(task.getTenantId());
-
-
-
-            BizHttpUtil.startAssignUser(processInstanceAssignUserRecordParamDto);
+        processInstanceAssignUserRecordParamDto.setTaskType(taskType);
+        processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
+        processInstanceAssignUserRecordParamDto.setTenantId(task.getTenantId());
 
 
-
-            //待办消息
-
-            //任务被创建了
-
-            TaskEntity taskEntity = (TaskEntity) flowableEntityEvent.getEntity();
+        BizHttpUtil.startAssignUser(processInstanceAssignUserRecordParamDto);
 
 
+        //待办消息
+
+        //任务被创建了
+
+        TaskEntity taskEntity = (TaskEntity) flowableEntityEvent.getEntity();
 
 
-            Map<String, Object> variables = taskEntity.getVariables();
+        Map<String, Object> variables = taskEntity.getVariables();
 
-            //发起人
-            Object rootUserObj = variables.get(ProcessInstanceConstant.VariableKey.STARTER);
-            NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+        //发起人
+        Object rootUserObj = variables.get(ProcessInstanceConstant.VariableKey.STARTER);
+        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
 
-            //获取流程名称
-            String flowName = FlowableUtils.getFlowName(processDefinitionId);
+        //获取流程名称
+        String flowName = FlowableUtils.getFlowName(processDefinitionId);
 
 
-            String taskId = taskEntity.getId();
+        String taskId = taskEntity.getId();
         String tenantId = taskEntity.getTenantId();
         MessageDto messageDto = MessageDto.builder()
-                    .userId(assignee)
-                    .flowId(flowId)
-                    .processInstanceId(processInstanceId)
+                .userId(assignee)
+                .flowId(flowId)
+                .processInstanceId(processInstanceId)
 
-                    .title("您有一条待办任务")
-                    .content(StrUtil.format("[{}]提交的任务[{}]需要您来处理，请及时查看",rootUser.getName(),
-                           flowName))
-                    .bizUniqueId(taskId)
-                    .tenantId(tenantId)
-                    .param(JsonUtil.toJSONString(variables))
+                .title("您有一条待办任务")
+                .content(StrUtil.format("[{}]提交的任务[{}]需要您来处理，请及时查看", rootUser.getName(),
+                        flowName))
+                .bizUniqueId(taskId)
+                .tenantId(tenantId)
+                .param(JsonUtil.toJSONString(variables))
 
-                    .type(MessageTypeEnum.TODO_TASK.getType())
-                    .readed(false).build();
-            BizHttpUtil.saveMessage(messageDto);
+                .type(MessageTypeEnum.TODO_TASK.getType())
+                .readed(false).build();
+        BizHttpUtil.saveMessage(messageDto);
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
@@ -143,16 +136,16 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
             //任务监听器
 
             Listener listener = node.getListener();
-            if(listener!=null){
+            if (listener != null) {
                 HttpSetting assign = listener.getAssign();
-                if(assign!=null){
+                if (assign != null) {
                     Boolean enable = assign.getEnable();
-                    if(enable){
+                    if (enable) {
                         Dict set = Dict.create()
                                 .set("userId", assignee)
                                 .set("nodeId", nodeId)
                                 .set("taskId", taskId);
-                        HttpUtil.flowExtenstionHttpRequest(assign,variables,flowId,processInstanceId,null,null,
+                        HttpUtil.flowExtenstionHttpRequest(assign, variables, flowId, processInstanceId, null, null,
                                 set,
                                 tenantId);
                     }

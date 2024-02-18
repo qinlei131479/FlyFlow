@@ -34,7 +34,7 @@ public class FlowSettingDto {
      * 启动报表对象
      */
     @ApiModelProperty("启动报表对象")
-    private DbRecord dbRecord;
+    private Report report;
     /**
      * 去重
      */
@@ -89,7 +89,7 @@ public class FlowSettingDto {
      */
     @ApiModel(description = "是否记录报表")
     @Data
-    public static class DbRecord {
+    public static class Report {
         /**
          * 是否启用
          */

@@ -84,7 +84,7 @@ public class FormGroupVo {
          * 是否记录报表
          */
         @ApiModelProperty("是否记录报表")
-        private Boolean dbRecordEnable;
+        private Boolean reportEnable;
         /**
          * 流程唯一id
          */

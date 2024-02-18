@@ -162,14 +162,14 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                 String settings = process.getSettings();
                 FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
-                Boolean dbRecordEnable = false;
+                Boolean reportEnable = false;
 
                 if (flowSettingDto != null) {
-                    FlowSettingDto.DbRecord dbRecord = flowSettingDto.getDbRecord();
+                    FlowSettingDto.Report report = flowSettingDto.getReport();
 
 
-                    if (dbRecord != null) {
-                        dbRecordEnable = dbRecord.getEnable();
+                    if (report != null) {
+                        reportEnable = report.getEnable();
                     }
 
                 } else {
@@ -183,7 +183,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         .name(processMain.getName())
                         .remark(process.getRemark())
                         .logo(processMain.getLogo())
-                        .dbRecordEnable(dbRecordEnable)
+                        .reportEnable(reportEnable)
                         .stop(process.getStop())
                         .uniqueId(processMain.getUniqueId())
                         .updated(processMain.getUpdateTime())

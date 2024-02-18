@@ -52,6 +52,7 @@ public class ProcessInstanceAssignUserRecordParamDto {
      */
     @ApiModelProperty("执行id")
     private String executionId;
+
     /**
      * 任务id
      */

@@ -38,9 +38,10 @@ spring:
     default-property-inclusion: non_null
     time-zone: GMT+8
     date-format: yyyy-MM-dd HH:mm:ss
-
+##允许端口
 server:
   port: 26859
+##启用的日志文件
 logging:
   config: classpath:logback.xml
 
@@ -92,8 +93,7 @@ dingtalk:
 api:
   ori: local
 
-version:
-  admin: V2.0.8
+
 
 wx:
   miniapp:
