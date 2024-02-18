@@ -5,6 +5,7 @@ import com.cxygzl.biz.entity.Role;
 import com.cxygzl.biz.vo.RoleQueryVO;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.NodeUser;
+import com.cxygzl.common.dto.third.RoleDto;
 
 import java.util.List;
 import java.util.Set;
@@ -28,10 +29,11 @@ public interface IRoleService extends IService<Role> {
 
     /**
      * 查询列表
+     *
      * @param pageDto
      * @return
      */
-    Object queryList(RoleQueryVO pageDto);
+    R<List<RoleDto>> queryList(RoleQueryVO pageDto);
 
     /**
      * 查询所有角色
@@ -90,5 +92,5 @@ public interface IRoleService extends IService<Role> {
      * @param menuIds
      * @return
      */
-    R updateRoleMenus(long roleId, List<Long> menuIds);
+    R updateRoleMenus(String roleId, List<Long> menuIds);
 }

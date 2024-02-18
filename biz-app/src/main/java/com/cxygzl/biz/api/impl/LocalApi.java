@@ -48,15 +48,14 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public List<String> loadUserIdListByRoleIdList(List<String> roleIdList) {
         List<UserRole> userRoleList = userRoleService.lambdaQuery().in(UserRole::getRoleId, roleIdList).list();
-        Set<String> userIdSet = userRoleList.stream().map(w -> String.valueOf(w.getUserId())).collect(Collectors.toSet());
+        Set<String> userIdSet = userRoleList.stream().map(UserRole::getUserId).collect(Collectors.toSet());
         if(CollUtil.isEmpty(userIdSet)){
             return new ArrayList<>();
         }
         List<User> userList = userService.lambdaQuery().in(User::getId, userIdSet)
                 .eq(User::getStatus, StatusEnum.ENABLE.getValue())
                 .list();
-        List<String> collect = userList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
-        return collect;
+        return userList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
     }
 
     /**
@@ -68,7 +67,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public List<String> loadRoleIdListByUserId(String userId) {
         List<UserRole> userRoleList = userRoleService.lambdaQuery().eq(UserRole::getUserId, userId).list();
-        Set<String> roleIdSet = userRoleList.stream().map(w -> String.valueOf(w.getRoleId())).collect(Collectors.toSet());
+        Set<String> roleIdSet = userRoleList.stream().map(UserRole::getRoleId).collect(Collectors.toSet());
         return CollUtil.newArrayList(roleIdSet);
     }
 

@@ -5,6 +5,7 @@ import com.cxygzl.biz.service.IRoleService;
 import com.cxygzl.biz.vo.RoleQueryVO;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.NodeUser;
+import com.cxygzl.common.dto.third.RoleDto;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
@@ -74,7 +75,7 @@ public class RoleController {
      */
     @PutMapping("/{roleId}/menus")
     public R updateRoleMenus(
-            @PathVariable Long roleId,
+            @PathVariable String roleId,
             @RequestBody List<Long> menuIds
     ) {
       return roleService.updateRoleMenus(roleId,menuIds);
@@ -97,7 +98,7 @@ public class RoleController {
      * @return
      */
     @PostMapping("queryList")
-    public Object queryList(@RequestBody RoleQueryVO pageDto){
+    public R<List<RoleDto>> queryList(@RequestBody RoleQueryVO pageDto){
         return roleService.queryList(pageDto);
     }
 

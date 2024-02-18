@@ -167,11 +167,11 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         }
 
         //保存角色
-        List<Long> roleIds = userBizVO.getRoleIds();
-        for (Long roleId : roleIds) {
+        List<String> roleIds = userBizVO.getRoleIds();
+        for (String roleId : roleIds) {
             UserRole entity = new UserRole();
 
-            entity.setUserId(userBizVO.getId());
+            entity.setUserId(String.valueOf(userBizVO.getId()));
             entity.setRoleId(roleId);
 
             userRoleService.save(entity);
@@ -241,11 +241,11 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         LambdaQueryWrapper<UserRole> objectLambdaQueryWrapper = new LambdaQueryWrapper<>();
         userRoleService.remove(objectLambdaQueryWrapper.eq(UserRole::getUserId, userBizVO.getId()));
         //保存角色
-        List<Long> roleIds = userBizVO.getRoleIds();
-        for (Long roleId : roleIds) {
+        List<String> roleIds = userBizVO.getRoleIds();
+        for (String roleId : roleIds) {
             UserRole entity = new UserRole();
 
-            entity.setUserId(userBizVO.getId());
+            entity.setUserId(String.valueOf(userBizVO.getId()));
             entity.setRoleId(roleId);
 
             userRoleService.save(entity);

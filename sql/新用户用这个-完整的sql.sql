@@ -11,7 +11,7 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 04/01/2024 16:17:27
+ Date: 18/02/2024 10:02:22
 */
 
 SET NAMES utf8mb4;
@@ -162,24 +162,25 @@ INSERT INTO `menu` VALUES (1732310200470892545, 3, '0,1,3', '分配权限', 4, '
 -- Table structure for message
 -- ----------------------------
 DROP TABLE IF EXISTS `message`;
-CREATE TABLE `message` (
-                           `id` bigint NOT NULL COMMENT 'id',
-                           `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                           `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-                           `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-                           `type` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '类型',
-                           `readed` tinyint(1) NOT NULL COMMENT '是否已读',
-                           `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
-                           `biz_unique_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '业务唯一id',
-                           `param` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '消息参数',
-                           `content` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '消息内容',
-                           `title` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '消息头',
-                           `flow_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
-                           `process_instance_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
-                           `tenant_id` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
-                           PRIMARY KEY (`id`) USING BTREE,
-                           KEY `idx_id` (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='通知消息';
+CREATE TABLE `message`  (
+                            `id` bigint NOT NULL COMMENT 'id',
+                            `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                            `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+                            `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+                            `type` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '类型',
+                            `readed` tinyint(1) NOT NULL COMMENT '是否已读',
+                            `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
+                            `biz_unique_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '业务唯一id',
+                            `param` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '消息参数',
+                            `content` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '消息内容',
+                            `title` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '消息头',
+                            `flow_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                            `process_instance_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
+                            `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                            PRIMARY KEY (`id`) USING BTREE,
+                            INDEX `idx_id`(`id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '通知消息' ROW_FORMAT = DYNAMIC;
+
 -- ----------------------------
 -- Records of message
 -- ----------------------------
@@ -188,36 +189,57 @@ CREATE TABLE `message` (
 -- Table structure for process
 -- ----------------------------
 DROP TABLE IF EXISTS `process`;
-CREATE TABLE `process` (
-                           `id` bigint NOT NULL COMMENT 'id',
-                           `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                           `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-                           `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-                           `flow_id` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '表单ID',
-                           `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单名称',
-                           `logo` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '图标配置',
-                           `settings` json DEFAULT NULL COMMENT '设置项',
-                           `group_id` bigint NOT NULL COMMENT '分组ID',
-                           `form_items` json NOT NULL COMMENT '表单设置内容',
-                           `process` json NOT NULL COMMENT '流程设置内容',
-                           `remark` varchar(125) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
-                           `sort` int NOT NULL,
-                           `is_hidden` tinyint(1) NOT NULL COMMENT '0 正常 1=隐藏',
-                           `is_stop` tinyint(1) NOT NULL COMMENT '0 正常 1=停用 ',
-                           `admin_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流程管理员',
-                           `unique_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '唯一性id',
-                           `admin` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '管理员',
-                           `range_show` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '范围描述显示',
-                           `version` int DEFAULT NULL COMMENT '版本',
-                           `tenant_id` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
-                           `form_items_pc` json NOT NULL COMMENT '表单设置内容pc',
-                           PRIMARY KEY (`id`) USING BTREE,
-                           UNIQUE KEY `idx_form_id` (`flow_id`) USING BTREE,
-                           KEY `idx_id` (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
+CREATE TABLE `process`  (
+                            `id` bigint NOT NULL COMMENT 'id',
+                            `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                            `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+                            `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+                            `flow_id` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '表单ID',
+                            `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单名称',
+                            `logo` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '图标配置',
+                            `settings` json NULL COMMENT '设置项',
+                            `group_id` bigint NOT NULL COMMENT '分组ID',
+                            `form_items` json NOT NULL COMMENT '表单设置内容',
+                            `process` json NOT NULL COMMENT '流程设置内容',
+                            `remark` varchar(125) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
+                            `sort` int NOT NULL,
+                            `is_hidden` tinyint(1) NOT NULL COMMENT '0 正常 1=隐藏',
+                            `is_stop` tinyint(1) NOT NULL COMMENT '0 正常 1=停用 ',
+                            `admin_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程管理员',
+                            `unique_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '唯一性id',
+                            `admin` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '管理员',
+                            `range_show` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '范围描述显示',
+                            `version` int NULL DEFAULT NULL COMMENT '版本',
+                            `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                            `form_items_pc` json NOT NULL COMMENT '表单设置内容pc',
+                            PRIMARY KEY (`id`) USING BTREE,
+                            UNIQUE INDEX `idx_form_id`(`flow_id` ASC) USING BTREE,
+                            INDEX `idx_id`(`id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+
 -- ----------------------------
 -- Records of process
 -- ----------------------------
+
+-- ----------------------------
+-- Table structure for process_form
+-- ----------------------------
+DROP TABLE IF EXISTS `process_form`;
+CREATE TABLE `process_form`  (
+                                 `id` bigint NOT NULL COMMENT 'id',
+                                 `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                 `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+                                 `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+                                 `unique_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程唯一id',
+                                 `form_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单名称',
+                                 `form_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单id',
+                                 `form_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '表单类型',
+                                 `props` json NOT NULL COMMENT '表单属性',
+                                 `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                                 `flow_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
+                                 PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程表单' ROW_FORMAT = DYNAMIC;
+
 
 -- ----------------------------
 -- Table structure for process_group
@@ -490,20 +512,21 @@ CREATE TABLE `process_node_data`  (
 -- Table structure for process_starter
 -- ----------------------------
 DROP TABLE IF EXISTS `process_starter`;
-CREATE TABLE `process_starter` (
-                                   `id` bigint NOT NULL COMMENT 'id',
-                                   `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                   `create_time` datetime NOT NULL COMMENT '创建时间',
-                                   `update_time` datetime NOT NULL COMMENT '更新时间',
-                                   `type_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id或者部门id',
-                                   `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 类型 user dept',
-                                   `process_id` bigint NOT NULL COMMENT '流程表id',
-                                   `data` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '数据',
-                                   `tenant_id` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
-                                   `flow_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
-                                   PRIMARY KEY (`id`) USING BTREE,
-                                   KEY `idx_id` (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程发起人';
+CREATE TABLE `process_starter`  (
+                                    `id` bigint NOT NULL COMMENT 'id',
+                                    `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                    `create_time` datetime NOT NULL COMMENT '创建时间',
+                                    `update_time` datetime NOT NULL COMMENT '更新时间',
+                                    `type_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id或者部门id',
+                                    `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 类型 user dept',
+                                    `process_id` bigint NOT NULL COMMENT '流程表id',
+                                    `data` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '数据',
+                                    `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                                    `flow_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
+                                    PRIMARY KEY (`id`) USING BTREE,
+                                    INDEX `idx_id`(`id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程发起人' ROW_FORMAT = DYNAMIC;
+
 -- ----------------------------
 -- Records of process_starter
 -- ----------------------------
@@ -540,10 +563,7 @@ CREATE TABLE `role`  (
                          `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '角色名字',
                          `user_id` bigint NULL DEFAULT NULL COMMENT '创建人',
                          `key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-                         `desc` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
                          `status` int NULL DEFAULT 1,
-                         `sort` int NULL DEFAULT 1,
-                         `data_scope` int NOT NULL DEFAULT 0,
                          `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                          PRIMARY KEY (`id`) USING BTREE,
                          INDEX `idx_id`(`id` ASC) USING BTREE
@@ -552,26 +572,25 @@ CREATE TABLE `role`  (
 -- ----------------------------
 -- Records of role
 -- ----------------------------
-INSERT INTO `role` VALUES (1, 0, '2023-06-08 22:49:41', '2023-06-08 22:49:43', '超级管理员', 13, 'ROOT', NULL, 1, 2, 0, NULL);
-INSERT INTO `role` VALUES (2, 1, '2023-06-08 23:01:30', '2023-12-03 22:31:39', '系统管理员', NULL, 'ADMIN', NULL, 1, 1, 0, NULL);
-INSERT INTO `role` VALUES (32, 1, '2023-06-10 23:39:23', '2023-06-10 23:41:17', '测试角色', 13, 'test', NULL, 1, 1, 1, NULL);
-INSERT INTO `role` VALUES (33, 0, '2023-06-10 23:44:17', '2023-06-10 23:44:17', '测试', 13, 'ts', NULL, 1, 1, 0, NULL);
+INSERT INTO `role` VALUES (1, 0, '2023-06-08 22:49:41', '2023-06-08 22:49:43', '超级管理员', 13, 'ROOT', 1, NULL);
+INSERT INTO `role` VALUES (2, 1, '2023-06-08 23:01:30', '2023-12-03 22:31:39', '系统管理员', NULL, 'ADMIN', 1, NULL);
+INSERT INTO `role` VALUES (32, 1, '2023-06-10 23:39:23', '2023-06-10 23:41:17', '测试角色', 13, 'test', 1, NULL);
+INSERT INTO `role` VALUES (33, 0, '2023-06-10 23:44:17', '2023-06-10 23:44:17', '测试', 13, 'ts', 1, NULL);
 
 -- ----------------------------
 -- Table structure for role_menu
 -- ----------------------------
 DROP TABLE IF EXISTS `role_menu`;
-CREATE TABLE `role_menu`  (
-                              `role_id` bigint NOT NULL COMMENT '角色ID',
-                              `menu_id` bigint NOT NULL COMMENT '菜单ID',
-                              `id` bigint NOT NULL COMMENT 'id',
-                              `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                              `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-                              `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-                              `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                              PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '角色和菜单关联表' ROW_FORMAT = DYNAMIC;
-
+CREATE TABLE `role_menu` (
+                             `id` bigint NOT NULL COMMENT 'id',
+                             `role_id` varchar(50) COLLATE utf8mb4_general_ci NOT NULL COMMENT '角色ID',
+                             `menu_id` bigint NOT NULL COMMENT '菜单ID',
+                             `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                             `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+                             `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+                             `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                             PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='角色和菜单关联表';
 -- ----------------------------
 -- Records of role_menu
 -- ----------------------------
@@ -1259,6 +1278,45 @@ CREATE TABLE `signature_record`  (
 -- ----------------------------
 
 -- ----------------------------
+-- Table structure for tb_cxygzl_873260795195
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_cxygzl_873260795195`;
+CREATE TABLE `tb_cxygzl_873260795195`  (
+                                           `id` bigint NOT NULL COMMENT 'id主键',
+                                           `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+                                           `update_time` datetime NULL DEFAULT NULL COMMENT '修改时间',
+                                           `finish_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
+                                           `del_flag` tinyint NULL DEFAULT 0 COMMENT '是否删除',
+                                           `process_instance_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '流程实例id',
+                                           `flow_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '流程id',
+                                           `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '租户id',
+                                           `user_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '发起人id',
+                                           `status` int NOT NULL COMMENT '流程状态',
+                                           `result` int NULL DEFAULT NULL COMMENT '流程结果',
+                                           `cxygzl_873310056191` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '单行文本',
+                                           `cxygzl_873326337576_db` decimal(30, 10) NULL DEFAULT NULL COMMENT '数字',
+                                           `cxygzl_873326337576` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '数字',
+                                           `cxygzl_979802425580_db` decimal(30, 10) NULL DEFAULT NULL COMMENT '数字',
+                                           `cxygzl_979802425580` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '数字',
+                                           PRIMARY KEY (`id`) USING BTREE,
+                                           INDEX `idx_finish_time`(`finish_time` ASC) USING BTREE,
+                                           INDEX `idx_create_time`(`create_time` ASC) USING BTREE,
+                                           INDEX `idx_process_instance_id`(`process_instance_id` ASC) USING BTREE,
+                                           INDEX `idx_flow_id`(`flow_id` ASC) USING BTREE,
+                                           INDEX `idx_tenant_id`(`tenant_id` ASC) USING BTREE,
+                                           INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+                                           INDEX `idx_status`(`status` ASC) USING BTREE,
+                                           INDEX `idx_result`(`result` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '流程报表：ttt' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of tb_cxygzl_873260795195
+-- ----------------------------
+INSERT INTO `tb_cxygzl_873260795195` VALUES (1758473697988366336, '2024-02-16 20:49:35', '2024-02-16 20:49:35', NULL, 0, 'd522bbaf-ccc9-11ee-9975-366f243011ad', 'p010lh0y970000000001', '1', '1', 1, NULL, 'dsfg', 333.0000000000, '333', NULL, NULL);
+INSERT INTO `tb_cxygzl_873260795195` VALUES (1758516598273458176, '2024-02-16 23:40:03', '2024-02-16 23:40:04', NULL, 0, 'a562d70e-cce1-11ee-9975-366f243011ad', 'pckn7uha600000000001', '1', '1', 1, NULL, 'sadf', NULL, NULL, 2234.0000000000, '2234');
+INSERT INTO `tb_cxygzl_873260795195` VALUES (1758516749616529408, '2024-02-16 23:40:39', '2024-02-16 23:40:58', '2024-02-16 23:40:58', 0, 'bc48330d-cce1-11ee-9975-366f243011ad', 'ptcajic9nm0000000001', '1', '1', 2, 1, 'sfd', NULL, NULL, 33.0000000000, '33');
+
+-- ----------------------------
 -- Table structure for user
 -- ----------------------------
 DROP TABLE IF EXISTS `user`;
@@ -1380,8 +1438,8 @@ CREATE TABLE `user_role`  (
                               `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
                               `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
                               `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-                              `user_id` bigint NOT NULL COMMENT '用户id',
-                              `role_id` bigint NOT NULL COMMENT '角色id',
+                              `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
+                              `role_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '角色id',
                               `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                               PRIMARY KEY (`id`) USING BTREE,
                               INDEX `idx_id`(`id` ASC) USING BTREE
@@ -1390,44 +1448,44 @@ CREATE TABLE `user_role`  (
 -- ----------------------------
 -- Records of user_role
 -- ----------------------------
-INSERT INTO `user_role` VALUES (30, 0, '2023-06-08 23:10:30', '2023-06-08 23:10:33', 13, 1, NULL);
-INSERT INTO `user_role` VALUES (31, 0, '2023-06-10 16:22:03', '2023-06-10 16:22:03', 14, 33, NULL);
-INSERT INTO `user_role` VALUES (32, 1, '2023-06-10 16:22:03', '2023-06-10 16:22:03', 14, 33, NULL);
-INSERT INTO `user_role` VALUES (33, 1, '2023-06-10 16:35:40', '2023-06-10 16:35:40', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (34, 1, '2023-06-10 16:59:40', '2023-06-10 16:59:40', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (35, 1, '2023-06-10 17:06:12', '2023-06-10 17:06:12', 11, 33, NULL);
-INSERT INTO `user_role` VALUES (36, 1, '2023-06-10 18:48:07', '2023-06-10 18:48:07', 7, 33, NULL);
-INSERT INTO `user_role` VALUES (37, 0, '2023-06-17 12:54:04', '2023-06-17 12:54:04', 1, 33, NULL);
-INSERT INTO `user_role` VALUES (38, 1, '2023-06-20 21:59:37', '2023-06-20 21:59:37', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (39, 0, '2023-06-20 21:59:54', '2023-06-20 21:59:54', 10, 33, NULL);
-INSERT INTO `user_role` VALUES (40, 0, '2023-06-20 22:00:05', '2023-06-20 22:00:05', 9, 33, NULL);
-INSERT INTO `user_role` VALUES (41, 0, '2023-06-20 22:00:22', '2023-06-20 22:00:22', 6, 33, NULL);
-INSERT INTO `user_role` VALUES (42, 0, '2023-06-20 22:00:40', '2023-06-20 22:00:40', 5, 33, NULL);
-INSERT INTO `user_role` VALUES (43, 0, '2023-06-20 22:00:54', '2023-06-20 22:00:54', 4, 33, NULL);
-INSERT INTO `user_role` VALUES (44, 0, '2023-06-20 22:01:09', '2023-06-20 22:01:09', 2, 33, NULL);
-INSERT INTO `user_role` VALUES (45, 1, '2023-07-20 21:16:03', '2023-07-20 21:16:03', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (46, 1, '2023-07-20 21:16:12', '2023-07-20 21:16:12', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (47, 1, '2023-07-20 21:16:32', '2023-07-20 21:16:32', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (48, 1, '2023-07-20 21:19:58', '2023-07-20 21:19:58', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (49, 1, '2023-07-20 21:20:04', '2023-07-20 21:20:04', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (50, 1, '2023-07-20 23:49:05', '2023-07-20 23:49:05', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (51, 1, '2023-07-20 23:49:29', '2023-07-20 23:49:29', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (52, 1, '2023-07-21 22:55:31', '2023-07-21 22:55:31', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (53, 1, '2023-07-21 23:03:33', '2023-07-21 23:03:33', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (54, 1, '2023-07-21 23:07:02', '2023-07-21 23:07:02', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (55, 1, '2023-07-21 23:19:07', '2023-07-21 23:19:07', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (56, 1, '2023-07-21 23:22:42', '2023-07-21 23:22:42', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (57, 1, '2023-07-21 23:23:13', '2023-07-21 23:23:13', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (58, 1, '2023-07-21 23:24:17', '2023-07-21 23:24:17', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (59, 1, '2023-07-21 23:27:58', '2023-07-21 23:27:58', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (60, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (61, 1, '2023-07-26 21:40:43', '2023-07-26 21:40:43', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (62, 1, '2023-07-26 21:51:42', '2023-07-26 21:51:42', 15, 33, NULL);
-INSERT INTO `user_role` VALUES (63, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (64, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (65, 0, '2023-07-30 00:51:57', '2023-07-30 00:51:57', 12, 33, NULL);
-INSERT INTO `user_role` VALUES (66, 1, '2023-08-13 20:46:12', '2023-08-13 20:46:12', 13, 33, NULL);
-INSERT INTO `user_role` VALUES (67, 0, '2023-08-13 20:54:06', '2023-08-13 20:54:06', 15, 33, NULL);
+INSERT INTO `user_role` VALUES (30, 0, '2023-06-08 23:10:30', '2023-06-08 23:10:33', '13', '1', NULL);
+INSERT INTO `user_role` VALUES (31, 0, '2023-06-10 16:22:03', '2023-06-10 16:22:03', '14', '33', NULL);
+INSERT INTO `user_role` VALUES (32, 1, '2023-06-10 16:22:03', '2023-06-10 16:22:03', '14', '33', NULL);
+INSERT INTO `user_role` VALUES (33, 1, '2023-06-10 16:35:40', '2023-06-10 16:35:40', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (34, 1, '2023-06-10 16:59:40', '2023-06-10 16:59:40', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (35, 1, '2023-06-10 17:06:12', '2023-06-10 17:06:12', '11', '33', NULL);
+INSERT INTO `user_role` VALUES (36, 1, '2023-06-10 18:48:07', '2023-06-10 18:48:07', '7', '33', NULL);
+INSERT INTO `user_role` VALUES (37, 0, '2023-06-17 12:54:04', '2023-06-17 12:54:04', '1', '33', NULL);
+INSERT INTO `user_role` VALUES (38, 1, '2023-06-20 21:59:37', '2023-06-20 21:59:37', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (39, 0, '2023-06-20 21:59:54', '2023-06-20 21:59:54', '10', '33', NULL);
+INSERT INTO `user_role` VALUES (40, 0, '2023-06-20 22:00:05', '2023-06-20 22:00:05', '9', '33', NULL);
+INSERT INTO `user_role` VALUES (41, 0, '2023-06-20 22:00:22', '2023-06-20 22:00:22', '6', '33', NULL);
+INSERT INTO `user_role` VALUES (42, 0, '2023-06-20 22:00:40', '2023-06-20 22:00:40', '5', '33', NULL);
+INSERT INTO `user_role` VALUES (43, 0, '2023-06-20 22:00:54', '2023-06-20 22:00:54', '4', '33', NULL);
+INSERT INTO `user_role` VALUES (44, 0, '2023-06-20 22:01:09', '2023-06-20 22:01:09', '2', '33', NULL);
+INSERT INTO `user_role` VALUES (45, 1, '2023-07-20 21:16:03', '2023-07-20 21:16:03', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (46, 1, '2023-07-20 21:16:12', '2023-07-20 21:16:12', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (47, 1, '2023-07-20 21:16:32', '2023-07-20 21:16:32', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (48, 1, '2023-07-20 21:19:58', '2023-07-20 21:19:58', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (49, 1, '2023-07-20 21:20:04', '2023-07-20 21:20:04', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (50, 1, '2023-07-20 23:49:05', '2023-07-20 23:49:05', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (51, 1, '2023-07-20 23:49:29', '2023-07-20 23:49:29', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (52, 1, '2023-07-21 22:55:31', '2023-07-21 22:55:31', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (53, 1, '2023-07-21 23:03:33', '2023-07-21 23:03:33', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (54, 1, '2023-07-21 23:07:02', '2023-07-21 23:07:02', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (55, 1, '2023-07-21 23:19:07', '2023-07-21 23:19:07', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (56, 1, '2023-07-21 23:22:42', '2023-07-21 23:22:42', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (57, 1, '2023-07-21 23:23:13', '2023-07-21 23:23:13', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (58, 1, '2023-07-21 23:24:17', '2023-07-21 23:24:17', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (59, 1, '2023-07-21 23:27:58', '2023-07-21 23:27:58', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (60, 1, '2023-07-21 23:35:49', '2023-07-21 23:35:49', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (61, 1, '2023-07-26 21:40:43', '2023-07-26 21:40:43', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (62, 1, '2023-07-26 21:51:42', '2023-07-26 21:51:42', '15', '33', NULL);
+INSERT INTO `user_role` VALUES (63, 1, '2023-07-28 23:04:47', '2023-07-28 23:04:47', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (64, 1, '2023-07-28 23:16:56', '2023-07-28 23:16:56', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (65, 0, '2023-07-30 00:51:57', '2023-07-30 00:51:57', '12', '33', NULL);
+INSERT INTO `user_role` VALUES (66, 1, '2023-08-13 20:46:12', '2023-08-13 20:46:12', '13', '33', NULL);
+INSERT INTO `user_role` VALUES (67, 0, '2023-08-13 20:54:06', '2023-08-13 20:54:06', '15', '33', NULL);
 
 -- ----------------------------
 -- Table structure for weixin_user
@@ -1450,18 +1508,5 @@ CREATE TABLE `weixin_user`  (
 -- ----------------------------
 -- Records of weixin_user
 -- ----------------------------
-CREATE TABLE `process_form` (
-                                `id` bigint NOT NULL COMMENT 'id',
-                                `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-                                `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-                                `unique_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程唯一id',
-                                `form_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单名称',
-                                `form_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单id',
-                                `form_type` varchar(20) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '表单类型',
-                                `props` json NOT NULL COMMENT '表单属性',
-                                `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
-                                `flow_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
-                                PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程表单';
+
 SET FOREIGN_KEY_CHECKS = 1;

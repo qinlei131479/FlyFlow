@@ -24,7 +24,7 @@ public class RoleMenu  extends BaseEntity {
      * 角色ID
      */
     @TableField("`role_id`")
-    private Long roleId;
+    private String roleId;
 
     /**
      * 菜单ID

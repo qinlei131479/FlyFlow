@@ -3,10 +3,9 @@ package com.cxygzl.biz.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.mapper.RoleMapper;
 import com.cxygzl.biz.service.IRoleMenuService;
@@ -17,6 +16,7 @@ import com.cxygzl.biz.vo.RoleQueryVO;
 import com.cxygzl.common.constants.NodeUserTypeEnum;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.NodeUser;
+import com.cxygzl.common.dto.third.RoleDto;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,7 +56,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
         if(CollUtil.isEmpty(userRoleList)){
             return com.cxygzl.common.dto.R.success(CollUtil.newHashSet());
         }
-        Set<Long> roleIdSet = userRoleList.stream().map(w -> w.getRoleId()).collect(Collectors.toSet());
+        Set<String> roleIdSet = userRoleList.stream().map(w -> w.getRoleId()).collect(Collectors.toSet());
         List<Role> roles = this.listByIds(roleIdSet);
         if(CollUtil.isEmpty(roles)){
             return com.cxygzl.common.dto.R.success(CollUtil.newHashSet());
@@ -73,14 +73,12 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
      * @return
      */
     @Override
-    public Object queryList(RoleQueryVO pageDto) {
+    public R<List<RoleDto>> queryList(RoleQueryVO pageDto) {
 
-        Page<Role> page = this.lambdaQuery().orderByAsc(Role::getSort)
-                .like(StrUtil.isNotBlank(pageDto.getKeywords()),Role::getName,pageDto.getKeywords())
-                .page(new Page<>(pageDto.getPageNum(),
-                pageDto.getPageSize()));
+        List<RoleDto> roleDtoList = ApiStrategyFactory.getStrategy().loadAllRole();
 
-        return com.cxygzl.common.dto.R.success(page);
+
+        return com.cxygzl.common.dto.R.success(roleDtoList);
     }
 
     /**
@@ -138,8 +136,8 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
         for (NodeUser nodeUserDto : nodeUserDtoList) {
             UserRole userRole = new UserRole();
 
-            userRole.setUserId(Long.valueOf(nodeUserDto.getId()));
-            userRole.setRoleId(id);
+            userRole.setUserId(nodeUserDto.getId());
+            userRole.setRoleId(String.valueOf(id));
             userRoleService.save(userRole);
 
         }
@@ -235,7 +233,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
      * @return
      */
     @Override
-    public com.cxygzl.common.dto.R updateRoleMenus(long roleId, List<Long> menuIds) {
+    public com.cxygzl.common.dto.R updateRoleMenus(String roleId, List<Long> menuIds) {
         // 删除角色菜单
         roleMenuService.remove(new LambdaQueryWrapper<RoleMenu>().eq(RoleMenu::getRoleId, roleId));
         // 新增角色菜单

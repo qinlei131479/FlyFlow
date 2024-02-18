@@ -24,11 +24,11 @@ public class UserRole  extends BaseEntity {
      * 用户id
      */
     @TableField("`user_id`")
-    private Long userId;
+    private String userId;
 
     /**
      * 角色id
      */
     @TableField("`role_id`")
-    private Long roleId;
+    private String roleId;
 }

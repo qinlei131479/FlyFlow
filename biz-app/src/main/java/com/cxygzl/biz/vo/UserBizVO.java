@@ -70,7 +70,7 @@ public class UserBizVO extends User {
      * 角色id集合
      */
     @ApiModelProperty(value = "角色id集合", position = 10)
-    private List<Long> roleIds;
+    private List<String> roleIds;
 
 
 }
