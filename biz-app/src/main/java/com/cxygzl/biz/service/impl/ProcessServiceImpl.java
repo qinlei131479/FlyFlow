@@ -278,8 +278,15 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         Node node = JsonUtil.parseObject(processStr, Node.class);
         NodeUtil.handleParentId(node, null);
-        com.cxygzl.biz.utils.NodeUtil.handleStarterNode(node, JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class));
-        com.cxygzl.biz.utils.NodeUtil.handleApproveForm(node, JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class));
+        //处理发起人节点
+        com.cxygzl.biz.utils.NodeUtil.handleStarterForm(node, JsonUtil.parseArray(processVO.getFormItems(),
+                FormItemVO.class));
+        //处理审批节点表单
+        com.cxygzl.biz.utils.NodeUtil.handleApproveForm(node, JsonUtil.parseArray(processVO.getFormItems(),
+                FormItemVO.class));
+        //处理抄送节点表单
+        com.cxygzl.biz.utils.NodeUtil.handleCopyForm(node, JsonUtil.parseArray(processVO.getFormItems(),
+                FormItemVO.class));
         com.cxygzl.biz.utils.NodeUtil.handleApprove(node);
 
 

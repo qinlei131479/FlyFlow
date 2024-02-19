@@ -33,24 +33,36 @@ public class NodeUtil {
 
 
     /**
-     * 处理发起人节点
+     * 处理发起人节点表单
      *
-     * @param node
+     * @param node 根节点
      */
-    public static void handleStarterNode(Node node, List<FormItemVO> formItemVOList) {
+    public static void handleStarterForm(Node node, List<FormItemVO> formItemVOList) {
         Map<String, String> formPerms = node.getFormPerms();
+        handlerPerm(formItemVOList, formPerms, ProcessInstanceConstant.FormPermClass.EDIT);
+    }
+
+    private static void handlerPerm(List<FormItemVO> formItemVOList, Map<String,
+            String> formPerms, String defaultPerm) {
         for (FormItemVO formItemVO : formItemVOList) {
-            if (formPerms.get(formItemVO.getId()) != null) {
-                continue;
+            if (StrUtil.equals(FormTypeEnum.LAYOUT.getType(), formItemVO.getType())) {
+                //如果是明细表单 循环挨个设置
+                Object oriForm = formItemVO.getProps().getOriForm();
+                List<FormItemVO> subFormItemVoList = JsonUtil.toList(FormItemVO.class, oriForm);
+                for (FormItemVO itemVO : subFormItemVoList) {
+                    formPerms.putIfAbsent(itemVO.getId(), defaultPerm);
+                }
             }
-            formPerms.put(formItemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
+            formPerms.putIfAbsent(formItemVO.getId(), defaultPerm);
+
+
         }
     }
 
     /**
      * 处理用户任务节点的表单--如果没设置上 默认是只读
      *
-     * @param node
+     * @param node 跟节点
      */
     public static void handleApproveForm(Node node, List<FormItemVO> formItemVOList) {
         if (!com.cxygzl.common.utils.NodeUtil.isNode(node)) {
@@ -59,22 +71,12 @@ public class NodeUtil {
 
         Integer type = node.getType();
         if (type.intValue() == NodeTypeEnum.APPROVAL.getValue()) {
+            //审批节点
+            //当前节点的权限
             Map<String, String> formPerms = node.getFormPerms();
-            for (FormItemVO formItemVO : formItemVOList) {
-                if (formPerms.get(formItemVO.getId()) == null) {
-                    formPerms.put(formItemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
-                }
-                if(StrUtil.equals(FormTypeEnum.LAYOUT.getType(),formItemVO.getType())){
-                    Object oriForm = formItemVO.getProps().getOriForm();
-                    List<FormItemVO> subFormItemVoList = com.cxygzl.common.utils.JsonUtil.toList(FormItemVO.class, oriForm);
-                    for (FormItemVO itemVO : subFormItemVoList) {
-                        if (formPerms.get(itemVO.getId()) == null) {
-                            formPerms.put(itemVO.getId(), ProcessInstanceConstant.FormPermClass.READ);
-                        }
-                    }
-                }
 
-            }
+            handlerPerm(formItemVOList, formPerms, ProcessInstanceConstant.FormPermClass.READ);
+
         }
 
 
@@ -91,6 +93,42 @@ public class NodeUtil {
         }
 
         handleApproveForm(node.getChildNode(), formItemVOList);
+
+    }
+
+    /**
+     * 处理抄送节点的表单--如果没设置上 默认是只读
+     *
+     * @param node 跟节点
+     */
+    public static void handleCopyForm(Node node, List<FormItemVO> formItemVOList) {
+        if (!com.cxygzl.common.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        Integer type = node.getType();
+        if (type.intValue() == NodeTypeEnum.CC.getValue()) {
+            //审批节点
+            //当前节点的权限
+            Map<String, String> formPerms = node.getFormPerms();
+            handlerPerm(formItemVOList, formPerms, ProcessInstanceConstant.FormPermClass.READ);
+
+        }
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+
+            //分支
+            List<Node> branchs = node.getConditionNodes();
+            for (Node branch : branchs) {
+                branch.setParentId(node.getId());
+                Node children = branch.getChildNode();
+                handleCopyForm(children, formItemVOList);
+            }
+
+        }
+
+        handleCopyForm(node.getChildNode(), formItemVOList);
 
     }
 
@@ -129,7 +167,7 @@ public class NodeUtil {
     /**
      * 处理用户任务节点
      *
-     * @param node
+     * @param node 跟节点
      */
     public static void handleApprove(Node node) {
         if (!com.cxygzl.common.utils.NodeUtil.isNode(node)) {
@@ -225,13 +263,14 @@ public class NodeUtil {
         getLastNodeList(node.getChildNode(), node, lastNodeMap);
 
     }
+
     /**
      * 获取下一个节点，不包含分支
      *
      * @param processInstanceId
      * @return
      */
-    public static NextNodeQueryVO queryNextNode(String processInstanceId,String nodeId,Date startTime) {
+    public static NextNodeQueryVO queryNextNode(String processInstanceId, String nodeId, Date startTime) {
 
         IProcessInstanceNodeRecordService processInstanceNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
 
@@ -257,7 +296,7 @@ public class NodeUtil {
                 nodeQueryVO.setGatewayId(list.get(0).getNodeId());
 
                 NextNodeQueryVO nodeQueryVO1 = queryNextNode(instanceNodeRecord.getProcessInstanceId(),
-                        instanceNodeRecord.getNodeId(),instanceNodeRecord.getStartTime());
+                        instanceNodeRecord.getNodeId(), instanceNodeRecord.getStartTime());
                 processInstanceNodeRecordList.addAll(nodeQueryVO1.getProcessInstanceNodeRecordList());
                 if (nodeQueryVO1.getContainGateway()) {
                     nodeQueryVO.setContainGateway(true);
