@@ -218,6 +218,35 @@ public class FormServiceImpl implements IFormService {
             variableQueryParamDto.setExecutionId(taskDto.getProcessInstanceId());
             Map<String, Object> map = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
             for (FormItemVO formItemVO : formItemVOList) {
+
+
+                if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.ARRANGEMENT.getType())) {
+                    Object oriForm = formItemVO.getProps().getOriForm();
+                    List<List<FormItemVO>> formItemVoList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                            new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                            });
+                    for (List<FormItemVO> formItemVOS : formItemVoList) {
+                        for (FormItemVO itemVO : formItemVOS) {
+                            if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getType())) {
+                                continue;
+                            }
+
+                            String key = StrUtil.format("{}_change_record", itemVO.getId());
+                            Object o = map.get(key);
+                            if (o == null) {
+                                continue;
+                            }
+                            List<FormChangeRecordDto> list = JsonUtil.parseArray(JsonUtil.toJSONString(o),
+                                    FormChangeRecordDto.class);
+                            formChangeRecordMap.put(itemVO.getId(), list);
+
+                        }
+                    }
+
+                    continue;
+
+                }
+
                 String key = StrUtil.format("{}_change_record", formItemVO.getId());
                 Object o = map.get(key);
                 if (o == null) {

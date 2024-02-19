@@ -103,9 +103,11 @@ public class TaskServiceImpl implements ITaskService {
                     taskParamDto.getParamMap());
         }
         //处理变量变化记录
-        List<String> changeFormIdList = taskParamDto.getChangeFormIdList();
-        if (CollUtil.isNotEmpty(changeFormIdList)) {
-            for (String formId : changeFormIdList) {
+        List<FormChangeRecordDto> changeRecordDtoList = taskParamDto.getFormChangeRecordDtoList();
+        if (CollUtil.isNotEmpty(changeRecordDtoList)) {
+            for (FormChangeRecordDto formChangeRecordDto : changeRecordDtoList) {
+
+                String formId = formChangeRecordDto.getFormId();
                 //先取出来流程里已经存在的
                 Object variable = taskService.getVariable(task.getId(), StrUtil.format("{}_change_record", formId));
                 List<FormChangeRecordDto> formChangeRecordDtoList=new ArrayList<>();
@@ -115,13 +117,8 @@ public class TaskServiceImpl implements ITaskService {
                     formChangeRecordDtoList.addAll(list);
                 }
                 //存入新的值
-                FormChangeRecordDto dto=new FormChangeRecordDto();
-                dto.setFormId(formId);
-                dto.setUserId(taskParamDto.getUserId());
-                dto.setUserName(taskParamDto.getUserName());
-                dto.setValue(taskParamDto.getParamMap().get(formId));
-                dto.setDate(DateUtil.formatDateTime(new Date()));
-                formChangeRecordDtoList.add(dto);
+
+                formChangeRecordDtoList.add(formChangeRecordDto);
                 //存入流程
                 runtimeService.setVariable(task.getExecutionId(), StrUtil.format("{}_change_record", formId),
                         formChangeRecordDtoList);

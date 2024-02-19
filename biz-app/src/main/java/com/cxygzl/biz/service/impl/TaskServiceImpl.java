@@ -135,13 +135,13 @@ public class TaskServiceImpl implements ITaskService {
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
         Node node = nodeDataService.getNode(flowId, nodeId).getData();
-        if(node!=null){
+        if (node != null) {
             Integer type = node.getType();
-            if(type==NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()){
+            if (type == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
                 return R.fail("签署合同节点禁止提交");
             }
         }
-        if(taskParamDto.getApproveResult()) {
+        if (taskParamDto.getApproveResult()) {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
             Process process = processService.getByFlowId(flowId);
@@ -152,7 +152,7 @@ public class TaskServiceImpl implements ITaskService {
             Map<String, Object> variablesData = taskVariables.getData();
             //对比变量是否一致
             //保存变化记录的变量集合
-            List<String> changeFormIdList = new ArrayList<>();
+            List<FormChangeRecordDto> formChangeRecordDtoList = new ArrayList<>();
             for (FormItemVO formItemVO : formItemVOList) {
                 boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(variablesData.get(formItemVO.getId()),
                         taskParamDto.getParamMap().get(formItemVO.getId())
@@ -163,9 +163,17 @@ public class TaskServiceImpl implements ITaskService {
                     continue;
                 }
                 //保存到流程中记录
-                changeFormIdList.add(formItemVO.getId());
+                FormChangeRecordDto formChangeRecordDto = new FormChangeRecordDto();
+                formChangeRecordDto.setFormId(formItemVO.getId());
+                formChangeRecordDto.setUserId(userId);
+                formChangeRecordDto.setUserName(userDto.getName());
+                formChangeRecordDto.setValue(taskParamDto.getParamMap().get(formItemVO.getId()));
+                formChangeRecordDto.setOldValue(variablesData.get(formItemVO.getId()));
+                formChangeRecordDto.setDate(DateUtil.formatDateTime(new Date()));
+
+                formChangeRecordDtoList.add(formChangeRecordDto);
             }
-            taskParamDto.setChangeFormIdList(changeFormIdList);
+            taskParamDto.setFormChangeRecordDtoList(formChangeRecordDtoList);
         }
         com.cxygzl.common.dto.R r = CoreHttpUtil.completeTask(taskParamDto);
 
@@ -217,7 +225,6 @@ public class TaskServiceImpl implements ITaskService {
             if (enablePdfEncrypt) {
 
 
-
                 //查询已经存在的证书
                 //过期时间剩余10分钟 防止正好过期的
                 List<UserCert> userCertList = userCertService.lambdaQuery()
@@ -225,19 +232,19 @@ public class TaskServiceImpl implements ITaskService {
                         .gt(UserCert::getExpireDate, DateUtil.offsetMinute(new Date(), 10))
                         .list();
 
-                String password=null;
+                String password = null;
 
-                byte []certContent=null;
+                byte[] certContent = null;
 
-                if(CollUtil.isEmpty(userCertList)){
+                if (CollUtil.isEmpty(userCertList)) {
                     UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
                     String subject = "C=CN,ST=山东,L=青岛,O=程序员工作流 CA,OU=技术部,CN=CXYGZL@" + userDto.getName();
 
                     GenerateCertificateInfo generateCertificateInfo = CertUtil.generateCertificate(null, subject, 10);
 
-                    password=generateCertificateInfo.getPassword();
-                    certContent=generateCertificateInfo.getPfx();
+                    password = generateCertificateInfo.getPassword();
+                    certContent = generateCertificateInfo.getPfx();
 
                     //生成新的 保存到库
                     UserCert cert = new UserCert();
@@ -246,17 +253,16 @@ public class TaskServiceImpl implements ITaskService {
                     cert.setContent(certContent);
                     cert.setPassword(password);
                     userCertService.save(cert);
-                }else{
+                } else {
                     UserCert userCert = userCertList.get(0);
-                    password=userCert.getPassword();
-                    certContent=userCert.getContent();
+                    password = userCert.getPassword();
+                    certContent = userCert.getContent();
                 }
-
 
 
                 path = PdfUtil.buildPdfWithSignature(taskParamDto.getOriFileUrl(),
                         taskParamDto.getSignContractImgList(),
-                        password,certContent);
+                        password, certContent);
 
             } else {
                 path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList()
@@ -290,7 +296,7 @@ public class TaskServiceImpl implements ITaskService {
 
             redisTemplate.opsForZSet().add(redisKey, signUrl, taskParamDto.getSignOrder() + 1);
         }
-        if(r.isOk()){
+        if (r.isOk()) {
             if (taskParamDto.getApproveResult()) {
                 processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.PASS_SIGN_CONTRACT.getValue(), "完成签署");
             } else {
@@ -348,7 +354,6 @@ public class TaskServiceImpl implements ITaskService {
         } else {
             url = fileList.get(0).getUrl();
         }
-
 
 
         String processInstanceId = taskResultDto.getProcessInstanceId();
@@ -723,7 +728,7 @@ public class TaskServiceImpl implements ITaskService {
             redisTemplate.opsForValue().set(StrUtil.format("revoke_process_temp_{}_{}",
                     processInstanceNodeRecord.getProcessInstanceId(),
                     processInstanceNodeRecord.getNodeId()
-                    ),JsonUtil.toJSONString(currentProcessRootNode), Duration.ofDays(1));
+            ), JsonUtil.toJSONString(currentProcessRootNode), Duration.ofDays(1));
 
         } else {
             //经过网关
@@ -731,7 +736,7 @@ public class TaskServiceImpl implements ITaskService {
             redisTemplate.opsForValue().set(StrUtil.format("revoke_process_temp_{}_{}",
                     processInstanceNodeRecord.getProcessInstanceId(),
                     processInstanceNodeRecord.getNodeId()
-            ),JsonUtil.toJSONString(currentProcessRootNode), Duration.ofDays(1));
+            ), JsonUtil.toJSONString(currentProcessRootNode), Duration.ofDays(1));
         }
 
 

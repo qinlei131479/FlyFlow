@@ -29,6 +29,10 @@ public class FormChangeRecordDto implements Serializable {
      */
     private Object value;
     /**
+     * 旧的表单值
+     */
+    private Object oldValue;
+    /**
      * 改变的时间
      */
     private String date;
