@@ -128,6 +128,11 @@ public class FormItemVO {
     @Data
     public static class Props{
         /**
+         * 是否是私有变量值 如果true 则变量值存储在任务私有变量里
+         */
+        @ApiModelProperty("是否是私有变量值 如果true 则变量值存储在任务私有变量里")
+        private Boolean privateVal;
+        /**
          * 远程配置
          */
         @ApiModelProperty("远程配置")

@@ -22,7 +22,17 @@ public class EmptyFormStrategyImpl implements InitializingBean, FormStrategy {
 
     }
 
-
+    /**
+     * 判断两个值是否一致
+     *
+     * @param v1 第一个值
+     * @param v2 第二个值
+     * @return true表示一致
+     */
+    @Override
+    public boolean isSameValue(Object v1, Object v2) {
+        return true;
+    }
 
     /**
      * 获取创建表的列

@@ -24,6 +24,45 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
         afterPropertiesSet(FormTypeEnum.RELATED_PROCESS.getType());
     }
 
+    /**
+     * 判断两个值是否一致
+     *
+     * @param v1 第一个值
+     * @param v2 第二个值
+     * @return true表示一致
+     */
+    @Override
+    public boolean isSameValue(Object v1, Object v2) {
+        String jsonString1 = JsonUtil.toJSONString(v1);
+        String jsonString2 = JsonUtil.toJSONString(v2);
+
+        //都为空
+        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+            return true;
+        }
+        //至少有一个不为空
+        //如果有一个空的 肯定不一致
+        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+            return false;
+        }
+        List<RelatedProcessValue> list1 = JsonUtil.parseArray(jsonString1, RelatedProcessValue.class);
+        List<RelatedProcessValue> list2 = JsonUtil.parseArray(jsonString2, RelatedProcessValue.class);
+        if (list1.size() != list2.size()) {
+            //数量不一致 肯定不匹配
+            return false;
+        }
+        for (int i = 0; i < list1.size(); i++) {
+            //挨个判断每个值
+            RelatedProcessValue relatedProcessValue1 = list1.get(i);
+            RelatedProcessValue relatedProcessValue2 = list2.get(i);
+            if (!relatedProcessValue1.getProcessInstanceId().equals(relatedProcessValue2.getProcessInstanceId())) {
+                return false;
+            }
+        }
+
+
+        return true;
+    }
 
     /**
      * 获取创建表的列
@@ -123,7 +162,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
             return selectValueList.stream().map(w -> w.getProcessName()).collect(Collectors.joining(","));
         }
         String collect = selectValueList.subList(0, 3).stream().map(w -> w.getProcessName()).collect(Collectors.joining(","));
-        return StrUtil.format("{}等{}个",collect,selectValueList.size());
+        return StrUtil.format("{}等{}个", collect, selectValueList.size());
     }
 
     /**
@@ -163,7 +202,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
     public String getProcessInstanceExcelShow(String s) {
         List<RelatedProcessValue> list = JsonUtil.parseArray(s, RelatedProcessValue.class);
 
-        return list.stream().map(w->w.getProcessName()).collect(Collectors.joining(","));
+        return list.stream().map(w -> w.getProcessName()).collect(Collectors.joining(","));
 
     }
 
@@ -177,7 +216,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
         List<RelatedProcessValue> nodeUserList = JsonUtil.parseArray(value.toString(), RelatedProcessValue.class);

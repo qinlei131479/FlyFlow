@@ -6,6 +6,7 @@ import com.cxygzl.biz.form.FormStrategy;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.FormItemVO;
+import com.cxygzl.common.utils.JsonUtil;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
@@ -22,6 +23,31 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
         afterPropertiesSet(FormTypeEnum.TIME.getType());
     }
 
+    /**
+     * 判断两个值是否一致
+     *
+     * @param v1 第一个值
+     * @param v2 第二个值
+     * @return true表示一致
+     */
+    @Override
+    public boolean isSameValue(Object v1, Object v2) {
+        String jsonString1 = JsonUtil.toJSONString(v1);
+        String jsonString2 = JsonUtil.toJSONString(v2);
+
+        //都为空
+        if(StrUtil.isAllBlank(jsonString1,jsonString2)){
+            return true;
+        }
+        //至少有一个不为空
+        //如果有一个空的 肯定不一致
+        if(StrUtil.isBlank(jsonString1)||StrUtil.isBlank(jsonString2)){
+            return false;
+        }
+
+
+        return StrUtil.equals(jsonString1,jsonString2);
+    }
 
     /**
      * 获取创建表的列

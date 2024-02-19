@@ -23,6 +23,7 @@ import com.cxygzl.biz.vo.QueryFormListParamVo;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.constants.NodeUserTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
+import com.cxygzl.common.dto.FormChangeRecordDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.TaskResultDto;
 import com.cxygzl.common.dto.VariableQueryParamDto;
@@ -141,7 +142,6 @@ public class FormServiceImpl implements IFormService {
      */
     @Override
     public R getFormDetail(QueryFormListParamVo taskDto) {
-        List<FormItemVO> formItemVOList = getFormList(taskDto).getData();
 
 
         String flowId = taskDto.getFlowId();
@@ -150,6 +150,7 @@ public class FormServiceImpl implements IFormService {
         if (process == null) {
             return R.fail("流程不存在");
         }
+        List<FormItemVO> formItemVOList = getFormList(taskDto).getData();
 
         Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
 
@@ -164,7 +165,7 @@ public class FormServiceImpl implements IFormService {
             //查看本地是否配置了
             for (FormItemVO formItemVO : formItemVOList) {
 
-                if(StrUtil.endWith(formItemVO.getType(),FormTypeEnum.ARRANGEMENT.getType())){
+                if (StrUtil.endWith(formItemVO.getType(), FormTypeEnum.ARRANGEMENT.getType())) {
                     Object oriForm = formItemVO.getProps().getOriForm();
 
 
@@ -188,7 +189,7 @@ public class FormServiceImpl implements IFormService {
                             }
                         }
                     }
-                }else{
+                } else {
                     List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
                     if (CollUtil.isEmpty(dynamicFormConfig1)) {
                         continue;
@@ -210,8 +211,26 @@ public class FormServiceImpl implements IFormService {
         } else {
             dynamic = true;
         }
+        //处理流程里表单变更记录
+        Map<String,List<FormChangeRecordDto> > formChangeRecordMap=new HashMap<>();
+        if (StrUtil.isNotBlank(taskDto.getProcessInstanceId())) {
+            VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
+            variableQueryParamDto.setExecutionId(taskDto.getProcessInstanceId());
+            Map<String, Object> map = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+            for (FormItemVO formItemVO : formItemVOList) {
+                String key = StrUtil.format("{}_change_record", formItemVO.getId());
+                Object o = map.get(key);
+                if (o == null) {
+                    continue;
+                }
+                List<FormChangeRecordDto> list = JsonUtil.parseArray(JsonUtil.toJSONString(o),
+                        FormChangeRecordDto.class);
+                formChangeRecordMap.put(formItemVO.getId(),list);
+            }
+        }
 
-        Dict set = Dict.create().set("formList", formItemVOList).set("dynamic", dynamic);
+        Dict set = Dict.create().set("formList", formItemVOList).set("dynamic", dynamic).set("formChangeRecord",
+                formChangeRecordMap);
 
         return R.success(set);
     }
@@ -271,7 +290,7 @@ public class FormServiceImpl implements IFormService {
             //查看本地是否配置了
             for (FormItemVO formItemVO : formItemVOList) {
 
-                FormUtil.handPageDynamicFormData(formItemVO,processInstanceId,paramMap);
+                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap);
 
             }
 
@@ -358,8 +377,8 @@ public class FormServiceImpl implements IFormService {
 
         String formItemString = oaForms.getFormItemsPc();
         boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-        if(mobile){
-            formItemString=oaForms.getFormItems();
+        if (mobile) {
+            formItemString = oaForms.getFormItems();
         }
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
@@ -373,7 +392,7 @@ public class FormServiceImpl implements IFormService {
             FormUtil.handFormMarkBlank(formItemVO);
             //处理分栏布局的表单
 
-            FormUtil.handArrangementForm(formItemVO, variableMap, formPerms,   ProcessInstanceConstant.FormPermClass.READ);
+            FormUtil.handArrangementForm(formItemVO, variableMap, formPerms, ProcessInstanceConstant.FormPermClass.READ);
 
         }
         return formItemVOList;
@@ -397,9 +416,10 @@ public class FormServiceImpl implements IFormService {
 
 
         //发起人变量数据
-        String formData = processInstanceRecord.getFormData();
-        Map<String, Object> variableMap = JsonUtil.parseObject(formData, new JsonUtil.TypeReference<Map<String, Object>>() {
-        });
+        // String formData = processInstanceRecord.getFormData();
+        VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
+        variableQueryParamDto.setExecutionId(processInstanceId);
+        Map<String, Object> variableMap = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
         //发起人表单权限
         String process = oaForms.getProcess();
         Node nodeDto = JsonUtil.parseObject(process, Node.class);
@@ -408,8 +428,8 @@ public class FormServiceImpl implements IFormService {
 
         String formItemString = oaForms.getFormItemsPc();
         boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-        if(mobile){
-            formItemString=oaForms.getFormItems();
+        if (mobile) {
+            formItemString = oaForms.getFormItems();
         }
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
@@ -421,9 +441,7 @@ public class FormServiceImpl implements IFormService {
             FormUtil.handFormMarkBlank(formItemVO);
 
             //处理分栏布局的表单
-
-
-            FormUtil.handArrangementForm(formItemVO, variableMap, formPerms1,   ProcessInstanceConstant.FormPermClass.READ);
+            FormUtil.handArrangementForm(formItemVO, variableMap, formPerms1, ProcessInstanceConstant.FormPermClass.READ);
 
         }
         return formItemVOList;
@@ -497,8 +515,8 @@ public class FormServiceImpl implements IFormService {
 
         String formItemString = oaForms.getFormItemsPc();
         boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-        if(mobile){
-            formItemString=oaForms.getFormItems();
+        if (mobile) {
+            formItemString = oaForms.getFormItems();
         }
 
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
@@ -517,7 +535,7 @@ public class FormServiceImpl implements IFormService {
             //处理分栏布局的表单
 
 
-            FormUtil.handArrangementForm(formItemVO, paramMap, formPerms,   (!currentTask) ?
+            FormUtil.handArrangementForm(formItemVO, paramMap, formPerms, (!currentTask) ?
                     ProcessInstanceConstant.FormPermClass.READ :
                     null);
 
@@ -543,8 +561,8 @@ public class FormServiceImpl implements IFormService {
         String process = oaForms.getProcess();
         String formItemString = oaForms.getFormItemsPc();
         boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-        if(mobile){
-            formItemString=oaForms.getFormItems();
+        if (mobile) {
+            formItemString = oaForms.getFormItems();
         }
         Node startNode = JsonUtil.parseObject(process, Node.class);
 
@@ -676,7 +694,7 @@ public class FormServiceImpl implements IFormService {
                 formItemVOProps.setValue(CollUtil.newArrayList(nodeUserDto));
             }
         }
-        if (StrUtil.equalsAny(formItemVO.getType(),  FormTypeEnum.DATE.getType())) {
+        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType())) {
             Boolean defaultRoot = formItemVOProps.getDefaultRoot();
             if (defaultRoot != null && defaultRoot) {
                 //处理默认值
@@ -685,7 +703,7 @@ public class FormServiceImpl implements IFormService {
                 formItemVOProps.setValue(DateUtil.format(new Date(), DatePattern.NORM_DATE_PATTERN));
             }
         }
-        if (StrUtil.equalsAny(formItemVO.getType(),  FormTypeEnum.DATE_TIME.getType())) {
+        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE_TIME.getType())) {
             Boolean defaultRoot = formItemVOProps.getDefaultRoot();
             if (defaultRoot != null && defaultRoot) {
                 //处理默认值
@@ -694,7 +712,7 @@ public class FormServiceImpl implements IFormService {
                 formItemVOProps.setValue(DateUtil.format(new Date(), DatePattern.NORM_DATETIME_PATTERN));
             }
         }
-        if (StrUtil.equalsAny(formItemVO.getType(),  FormTypeEnum.TIME.getType())) {
+        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getType())) {
             Boolean defaultRoot = formItemVOProps.getDefaultRoot();
             if (defaultRoot != null && defaultRoot) {
                 //处理默认值

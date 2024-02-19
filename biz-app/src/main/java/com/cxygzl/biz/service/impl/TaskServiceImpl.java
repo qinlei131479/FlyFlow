@@ -12,7 +12,9 @@ import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.config.exception.BusinessException;
 import com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
+import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.*;
+import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CertUtil;
 import com.cxygzl.biz.utils.CoreHttpUtil;
@@ -25,6 +27,7 @@ import com.cxygzl.common.constants.NodeTypeEnum;
 import com.cxygzl.common.constants.OperTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.*;
+import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.flow.UploadValue;
@@ -43,10 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -54,6 +54,9 @@ import java.util.stream.Collectors;
 public class TaskServiceImpl implements ITaskService {
     @Resource
     private IFileService fileService;
+
+    @Resource
+    private IProcessService processService;
     @Resource
     private IProcessInstanceNodeRecordService processInstanceNodeRecordService;
     @Resource
@@ -124,6 +127,8 @@ public class TaskServiceImpl implements ITaskService {
     public R completeTask(TaskParamDto taskParamDto) {
         String userId = StpUtil.getLoginIdAsString();
         taskParamDto.setUserId(String.valueOf(userId));
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        taskParamDto.setUserName(userDto.getName());
 
         //判断任务是否是合同 如果是合同 不能提交
         TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId).getData();
@@ -136,8 +141,29 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail("签署合同节点禁止提交");
             }
         }
+        //查询当前流程关联的表单
+        Process process = processService.getByFlowId(flowId);
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        //查询流程里的变量
+        R<Map<String, Object>> taskVariables = CoreHttpUtil.queryTaskVariables(taskParamDto.getTaskId(), null);
+        Map<String, Object> variablesData = taskVariables.getData();
+        //对比变量是否一致
+        //保存变化记录的变量集合
+        List<String> changeFormIdList=new ArrayList<>();
+        for (FormItemVO formItemVO : formItemVOList) {
+            boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(variablesData.get(formItemVO.getId()),
+                    taskParamDto.getParamMap().get(formItemVO.getId())
+            );
 
-
+            //一致的不管不处理
+            if(sameValue){
+                continue;
+            }
+            //保存到流程中记录
+            changeFormIdList.add(formItemVO.getId());
+        }
+        taskParamDto.setChangeFormIdList(changeFormIdList);
         com.cxygzl.common.dto.R r = CoreHttpUtil.completeTask(taskParamDto);
 
         if (!r.isOk()) {

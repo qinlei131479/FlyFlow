@@ -150,6 +150,8 @@ public class ProcessInstanceConstant {
         public static final String SIGN_CONTRACT_RESULT = "signContractResult";
         //任务类型
         public static final String TASK_TYPE = "taskType";
+        //任务变量
+        public static final String TASK_VARIABLES = "taskVariables";
 
         public static final String APPROVE_NODE_RESULT = "approveNodeResult";
 

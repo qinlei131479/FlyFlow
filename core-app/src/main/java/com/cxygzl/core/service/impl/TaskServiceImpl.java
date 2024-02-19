@@ -95,10 +95,36 @@ public class TaskServiceImpl implements ITaskService {
         runtimeService.setVariableLocal(task.getExecutionId(),
                 ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, false);
         //保存任务类型
-
-
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 approveResult ? TaskTypeEnum.PASS.getValue() : TaskTypeEnum.REFUSE.getValue());
+        //保存变量
+        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_VARIABLES,
+              taskParamDto.getParamMap());
+        //处理变量变化记录
+        List<String> changeFormIdList = taskParamDto.getChangeFormIdList();
+        if (CollUtil.isNotEmpty(changeFormIdList)) {
+            for (String formId : changeFormIdList) {
+                //先取出来流程里已经存在的
+                Object variable = taskService.getVariable(task.getId(), StrUtil.format("{}_change_record", formId));
+                List<FormChangeRecordDto> formChangeRecordDtoList=new ArrayList<>();
+                if(variable!=null){
+                    List<FormChangeRecordDto> list = JsonUtil.parseArray(JsonUtil.toJSONString(variable),
+                            FormChangeRecordDto.class);
+                    formChangeRecordDtoList.addAll(list);
+                }
+                //存入新的值
+                FormChangeRecordDto dto=new FormChangeRecordDto();
+                dto.setFormId(formId);
+                dto.setUserId(taskParamDto.getUserId());
+                dto.setUserName(taskParamDto.getUserName());
+                dto.setValue(taskParamDto.getParamMap().get(formId));
+                dto.setDate(DateUtil.formatDateTime(new Date()));
+                formChangeRecordDtoList.add(dto);
+                //存入流程
+                runtimeService.setVariable(task.getExecutionId(), StrUtil.format("{}_change_record", formId),
+                        formChangeRecordDtoList);
+            }
+        }
 
         String descType = approveResult ? ApproveDescTypeEnum.PASS.getType() : ApproveDescTypeEnum.REFUSE.getType();
         String commentId = null;
@@ -126,6 +152,8 @@ public class TaskServiceImpl implements ITaskService {
 
         return R.success();
     }
+
+
 
     /**
      * 完成任务签署合同

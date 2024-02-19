@@ -47,12 +47,13 @@ public class CoreHttpUtil {
      * @param keyList
      * @return
      */
-    public static String queryTaskVariables(String taskId, List<String> keyList) {
+    public static R<Map<String,Object>> queryTaskVariables(String taskId, List<String> keyList) {
         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
         variableQueryParamDto.setKeyList(keyList);
         variableQueryParamDto.setTaskId(taskId);
 
-        return post(variableQueryParamDto, "/task/queryTaskVariables");
+        String post = post(variableQueryParamDto, "/task/queryTaskVariables");
+        return JsonUtil.parseObject(post,new JsonUtil.TypeReference<R<Map<String,Object>>>(){});
 
     }
 
