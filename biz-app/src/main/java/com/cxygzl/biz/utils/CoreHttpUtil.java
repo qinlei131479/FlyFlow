@@ -368,9 +368,9 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static String back(TaskParamDto jsonObject) {
+    public static String reject(TaskParamDto jsonObject) {
 
-        return post(jsonObject, "/task/back");
+        return post(jsonObject, "/task/reject");
 
     }
 

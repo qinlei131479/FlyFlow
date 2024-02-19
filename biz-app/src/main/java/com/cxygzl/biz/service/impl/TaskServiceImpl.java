@@ -141,29 +141,32 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail("签署合同节点禁止提交");
             }
         }
-        //查询当前流程关联的表单
-        Process process = processService.getByFlowId(flowId);
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-        //查询流程里的变量
-        R<Map<String, Object>> taskVariables = CoreHttpUtil.queryTaskVariables(taskParamDto.getTaskId(), null);
-        Map<String, Object> variablesData = taskVariables.getData();
-        //对比变量是否一致
-        //保存变化记录的变量集合
-        List<String> changeFormIdList=new ArrayList<>();
-        for (FormItemVO formItemVO : formItemVOList) {
-            boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(variablesData.get(formItemVO.getId()),
-                    taskParamDto.getParamMap().get(formItemVO.getId())
-            );
+        if(taskParamDto.getApproveResult()) {
+            //审批通过的才判断变量是否修改了
+            //查询当前流程关联的表单
+            Process process = processService.getByFlowId(flowId);
+            String formItems = process.getFormItems();
+            List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+            //查询流程里的变量
+            R<Map<String, Object>> taskVariables = CoreHttpUtil.queryTaskVariables(taskParamDto.getTaskId(), null);
+            Map<String, Object> variablesData = taskVariables.getData();
+            //对比变量是否一致
+            //保存变化记录的变量集合
+            List<String> changeFormIdList = new ArrayList<>();
+            for (FormItemVO formItemVO : formItemVOList) {
+                boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(variablesData.get(formItemVO.getId()),
+                        taskParamDto.getParamMap().get(formItemVO.getId())
+                );
 
-            //一致的不管不处理
-            if(sameValue){
-                continue;
+                //一致的不管不处理
+                if (sameValue) {
+                    continue;
+                }
+                //保存到流程中记录
+                changeFormIdList.add(formItemVO.getId());
             }
-            //保存到流程中记录
-            changeFormIdList.add(formItemVO.getId());
+            taskParamDto.setChangeFormIdList(changeFormIdList);
         }
-        taskParamDto.setChangeFormIdList(changeFormIdList);
         com.cxygzl.common.dto.R r = CoreHttpUtil.completeTask(taskParamDto);
 
         if (!r.isOk()) {
@@ -638,9 +641,9 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R back(TaskParamDto taskParamDto) {
+    public R reject(TaskParamDto taskParamDto) {
         taskParamDto.setUserId(StpUtil.getLoginIdAsString());
-        String post = CoreHttpUtil.back(taskParamDto);
+        String post = CoreHttpUtil.reject(taskParamDto);
         com.cxygzl.common.dto.R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
         });
         if (!r.isOk()) {

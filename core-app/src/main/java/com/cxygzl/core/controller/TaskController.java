@@ -233,9 +233,9 @@ public class TaskController {
             @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "taskParamDto", value = "", required = true)
     })
     @ApiOperation(value = "退回", notes = "退回", httpMethod = "POST")
-    @PostMapping("back")
-    public R back(@RequestBody TaskParamDto taskParamDto) {
-        return taskService.back(taskParamDto);
+    @PostMapping("reject")
+    public R reject(@RequestBody TaskParamDto taskParamDto) {
+        return taskService.reject(taskParamDto);
     }
 
 

@@ -98,8 +98,10 @@ public class TaskServiceImpl implements ITaskService {
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 approveResult ? TaskTypeEnum.PASS.getValue() : TaskTypeEnum.REFUSE.getValue());
         //保存变量
-        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_VARIABLES,
-              taskParamDto.getParamMap());
+        if(approveResult) {
+            taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_VARIABLES,
+                    taskParamDto.getParamMap());
+        }
         //处理变量变化记录
         List<String> changeFormIdList = taskParamDto.getChangeFormIdList();
         if (CollUtil.isNotEmpty(changeFormIdList)) {
@@ -147,8 +149,15 @@ public class TaskServiceImpl implements ITaskService {
                     , commentId, taskParamDto.getSignUrl());
         }
 
-        Map<String, Object> paramMap = taskParamDto.getParamMap();
-        taskService.complete(task.getId(), paramMap);
+        //通过才设置变量
+        if(approveResult){
+            Map<String, Object> paramMap = taskParamDto.getParamMap();
+            taskService.complete(task.getId(), paramMap);
+        }else{
+            taskService.complete(task.getId());
+
+        }
+
 
         return R.success();
     }
@@ -192,8 +201,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
 
-        Map<String, Object> paramMap = taskParamDto.getParamMap();
-        taskService.complete(task.getId(), paramMap);
+        taskService.complete(task.getId());
 
         return R.success();
     }
@@ -302,7 +310,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //设置变量
-        taskService.setVariables(taskParamDto.getTaskId(), taskParamDto.getParamMap());
+//        taskService.setVariables(taskParamDto.getTaskId(), taskParamDto.getParamMap());
 
         taskService.delegateTask(taskParamDto.getTaskId(), taskParamDto.getTargetUserId());
         return R.success();
@@ -388,7 +396,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //设置变量
-        taskService.setVariables(taskParamDto.getTaskId(), taskParamDto.getParamMap());
+//        taskService.setVariables(taskParamDto.getTaskId(), taskParamDto.getParamMap());
         taskService.setAssignee(taskParamDto.getTaskId(), taskParamDto.getTargetUserId());
 
         return R.success();
@@ -421,7 +429,7 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail("串行多实例不支持减签");
         }
 
-        taskService.setVariables(task.getId(), taskParamDto.getParamMap());
+//        taskService.setVariables(task.getId(), taskParamDto.getParamMap());
 
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.DEL_ASSIGNEE.getValue()
@@ -482,7 +490,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        taskService.setVariables(task.getId(), taskParamDto.getParamMap());
+//        taskService.setVariables(task.getId(), taskParamDto.getParamMap());
 
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.ADD_ASSIGNEE.getValue()
@@ -527,7 +535,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R back(TaskParamDto taskParamDto) {
+    public R reject(TaskParamDto taskParamDto) {
 
         String taskId = taskParamDto.getTaskId();
         String targetKey = taskParamDto.getTargetNodeId();
@@ -564,7 +572,7 @@ public class TaskServiceImpl implements ITaskService {
             runtimeService.setVariable(task.getExecutionId(),
                     ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
-        runtimeService.setVariables(task.getExecutionId(), taskParamDto.getParamMap());
+//        runtimeService.setVariables(task.getExecutionId(), taskParamDto.getParamMap());
         runtimeService.setVariable(task.getExecutionId(), StrUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
 //        runtimeService.setVariable(task.getExecutionId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
         runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
@@ -636,9 +644,9 @@ public class TaskServiceImpl implements ITaskService {
             runtimeService.setVariable(processInstanceId,
                     ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
-        if (CollUtil.isNotEmpty(taskParamDto.getParamMap())) {
-            runtimeService.setVariables(processInstanceId, taskParamDto.getParamMap());
-        }
+//        if (CollUtil.isNotEmpty(taskParamDto.getParamMap())) {
+//            runtimeService.setVariables(processInstanceId, taskParamDto.getParamMap());
+//        }
         runtimeService.setVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, targetKey), gatewayId);
 //        runtimeService.setVariable(processInstanceId, FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
 
