@@ -62,6 +62,13 @@ public interface ILoginService {
     R loginAtWxMiniAppByCode(String code);
 
     /**
+     * 企业微信登录--根据code登录
+     * @param code 企业微信wx.qy.login获取的
+     * @return
+     */
+    R loginAtQyWxMiniAppByCode(String code);
+
+    /**
      * 微信小程序获取手机号
      * @param appQueryPhoneDto
      * @return

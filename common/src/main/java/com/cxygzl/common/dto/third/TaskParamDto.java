@@ -33,5 +33,13 @@ public class TaskParamDto {
      * 流程id
      */
     private String flowId;
+    /**
+     * 组名字
+     */
+    private String groupName;
+    /**
+     * 流程名称
+     */
+    private String flowName;
 
 }

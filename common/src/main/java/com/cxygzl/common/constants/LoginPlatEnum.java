@@ -14,6 +14,7 @@ public enum LoginPlatEnum {
     H5("h5","H5"),
     DING_TALK("dingtalk","钉钉登录"),
     WX_MIN_APP("wxMiniApp","微信小程序"),
+    WX_CP_MIN_APP("wxCpMiniApp","企业微信小程序"),
 
 
 

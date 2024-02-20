@@ -5,16 +5,21 @@ import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
+import com.cxygzl.biz.entity.Process;
 import com.cxygzl.biz.entity.ProcessInstanceAssignUserRecord;
+import com.cxygzl.biz.entity.ProcessInstanceRecord;
 import com.cxygzl.biz.mapper.ProcessInstanceAssignUserRecordMapper;
 import com.cxygzl.biz.service.IClearService;
 import com.cxygzl.biz.service.IProcessInstanceAssignUserRecordService;
+import com.cxygzl.biz.service.IProcessInstanceRecordService;
+import com.cxygzl.biz.service.IProcessService;
 import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.third.TaskParamDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -32,6 +37,10 @@ import java.util.List;
 public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<ProcessInstanceAssignUserRecordMapper, ProcessInstanceAssignUserRecord>
         implements IProcessInstanceAssignUserRecordService, IClearService {
 
+    @Resource
+    private IProcessInstanceRecordService processInstanceRecordService;
+    @Resource
+    private IProcessService processService;
 
     /**
      * 设置执行人
@@ -77,13 +86,25 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
         processInstanceAssignUserRecord.setTaskType("");
         this.save(processInstanceAssignUserRecord);
 
-        //添加待办
+        //根据流程实例id获取流程实例
+        String processInstanceId = processInstanceAssignUserRecord.getProcessInstanceId();
+
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
+                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceRecord::getTenantId, processInstanceAssignUserRecord.getTenantId())
+                .one();
+        //根据流程id获取流程信息
+        Process process = processService.getByFlowId(processInstanceRecord.getFlowId());
+
+        //添加待办 通知api接口触发
         com.cxygzl.common.dto.third.TaskParamDto taskParamDto = new TaskParamDto();
-        taskParamDto.setProcessInstanceId(processInstanceAssignUserRecord.getProcessInstanceId());
+        taskParamDto.setProcessInstanceId(processInstanceId);
         taskParamDto.setNodeId(processInstanceAssignUserRecord.getNodeId());
         taskParamDto.setTaskId(processInstanceAssignUserRecord.getTaskId());
         taskParamDto.setUserId(processInstanceAssignUserRecord.getUserId());
         taskParamDto.setFlowId(processInstanceAssignUserRecord.getFlowId());
+        taskParamDto.setGroupName(processInstanceRecord.getGroupName());
+        taskParamDto.setFlowName(process.getName());
         ApiStrategyFactory.getStrategy().addWaitTask(CollUtil.newArrayList(taskParamDto));
 
 

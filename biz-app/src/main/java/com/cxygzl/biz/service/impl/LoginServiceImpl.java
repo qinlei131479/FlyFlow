@@ -17,6 +17,7 @@ import com.cxygzl.biz.service.ILoginService;
 import com.cxygzl.biz.service.IUserService;
 import com.cxygzl.biz.service.IWeixinUserService;
 import com.cxygzl.biz.utils.DingTalkHttpUtil;
+import com.cxygzl.biz.utils.WxCpHttpUtil;
 import com.cxygzl.biz.vo.UserBizVO;
 import com.cxygzl.common.constants.LoginPlatEnum;
 import com.cxygzl.common.constants.StatusEnum;
@@ -73,6 +74,7 @@ public class LoginServiceImpl implements ILoginService {
 
     /**
      * 网页登录
+     *
      * @param userBizVO
      * @param platform
      * @return
@@ -120,7 +122,7 @@ public class LoginServiceImpl implements ILoginService {
     @Override
     public R loginByToken(String token) {
         String userId = ApiStrategyFactory.getStrategy().getUserIdByToken(token);
-        if(StrUtil.isBlank(userId)){
+        if (StrUtil.isBlank(userId)) {
             return R.fail("获取用户失败，请重试");
         }
         StpUtil.login(userId, LoginPlatEnum.ADMIN.getType());
@@ -242,6 +244,32 @@ public class LoginServiceImpl implements ILoginService {
     }
 
     /**
+     * 企业微信登录--根据code登录
+     *
+     * @param code 企业微信wx.qy.login获取的
+     * @return
+     */
+    @Override
+    public R loginAtQyWxMiniAppByCode(String code) {
+
+
+        R<String> r = WxCpHttpUtil.getUserIdByCodeAtMiniApp(code);
+        if (!r.isOk()) {
+            return r;
+        }
+        String userId = r.getData();
+
+
+        StpUtil.login(userId, LoginPlatEnum.WX_CP_MIN_APP.getType());
+
+        SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
+
+        Dict set = Dict.create().set("tokenInfo", tokenInfo).set("loginResult", 2);
+        return R.success(set);
+
+    }
+
+    /**
      * 微信小程序获取手机号
      *
      * @param appQueryPhoneDto
@@ -304,7 +332,6 @@ public class LoginServiceImpl implements ILoginService {
             String phoneNumber = phoneNoInfo.getPurePhoneNumber();
 
             UserDto user = ApiStrategyFactory.getStrategy().getUserByPhone(phoneNumber);
-
 
 
             if (weixinUser != null) {
