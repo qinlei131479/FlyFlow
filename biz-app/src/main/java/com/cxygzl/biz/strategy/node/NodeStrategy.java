@@ -15,6 +15,7 @@ import com.cxygzl.biz.service.IRemoteService;
 import com.cxygzl.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import com.cxygzl.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import com.cxygzl.biz.utils.CoreHttpUtil;
+import com.cxygzl.biz.utils.NodeUtil;
 import com.cxygzl.biz.vo.ProcessFormatNodeApproveDescVo;
 import com.cxygzl.biz.vo.node.NodeFormatUserVo;
 import com.cxygzl.biz.vo.node.NodeShowVo;
@@ -52,6 +53,7 @@ public interface NodeStrategy {
 
     /**
      * 处理用户相关节点
+     *
      * @param node
      * @param nodeShowVo
      * @param selectUserNodeIdList
@@ -60,8 +62,8 @@ public interface NodeStrategy {
      * @param type
      * @param nodeFormatUserVoList
      */
-    default void handleUserNode(Node node,NodeShowVo nodeShowVo, List<String> selectUserNodeIdList, Map<String, Object> paramMap,
-                                String processInstanceId,int type,List<NodeFormatUserVo> nodeFormatUserVoList){
+    default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList, Map<String, Object> paramMap,
+                                String processInstanceId, int type, List<NodeFormatUserVo> nodeFormatUserVoList) {
 
         Integer assignedType = node.getAssignedType();
         nodeShowVo.setSelectUser(false);
@@ -89,16 +91,16 @@ public interface NodeStrategy {
 
             }
 
-        } else   {
+        } else {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
-            if(strategy!=null){
-                strategy.handle(node,processInstanceId,nodeShowVo,nodeFormatUserVoList,paramMap);
+            if (strategy != null) {
+                strategy.handle(node, processInstanceId, nodeShowVo, nodeFormatUserVoList, paramMap);
             }
         }
 
     }
 
-    default    List<NodeFormatUserVo> buildUser(List<NodeUser> nodeUserList) {
+    default List<NodeFormatUserVo> buildUser(List<NodeUser> nodeUserList) {
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
         //用户id
         List<String> userIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
@@ -128,6 +130,7 @@ public interface NodeStrategy {
         }
         return nodeFormatUserVoList;
     }
+
     /**
      * 构建签署合同节点
      *
@@ -137,8 +140,8 @@ public interface NodeStrategy {
      * @param nodeFormatUserVoList
      * @return
      */
-    default     void buildSignContract(Node node, String processInstanceId, NodeShowVo nodeShowVo,
-                                          List<NodeFormatUserVo> nodeFormatUserVoList) {
+    default void buildSignContract(Node node, String processInstanceId, NodeShowVo nodeShowVo,
+                                   List<NodeFormatUserVo> nodeFormatUserVoList) {
         IProcessInstanceExecutionService processExecutionService = SpringUtil.getBean(IProcessInstanceExecutionService.class);
         List<ProcessInstanceExecution> processExecutionList = processExecutionService.lambdaQuery()
                 .eq(ProcessInstanceExecution::getExecutionId, node.getExecutionId())
@@ -153,9 +156,7 @@ public interface NodeStrategy {
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
                 .lambdaQuery()
                 .ne(ProcessInstanceAssignUserRecord::getUserId, DEFAULT_EMPTY_ASSIGN)
-                .eq(!StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.STARTER), ProcessInstanceAssignUserRecord::getNodeId, node.getId())
-                .like(StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.STARTER),
-                        ProcessInstanceAssignUserRecord::getNodeId, ProcessInstanceConstant.VariableKey.STARTER)
+                .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
                 .in(ProcessInstanceAssignUserRecord::getExecutionId, childExecutionIdList)
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                 .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
@@ -199,6 +200,7 @@ public interface NodeStrategy {
 
 
     }
+
     /**
      * 构建审批评论内容
      *
@@ -208,8 +210,8 @@ public interface NodeStrategy {
      * @param nodeFormatUserVoList
      * @return
      */
-    default   void buildApproveDesc(Node node, String processInstanceId, NodeShowVo nodeVo,
-                                         List<NodeFormatUserVo> nodeFormatUserVoList) {
+    default void buildApproveDesc(Node node, String processInstanceId, NodeShowVo nodeVo,
+                                  List<NodeFormatUserVo> nodeFormatUserVoList) {
         IProcessInstanceExecutionService processExecutionService = SpringUtil.getBean(IProcessInstanceExecutionService.class);
         List<ProcessInstanceExecution> processExecutionList = processExecutionService.lambdaQuery()
                 .eq(ProcessInstanceExecution::getExecutionId, node.getExecutionId())
@@ -224,9 +226,7 @@ public interface NodeStrategy {
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
                 .lambdaQuery()
                 .ne(ProcessInstanceAssignUserRecord::getUserId, DEFAULT_EMPTY_ASSIGN)
-                .eq(!StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.STARTER), ProcessInstanceAssignUserRecord::getNodeId, node.getId())
-                .like(StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.STARTER),
-                        ProcessInstanceAssignUserRecord::getNodeId, ProcessInstanceConstant.VariableKey.STARTER)
+                .in(ProcessInstanceAssignUserRecord::getNodeId,NodeUtil.getFinalNodeIdList(node.getId()))
                 .in(ProcessInstanceAssignUserRecord::getExecutionId, childExecutionIdList)
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                 .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
@@ -318,13 +318,14 @@ public interface NodeStrategy {
             nodeFormatUserVoList.add(nodeFormatUserVo);
         }
     }
+
     /**
      * 根据用户id
      *
      * @param userId
      * @return
      */
-    default  NodeFormatUserVo buildUser(String userId) {
+    default NodeFormatUserVo buildUser(String userId) {
         if (StrUtil.isBlank(userId)) {
             return null;
         }

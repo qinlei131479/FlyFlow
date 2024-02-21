@@ -30,6 +30,20 @@ import static com.cxygzl.common.constants.ProcessInstanceConstant.USER_TASK_NOBO
  * 节点格式化显示工具
  */
 public class NodeUtil {
+    /**
+     * 根据nodeid 获取最终的nodeid列表
+     *
+     * @param nodeId 节点id
+     * @return
+     */
+    public static List<String> getFinalNodeIdList(String nodeId) {
+        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) {
+            return CollUtil.newArrayList(ProcessInstanceConstant.VariableKey.STARTER, StrUtil.format("{}_user_task",
+                    ProcessInstanceConstant.VariableKey.STARTER));
+
+        }
+        return CollUtil.newArrayList(nodeId);
+    }
 
 
     /**
@@ -281,7 +295,10 @@ public class NodeUtil {
 
         List<ProcessInstanceNodeRecord> list = processInstanceNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceNodeRecord::getParentNodeId, nodeId)
+                .in(
+                        ProcessInstanceNodeRecord::getParentNodeId,
+                        getFinalNodeIdList(nodeId)
+                )
                 .ge(ProcessInstanceNodeRecord::getStartTime, startTime)
                 .list();
         if (CollUtil.isEmpty(list)) {

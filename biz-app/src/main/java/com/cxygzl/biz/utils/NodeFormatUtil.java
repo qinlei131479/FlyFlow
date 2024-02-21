@@ -11,7 +11,6 @@ import com.cxygzl.biz.strategy.node.NodeStrategyFactory;
 import com.cxygzl.biz.vo.node.NodeFormatUserVo;
 import com.cxygzl.biz.vo.node.NodeShowVo;
 import com.cxygzl.common.constants.NodeTypeEnum;
-import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.ProcessInstanceNodeRecordParamDto;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.utils.NodeUtil;
@@ -74,9 +73,10 @@ public class NodeFormatUtil {
             List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
                     .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                     .eq(ProcessInstanceNodeRecord::getExecutionId, executionId)
-                    .eq(!StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.STARTER), ProcessInstanceNodeRecord::getNodeId, node.getId())
-                    .likeRight(StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.STARTER),
-                            ProcessInstanceNodeRecord::getNodeId, ProcessInstanceConstant.VariableKey.STARTER)
+
+                    .in(ProcessInstanceNodeRecord::getNodeId, com.cxygzl.biz.utils.NodeUtil.getFinalNodeIdList(node.getId()))
+
+
                     .eq(StrUtil.isNotBlank(node.getFlowUniqueId()),ProcessInstanceNodeRecord::getFlowUniqueId,
                             node.getFlowUniqueId())
                     .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
