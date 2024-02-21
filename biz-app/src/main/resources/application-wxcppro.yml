@@ -4,14 +4,14 @@ spring:
     port: 6379
     database: 14
   datasource:
-    url: jdbc:mysql://myserver:3306/cxygzl_biz_qw?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://myserver:3306/cxygzl_biz_wxcp?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: SD342Jf632JD^123
 
 
 logging:
-  config: classpath:logback-qw-pro.xml
+  config: classpath:logback-wxcp-pro.xml
 
 
 
