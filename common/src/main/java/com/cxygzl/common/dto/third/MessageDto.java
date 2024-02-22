@@ -81,5 +81,21 @@ public class MessageDto   implements Serializable {
      */
     @ApiModelProperty("租户id")
     private String tenantId;
+    /**
+     * 发起人id
+     */
+    private String startUserId;
+    /**
+     * 发起人姓名
+     */
+    private String startUserName;
+    /**
+     * 分组名称
+     */
+    private String groupName;
+    /**
+     * 流程名称
+     */
+    private String flowName;
 
 }

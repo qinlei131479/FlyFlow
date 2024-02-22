@@ -23,6 +23,7 @@ import com.cxygzl.common.dto.third.TaskParamDto;
 import com.cxygzl.common.dto.third.*;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
+import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
 import org.anyline.service.AnylineService;
@@ -102,7 +103,22 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R saveMessage(MessageDto messageDto) {
 
+
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
+                .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
+                .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                .one();
+        String userId = processInstanceRecord.getUserId();
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+
+        messageDto.setStartUserId(processInstanceRecord.getUserId());
+        messageDto.setStartUserName(userDto.getName());
+        messageDto.setFlowName(processInstanceRecord.getName());
+        messageDto.setGroupName(processInstanceRecord.getGroupName());
         messageService.saveMessage(messageDto);
+
+
+
         ApiStrategyFactory.getStrategy().sendMsg(messageDto);
         return R.success();
     }
@@ -117,7 +133,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList) {
 
         List<String> userIdList =
-                ApiStrategyFactory.getStrategy().loadUserIdListByRoleIdList(roleIdList.stream().map(w -> (w)).collect(Collectors.toList()));
+                ApiStrategyFactory.getStrategy().loadUserIdListByRoleIdList(roleIdList.stream().collect(Collectors.toList()));
 
 
         return R.success(userIdList);

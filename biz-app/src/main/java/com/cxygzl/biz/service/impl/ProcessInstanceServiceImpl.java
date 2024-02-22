@@ -1391,6 +1391,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .one();
 
+
         for (TaskDto taskDto : taskDtoList) {
             if (StrUtil.equals(taskDto.getAssign(), loginIdAsString)) {
                 continue;
@@ -1405,6 +1406,11 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             messageDto.setTitle("催办任务");
             messageDto.setFlowId(taskDto.getFlowId());
             messageDto.setTenantId(processInstanceRecord.getTenantId());
+
+            messageDto.setStartUserId(processInstanceRecord.getUserId());
+            messageDto.setStartUserName(userDto.getName());
+            messageDto.setFlowName(processInstanceRecord.getName());
+            messageDto.setGroupName(processInstanceRecord.getGroupName());
 
 
             messageDto.setProcessInstanceId(taskParamDto.getProcessInstanceId());
