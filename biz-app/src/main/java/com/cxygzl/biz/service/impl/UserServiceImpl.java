@@ -17,7 +17,9 @@ import com.cxygzl.biz.vo.UserListQueryVO;
 import com.cxygzl.biz.vo.third.UserDtoExtension;
 import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.dto.R;
+import com.cxygzl.common.dto.third.PageResultDto;
 import com.cxygzl.common.dto.third.UserDto;
+import com.cxygzl.common.dto.third.UserQueryDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
@@ -27,10 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -266,6 +265,28 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     @Override
     public R queryList(UserListQueryVO userListQueryVO) {
 
+        UserQueryDto userQueryDto = new UserQueryDto();
+        userQueryDto.setDeptId(userListQueryVO.getDeptId());
+        userQueryDto.setKeywords(userListQueryVO.getKeywords());
+        userQueryDto.setStatus(userListQueryVO.getStatus());
+        userQueryDto.setName(userListQueryVO.getName());
+        userQueryDto.setDepIdList(userListQueryVO.getDepIdList());
+        userQueryDto.setPageNum(userListQueryVO.getPageNum());
+        userQueryDto.setPageSize(userListQueryVO.getPageSize());
+
+        PageResultDto<UserDto> resultDto = ApiStrategyFactory.getStrategy().queryUserList(userQueryDto);
+        return R.success(resultDto);
+
+    }
+
+    /**
+     * 查询本地数据库用户列表
+     *
+     * @param userListQueryVO 查询参数
+     * @return
+     */
+    @Override
+    public PageResultDto<UserDto> queryLocalList(UserQueryDto userListQueryVO) {
         MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
                 .selectAll(User.class)
                 .selectAs(Dept::getName, UserBizVO::getDeptName)
@@ -283,11 +304,28 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
         Page<UserBizVO> objectPage = this.selectJoinListPage(new Page<>(userListQueryVO.getPageNum(),
                 userListQueryVO.getPageSize()), UserBizVO.class, lambdaQueryWrapper);
-        for (UserBizVO record : objectPage.getRecords()) {
-            record.setPassword(null);
+        List<UserBizVO> records = objectPage.getRecords();
+
+        List<UserDto> userDtoList=new ArrayList<>();
+        for (UserBizVO record : records) {
+            UserDto userDto = new UserDto();
+            userDto.setId(String.valueOf(record.getId()));
+            userDto.setParentId(String.valueOf(record.getParentId()));
+            userDto.setName(record.getName());
+            userDto.setAvatarUrl(record.getAvatarUrl());
+            userDto.setDeptId(String.valueOf(record.getDeptId()));
+            userDto.setStatus(record.getStatus());
+            userDto.setPhone(record.getPhone());
+            userDto.setDeptName(record.getDeptName());
+
+
+            userDtoList.add(userDto);
         }
 
-        return com.cxygzl.common.dto.R.success(objectPage);
-    }
+        PageResultDto<UserDto> pageResultDto=new PageResultDto<>();
+        pageResultDto.setTotal(objectPage.getTotal());
+        pageResultDto.setRecords(userDtoList);
 
+        return pageResultDto;
+    }
 }

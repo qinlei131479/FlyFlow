@@ -52,7 +52,7 @@ public class FormServiceImpl implements IFormService {
     private IProcessNodeDataService nodeDataService;
 
     @Resource
-    private ISignatureRecordService signatureRecordService;
+    private IProcessInstanceFormValueChangeRecordService processInstanceFormValueChangeRecordService;
 
     @Resource
     private IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService;
@@ -214,9 +214,13 @@ public class FormServiceImpl implements IFormService {
         //处理流程里表单变更记录
         Map<String,List<FormChangeRecordDto> > formChangeRecordMap=new HashMap<>();
         if (StrUtil.isNotBlank(taskDto.getProcessInstanceId())) {
-            VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-            variableQueryParamDto.setExecutionId(taskDto.getProcessInstanceId());
-            Map<String, Object> map = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+
+            List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList = processInstanceFormValueChangeRecordService.lambdaQuery()
+                    .eq(ProcessInstanceFormValueChangeRecord::getProcessInstanceId, taskDto.getProcessInstanceId())
+                    .orderByAsc(ProcessInstanceFormValueChangeRecord::getCreateTime)
+                    .list();
+
+
             for (FormItemVO formItemVO : formItemVOList) {
 
 
@@ -231,13 +235,30 @@ public class FormServiceImpl implements IFormService {
                                 continue;
                             }
 
-                            String key = StrUtil.format("{}_change_record", itemVO.getId());
-                            Object o = map.get(key);
-                            if (o == null) {
+                            List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> StrUtil.equals(w.getFormId(), itemVO.getId())).collect(Collectors.toList());
+
+                            if (CollUtil.isEmpty(collect)) {
                                 continue;
                             }
-                            List<FormChangeRecordDto> list = JsonUtil.parseArray(JsonUtil.toJSONString(o),
-                                    FormChangeRecordDto.class);
+                            List<FormChangeRecordDto> list = new ArrayList<>();
+                            for (ProcessInstanceFormValueChangeRecord processInstanceFormValueChangeRecord : collect) {
+                                String userId = processInstanceFormValueChangeRecord.getUserId();
+                                String oldValue = processInstanceFormValueChangeRecord.getOldValue();
+                                String newValue = processInstanceFormValueChangeRecord.getNewValue();
+
+                                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+
+                                FormChangeRecordDto formChangeRecordDto=new FormChangeRecordDto();
+                                formChangeRecordDto.setFormId(processInstanceFormValueChangeRecord.getFormId());
+                                formChangeRecordDto.setUserId(userId);
+                                formChangeRecordDto.setUserName(userDto.getName());
+                                formChangeRecordDto.setValue(JsonUtil.toObject(newValue));
+                                formChangeRecordDto.setOldValue(JsonUtil.toObject(oldValue));
+                                formChangeRecordDto.setDate(DateUtil.formatDateTime(processInstanceFormValueChangeRecord.getCreateTime()));
+
+
+                                list.add(formChangeRecordDto);
+                            }
                             formChangeRecordMap.put(itemVO.getId(), list);
 
                         }
@@ -247,13 +268,31 @@ public class FormServiceImpl implements IFormService {
 
                 }
 
-                String key = StrUtil.format("{}_change_record", formItemVO.getId());
-                Object o = map.get(key);
-                if (o == null) {
+                List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> StrUtil.equals(w.getFormId(), formItemVO.getId())).collect(Collectors.toList());
+
+
+                if (CollUtil.isEmpty(collect)) {
                     continue;
                 }
-                List<FormChangeRecordDto> list = JsonUtil.parseArray(JsonUtil.toJSONString(o),
-                        FormChangeRecordDto.class);
+                List<FormChangeRecordDto> list = new ArrayList<>();
+                for (ProcessInstanceFormValueChangeRecord processInstanceFormValueChangeRecord : collect) {
+                    String userId = processInstanceFormValueChangeRecord.getUserId();
+                    String oldValue = processInstanceFormValueChangeRecord.getOldValue();
+                    String newValue = processInstanceFormValueChangeRecord.getNewValue();
+
+                    UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+
+                    FormChangeRecordDto formChangeRecordDto=new FormChangeRecordDto();
+                    formChangeRecordDto.setFormId(processInstanceFormValueChangeRecord.getFormId());
+                    formChangeRecordDto.setUserId(userId);
+                    formChangeRecordDto.setUserName(userDto.getName());
+                    formChangeRecordDto.setValue(JsonUtil.toObject(newValue));
+                    formChangeRecordDto.setOldValue(JsonUtil.toObject(oldValue));
+                    formChangeRecordDto.setDate(DateUtil.formatDateTime(processInstanceFormValueChangeRecord.getCreateTime()));
+
+
+                    list.add(formChangeRecordDto);
+                }
                 formChangeRecordMap.put(formItemVO.getId(),list);
             }
         }

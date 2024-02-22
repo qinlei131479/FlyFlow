@@ -49,13 +49,24 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     public List<String> loadUserIdListByRoleIdList(List<String> roleIdList) {
         List<UserRole> userRoleList = userRoleService.lambdaQuery().in(UserRole::getRoleId, roleIdList).list();
         Set<String> userIdSet = userRoleList.stream().map(UserRole::getUserId).collect(Collectors.toSet());
-        if(CollUtil.isEmpty(userIdSet)){
+        if (CollUtil.isEmpty(userIdSet)) {
             return new ArrayList<>();
         }
         List<User> userList = userService.lambdaQuery().in(User::getId, userIdSet)
                 .eq(User::getStatus, StatusEnum.ENABLE.getValue())
                 .list();
         return userList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
+    }
+
+    /**
+     * 查询用户列表
+     *
+     * @param userQueryDto
+     * @return
+     */
+    @Override
+    public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
+        return userService.queryLocalList(userQueryDto);
     }
 
     /**

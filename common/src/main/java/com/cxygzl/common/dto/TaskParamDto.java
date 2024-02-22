@@ -22,11 +22,6 @@ public class TaskParamDto {
     @ApiModelProperty("实例id")
     private String processInstanceId;
     /**
-     * 变量有变化的表单记录集合
-     */
-    @ApiModelProperty("变量有变化的表单记录集合")
-    private  List<FormChangeRecordDto> formChangeRecordDtoList;
-    /**
      * 审批结果 同意还是拒绝
      */
     @ApiModelProperty("审批结果 同意还是拒绝")

@@ -102,28 +102,7 @@ public class TaskServiceImpl implements ITaskService {
             taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_VARIABLES,
                     taskParamDto.getParamMap());
         }
-        //处理变量变化记录
-        List<FormChangeRecordDto> changeRecordDtoList = taskParamDto.getFormChangeRecordDtoList();
-        if (CollUtil.isNotEmpty(changeRecordDtoList)) {
-            for (FormChangeRecordDto formChangeRecordDto : changeRecordDtoList) {
 
-                String formId = formChangeRecordDto.getFormId();
-                //先取出来流程里已经存在的
-                Object variable = taskService.getVariable(task.getId(), StrUtil.format("{}_change_record", formId));
-                List<FormChangeRecordDto> formChangeRecordDtoList=new ArrayList<>();
-                if(variable!=null){
-                    List<FormChangeRecordDto> list = JsonUtil.parseArray(JsonUtil.toJSONString(variable),
-                            FormChangeRecordDto.class);
-                    formChangeRecordDtoList.addAll(list);
-                }
-                //存入新的值
-
-                formChangeRecordDtoList.add(formChangeRecordDto);
-                //存入流程
-                runtimeService.setVariable(task.getExecutionId(), StrUtil.format("{}_change_record", formId),
-                        formChangeRecordDtoList);
-            }
-        }
 
         String descType = approveResult ? ApproveDescTypeEnum.PASS.getType() : ApproveDescTypeEnum.REFUSE.getType();
         String commentId = null;

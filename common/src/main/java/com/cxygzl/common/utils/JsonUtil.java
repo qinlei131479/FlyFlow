@@ -66,6 +66,27 @@ public class JsonUtil {
                 return JSON.parseObject(json, tTypeReference);
     }
 
+    /**
+     * json字符串转对象
+     * @param json json字符串
+     * @return 对象
+     */
+    public static Object toObject(String json){
+        if(StrUtil.isBlank(json)){
+            return null;
+        }
+
+
+        String trim = StrUtil.trim(json);
+        if(trim.startsWith("[") && trim.endsWith("]")){
+            return parseOriArray(trim);
+        }else if(trim.startsWith("{") && trim.endsWith("}")){
+            return parseObject(trim);
+        }else{
+            return Convert.toStr(trim);
+        }
+    }
+
     @SneakyThrows
     public static String toJSONString(Object obj) {
         if(obj==null){

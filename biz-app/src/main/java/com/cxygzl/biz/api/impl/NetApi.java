@@ -46,6 +46,17 @@ public class NetApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 查询用户列表
+     *
+     * @param userQueryDto
+     * @return
+     */
+    @Override
+    public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
+        return null;
+    }
+
+    /**
      * 根据用户id查询角色id集合
      *
      * @param userId

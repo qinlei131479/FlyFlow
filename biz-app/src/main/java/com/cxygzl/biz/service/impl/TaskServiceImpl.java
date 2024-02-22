@@ -56,6 +56,8 @@ public class TaskServiceImpl implements ITaskService {
     private IFileService fileService;
 
     @Resource
+    private IProcessInstanceFormValueChangeRecordService processInstanceFormValueChangeRecordService;
+    @Resource
     private IProcessService processService;
     @Resource
     private IProcessInstanceNodeRecordService processInstanceNodeRecordService;
@@ -152,10 +154,11 @@ public class TaskServiceImpl implements ITaskService {
             Map<String, Object> variablesData = taskVariables.getData();
             //对比变量是否一致
             //保存变化记录的变量集合
-            List<FormChangeRecordDto> formChangeRecordDtoList = new ArrayList<>();
             for (FormItemVO formItemVO : formItemVOList) {
-                boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(variablesData.get(formItemVO.getId()),
-                        taskParamDto.getParamMap().get(formItemVO.getId())
+                Object newValue = taskParamDto.getParamMap().get(formItemVO.getId());
+                Object oldValue = variablesData.get(formItemVO.getId());
+                boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(oldValue,
+                        newValue
                 );
 
                 //一致的不管不处理
@@ -163,17 +166,22 @@ public class TaskServiceImpl implements ITaskService {
                     continue;
                 }
                 //保存到流程中记录
-                FormChangeRecordDto formChangeRecordDto = new FormChangeRecordDto();
-                formChangeRecordDto.setFormId(formItemVO.getId());
-                formChangeRecordDto.setUserId(userId);
-                formChangeRecordDto.setUserName(userDto.getName());
-                formChangeRecordDto.setValue(taskParamDto.getParamMap().get(formItemVO.getId()));
-                formChangeRecordDto.setOldValue(variablesData.get(formItemVO.getId()));
-                formChangeRecordDto.setDate(DateUtil.formatDateTime(new Date()));
 
-                formChangeRecordDtoList.add(formChangeRecordDto);
+                ProcessInstanceFormValueChangeRecord entity = new ProcessInstanceFormValueChangeRecord();
+                entity.setFlowId(flowId);
+                entity.setFormName(formItemVO.getName());
+                entity.setFormId(formItemVO.getId());
+                entity.setFormType(formItemVO.getType());
+                entity.setProcessInstanceId(taskResultDto.getProcessInstanceId());
+                entity.setUserId(userId);
+                entity.setOldValue(JsonUtil.toJSONString(oldValue));
+                entity.setNewValue(JsonUtil.toJSONString(newValue));
+                entity.setTenantId(TenantUtil.get());
+
+
+                processInstanceFormValueChangeRecordService.save(entity);
             }
-            taskParamDto.setFormChangeRecordDtoList(formChangeRecordDtoList);
+
         }
         com.cxygzl.common.dto.R r = CoreHttpUtil.completeTask(taskParamDto);
 

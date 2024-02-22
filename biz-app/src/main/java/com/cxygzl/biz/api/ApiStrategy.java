@@ -22,6 +22,12 @@ public interface ApiStrategy {
         ApiStrategyFactory.register(key, this);
     }
 
+    /**
+     * 查询用户列表
+     * @param userQueryDto
+     * @return
+     */
+    PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto);
 
     /**
      * 根据角色id集合获取拥有该角色的用户id集合
@@ -33,6 +39,7 @@ public interface ApiStrategy {
 
     /**
      * 根据用户id查询角色id集合
+     *
      * @param userId
      * @return
      */
@@ -82,6 +89,7 @@ public interface ApiStrategy {
 
     /**
      * 获取部门数据
+     *
      * @param deptId
      * @return
      */
@@ -89,6 +97,7 @@ public interface ApiStrategy {
 
     /**
      * 根据手机号获取用户
+     *
      * @param phone
      * @return
      */
@@ -165,7 +174,7 @@ public interface ApiStrategy {
      * 处理任务
      *
      * @param taskParamDtoList
-     * @param taskType 任务类型 {@link ProcessInstanceConstant.TaskType}
+     * @param taskType         任务类型 {@link ProcessInstanceConstant.TaskType}
      */
     void handleTask(List<TaskParamDto> taskParamDtoList, String taskType);
 
@@ -186,13 +195,15 @@ public interface ApiStrategy {
      * 获取登录参数
      * 钉钉扫码登录使用
      * 其他业务视情况决定是否启用
+     *
      * @return
      */
     Object getLoginParam();
 
     /**
      * 发送消息
-     *  业务行对接消息
+     * 业务行对接消息
+     *
      * @param messageDto
      */
     void sendMsg(MessageDto messageDto);

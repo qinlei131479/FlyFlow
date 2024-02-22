@@ -1,9 +1,12 @@
 package com.cxygzl.biz.service;
 
 import com.cxygzl.biz.entity.User;
-import com.cxygzl.biz.vo.UserListQueryVO;
 import com.cxygzl.biz.vo.UserBizVO;
+import com.cxygzl.biz.vo.UserListQueryVO;
 import com.cxygzl.common.dto.R;
+import com.cxygzl.common.dto.third.PageResultDto;
+import com.cxygzl.common.dto.third.UserDto;
+import com.cxygzl.common.dto.third.UserQueryDto;
 import com.github.yulichang.base.MPJBaseService;
 
 /**
@@ -63,6 +66,14 @@ public interface IUserService extends MPJBaseService<User> {
      * @return
      */
     R queryList(UserListQueryVO userListQueryVO);
+
+    /**
+     * 查询本地数据库用户列表
+     *
+     * @param userListQueryVO 查询参数
+     * @return
+     */
+    PageResultDto<UserDto> queryLocalList(UserQueryDto userListQueryVO);
 
 
 }

@@ -37,5 +37,14 @@ public class UserDto {
     private Integer status;
     private String token;
 
+    /**
+     * 手机号
+     */
+    private String phone;
+    /**
+     * 部门名称
+     */
+    private String deptName;
+
 
 }

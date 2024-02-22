@@ -16,7 +16,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class PageDto <T>{
+public class PageResultDto<T>{
 
     private Long total;
 

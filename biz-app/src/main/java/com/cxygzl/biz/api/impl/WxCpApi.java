@@ -39,6 +39,20 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 查询用户列表
+     *
+     * @param userQueryDto
+     * @return
+     */
+    @Override
+    public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
+        String post = WxCpHttpUtil.post(userQueryDto, "/user/queryUserList");
+        PageResultDto<UserDto> data = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<UserDto>>>() {
+        }).getData();
+        return data;
+    }
+
+    /**
      * 根据用户id查询角色id集合
      *
      * @param userId
