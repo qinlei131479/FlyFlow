@@ -112,10 +112,7 @@ ko-time:
   saver: redis
   data-prefix: kotime
 
-##是否开启pdf加签
-pdf:
-  encrypt:
-    enable: false
+
 
 ## 是否每个用户都是所有的权限
 role:

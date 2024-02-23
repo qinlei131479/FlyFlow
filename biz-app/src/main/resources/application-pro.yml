@@ -28,8 +28,3 @@ sa-token:
 ##流程的数据api开关
 api:
   ori: local
-
-##是否开启pdf加签
-pdf:
-  encrypt:
-    enable: true

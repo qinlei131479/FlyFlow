@@ -8,7 +8,6 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson2.JSONObject;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.constants.ProcessInstanceRecordStatusEnum;
 import com.cxygzl.biz.constants.SystemConstants;
@@ -563,8 +562,8 @@ public class BaseServiceImpl implements IBaseService {
         String s = HttpUtil.flowExtenstionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
                 taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get());
 
-        JSONObject jsonObject = JsonUtil.parseObject(s);
+        Object object = JsonUtil.toObject(s);
 
-        return R.success(jsonObject);
+        return R.success(object);
     }
 }

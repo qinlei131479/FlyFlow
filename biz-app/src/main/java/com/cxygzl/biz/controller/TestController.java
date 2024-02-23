@@ -19,7 +19,6 @@ import com.cxygzl.biz.utils.SealUtil;
 import com.cxygzl.biz.vo.seal.SealCircle;
 import com.cxygzl.biz.vo.seal.SealConfiguration;
 import com.cxygzl.biz.vo.seal.SealFont;
-import com.cxygzl.common.constants.SealTypeEnum;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.SelectValue;
 import com.cxygzl.common.dto.third.UserDto;
@@ -54,9 +53,10 @@ public class TestController {
         String userId = MapUtil.getStr(map, "currentUserId");
 
 
-        Map m=new HashMap();
+        List list=new ArrayList();
 
         {
+
             UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
             SealFont font = new SealFont();
             font.setFontSize(120).setBold(true).setFontText(user.getName());
@@ -65,13 +65,15 @@ public class TestController {
 
             SealUtil.buildAndStorePersonSeal(300,16,font,"",s);
             String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-            m.put(SealTypeEnum.PERSON.getValue(),url);
+            Dict set = Dict.create().set("url", url).set("title", "个人章");
+            list.add(set);
         }
         {
 
             String s = ImgUtil.buildDateImg(DateUtil.format(new Date(),"yyyy年MM月dd日"));
             String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-            m.put(SealTypeEnum.DATE.getValue(),url);
+            Dict set = Dict.create().set("url", url).set("title", "日期");
+            list.add(set);
 
         }
         {
@@ -198,7 +200,9 @@ public class TestController {
             SealUtil.buildAndStoreSeal(configuration,s);
 
             String url = fileService.save(FileUtil.readBytes(s), FileUtil.getName(s)).getData();
-            m.put(SealTypeEnum.COMPANY.getValue(),url);
+
+            Dict set = Dict.create().set("url", url).set("title", "公章");
+            list.add(set);
 
         }
         List<SignatureRecord> signatureRecordList = signatureRecordService.lambdaQuery().eq(SignatureRecord::getUserId, userId)
@@ -207,12 +211,14 @@ public class TestController {
         if (CollUtil.isNotEmpty(signatureRecordList)) {
             SignatureRecord signatureRecord = signatureRecordList.get(0);
 
-            m.put(SealTypeEnum.SIGN.getValue(),signatureRecord.getUrl());
+
+            Dict set = Dict.create().set("url", signatureRecord.getUrl()).set("title", "个人签字");
+            list.add(set);
 
 
 
         }
-        return m;
+        return list;
     }
 
 

@@ -34,10 +34,7 @@ api:
 server:
   port: 26870
 
-##是否开启pdf加签
-pdf:
-  encrypt:
-    enable: false
+
 
 #钉钉这边显示所有的角色权限
 role:

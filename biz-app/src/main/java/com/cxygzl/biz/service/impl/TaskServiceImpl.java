@@ -38,7 +38,6 @@ import com.cxygzl.common.utils.NodeUtil;
 import com.cxygzl.common.utils.TenantUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.DefaultTypedTuple;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -74,8 +73,6 @@ public class TaskServiceImpl implements ITaskService {
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
 
-    @Value("${pdf.encrypt.enable}")
-    private boolean enablePdfEncrypt;
 
     @Resource
     private RedisTemplate redisTemplate;
@@ -230,53 +227,47 @@ public class TaskServiceImpl implements ITaskService {
             //盖章
 
             String path = "";
-            if (enablePdfEncrypt) {
 
 
-                //查询已经存在的证书
-                //过期时间剩余10分钟 防止正好过期的
-                List<UserCert> userCertList = userCertService.lambdaQuery()
-                        .eq(UserCert::getUserId, userId)
-                        .gt(UserCert::getExpireDate, DateUtil.offsetMinute(new Date(), 10))
-                        .list();
+            //查询已经存在的证书
+            //过期时间剩余10分钟 防止正好过期的
+            List<UserCert> userCertList = userCertService.lambdaQuery()
+                    .eq(UserCert::getUserId, userId)
+                    .gt(UserCert::getExpireDate, DateUtil.offsetMinute(new Date(), 10))
+                    .list();
 
-                String password = null;
+            String password = null;
 
-                byte[] certContent = null;
+            byte[] certContent = null;
 
-                if (CollUtil.isEmpty(userCertList)) {
-                    UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+            if (CollUtil.isEmpty(userCertList)) {
+                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
-                    String subject = "C=CN,ST=山东,L=青岛,O=程序员工作流 CA,OU=技术部,CN=CXYGZL@" + userDto.getName();
+                String subject = "C=CN,ST=山东,L=青岛,O=程序员工作流 CA,OU=技术部,CN=CXYGZL@" + userDto.getName();
 
-                    GenerateCertificateInfo generateCertificateInfo = CertUtil.generateCertificate(null, subject, 10);
+                GenerateCertificateInfo generateCertificateInfo = CertUtil.generateCertificate(null, subject, 10);
 
-                    password = generateCertificateInfo.getPassword();
-                    certContent = generateCertificateInfo.getPfx();
+                password = generateCertificateInfo.getPassword();
+                certContent = generateCertificateInfo.getPfx();
 
-                    //生成新的 保存到库
-                    UserCert cert = new UserCert();
-                    cert.setUserId(userId);
-                    cert.setExpireDate(generateCertificateInfo.getTermOfValidityEndTime());
-                    cert.setContent(certContent);
-                    cert.setPassword(password);
-                    userCertService.save(cert);
-                } else {
-                    UserCert userCert = userCertList.get(0);
-                    password = userCert.getPassword();
-                    certContent = userCert.getContent();
-                }
-
-
-                path = PdfUtil.buildPdfWithSignature(taskParamDto.getOriFileUrl(),
-                        taskParamDto.getSignContractImgList(),
-                        password, certContent);
-
+                //生成新的 保存到库
+                UserCert cert = new UserCert();
+                cert.setUserId(userId);
+                cert.setExpireDate(generateCertificateInfo.getTermOfValidityEndTime());
+                cert.setContent(certContent);
+                cert.setPassword(password);
+                userCertService.save(cert);
             } else {
-                path = PdfUtil.buildPdf(taskParamDto.getOriFileUrl(), taskParamDto.getSignContractImgList()
-                );
-
+                UserCert userCert = userCertList.get(0);
+                password = userCert.getPassword();
+                certContent = userCert.getContent();
             }
+
+
+            path = PdfUtil.buildPdfWithSignature(taskParamDto.getOriFileUrl(),
+                    taskParamDto.getSignContractImgList(),
+                    password, certContent);
+
 
             if (StrUtil.isBlank(path)) {
                 return R.fail("签章失败");
