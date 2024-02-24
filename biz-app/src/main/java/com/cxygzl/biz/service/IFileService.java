@@ -20,8 +20,11 @@ public interface IFileService {
 
     /**
      * pdf转图片
+     *
      * @param url
+     * @param page
+     * @param count
      * @return
      */
-    R<List<String>> pdfToImgList(String url);
+    R<List<String>> pdfToImgList(String url,Integer page,Integer count);
 }

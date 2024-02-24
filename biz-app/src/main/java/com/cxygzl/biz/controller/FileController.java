@@ -62,8 +62,8 @@ public class FileController {
      */
     @GetMapping("pdfToImgList")
     @SneakyThrows
-    public R<List<String>> pdfToImgList(String url){
-        return fileService.pdfToImgList(url);
+    public R<List<String>> pdfToImgList(String url,Integer page,Integer count){
+        return fileService.pdfToImgList(url, page, count);
     }
 
     /**

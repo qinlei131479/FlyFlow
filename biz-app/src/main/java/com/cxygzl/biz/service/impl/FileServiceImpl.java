@@ -23,7 +23,6 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 /**
@@ -81,56 +80,61 @@ public class FileServiceImpl implements IFileService {
      * pdf转图片
      *
      * @param url
+     * @param page
+     * @param count
      * @return
      */
     @SneakyThrows
     @Override
-    public R<List<String>> pdfToImgList(String url) {
+    public R<List<String>> pdfToImgList(String url, Integer page, Integer count) {
         String pdfPath = StrUtil.format("/tmp/{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(url));
         cn.hutool.http.HttpUtil.download(url, Files.newOutputStream(Paths.get(pdfPath)), true);
+
+        if(page==null){
+            page=1;
+        }
 
 
         List<String> urlList = new ArrayList<>();
 
         try (PDDocument document = PDDocument.load(new File(pdfPath))) {
 
+            //总页码
             int numPages = document.getNumberOfPages();
+            if(count==null){
+                count=numPages;
+            }
+            //总数超过了 就直接返回空的
+//            if((page-1)*count>=numPages){
+//                return R.success(urlList);
+//            }
 
             PDFRenderer renderer = new PDFRenderer(document);
 
 
-            CompletableFuture<String>[] completableFutureArr = new CompletableFuture[numPages];
+
             // 开始循环处理，分发到各文件类型处理类，线程池异步处理， 任务个数 - 1, 直至为0时唤醒await()
-            for (int i = 0; i < numPages; i++) {
-
-                int finalI1 = i;
-                completableFutureArr[i] = CompletableFuture.supplyAsync(() ->
-                        //模拟查询商品耗时500毫秒
+            for (int i = (page-1)*count; i < Math.min(numPages, page*count); i++) {
                 {
-                    String outputFileName = StrUtil.format("/tmp/{}-{}.png", IdUtil.fastSimpleUUID(), finalI1);
-
+                    String outputFileName = StrUtil.format("/tmp/{}-{}.jpg", IdUtil.fastSimpleUUID(), i);
                     try {
 
-                        BufferedImage image = renderer.renderImageWithDPI(finalI1, 300);
-                        ImageIO.write(image, "PNG", new File(outputFileName));
+                        BufferedImage image = renderer.renderImageWithDPI(i, 300);
+                        ImageIO.write(image, "jpg", new File(outputFileName));
 
-                        return save(FileUtil.readBytes(new File(outputFileName)), FileUtil.getName(outputFileName)).getData();
+                        String s = save(FileUtil.readBytes(new File(outputFileName)),
+                                FileUtil.getName(outputFileName)).getData();
+                        urlList.add(s);
 
                     } catch (Exception e) {
                         log.error("Error", e);
                     }finally {
                         FileUtil.del(outputFileName);
                     }
-                    return "";
-                },executor);
+                }
 
             }
-            CompletableFuture.allOf(completableFutureArr).join();
 
-            for (CompletableFuture<String> stringCompletableFuture : completableFutureArr) {
-                String s = stringCompletableFuture.get();
-                urlList.add(s);
-            }
 
 
         } catch (Exception e) {
