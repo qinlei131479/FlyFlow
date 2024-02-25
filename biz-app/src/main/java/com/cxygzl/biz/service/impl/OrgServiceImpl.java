@@ -159,11 +159,6 @@ public class OrgServiceImpl implements IOrgService {
 
         List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadAllDept(null);
 
-//        List<Dept> deptListDb = deptService.lambdaQuery()
-//                .eq(status != null, Dept::getStatus, status)
-//                .like(StrUtil.isNotBlank(keywords), Dept::getName, keywords)
-//                .list();
-
 
         if (StrUtil.isNotBlank(keywords) || status != null) {
             List list = new ArrayList();

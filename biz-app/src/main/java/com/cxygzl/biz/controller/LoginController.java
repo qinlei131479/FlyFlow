@@ -137,8 +137,8 @@ public class LoginController {
      */
     @ApiOperation(value = "获取登录参数", notes = "获取登录参数", httpMethod = "GET")
     @GetMapping("/getLoginParam")
-    public R getLoginParam() {
-        return loginService.getLoginParam();
+    public R getLoginParam(String url) {
+        return loginService.getLoginParam(url);
     }
 
     /**

@@ -7,7 +7,7 @@ spring:
   redis:
     host: myserver
     port: 6379
-    database: 13
+    database: 7
 
 logging:
   config: classpath:logback-dd-pro.xml

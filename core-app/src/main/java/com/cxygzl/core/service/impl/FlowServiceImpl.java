@@ -63,7 +63,7 @@ public class FlowServiceImpl implements IFlowService {
     @Transactional
     @Override
     public R create(CreateFlowDto createFlowDto) {
-        String flowId = "p" + RandomUtil.randomString(9) + StrUtil.fillBefore(createFlowDto.getUserId(), '0', 10);
+        String flowId = "p" + RandomUtil.randomString(6) +System.currentTimeMillis();
 
 
         log.info("flowId={}", flowId);

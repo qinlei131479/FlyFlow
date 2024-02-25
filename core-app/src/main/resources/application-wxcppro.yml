@@ -7,7 +7,7 @@ spring:
   redis:
     host: myserver
     port: 6379
-    database: 13
+    database: 6
 
 logging:
   config: classpath:logback-wxcp-pro.xml

@@ -198,7 +198,7 @@ public interface ApiStrategy {
      *
      * @return
      */
-    Object getLoginParam();
+    Object getLoginParam(Object object);
 
     /**
      * 发送消息

@@ -180,8 +180,8 @@ public class LoginServiceImpl implements ILoginService {
      * @return
      */
     @Override
-    public R getLoginParam() {
-        return R.success(ApiStrategyFactory.getStrategy().getLoginParam());
+    public R getLoginParam(Object object) {
+        return R.success(ApiStrategyFactory.getStrategy().getLoginParam(object));
 
     }
 

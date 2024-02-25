@@ -278,7 +278,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public Object getLoginParam() {
+    public Object getLoginParam(Object object) {
         String s = WxCpHttpUtil.get("/remote/getLoginParam");
         R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
         });

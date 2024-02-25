@@ -318,7 +318,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public Object getLoginParam() {
+    public Object getLoginParam(Object object) {
         return new HashMap<>();
     }
 
