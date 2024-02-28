@@ -97,7 +97,7 @@ fs:
 
 ##流程的数据api开关
 api:
-  ori: fs
+  ori: local
 
 
 
@@ -119,4 +119,4 @@ ko-time:
 
 ## 是否每个用户都是所有的权限
 role:
-  allPermission: true
+  allPermission: false
