@@ -68,6 +68,7 @@ public class BaseServiceImpl implements IBaseService {
     private IFileService fileService;
     @Resource
     private ISignatureRecordService signatureRecordService;
+
     /**
      * 修改前端版本号
      *
@@ -77,7 +78,7 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R setWebVersion(WebVersionVO webVersionVO) {
 
-        redisTemplate.opsForValue().set(SystemConstants.VERSION_REDIS_KEY,webVersionVO.getVersionNo());
+        redisTemplate.opsForValue().set(SystemConstants.VERSION_REDIS_KEY, webVersionVO.getVersionNo());
 
         return R.success();
     }
@@ -182,12 +183,33 @@ public class BaseServiceImpl implements IBaseService {
 
         String flowId = nodeFormatParamVo.getFlowId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
+
+        String taskId = nodeFormatParamVo.getTaskId();
+        String ccId = nodeFormatParamVo.getCcId();
+
+
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
+
+            if(StrUtil.isNotBlank(taskId)){
+                TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
+                flowId=taskResultDto.getFlowId();
+                processInstanceId=taskResultDto.getProcessInstanceId();
+            }else if(StrUtil.isNotBlank(ccId)){
+                ProcessInstanceCopy copy = processCopyService.getById(ccId);
+
+                flowId=copy.getFlowId();
+                processInstanceId=copy.getProcessInstanceId();
+            }
+
+        }
+        if (StrUtil.isAllBlank(flowId, processInstanceId)) {
+
+
             return com.cxygzl.common.dto.R.success(new ArrayList<>());
         }
 
         String process = null;
-        if (StrUtil.isNotBlank(processInstanceId)&&!StrUtil.equals(nodeFormatParamVo.getFrom(),"start")) {
+        if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,
                     processInstanceId).one();
             flowId = processInstanceRecord.getFlowId();
@@ -202,19 +224,19 @@ public class BaseServiceImpl implements IBaseService {
 
         //要指定人员的
         Map<String, List<String>> selectUserNodeIdMap = NodeUtil.selectUserNodeId(nodeDto);
-        List<String> selectUserNodeIdList=new ArrayList<>();
+        List<String> selectUserNodeIdList = new ArrayList<>();
 
         //禁止指定审批人
-        boolean disableSelectUser=true;
+        boolean disableSelectUser = true;
         //处理参数
         Map<String, Object> paramMap = nodeFormatParamVo.getParamMap();
         if (paramMap == null) {
             paramMap = new HashMap<>();
         }
-        if (StrUtil.isNotBlank(nodeFormatParamVo.getCcId())) {
+        if (StrUtil.isNotBlank(ccId)) {
             //抄送节点
 
-            ProcessInstanceCopy processInstanceCopy = processCopyService.getById(nodeFormatParamVo.getCcId());
+            ProcessInstanceCopy processInstanceCopy = processCopyService.getById(ccId);
             Map<String, Object> variableMap = JsonUtil.parseObject(processInstanceCopy.getFormData(),
                     new JsonUtil.TypeReference<Map<String, Object>>() {
                     });
@@ -266,10 +288,10 @@ public class BaseServiceImpl implements IBaseService {
                                 (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));//!
 
                 List<String> list = selectUserNodeIdMap.get(nodeId);
-                if(CollUtil.isEmpty(list)&&StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)){
-                    list = selectUserNodeIdMap.get( ProcessInstanceConstant.VariableKey.STARTER);
+                if (CollUtil.isEmpty(list) && StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) {
+                    list = selectUserNodeIdMap.get(ProcessInstanceConstant.VariableKey.STARTER);
                 }
-                if(CollUtil.isNotEmpty(list)) {
+                if (CollUtil.isNotEmpty(list)) {
 
                     disableSelectUser = list.isEmpty();
                     selectUserNodeIdList.addAll(list);
@@ -278,7 +300,7 @@ public class BaseServiceImpl implements IBaseService {
             }
 
 
-        } else if (StrUtil.isNotBlank(processInstanceId)&&!StrUtil.equals(nodeFormatParamVo.getFrom(),"start")) {
+        } else if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,
                     processInstanceId).one();
             //任务里没有
@@ -296,7 +318,7 @@ public class BaseServiceImpl implements IBaseService {
             //发起节点
 
             List<String> list = selectUserNodeIdMap.get(ProcessInstanceConstant.VariableKey.STARTER);
-            if(CollUtil.isNotEmpty(list)) {
+            if (CollUtil.isNotEmpty(list)) {
                 disableSelectUser = list.isEmpty();
                 selectUserNodeIdList.addAll(list);
             }
@@ -304,17 +326,14 @@ public class BaseServiceImpl implements IBaseService {
         }
 
 
-
-
-
         //查询所有的节点
         List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList = new ArrayList<>();
-        if (StrUtil.isNotBlank(processInstanceId)&&!StrUtil.equals(nodeFormatParamVo.getFrom(),"start")) {
+        if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
             List<ProcessInstanceNodeRecord> list = processNodeRecordService.lambdaQuery().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId).list();
             processInstanceNodeRecordParamDtoList.addAll(BeanUtil.copyToList(list, ProcessInstanceNodeRecordParamDto.class));
         }
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
-                StrUtil.equals(nodeFormatParamVo.getFrom(),"start")?null: processInstanceId, paramMap,
+                StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList);
 
         NodeFormatResultVo nodeFormatResultVo = NodeFormatResultVo.builder()
@@ -335,7 +354,6 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R<TaskHeaderShowResultVO> queryHeaderShow(QueryFormListParamVo nodeFormatParamVo) {
         String taskId = nodeFormatParamVo.getTaskId();
-        String flowId = nodeFormatParamVo.getFlowId();
         Long ccId = nodeFormatParamVo.getCcId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
 
@@ -348,6 +366,11 @@ public class BaseServiceImpl implements IBaseService {
             //没有流程实例 没有任务
 
 
+        }
+        //没有流程实例id 但是任务id存在 去查询
+        if (StrUtil.isBlank(processInstanceId) && StrUtil.isNotBlank(taskId)) {
+            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
+            processInstanceId = taskResultDto.getProcessInstanceId();
         }
 
 
@@ -529,12 +552,12 @@ public class BaseServiceImpl implements IBaseService {
         String settings = process.getSettings();
         FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
         FlowSettingDto.PrintTemplate printTemplate = flowSettingDto.getPrintTemplate();
-        if(printTemplate!=null){
+        if (printTemplate != null) {
             Boolean enable = printTemplate.getEnable();
-            if(enable){
+            if (enable) {
                 printDataResultVO.setPrintTemplateEnable(true);
                 printDataResultVO.setPrintTemplateContent(PrintUtil.fillContent(printTemplate.getContent(),
-                        StpUtil.getLoginIdAsString(),processInstanceRecord,process,approveList));
+                        StpUtil.getLoginIdAsString(), processInstanceRecord, process, approveList));
             }
         }
 
@@ -558,7 +581,7 @@ public class BaseServiceImpl implements IBaseService {
         Node node = processNodeDataService.getNode(flowId, nodeId).getData();
         HttpSetting signatureFromRemoteSetting = node.getSignatureFromRemoteSetting();
         HashMap<String, Object> extraMap = new HashMap<>();
-        extraMap.put("currentUserId",userId);
+        extraMap.put("currentUserId", userId);
         String s = HttpUtil.flowExtenstionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
                 taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get());
 

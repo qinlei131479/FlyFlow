@@ -4,6 +4,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.cxygzl.common.dto.R;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.utils.BizHttpUtil;
 import com.cxygzl.core.vo.MqQueueObject;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.PostConstruct;
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author Huijun Zhao
@@ -28,6 +30,9 @@ public class MqQueue {
 
     //队列
     private static final ArrayBlockingQueue<MqQueueObject> ARRAY_BLOCKING_QUEUE = new ArrayBlockingQueue(10000, true);
+
+    //重试次数
+    public static final int RETRY_COUNT = 10;
 
     @PostConstruct
     @SneakyThrows
@@ -48,10 +53,28 @@ public class MqQueue {
 
 
                     log.info("开始处理队列数据:{}", JsonUtil.toJSONString(take));
-                    BizHttpUtil.post(take.getObject(), take.getUrl(), take.getTenantId());
+
+                    for (int i = 0; i < RETRY_COUNT; i++) {
+                        try {
+                            log.info("开始处理第{}次循环数据", i);
+                            String post = BizHttpUtil.post(take.getObject(), take.getUrl(), take.getTenantId());
+                            R r = JsonUtil.parseObject(post, R.class);
+                            if (r.isOk()) {
+                                redisTemplate.opsForHash().delete("cxygzl_queue", take.getKey());
+                                break;
+                            }
+                            TimeUnit.SECONDS.sleep(2 + i * 2);
+                        } catch (Exception e) {
+                            log.error("Error", e);
+                        }
+                        //最后一次了 终止
+                        if (i == RETRY_COUNT-1) {
+                            break;
+                        }
 
 
-                    redisTemplate.opsForHash().delete("cxygzl_queue", take.getKey());
+                    }
+
 
                 }
             } catch (Exception e) {
@@ -61,7 +84,7 @@ public class MqQueue {
     }
 
     @SneakyThrows
-    public static void put(Object o, String url,String tenantId) {
+    public static void put(Object o, String url, String tenantId) {
 
         log.info("存入队列数据：{} {} {}", JsonUtil.toJSONString(o), url, tenantId);
         MqQueueObject mqQueueObject = new MqQueueObject();

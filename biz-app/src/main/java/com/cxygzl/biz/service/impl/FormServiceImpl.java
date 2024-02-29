@@ -145,6 +145,27 @@ public class FormServiceImpl implements IFormService {
 
 
         String flowId = taskDto.getFlowId();
+        String taskId = taskDto.getTaskId();
+        String processInstanceId = taskDto.getProcessInstanceId();
+        Long ccId = taskDto.getCcId();
+
+        if (StrUtil.isBlank(flowId)) {
+            if (null != (ccId)) {
+                ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
+                flowId = processCopy.getFlowId();
+                processInstanceId = processCopy.getProcessInstanceId();
+            } else if (StrUtil.isNotBlank(taskId)) {
+                TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
+                flowId = taskResultDto.getFlowId();
+                processInstanceId = taskResultDto.getProcessInstanceId();
+            } else if (StrUtil.isNotBlank(processInstanceId)) {
+                ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,
+                        processInstanceId).one();
+                flowId = processInstanceRecord.getFlowId();
+
+            }
+        }
+
 
         Process process = processService.getByFlowId(flowId);
         if (process == null) {
@@ -212,11 +233,11 @@ public class FormServiceImpl implements IFormService {
             dynamic = true;
         }
         //处理流程里表单变更记录
-        Map<String,List<FormChangeRecordDto> > formChangeRecordMap=new HashMap<>();
-        if (StrUtil.isNotBlank(taskDto.getProcessInstanceId())) {
+        Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
+        if (StrUtil.isNotBlank(processInstanceId)) {
 
             List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList = processInstanceFormValueChangeRecordService.lambdaQuery()
-                    .eq(ProcessInstanceFormValueChangeRecord::getProcessInstanceId, taskDto.getProcessInstanceId())
+                    .eq(ProcessInstanceFormValueChangeRecord::getProcessInstanceId, processInstanceId)
                     .orderByAsc(ProcessInstanceFormValueChangeRecord::getCreateTime)
                     .list();
 
@@ -248,7 +269,7 @@ public class FormServiceImpl implements IFormService {
 
                                 UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
-                                FormChangeRecordDto formChangeRecordDto=new FormChangeRecordDto();
+                                FormChangeRecordDto formChangeRecordDto = new FormChangeRecordDto();
                                 formChangeRecordDto.setFormId(processInstanceFormValueChangeRecord.getFormId());
                                 formChangeRecordDto.setUserId(userId);
                                 formChangeRecordDto.setUserName(userDto.getName());
@@ -282,7 +303,7 @@ public class FormServiceImpl implements IFormService {
 
                     UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
-                    FormChangeRecordDto formChangeRecordDto=new FormChangeRecordDto();
+                    FormChangeRecordDto formChangeRecordDto = new FormChangeRecordDto();
                     formChangeRecordDto.setFormId(processInstanceFormValueChangeRecord.getFormId());
                     formChangeRecordDto.setUserId(userId);
                     formChangeRecordDto.setUserName(userDto.getName());
@@ -293,7 +314,7 @@ public class FormServiceImpl implements IFormService {
 
                     list.add(formChangeRecordDto);
                 }
-                formChangeRecordMap.put(formItemVO.getId(),list);
+                formChangeRecordMap.put(formItemVO.getId(), list);
             }
         }
 
