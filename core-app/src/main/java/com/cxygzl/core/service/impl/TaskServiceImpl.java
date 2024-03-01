@@ -18,6 +18,7 @@ import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.cmd.InjectRevokeGatewayCmd;
 import com.cxygzl.core.service.ITaskService;
+import com.cxygzl.core.utils.ExecutionUtil;
 import com.cxygzl.core.utils.NodeUtil;
 import com.cxygzl.core.vo.TaskCommentDto;
 import lombok.extern.slf4j.Slf4j;
@@ -514,7 +515,6 @@ public class TaskServiceImpl implements ITaskService {
     public R reject(TaskParamDto taskParamDto) {
 
         String taskId = taskParamDto.getTaskId();
-        String targetKey = taskParamDto.getTargetNodeId();
 
         TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
         Task task = taskQuery.taskId(taskId).singleResult();
@@ -528,30 +528,40 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         //判断 如果有其他人已经完成任务 则不能驳回
+        String executionId = task.getExecutionId();
         {
-            long count = historyService.createHistoricTaskInstanceQuery()
-                    .taskTenantId(TenantUtil.get())
-                    .taskDefinitionKey(task.getTaskDefinitionKey())
-                    .processInstanceId(task.getProcessInstanceId())
-                    .finished()
-                    .count();
-            if (count > 0) {
-                return R.fail("该节点有人完成任务了，不允许驳回");
+            List<String> sameLevelExecutionIdList = ExecutionUtil.getSameLevelExecutionIdList(executionId);
+            if(sameLevelExecutionIdList.size()>1){
+
+                List<HistoricTaskInstance> list = historyService.createHistoricTaskInstanceQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskDefinitionKey(task.getTaskDefinitionKey())
+                        .processInstanceId(task.getProcessInstanceId())
+                        .finished()
+                        .list();
+                for (HistoricTaskInstance historicTaskInstance : list) {
+                    String executionId1 = historicTaskInstance.getExecutionId();
+                    if(sameLevelExecutionIdList.contains(executionId1)){
+                        return R.fail("该节点有人完成任务了，不允许驳回");
+                    }
+                }
             }
+
 
         }
 
         // 当前任务 task
+        String targetKey = taskParamDto.getTargetNodeId();
 
         if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.STARTER)) {
             targetKey = StrUtil.format("{}_user_task", targetKey);
-            runtimeService.setVariable(task.getExecutionId(),
+            runtimeService.setVariable(executionId,
                     ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
 //        runtimeService.setVariables(task.getExecutionId(), taskParamDto.getParamMap());
-        runtimeService.setVariable(task.getExecutionId(), StrUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
+        runtimeService.setVariable(executionId, StrUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
 //        runtimeService.setVariable(task.getExecutionId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
-        runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        runtimeService.setVariableLocal(executionId, ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.REJECT.getValue());
 
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,

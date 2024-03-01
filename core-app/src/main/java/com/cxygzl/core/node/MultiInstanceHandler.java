@@ -177,6 +177,8 @@ public class MultiInstanceHandler {
             assignSet.add(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN);
         }
 
+        log.info("设置执行人 assignSet={}",assignSet);
+
         return new ArrayList<>(assignSet);
 
     }

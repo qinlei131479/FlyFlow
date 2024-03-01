@@ -7,6 +7,7 @@ import org.flowable.engine.runtime.Execution;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -40,6 +41,30 @@ public class ExecutionUtil {
         list.addAll(executionIdListToRoot);
 
         return list;
+    }
+
+    /**
+     * 获取同一级的所有执行id
+     * @param executionId 执行id
+     * @return
+     */
+    public static List<String> getSameLevelExecutionIdList(String executionId) {
+
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+        Execution execution = runtimeService.createExecutionQuery().executionId(executionId).singleResult();
+        if (execution == null) {
+            return new ArrayList<>();
+        }
+        String executionParentId = execution.getParentId();
+        if(StrUtil.isBlank(executionParentId)){
+            return new ArrayList<>();
+        }
+
+        List<Execution> executionList = runtimeService.createExecutionQuery().parentId(executionParentId).list();
+
+        List<String> collect = executionList.stream().map(Execution::getId).collect(Collectors.toList());
+
+        return collect;
     }
 
 }
