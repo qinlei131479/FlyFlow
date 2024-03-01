@@ -54,21 +54,23 @@ public class MqQueue {
 
                     log.info("开始处理队列数据:{}", JsonUtil.toJSONString(take));
 
+                    //TODO 建议这里可以对接mq重试
                     for (int i = 0; i < RETRY_COUNT; i++) {
                         try {
-                            log.info("开始处理第{}次循环数据", i);
                             String post = BizHttpUtil.post(take.getObject(), take.getUrl(), take.getTenantId());
                             R r = JsonUtil.parseObject(post, R.class);
                             if (r.isOk()) {
                                 redisTemplate.opsForHash().delete("cxygzl_queue", take.getKey());
                                 break;
                             }
+                            log.error("开始处理第{}次循环数据失败", i);
+
                             TimeUnit.SECONDS.sleep(2 + i * 2);
                         } catch (Exception e) {
                             log.error("Error", e);
                         }
                         //最后一次了 终止
-                        if (i == RETRY_COUNT-1) {
+                        if (i >= RETRY_COUNT-1) {
                             break;
                         }
 
