@@ -65,41 +65,7 @@ public class ProcessInstanceController {
 
     }
 
-    /**
-     * 查询当前登录用户的待办任务
-     *
-     * @param pageDto
-     * @return
-     */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "PageDto", name = "pageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "查询当前登录用户的待办任务", notes = "查询当前登录用户的待办任务", httpMethod = "POST")
-    @SneakyThrows
-    @PostMapping("queryMineTask")
-    public R<PageResultDto<TaskDto>> queryMineTask(@RequestBody PageDto pageDto) {
 
-        return processInstanceService.queryMineTask(pageDto);
-
-    }
-
-    /**
-     * 查询当前登录用户已办任务
-     *
-     * @param pageDto
-     * @return
-     */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessDataQueryVO", name = "pageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "查询当前登录用户已办任务", notes = "查询当前登录用户已办任务", httpMethod = "POST")
-    @SneakyThrows
-    @PostMapping("queryMineEndTask")
-    public R<PageResultDto<TaskDto>> queryMineEndTask(@RequestBody ProcessDataQueryVO pageDto) {
-
-        return processInstanceService.queryMineEndTask(pageDto);
-
-    }
 
     /**
      * 查询当前登录用户已办任务的流程实例
@@ -119,20 +85,6 @@ public class ProcessInstanceController {
 
     }
 
-    /**
-     * 查询我发起的
-     *
-     * @param pageDto
-     * @return
-     */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessDataQueryVO", name = "pageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "查询我发起的", notes = "查询我发起的", httpMethod = "POST")
-    @PostMapping("queryMineStarted")
-    public R<Page<ProcessInstanceRecordVO>> queryMineStarted(@RequestBody ProcessDataQueryVO pageDto) {
-        return processInstanceService.queryMineStarted(pageDto);
-    }
 
     /**
      * 发起的流程列表
@@ -162,21 +114,6 @@ public class ProcessInstanceController {
     }
 
 
-    /**
-     * 查询抄送我的
-     *
-     * @param pageDto
-     * @return
-     */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessDataQueryVO", name = "pageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "查询抄送我的", notes = "查询抄送我的", httpMethod = "POST")
-    @SneakyThrows
-    @PostMapping("queryMineCC")
-    public R<Page<ProcessInstanceCopyVo>> queryMineCC(@RequestBody ProcessDataQueryVO pageDto) {
-        return processInstanceService.queryMineCC(pageDto);
-    }
 
     /**
      * 查询抄送我的流程实例

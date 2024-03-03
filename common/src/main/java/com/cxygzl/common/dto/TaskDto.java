@@ -117,11 +117,7 @@ public class TaskDto {
      */
     @ApiModelProperty("流程名称")
     private String processName;
-    /**
-     * 是否是子流程发起人任务
-     */
-    @ApiModelProperty("是否是子流程发起人任务")
-    private Boolean subProcessStarterTask;
+
     /**
      * 需要发起人选择的节点id
      */
@@ -143,5 +139,16 @@ public class TaskDto {
      */
     @ApiModelProperty("流程唯一id")
     private String flowUniqueId;
+
+    /**
+     * 正在处理的人员显示
+     */
+    @ApiModelProperty("正在处理的人员显示")
+    private String taskAssignShow;
+    /**
+     * 发起时间显示
+     */
+    @ApiModelProperty("发起时间显示")
+    private String startTimeShow;
 
 }

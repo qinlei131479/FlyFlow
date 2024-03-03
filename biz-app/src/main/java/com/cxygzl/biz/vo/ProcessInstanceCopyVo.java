@@ -2,6 +2,7 @@ package com.cxygzl.biz.vo;
 
 import cn.hutool.core.lang.Dict;
 import com.cxygzl.biz.entity.ProcessInstanceCopy;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.util.List;
@@ -10,6 +11,10 @@ import java.util.List;
 public class ProcessInstanceCopyVo extends ProcessInstanceCopy {
 
     private String startUserName;
+    /**
+     * 发起人头像
+     */
+    private String startUserAvatarUrl;
     /**
      *  表单值显示
      */
@@ -22,4 +27,15 @@ public class ProcessInstanceCopyVo extends ProcessInstanceCopy {
      * 流程实例业务编码
      */
     private String processInstanceBizCode;
+    /**
+     * 正在处理的人员显示
+     */
+    @ApiModelProperty("正在处理的人员显示")
+    private String taskAssignShow;
+    /**
+     * 发起时间显示
+     */
+    @ApiModelProperty("发起时间显示")
+    private String startTimeShow;
+
 }

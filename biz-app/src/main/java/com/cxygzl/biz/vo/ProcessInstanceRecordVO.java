@@ -20,27 +20,32 @@ public class ProcessInstanceRecordVO extends ProcessInstanceRecord {
     /**
      *  表单值显示
      */
-    @ApiModelProperty(value = "表单值显示", position = 1)
+    @ApiModelProperty("表单值显示")
     private List<Dict> formValueShowList;
 
     /**
      * 发起人名字
      */
-    @ApiModelProperty(value = "发起人名字", position = 2)
+    @ApiModelProperty("发起人名字")
     private String rootUserName;
     /**
      * 发起人头像
      */
-    @ApiModelProperty(value = "发起人头像", position = 3)
+    @ApiModelProperty("发起人头像")
     private String rootUserAvatarUrl;
     /**
      * 是否允许撤销
      */
-    @ApiModelProperty(value = "是否允许撤销", position = 4)
+    @ApiModelProperty("是否允许撤销")
     private Boolean cancelEnable;
     /**
      * 正在处理的人员显示
      */
-    @ApiModelProperty(value = "正在处理的人员显示", position = 5)
+    @ApiModelProperty("正在处理的人员显示")
     private String taskAssignShow;
+    /**
+     * 发起时间显示
+     */
+    @ApiModelProperty("发起时间显示")
+    private String startTimeShow;
 }

@@ -232,67 +232,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         return collect;
     }
 
-    /**
-     * 创建流程
-     *
-     * @param processDto
-     */
-    @Override
-    public void createProcess(CreateProcessDto processDto) {
 
-    }
-
-    /**
-     * 发起流程
-     *
-     * @param processDto
-     */
-    @Override
-    public void startProcess(StartProcessDto processDto) {
-
-    }
-
-    /**
-     * 完成流程实例
-     *
-     * @param processInstanceParamDto
-     */
-    @Override
-    public void completeProcessInstance(com.cxygzl.common.dto.third.ProcessInstanceParamDto processInstanceParamDto) {
-
-    }
-
-    /**
-     * 终止流程
-     *
-     * @param processInstanceParamDto
-     */
-    @Override
-    public void stopProcessInstance(ProcessInstanceParamDto processInstanceParamDto) {
-
-    }
-
-    /**
-     * 添加待办任务
-     *
-     * @param taskParamDtoList
-     */
-    @Override
-    public void addWaitTask(List<com.cxygzl.common.dto.third.TaskParamDto> taskParamDtoList) {
-
-    }
-
-
-    /**
-     * 处理任务
-     *
-     * @param taskParamDtoList
-     * @param taskType
-     */
-    @Override
-    public void handleTask(List<TaskParamDto> taskParamDtoList, String taskType) {
-
-    }
 
     /**
      * 重新拉取数据

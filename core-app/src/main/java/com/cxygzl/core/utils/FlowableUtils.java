@@ -56,6 +56,8 @@ public class FlowableUtils {
 
             Object flowUniqueIdObj=null;
 
+            String executionId=historicActivityInstance.getExecutionId();
+
 
             String taskId = historicActivityInstance.getTaskId();
             if (taskService.createTaskQuery().taskId(taskId).count() > 0) {
@@ -79,6 +81,7 @@ public class FlowableUtils {
             if (StrUtil.equals(taskType, TaskTypeEnum.PASS.getValue())) {
                 TaskDto taskDto = new TaskDto();
                 taskDto.setAssign(userId);
+                taskDto.setExecutionId(executionId);
                 taskDto.setFlowUniqueId(Convert.toStr(flowUniqueIdObj));
                 taskDto.setNodeId(historicActivityInstance.getActivityId());
                 taskDto.setTaskName(historicActivityInstance.getActivityName());

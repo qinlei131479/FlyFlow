@@ -21,20 +21,7 @@ public interface IProcessInstanceService  {
      */
     R startProcessInstance(ProcessInstanceParamDto processInstanceParamDto);
 
-    /**
-     * 查询当前登录用户的待办任务
-     *
-     * @param pageVO
-     * @return
-     */
-    R queryMineTask(PageDto pageVO);
 
-    /**
-     *  查询已办任务
-     * @param pageVO
-     * @return
-     */
-    R queryMineEndTask(ProcessDataQueryVO pageVO);
 
     /**
      *  查询已办任务的流程实例
@@ -58,12 +45,6 @@ public interface IProcessInstanceService  {
      */
     R variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto);
 
-    /**
-     * 查询我发起的
-     * @param pageDto
-     * @return
-     */
-    R queryMineStarted(ProcessDataQueryVO pageDto);
 
     /**
      * 查询流程实例
@@ -79,12 +60,7 @@ public interface IProcessInstanceService  {
      */
     R queryDetailByProcessInstanceId(String processInstanceId);
 
-    /**
-     * 查询抄送给我的
-     * @param pageDto
-     * @return
-     */
-    R queryMineCC(ProcessDataQueryVO pageDto);
+
 
     /**
      * 显示流程实例图片

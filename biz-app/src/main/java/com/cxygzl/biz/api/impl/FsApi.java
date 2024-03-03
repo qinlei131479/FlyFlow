@@ -187,68 +187,7 @@ public class FsApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
-    /**
-     * 创建流程
-     *
-     * @param processDto
-     */
-    @Override
-    public void createProcess(CreateProcessDto processDto) {
-        FsHttpUtil.post(processDto, "/remote/createProcess");
-    }
 
-    /**
-     * 发起流程
-     *
-     * @param processDto
-     */
-    @Override
-    public void startProcess(StartProcessDto processDto) {
-        FsHttpUtil.post(processDto, "/remote/startProcess");
-
-    }
-
-    /**
-     * 完成流程实例
-     *
-     * @param processInstanceParamDto
-     */
-    @Override
-    public void completeProcessInstance(ProcessInstanceParamDto processInstanceParamDto) {
-        FsHttpUtil.post(processInstanceParamDto, "/processInstance/complete");
-    }
-
-    /**
-     * 终止流程
-     *
-     * @param processInstanceParamDto
-     */
-    @Override
-    public void stopProcessInstance(ProcessInstanceParamDto processInstanceParamDto) {
-        FsHttpUtil.post(processInstanceParamDto, "/processInstance/stop");
-    }
-
-    /**
-     * 添加待办任务
-     *
-     * @param taskParamDtoList
-     */
-    @Override
-    public void addWaitTask(List<TaskParamDto> taskParamDtoList) {
-        FsHttpUtil.post(taskParamDtoList, "/processInstance/addWaitTask");
-    }
-
-    /**
-     * 处理任务
-     *
-     * @param taskParamDtoList
-     * @param taskType
-     */
-    @Override
-    public void handleTask(List<TaskParamDto> taskParamDtoList, String taskType) {
-        FsHttpUtil.post(taskParamDtoList, "/processInstance/handleTask/"+taskType);
-
-    }
 
     /**
      * 重新拉取数据

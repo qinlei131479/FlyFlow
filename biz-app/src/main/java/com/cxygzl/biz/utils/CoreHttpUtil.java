@@ -40,14 +40,15 @@ public class CoreHttpUtil {
     }
 
     /**
-     * 查询任务变量
+     * 查询当前存在的任务变量
      * 全部都是
      *
+     * 如果任务完成了 返回错误码
      * @param taskId
      * @param keyList
      * @return
      */
-    public static R<Map<String,Object>> queryTaskVariables(String taskId, List<String> keyList) {
+    public static R<Map<String,Object>> queryCurrentTaskVariables(String taskId, List<String> keyList) {
         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
         variableQueryParamDto.setKeyList(keyList);
         variableQueryParamDto.setTaskId(taskId);

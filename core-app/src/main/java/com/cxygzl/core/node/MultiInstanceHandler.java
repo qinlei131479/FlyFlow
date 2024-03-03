@@ -44,6 +44,8 @@ public class MultiInstanceHandler {
      * @return
      */
     public List<String> resolveAssignee(DelegateExecution execution) {
+
+
         //执行人集合
         Set<String> assignSet = new LinkedHashSet<>();
 
@@ -55,7 +57,7 @@ public class MultiInstanceHandler {
         String nodeId = entity.getActivityId();
         String processInstanceId = entity.getProcessInstanceId();
 
-        log.debug("nodeId={} nodeName={}", nodeId, entity.getActivityName());
+        log.debug("nodeId={} nodeName={} executionId={}", nodeId, entity.getActivityName(),execution.getId());
 
         String tenantId = execution.getTenantId();
 
@@ -113,16 +115,28 @@ public class MultiInstanceHandler {
                 }
             }
             //处理是否去重的问题
-
             String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId,tenantId );
 
             FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, entity.getTenantId()).getData();
             FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
             if (distinct != null && distinct.getEnable()) {
+
+
+                //查询同一个执行下的同级
+
+//                List<String> sameLevelExecutionIdList = ExecutionUtil.getSameLevelExecutionIdList(execution.getId());
+
+//                log.info("同一级的数量：{}",sameLevelExecutionIdList);
+
                 List<String> existUserIdList = new ArrayList<>();
                 for (String userId : userIdList) {
                     //找出当前流程里 所有处理过的任务
-                    List<TaskDto> taskDtos = FlowableUtils.queryApproveDataAtUnFinishedProcess(processInstanceId, userId);
+                    List<TaskDto> taskDtos = FlowableUtils.queryApproveDataAtUnFinishedProcess(processInstanceId,
+                            userId);
+                    //不在这个执行里的
+//                    List<TaskDto> taskDtos = taskDtoList.stream().filter(w -> !sameLevelExecutionIdList.contains(w.getExecutionId())).collect(Collectors.toList());
+
+
                     if (!taskDtos.isEmpty()) {
                         //存在已经审批过的了
                         if (distinct.getValue().intValue() == ProcessInstanceConstant.ProcessSettingDistinctValueClass.ALL) {

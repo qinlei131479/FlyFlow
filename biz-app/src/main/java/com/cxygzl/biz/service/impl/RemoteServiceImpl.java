@@ -19,7 +19,6 @@ import com.cxygzl.common.dto.*;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.dto.third.MessageDto;
-import com.cxygzl.common.dto.third.TaskParamDto;
 import com.cxygzl.common.dto.third.*;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
@@ -32,7 +31,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -412,19 +410,6 @@ public class RemoteServiceImpl implements IRemoteService {
         processInstanceRecordService.save(entity);
 
 
-        //调用接口通知其他
-        String formData = processInstanceRecordParamDto.getFormData();
-        Map<String, Object> valueMap = JsonUtil.parseObject(formData, new JsonUtil.TypeReference<Map<String, Object>>() {
-        });
-        StartProcessDto processDto =
-                StartProcessDto.builder()
-                        .processInstanceId(processInstanceId)
-                        .userId(processInstanceRecordParamDto.getUserId())
-                        .flowId(process.getFlowId())
-                        .formItemVOList(JsonUtil.parseArray(process.getFormItems(), FormItemVO.class))
-                        .valueMap(valueMap).build();
-        ApiStrategyFactory.getStrategy().startProcess(processDto);
-
 
         //保存数据到数据库
         {
@@ -475,28 +460,6 @@ public class RemoteServiceImpl implements IRemoteService {
 
                 List<String> collect = processExecutionList.stream().map(w -> w.getChildExecutionId()).collect(Collectors.toList());
 
-                {
-                    //处理
-                    List<ProcessInstanceAssignUserRecord> list = processNodeRecordAssignUserService.lambdaQuery()
-                            .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
-                            .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
-                            .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
-                            .in(ProcessInstanceAssignUserRecord::getExecutionId, collect).list();
-                    if (CollUtil.isNotEmpty(list)) {
-                        List<TaskParamDto> taskParamDtoList = new ArrayList<>();
-                        for (ProcessInstanceAssignUserRecord processInstanceAssignUserRecord : list) {
-                            TaskParamDto taskParamDto = new TaskParamDto();
-                            taskParamDto.setProcessInstanceId(processInstanceAssignUserRecord.getProcessInstanceId());
-                            taskParamDto.setUserId(processInstanceAssignUserRecord.getUserId());
-                            taskParamDto.setTaskId(processInstanceAssignUserRecord.getTaskId());
-                            taskParamDtoList.add(taskParamDto);
-                        }
-
-                        ApiStrategyFactory.getStrategy().handleTask(taskParamDtoList, TaskTypeEnum.CANCEL.getValue());
-                    }
-
-
-                }
 
                 processNodeRecordAssignUserService.lambdaUpdate()
                         .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode())

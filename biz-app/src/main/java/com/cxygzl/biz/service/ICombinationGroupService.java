@@ -2,6 +2,8 @@ package com.cxygzl.biz.service;
 
 
 import com.cxygzl.biz.vo.FormGroupVo;
+import com.cxygzl.biz.vo.ProcessDataQueryVO;
+import com.cxygzl.common.dto.PageDto;
 import com.cxygzl.common.dto.R;
 
 import java.util.List;
@@ -43,5 +45,34 @@ public interface ICombinationGroupService {
      * @return 成功或者失败
      */
     R clear(String uniqueId);
+
+    /**
+     * 查询当前登录用户的待办任务
+     *
+     * @param pageVO
+     * @return
+     */
+    R queryTodoTaskList(PageDto pageVO);
+
+    /**
+     * 查询已办任务
+     * @param pageVO
+     * @return
+     */
+    R queryFinishedTaskList(ProcessDataQueryVO pageVO);
+
+    /**
+     * 查询我发起的
+     * @param pageDto
+     * @return
+     */
+    R queryInitiatedTaskList(ProcessDataQueryVO pageDto);
+
+    /**
+     * 查询抄送给我的
+     * @param pageDto
+     * @return
+     */
+    R queryCopiedTaskList(ProcessDataQueryVO pageDto);
 
 }

@@ -1,6 +1,5 @@
 package com.cxygzl.biz.api;
 
-import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.LoginUrlDto;
 import com.cxygzl.common.dto.third.*;
 
@@ -134,49 +133,10 @@ public interface ApiStrategy {
      */
     Map<String, String> queryUserFieldData(String userId);
 
-    /**
-     * 创建流程
-     *
-     * @param processDto
-     */
-    void createProcess(CreateProcessDto processDto);
-
-    /**
-     * 发起流程
-     *
-     * @param processDto
-     */
-    void startProcess(StartProcessDto processDto);
-
-    /**
-     * 完成流程实例
-     *
-     * @param processInstanceParamDto
-     */
-    void completeProcessInstance(com.cxygzl.common.dto.third.ProcessInstanceParamDto processInstanceParamDto);
-
-    /**
-     * 终止流程
-     *
-     * @param processInstanceParamDto
-     */
-    void stopProcessInstance(ProcessInstanceParamDto processInstanceParamDto);
-
-    /**
-     * 添加待办任务
-     *
-     * @param taskParamDtoList
-     */
-    void addWaitTask(List<com.cxygzl.common.dto.third.TaskParamDto> taskParamDtoList);
 
 
-    /**
-     * 处理任务
-     *
-     * @param taskParamDtoList
-     * @param taskType         任务类型 {@link ProcessInstanceConstant.TaskType}
-     */
-    void handleTask(List<TaskParamDto> taskParamDtoList, String taskType);
+
+
 
     /**
      * 重新拉取数据

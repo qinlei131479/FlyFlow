@@ -130,7 +130,12 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setUserName(userDto.getName());
 
         //判断任务是否是合同 如果是合同 不能提交
-        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId).getData();
+        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
+        if(!re.isOk()){
+            return R.fail(re.getMsg());
+        }
+        TaskResultDto taskResultDto = re.getData();
+
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
         Node node = nodeDataService.getNode(flowId, nodeId).getData();
@@ -147,8 +152,11 @@ public class TaskServiceImpl implements ITaskService {
             String formItems = process.getFormItems();
             List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
             //查询流程里的变量
-            R<Map<String, Object>> taskVariables = CoreHttpUtil.queryTaskVariables(taskParamDto.getTaskId(), null);
-            Map<String, Object> variablesData = taskVariables.getData();
+            R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskParamDto.getTaskId(), null);
+            if(!variRe.isOk()){
+                return R.fail(variRe.getMsg());
+            }
+            Map<String, Object> variablesData = variRe.getData();
             //对比变量是否一致
             //保存变化记录的变量集合
             for (FormItemVO formItemVO : formItemVOList) {
