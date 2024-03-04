@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
+import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -52,17 +53,7 @@ public class MultiInstanceHandler {
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
         //父级id
         String executionParentId = execution.getParentId();
-//        if(StrUtil.isNotBlank(executionParentId)){
-//            RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-//            Execution parentExecution =
-//                    runtimeService.createExecutionQuery().executionId(executionParentId).executionTenantId(execution.getTenantId())
-//                    .singleResult();
-//
-//            if(parentExecution!=null){
-//                String name = parentExecution.getName();
-//            }
-//        }
-//
+
 
         String flowId = entity.getProcessDefinitionKey();
         String nodeId = entity.getActivityId();
@@ -72,9 +63,11 @@ public class MultiInstanceHandler {
                 execution.getId(),executionParentId);
 
 
-        String redisKey = StrUtil.format("resolveAssignee_{}", executionParentId);
+        String redisKey = StrUtil.format("resolveAssignee_{}", execution.getProcessInstanceId());
 
-        Object o = redisTemplate.opsForValue().get(redisKey);
+        //判断在redis中缓存
+        HashOperations hashOperations = redisTemplate.opsForHash();
+        Object o = hashOperations.get(redisKey, executionParentId);
         log.info("上级id：{} redis存储的执行人：{}",executionParentId,o);
         if (o != null) {
             return Convert.toList(String.class, o);
@@ -211,8 +204,7 @@ public class MultiInstanceHandler {
         }
 
         log.info("设置执行人 assignSet={}",assignSet);
-
-        redisTemplate.opsForValue().set(redisKey,assignSet);
+        hashOperations.put(redisKey,executionParentId,assignSet);
 
         return new ArrayList<>(assignSet);
 

@@ -17,8 +17,10 @@ import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
@@ -33,6 +35,9 @@ import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.AP
 @Slf4j
 @Component
 public class ProcessCancelEventListener implements EventListenerStrategy, InitializingBean {
+
+    @Resource
+    private RedisTemplate redisTemplate;
     /**
      * 处理数据
      *
@@ -95,6 +100,11 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
                 }
             }
         }
+
+        //删除flowuniqueid
+        redisTemplate.delete(StrUtil.format("flow_unique_id_{}",processInstanceId));
+        //删除执行人
+        redisTemplate.delete(StrUtil.format("resolveAssignee_{}",processInstanceId));
     }
 
     @Override

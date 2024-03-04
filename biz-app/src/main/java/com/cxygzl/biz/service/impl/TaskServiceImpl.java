@@ -341,6 +341,9 @@ public class TaskServiceImpl implements ITaskService {
 
 
         Node node = NodeUtil.getNode(rootNode, nodeId, true);
+        if(node.getType()!=NodeTypeEnum.SIGN_CONTRACT.getValue()){
+            return R.fail("非合同节点，不能查询");
+        }
 
         //判断是否来自上传
         Boolean fileFromUpload = node.getFileFromUpload();
@@ -813,5 +816,31 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         return r;
+    }
+
+    /**
+     * 获取任务信息
+     *
+     * @param taskId 任务id
+     * @return
+     */
+    @Override
+    public R getTask(String taskId) {
+        String userId = StpUtil.getLoginIdAsString();
+        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
+        if(!r.isOk()){
+            return R.fail(r.getMsg());
+        }
+        TaskResultDto taskResultDto = r.getData();
+        String flowId = taskResultDto.getFlowId();
+        String nodeId = taskResultDto.getNodeId();
+
+        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+        Dict set = Dict.create()
+                .set("nodeType", node.getType())
+                .set("processInstanceId", taskResultDto.getProcessInstanceId())
+                .set("currentTask", taskResultDto.getCurrentTask());
+
+        return R.success(set);
     }
 }

@@ -84,6 +84,7 @@ public class TaskController {
 
     /**
      * 获取待签署的合同
+     *
      * @param taskId
      * @return
      */
@@ -98,12 +99,13 @@ public class TaskController {
 
     /**
      * 查询合同图片
+     *
      * @param contractImgVo
      * @return
      */
-    @NotWriteLogAnno(exclude = false,all = false,printResultLog = false)
+    @NotWriteLogAnno(exclude = false, all = false, printResultLog = false)
     @PostMapping("queryContractImg")
-    public R queryContractImg(@RequestBody ContractImgVo contractImgVo){
+    public R queryContractImg(@RequestBody ContractImgVo contractImgVo) {
         return taskService.queryContractImg(contractImgVo);
     }
 
@@ -244,6 +246,17 @@ public class TaskController {
     @PostMapping("setAssigneeByAdmin")
     public R setAssigneeByAdmin(@RequestBody AdminHandOverDto adminHandOverDto) {
         return taskService.setAssigneeByAdmin(adminHandOverDto);
+    }
+
+    /**
+     * 获取任务信息
+     *
+     * @param taskId 任务id
+     * @return
+     */
+    @GetMapping("getTask")
+    public R getTask(String taskId) {
+        return taskService.getTask(taskId);
     }
 
 }

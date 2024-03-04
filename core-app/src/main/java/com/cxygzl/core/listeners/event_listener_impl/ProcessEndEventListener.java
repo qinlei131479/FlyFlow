@@ -2,7 +2,6 @@ package com.cxygzl.core.listeners.event_listener_impl;
 
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.common.dto.FlowSettingDto;
 import com.cxygzl.common.dto.ProcessInstanceParamDto;
 import com.cxygzl.common.dto.flow.HttpSetting;
@@ -21,6 +20,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +35,10 @@ import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.AP
 @Slf4j
 @Component
 public class ProcessEndEventListener implements EventListenerStrategy, InitializingBean {
+
+    @Resource
+    private RedisTemplate redisTemplate;
+
     /**
      * 处理数据
      *
@@ -95,8 +99,9 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
         }
 
         //删除flowuniqueid
-        RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate",RedisTemplate.class);
         redisTemplate.delete(StrUtil.format("flow_unique_id_{}",processInstanceId));
+        //删除执行人
+        redisTemplate.delete(StrUtil.format("resolveAssignee_{}",processInstanceId));
 
     }
 

@@ -108,4 +108,11 @@ public interface ITaskService {
      */
     R setAssigneeByAdmin(AdminHandOverDto adminHandOverDto);
 
+    /**
+     * 获取任务信息
+     * @param taskId 任务id
+     * @return
+     */
+    R getTask(String taskId);
+
 }

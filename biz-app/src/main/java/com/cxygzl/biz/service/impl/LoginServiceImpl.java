@@ -139,8 +139,11 @@ public class LoginServiceImpl implements ILoginService {
      */
     @Override
     public com.cxygzl.common.dto.R logout() {
+        boolean login = StpUtil.isLogin();
+        if(login){
+            StpUtil.logout(StpUtil.getLoginId(), LoginPlatEnum.ADMIN.getType());
+        }
 
-        StpUtil.logout(StpUtil.getLoginId(), LoginPlatEnum.ADMIN.getType());
         return com.cxygzl.common.dto.R.success();
     }
 
