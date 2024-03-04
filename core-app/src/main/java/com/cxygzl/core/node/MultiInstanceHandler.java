@@ -21,8 +21,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -36,6 +38,9 @@ import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.*;
 @Slf4j
 public class MultiInstanceHandler {
 
+    @Resource
+    private RedisTemplate redisTemplate;
+
     /**
      * 审批人节点
      * 处理执行人
@@ -44,6 +49,36 @@ public class MultiInstanceHandler {
      * @return
      */
     public List<String> resolveAssignee(DelegateExecution execution) {
+        ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
+        //父级id
+        String executionParentId = execution.getParentId();
+//        if(StrUtil.isNotBlank(executionParentId)){
+//            RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+//            Execution parentExecution =
+//                    runtimeService.createExecutionQuery().executionId(executionParentId).executionTenantId(execution.getTenantId())
+//                    .singleResult();
+//
+//            if(parentExecution!=null){
+//                String name = parentExecution.getName();
+//            }
+//        }
+//
+
+        String flowId = entity.getProcessDefinitionKey();
+        String nodeId = entity.getActivityId();
+        String processInstanceId = entity.getProcessInstanceId();
+
+        log.info("nodeId={} nodeName={} executionId={} executionParentId={}", nodeId, entity.getActivityName(),
+                execution.getId(),executionParentId);
+
+
+        String redisKey = StrUtil.format("resolveAssignee_{}", executionParentId);
+
+        Object o = redisTemplate.opsForValue().get(redisKey);
+        log.info("上级id：{} redis存储的执行人：{}",executionParentId,o);
+        if (o != null) {
+            return Convert.toList(String.class, o);
+        }
 
 
         //执行人集合
@@ -51,13 +86,6 @@ public class MultiInstanceHandler {
 
         IDataStoreHandler nodeDataStoreHandler = NodeDataStoreFactory.getInstance();
 
-        ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-
-        String flowId = entity.getProcessDefinitionKey();
-        String nodeId = entity.getActivityId();
-        String processInstanceId = entity.getProcessInstanceId();
-
-        log.debug("nodeId={} nodeName={} executionId={}", nodeId, entity.getActivityName(),execution.getId());
 
         String tenantId = execution.getTenantId();
 
@@ -84,7 +112,7 @@ public class MultiInstanceHandler {
                 if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_PASS, handler)) {
                     userIdList.remove(rootUserId);
                 } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
-                    R<String> longR = BizHttpUtil.queryProcessAdmin(flowId,execution.getTenantId() );
+                    R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
                     String adminId = longR.getData();
                     int index = userIdList.indexOf(rootUserId);
                     userIdList.remove(rootUserId);
@@ -121,20 +149,11 @@ public class MultiInstanceHandler {
             FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
             if (distinct != null && distinct.getEnable()) {
 
-
-                //查询同一个执行下的同级
-
-//                List<String> sameLevelExecutionIdList = ExecutionUtil.getSameLevelExecutionIdList(execution.getId());
-
-//                log.info("同一级的数量：{}",sameLevelExecutionIdList);
-
                 List<String> existUserIdList = new ArrayList<>();
                 for (String userId : userIdList) {
                     //找出当前流程里 所有处理过的任务
                     List<TaskDto> taskDtos = FlowableUtils.queryApproveDataAtUnFinishedProcess(processInstanceId,
-                            userId);
-                    //不在这个执行里的
-//                    List<TaskDto> taskDtos = taskDtoList.stream().filter(w -> !sameLevelExecutionIdList.contains(w.getExecutionId())).collect(Collectors.toList());
+                            userId, tenantId);
 
 
                     if (!taskDtos.isEmpty()) {
@@ -192,6 +211,8 @@ public class MultiInstanceHandler {
         }
 
         log.info("设置执行人 assignSet={}",assignSet);
+
+        redisTemplate.opsForValue().set(redisKey,assignSet);
 
         return new ArrayList<>(assignSet);
 

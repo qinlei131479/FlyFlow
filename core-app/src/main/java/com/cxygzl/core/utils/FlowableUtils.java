@@ -33,9 +33,11 @@ public class FlowableUtils {
      *
      * @param processInstanceId
      * @param userId
+     * @param tenantId
      * @return
      */
-    public static List<TaskDto> queryApproveDataAtUnFinishedProcess(String processInstanceId, String userId) {
+    public static List<TaskDto> queryApproveDataAtUnFinishedProcess(String processInstanceId, String userId,
+                                                                    String tenantId) {
 
         HistoryService historyService = SpringUtil.getBean(HistoryService.class);
         TaskService taskService = SpringUtil.getBean(TaskService.class);
@@ -47,7 +49,9 @@ public class FlowableUtils {
 
         List<HistoricActivityInstance> list = historicActivityInstanceQuery
                 .taskAssignee(userId)
+                .activityTenantId(tenantId)
                 .processInstanceId(processInstanceId).list();
+
 
         List<TaskDto> taskDtoList = new ArrayList<>();
 

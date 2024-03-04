@@ -566,7 +566,6 @@ public class ModelUtil {
             MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
             loopCharacteristics.setSequential(isSequential);
 
-
             loopCharacteristics.setInputDataItem(inputDataItem);
             loopCharacteristics.setElementVariable(StrUtil.format("{}_assignee_temp", node.getId()));
 

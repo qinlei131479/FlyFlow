@@ -52,15 +52,17 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                     .orderByDesc(ProcessInstanceAssignUserRecord::getCreateTime)
                     .list();
 
+
             if (!list.isEmpty()) {
+
+                log.error("添加执行人 但是有存在的：{}", processInstanceAssignUserRecordParamDto);
+
+
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = list.get(0);
                 processInstanceAssignUserRecord.setTaskType(processInstanceAssignUserRecordParamDto.getTaskType());
                 processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode());
                 processInstanceAssignUserRecord.setEndTime(new Date());
                 this.updateById(processInstanceAssignUserRecord);
-
-
-
             }
 
 
@@ -74,7 +76,6 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
         this.save(processInstanceAssignUserRecord);
 
 
-
         return R.success();
     }
 
@@ -86,25 +87,22 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
      */
     @Override
     public R taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = this.lambdaQuery()
+        this.lambdaUpdate()
                 .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
-                .one();
-        processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode());
-        if(processInstanceAssignUserRecordParamDto.getAuto()){
-            //自动完成的
-            processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode());
 
-        }
-        processInstanceAssignUserRecord.setEndTime(new Date());
-        processInstanceAssignUserRecord.setData(processInstanceAssignUserRecordParamDto.getData());
-        processInstanceAssignUserRecord.setLocalData(processInstanceAssignUserRecordParamDto.getLocalData());
-        processInstanceAssignUserRecord.setTaskType(processInstanceAssignUserRecordParamDto.getTaskType());
-        processInstanceAssignUserRecord.setAuto(processInstanceAssignUserRecordParamDto.getAuto());
-        this.updateById(processInstanceAssignUserRecord);
-
+                .set(!processInstanceAssignUserRecordParamDto.getAuto(), ProcessInstanceAssignUserRecord::getStatus,
+                        ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode())
+                .set(processInstanceAssignUserRecordParamDto.getAuto(), ProcessInstanceAssignUserRecord::getStatus,
+                        ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode())
+                .set(ProcessInstanceAssignUserRecord::getEndTime, new Date())
+                .set(ProcessInstanceAssignUserRecord::getData, processInstanceAssignUserRecordParamDto.getData())
+                .set(ProcessInstanceAssignUserRecord::getLocalData, processInstanceAssignUserRecordParamDto.getLocalData())
+                .set(ProcessInstanceAssignUserRecord::getTaskType, processInstanceAssignUserRecordParamDto.getTaskType())
+                .set(ProcessInstanceAssignUserRecord::getAuto, processInstanceAssignUserRecordParamDto.getAuto())
+                .update(new ProcessInstanceAssignUserRecord());
 
 
         return R.success();
@@ -124,14 +122,14 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                 .one();
-        if(processInstanceAssignUserRecord !=null) {
+        if (processInstanceAssignUserRecord != null) {
             processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode());
             processInstanceAssignUserRecord.setEndTime(new Date());
             processInstanceAssignUserRecord.setData(processInstanceAssignUserRecordParamDto.getData());
             processInstanceAssignUserRecord.setLocalData(processInstanceAssignUserRecordParamDto.getLocalData());
             processInstanceAssignUserRecord.setTaskType(processInstanceAssignUserRecordParamDto.getTaskType());
             this.updateById(processInstanceAssignUserRecord);
-     }
+        }
 
         return R.success();
     }
