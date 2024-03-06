@@ -97,11 +97,7 @@ public class TaskDto {
      */
     @ApiModelProperty("发起人头像")
     private String rootUserAvatarUrl;
-    /**
-     * 节点类型
-     */
-    @ApiModelProperty("节点类型")
-    private Integer nodeType;
+
     /**
      * 发起时间
      */

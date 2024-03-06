@@ -839,6 +839,7 @@ public class TaskServiceImpl implements ITaskService {
         Dict set = Dict.create()
                 .set("nodeType", node.getType())
                 .set("processInstanceId", taskResultDto.getProcessInstanceId())
+                .set("flowId", taskResultDto.getFlowId())
                 .set("currentTask", taskResultDto.getCurrentTask());
 
         return R.success(set);

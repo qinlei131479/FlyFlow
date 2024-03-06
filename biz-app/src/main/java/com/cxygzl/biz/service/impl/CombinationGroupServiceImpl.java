@@ -422,11 +422,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         for (TaskDto record : records) {
 
-            Node node = processNodeDataService.getNode(record.getFlowId(), record.getNodeId()).getData();
-            if (node != null) {
-                record.setNodeType(node.getType());
-            }
-
 
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> StrUtil.equals(w.getProcessInstanceId(),
                     record.getProcessInstanceId())).findAny().orElse(null);
