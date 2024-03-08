@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> implements IProcessService,IClearService {
+public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> implements IProcessService, IClearService {
     @Resource
     private IProcessStarterService processStarterService;
     @Resource
@@ -143,12 +143,17 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     @Override
     public R<ProcessVO> getDetail(String flowId) {
         ProcessVO processVO = this.getProcessVO(flowId);
+        if(processVO==null){
+            return R.fail("流程不存在");
+        }
         return R.success(processVO);
     }
 
     private ProcessVO getProcessVO(String flowId) {
         Process oaForms = getByFlowId(flowId);
-        String process = oaForms.getProcess();
+        if (oaForms == null) {
+            return null;
+        }
         String formItems = oaForms.getFormItems();
 
 
@@ -175,7 +180,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         return processVO;
     }
-
 
 
     @Override
@@ -222,7 +226,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         String paramUniqueId = processVO.getUniqueId();
 
 
-
         {
             //名字唯一
             String name = processVO.getName();
@@ -238,7 +241,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 }
 
                 String uniqueId = process.getUniqueId();
-                if(!StrUtil.equals(uniqueId,paramUniqueId)){
+                if (!StrUtil.equals(uniqueId, paramUniqueId)) {
                     return R.fail("流程id不匹配");
                 }
                 if (process.getStop()) {
@@ -266,7 +269,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 }
                 //判断unqiueId
                 boolean exists = this.lambdaQuery().eq(Process::getUniqueId, paramUniqueId).exists();
-                if(exists){
+                if (exists) {
                     return R.fail("流程id已存在");
                 }
             }
@@ -429,7 +432,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
 
 
-
         //建立数据库表
         {
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
@@ -441,9 +443,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
         return com.cxygzl.common.dto.R.success();
     }
-
-
-
 
 
     /**

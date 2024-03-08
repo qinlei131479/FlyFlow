@@ -32,8 +32,6 @@ import com.cxygzl.common.dto.third.UserDto;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.cxygzl.common.constants.ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN;
-
 /**
  * 节点策略
  */
@@ -155,7 +153,6 @@ public interface NodeStrategy {
         IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
                 .lambdaQuery()
-                .ne(ProcessInstanceAssignUserRecord::getUserId, DEFAULT_EMPTY_ASSIGN)
                 .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
                 .in(ProcessInstanceAssignUserRecord::getExecutionId, childExecutionIdList)
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
@@ -225,7 +222,6 @@ public interface NodeStrategy {
         IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
                 .lambdaQuery()
-                .ne(ProcessInstanceAssignUserRecord::getUserId, DEFAULT_EMPTY_ASSIGN)
                 .in(ProcessInstanceAssignUserRecord::getNodeId,NodeUtil.getFinalNodeIdList(node.getId()))
                 .in(ProcessInstanceAssignUserRecord::getExecutionId, childExecutionIdList)
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)

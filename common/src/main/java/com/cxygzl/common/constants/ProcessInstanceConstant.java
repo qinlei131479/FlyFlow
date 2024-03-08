@@ -11,7 +11,7 @@ public class ProcessInstanceConstant {
     /**
      * 空执行人
      */
-    public static final String DEFAULT_EMPTY_ASSIGN = "-99999999";
+    public static final String DEFAULT_EMPTY_ASSIGN = "empty_user";
     /**
      * 用户任务没有执行人的情况下如何处理
      * 自动通过

@@ -50,6 +50,7 @@ public class MultiInstanceHandler {
      * @return
      */
     public List<String> resolveAssignee(DelegateExecution execution) {
+        String executionId = execution.getId();
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
         //父级id
         String executionParentId = execution.getParentId();
@@ -60,7 +61,7 @@ public class MultiInstanceHandler {
         String processInstanceId = entity.getProcessInstanceId();
 
         log.info("nodeId={} nodeName={} executionId={} executionParentId={}", nodeId, entity.getActivityName(),
-                execution.getId(),executionParentId);
+                executionId, executionParentId);
 
 
         String redisKey = StrUtil.format("resolveAssignee_{}", execution.getProcessInstanceId());
@@ -68,9 +69,9 @@ public class MultiInstanceHandler {
         //判断在redis中缓存
         HashOperations hashOperations = redisTemplate.opsForHash();
         Object o = hashOperations.get(redisKey, executionParentId);
-        log.info("上级id：{} redis存储的执行人：{}",executionParentId,o);
+        log.info("上级id：{} redis存储的执行人：{}", executionParentId, o);
         if (o != null) {
-            return Convert.toList(String.class, o);
+            return JsonUtil.toList(String.class, o);
         }
 
 
@@ -136,7 +137,7 @@ public class MultiInstanceHandler {
                 }
             }
             //处理是否去重的问题
-            String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId,tenantId );
+            String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
 
             FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, entity.getTenantId()).getData();
             FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
@@ -170,7 +171,7 @@ public class MultiInstanceHandler {
                                     //同一个执行人 同一个唯一id
                                     long count = taskDtos.stream().filter(w -> w.getNodeId().equals(node1.getId()))
                                             .filter(w -> w.getAssign().equals(userId))
-                                            .filter(w->StrUtil.equals(w.getFlowUniqueId(),flowUniqueId))
+                                            .filter(w -> StrUtil.equals(w.getFlowUniqueId(), flowUniqueId))
                                             .count();
                                     if (count > 0) {
                                         existUserIdList.add(userId);
@@ -189,26 +190,21 @@ public class MultiInstanceHandler {
 
         } else {
             //默认值
-            String format = StrUtil.format("{}_assignee_default_list", nodeId);
-            Object variable = execution.getVariable(format);
-            List<NodeUser> nodeUserDtos = JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class);
-            if (CollUtil.isNotEmpty(nodeUserDtos)) {
-                List<String> collect = nodeUserDtos.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
-                assignSet.addAll(collect);
-            }
-
+            log.error("设置执行人没有找到节点");
         }
 
         if (CollUtil.isEmpty(assignSet)) {
+            log.info("没有找到执行人 开始设置默认执行人");
             assignSet.add(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN);
         }
 
-        log.info("设置执行人 assignSet={}",assignSet);
-        hashOperations.put(redisKey,executionParentId,assignSet);
+        log.info("设置执行人 assignSet={}", assignSet);
+        hashOperations.put(redisKey, executionParentId, JsonUtil.toJSONString(assignSet));
 
         return new ArrayList<>(assignSet);
 
     }
+
 
     /**
      * 处理多实例任务
@@ -292,6 +288,7 @@ public class MultiInstanceHandler {
 
         Integer multipleMode = node.getMultipleMode();
 
+
         //实例总数
         int nrOfInstances = (int) execution.getVariable("nrOfInstances");
         //完成的实例数
@@ -308,8 +305,9 @@ public class MultiInstanceHandler {
 
         int okNum = 0;
         int failNum = 0;
-
         List<? extends DelegateExecution> executionList = execution.getExecutions();
+
+
         for (DelegateExecution delegateExecution : executionList) {
             Boolean variableLocal = delegateExecution.getVariableLocal(APPROVE_RESULT, Boolean.class);
             if (variableLocal != null && variableLocal) {
@@ -444,7 +442,6 @@ public class MultiInstanceHandler {
                 multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ONE
         ) {
             //或签
-
 
 
             return true;

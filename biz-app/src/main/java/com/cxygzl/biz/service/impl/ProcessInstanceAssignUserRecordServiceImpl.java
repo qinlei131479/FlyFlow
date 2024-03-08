@@ -45,30 +45,21 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
     @Override
     public R addAssignUser(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         {
-            List<ProcessInstanceAssignUserRecord> list = this.lambdaQuery()
+
+            //在委派或者转办时 会有一个任务 不同的执行人 所以要更新状态为从进行中为已结束
+            this.lambdaUpdate()
                     .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                     .eq(ProcessInstanceAssignUserRecord::getExecutionId, processInstanceAssignUserRecordParamDto.getExecutionId())
                     .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
-                    .orderByDesc(ProcessInstanceAssignUserRecord::getCreateTime)
-                    .list();
-
-
-            if (!list.isEmpty()) {
-
-                log.error("添加执行人 但是有存在的：{}", processInstanceAssignUserRecordParamDto);
-
-
-                ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = list.get(0);
-                processInstanceAssignUserRecord.setTaskType(processInstanceAssignUserRecordParamDto.getTaskType());
-                processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode());
-                processInstanceAssignUserRecord.setEndTime(new Date());
-                this.updateById(processInstanceAssignUserRecord);
-            }
-
-
+                    .set(ProcessInstanceAssignUserRecord::getStatus,
+                            ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode())
+                    .set(ProcessInstanceAssignUserRecord::getTaskType,
+                            processInstanceAssignUserRecordParamDto.getTaskType())
+                    .set(ProcessInstanceAssignUserRecord::getEndTime,new Date())
+                    .update(new ProcessInstanceAssignUserRecord());
         }
 
-
+        //新增一条数据
         ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = BeanUtil.copyProperties(processInstanceAssignUserRecordParamDto, ProcessInstanceAssignUserRecord.class);
         processInstanceAssignUserRecord.setStartTime(new Date());
         processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode());

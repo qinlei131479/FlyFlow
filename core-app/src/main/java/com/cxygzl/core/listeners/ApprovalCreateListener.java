@@ -47,7 +47,7 @@ public class ApprovalCreateListener implements TaskListener {
         //设置流程唯一id
         String taskId = taskEntity.getId();
         taskService.setVariableLocal(taskId, ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
-               NodeUtil.getFlowUniqueId(nodeId,flowId,processInstanceId,delegateTask.getTenantId() )
+                NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
         );
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
@@ -56,16 +56,16 @@ public class ApprovalCreateListener implements TaskListener {
 
         //任务创建了
         Listener listener = node.getListener();
-        if(listener!=null){
+        if (listener != null && (!StrUtil.equals(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN, assignee))) {
             HttpSetting create = listener.getCreate();
-            if(create!=null){
+            if (create != null) {
                 Boolean enable = create.getEnable();
-                if(enable){
+                if (enable) {
                     Dict set = Dict.create()
                             .set("userId", assignee)
                             .set("nodeId", nodeId)
                             .set("taskId", taskId);
-                    HttpUtil.flowExtenstionHttpRequest(create,variables,flowId,processInstanceId,null,null,
+                    HttpUtil.flowExtenstionHttpRequest(create, variables, flowId, processInstanceId, null, null,
                             set,
                             tenantId);
                 }
@@ -73,7 +73,6 @@ public class ApprovalCreateListener implements TaskListener {
         }
 
         if (StrUtil.isBlank(assignee) || StrUtil.equals(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN, assignee)) {
-
 
 
             Nobody nobody = node.getNobody();
@@ -91,7 +90,7 @@ public class ApprovalCreateListener implements TaskListener {
             if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
                 //指派给管理员
 
-                R<String> longR  = BizHttpUtil.queryProcessAdmin(flowId, taskEntity.getTenantId());
+                R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, taskEntity.getTenantId());
 
                 String adminId = longR.getData();
 

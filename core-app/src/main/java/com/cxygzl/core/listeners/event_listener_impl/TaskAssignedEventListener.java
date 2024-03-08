@@ -28,6 +28,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
+import static com.cxygzl.common.constants.ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN;
+
 /**
  * 任务被设置执行人了
  *
@@ -60,6 +62,10 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         //执行人id
         String assignee = task.getAssignee();
 
+        if(StrUtil.equals(assignee,DEFAULT_EMPTY_ASSIGN)){
+            return;
+        }
+
 
         //nodeid
         String nodeId = task.getTaskDefinitionKey();
@@ -73,8 +79,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
-        //  processNodeRecordAssignUserParamDto.setParentExecutionId();
-//        processNodeRecordAssignUserParamDto.setData();
+
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
         processInstanceAssignUserRecordParamDto.setUserId((assignee));
         processInstanceAssignUserRecordParamDto.setTaskId(task.getId());

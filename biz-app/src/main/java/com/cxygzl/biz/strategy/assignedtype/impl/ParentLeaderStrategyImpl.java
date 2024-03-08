@@ -2,6 +2,7 @@ package com.cxygzl.biz.strategy.assignedtype.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import com.cxygzl.biz.vo.node.NodeFormatUserVo;
@@ -42,6 +43,14 @@ public class ParentLeaderStrategyImpl implements ApprovalNodeAssignedTypeStrateg
         //直属领导
         String loginIdAsString = StpUtil.getLoginIdAsString();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
-        nodeFormatUserVoList.addAll(CollUtil.newArrayList(buildUser(userDto.getParentId())));
+        String parentId = userDto.getParentId();
+        if(StrUtil.isBlank(parentId)){
+            return;
+        }
+        NodeFormatUserVo nodeFormatUserVo = buildUser(parentId);
+        if(nodeFormatUserVo==null){
+            return;
+        }
+        nodeFormatUserVoList.addAll(CollUtil.newArrayList(nodeFormatUserVo));
     }
 }
