@@ -1,5 +1,6 @@
-package com.cxygzl.biz.utils;
+package com.cxygzl.common.utils;
 
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.http.useragent.UserAgent;
 
@@ -21,6 +22,16 @@ public class ThreadLocalUtil {
     }
 
 
+    public static void putUserAgentStr(String userAgent) {
+        Dict dict = threadLocal.get();
+        if (dict == null) {
+            dict = new Dict();
+        }
+        dict.set("userAgentStr", userAgent);
+        threadLocal.set(dict);
+    }
+
+
 
     public static UserAgent getUserAgent() {
         Dict dict = threadLocal.get();
@@ -32,6 +43,18 @@ public class ThreadLocalUtil {
             return null;
         }
         return (UserAgent) o;
+    }
+
+    public static String getUserAgentStr() {
+        Dict dict = threadLocal.get();
+        if (dict == null) {
+            return null;
+        }
+        Object o = dict.get("userAgentStr");
+        if (o == null) {
+            return null;
+        }
+        return Convert.toStr(o);
     }
 
 }

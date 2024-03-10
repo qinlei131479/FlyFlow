@@ -54,7 +54,8 @@ public class HttpUtil {
             }
             HttpResponse httpResponse = HttpRequest.post(url)
                     //头信息，多个头信息多次调用此方法即可
-                    .header(Header.USER_AGENT, ProcessInstanceConstant.VariableKey.SYS_CODE)
+                    .header(Header.USER_AGENT,
+                            ThreadLocalUtil.getUserAgentStr()+" "+ProcessInstanceConstant.VariableKey.SYS_CODE)
                     //设置租户id
                     .header(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                     .headerMap(headerParamMap, true)

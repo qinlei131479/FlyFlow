@@ -2,7 +2,7 @@ package com.cxygzl.biz.config;
 
 import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
-import com.cxygzl.biz.utils.ThreadLocalUtil;
+import com.cxygzl.common.utils.ThreadLocalUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -25,10 +25,12 @@ public class PlatformInterceptor implements WebMvcConfigurer {
         registry.addInterceptor(new HandlerInterceptor() {
                     @Override
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+
                         String userAgent = request.getHeader("User-Agent");
                         UserAgent agent = UserAgentUtil.parse(userAgent);
 
-                        ThreadLocalUtil.putUserAgent(agent);
+                        com.cxygzl.common.utils.ThreadLocalUtil.putUserAgent(agent);
+                        com.cxygzl.common.utils.ThreadLocalUtil.putUserAgentStr(userAgent);
 
                         return true;
                     }

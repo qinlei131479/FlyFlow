@@ -1,5 +1,6 @@
 package com.cxygzl.biz.api.impl;
 
+import cn.hutool.core.lang.Dict;
 import com.cxygzl.biz.api.ApiStrategy;
 import com.cxygzl.biz.utils.WxCpHttpUtil;
 import com.cxygzl.common.dto.LoginUrlDto;
@@ -216,8 +217,8 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public Object getLoginParam(Object object) {
-        String s = WxCpHttpUtil.get("/remote/getLoginParam");
+    public Object getLoginParam(String url) {
+        String s = WxCpHttpUtil.post(Dict.create().set("url",url),"/remote/getLoginParam");
         R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
         });
         return r.getData();

@@ -52,7 +52,7 @@ public interface ILoginService {
      * 获取登录参数
      * @return
      */
-    R getLoginParam(Object object);
+    R getLoginParam(String url);
 
     /**
      * 微信小程序--根据code登录

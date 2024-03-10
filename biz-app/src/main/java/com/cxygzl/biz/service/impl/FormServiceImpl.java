@@ -17,7 +17,6 @@ import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.CoreHttpUtil;
 import com.cxygzl.biz.utils.FormUtil;
-import com.cxygzl.biz.utils.ThreadLocalUtil;
 import com.cxygzl.biz.vo.FormRemoteSelectOptionParamVo;
 import com.cxygzl.biz.vo.QueryFormListParamVo;
 import com.cxygzl.common.constants.FormTypeEnum;
@@ -32,6 +31,7 @@ import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.TenantUtil;
+import com.cxygzl.common.utils.ThreadLocalUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -465,7 +465,7 @@ public class FormServiceImpl implements IFormService {
 
 
         String formItemString = oaForms.getFormItemsPc();
-        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+        boolean mobile = com.cxygzl.common.utils.ThreadLocalUtil.getUserAgent().isMobile();
         if (mobile) {
             formItemString = oaForms.getFormItems();
         }
@@ -516,7 +516,7 @@ public class FormServiceImpl implements IFormService {
 
 
         String formItemString = oaForms.getFormItemsPc();
-        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+        boolean mobile = com.cxygzl.common.utils.ThreadLocalUtil.getUserAgent().isMobile();
         if (mobile) {
             formItemString = oaForms.getFormItems();
         }
@@ -582,13 +582,17 @@ public class FormServiceImpl implements IFormService {
                     .orderByDesc(ProcessInstanceAssignUserRecord::getUpdateTime)
                     .list();
 
-            String data = processInstanceAssignUserRecordList.get(0).getData();
-            if (StrUtil.isNotBlank(data)) {
-                Map<String, Object> collect = JsonUtil.parseObject(data, new JsonUtil.TypeReference<Map<String, Object>>() {
-                });
-                paramMap.putAll(collect);
+            if(CollUtil.isNotEmpty(processInstanceAssignUserRecordList)){
+                String data = processInstanceAssignUserRecordList.get(0).getData();
+                if (StrUtil.isNotBlank(data)) {
+                    Map<String, Object> collect = JsonUtil.parseObject(data, new JsonUtil.TypeReference<Map<String, Object>>() {
+                    });
+                    paramMap.putAll(collect);
 
+                }
             }
+
+
         }
 
 
@@ -603,7 +607,7 @@ public class FormServiceImpl implements IFormService {
 
 
         String formItemString = oaForms.getFormItemsPc();
-        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+        boolean mobile = com.cxygzl.common.utils.ThreadLocalUtil.getUserAgent().isMobile();
         if (mobile) {
             formItemString = oaForms.getFormItems();
         }
