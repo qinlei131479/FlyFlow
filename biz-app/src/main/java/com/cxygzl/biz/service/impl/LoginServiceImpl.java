@@ -9,6 +9,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.useragent.UserAgent;
 import com.cxygzl.biz.api.ApiStrategyFactory;
 import com.cxygzl.biz.constants.SecurityConstants;
 import com.cxygzl.biz.entity.User;
@@ -24,6 +25,8 @@ import com.cxygzl.common.constants.StatusEnum;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.WeixinMiniAppQueryPhoneDto;
 import com.cxygzl.common.dto.third.UserDto;
+import com.cxygzl.common.utils.PlatformUtil;
+import com.cxygzl.common.utils.ThreadLocalUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -125,7 +128,21 @@ public class LoginServiceImpl implements ILoginService {
         if (StrUtil.isBlank(userId)) {
             return R.fail("获取用户失败，请重试");
         }
-        StpUtil.login(userId, LoginPlatEnum.ADMIN.getType());
+
+        String userAgentStr = ThreadLocalUtil.getUserAgentStr();
+        UserAgent userAgent = ThreadLocalUtil.getUserAgent();
+        if (PlatformUtil.isDingTalk(userAgentStr)) {
+            StpUtil.login(userId, LoginPlatEnum.DING_TALK.getType());
+        } else if (PlatformUtil.isFeiShu(userAgentStr)) {
+            StpUtil.login(userId, LoginPlatEnum.FEI_SHU.getType());
+        } else if (PlatformUtil.isWxWork(userAgentStr)) {
+            StpUtil.login(userId, LoginPlatEnum.WX_WORK.getType());
+        } else if (userAgent.isMobile()) {
+            StpUtil.login(userId, LoginPlatEnum.H5.getType());
+        } else {
+            StpUtil.login(userId, LoginPlatEnum.ADMIN.getType());
+        }
+
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
@@ -140,8 +157,8 @@ public class LoginServiceImpl implements ILoginService {
     @Override
     public com.cxygzl.common.dto.R logout() {
         boolean login = StpUtil.isLogin();
-        if(login){
-            StpUtil.logout(StpUtil.getLoginId(), LoginPlatEnum.ADMIN.getType());
+        if (login) {
+            StpUtil.logout(StpUtil.getLoginId());
         }
 
         return com.cxygzl.common.dto.R.success();
