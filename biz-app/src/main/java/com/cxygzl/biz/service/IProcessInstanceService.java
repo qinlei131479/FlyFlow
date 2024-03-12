@@ -36,7 +36,7 @@ public interface IProcessInstanceService  {
      * @param processInstanceParamDto
      * @return
      */
-    R end(ProcessInstanceParamDto processInstanceParamDto);
+    R processEndEvent(ProcessInstanceParamDto processInstanceParamDto);
 
     /**
      * 变量修改了事件

@@ -25,7 +25,6 @@ import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.FormChangeRecordDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.TaskResultDto;
-import com.cxygzl.common.dto.VariableQueryParamDto;
 import com.cxygzl.common.dto.flow.*;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.dto.third.UserDto;
@@ -505,10 +504,7 @@ public class FormServiceImpl implements IFormService {
 
 
         //发起人变量数据
-        // String formData = processInstanceRecord.getFormData();
-        VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-        variableQueryParamDto.setExecutionId(processInstanceId);
-        Map<String, Object> variableMap = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+        Map<String, Object> variableMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
         //发起人表单权限
         String process = oaForms.getProcess();
         Node nodeDto = JsonUtil.parseObject(process, Node.class);
@@ -572,26 +568,8 @@ public class FormServiceImpl implements IFormService {
         Map<String, Object> paramMap = taskResultDto.getVariableAll();
         Boolean currentTask = taskResultDto.getCurrentTask();
         if (!currentTask) {
-            //任务已完成了
-            List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService.lambdaQuery()
-                    .eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
-                    .eq(ProcessInstanceAssignUserRecord::getUserId, userId)
-                    .eq(StrUtil.isNotBlank(taskResultDto.getFlowUniqueId()),
-                            ProcessInstanceAssignUserRecord::getFlowUniqueId, taskResultDto.getFlowUniqueId())
-                    .in(ProcessInstanceAssignUserRecord::getExecutionId, executionIdSet)
-                    .orderByDesc(ProcessInstanceAssignUserRecord::getUpdateTime)
-                    .list();
-
-            if(CollUtil.isNotEmpty(processInstanceAssignUserRecordList)){
-                String data = processInstanceAssignUserRecordList.get(0).getData();
-                if (StrUtil.isNotBlank(data)) {
-                    Map<String, Object> collect = JsonUtil.parseObject(data, new JsonUtil.TypeReference<Map<String, Object>>() {
-                    });
-                    paramMap.putAll(collect);
-
-                }
-            }
-
+            Map<String, Object> map = CoreHttpUtil.queryExecutionVariables(taskResultDto.getProcessInstanceId()).getData();
+            paramMap.putAll(map);
 
         }
 
@@ -667,9 +645,7 @@ public class FormServiceImpl implements IFormService {
         Map<String, Object> processParamMap = new HashMap<>();
 
         if (StrUtil.isNotBlank(processInstanceId)) {
-            VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-            variableQueryParamDto.setExecutionId(processInstanceId);
-            Map<String, Object> data = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+            Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
             processParamMap.putAll(data);
         }
 

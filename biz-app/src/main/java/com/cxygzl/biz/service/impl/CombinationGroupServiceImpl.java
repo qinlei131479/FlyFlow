@@ -32,7 +32,6 @@ import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.anyline.service.AnylineService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,42 +45,20 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Resource
     private IProcessGroupService processGroupService;
 
-    @Resource
-    private IUserService userService;
 
     @Resource
     private IProcessMainService processMainService;
 
     @Resource
     private IProcessService processService;
-    @Resource
-    public AnylineService anylineService;
+
     @Resource
     private IProcessStarterService processStarterService;
-    @Resource
-    private IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService;
 
-    @Resource
-    private IMessageService messageService;
 
-    @Resource
-    private IProcessFormService processFormService;
-    @Resource
-    private IProcessInstanceAssignUserRecordService processInstanceAssignUserRecordService;
-    @Resource
-    private IProcessInstanceCopyService processInstanceCopyService;
-    @Resource
-    private IProcessInstanceExecutionService processInstanceExecutionService;
-    @Resource
-    private IProcessInstanceNodeRecordService processInstanceNodeRecordService;
-    @Resource
-    private IProcessInstanceOperRecordService processInstanceOperRecordService;
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
-    @Resource
-    private IProcessInstanceUserCopyService processInstanceUserCopyService;
-    @Resource
-    private IProcessSubProcessService processSubProcessService;
+
 
     @Resource
     private IProcessNodeDataService processNodeDataService;
@@ -563,9 +540,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
                 //查询流程实例变量
-                VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-                variableQueryParamDto.setExecutionId(processInstanceRecord.getProcessInstanceId());
-                Map<String, Object> paramMap = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+                Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceRecord.getProcessInstanceId()).getData();
 
                 //处理表单数据
                 Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().get();
@@ -643,9 +618,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             record.setCancelEnable(false);
 
             //查询流程变量
-            VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-            variableQueryParamDto.setExecutionId(record.getProcessInstanceId());
-            Map<String, Object> paramMap = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+            Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(record.getProcessInstanceId()).getData();
             List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), ProcessInstanceConstant.VariableKey.START_NODE,
                     paramMap);
             record.setFormValueShowList(formValueShowList);

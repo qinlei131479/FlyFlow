@@ -130,9 +130,12 @@ public class CoreHttpUtil {
      *
      * @return
      */
-    public static R<Map<String, Object>> queryVariables(VariableQueryParamDto variableQueryParamDto) {
+    public static R<Map<String, Object>> queryExecutionVariables(String executionId) {
+        VariableQueryParamDto v=new VariableQueryParamDto();
+        v.setExecutionId(executionId);
 
-        String s = post(variableQueryParamDto,"/process-instance/queryVariables"  );
+
+        String s = post(v,"/process-instance/queryVariables"  );
         return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
         });
 

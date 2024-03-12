@@ -10,7 +10,6 @@ import com.cxygzl.common.constants.FormTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.constants.SelectFormOptionsDataFromEnum;
 import com.cxygzl.common.dto.CheckConditionMatchDto;
-import com.cxygzl.common.dto.VariableQueryParamDto;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.flow.SelectValue;
 import com.cxygzl.common.utils.HttpUtil;
@@ -162,9 +161,7 @@ public class FormUtil {
             Map<String, Object> p = new HashMap<>();
             if (StrUtil.isNotBlank(processInstanceId)) {
                 //先处理流程变量
-                VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-                variableQueryParamDto.setExecutionId(processInstanceId);
-                Map<String, Object> data = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+                Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
                 p.putAll(data);
             }
             //再存储实时变量

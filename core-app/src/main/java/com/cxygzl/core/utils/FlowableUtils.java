@@ -31,6 +31,7 @@ import org.springframework.data.redis.core.ZSetOperations;
 
 import java.util.*;
 
+import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.REDIS_KEY_OF_FLOW_UNIQUE_ID;
 import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.STARTER_USER;
 
 @Slf4j
@@ -220,7 +221,7 @@ public class FlowableUtils {
      */
     public static String getFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId) {
 
-        String redisKey = StrUtil.format("flow_unique_id_{}", processInstanceId);
+        String redisKey = StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
 
         RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate", RedisTemplate.class);
 

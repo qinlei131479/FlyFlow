@@ -21,7 +21,6 @@ import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.anyline.service.AnylineService;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,8 +48,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     @Resource
     private IProcessSubProcessService processSubProcessService;
 
-    @Resource
-    private IProcessInstanceRecordService processInstanceRecordService;
 
     @Resource
     @Lazy
@@ -58,29 +55,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
 
     @Resource
-    public AnylineService anylineService;
-
-    @Resource
-    public IFileService fileService;
-    @Resource
     public IProcessMainService processMainService;
 
     @PostConstruct
     public void init() {
-//        List<Process> processList = this.lambdaQuery().orderByAsc(Process::getSort).orderByAsc(Process::getCreateTime).list();
-//
-//        long count = processList.stream().filter(w -> w.getVersion() != null).count();
-//        if (count == 0) {
-//            Set<String> uniqueIdSet = processList.stream().map(w -> w.getUniqueId()).collect(Collectors.toSet());
-//            for (String s : uniqueIdSet) {
-//                int index = 1;
-//                List<Process> collect = processList.stream().filter(w -> StrUtil.equals(w.getUniqueId(), s)).collect(Collectors.toList());
-//                for (Process process : collect) {
-//                    process.setVersion(index++);
-//                    this.updateById(process);
-//                }
-//            }
-//        }
+
 
     }
 
@@ -187,6 +166,17 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         return this.lambdaQuery()
                 .eq(Process::getFlowId, flowId)
                 .one();
+    }
+
+    /**
+     * 查询流程数据 包括已经被删除的
+     *
+     * @param flowId
+     * @return
+     */
+    @Override
+    public Process getByFlowIdContainDeleted(String flowId) {
+        return this.baseMapper.selectByFlowId(flowId);
     }
 
     @Override

@@ -12,7 +12,6 @@ import com.cxygzl.biz.entity.ProcessInstanceRecord;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.vo.PrintDataResultVO;
 import com.cxygzl.common.constants.ApproveResultEnum;
-import com.cxygzl.common.dto.VariableQueryParamDto;
 import com.cxygzl.common.dto.flow.FormItemVO;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.dto.third.UserDto;
@@ -137,9 +136,7 @@ public class PrintUtil {
             JSONObject jsonObject = JsonUtil.parseObject(formData);
             paramMap.putAll(jsonObject);
         }else{
-            VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-            variableQueryParamDto.setExecutionId(processInstanceRecord.getProcessInstanceId());
-            Map<String, Object> data = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+            Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceRecord.getProcessInstanceId()).getData();
             paramMap.putAll(data);
 
         }

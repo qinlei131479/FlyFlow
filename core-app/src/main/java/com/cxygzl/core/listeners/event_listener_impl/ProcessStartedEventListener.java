@@ -68,7 +68,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate", RedisTemplate.class);
 
 
-            redisTemplate.opsForZSet().add(StrUtil.format("flow_unique_id_{}", entity.getProcessInstanceId()), StrUtil.format(
+            redisTemplate.opsForZSet().add(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, entity.getProcessInstanceId()), StrUtil.format(
                             "{}||||{}", START_NODE, s),
                     System.currentTimeMillis());
 

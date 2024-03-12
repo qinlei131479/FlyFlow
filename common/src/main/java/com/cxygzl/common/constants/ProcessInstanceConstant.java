@@ -121,9 +121,11 @@ public class ProcessInstanceConstant {
 
         //默认租户id
         public static final String DEFAULT_TENANT_ID="-1";
+        //flowuniqueid的redis key
+        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID="flow_unique_id_{}";
 
         //http租户id的key
-        public static final String HTTP_HEADER_TENANT_ID_KEY="Cxygzl-Tenant-Id";
+        public static final String HTTP_HEADER_TENANT_ID_KEY="Flyflow-Tenant-Id";
 
         //系统编码
         public static final String SYS_CODE = "flyflow";

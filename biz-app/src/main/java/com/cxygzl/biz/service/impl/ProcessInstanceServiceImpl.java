@@ -237,7 +237,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      * @return
      */
     @Override
-    public com.cxygzl.common.dto.R end(ProcessInstanceParamDto processInstanceParamDto) {
+    public R processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
         processInstanceRecordService.lambdaUpdate()
                 .set(ProcessInstanceRecord::getEndTime, new Date())
                 .set(!processInstanceParamDto.getCancel(), ProcessInstanceRecord::getStatus,
@@ -568,9 +568,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     public ExportDataVo exportData(String processInstanceId) {
         //查询变量参数
-        VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-        variableQueryParamDto.setExecutionId(processInstanceId);
-        Map<String, Object> paramMap = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+        Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)

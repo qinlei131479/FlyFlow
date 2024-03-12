@@ -583,7 +583,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
-        return processInstanceService.end(processInstanceParamDto);
+        return processInstanceService.processEndEvent(processInstanceParamDto);
     }
 
     /**

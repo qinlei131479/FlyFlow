@@ -289,10 +289,12 @@ public class NodeUtil {
         IProcessInstanceNodeRecordService processInstanceNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
 
         NextNodeQueryVO nodeQueryVO = new NextNodeQueryVO();
+        //默认不包含网关
         nodeQueryVO.setContainGateway(false);
 
         List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = new ArrayList<>();
 
+        //查询所有的父节点是参数的nodeId的节点数据
         List<ProcessInstanceNodeRecord> list = processInstanceNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .in(

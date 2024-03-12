@@ -22,11 +22,6 @@ import java.util.Date;
 @TableName("`process_instance_assign_user_record`")
 public class ProcessInstanceAssignUserRecord extends BaseEntity {
 
-    /**
-     * 流程唯一标识
-     */
-    @TableField("`flow_unique_id`")
-    private String flowUniqueId;
 
     /**
      * 流程id

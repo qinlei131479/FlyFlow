@@ -75,8 +75,8 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                     .eq(StrUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()),
                             ProcessInstanceNodeRecord::getTenantId,
                             processInstanceNodeRecordParamDto.getTenantId())
-                    .eq(ProcessInstanceNodeRecord::getFlowUniqueId,
-                            processInstanceNodeRecordParamDto.getFlowUniqueId())
+//                    .eq(ProcessInstanceNodeRecord::getFlowUniqueId,
+//                            processInstanceNodeRecordParamDto.getFlowUniqueId())
                     .eq(ProcessInstanceNodeRecord::getExecutionId,
                             processInstanceNodeRecordParamDto.getExecutionId())
                     .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()).count();

@@ -17,6 +17,7 @@ import org.springframework.data.redis.core.ZSetOperations;
 import java.util.Map;
 
 import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.NODE_JUMP_KEY;
+import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.REDIS_KEY_OF_FLOW_UNIQUE_ID;
 
 /**
  * 节点单个条件处理器
@@ -44,7 +45,12 @@ public interface EventListenerStrategy {
 
     default void saveStartEventContent(String flowId, String processInstanceId,
                                        String activityId, String activityName, String executionId,String tenantId) {
+
+
+
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+
+
 
         Map<String, Object> processVariables = runtimeService.getVariables(executionId);
 
@@ -53,10 +59,8 @@ public interface EventListenerStrategy {
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
-//            processNodeRecordParamDto.setChildExecutionId(childExecutionIdList);
         processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(processVariables));
         processInstanceNodeRecordParamDto.setNodeId(activityId);
-//        processInstanceNodeRecordParamDto.setFromNodeId();
         String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
         RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate",RedisTemplate.class);
@@ -64,7 +68,7 @@ public interface EventListenerStrategy {
             //跳转过来的
             String s = IdUtil.fastSimpleUUID();
             ZSetOperations zSetOperations = redisTemplate.opsForZSet();
-            zSetOperations.add(StrUtil.format("flow_unique_id_{}",processInstanceId),StrUtil.format(
+            zSetOperations.add(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID,processInstanceId),StrUtil.format(
                     "{}||||{}",activityId,s),
                     System.currentTimeMillis());
             processInstanceNodeRecordParamDto.setFlowUniqueId(s);

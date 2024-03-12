@@ -492,9 +492,8 @@ public class BaseServiceImpl implements IBaseService {
         //查询所有的变量
         Map<String, Object> paramMap = new HashMap<>();
         if (processInstanceRecord.getStatus().intValue() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
-            VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-            variableQueryParamDto.setExecutionId(processInstanceId);
-            paramMap = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
+
+            paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
 
         } else {
             paramMap = JsonUtil.parseObject(processInstanceRecord.getFormData(),

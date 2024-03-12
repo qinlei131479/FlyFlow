@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.APPROVE_RESULT;
+import static com.cxygzl.common.constants.ProcessInstanceConstant.VariableKey.REDIS_KEY_OF_FLOW_UNIQUE_ID;
 
 /**
  * 流程结束了
@@ -99,7 +100,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
         }
 
         //删除flowuniqueid
-        redisTemplate.delete(StrUtil.format("flow_unique_id_{}",processInstanceId));
+        redisTemplate.delete(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID,processInstanceId));
         //删除执行人
         redisTemplate.delete(StrUtil.format("resolveAssignee_{}",processInstanceId));
 
