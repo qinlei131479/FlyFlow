@@ -9,7 +9,7 @@ import com.cxygzl.common.dto.flow.*;
 import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.BizHttpUtil;
-import com.cxygzl.core.utils.NodeUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
@@ -42,12 +42,12 @@ public class ApprovalCreateListener implements TaskListener {
         String nodeId = taskEntity.getTaskDefinitionKey();
         String processDefinitionId = taskEntity.getProcessDefinitionId();
         //流程id
-        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
         //设置流程唯一id
         String taskId = taskEntity.getId();
         taskService.setVariableLocal(taskId, ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
-                NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
+                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
         );
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 

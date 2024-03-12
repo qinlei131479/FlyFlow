@@ -131,7 +131,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         processInstanceParamDto.setStartUserId(String.valueOf(userId));
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
         NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
-        paramMap.put(ProcessInstanceConstant.VariableKey.STARTER, CollUtil.newArrayList(rootUser));
+        paramMap.put(ProcessInstanceConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
 
 
         processInstanceParamDto.setBizKey(process.getUniqueId());

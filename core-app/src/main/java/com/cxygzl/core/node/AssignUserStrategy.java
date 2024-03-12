@@ -1,7 +1,6 @@
 package com.cxygzl.core.node;
 
 import com.cxygzl.common.dto.flow.Node;
-import com.cxygzl.common.dto.flow.NodeUser;
 
 import java.util.List;
 import java.util.Map;
@@ -24,11 +23,11 @@ public interface AssignUserStrategy {
      * 抽象方法 处理表达式
      *
      * @param node
-     * @param rootUser
+     * @param rootUserId
      * @param variables
      * @param tenantId
      */
-    List<String> handle(Node node, NodeUser rootUser, Map<String,Object> variables,String tenantId);
+    List<String> handle(Node node, String rootUserId, Map<String,Object> variables,String tenantId);
 
 
 }

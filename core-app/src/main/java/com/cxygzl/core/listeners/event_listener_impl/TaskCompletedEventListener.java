@@ -13,7 +13,7 @@ import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
 import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.BizHttpUtil;
-import com.cxygzl.core.utils.NodeUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
@@ -63,7 +63,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         String processDefinitionId = task.getProcessDefinitionId();
         //流程id
         String tenantId = task.getTenantId();
-        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -77,7 +77,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
 
 
-        processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId, flowId,
+        processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
                 processInstanceId, tenantId));
 
         String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);

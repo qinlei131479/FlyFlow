@@ -70,7 +70,7 @@ public interface EventListenerStrategy {
             processInstanceNodeRecordParamDto.setFlowUniqueId(s);
         } else {
 
-            String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(activityId, flowId,
+            String flowUniqueId = com.cxygzl.core.utils.FlowableUtils.getFlowUniqueId(activityId, flowId,
                     processInstanceId, tenantId);
 
             processInstanceNodeRecordParamDto.setFlowUniqueId(flowUniqueId);

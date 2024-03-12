@@ -277,7 +277,7 @@ public interface NodeStrategy {
 
 
         Set<String> userIdSet = processInstanceAssignUserRecordList.stream().map(w -> w.getUserId()).collect(Collectors.toSet());
-        if (CollUtil.isEmpty(userIdSet) && node.getId().equals(ProcessInstanceConstant.VariableKey.STARTER)) {
+        if (CollUtil.isEmpty(userIdSet) && node.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
 
             IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();

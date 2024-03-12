@@ -29,7 +29,7 @@ public class NodeUtil {
             return;
         }
 
-        if (((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) ||
+        if (((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) ||
                 (StrUtil.equals(nodeId, node.getId()))) && StrUtil.isBlank(node.getExecutionId())) {
             node.setExecutionId(executionId);
             node.setFlowUniqueId(flowUniqueId);
@@ -561,7 +561,7 @@ public class NodeUtil {
 
 
         if (((StrUtil.contains(parentId, node.getId()) &&
-                StrUtil.startWith(parentId, ProcessInstanceConstant.VariableKey.STARTER)
+                StrUtil.startWith(parentId, ProcessInstanceConstant.VariableKey.START_NODE)
         ) || (StrUtil.equals(parentId, node.getId()))) && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
             node.setChildNode(c);
             Node finalChildrenNode = getFinalChildrenNode(c);

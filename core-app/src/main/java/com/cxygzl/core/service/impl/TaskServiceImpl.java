@@ -19,7 +19,7 @@ import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.cmd.InjectRevokeGatewayCmd;
 import com.cxygzl.core.service.ITaskService;
 import com.cxygzl.core.utils.ExecutionUtil;
-import com.cxygzl.core.utils.NodeUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import com.cxygzl.core.vo.TaskCommentDto;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
@@ -553,14 +553,12 @@ public class TaskServiceImpl implements ITaskService {
         // 当前任务 task
         String targetKey = taskParamDto.getTargetNodeId();
 
-        if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.STARTER)) {
+        if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.START_NODE)) {
             targetKey = StrUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(executionId,
                     ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
-//        runtimeService.setVariables(task.getExecutionId(), taskParamDto.getParamMap());
         runtimeService.setVariable(executionId, StrUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
-//        runtimeService.setVariable(task.getExecutionId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
         runtimeService.setVariableLocal(executionId, ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.REJECT.getValue());
 
@@ -625,7 +623,7 @@ public class TaskServiceImpl implements ITaskService {
 
         // 当前任务 task
 
-        if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.STARTER)) {
+        if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.START_NODE)) {
             targetKey = StrUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(processInstanceId,
                     ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
@@ -798,7 +796,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //流程id
-        String flowId = NodeUtil.getFlowId(processDefinitionId, TenantUtil.get());
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
 
         Map<String, Object> variableAll = new HashMap<>();
 

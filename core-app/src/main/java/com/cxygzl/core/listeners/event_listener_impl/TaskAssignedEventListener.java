@@ -8,7 +8,6 @@ import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import com.cxygzl.common.dto.flow.HttpSetting;
 import com.cxygzl.common.dto.flow.Listener;
 import com.cxygzl.common.dto.flow.Node;
-import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.third.MessageDto;
 import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
@@ -16,7 +15,6 @@ import com.cxygzl.core.listeners.EventListenerStrategy;
 import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.BizHttpUtil;
 import com.cxygzl.core.utils.FlowableUtils;
-import com.cxygzl.core.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
@@ -75,7 +73,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
         String processDefinitionId = task.getProcessDefinitionId();
         //流程id
-        String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId, task.getTenantId());
+        String flowId = com.cxygzl.core.utils.FlowableUtils.getFlowId(processDefinitionId, task.getTenantId());
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -86,7 +84,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
 
 
-        processInstanceAssignUserRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(nodeId, flowId,
+        processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
                 processInstanceId, task.getTenantId()));
 
 
@@ -108,25 +106,16 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
 
         Map<String, Object> variables = taskEntity.getVariables();
-
-        //发起人
-        Object rootUserObj = variables.get(ProcessInstanceConstant.VariableKey.STARTER);
-        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
-
-        //获取流程名称
-        String flowName = FlowableUtils.getFlowName(processDefinitionId);
+        String tenantId = taskEntity.getTenantId();
 
 
         String taskId = taskEntity.getId();
-        String tenantId = taskEntity.getTenantId();
         MessageDto messageDto = MessageDto.builder()
                 .userId(assignee)
                 .flowId(flowId)
                 .processInstanceId(processInstanceId)
 
-                .title("您有一条待办任务")
-                .content(StrUtil.format("[{}]提交的任务[{}]需要您来处理，请及时查看", rootUser.getName(),
-                        flowName))
+
                 .bizUniqueId(taskId)
                 .tenantId(tenantId)
                 .param(JsonUtil.toJSONString(variables))

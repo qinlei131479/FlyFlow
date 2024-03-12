@@ -2,7 +2,6 @@ package com.cxygzl.core.node.impl;
 
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.flow.Node;
-import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.core.node.AssignUserStrategy;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -17,7 +16,7 @@ import java.util.Map;
 @Component
 public class AssignSystemRefuseStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
+    public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
         return new ArrayList<>();
     }
 

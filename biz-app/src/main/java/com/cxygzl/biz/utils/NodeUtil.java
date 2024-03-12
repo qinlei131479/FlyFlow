@@ -37,9 +37,9 @@ public class NodeUtil {
      * @return
      */
     public static List<String> getFinalNodeIdList(String nodeId) {
-        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) {
-            return CollUtil.newArrayList(ProcessInstanceConstant.VariableKey.STARTER, StrUtil.format("{}_user_task",
-                    ProcessInstanceConstant.VariableKey.STARTER));
+        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
+            return CollUtil.newArrayList(ProcessInstanceConstant.VariableKey.START_NODE, StrUtil.format("{}_user_task",
+                    ProcessInstanceConstant.VariableKey.START_NODE));
 
         }
         return CollUtil.newArrayList(nodeId);

@@ -10,7 +10,6 @@ import com.cxygzl.common.dto.FlowSettingDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.TaskDto;
 import com.cxygzl.common.dto.flow.Node;
-import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.flow.SameAsStarter;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.utils.JsonUtil;
@@ -84,9 +83,7 @@ public class MultiInstanceHandler {
         String tenantId = execution.getTenantId();
 
         //发起人
-        Object rootUserObj = execution.getVariable(ProcessInstanceConstant.VariableKey.STARTER);
-        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
-        String rootUserId = rootUser.getId();
+        String rootUserId = FlowableUtils.getStartUserId(execution);
 
         //节点数据
         Node node = nodeDataStoreHandler.getNode(flowId, nodeId, tenantId);
@@ -96,7 +93,7 @@ public class MultiInstanceHandler {
 
             Integer assignedType = node.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUser,
+            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
 
             //处理发起人和审批人一致的问题
@@ -137,7 +134,7 @@ public class MultiInstanceHandler {
                 }
             }
             //处理是否去重的问题
-            String flowUniqueId = com.cxygzl.core.utils.NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
+            String flowUniqueId = com.cxygzl.core.utils.FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
 
             FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, entity.getTenantId()).getData();
             FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
@@ -158,7 +155,8 @@ public class MultiInstanceHandler {
                         if (distinct.getValue().intValue() == ProcessInstanceConstant.ProcessSettingDistinctValueClass.CONTINUED) {
                             //判断上一个节点是否是审批节点 并且 也是同一个人
 
-                            Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId, ProcessInstanceConstant.VariableKey.STARTER, tenantId);
+                            Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId,
+                                    START_NODE, tenantId);
 
                             List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
                             log.info("上级所有的节点：{}", parentNodeUntilRoot.stream().map(w -> w.getId()).collect(Collectors.toList()));
@@ -259,11 +257,10 @@ public class MultiInstanceHandler {
 
         List<String> assignList = new ArrayList<>();
 
+        String startUserId = FlowableUtils.getStartUserId(execution);
 
-        //发起人
-        Object rootUserObj = execution.getVariable(ProcessInstanceConstant.VariableKey.STARTER);
-        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
-        assignList.add(rootUser.getId());
+
+        assignList.add(startUserId);
 
         return assignList;
 

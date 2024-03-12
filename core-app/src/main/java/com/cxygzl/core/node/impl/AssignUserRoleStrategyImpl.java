@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Component
 public class AssignUserRoleStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
+    public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
 
         List<String> assignList=new ArrayList<>();

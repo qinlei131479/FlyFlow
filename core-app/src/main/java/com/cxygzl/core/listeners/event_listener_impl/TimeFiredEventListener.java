@@ -1,6 +1,5 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.cxygzl.common.constants.MessageTypeEnum;
@@ -9,14 +8,12 @@ import com.cxygzl.common.constants.NodeTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.flow.ExpireSetting;
 import com.cxygzl.common.dto.flow.Node;
-import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.third.MessageDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
 import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.BizHttpUtil;
 import com.cxygzl.core.utils.FlowableUtils;
-import com.cxygzl.core.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowNode;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -24,7 +21,6 @@ import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl;
-import org.flowable.engine.runtime.Execution;
 import org.flowable.job.service.impl.persistence.entity.JobEntityImpl;
 import org.flowable.task.api.Task;
 import org.springframework.beans.factory.InitializingBean;
@@ -63,15 +59,11 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
         String processDefinitionId = e.getProcessDefinitionId();
         String tenantId = jobEntity.getTenantId();
         //流程id
-        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
-        //58b70a0a-aa45-11ee-818d-366f243011ad
-        String correlationId = jobEntity.getCorrelationId();
-        Execution execution = runtimeService.createExecutionQuery().executionTenantId(tenantId)
-                .activityId(correlationId).singleResult();
 
         //获取对应的节点id  非定时器的
 
@@ -86,8 +78,6 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
 
         TaskService taskService = SpringUtil.getBean(TaskService.class);
 
-        //获取流程名称
-        String flowName = FlowableUtils.getFlowName(processDefinitionId);
 
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
@@ -133,18 +123,14 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                             Map<String, Object> processVariables = runtimeService.getVariables(task.getExecutionId());
 
                             //发起人
-                            Object rootUserObj = processVariables.get(ProcessInstanceConstant.VariableKey.STARTER);
-                            NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+
 
                             MessageDto messageDto = MessageDto.builder()
                                     .userId(task.getAssignee())
                                     .flowId(flowId)
                                     .processInstanceId(processInstanceId)
 
-                                    .title("任务超时提醒")
-                                    .content(StrUtil.format("[{}]提交给您的的任务[{}]已超时，请及时处理",
-                                            rootUser.getName(),
-                                            flowName))
+
                                     .bizUniqueId(task.getId())
                                     .tenantId(tenantId)
                                     .param(JsonUtil.toJSONString(processVariables))

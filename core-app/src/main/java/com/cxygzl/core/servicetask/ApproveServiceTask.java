@@ -74,7 +74,7 @@ public class ApproveServiceTask implements JavaDelegate {
                         targetKey = refuse.getNodeId();
                     }
                 }
-                if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.STARTER)) {
+                if (StrUtil.equals(targetKey, START_NODE)) {
                     targetKey = StrUtil.format("{}_user_task", targetKey);
                     runtimeService.setVariable(execution.getId(),
                             ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);

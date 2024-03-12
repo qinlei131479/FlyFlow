@@ -283,13 +283,13 @@ public class BaseServiceImpl implements IBaseService {
                         paramMap.get(ProcessInstanceConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
                 Object rejectStarterNode = paramMap.get(ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE);
                 disableSelectUser =
-                        (!StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) //不是发起人节点
+                        (!StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) //不是发起人节点
                                 ||
                                 (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));//!
 
                 List<String> list = selectUserNodeIdMap.get(nodeId);
-                if (CollUtil.isEmpty(list) && StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) {
-                    list = selectUserNodeIdMap.get(ProcessInstanceConstant.VariableKey.STARTER);
+                if (CollUtil.isEmpty(list) && StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
+                    list = selectUserNodeIdMap.get(ProcessInstanceConstant.VariableKey.START_NODE);
                 }
                 if (CollUtil.isNotEmpty(list)) {
 
@@ -317,7 +317,7 @@ public class BaseServiceImpl implements IBaseService {
         } else {
             //发起节点
 
-            List<String> list = selectUserNodeIdMap.get(ProcessInstanceConstant.VariableKey.STARTER);
+            List<String> list = selectUserNodeIdMap.get(ProcessInstanceConstant.VariableKey.START_NODE);
             if (CollUtil.isNotEmpty(list)) {
                 disableSelectUser = list.isEmpty();
                 selectUserNodeIdList.addAll(list);
@@ -433,8 +433,8 @@ public class BaseServiceImpl implements IBaseService {
         }
         //当前节点数据
         String nodeId = taskResultDto.getNodeId();
-        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) {
-            nodeId = ProcessInstanceConstant.VariableKey.STARTER;
+        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
+            nodeId = ProcessInstanceConstant.VariableKey.START_NODE;
         }
         String nodeDataJson =
                 processNodeDataService.getNodeData(flowId, nodeId).getData();

@@ -10,7 +10,6 @@ import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.FlowableUtils;
-import com.cxygzl.core.utils.NodeUtil;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.ServiceTask;
@@ -77,7 +76,7 @@ public class SignContractServiceTask implements JavaDelegate {
                     List<ContractInfo> dataList = new ArrayList();
 
 
-                    String flowUniqueId = NodeUtil.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
+                    String flowUniqueId = FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
                     for (HistoricActivityInstance historicActivityInstance : list) {
                         String taskId = historicActivityInstance.getTaskId();
 

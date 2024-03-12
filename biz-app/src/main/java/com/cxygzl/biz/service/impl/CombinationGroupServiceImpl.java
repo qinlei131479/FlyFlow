@@ -646,7 +646,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
             variableQueryParamDto.setExecutionId(record.getProcessInstanceId());
             Map<String, Object> paramMap = CoreHttpUtil.queryVariables(variableQueryParamDto).getData();
-            List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), ProcessInstanceConstant.VariableKey.STARTER,
+            List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), ProcessInstanceConstant.VariableKey.START_NODE,
                     paramMap);
             record.setFormValueShowList(formValueShowList);
 
@@ -754,7 +754,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                 Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().get();
 
-                List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), ProcessInstanceConstant.VariableKey.STARTER, JsonUtil.parseObject(record.getFormData(), new JsonUtil.TypeReference<Map<String, Object>>() {
+                List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), ProcessInstanceConstant.VariableKey.START_NODE, JsonUtil.parseObject(record.getFormData(), new JsonUtil.TypeReference<Map<String, Object>>() {
                 }));
 
                 record.setFormValueShowList(formValueShowList);

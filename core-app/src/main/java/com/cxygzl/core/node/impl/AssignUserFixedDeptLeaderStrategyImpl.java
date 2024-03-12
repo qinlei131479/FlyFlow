@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @Component
 public class AssignUserFixedDeptLeaderStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
+    public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
         Set<String> userIdList = new HashSet<>();
 

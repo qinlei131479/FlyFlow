@@ -126,9 +126,11 @@ public class ProcessInstanceConstant {
         public static final String HTTP_HEADER_TENANT_ID_KEY="Cxygzl-Tenant-Id";
 
         //系统编码
-        public static final String SYS_CODE = "cxygzl";
+        public static final String SYS_CODE = "flyflow";
         //发起人
-        public static final String STARTER = "root";
+        public static final String STARTER_USER = "rootUser";
+        //发起人节点
+        public static final String START_NODE = "root";
         //流程编号
         public static final String PROCESS_INSTANCE_CODE = "processInstanceCode";
         //结束
@@ -161,8 +163,6 @@ public class ProcessInstanceConstant {
 
         //节点跳转的key
         public static final String NODE_JUMP_KEY = "{}_parent_id";
-        //流程id
-        public static final String FLOW_ID = "flowDefinitionId";
 
         //委派的状态
         public static final String PENDING = "PENDING";

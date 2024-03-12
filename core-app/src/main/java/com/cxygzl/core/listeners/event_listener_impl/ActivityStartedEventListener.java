@@ -3,7 +3,7 @@ package com.cxygzl.core.listeners.event_listener_impl;
 import com.cxygzl.common.dto.ProcessInstanceNodeRecordParamDto;
 import com.cxygzl.core.listeners.EventListenerStrategy;
 import com.cxygzl.core.utils.BizHttpUtil;
-import com.cxygzl.core.utils.NodeUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -66,7 +66,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
-        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
 
         saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(),tenantId );

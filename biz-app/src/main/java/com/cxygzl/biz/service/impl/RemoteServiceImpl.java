@@ -13,6 +13,7 @@ import com.cxygzl.biz.entity.*;
 import com.cxygzl.biz.form.FormStrategyFactory;
 import com.cxygzl.biz.service.*;
 import com.cxygzl.biz.utils.DataUtil;
+import com.cxygzl.common.constants.MessageTypeEnum;
 import com.cxygzl.common.constants.TaskTypeEnum;
 import com.cxygzl.common.dto.ProcessInstanceParamDto;
 import com.cxygzl.common.dto.*;
@@ -101,15 +102,35 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R saveMessage(MessageDto messageDto) {
 
-
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .one();
+
         String userId = processInstanceRecord.getUserId();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
-        messageDto.setStartUserId(processInstanceRecord.getUserId());
+        if(StrUtil.equals(MessageTypeEnum.TODO_TASK.getType(),messageDto.getType())){
+
+            messageDto.setTitle(StrUtil.format("[{}]提交的“{}”待您处理",userDto.getName(),processInstanceRecord.getName()));
+            messageDto.setContent(StrUtil.format("[{}]提交的任务[{}]需要您来处理，请及时查看", userDto.getName(),
+                    processInstanceRecord.getName()));
+
+
+        }
+
+        if(StrUtil.equals(MessageTypeEnum.EXPIRED_TASK.getType(),messageDto.getType())){
+
+            messageDto.setTitle(StrUtil.format("任务超时提醒"));
+            messageDto.setContent(StrUtil.format("[{}]提交给您的的任务[{}]已超时，请及时处理",
+                    userDto.getName(),
+                    processInstanceRecord.getName()));
+
+
+        }
+
+
+        messageDto.setStartUserId(userId);
         messageDto.setStartUserName(userDto.getName());
         messageDto.setFlowName(processInstanceRecord.getName());
         messageDto.setGroupName(processInstanceRecord.getGroupName());

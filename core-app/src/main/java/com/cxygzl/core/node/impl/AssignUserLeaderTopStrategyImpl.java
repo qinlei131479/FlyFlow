@@ -5,7 +5,6 @@ import cn.hutool.core.util.StrUtil;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.flow.Node;
-import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.core.node.AssignUserStrategy;
 import com.cxygzl.core.utils.BizHttpUtil;
@@ -26,14 +25,14 @@ import java.util.Map;
 @Component
 public class AssignUserLeaderTopStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
+    public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
         List<String> userIdList = new ArrayList<>();
 
 
         //去获取主管
 
-        R<List<com.cxygzl.common.dto.third.DeptDto>> r = BizHttpUtil.queryParentDepListByUserId((rootUser.getId()), tenantId);
+        R<List<com.cxygzl.common.dto.third.DeptDto>> r = BizHttpUtil.queryParentDepListByUserId(rootUserId, tenantId);
 
         List<com.cxygzl.common.dto.third.DeptDto> deptDtoList = r.getData();
 

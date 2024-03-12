@@ -56,7 +56,7 @@ public class RouteServiceTask implements JavaDelegate {
 
                 //判断发起人
                 String targetKey = routeNode.getNodeId();
-                if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.STARTER)) {
+                if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.START_NODE)) {
                     targetKey = StrUtil.format("{}_user_task", targetKey);
                     runtimeService.setVariable(execution.getId(),
                             ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);

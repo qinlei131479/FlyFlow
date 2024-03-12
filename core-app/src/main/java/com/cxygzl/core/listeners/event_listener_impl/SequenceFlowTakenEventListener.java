@@ -9,7 +9,7 @@ import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
 import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.BizHttpUtil;
-import com.cxygzl.core.utils.NodeUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -51,7 +51,7 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
         String activityId = e.getId();
         String processInstanceId = e.getProcessInstanceId();
         String processDefinitionId = e.getProcessDefinitionId();
-        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
@@ -71,7 +71,7 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
             processInstanceNodeRecordParamDto.setNodeId(activityId);
 //        processInstanceNodeRecordParamDto.setFromNodeId();
             processInstanceNodeRecordParamDto.setParentNodeId(MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId)));
-            processInstanceNodeRecordParamDto.setFlowUniqueId(NodeUtil.getFlowUniqueId(activityId,flowId,
+            processInstanceNodeRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(activityId,flowId,
                     processInstanceId, tenantId));
 
 

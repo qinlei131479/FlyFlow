@@ -598,8 +598,8 @@ public class FormServiceImpl implements IFormService {
 
         //当前节点数据
         String nodeId = taskResultDto.getNodeId();
-        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) {
-            nodeId = ProcessInstanceConstant.VariableKey.STARTER;
+        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
+            nodeId = ProcessInstanceConstant.VariableKey.START_NODE;
         }
 
         Node node = nodeDataService.getNode(flowId, nodeId).getData();

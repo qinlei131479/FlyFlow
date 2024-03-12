@@ -58,8 +58,8 @@ public class ProcessNodeDataServiceImpl extends ServiceImpl<ProcessNodeDataMappe
     @Override
     public R<String> getNodeData(String flowId, String nodeId) {
         //发起人用户任务
-        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.STARTER)) {
-            nodeId = ProcessInstanceConstant.VariableKey.STARTER;
+        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
+            nodeId = ProcessInstanceConstant.VariableKey.START_NODE;
         }
 
         String tenantId = TenantUtil.get();

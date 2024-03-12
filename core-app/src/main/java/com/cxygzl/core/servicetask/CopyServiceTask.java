@@ -1,13 +1,12 @@
 package com.cxygzl.core.servicetask;
 
-import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.ProcessInstanceCopyDto;
 import com.cxygzl.common.dto.flow.Node;
-import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.node.AssignUserStrategyFactory;
 import com.cxygzl.core.node.NodeDataStoreFactory;
 import com.cxygzl.core.utils.BizHttpUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
@@ -31,16 +30,15 @@ public class CopyServiceTask implements JavaDelegate {
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
 //发起人
-        Object rootUserObj = execution.getVariable(ProcessInstanceConstant.VariableKey.STARTER);
-        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
-        String rootUserId = rootUser.getId();
+        String rootUserId = FlowableUtils.getStartUserId(execution);
+
         if (node != null) {
 
             Map<String, Object> variables = execution.getVariables();
 
             Integer assignedType = node.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUser,
+            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
 
 
@@ -49,7 +47,7 @@ public class CopyServiceTask implements JavaDelegate {
                 //发送抄送任务
                 ProcessInstanceCopyDto processInstanceCopyDto = new ProcessInstanceCopyDto();
                 processInstanceCopyDto.setNodeTime(new Date());
-                processInstanceCopyDto.setStartUserId((rootUser.getId()));
+                processInstanceCopyDto.setStartUserId(rootUserId);
                 processInstanceCopyDto.setFlowId(flowId);
                 processInstanceCopyDto.setProcessInstanceId(execution.getProcessInstanceId());
                 processInstanceCopyDto.setNodeId(nodeId);

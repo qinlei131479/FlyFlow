@@ -6,16 +6,15 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.FlowSettingDto;
 import com.cxygzl.common.dto.ProcessInstanceRecordParamDto;
 import com.cxygzl.common.dto.flow.HttpSetting;
 import com.cxygzl.common.dto.flow.HttpSettingData;
-import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
 import com.cxygzl.core.utils.BizHttpUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -70,14 +69,10 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
 
             redisTemplate.opsForZSet().add(StrUtil.format("flow_unique_id_{}", entity.getProcessInstanceId()), StrUtil.format(
-                            "{}||||{}", STARTER, s),
+                            "{}||||{}", START_NODE, s),
                     System.currentTimeMillis());
 
 
-            execution.setVariable(FLOW_ID, flowId);
-//                //判断整体流程默认是通过
-//                execution.setVariable(StrUtil.format("{}_{}", flowId, APPROVE_RESULT),
-//                        ProcessInstanceConstant.ApproveResult.OK);
             if (StrUtil.isNotBlank(nestedProcessInstanceId)) {
                 //子流程发起人处理表单
                 execution.setVariable(SUB_PROCESS_STARTER_NODE, true);
@@ -88,15 +83,14 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
         String processInstanceId = flowableProcessStartedEvent.getProcessInstanceId();
 
-        Object variable = execution.getVariable(
-                ProcessInstanceConstant.VariableKey.STARTER);
-        String startUserId = (JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class).get(0).getId());
+        String startUserId = FlowableUtils.getStartUserId(execution);
+
+
+
+        log.info("发起人id：{}",startUserId);
 
 
         Map<String, Object> variables = execution.getVariables();
-        log.info("流程开始了变量是：{}", JsonUtil.toJSONString(variables));
-
-
         FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, execution.getTenantId()).getData();
         String tenantId = entity.getTenantId();
         {
@@ -156,7 +150,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                 if (frontNotify != null && frontNotify.getEnable()) {
 
                     String result = HttpUtil.flowExtenstionHttpRequest(frontNotify, variables, flowId,
-                            processInstanceId, null, null, Dict.create().set(STARTER, startUserId), tenantId);
+                            processInstanceId, null, null, Dict.create().set(STARTER_USER, startUserId), tenantId);
 
 
                     if (StrUtil.isNotBlank(result)) {

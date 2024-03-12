@@ -10,7 +10,7 @@ import com.cxygzl.common.utils.HttpUtil;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
 import com.cxygzl.core.utils.BizHttpUtil;
-import com.cxygzl.core.utils.NodeUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -55,7 +55,7 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
         String processInstanceId = e.getProcessInstanceId();
 
         String processDefinitionId = e.getProcessDefinitionId();
-        String flowId = NodeUtil.getFlowId(processDefinitionId, tenantId);
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
         Map<String, Object> variables = runtimeService.getVariables(processInstanceId);

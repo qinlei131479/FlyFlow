@@ -9,7 +9,7 @@ import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.*;
 import com.cxygzl.common.utils.TenantUtil;
 import com.cxygzl.core.service.IFlowService;
-import com.cxygzl.core.utils.NodeUtil;
+import com.cxygzl.core.utils.FlowableUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -346,7 +346,7 @@ public class FlowController {
 
             String processDefinitionId = instance.getProcessDefinitionId();
             //流程id
-            String flowId = com.cxygzl.core.utils.NodeUtil.getFlowId(processDefinitionId, TenantUtil.get());
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
 
 
             TaskDto taskDto = new TaskDto();
@@ -406,7 +406,7 @@ public class FlowController {
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = NodeUtil.getFlowId(processDefinitionId, TenantUtil.get());
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
 
             taskDto.setFlowId(flowId);
             taskDtoList.add(taskDto);
@@ -457,7 +457,7 @@ public class FlowController {
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = NodeUtil.getFlowId(processDefinitionId, TenantUtil.get());
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
 
 
             TaskDto taskDto = new TaskDto();

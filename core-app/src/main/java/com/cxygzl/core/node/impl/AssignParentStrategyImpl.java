@@ -6,7 +6,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.flow.Node;
-import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.third.UserDto;
 import com.cxygzl.core.node.AssignUserStrategy;
 import com.cxygzl.core.utils.BizHttpUtil;
@@ -26,9 +25,9 @@ import java.util.Map;
 @Component
 public class AssignParentStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
-    public List<String> handle(Node node, NodeUser rootUser, Map<String, Object> variables, String tenantId) {
+    public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
-        Map<String, Object> data = BizHttpUtil.queryUserInfo(rootUser.getId(),tenantId ).getData();
+        Map<String, Object> data = BizHttpUtil.queryUserInfo(rootUserId,tenantId ).getData();
         UserDto userDto = BeanUtil.mapToBean(data, UserDto.class, true, CopyOptions.create());
 
         String parentId = userDto.getParentId();

@@ -1038,7 +1038,7 @@ public class ModelUtil {
                 {
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("target");
-                    e1.setValue(ProcessInstanceConstant.VariableKey.STARTER);
+                    e1.setValue(ProcessInstanceConstant.VariableKey.STARTER_USER);
                     value1.add(e1);
                 }
 
@@ -1047,7 +1047,7 @@ public class ModelUtil {
                 if (node.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.MAIN) {
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("source");
-                    e1.setValue(ProcessInstanceConstant.VariableKey.STARTER);
+                    e1.setValue(ProcessInstanceConstant.VariableKey.STARTER_USER);
                     value1.add(e1);
                 }
 
