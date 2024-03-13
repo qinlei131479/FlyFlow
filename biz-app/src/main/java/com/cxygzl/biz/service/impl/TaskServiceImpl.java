@@ -131,7 +131,7 @@ public class TaskServiceImpl implements ITaskService {
 
         //判断任务是否是合同 如果是合同 不能提交
         R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
-        if(!re.isOk()){
+        if (!re.isOk()) {
             return R.fail(re.getMsg());
         }
         TaskResultDto taskResultDto = re.getData();
@@ -153,7 +153,7 @@ public class TaskServiceImpl implements ITaskService {
             List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
             //查询流程里的变量
             R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskParamDto.getTaskId(), null);
-            if(!variRe.isOk()){
+            if (!variRe.isOk()) {
                 return R.fail(variRe.getMsg());
             }
             Map<String, Object> variablesData = variRe.getData();
@@ -341,7 +341,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         Node node = NodeUtil.getNode(rootNode, nodeId, true);
-        if(node.getType()!=NodeTypeEnum.SIGN_CONTRACT.getValue()){
+        if (node.getType() != NodeTypeEnum.SIGN_CONTRACT.getValue()) {
             return R.fail("非合同节点，不能查询");
         }
 
@@ -742,7 +742,40 @@ public class TaskServiceImpl implements ITaskService {
 
         } else {
             //经过网关
-            NodeUtil.handleChildrenAfterJump(currentProcessRootNode, nodeQueryVO.getGatewayId(), currentNode);
+            //这里要做个判断 因为排他网关 已经删除了网关节点了 所以找不到 要单独处理下
+            //从原始组织上找到排他网关下级的所有节点
+            String parentNodeId = nodeQueryVO.getGatewayId();
+            if (nodeQueryVO.getGatewayType() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue().intValue()) {
+
+                String flowId = processInstanceRecord.getFlowId();
+                Process byFlowId = processService.getByFlowId(flowId);
+                Node node = JsonUtil.parseObject(byFlowId.getProcess(), Node.class);
+                List<Node> oriChildrenNodeList = NodeUtil.getBranchChildrenNodeList(node, nodeQueryVO.getGatewayId(),
+                      null, false);
+
+
+                //找到当前重构后的节点树上 后面所有的节点
+                List<Node> childrenNodeList = NodeUtil.getChildrenNodeList(currentProcessRootNode,
+                        currentNode.getId(), processInstanceNodeRecord.getExecutionId(), false);
+
+
+                for (Node n : childrenNodeList) {
+                    if(StrUtil.equals(n.getId(),currentNode.getId())){
+                        continue;
+                    }
+                    if (NodeTypeEnum.getByValue(n.getType()).getBranch()) {
+                        break;
+                    }
+                    Node matchNode = oriChildrenNodeList.stream().filter(w -> StrUtil.equals(w.getId(), n.getId())).findFirst().orElse(null);
+                    if (matchNode == null) {
+                        break;
+                    }
+                    parentNodeId = matchNode.getId();
+                }
+                log.info("匹配的节点id：{}",parentNodeId);
+            }
+
+            NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, currentNode);
             redisTemplate.opsForValue().set(StrUtil.format("revoke_process_temp_{}_{}",
                     processInstanceNodeRecord.getProcessInstanceId(),
                     processInstanceNodeRecord.getNodeId()
@@ -828,7 +861,7 @@ public class TaskServiceImpl implements ITaskService {
     public R getTask(String taskId) {
         String userId = StpUtil.getLoginIdAsString();
         R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
-        if(!r.isOk()){
+        if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
         TaskResultDto taskResultDto = r.getData();

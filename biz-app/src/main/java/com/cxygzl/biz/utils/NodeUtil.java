@@ -313,6 +313,7 @@ public class NodeUtil {
                 //分支
                 nodeQueryVO.setContainGateway(true);
                 nodeQueryVO.setGatewayId(list.get(0).getNodeId());
+                nodeQueryVO.setGatewayType(nodeType);
 
                 NextNodeQueryVO nodeQueryVO1 = queryNextNode(instanceNodeRecord.getProcessInstanceId(),
                         instanceNodeRecord.getNodeId(), instanceNodeRecord.getStartTime());

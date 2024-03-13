@@ -205,31 +205,27 @@ public class NodeUtil {
     }
 
     /**
-     * 获取自己节点列表
+     * 获取子级节点列表
      *
-     * @param node
-     * @param nodeId
+     * @param node        节点
+     * @param nodeId      当前节点
+     * @param executionId 执行id
+     * @param match
      * @return
      */
-    public static List<Node> getChildrenNodeList(Node node, String nodeId) {
+    public static List<Node> getChildrenNodeList(Node node, String nodeId, String executionId,boolean match) {
         List<Node> nodeList = new ArrayList<>();
         if (!isNode(node)) {
             return nodeList;
         }
-        Node childNode = node.getChildNode();
 
-        if (StrUtil.equals(node.getId(), nodeId)) {
+        //判断节点id 如果有执行id 判断执行id
+        if ((StrUtil.equals(node.getId(), nodeId) && (StrUtil.isNotBlank(executionId) ?
+                StrUtil.equals(node.getExecutionId(), executionId) : true))||match) {
 
             nodeList.add(node);
-            while (true) {
-                if (isNode(childNode)) {
-                    nodeList.add(childNode);
-                    childNode = childNode.getChildNode();
-                } else {
-                    break;
-                }
-            }
-            return nodeList;
+
+            match=true;
         }
 
 
@@ -242,16 +238,82 @@ public class NodeUtil {
             for (Node branch : branchs) {
                 Node children = branch.getChildNode();
 
-                List<Node> c = getChildrenNodeList(children, nodeId);
-                if (CollUtil.isNotEmpty(c)) {
-                    return c;
-                }
+                List<Node> c = getChildrenNodeList(children, nodeId, executionId, match);
+                nodeList.addAll(c);
+
 
             }
         }
+        Node childNode = node.getChildNode();
 
-        return getChildrenNodeList(childNode, nodeId);
 
+        List<Node> childrenNodeList = getChildrenNodeList(childNode, nodeId, executionId, match);
+        nodeList.addAll(childrenNodeList);
+        return nodeList;
+    }
+
+
+    /**
+     * 获取分支子级节点列表(不包括匹配的节点的分支的childnode)
+     *
+     * @param node        节点
+     * @param nodeId      当前节点
+     * @param executionId 执行id
+     * @param match
+     * @return
+     */
+    public static List<Node> getBranchChildrenNodeList(Node node, String nodeId, String executionId,boolean match) {
+        List<Node> nodeList = new ArrayList<>();
+        if (!isNode(node)) {
+            return nodeList;
+        }
+
+        Integer type = node.getType();
+        //判断节点id 如果有执行id 判断执行id
+        if (((StrUtil.equals(node.getId(), nodeId) && (StrUtil.isNotBlank(executionId) ?
+                StrUtil.equals(node.getExecutionId(), executionId) : true))||match)&&NodeTypeEnum.getByValue(type).getBranch()) {
+
+
+            match=true;
+
+
+            //条件分支
+            List<Node> branchs = node.getConditionNodes();
+            for (Node branch : branchs) {
+                Node children = branch.getChildNode();
+
+                List<Node> c = getBranchChildrenNodeList(children, nodeId, executionId, match);
+                nodeList.addAll(c);
+
+
+            }
+            return nodeList;
+        }
+        if(match){
+            nodeList.add(node);
+        }
+
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+
+            //条件分支
+            List<Node> branchs = node.getConditionNodes();
+            for (Node branch : branchs) {
+                Node children = branch.getChildNode();
+
+                List<Node> c = getBranchChildrenNodeList(children, nodeId, executionId, match);
+                nodeList.addAll(c);
+
+
+            }
+        }
+        Node childNode = node.getChildNode();
+
+
+        List<Node> childrenNodeList = getBranchChildrenNodeList(childNode, nodeId, executionId, match);
+        nodeList.addAll(childrenNodeList);
+        return nodeList;
     }
 
     /**
@@ -551,19 +613,21 @@ public class NodeUtil {
     /**
      * 节点跳转之后处理子级
      *
-     * @param node
+     * @param rootNode 根节点
+     * @param parentId 上级节点id
+     * @param c
      */
-    public static void handleChildrenAfterJump(Node node, String parentId, Node c) {
-        if (!isNode(node)) {
+    public static void handleChildrenAfterJump(Node rootNode, String parentId, Node c) {
+        if (!isNode(rootNode)) {
             return;
         }
-        Node childNode = node.getChildNode();
+        Node childNode = rootNode.getChildNode();
 
 
-        if (((StrUtil.contains(parentId, node.getId()) &&
+        if (((StrUtil.contains(parentId, rootNode.getId()) &&
                 StrUtil.startWith(parentId, ProcessInstanceConstant.VariableKey.START_NODE)
-        ) || (StrUtil.equals(parentId, node.getId()))) && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
-            node.setChildNode(c);
+        ) || (StrUtil.equals(parentId, rootNode.getId()))) && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
+            rootNode.setChildNode(c);
             Node finalChildrenNode = getFinalChildrenNode(c);
             if (finalChildrenNode.getType().intValue() != NodeTypeEnum.END.getValue()) {
                 finalChildrenNode.setChildNode(childNode);
@@ -571,8 +635,8 @@ public class NodeUtil {
             return;
         }
 
-        Integer type = node.getType();
-        List<Node> branchs = node.getConditionNodes();
+        Integer type = rootNode.getType();
+        List<Node> branchs = rootNode.getConditionNodes();
 
 
         if (NodeTypeEnum.getByValue(type).getBranch() && CollUtil.isNotEmpty(branchs)) {
@@ -656,10 +720,10 @@ public class NodeUtil {
      * 需要发起人选择用户的节点
      *
      * @param node
-     * @return  map key:其他节点 value：可以指定人员的节点
+     * @return map key:其他节点 value：可以指定人员的节点
      */
-    public static Map<String,List<String>> selectUserNodeId(Node node) {
-        Map<String,List<String>> map=new HashMap<>();
+    public static Map<String, List<String>> selectUserNodeId(Node node) {
+        Map<String, List<String>> map = new HashMap<>();
 
         if (!isNode(node)) {
             return map;
@@ -673,17 +737,16 @@ public class NodeUtil {
             Integer assignedType = node.getAssignedType();
 
             boolean selfSelect =
-                    assignedType == ProcessInstanceConstant.AssignedTypeClass.OTHER_NODE_SELECT
-                     ;
+                    assignedType == ProcessInstanceConstant.AssignedTypeClass.OTHER_NODE_SELECT;
             if (selfSelect) {
                 List<Node> fromOtherNodeList = node.getFromOtherNodeList();
                 for (Node s : fromOtherNodeList) {
                     List<String> list = map.get(s.getId());
-                    if(list==null){
-                        list=new ArrayList<>();
+                    if (list == null) {
+                        list = new ArrayList<>();
                     }
                     list.add(node.getId());
-                    map.put(s.getId(),list);
+                    map.put(s.getId(), list);
                 }
             }
         }
@@ -700,15 +763,15 @@ public class NodeUtil {
                 for (Map.Entry<String, List<String>> entry : cMap.entrySet()) {
                     String key = entry.getKey();
                     List<String> value = entry.getValue();
-                    if(CollUtil.isEmpty(value)){
+                    if (CollUtil.isEmpty(value)) {
                         continue;
                     }
                     List<String> list = map.get(key);
-                    if(list==null){
-                        map.put(key,value);
-                    }else{
+                    if (list == null) {
+                        map.put(key, value);
+                    } else {
                         list.addAll(value);
-                        map.put(key,list);
+                        map.put(key, list);
 
                     }
                 }
@@ -720,15 +783,15 @@ public class NodeUtil {
         for (Map.Entry<String, List<String>> entry : cMap.entrySet()) {
             String key = entry.getKey();
             List<String> value = entry.getValue();
-            if(CollUtil.isEmpty(value)){
+            if (CollUtil.isEmpty(value)) {
                 continue;
             }
             List<String> list = map.get(key);
-            if(list==null){
-                map.put(key,value);
-            }else{
+            if (list == null) {
+                map.put(key, value);
+            } else {
                 list.addAll(value);
-                map.put(key,list);
+                map.put(key, list);
 
             }
         }

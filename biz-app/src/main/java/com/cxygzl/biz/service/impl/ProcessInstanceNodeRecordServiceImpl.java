@@ -63,7 +63,6 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         String nodeId = processInstanceNodeRecordParamDto.getNodeId();
         String parentNodeId = processInstanceNodeRecordParamDto.getParentNodeId();
 
-        log.info("开始节点：{} - {} - {} -{}", processInstanceNodeRecordParamDto.getNodeId(), processInstanceNodeRecordParamDto.getNodeName(), processInstanceNodeRecordParamDto.getExecutionId(), processInstanceNodeRecordParamDto.getFlowUniqueId());
 
         {
             //判断是否存在同一个节点 执行中了
@@ -75,8 +74,6 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                     .eq(StrUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()),
                             ProcessInstanceNodeRecord::getTenantId,
                             processInstanceNodeRecordParamDto.getTenantId())
-//                    .eq(ProcessInstanceNodeRecord::getFlowUniqueId,
-//                            processInstanceNodeRecordParamDto.getFlowUniqueId())
                     .eq(ProcessInstanceNodeRecord::getExecutionId,
                             processInstanceNodeRecordParamDto.getExecutionId())
                     .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()).count();

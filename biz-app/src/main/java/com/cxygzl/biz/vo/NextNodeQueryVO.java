@@ -22,5 +22,9 @@ public class NextNodeQueryVO {
      * 如果包含网关 则第一个网关id
      */
     private String gatewayId;
+    /**
+     * 网关类型
+     */
+    private Integer gatewayType;
 
 }
