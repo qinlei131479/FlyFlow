@@ -98,6 +98,8 @@ fs:
 ##流程的数据api开关
 api:
   ori: local
+  http:
+    baseUrl: http://www.baidu.com/a/b/
 
 
 
