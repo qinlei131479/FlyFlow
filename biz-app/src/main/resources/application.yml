@@ -101,14 +101,6 @@ api:
 
 
 
-wx:
-  miniapp:
-    configs:
-      - appid: wx6f582e2a9fe367ca
-        secret: fc126e751fbd1f0c75432decbd3fb615
-        token: #微信小程序消息服务器配置的token
-        aesKey: #微信小程序消息服务器配置的EncodingAESKey
-        msgDataFormat: JSON
 ko-time:
   pointcut: execution(public * com.cxygzl.biz.controller.*.*(..))
   log-enable: false

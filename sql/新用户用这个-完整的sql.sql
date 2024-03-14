@@ -18,28 +18,6 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------
--- Table structure for weixin_user
--- ----------------------------
-DROP TABLE IF EXISTS `weixin_user`;
-CREATE TABLE `weixin_user`  (
-                                `id` bigint NOT NULL COMMENT 'id',
-                                `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-                                `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-                                `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '用户id',
-                                `union_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'union_id',
-                                `open_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'open_id',
-                                `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '手机号',
-                                `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                PRIMARY KEY (`id`) USING BTREE,
-                                INDEX `idx_id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '微信用户' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of weixin_user
--- ----------------------------
-
--- ----------------------------
 -- Table structure for user_role
 -- ----------------------------
 DROP TABLE IF EXISTS `user_role`;

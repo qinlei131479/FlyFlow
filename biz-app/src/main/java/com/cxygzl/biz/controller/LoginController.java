@@ -141,15 +141,6 @@ public class LoginController {
     }
 
 
-    /**
-     * 企业微信登录接口
-     * @param code 小程序获取的code
-     * @return
-     */
-    @GetMapping("loginAtQyWxMiniAppByCode")
-    public R loginAtQyWxMiniAppByCode(String code) {
-        return loginService.loginAtQyWxMiniAppByCode(code);
-    }
 
 
 

@@ -1,10 +1,8 @@
 package com.cxygzl.biz.service.impl;
 
-import cn.binarywang.wx.miniapp.api.WxMaService;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.useragent.UserAgent;
 import com.cxygzl.biz.api.ApiStrategyFactory;
@@ -12,9 +10,7 @@ import com.cxygzl.biz.constants.SecurityConstants;
 import com.cxygzl.biz.entity.User;
 import com.cxygzl.biz.service.ILoginService;
 import com.cxygzl.biz.service.IUserService;
-import com.cxygzl.biz.service.IWeixinUserService;
 import com.cxygzl.biz.utils.DingTalkHttpUtil;
-import com.cxygzl.biz.utils.WxCpHttpUtil;
 import com.cxygzl.biz.vo.UserBizVO;
 import com.cxygzl.common.constants.LoginPlatEnum;
 import com.cxygzl.common.constants.StatusEnum;
@@ -31,16 +27,12 @@ import javax.annotation.Resource;
 @Slf4j
 public class LoginServiceImpl implements ILoginService {
 
-    @Resource
-    private WxMaService wxMaService;
+
     @Resource
     private IUserService userService;
 
     @Resource
     private RedisTemplate redisTemplate;
-
-    @Resource
-    private IWeixinUserService weixinUserService;
 
     /**
      * 登录
@@ -197,31 +189,6 @@ public class LoginServiceImpl implements ILoginService {
     }
 
 
-    /**
-     * 企业微信登录--根据code登录
-     *
-     * @param code 企业微信wx.qy.login获取的
-     * @return
-     */
-    @Override
-    public R loginAtQyWxMiniAppByCode(String code) {
-
-
-        R<String> r = WxCpHttpUtil.getUserIdByCodeAtMiniApp(code);
-        if (!r.isOk()) {
-            return r;
-        }
-        String userId = r.getData();
-
-
-        StpUtil.login(userId, LoginPlatEnum.WX_CP_MIN_APP.getType());
-
-        SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
-
-        Dict set = Dict.create().set("tokenInfo", tokenInfo).set("loginResult", 2);
-        return R.success(set);
-
-    }
 
 
 }
