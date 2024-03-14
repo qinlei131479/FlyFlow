@@ -14,45 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 public class NodeUtil {
-    /**
-     * 处理节点添加执行id和流程唯一id
-     *
-     * @param node
-     * @param nodeId
-     * @param executionId
-     * @param flowUniqueId
-     */
-    public static void handleNodeAddExecutionIdFlowUniqueId(Node node, String nodeId, String executionId,
-                                                            String flowUniqueId) {
 
-        if (!isNode(node)) {
-            return;
-        }
-
-        if (((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) ||
-                (StrUtil.equals(nodeId, node.getId()))) && StrUtil.isBlank(node.getExecutionId())) {
-            node.setExecutionId(executionId);
-            node.setFlowUniqueId(flowUniqueId);
-            return;
-        }
-
-
-        Integer type = node.getType();
-
-        if (NodeTypeEnum.getByValue(type).getBranch() && CollUtil.isNotEmpty(node.getConditionNodes())) {
-
-            //条件分支
-            List<Node> branchs = node.getConditionNodes();
-            for (Node branch : branchs) {
-                Node children = branch.getChildNode();
-
-                handleNodeAddExecutionIdFlowUniqueId(children, nodeId, executionId, flowUniqueId);
-
-            }
-        }
-
-        handleNodeAddExecutionIdFlowUniqueId(node.getChildNode(), nodeId, executionId, flowUniqueId);
-    }
 
     /**
      * 处理排他网关为线性
@@ -60,9 +22,8 @@ public class NodeUtil {
      * @param node
      * @param parentId
      * @param nodeId
-     * @param parentNode
      */
-    public static void handleExclusiveGatewayAsLine(Node node, String parentId, String nodeId, Node parentNode) {
+    public static void handleExclusiveGatewayAsLine(Node node, String parentId, String nodeId) {
 
         if (!isNode(node)) {
             return;
@@ -75,55 +36,42 @@ public class NodeUtil {
             //找到排他分支了
             if (CollUtil.isNotEmpty(branchs)) {
 
-                node.setConditionNodes(null);
+                //node.setConditionNodes(null);
                 for (Node branch : branchs) {
                     Node children = branch.getChildNode();
 
                     if (children != null && StrUtil.equals(children.getId(), nodeId)) {
-                        //就是该分支
-                        parentNode.setChildNode(children);
-
-                        Node c = getFinalChildrenNode(children);
-
-                        c.setChildNode(childNode);
+                        node.setConditionNodes(CollUtil.newArrayList(branch));
                         break;
                     }
 
                 }
 
             }
-        }
-
-
-        Integer type = node.getType();
-
-        if (NodeTypeEnum.getByValue(type).getBranch() && CollUtil.isNotEmpty(branchs)) {
-
-            //条件分支
-            for (Node branch : branchs) {
-                Node children = branch.getChildNode();
-
-                handleExclusiveGatewayAsLine(children, parentId, nodeId, node);
-
-
+        } else {
+            Integer type = node.getType();
+            if (NodeTypeEnum.getByValue(type).getBranch() && CollUtil.isNotEmpty(branchs)) {
+                //条件分支
+                for (Node branch : branchs) {
+                    Node children = branch.getChildNode();
+                    handleExclusiveGatewayAsLine(children, parentId, nodeId);
+                }
             }
         }
 
-        handleExclusiveGatewayAsLine(childNode, parentId, nodeId, node);
+
+        handleExclusiveGatewayAsLine(childNode, parentId, nodeId);
 
     }
 
     /**
      * 处理包容网关 删除没用执行的节点
      *
-     * @param nodeId
      * @param node
      * @param gatewayNodeId
-     * @param parentNode
      */
     public static void handleInclusiveGatewayAsLine(Node node, String gatewayNodeId, String executionId,
-                                                    String flowUniqueId,
-                                                    List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList, Node parentNode) {
+                                                    List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList) {
 
         if (!isNode(node)) {
             return;
@@ -134,8 +82,8 @@ public class NodeUtil {
 
         List<Node> branchs = node.getConditionNodes();
 
-        if (StrUtil.equals(node.getId(), gatewayNodeId) && StrUtil.equals(node.getExecutionId(), executionId) && StrUtil.equals(node.getFlowUniqueId(), flowUniqueId)) {
-            //找到排他分支了
+        if (StrUtil.equals(node.getId(), gatewayNodeId) && StrUtil.equals(node.getExecutionId(), executionId)) {
+            //找到分支了
             if (CollUtil.isNotEmpty(branchs)) {
 
                 for (Node branch : branchs) {
@@ -146,12 +94,10 @@ public class NodeUtil {
                     } else {
                         String id = children.getId();
                         String executionId1 = children.getExecutionId();
-                        String flowUniqueId1 = children.getFlowUniqueId();
 
 
                         long count = processInstanceNodeRecordParamDtoList.stream()
                                 .filter(w -> StrUtil.equals(w.getNodeId(), id))
-                                .filter(w -> StrUtil.equals(w.getFlowUniqueId(), flowUniqueId1))
                                 .filter(w -> StrUtil.equals(w.getExecutionId(), executionId1)).count();
                         if (count == 0) {
                             //  iterator.remove();
@@ -172,19 +118,19 @@ public class NodeUtil {
 
         node.setConditionNodes(branchList);
 
-        if (branchList.size() == 1) {
-            //只有一个分支执行了
-
-            Node children = branchList.get(0).getChildNode();
-
-            //就是该分支
-            parentNode.setChildNode(children);
-
-            Node c = getFinalChildrenNode(children);
-
-            c.setChildNode(childNode);
-
-        }
+//        if (branchList.size() == 1) {
+//            //只有一个分支执行了
+//
+//            Node children = branchList.get(0).getChildNode();
+//
+//            //就是该分支
+//            parentNode.setChildNode(children);
+//
+//            Node c = getFinalChildrenNode(children);
+//
+//            c.setChildNode(childNode);
+//
+//        }
 
         Integer type = node.getType();
 
@@ -194,13 +140,13 @@ public class NodeUtil {
             for (Node branch : branchList) {
                 Node children = branch.getChildNode();
 
-                handleInclusiveGatewayAsLine(children, gatewayNodeId, executionId, flowUniqueId, processInstanceNodeRecordParamDtoList, node);
+                handleInclusiveGatewayAsLine(children, gatewayNodeId, executionId, processInstanceNodeRecordParamDtoList);
 
 
             }
         }
 
-        handleInclusiveGatewayAsLine(childNode, gatewayNodeId, executionId, flowUniqueId, processInstanceNodeRecordParamDtoList, node);
+        handleInclusiveGatewayAsLine(childNode, gatewayNodeId, executionId, processInstanceNodeRecordParamDtoList);
 
     }
 
@@ -213,7 +159,7 @@ public class NodeUtil {
      * @param match
      * @return
      */
-    public static List<Node> getChildrenNodeList(Node node, String nodeId, String executionId,boolean match) {
+    public static List<Node> getChildrenNodeList(Node node, String nodeId, String executionId, boolean match) {
         List<Node> nodeList = new ArrayList<>();
         if (!isNode(node)) {
             return nodeList;
@@ -221,11 +167,11 @@ public class NodeUtil {
 
         //判断节点id 如果有执行id 判断执行id
         if ((StrUtil.equals(node.getId(), nodeId) && (StrUtil.isNotBlank(executionId) ?
-                StrUtil.equals(node.getExecutionId(), executionId) : true))||match) {
+                StrUtil.equals(node.getExecutionId(), executionId) : true)) || match) {
 
             nodeList.add(node);
 
-            match=true;
+            match = true;
         }
 
 
@@ -262,7 +208,7 @@ public class NodeUtil {
      * @param match
      * @return
      */
-    public static List<Node> getBranchChildrenNodeList(Node node, String nodeId, String executionId,boolean match) {
+    public static List<Node> getBranchChildrenNodeList(Node node, String nodeId, String executionId, boolean match) {
         List<Node> nodeList = new ArrayList<>();
         if (!isNode(node)) {
             return nodeList;
@@ -271,10 +217,10 @@ public class NodeUtil {
         Integer type = node.getType();
         //判断节点id 如果有执行id 判断执行id
         if (((StrUtil.equals(node.getId(), nodeId) && (StrUtil.isNotBlank(executionId) ?
-                StrUtil.equals(node.getExecutionId(), executionId) : true))||match)&&NodeTypeEnum.getByValue(type).getBranch()) {
+                StrUtil.equals(node.getExecutionId(), executionId) : true)) || match) && NodeTypeEnum.getByValue(type).getBranch()) {
 
 
-            match=true;
+            match = true;
 
 
             //条件分支
@@ -289,10 +235,9 @@ public class NodeUtil {
             }
             return nodeList;
         }
-        if(match){
+        if (match) {
             nodeList.add(node);
         }
-
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {

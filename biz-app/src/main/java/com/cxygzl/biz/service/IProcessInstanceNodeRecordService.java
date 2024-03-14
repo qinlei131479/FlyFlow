@@ -19,7 +19,7 @@ public interface IProcessInstanceNodeRecordService extends IService<ProcessInsta
      * @param processInstanceNodeRecordParamDto
      * @return
      */
-    R start(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto);
+    R startNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto);
 
     /**
      * 节点结束

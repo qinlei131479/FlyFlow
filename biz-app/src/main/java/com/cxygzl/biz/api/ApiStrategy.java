@@ -94,13 +94,6 @@ public interface ApiStrategy {
      */
     DeptDto getDept(String deptId);
 
-    /**
-     * 根据手机号获取用户
-     *
-     * @param phone
-     * @return
-     */
-    UserDto getUserByPhone(String phone);
 
     /**
      * 根据名字搜索用户

@@ -361,7 +361,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R startNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
-        return processNodeRecordService.start(recordParamDto);
+        return processNodeRecordService.startNodeEvent(recordParamDto);
     }
 
     /**
@@ -408,7 +408,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
         String flowId = processInstanceRecordParamDto.getFlowId();
-        Process process = processService.getByFlowId(flowId);
+        Process process = processService.getByFlowIdContainDeleted(flowId);
         String processInstanceId = processInstanceRecordParamDto.getProcessInstanceId();
 
         ProcessGroup processGroup = processGroupService.getById(process.getGroupId());

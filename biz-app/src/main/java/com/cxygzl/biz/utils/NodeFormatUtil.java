@@ -76,9 +76,6 @@ public class NodeFormatUtil {
 
                     .in(ProcessInstanceNodeRecord::getNodeId, com.cxygzl.biz.utils.NodeUtil.getFinalNodeIdList(node.getId()))
 
-
-                    .eq(StrUtil.isNotBlank(node.getFlowUniqueId()),ProcessInstanceNodeRecord::getFlowUniqueId,
-                            node.getFlowUniqueId())
                     .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
                     .list();
             processNodeRecord = processNodeRecordList.get(0);
@@ -87,7 +84,7 @@ public class NodeFormatUtil {
 
         }
 
-        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId(), node.getFlowUniqueId())) {
+        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
 
             //处理时间显示
             if (processNodeRecord != null) {
@@ -124,7 +121,6 @@ public class NodeFormatUtil {
             //判断当前分支是否执行了
             boolean executed = processInstanceNodeRecordParamDtoList.stream()
                     .filter(w -> StrUtil.equals(w.getNodeId(), node.getId()))
-                    .filter(w -> StrUtil.equals(w.getFlowUniqueId(), node.getFlowUniqueId()))
                     .filter(w -> StrUtil.equals(w.getExecutionId(), node.getExecutionId()))
                     .count() > 0;
 
@@ -139,7 +135,6 @@ public class NodeFormatUtil {
                 //子级的数量
                 long childrenCount = processInstanceNodeRecordParamDtoList.stream()
                         .filter(w -> StrUtil.equals(w.getNodeId(), children.getId()))
-                        .filter(w -> StrUtil.equals(w.getFlowUniqueId(), children.getFlowUniqueId()))
                         .filter(w -> StrUtil.equals(w.getExecutionId(), children.getExecutionId()))
                         .count();
 

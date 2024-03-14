@@ -2,7 +2,6 @@ package com.cxygzl.biz.service;
 
 import com.cxygzl.biz.vo.UserBizVO;
 import com.cxygzl.common.dto.R;
-import com.cxygzl.common.dto.WeixinMiniAppQueryPhoneDto;
 
 public interface ILoginService {
 
@@ -54,12 +53,7 @@ public interface ILoginService {
      */
     R getLoginParam(String url);
 
-    /**
-     * 微信小程序--根据code登录
-     * @param code
-     * @return
-     */
-    R loginAtWxMiniAppByCode(String code);
+
 
     /**
      * 企业微信登录--根据code登录
@@ -68,11 +62,5 @@ public interface ILoginService {
      */
     R loginAtQyWxMiniAppByCode(String code);
 
-    /**
-     * 微信小程序获取手机号
-     * @param appQueryPhoneDto
-     * @return
-     */
-    R getPhoneDataAndLoginAtWxMiniApp(WeixinMiniAppQueryPhoneDto appQueryPhoneDto);
 
 }

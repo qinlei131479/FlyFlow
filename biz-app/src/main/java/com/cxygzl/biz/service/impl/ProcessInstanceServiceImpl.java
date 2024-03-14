@@ -255,7 +255,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         // 流程结束 修改状态
         String flowId = processInstanceParamDto.getFlowId();
-        Process process = processService.getByFlowId(flowId);
+        Process process = processService.getByFlowIdContainDeleted(flowId);
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceRecord::getTenantId, processInstanceParamDto.getTenantId()).one();
@@ -289,7 +289,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .eq(ProcessInstanceRecord::getTenantId, processInstanceVariableDto.getTenantId()).one();
 
         String flowId = processInstanceRecord.getFlowId();
-        Process process = processService.getByFlowId(flowId);
+        Process process = processService.getByFlowIdContainDeleted(flowId);
 
 
         //查询报表行数据

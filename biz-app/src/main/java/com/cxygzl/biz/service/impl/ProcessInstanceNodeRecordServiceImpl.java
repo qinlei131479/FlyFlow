@@ -1,7 +1,6 @@
 package com.cxygzl.biz.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.biz.constants.ProcessInstanceNodeRecordStatusEnum;
@@ -57,7 +56,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
      * @return
      */
     @Override
-    public R start(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
+    public R startNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
         String flowId = processInstanceNodeRecordParamDto.getFlowId();
 
         String nodeId = processInstanceNodeRecordParamDto.getNodeId();
@@ -114,7 +113,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             if (parentNode.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue()) {
 
                 //处理排他分支为线性
-                NodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, parentNode.getId(), nodeId, null);
+                NodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, parentNode.getId(), nodeId);
                 processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
             }
         }
@@ -122,23 +121,10 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         log.info("{}-{}上级跳转过来的id:{}", nodeId, processInstanceNodeRecordParamDto.getNodeName(), parentNodeId);
 
 
-        if (StrUtil.startWith(parentNodeId, "REVOKE_") && StrUtil.endWith(parentNodeId, "_merge_gateway")) {
-            //撤回过来的
-            String redisKey = StrUtil.format("revoke_process_temp_{}_{}",
-                    processInstanceNodeRecordParamDto.getProcessInstanceId(),
-                    nodeId
-            );
-            Object o = redisTemplate.opsForValue().get(redisKey);
-            redisTemplate.delete(redisKey);
-            processInstanceRecord.setProcess(Convert.toStr(o));
-            currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
-
-
-        } else if (StrUtil.isNotBlank(parentNodeId)) {
+     if (StrUtil.isNotBlank(parentNodeId)) {
             //说明是跳转过来的 要重新构建流程树
 
             Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();
-            // currentNode.setExecutionId(processNodeRecordParamDto.getExecutionId());
 
             NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, currentNode);
             processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
@@ -146,10 +132,10 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         }
 
         //设置executionId
-        NodeUtil.handleNodeAddExecutionIdFlowUniqueId(currentProcessRootNode,
+        com.cxygzl.biz.utils.NodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
                 nodeId,
-                processInstanceNodeRecordParamDto.getExecutionId(),
-                processInstanceNodeRecordParamDto.getFlowUniqueId());
+                processInstanceNodeRecordParamDto.getExecutionId()
+        );
         processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 
         //判断是聚合网关--处理条件分支和包容分支 删除没用执行的
@@ -161,7 +147,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
                 if (node.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue()) {
                     //排他
-                    NodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, node.getId(), null, null);
+                    NodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, node.getId(), null);
                     processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
                 }
                 if (node.getType().intValue() == NodeTypeEnum.INCLUSIVE_GATEWAY.getValue()) {
@@ -176,8 +162,8 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                     //找到当前这个节点
                     ProcessInstanceNodeRecord p = processNodeRecordList.stream().filter(w -> StrUtil.equals(w.getNodeId(), node.getId())).findFirst().get();
 
-                    NodeUtil.handleInclusiveGatewayAsLine(currentProcessRootNode, node.getId(), p.getExecutionId(), p.getFlowUniqueId(),
-                            processInstanceNodeRecordParamDtos, null);
+                    NodeUtil.handleInclusiveGatewayAsLine(currentProcessRootNode, node.getId(), p.getExecutionId(),
+                            processInstanceNodeRecordParamDtos);
                     processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 
                 }

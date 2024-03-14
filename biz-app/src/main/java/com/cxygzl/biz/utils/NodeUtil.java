@@ -30,6 +30,58 @@ import static com.cxygzl.common.constants.ProcessInstanceConstant.USER_TASK_NOBO
  * 节点格式化显示工具
  */
 public class NodeUtil {
+
+    /**
+     * 处理节点添加执行id和流程唯一id
+     *
+     * @param node
+     * @param nodeId
+     * @param executionId
+     */
+    public static void handleNodeAddExecutionId(Node node, String nodeId, String executionId
+    ) {
+
+        if (!com.cxygzl.common.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        if ((((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId,
+                ProcessInstanceConstant.VariableKey.START_NODE)) ||
+                (StrUtil.equals(nodeId, node.getId()))) && StrUtil.isBlank(node.getExecutionId()))) {
+            node.setExecutionId(executionId);
+            return;
+        }
+
+
+        Integer type = node.getType();
+
+        if (NodeTypeEnum.getByValue(type).getBranch() && CollUtil.isNotEmpty(node.getConditionNodes())) {
+
+            //条件分支
+            List<Node> branchs = node.getConditionNodes();
+            for (Node branch : branchs) {
+                Node children = branch.getChildNode();
+//                if (StrUtil.isNotBlank(children.getExecutionId())) {
+//                    //判断下当前节点是否废弃了 分支下的第一个节点是已撤销 说明是撤回了 整个分支不能用了
+//                    IProcessInstanceNodeRecordService processNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
+//                    ProcessInstanceNodeRecord one = processNodeRecordService.lambdaQuery()
+//                            .eq(ProcessInstanceNodeRecord::getExecutionId, children.getExecutionId())
+//                            .one();
+//                    if (one != null && one.getStatus() == ProcessInstanceNodeRecordStatusEnum.YCX.getCode()) {
+//                        break;
+//                    }
+//
+//                }
+
+
+                handleNodeAddExecutionId(children, nodeId, executionId);
+
+            }
+        }
+
+        handleNodeAddExecutionId(node.getChildNode(), nodeId, executionId);
+    }
+
     /**
      * 根据nodeid 获取最终的nodeid列表
      *

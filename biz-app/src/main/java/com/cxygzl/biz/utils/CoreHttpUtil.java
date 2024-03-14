@@ -296,9 +296,11 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static String setAssignee(TaskParamDto jsonObject) {
+    public static R setAssignee(TaskParamDto jsonObject) {
 
-        return post(jsonObject, "/task/setAssignee");
+        String post = post(jsonObject, "/task/setAssignee");
+        return JsonUtil.parseObject(post,R.class);
+
 
     }
 
@@ -333,9 +335,12 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static String delAssignee(TaskParamDto jsonObject) {
+    public static R delAssignee(TaskParamDto jsonObject) {
 
-        return post(jsonObject, "/task/delAssignee");
+        String post = post(jsonObject, "/task/delAssignee");
+        com.cxygzl.common.dto.R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
+        });
+        return r;
 
     }
 

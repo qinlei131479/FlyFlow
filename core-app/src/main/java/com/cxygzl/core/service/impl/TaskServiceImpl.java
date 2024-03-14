@@ -259,6 +259,18 @@ public class TaskServiceImpl implements ITaskService {
         if (task == null) {
             return R.fail("任务不存在");
         }
+        //判断是否有人在处理了
+        long count = taskService.createTaskQuery().taskTenantId(TenantUtil.get())
+                .processInstanceId(task.getProcessInstanceId())
+                .taskAssignee(taskParamDto.getTargetUserId())
+                .taskDefinitionKey(task.getTaskDefinitionKey())
+                .active()
+                .count();
+        if(count>0){
+            return R.fail("目标人已经是该节点处理人，不能再次设置为处理人");
+        }
+
+
 
         String commentId = null;
 
@@ -350,6 +362,17 @@ public class TaskServiceImpl implements ITaskService {
         if (task == null) {
             return R.fail("任务不存在");
         }
+        //判断是否有人在处理了
+        long count = taskService.createTaskQuery().taskTenantId(TenantUtil.get())
+                .processInstanceId(task.getProcessInstanceId())
+                .taskAssignee(taskParamDto.getTargetUserId())
+                .taskDefinitionKey(task.getTaskDefinitionKey())
+                .active()
+                .count();
+        if(count>0){
+            return R.fail("目标人已经是该节点处理人，不能再次设置为处理人");
+        }
+
 
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.BACK_JOIN.getValue()
@@ -405,8 +428,17 @@ public class TaskServiceImpl implements ITaskService {
         if (loopCharacteristics.isSequential()) {
             return R.fail("串行多实例不支持减签");
         }
+        //判断是否有人在处理了
+        long count = taskService.createTaskQuery().taskTenantId(TenantUtil.get())
+                .processInstanceId(task.getProcessInstanceId())
+                .taskAssigneeIds(taskParamDto.getTargetUserIdList())
+                .taskDefinitionKey(task.getTaskDefinitionKey())
+                .active()
+                .count();
+        if(count<=0){
+            return R.fail("减签人已经不是该节点处理人，不能减签");
+        }
 
-//        taskService.setVariables(task.getId(), taskParamDto.getParamMap());
 
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.DEL_ASSIGNEE.getValue()
@@ -464,6 +496,16 @@ public class TaskServiceImpl implements ITaskService {
         MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
         if (loopCharacteristics.isSequential()) {
             return R.fail("串行多实例不支持加签");
+        }
+        //判断是否有人在处理了
+        long count = taskService.createTaskQuery().taskTenantId(TenantUtil.get())
+                .processInstanceId(task.getProcessInstanceId())
+                .taskAssigneeIds(taskParamDto.getTargetUserIdList())
+                .taskDefinitionKey(task.getTaskDefinitionKey())
+                .active()
+                .count();
+        if(count>0){
+            return R.fail("加签人已经是该节点处理人，不能加签了");
         }
 
 
@@ -618,6 +660,11 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
+
+        runtimeService.setVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, targetKey), taskParamDto.getNodeId());
+
+
+
         String gatewayId = StrUtil.format("REVOKE_{}{}{}", DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN),
                 RandomUtil.randomString(6), MERGE_GATEWAY_FLAG);
 
@@ -628,12 +675,8 @@ public class TaskServiceImpl implements ITaskService {
             runtimeService.setVariable(processInstanceId,
                     ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
-//        if (CollUtil.isNotEmpty(taskParamDto.getParamMap())) {
-//            runtimeService.setVariables(processInstanceId, taskParamDto.getParamMap());
-//        }
-        runtimeService.setVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, targetKey), gatewayId);
-//        runtimeService.setVariable(processInstanceId, FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
 
+//        runtimeService.setVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, targetKey), gatewayId);
         for (Task task : taskList) {
             runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                     TaskTypeEnum.REVOKE.getValue());
@@ -658,7 +701,7 @@ public class TaskServiceImpl implements ITaskService {
 
         //创建节点
         managementService.executeCommand(new InjectRevokeGatewayCmd(processInstanceId, null, targetKey, gatewayId));
-        // return R.success();
+
 
         List<String> nodeIdList = taskParamDto.getNodeIdList();
 

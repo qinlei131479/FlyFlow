@@ -8,7 +8,6 @@ import com.cxygzl.biz.vo.UserBizVO;
 import com.cxygzl.common.config.NotWriteLogAnno;
 import com.cxygzl.common.dto.LoginUrlDto;
 import com.cxygzl.common.dto.R;
-import com.cxygzl.common.dto.WeixinMiniAppQueryPhoneDto;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -141,17 +140,6 @@ public class LoginController {
         return loginService.getLoginParam(url);
     }
 
-    /**
-     * 微信小程序--根据code登录
-     *
-     * @param code
-     * @return
-     */
-    @ApiOperation(value = "微信小程序--根据code登录", notes = "微信小程序--根据code登录", httpMethod = "GET")
-    @GetMapping("loginAtWxMiniAppByCode")
-    public R loginAtWxMiniAppByCode(String code) {
-        return loginService.loginAtWxMiniAppByCode(code);
-    }
 
     /**
      * 企业微信登录接口
@@ -163,20 +151,6 @@ public class LoginController {
         return loginService.loginAtQyWxMiniAppByCode(code);
     }
 
-    /**
-     * 微信小程序获取手机号登录
-     *
-     * @param appQueryPhoneDto
-     * @return
-     */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "WeixinMiniAppQueryPhoneDto", name = "appQueryPhoneDto", value = "", required = true)
-    })
-    @ApiOperation(value = "微信小程序获取手机号登录", notes = "微信小程序获取手机号登录", httpMethod = "POST")
-    @PostMapping("getPhoneDataAndLoginAtWxMiniApp")
-    public R getPhoneDataAndLoginAtWxMiniApp(@RequestBody WeixinMiniAppQueryPhoneDto appQueryPhoneDto) {
-        return loginService.getPhoneDataAndLoginAtWxMiniApp(appQueryPhoneDto);
-    }
 
 
 }

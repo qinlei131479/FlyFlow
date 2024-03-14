@@ -51,27 +51,25 @@ public class MultiInstanceHandler {
     public List<String> resolveAssignee(DelegateExecution execution) {
         String executionId = execution.getId();
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        //父级id
-        String executionParentId = execution.getParentId();
 
 
         String flowId = entity.getProcessDefinitionKey();
         String nodeId = entity.getActivityId();
         String processInstanceId = entity.getProcessInstanceId();
 
-        log.info("nodeId={} nodeName={} executionId={} executionParentId={}", nodeId, entity.getActivityName(),
-                executionId, executionParentId);
-
+        ExecutionEntityImpl parent = entity.getParent();
 
         String redisKey = StrUtil.format("resolveAssignee_{}", execution.getProcessInstanceId());
-
-        //判断在redis中缓存
-        HashOperations hashOperations = redisTemplate.opsForHash();
-        Object o = hashOperations.get(redisKey, executionParentId);
-        log.info("上级id：{} redis存储的执行人：{}", executionParentId, o);
-        if (o != null) {
-            return JsonUtil.toList(String.class, o);
+        if(parent.isMultiInstanceRoot()){
+            //判断在redis中缓存
+            HashOperations hashOperations = redisTemplate.opsForHash();
+            Object o = hashOperations.get(redisKey, parent.getId());
+            log.info("上级id：{} redis存储的执行人：{}", parent.getId(), o);
+            if (o != null) {
+                return JsonUtil.toList(String.class, o);
+            }
         }
+
 
 
         //执行人集合
@@ -197,7 +195,10 @@ public class MultiInstanceHandler {
         }
 
         log.info("设置执行人 assignSet={}", assignSet);
-        hashOperations.put(redisKey, executionParentId, JsonUtil.toJSONString(assignSet));
+        if(entity.isMultiInstanceRoot()) {
+            HashOperations hashOperations = redisTemplate.opsForHash();
+            hashOperations.put(redisKey, executionId, JsonUtil.toJSONString(assignSet));
+        }
 
         return new ArrayList<>(assignSet);
 

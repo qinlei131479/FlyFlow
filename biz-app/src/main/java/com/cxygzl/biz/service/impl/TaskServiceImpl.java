@@ -44,7 +44,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -494,9 +493,7 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setUserId(StpUtil.getLoginIdAsString());
         UserDto user = ApiStrategyFactory.getStrategy().getUser(taskParamDto.getTargetUserId());
         taskParamDto.setTargetUserName(user.getName());
-        String post = CoreHttpUtil.setAssignee(taskParamDto);
-        com.cxygzl.common.dto.R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
-        });
+        R r = CoreHttpUtil.setAssignee(taskParamDto);
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
@@ -634,9 +631,8 @@ public class TaskServiceImpl implements ITaskService {
         }
         taskParamDto.setTargetUserNameList(targetUserNameList);
 
-        String post = CoreHttpUtil.delAssignee(taskParamDto);
-        com.cxygzl.common.dto.R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
-        });
+        com.cxygzl.common.dto.R r  = CoreHttpUtil.delAssignee(taskParamDto);
+
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
@@ -727,60 +723,11 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail("审批节点已完成，不能撤回");
             }
         }
-
-        //重新构建流程树
-        Node currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
-
-        Node currentNode = nodeDataService.getNode(processInstanceNodeRecord.getFlowId(), processInstanceNodeRecord.getNodeId()).getData();
-        if (!nodeQueryVO.getContainGateway()) {
-            NodeUtil.handleChildrenAfterJump(currentProcessRootNode, processInstanceNodeRecordList.get(0).getNodeId(), currentNode);
-
-            redisTemplate.opsForValue().set(StrUtil.format("revoke_process_temp_{}_{}",
-                    processInstanceNodeRecord.getProcessInstanceId(),
-                    processInstanceNodeRecord.getNodeId()
-            ), JsonUtil.toJSONString(currentProcessRootNode), Duration.ofDays(1));
-
-        } else {
-            //经过网关
-            //这里要做个判断 因为排他网关 已经删除了网关节点了 所以找不到 要单独处理下
-            //从原始组织上找到排他网关下级的所有节点
-            String parentNodeId = nodeQueryVO.getGatewayId();
-            if (nodeQueryVO.getGatewayType() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue().intValue()) {
-
-                String flowId = processInstanceRecord.getFlowId();
-                Process byFlowId = processService.getByFlowId(flowId);
-                Node node = JsonUtil.parseObject(byFlowId.getProcess(), Node.class);
-                List<Node> oriChildrenNodeList = NodeUtil.getBranchChildrenNodeList(node, nodeQueryVO.getGatewayId(),
-                      null, false);
+        //找到要撤回的节点id
+        //如果是从网关里撤回，id就是网关id 否则就是节点id
 
 
-                //找到当前重构后的节点树上 后面所有的节点
-                List<Node> childrenNodeList = NodeUtil.getChildrenNodeList(currentProcessRootNode,
-                        currentNode.getId(), processInstanceNodeRecord.getExecutionId(), false);
 
-
-                for (Node n : childrenNodeList) {
-                    if(StrUtil.equals(n.getId(),currentNode.getId())){
-                        continue;
-                    }
-                    if (NodeTypeEnum.getByValue(n.getType()).getBranch()) {
-                        break;
-                    }
-                    Node matchNode = oriChildrenNodeList.stream().filter(w -> StrUtil.equals(w.getId(), n.getId())).findFirst().orElse(null);
-                    if (matchNode == null) {
-                        break;
-                    }
-                    parentNodeId = matchNode.getId();
-                }
-                log.info("匹配的节点id：{}",parentNodeId);
-            }
-
-            NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, currentNode);
-            redisTemplate.opsForValue().set(StrUtil.format("revoke_process_temp_{}_{}",
-                    processInstanceNodeRecord.getProcessInstanceId(),
-                    processInstanceNodeRecord.getNodeId()
-            ), JsonUtil.toJSONString(currentProcessRootNode), Duration.ofDays(1));
-        }
 
 
         //查找正在执行的所有的任务id
@@ -800,6 +747,11 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setTargetNodeId(processInstanceNodeRecord.getNodeId());
         taskParamDto.setNodeIdList(nodeIdList);
         taskParamDto.setTaskIdList(taskIdList);
+        if(!nodeQueryVO.getContainGateway()){
+            taskParamDto.setNodeId(nodeQueryVO.getProcessInstanceNodeRecordList().get(0).getNodeId());
+        }else {
+            taskParamDto.setNodeId(nodeQueryVO.getGatewayId());
+        }
         String currentUserId = StpUtil.getLoginIdAsString();
 
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId);

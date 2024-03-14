@@ -137,16 +137,6 @@ public class NetApi implements ApiStrategy, InitializingBean {
         return null;
     }
 
-    /**
-     * 根据手机号获取用户
-     *
-     * @param phone
-     * @return
-     */
-    @Override
-    public UserDto getUserByPhone(String phone) {
-        return null;
-    }
 
     @Override
     public List<UserDto> searchUser(String name) {

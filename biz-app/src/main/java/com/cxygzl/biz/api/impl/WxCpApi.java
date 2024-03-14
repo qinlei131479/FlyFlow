@@ -143,18 +143,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
-    /**
-     * 根据手机号获取用户
-     *
-     * @param phone
-     * @return
-     */
-    @Override
-    public UserDto getUserByPhone(String phone) {
-        String post = WxCpHttpUtil.get("/remote/getUserByPhone?phone=" + phone);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<UserDto>>() {
-        }).getData();
-    }
+
 
     @Override
     public List<UserDto> searchUser(String name) {

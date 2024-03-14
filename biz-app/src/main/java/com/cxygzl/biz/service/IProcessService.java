@@ -48,7 +48,6 @@ public interface IProcessService extends IService<Process> {
      * @param flowId
      * @return
      */
-    @Deprecated
     Process getByFlowIdContainDeleted(String flowId);
     Process getByUniqueId(String uniqueId);
 
