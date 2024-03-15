@@ -13,4 +13,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IProcessInstanceRecordService extends IService<ProcessInstanceRecord> {
 
+    /**
+     * 根据流程实例id查询流程记录
+     * @param processInstanceId 流程实例id
+     * @return 流程实例
+     */
+    ProcessInstanceRecord getByProcessInstanceId(String processInstanceId);
 }

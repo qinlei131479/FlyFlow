@@ -1,6 +1,7 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
 import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.log.StaticLog;
 import com.cxygzl.common.dto.ProcessInstanceNodeRecordParamDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
@@ -44,7 +45,8 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         String activityId = flowableActivityEvent.getActivityId();
         String activityName = flowableActivityEvent.getActivityName();
         log.info("实例完成2 节点id：{} 名字:{}", activityId, activityName);
-        Map<String, Object> variables = runtimeService.getVariables(flowableActivityEvent.getExecutionId());
+        String executionId = flowableActivityEvent.getExecutionId();
+        Map<String, Object> variables = runtimeService.getVariables(executionId);
 
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
@@ -54,7 +56,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
 
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
-        processInstanceNodeRecordParamDto.setExecutionId(flowableActivityEvent.getExecutionId());
+        processInstanceNodeRecordParamDto.setExecutionId(executionId);
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
         processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(variables));
         processInstanceNodeRecordParamDto.setNodeId(activityId);
@@ -62,6 +64,8 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         processInstanceNodeRecordParamDto.setNodeName(activityName);
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
+
+        StaticLog.info("节点结束了： {} {}  {}",flowId,executionId,activityName);
 
     }
 

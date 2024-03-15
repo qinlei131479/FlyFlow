@@ -17,7 +17,6 @@ import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.common.utils.NodeUtil;
 import com.cxygzl.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -46,8 +45,6 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     @Resource
     private IProcessService processService;
 
-    @Resource
-    private RedisTemplate redisTemplate;
 
     /**
      * 节点开始
@@ -103,9 +100,12 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         Node parentNode = NodeUtil.getParentNode(rootNode, nodeId, false);
 
         //当前流程
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
-                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceNodeRecordParamDto.getProcessInstanceId())
-                .one();
+
+
+        ProcessInstanceRecord processInstanceRecord =
+                processInstanceRecordService.getByProcessInstanceId(processInstanceNodeRecordParamDto.getProcessInstanceId());
+
+
         Node currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
 
 

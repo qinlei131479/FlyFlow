@@ -8,13 +8,11 @@ import com.cxygzl.biz.entity.Message;
 import com.cxygzl.biz.mapper.MessageMapper;
 import com.cxygzl.biz.service.IClearService;
 import com.cxygzl.biz.service.IMessageService;
-import com.cxygzl.biz.service.IProcessInstanceRecordService;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.third.MessageDto;
 import com.cxygzl.common.utils.TenantUtil;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -28,8 +26,6 @@ import java.util.List;
 @Service
 public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements IMessageService, IClearService {
 
-    @Resource
-    private IProcessInstanceRecordService processInstanceRecordService;
     /**
      * 查询未读数量
      *

@@ -27,6 +27,8 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class MqQueue {
 
+    //队列名称
+    public static final String REDIS_KEY = "flyflow_queue";
 
     //队列
     private static final ArrayBlockingQueue<MqQueueObject> ARRAY_BLOCKING_QUEUE = new ArrayBlockingQueue(10000, true);
@@ -39,32 +41,28 @@ public class MqQueue {
     public void init() {
         log.info("初始化数据");
         StringRedisTemplate redisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
-        Map<Object, Object> cxygzlQueue = redisTemplate.opsForHash().entries("cxygzl_queue");
+        Map<Object, Object> cxygzlQueue = redisTemplate.opsForHash().entries(REDIS_KEY);
         for (Map.Entry<Object, Object> entry : cxygzlQueue.entrySet()) {
             String str = Convert.toStr(entry.getValue());
             MqQueueObject mqQueueObject = JsonUtil.parseObject(str, MqQueueObject.class);
             ARRAY_BLOCKING_QUEUE.put(mqQueueObject);
         }
-        log.info("初始化队列数据结束，总共：{}", cxygzlQueue.size());
+        log.info("初始化队列数据结束，总共：{}条", cxygzlQueue.size());
         ThreadUtil.execute(() -> {
             try {
                 while (true) {
                     MqQueueObject take = ARRAY_BLOCKING_QUEUE.take();
-
-
                     log.info("开始处理队列数据:{}", JsonUtil.toJSONString(take));
-
                     //TODO 建议这里可以对接mq重试
                     for (int i = 0; i < RETRY_COUNT; i++) {
                         try {
                             String post = BizHttpUtil.post(take.getObject(), take.getUrl(), take.getTenantId());
                             R r = JsonUtil.parseObject(post, R.class);
                             if (r.isOk()) {
-                                redisTemplate.opsForHash().delete("cxygzl_queue", take.getKey());
+                                redisTemplate.opsForHash().delete(REDIS_KEY, take.getKey());
                                 break;
                             }
                             log.error("开始处理第{}次循环数据失败", i);
-
                             TimeUnit.SECONDS.sleep(2 + i * 2);
                         } catch (Exception e) {
                             log.error("Error", e);
@@ -98,7 +96,7 @@ public class MqQueue {
         ARRAY_BLOCKING_QUEUE.put(mqQueueObject);
 
         StringRedisTemplate redisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
-        redisTemplate.opsForHash().put("cxygzl_queue", key, JsonUtil.toJSONString(mqQueueObject));
+        redisTemplate.opsForHash().put(REDIS_KEY, key, JsonUtil.toJSONString(mqQueueObject));
     }
 
 }

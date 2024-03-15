@@ -461,27 +461,22 @@ public class RemoteServiceImpl implements IRemoteService {
                 recordParamDto.getNodeId(), recordParamDto.getFlowUniqueId());
         redisTemplate.delete(redisKey);
         //处理任务
-        List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
+        ProcessInstanceNodeRecord processInstanceNodeRecord = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
-                .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId()).list();
-        if (!processNodeRecordList.isEmpty()) {
-            ProcessInstanceNodeRecord processNodeRecord = null;
-            if (processNodeRecordList.size() == 1) {
-                processNodeRecord = processNodeRecordList.get(0);
-            } else {
-                processNodeRecord = processNodeRecordList.stream().filter(w -> StrUtil.equals(w.getExecutionId(),
-                        recordParamDto.getExecutionId())).findAny().orElse(null);
-            }
+                .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
+                .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
+                .one();
+        if (processInstanceNodeRecord!=null) {
 
             List<ProcessInstanceExecution> processExecutionList = processExecutionService.lambdaQuery()
-                    .eq(ProcessInstanceExecution::getExecutionId, processNodeRecord.getExecutionId())
+                    .eq(ProcessInstanceExecution::getExecutionId, processInstanceNodeRecord.getExecutionId())
                     .list();
             if (!processExecutionList.isEmpty()) {
 
                 List<String> collect = processExecutionList.stream().map(w -> w.getChildExecutionId()).collect(Collectors.toList());
 
-
+                //修改任务执行人员的状态
                 processNodeRecordAssignUserService.lambdaUpdate()
                         .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode())
                         .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())

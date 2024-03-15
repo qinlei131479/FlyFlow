@@ -158,8 +158,10 @@ public class FormServiceImpl implements IFormService {
                 flowId = taskResultDto.getFlowId();
                 processInstanceId = taskResultDto.getProcessInstanceId();
             } else if (StrUtil.isNotBlank(processInstanceId)) {
-                ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,
-                        processInstanceId).one();
+
+
+                ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+
                 flowId = processInstanceRecord.getFlowId();
 
             }
@@ -496,7 +498,8 @@ public class FormServiceImpl implements IFormService {
     private List<FormItemVO> getStartedProcessInstanceFormList(String processInstanceId) {
 
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
+
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
 
         String flowId = processInstanceRecord.getFlowId();

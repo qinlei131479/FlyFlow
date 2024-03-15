@@ -1,7 +1,6 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
 import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.StrUtil;
 import com.cxygzl.common.constants.MessageTypeEnum;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
@@ -25,8 +24,6 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
-
-import static com.cxygzl.common.constants.ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN;
 
 /**
  * 任务被设置执行人了
@@ -60,9 +57,6 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         //执行人id
         String assignee = task.getAssignee();
 
-        if(StrUtil.equals(assignee,DEFAULT_EMPTY_ASSIGN)){
-            return;
-        }
 
 
         //nodeid

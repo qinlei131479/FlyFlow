@@ -210,8 +210,10 @@ public class BaseServiceImpl implements IBaseService {
 
         String process = null;
         if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,
-                    processInstanceId).one();
+
+
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+
             flowId = processInstanceRecord.getFlowId();
             process = processInstanceRecord.getProcess();
 
@@ -301,8 +303,10 @@ public class BaseServiceImpl implements IBaseService {
 
 
         } else if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,
-                    processInstanceId).one();
+
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+
+
             //任务里没有
             String formData = processInstanceRecord.getFormData();
             Map<String, Object> map = JsonUtil.parseObject(formData, new JsonUtil.TypeReference<Map<String, Object>>() {
@@ -374,9 +378,10 @@ public class BaseServiceImpl implements IBaseService {
         }
 
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
-                .eq(ProcessInstanceRecord::getProcessInstanceId,
-                        processInstanceId).one();
+
+
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId);
 
@@ -467,9 +472,10 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R<PrintDataResultVO> queryPrintData(String processInstanceId) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
-                .eq(ProcessInstanceRecord::getProcessInstanceId,
-                        processInstanceId).one();
+
+
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId);
 

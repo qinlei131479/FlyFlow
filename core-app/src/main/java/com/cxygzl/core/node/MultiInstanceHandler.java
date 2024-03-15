@@ -9,7 +9,9 @@ import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.common.dto.FlowSettingDto;
 import com.cxygzl.common.dto.R;
 import com.cxygzl.common.dto.TaskDto;
+import com.cxygzl.common.dto.flow.Nobody;
 import com.cxygzl.common.dto.flow.Node;
+import com.cxygzl.common.dto.flow.NodeUser;
 import com.cxygzl.common.dto.flow.SameAsStarter;
 import com.cxygzl.common.dto.third.DeptDto;
 import com.cxygzl.common.utils.JsonUtil;
@@ -60,7 +62,7 @@ public class MultiInstanceHandler {
         ExecutionEntityImpl parent = entity.getParent();
 
         String redisKey = StrUtil.format("resolveAssignee_{}", execution.getProcessInstanceId());
-        if(parent.isMultiInstanceRoot()){
+        if (parent.isMultiInstanceRoot()) {
             //判断在redis中缓存
             HashOperations hashOperations = redisTemplate.opsForHash();
             Object o = hashOperations.get(redisKey, parent.getId());
@@ -69,7 +71,6 @@ public class MultiInstanceHandler {
                 return JsonUtil.toList(String.class, o);
             }
         }
-
 
 
         //执行人集合
@@ -191,11 +192,15 @@ public class MultiInstanceHandler {
 
         if (CollUtil.isEmpty(assignSet)) {
             log.info("没有找到执行人 开始设置默认执行人");
-            assignSet.add(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN);
+            List<String> list = handleEmptyAssign(entity, node, flowId, tenantId);
+            log.info("设置默认执行人：{}", JsonUtil.toJSONString(list));
+            if (CollUtil.isEmpty(list)) {
+//                assignSet.add(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN);
+            }
         }
 
         log.info("设置执行人 assignSet={}", assignSet);
-        if(entity.isMultiInstanceRoot()) {
+        if (entity.isMultiInstanceRoot()) {
             HashOperations hashOperations = redisTemplate.opsForHash();
             hashOperations.put(redisKey, executionId, JsonUtil.toJSONString(assignSet));
         }
@@ -204,9 +209,40 @@ public class MultiInstanceHandler {
 
     }
 
+    private List<String> handleEmptyAssign(ExecutionEntityImpl execution, Node node, String flowId, String tenantId) {
+
+        Nobody nobody = node.getNobody();
+
+        String handler = nobody.getHandler();
+
+        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+            //指派给管理员
+
+            R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
+
+            String adminId = longR.getData();
+
+
+            return CollUtil.newArrayList(adminId);
+        }
+
+        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+            //指定用户
+
+            NodeUser nodeUser = nobody.getAssignedUser().get(0);
+
+            return CollUtil.newArrayList(nodeUser.getId());
+
+        }
+
+        log.info("执行id：{}  是否是根节点执行：{}",execution.getId(),execution.isMultiInstanceRoot());
+
+        return new ArrayList<>();
+    }
+
 
     /**
-     * 处理多实例任务
+     * 处理子流程
      *
      * @param execution
      * @return
@@ -275,7 +311,13 @@ public class MultiInstanceHandler {
      */
     public boolean completionCondition(DelegateExecution execution) {
 
+
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
+
+
+        log.info("开始检查会签或者或签完成条件检查 {}是否是多实例根节点:{}", entity.getId(), entity.isMultiInstanceRoot());
+
+
         String flowId = entity.getProcessDefinitionKey();
 
         UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
@@ -298,7 +340,7 @@ public class MultiInstanceHandler {
         if (node.getCompleteRate() != null) {
             modePercentage = node.getCompleteRate();
         }
-        log.debug("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
+        log.info("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
 
 
         int okNum = 0;
@@ -430,11 +472,7 @@ public class MultiInstanceHandler {
         }
         log.debug("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
 
-        List<? extends DelegateExecution> executionList = execution.getExecutions();
-        for (DelegateExecution delegateExecution : executionList) {
-            Boolean signContractResult = delegateExecution.getVariableLocal(SIGN_CONTRACT_RESULT, Boolean.class);
 
-        }
 
         if (
                 multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ONE

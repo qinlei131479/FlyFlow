@@ -1,6 +1,7 @@
 package com.cxygzl.core.listeners.event_listener_impl;
 
 import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.log.StaticLog;
 import com.cxygzl.common.dto.ProcessInstanceNodeRecordParamDto;
 import com.cxygzl.common.utils.JsonUtil;
 import com.cxygzl.core.listeners.EventListenerStrategy;
@@ -43,7 +44,8 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         log.info("实例完成1 节点id：{} 名字:{}", activityId, activityName);
         String tenantId = flowableActivityEvent.getExecution().getTenantId();
 
-        Map<String, Object> variables = runtimeService.getVariables(flowableActivityEvent.getExecutionId());
+        String executionId = flowableActivityEvent.getExecutionId();
+        Map<String, Object> variables = runtimeService.getVariables(executionId);
 
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
@@ -52,7 +54,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
-        processInstanceNodeRecordParamDto.setExecutionId(flowableActivityEvent.getExecutionId());
+        processInstanceNodeRecordParamDto.setExecutionId(executionId);
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
         processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(variables));
         processInstanceNodeRecordParamDto.setNodeId(activityId);
@@ -60,6 +62,8 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         processInstanceNodeRecordParamDto.setNodeName(activityName);
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
+
+        StaticLog.info("节点结束了： {} {}  {}",flowId,executionId,activityName);
 
 
     }

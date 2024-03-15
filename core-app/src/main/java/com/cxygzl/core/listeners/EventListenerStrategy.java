@@ -4,6 +4,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.log.StaticLog;
 import com.cxygzl.common.dto.ProcessInstanceNodeRecordParamDto;
 import com.cxygzl.common.dto.flow.Node;
 import com.cxygzl.common.utils.JsonUtil;
@@ -91,6 +92,8 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setExecutionId(executionId);
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto);
+
+        StaticLog.info("节点开始了： {} {}  {}",flowId,executionId,activityName);
 
 
         //清除变量

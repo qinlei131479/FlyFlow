@@ -3,10 +3,10 @@ package com.cxygzl.biz.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cxygzl.biz.entity.ProcessInstanceCopy;
 import com.cxygzl.biz.mapper.ProcessInstanceCopyMapper;
-import com.cxygzl.biz.service.*;
+import com.cxygzl.biz.service.IClearService;
+import com.cxygzl.biz.service.IProcessInstanceCopyService;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -19,12 +19,7 @@ import java.util.List;
  */
 @Service
 public class ProcessInstanceCopyServiceImpl extends ServiceImpl<ProcessInstanceCopyMapper, ProcessInstanceCopy> implements IProcessInstanceCopyService, IClearService {
-    @Resource
-    private IProcessService processService;
-    @Resource
-    private IProcessNodeDataService nodeDataService;
-    @Resource
-    private IProcessInstanceRecordService processInstanceRecordService;
+
 
     /**
      * 清理数据

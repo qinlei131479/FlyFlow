@@ -98,7 +98,11 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
     @Override
     public R saveCancelProcessRecord(String userId, String processInstanceId) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
+
+
+        ProcessInstanceRecord processInstanceRecord =
+                processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
 

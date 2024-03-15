@@ -19,6 +19,16 @@ import java.util.List;
  */
 @Service
 public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService, IClearService {
+    /**
+     * 根据流程实例id查询流程记录
+     *
+     * @param processInstanceId 流程实例id
+     * @return 流程实例
+     */
+    @Override
+    public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId) {
+        return this.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId).one();
+    }
 
     /**
      * 清理数据

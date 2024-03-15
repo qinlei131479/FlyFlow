@@ -1,11 +1,9 @@
 package com.cxygzl.core.listeners;
 
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cxygzl.common.constants.ProcessInstanceConstant;
 import com.cxygzl.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.task.service.delegate.DelegateTask;
 import org.flowable.task.service.delegate.TaskListener;
@@ -40,19 +38,7 @@ public class SignContractCreateListener implements TaskListener {
                 FlowableUtils.getFlowUniqueId(nodeId,flowId,processInstanceId, tenantId));
 
 
-        if (StrUtil.isBlank(assignee) || StrUtil.equals(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN, assignee)) {
 
-
-            //直接通过
-
-            RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-            runtimeService.setVariableLocal(taskEntity.getExecutionId(), ProcessInstanceConstant.VariableKey.APPROVE_RESULT, true);
-            runtimeService.setVariableLocal(taskEntity.getExecutionId(),
-                    ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
-            taskService.complete(taskEntity.getId());
-
-
-        }
 
     }
 }

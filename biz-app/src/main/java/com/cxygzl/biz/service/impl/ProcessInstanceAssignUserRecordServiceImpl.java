@@ -7,14 +7,11 @@ import com.cxygzl.biz.entity.ProcessInstanceAssignUserRecord;
 import com.cxygzl.biz.mapper.ProcessInstanceAssignUserRecordMapper;
 import com.cxygzl.biz.service.IClearService;
 import com.cxygzl.biz.service.IProcessInstanceAssignUserRecordService;
-import com.cxygzl.biz.service.IProcessInstanceRecordService;
-import com.cxygzl.biz.service.IProcessService;
 import com.cxygzl.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import com.cxygzl.common.dto.R;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 
@@ -30,11 +27,6 @@ import java.util.List;
 @Service
 public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<ProcessInstanceAssignUserRecordMapper, ProcessInstanceAssignUserRecord>
         implements IProcessInstanceAssignUserRecordService, IClearService {
-
-    @Resource
-    private IProcessInstanceRecordService processInstanceRecordService;
-    @Resource
-    private IProcessService processService;
 
     /**
      * 设置执行人
