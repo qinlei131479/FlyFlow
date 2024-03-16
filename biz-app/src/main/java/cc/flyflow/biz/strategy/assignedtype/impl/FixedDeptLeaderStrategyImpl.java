@@ -1,0 +1,76 @@
+package cc.flyflow.biz.strategy.assignedtype.impl;
+
+import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import cc.flyflow.biz.service.IRemoteService;
+import cc.flyflow.biz.vo.node.NodeFormatUserVo;
+import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.third.DeptDto;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * @author zhj
+ */
+@Component
+@Slf4j
+public class FixedDeptLeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FIXED_DEPT_LEADER);
+    }
+
+    /**
+     * 处理评论显示
+     *
+     * @param node
+     * @param processInstanceId
+     * @param nodeVo
+     * @param nodeFormatUserVoList
+     * @param paramMap
+     */
+    @Override
+    public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+                       List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
+
+
+        //指定部门主管
+
+        List<NodeUser> nodeUserDtoList = node.getNodeUserList();
+        List<String> deptIdList =
+                nodeUserDtoList.stream().map(w -> (w.getId())).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(deptIdList)) {
+
+            {
+                List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
+                for (DeptDto deptDto : deptDtoList) {
+                    List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
+                    for (String s : leaderUserIdList) {
+                        long count = nodeFormatUserVoList.stream()
+                                .filter(w -> StrUtil.equals(s, w.getId())).count();
+                        if (count > 0) {
+                            continue;
+                        }
+                        nodeFormatUserVoList.add(buildUser(s));
+                    }
+                }
+            }
+
+
+        }
+
+
+
+    }
+}

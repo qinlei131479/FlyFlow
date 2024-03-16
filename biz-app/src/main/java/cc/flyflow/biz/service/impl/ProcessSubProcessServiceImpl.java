@@ -1,0 +1,40 @@
+package cc.flyflow.biz.service.impl;
+
+import cc.flyflow.biz.entity.ProcessSubProcess;
+import cc.flyflow.biz.mapper.ProcessSubProcessMapper;
+import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessSubProcessService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * <p>
+ * 流程关联下的子流程 服务实现类
+ * </p>
+ *
+ * @author xiaoge
+ * @since 2023-07-11
+ */
+@Service
+public class ProcessSubProcessServiceImpl extends ServiceImpl<ProcessSubProcessMapper, ProcessSubProcess> implements IProcessSubProcessService , IClearService {
+
+    /**
+     * 清理数据
+     *
+     * @param uniqueId      流程唯一id
+     * @param flowIdList    process表 流程id集合
+     * @param processIdList process表的注解id集合
+     * @param tenantId      租户id
+     */
+    @Override
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+
+
+        this.lambdaUpdate()
+                .in(ProcessSubProcess::getFlowId, flowIdList)
+                .eq(ProcessSubProcess::getTenantId, tenantId)
+                .remove();
+    }
+}

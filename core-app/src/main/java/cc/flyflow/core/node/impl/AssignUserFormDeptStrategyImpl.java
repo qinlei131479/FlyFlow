@@ -1,0 +1,80 @@
+package cc.flyflow.core.node.impl;
+
+import cc.flyflow.core.node.AssignUserStrategy;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.utils.JsonUtil;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * 来自表单部门
+ * @author Huijun Zhao
+ * @description
+ * @date 2023-07-31 11:30
+ */
+@Component
+public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignUserStrategy {
+    @Override
+    public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
+
+
+        Set<String> assignList=new HashSet<>();
+        //表单值
+
+        Object variable = variables.get(node.getFormUserId());
+
+        String deptUserType = node.getDeptUserType();
+
+        if (variable == null) {
+
+        } else if (StrUtil.isBlankIfStr(variable)) {
+
+        } else {
+
+            String jsonString = JsonUtil.toJSONString(variable);
+            List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
+
+            List<String> deptIdList = nodeUserDtoList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
+//部门id
+
+            if (CollUtil.isNotEmpty(deptIdList)) {
+
+                if(!ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)){
+                    //人员
+                    R<List<String>> r= BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
+
+                    List<String> data = r.getData();
+                    if (CollUtil.isNotEmpty(data)) {
+                        assignList.addAll(data);
+                    }
+                }else{
+                    //主管
+                    List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList,tenantId );
+                    for (DeptDto deptDto : deptDtoList) {
+                        assignList.addAll(deptDto.getLeaderUserIdList());
+                    }
+                }
+
+
+            }
+
+        }
+        return new ArrayList<>(assignList);
+    }
+
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FORM_DEPT);
+
+    }
+}

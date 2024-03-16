@@ -1146,25 +1146,6 @@ CREATE TABLE `process_instance_form_value_change_record`  (
 -- Records of process_instance_form_value_change_record
 -- ----------------------------
 
--- ----------------------------
--- Table structure for process_instance_execution
--- ----------------------------
-DROP TABLE IF EXISTS `process_instance_execution`;
-CREATE TABLE `process_instance_execution`  (
-                                               `id` bigint NOT NULL COMMENT 'id',
-                                               `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                               `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-                                               `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-                                               `execution_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '执行id',
-                                               `child_execution_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 子级执行id',
-                                               `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                               PRIMARY KEY (`id`) USING BTREE,
-                                               INDEX `idx_id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程-执行id关系' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of process_instance_execution
--- ----------------------------
 
 -- ----------------------------
 -- Table structure for process_instance_copy

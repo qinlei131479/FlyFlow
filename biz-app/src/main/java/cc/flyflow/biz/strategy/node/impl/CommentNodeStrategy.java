@@ -1,0 +1,80 @@
+package cc.flyflow.biz.strategy.node.impl;
+
+import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
+import cc.flyflow.common.utils.DateUtil;
+import cn.hutool.core.convert.Convert;
+import cc.flyflow.biz.strategy.node.NodeStrategy;
+import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
+import cc.flyflow.biz.vo.node.NodeFormatUserVo;
+import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.common.constants.ApproveDescTypeEnum;
+import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.dto.SimpleApproveDescDto;
+import cc.flyflow.common.dto.flow.Node;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@Component
+@Slf4j
+public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        afterPropertiesSet(NodeTypeEnum.COMMENT.getValue());
+    }
+
+    @Override
+    public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList) {
+
+        //评论节点
+
+        nodeVo.setStatus(ProcessInstanceNodeRecordStatusEnum.YJS.getCode());
+        buildCommentDesc(node, nodeVo);
+    }
+
+    private   void buildCommentDesc(Node node, NodeShowVo nodeVo) {
+
+
+        //处理用户评论
+        {
+
+
+            List<ProcessFormatNodeApproveDescVo> descList = new ArrayList();
+
+            {
+
+                Object value = node.getValue();
+                SimpleApproveDescDto simpleApproveDescDto = Convert.convert(SimpleApproveDescDto.class, value);
+
+                NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId());
+                ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
+                        .user(nodeFormatUserVo)
+                        .desc(simpleApproveDescDto.getMessage())
+                        .descType(simpleApproveDescDto.getType())
+                        .sys(simpleApproveDescDto.getSys())
+                        .descTypeStr(ApproveDescTypeEnum.get(simpleApproveDescDto.getType()).getName())
+                        .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
+                        .date(simpleApproveDescDto.getDate())
+                        .approveImageList(simpleApproveDescDto.getApproveImageList())
+                        .approveFileList(simpleApproveDescDto.getApproveFileList())
+                        .build();
+
+                descList.add(descVo);
+
+
+            }
+
+
+            nodeVo.setApproveDescList(descList);
+
+        }
+
+
+    }
+
+}

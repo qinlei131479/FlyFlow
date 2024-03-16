@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.cxygzl</groupId>
+        <groupId>cc.flyflow</groupId>
         <artifactId>simple-flow</artifactId>
         <version>1.0.22</version>
     </parent>
@@ -20,7 +20,7 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.cxygzl</groupId>
+            <groupId>cc.flyflow</groupId>
             <artifactId>common</artifactId>
             <version>${common.version}</version>
         </dependency>
@@ -104,7 +104,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>2.3.8.RELEASE</version>
                 <configuration>
-                    <mainClass>com.cxygzl.core.CoreApp</mainClass>
+                    <mainClass>cc.flyflow.core.CoreApp</mainClass>
                 </configuration>
                 <executions>
                     <execution>

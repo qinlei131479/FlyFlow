@@ -1,0 +1,194 @@
+package cc.flyflow.biz.service.impl;
+
+import cc.flyflow.biz.constants.SecurityConstants;
+import cn.dev33.satoken.stp.SaTokenInfo;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.useragent.UserAgent;
+import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.entity.User;
+import cc.flyflow.biz.service.ILoginService;
+import cc.flyflow.biz.service.IUserService;
+import cc.flyflow.biz.utils.DingTalkHttpUtil;
+import cc.flyflow.biz.vo.UserBizVO;
+import cc.flyflow.common.constants.LoginPlatEnum;
+import cc.flyflow.common.constants.StatusEnum;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.utils.PlatformUtil;
+import cc.flyflow.common.utils.ThreadLocalUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+
+@Component
+@Slf4j
+public class LoginServiceImpl implements ILoginService {
+
+
+    @Resource
+    private IUserService userService;
+
+    @Resource
+    private RedisTemplate redisTemplate;
+
+    /**
+     * 登录
+     *
+     * @param userBizVO
+     * @return
+     */
+    @Override
+    public R login(UserBizVO userBizVO) {
+
+        return loginAtWeb(userBizVO, LoginPlatEnum.ADMIN);
+    }
+
+    /**
+     * h5登录
+     *
+     * @param userBizVO
+     * @return
+     */
+    @Override
+    public R loginAtH5(UserBizVO userBizVO) {
+
+        return loginAtWeb(userBizVO, LoginPlatEnum.H5);
+    }
+
+    /**
+     * 网页登录
+     *
+     * @param userBizVO
+     * @param platform
+     * @return
+     */
+    private R loginAtWeb(UserBizVO userBizVO, LoginPlatEnum platform) {
+        Object cacheVerifyCode =
+                redisTemplate.opsForValue().get(SecurityConstants.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());
+        if (cacheVerifyCode == null) {
+            return R.fail("验证码错误");
+        } else {
+            // 验证码比对
+            if (!StrUtil.equals(userBizVO.getVerifyCode(), Convert.toStr(cacheVerifyCode))) {
+                return R.fail("验证码错误");
+
+            }
+        }
+
+        String phone = userBizVO.getPhone();
+        String password = userBizVO.getPassword();
+
+        User u = userService.lambdaQuery()
+                .eq(User::getPhone, phone)
+                .eq(User::getPassword, password)
+                .eq(User::getStatus, StatusEnum.ENABLE.getValue())
+
+                .one();
+        if (u == null) {
+            return R.fail("账号或者密码错误");
+        }
+
+
+        StpUtil.login(u.getId(), platform.getType());
+
+        SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
+
+        return R.success(tokenInfo);
+    }
+
+    /**
+     * token登录
+     *
+     * @param token
+     * @return
+     */
+    @Override
+    public R loginByToken(String token) {
+        String userId = ApiStrategyFactory.getStrategy().getUserIdByToken(token);
+        if (StrUtil.isBlank(userId)) {
+            return R.fail("获取用户失败，请重试");
+        }
+
+        String userAgentStr = ThreadLocalUtil.getUserAgentStr();
+        UserAgent userAgent = ThreadLocalUtil.getUserAgent();
+        if (PlatformUtil.isDingTalk(userAgentStr)) {
+            StpUtil.login(userId, LoginPlatEnum.DING_TALK.getType());
+        } else if (PlatformUtil.isFeiShu(userAgentStr)) {
+            StpUtil.login(userId, LoginPlatEnum.FEI_SHU.getType());
+        } else if (PlatformUtil.isWxWork(userAgentStr)) {
+            StpUtil.login(userId, LoginPlatEnum.WX_WORK.getType());
+        } else if (userAgent.isMobile()) {
+            StpUtil.login(userId, LoginPlatEnum.H5.getType());
+        } else {
+            StpUtil.login(userId, LoginPlatEnum.ADMIN.getType());
+        }
+
+
+        SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
+
+        return R.success(tokenInfo);
+    }
+
+    /**
+     * 退出登录
+     *
+     * @return
+     */
+    @Override
+    public R logout() {
+        boolean login = StpUtil.isLogin();
+        if (login) {
+            StpUtil.logout(StpUtil.getLoginId());
+        }
+
+        return R.success();
+    }
+
+    /**
+     * 钉钉登录
+     *
+     * @param authCode
+     * @return
+     */
+    @Override
+    public R loginAtDingTalk(String authCode) {
+
+
+        String userId = DingTalkHttpUtil.getUserIdByCodeAtMiniApp(authCode).getData();
+
+
+        StpUtil.login(userId, LoginPlatEnum.DING_TALK.getType());
+
+        SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
+
+        return R.success(tokenInfo);
+    }
+
+    /**
+     * 获取登录地址
+     *
+     * @return
+     */
+    @Override
+    public R getLoginUrl() {
+        return R.success(ApiStrategyFactory.getStrategy().getLoginUrl());
+    }
+
+    /**
+     * 获取登录参数
+     *
+     * @return
+     */
+    @Override
+    public R getLoginParam(String url) {
+        return R.success(ApiStrategyFactory.getStrategy().getLoginParam(url));
+
+    }
+
+
+
+
+}

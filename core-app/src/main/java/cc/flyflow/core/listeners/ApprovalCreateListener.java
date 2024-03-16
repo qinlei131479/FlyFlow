@@ -1,0 +1,75 @@
+package cc.flyflow.core.listeners;
+
+import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.lang.Dict;
+import cn.hutool.extra.spring.SpringUtil;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.flow.HttpSetting;
+import cc.flyflow.common.dto.flow.Listener;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.core.node.NodeDataStoreFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.flowable.engine.TaskService;
+import org.flowable.task.service.delegate.DelegateTask;
+import org.flowable.task.service.delegate.TaskListener;
+import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
+
+import java.util.Map;
+
+/**
+ * 审批节点
+ */
+@Slf4j
+public class ApprovalCreateListener implements TaskListener {
+    @Override
+    public void notify(DelegateTask delegateTask) {
+
+        TaskService taskService = SpringUtil.getBean(TaskService.class);
+
+
+        String assignee = delegateTask.getAssignee();
+        String name = delegateTask.getName();
+        log.info("审批人创建了 任务{}-执行人:{}", name, assignee);
+        String processInstanceId = delegateTask.getProcessInstanceId();
+        org.flowable.task.service.impl.persistence.entity.TaskEntityImpl taskEntity = (TaskEntityImpl) delegateTask;
+
+
+        String tenantId = taskEntity.getTenantId();
+
+        String nodeId = taskEntity.getTaskDefinitionKey();
+        String processDefinitionId = taskEntity.getProcessDefinitionId();
+        //流程id
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
+
+        //设置流程唯一id
+        String taskId = taskEntity.getId();
+        taskService.setVariableLocal(taskId, ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
+                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
+        );
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+
+        //所有的变量
+        Map<String, Object> variables = taskService.getVariables(taskId);
+
+        //任务创建了
+        Listener listener = node.getListener();
+        if (listener != null) {
+            HttpSetting create = listener.getCreate();
+            if (create != null) {
+                Boolean enable = create.getEnable();
+                if (enable) {
+                    //任务通知第三方接口
+                    Dict set = Dict.create()
+                            .set("userId", assignee)
+                            .set("nodeId", nodeId)
+                            .set("taskId", taskId);
+                    HttpUtil.flowExtenstionHttpRequest(create, variables, flowId, processInstanceId, null, null,
+                            set,
+                            tenantId);
+                }
+            }
+        }
+
+    }
+}
