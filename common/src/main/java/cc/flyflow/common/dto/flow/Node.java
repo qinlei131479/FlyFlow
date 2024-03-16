@@ -30,6 +30,7 @@ public class Node  implements Cloneable, Serializable {
     /**
      * 是否可以重新标记 设置executionId
      */
+    @ApiModelProperty("是否可以重新标记 设置executionId")
     private Boolean reMark = true;
     /**
      * 执行id
@@ -66,7 +67,7 @@ public class Node  implements Cloneable, Serializable {
     /**
      * 节点类型 {@link NodeTypeEnum}
      */
-    @ApiModelProperty("节点类型 {@link constants.cc.flyflow.common.NodeTypeEnum}")
+    @ApiModelProperty("节点类型 {@link NodeTypeEnum}")
     private Integer type;
 
     /**
@@ -146,6 +147,11 @@ public class Node  implements Cloneable, Serializable {
      */
     @ApiModelProperty("节点用户列表")
     private List<NodeUser> nodeUserList;
+    /**
+     * 角色列表
+     */
+    @ApiModelProperty("角色列表")
+    private List<NodeUser> roleList;
     /**
      * 同时签署所有合同的用户--暂时没做
      */

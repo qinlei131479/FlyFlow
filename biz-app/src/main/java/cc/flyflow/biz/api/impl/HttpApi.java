@@ -37,6 +37,17 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 根据部门id集合和角色id集合查询人员id集合
+     *
+     * @param userQueryDto 查询参数
+     * @return
+     */
+    @Override
+    public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
+        return null;
+    }
+
+    /**
      * 查询用户列表
      *
      * @param userQueryDto

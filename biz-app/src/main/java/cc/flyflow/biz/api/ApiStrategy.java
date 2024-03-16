@@ -22,6 +22,12 @@ public interface ApiStrategy {
     }
 
     /**
+     * 根据部门id集合和角色id集合查询人员id集合
+     * @param userQueryDto 查询参数
+     * @return
+     */
+    List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto);
+    /**
      * 查询用户列表
      * @param userQueryDto
      * @return

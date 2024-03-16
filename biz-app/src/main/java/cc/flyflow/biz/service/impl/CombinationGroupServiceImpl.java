@@ -1,21 +1,8 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.entity.Process;
-import cc.flyflow.biz.service.*;
-import cc.flyflow.common.dto.*;
-import cc.flyflow.common.utils.JsonUtil;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
+import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
@@ -29,10 +16,23 @@ import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.lang.Dict;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.toolkit.JoinWrappers;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +47,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Resource
     private IProcessGroupService processGroupService;
 
+    @Resource
+    private IUserService userService;
 
     @Resource
     private IProcessMainService processMainService;
@@ -66,6 +68,25 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     private IProcessNodeDataService processNodeDataService;
     @Resource
     private IProcessInstanceCopyService processCopyService;
+
+    /**
+     * 根据部门id集合和角色id集合 获取用户列表
+     *
+     * @param deptIdList 部门id集合
+     * @param roleIdList 角色id集合
+     * @return
+     */
+    @Override
+    public R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList) {
+        MPJLambdaWrapper<User> wrapper = JoinWrappers.lambda(User.class)
+                .distinct()
+                .select(User::getId)
+                .innerJoin(UserRole.class, UserRole::getUserId, User::getId)
+                .in(User::getDeptId, deptIdList)
+                .in(UserRole::getRoleId, roleIdList);
+        List<String> userIdList = userService.selectJoinList(String.class, wrapper);
+        return R.success(userIdList);
+    }
 
     /**
      * 查询表单组包含流程

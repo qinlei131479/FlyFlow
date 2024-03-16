@@ -1,16 +1,15 @@
 package cc.flyflow.biz.api.impl;
 
-import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.service.*;
-import cc.flyflow.common.dto.third.*;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.*;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
@@ -22,6 +21,9 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class LocalApi implements ApiStrategy, InitializingBean {
+
+    @Resource
+    private ICombinationGroupService combinationGroupService;
 
     @Resource
     private IUserRoleService userRoleService;
@@ -69,6 +71,19 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
         return userService.queryLocalList(userQueryDto);
+    }
+
+    /**
+     * 根据部门id集合和角色id集合查询人员id集合
+     *
+     * @param userQueryDto 查询参数
+     * @return
+     */
+    @Override
+    public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
+        R<List<String>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDepIdList(),
+                userQueryDto.getRoleIdList());
+        return listR.getData();
     }
 
     /**

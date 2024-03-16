@@ -7,9 +7,9 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.dto.third.UserFieldDto;
+import cc.flyflow.common.dto.ProcessInstanceParamDto;
+import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.dto.third.MessageDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
@@ -21,7 +21,6 @@ import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.constants.TaskTypeEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -155,6 +154,19 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
         return R.success(userIdList);
+    }
+
+    /**
+     * 根据用户id查询上级部门列表
+     *
+     * @param userQueryDto
+     * @return
+     */
+    @Override
+    public R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
+
+        List<String> list = ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+        return R.success(list);
     }
 
     /**

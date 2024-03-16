@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 
 /**
  * 来自表单部门
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-07-31 11:30
@@ -28,7 +29,7 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
 
-        Set<String> assignList=new HashSet<>();
+        Set<String> assignList = new HashSet<>();
         //表单值
 
         Object variable = variables.get(node.getFormUserId());
@@ -49,20 +50,33 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
 
             if (CollUtil.isNotEmpty(deptIdList)) {
 
-                if(!ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)){
+                if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
                     //人员
-                    R<List<String>> r= BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
+                    R<List<String>> r = BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
 
                     List<String> data = r.getData();
                     if (CollUtil.isNotEmpty(data)) {
                         assignList.addAll(data);
                     }
-                }else{
+                } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
                     //主管
-                    List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList,tenantId );
+                    List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList, tenantId);
                     for (DeptDto deptDto : deptDtoList) {
                         assignList.addAll(deptDto.getLeaderUserIdList());
                     }
+                } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
+                    //部门下的角色
+
+                    List<NodeUser> roleList = node.getRoleList();
+                    List<String> roleIdList =
+                            roleList.stream().map(w -> (w.getId())).collect(Collectors.toList());
+
+                    R<List<String>> r = BizHttpUtil.queryUserIdListByRoleIdListAndDeptIdList(roleIdList, deptIdList, tenantId);
+
+                    List<String> userIdList = r.getData();
+
+                    assignList.addAll(userIdList);
+
                 }
 
 

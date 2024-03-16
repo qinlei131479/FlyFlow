@@ -1,11 +1,9 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
-import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.service.IRemoteService;
+import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
@@ -13,6 +11,9 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -61,7 +62,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                 if (CollUtil.isNotEmpty(deptIdList)) {
 
                     String deptUserType = node.getDeptUserType();
-                    if (!ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
+                    if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
                         List<String> userIdList = ApiStrategyFactory.getStrategy().loadUserIdListByDeptIdList(deptIdList);
                         for (String aLong : userIdList) {
                             long count = nodeFormatUserVoList.stream()
@@ -71,7 +72,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                             }
                             nodeFormatUserVoList.add(buildUser(aLong));
                         }
-                    } else {
+                    } else if(ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)){
                         List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
                         for (DeptDto deptDto : deptDtoList) {
                             List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
@@ -83,6 +84,19 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                                 }
                                 nodeFormatUserVoList.add(buildUser(s));
                             }
+                        }
+                    } else if(ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)){
+
+                        List<NodeUser> roleList = node.getRoleList();
+                        List<String> roleIdList =
+                                roleList.stream().map(w -> (w.getId())).collect(Collectors.toList());
+
+                        //部门下角色
+
+                        List<String> userIdList = SpringUtil.getBean(ICombinationGroupService.class).queryUserListByDeptIdListAndRoleIdList(deptIdList, roleIdList).getData();
+                        for (String s : userIdList) {
+                            nodeFormatUserVoList.add(buildUser(s));
+
                         }
                     }
 

@@ -1,12 +1,5 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.entity.*;
-import cc.flyflow.common.dto.R;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.CollectionUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.mapper.RoleMapper;
@@ -16,8 +9,14 @@ import cc.flyflow.biz.service.IUserRoleService;
 import cc.flyflow.biz.service.IUserService;
 import cc.flyflow.biz.vo.RoleQueryVO;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.RoleDto;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

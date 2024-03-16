@@ -1,0 +1,95 @@
+package cc.flyflow.biz.strategy.assignedtype.impl;
+
+import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.service.ICombinationGroupService;
+import cc.flyflow.biz.service.IRemoteService;
+import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.biz.vo.node.NodeFormatUserVo;
+import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.third.DeptDto;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * @author zhj
+ */
+@Component
+@Slf4j
+public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FIXED_DEPT);
+    }
+
+    /**
+     * 处理评论显示
+     *
+     * @param node
+     * @param processInstanceId
+     * @param nodeVo
+     * @param nodeFormatUserVoList
+     * @param paramMap
+     */
+    @Override
+    public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+                       List<NodeFormatUserVo> nodeFormatUserVoList, Map<String, Object> paramMap) {
+
+
+        //表单部门
+
+        List<NodeUser> nodeUserList = node.getNodeUserList();
+        List<String> deptIdList = nodeUserList.stream().map(w -> w.getId()).collect(Collectors.toList());
+
+
+        String deptUserType = node.getDeptUserType();
+        if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
+            List<String> userIdList = ApiStrategyFactory.getStrategy().loadUserIdListByDeptIdList(deptIdList);
+            for (String aLong : userIdList) {
+                long count = nodeFormatUserVoList.stream()
+                        .filter(w -> StrUtil.equals(aLong, w.getId())).count();
+                if (count > 0) {
+                    continue;
+                }
+                nodeFormatUserVoList.add(buildUser(aLong));
+            }
+        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
+            List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
+            for (DeptDto deptDto : deptDtoList) {
+                List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
+                for (String s : leaderUserIdList) {
+                    long count = nodeFormatUserVoList.stream()
+                            .filter(w -> StrUtil.equals(s, w.getId())).count();
+                    if (count > 0) {
+                        continue;
+                    }
+                    nodeFormatUserVoList.add(buildUser(s));
+                }
+            }
+        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
+
+            List<NodeUser> roleList = node.getRoleList();
+            List<String> roleIdList =
+                    roleList.stream().map(w -> (w.getId())).collect(Collectors.toList());
+
+            //部门下角色
+
+            List<String> userIdList = SpringUtil.getBean(ICombinationGroupService.class).queryUserListByDeptIdListAndRoleIdList(deptIdList, roleIdList).getData();
+            for (String s : userIdList) {
+                nodeFormatUserVoList.add(buildUser(s));
+
+            }
+        }
+
+
+    }
+}

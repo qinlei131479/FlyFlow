@@ -27,6 +27,12 @@ public class UserQueryDto extends PageDto {
     private Integer status;
 
     private String name;
-
+    /**
+     * 部门id集合
+     */
     private List<String> depIdList;
+    /**
+     * 角色id集合
+     */
+    private List<String> roleIdList;
 }

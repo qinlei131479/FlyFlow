@@ -14,6 +14,16 @@ import java.util.List;
 public interface ICombinationGroupService {
 
     /**
+     * 根据部门id集合和角色id集合 获取用户列表
+     *
+     * @param deptIdList 部门id集合
+     * @param roleIdList 角色id集合
+     * @return
+     */
+    R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList);
+
+
+    /**
      * 查询表单组包含流程
      *
      * @return 表单组数据
@@ -22,6 +32,7 @@ public interface ICombinationGroupService {
 
     /**
      * 查询流程组和主流程
+     *
      * @return
      */
     R<List<FormGroupVo>> listGroupWithProcessMain();
@@ -31,16 +42,19 @@ public interface ICombinationGroupService {
      *
      * @return
      */
-    R<List<FormGroupVo>> listCurrentUserStartGroup( );
+    R<List<FormGroupVo>> listCurrentUserStartGroup();
 
     /**
      * 删除主流程
+     *
      * @param uniqueId
      * @return
      */
     R deleteProcessMain(String uniqueId);
+
     /**
      * 清理所有流程
+     *
      * @param uniqueId 流程唯一id
      * @return 成功或者失败
      */
@@ -56,6 +70,7 @@ public interface ICombinationGroupService {
 
     /**
      * 查询已办任务
+     *
      * @param pageVO
      * @return
      */
@@ -63,6 +78,7 @@ public interface ICombinationGroupService {
 
     /**
      * 查询我发起的
+     *
      * @param pageDto
      * @return
      */
@@ -70,6 +86,7 @@ public interface ICombinationGroupService {
 
     /**
      * 查询抄送给我的
+     *
      * @param pageDto
      * @return
      */

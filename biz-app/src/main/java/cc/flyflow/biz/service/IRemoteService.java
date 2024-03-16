@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
+import cc.flyflow.common.dto.third.UserQueryDto;
 
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,13 @@ public interface IRemoteService {
      * @return
      */
     R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList);
+
+    /**
+     * 根据用户id查询上级部门列表
+     * @param userQueryDto
+     * @return
+     */
+    R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto);
 
     /**
      * 保存抄送

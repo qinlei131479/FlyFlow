@@ -2,13 +2,14 @@ package cc.flyflow.core.utils;
 
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.third.DeptDto;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.config.MqQueue;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;
 
 import java.util.List;
@@ -131,6 +132,22 @@ public class BizHttpUtil {
      */
     public static R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList,String tenantId) {
         return postArray(roleIdList, "/remote/queryUserIdListByRoleIdList", tenantId);
+    }
+    /**
+     * 根据角色id集合和部门id集合查询用户id集合
+     *
+     * @param roleIdList 角色id集合
+     * @param deptIdList 部门id集合
+     * @param tenantId
+     */
+    public static R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(List<String> roleIdList,
+                                                                         List<String> deptIdList,
+                                                              String tenantId) {
+
+        UserQueryDto userQueryDto=new UserQueryDto();
+        userQueryDto.setDepIdList(deptIdList);
+        userQueryDto.setRoleIdList(roleIdList);
+        return postArray(userQueryDto, "/remote/queryUserIdListByRoleIdListAndDeptIdList", tenantId);
     }
 
     /**

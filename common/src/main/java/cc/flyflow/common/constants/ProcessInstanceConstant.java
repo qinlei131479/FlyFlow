@@ -85,6 +85,8 @@ public class ProcessInstanceConstant {
         public static final int FORM_USER = 8;
         //表单部门
         public static final int FORM_DEPT = 9;
+        //指定部门
+        public static final int FIXED_DEPT = 15;
         //指定部门主管
         public static final int FIXED_DEPT_LEADER = 10;
         //指定主管
@@ -112,6 +114,10 @@ public class ProcessInstanceConstant {
          * 主管
          */
         public static final String LEADER = "leader";
+        /**
+         * 角色
+         */
+        public static final String ROLE = "role";
     }
 
     /**

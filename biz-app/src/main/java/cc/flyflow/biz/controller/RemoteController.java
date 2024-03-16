@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
+import cc.flyflow.common.dto.third.UserQueryDto;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -82,6 +83,16 @@ public class RemoteController {
     @PostMapping("queryUserIdListByRoleIdList")
     public R<List<String>> queryUserIdListByRoleIdList(@RequestBody List<String> roleIdList) {
         return remoteService.queryUserIdListByRoleIdList(roleIdList);
+    }
+
+    /**
+     * 根据角色id集合和部门id集合查询人员id集合
+     * @param userQueryDto 查询对象  只关注roleIdList和deptIdList即可
+     * @return
+     */
+    @PostMapping("queryUserIdListByRoleIdListAndDeptIdList")
+    public R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(@RequestBody UserQueryDto userQueryDto) {
+        return remoteService.queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
     }
 
     /**
