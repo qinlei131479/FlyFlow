@@ -5,13 +5,13 @@
  Source Server Type    : MySQL
  Source Server Version : 80021
  Source Host           : localhost:3307
- Source Schema         : cxygzl_biz_pro
+ Source Schema         : flyflow_pro_biz
 
  Target Server Type    : MySQL
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 11/03/2024 22:46:24
+ Date: 16/03/2024 11:14:47
 */
 
 SET NAMES utf8mb4;
@@ -141,52 +141,6 @@ CREATE TABLE `user_cert`  (
 -- ----------------------------
 -- Records of user_cert
 -- ----------------------------
-
--- ----------------------------
--- Table structure for user
--- ----------------------------
-DROP TABLE IF EXISTS `user`;
-CREATE TABLE `user`  (
-                         `id` bigint NOT NULL COMMENT 'id',
-                         `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户名',
-                         `pinyin` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '拼音  全拼',
-                         `py` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '拼音, 首字母缩写',
-                         `nick_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '昵称',
-                         `avatar_url` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '头像url',
-                         `gender` int NULL DEFAULT 1 COMMENT '性别1男2女',
-                         `dept_id` bigint NOT NULL COMMENT '部门id',
-                         `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                         `entry_date` date NULL DEFAULT NULL COMMENT '入职日期',
-                         `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-                         `update_time` datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-                         `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '登录密码',
-                         `phone` varchar(18) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '手机号',
-                         `status` int NOT NULL DEFAULT 0,
-                         `parent_id` bigint NULL DEFAULT NULL COMMENT '直属领导id',
-                         `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                         PRIMARY KEY (`id`) USING BTREE,
-                         INDEX `idx_id`(`id` ASC) USING BTREE,
-                         INDEX `idx_dep_id`(`dept_id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户表' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of user
--- ----------------------------
-INSERT INTO `user` VALUES (1, '用户1', 'yonghu1', 'yh1', '用户1', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 1, 0, '2023-05-05', '2023-05-05 15:23:40', '2024-03-11 14:45:57', '123456', '15584589856', 1, NULL, NULL);
-INSERT INTO `user` VALUES (2, '大幅度', 'dafudu', 'dfd', '大幅度', 'https://pro.cxygzl.com/wj/cxygzl.png', 2, 2, 0, '2023-05-03', '2023-05-05 21:02:30', '2024-03-11 14:45:57', '123456', '13241528569', 1, NULL, NULL);
-INSERT INTO `user` VALUES (3, '山东省', NULL, NULL, '山东省', 'https://pro.cxygzl.com/wj/cxygzl.png', 2, 1, 0, '2023-05-05', '2023-05-05 21:03:32', '2024-03-11 14:45:57', '123456', '18754215896', 1, NULL, NULL);
-INSERT INTO `user` VALUES (4, '地方', 'difang', 'df', '地方', 'https://pro.cxygzl.com/wj/cxygzl.png', 2, 2, 0, '2023-05-03', '2023-05-05 21:04:33', '2024-03-11 14:45:57', '123456', '13325635214', 1, NULL, NULL);
-INSERT INTO `user` VALUES (5, '地方', 'difang', 'df', '地方', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 2, 0, '2023-05-02', '2023-05-05 21:06:11', '2024-03-11 14:45:57', '123456', '13552635263', 1, NULL, NULL);
-INSERT INTO `user` VALUES (6, '水电费', 'shuidianfei', 'sdf', '水电费', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 2, 0, '2023-05-02', '2023-05-05 22:25:45', '2024-03-11 14:45:57', '123456', '15885968526', 1, NULL, NULL);
-INSERT INTO `user` VALUES (7, '电饭锅', 'dianfanguo', 'dfg', '电饭锅', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 5, 0, '2023-05-05', '2023-05-05 22:26:27', '2024-03-11 14:45:57', '123456', '15265265238', 1, NULL, NULL);
-INSERT INTO `user` VALUES (8, 'java1', NULL, NULL, 'java1', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 6, 1, '2023-05-05', '2023-05-05 23:07:39', '2024-03-11 14:45:57', NULL, NULL, 0, NULL, NULL);
-INSERT INTO `user` VALUES (9, 'dddd', 'dddd', 'dddd', 'dddd', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 5, 0, '2023-05-02', '2023-05-07 11:40:55', '2024-03-11 14:45:57', '123456', '18755289563', 1, NULL, NULL);
-INSERT INTO `user` VALUES (10, 'ttttt', 'ttttt', 'ttttt', 'ttttt', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 1, 0, '2023-05-07', '2023-05-07 11:41:32', '2024-03-11 14:45:57', '123456', '15748568596', 1, NULL, NULL);
-INSERT INTO `user` VALUES (11, 'tttew23', 'tttew23', 'tttew23', 'tttew23', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 1, 0, '2023-05-07', '2023-05-07 11:42:31', '2024-03-11 14:45:57', '123456', '15269852365', 1, NULL, NULL);
-INSERT INTO `user` VALUES (12, '测试2', 'ceshi2', 'cs2', '测试2', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 1, 0, '2023-05-07', '2023-05-07 11:50:51', '2024-03-11 14:45:57', '123456', '18752859635', 1, NULL, NULL);
-INSERT INTO `user` VALUES (13, '超级管理员', 'ceshi111', 'cs111', '超级管理员', 'https://pro.cxygzl.com/wj/cxygzl.png', 2, 8, 0, '2023-05-07', '2023-05-07 11:53:14', '2024-03-11 14:45:57', '12345678', '18888888888', 1, NULL, NULL);
-INSERT INTO `user` VALUES (14, '是防辐', 'shifangfu', 'sff', '是防辐', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 2, 1, NULL, '2023-06-10 16:18:20', '2024-03-11 14:45:57', NULL, '15265235412', 1, NULL, NULL);
-INSERT INTO `user` VALUES (15, '张三', 'zhangsan', 'zs', '张三', 'https://pro.cxygzl.com/wj/cxygzl.png', 1, 2, 0, NULL, '2023-06-10 16:35:40', '2024-03-11 14:45:57', '123456', '15265235896', 1, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for signature_record
@@ -1146,7 +1100,6 @@ CREATE TABLE `process_instance_form_value_change_record`  (
 -- Records of process_instance_form_value_change_record
 -- ----------------------------
 
-
 -- ----------------------------
 -- Table structure for process_instance_copy
 -- ----------------------------
@@ -1181,31 +1134,33 @@ CREATE TABLE `process_instance_copy`  (
 -- Table structure for process_instance_assign_user_record
 -- ----------------------------
 DROP TABLE IF EXISTS `process_instance_assign_user_record`;
-CREATE TABLE `process_instance_assign_user_record`  (
-                                                        `id` bigint NOT NULL COMMENT 'id',
-                                                        `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                        `create_time` datetime NOT NULL COMMENT '创建时间',
-                                                        `update_time` datetime NOT NULL COMMENT '更新时间',
-                                                        `flow_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
-                                                        `process_instance_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
-                                                        `data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '表单数据',
-                                                        `node_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-                                                        `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 用户id',
-                                                        `status` int NOT NULL COMMENT '节点状态',
-                                                        `start_time` datetime NOT NULL COMMENT '开始时间',
-                                                        `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
-                                                        `execution_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '执行id',
-                                                        `task_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 任务id',
-                                                        `approve_desc` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '审批意见',
-                                                        `node_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 节点名称',
-                                                        `task_type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '任务类型',
-                                                        `local_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '表单本地数据',
-                                                        `flow_unique_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流转唯一标识',
-                                                        `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                                        `auto` tinyint(1) NULL DEFAULT 0 COMMENT '是否是自动完成',
-                                                        PRIMARY KEY (`id`) USING BTREE,
-                                                        INDEX `idx_id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程节点记录-执行人' ROW_FORMAT = DYNAMIC;
+
+CREATE TABLE `process_instance_assign_user_record` (
+                                                       `id` bigint NOT NULL COMMENT 'id',
+                                                       `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                       `create_time` datetime NOT NULL COMMENT '创建时间',
+                                                       `update_time` datetime NOT NULL COMMENT '更新时间',
+                                                       `flow_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                                                       `process_instance_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
+                                                       `data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '表单数据',
+                                                       `node_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                       `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 用户id',
+                                                       `status` int NOT NULL COMMENT '节点状态',
+                                                       `start_time` datetime NOT NULL COMMENT '开始时间',
+                                                       `end_time` datetime DEFAULT NULL COMMENT '结束时间',
+                                                       `execution_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '执行id',
+                                                       `task_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT ' 任务id',
+                                                       `approve_desc` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '审批意见',
+                                                       `node_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT ' 节点名称',
+                                                       `task_type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '任务类型',
+                                                       `local_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '表单本地数据',
+                                                       `flow_unique_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流转唯一标识',
+                                                       `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                                       `auto` tinyint(1) DEFAULT '0' COMMENT '是否是自动完成',
+                                                       `parent_execution_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '节点执行id',
+                                                       PRIMARY KEY (`id`) USING BTREE,
+                                                       KEY `idx_id` (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程节点记录-执行人';
 
 -- ----------------------------
 -- Records of process_instance_assign_user_record
@@ -1383,22 +1338,22 @@ INSERT INTO `menu` VALUES (86, 6, '0,1,6', '字典数据编辑', 4, '', NULL, 's
 INSERT INTO `menu` VALUES (87, 6, '0,1,6', '字典数据删除', 4, '', NULL, 'sys:dict:delete', 1, 6, '', NULL, '2023-05-21 00:48:10', '2023-05-21 00:48:20', 0, NULL);
 INSERT INTO `menu` VALUES (88, 2, '0,1,2', '重置密码', 4, '', NULL, 'sys:user:reset_pwd', 1, 4, '', NULL, '2023-05-21 00:49:18', '2023-05-21 00:49:18', 0, NULL);
 INSERT INTO `menu` VALUES (89, 0, '0', '流程管理', 2, '/flow', 'Layout', NULL, 1, 1, 'multi_level', NULL, '2023-06-09 23:33:13', '2023-06-11 08:37:00', 0, NULL);
-INSERT INTO `menu` VALUES (90, 89, '0,89', '流程列表', 1, '/flow/list', 'cxygzl/views/flow/list', NULL, 1, 3, 'menu', '', '2023-06-09 23:35:14', '2023-09-03 00:08:49', 0, NULL);
-INSERT INTO `menu` VALUES (91, 89, '0,89', '流程组', 1, '/flow/group', 'cxygzl/views/flow/group', NULL, 1, 1, 'redis', NULL, '2023-06-09 23:37:38', '2023-09-03 00:08:32', 0, NULL);
+INSERT INTO `menu` VALUES (90, 89, '0,89', '流程列表', 1, '/flow/list', 'flyflow/views/flow/list', NULL, 1, 3, 'menu', '', '2023-06-09 23:35:14', '2023-09-03 00:08:49', 0, NULL);
+INSERT INTO `menu` VALUES (91, 89, '0,89', '流程组', 1, '/flow/group', 'flyflow/views/flow/group', NULL, 1, 1, 'redis', NULL, '2023-06-09 23:37:38', '2023-09-03 00:08:32', 0, NULL);
 INSERT INTO `menu` VALUES (92, 0, '0', '订单的1', 1, 'test', 'test/index', NULL, 1, 1, 'cascader', NULL, '2023-06-11 08:08:24', '2023-06-11 08:46:28', 1, NULL);
 INSERT INTO `menu` VALUES (93, 92, '0,92', 'asadfffff', 1, 'dept1', 'system/dept/index1', NULL, 1, 1, 'cascader', NULL, '2023-06-11 08:46:12', '2023-06-11 08:46:28', 1, NULL);
-INSERT INTO `menu` VALUES (94, 89, '0,89', '创建流程', 1, '/flow/create', 'cxygzl/views/flow/create', NULL, 1, 2, 'tree', NULL, '2023-06-11 12:57:28', '2023-09-03 00:08:42', 0, NULL);
+INSERT INTO `menu` VALUES (94, 89, '0,89', '创建流程', 1, '/flow/create', 'flyflow/views/flow/create', NULL, 1, 2, 'tree', NULL, '2023-06-11 12:57:28', '2023-09-03 00:08:42', 0, NULL);
 INSERT INTO `menu` VALUES (95, 0, '0', '任务管理', 2, '/task', 'Layout', NULL, 1, 1, 'number', '', '2023-06-17 23:14:09', '2023-06-17 23:16:53', 0, NULL);
-INSERT INTO `menu` VALUES (96, 95, '0,95', '待办任务', 1, '/task/pending', 'cxygzl/views/task/pending', NULL, 1, 1, 'edit', NULL, '2023-06-18 15:01:34', '2023-09-03 00:07:56', 0, NULL);
-INSERT INTO `menu` VALUES (97, 95, '0,95', '我的发起', 1, 'task/started', 'cxygzl/views/task/started', NULL, 1, 2, 'menu', NULL, '2023-06-18 22:07:38', '2023-09-03 00:08:04', 0, NULL);
-INSERT INTO `menu` VALUES (98, 95, '0,95', '抄送给我', 1, '/task/cc', 'cxygzl/views/task/cc', NULL, 1, 3, 'dashboard', NULL, '2023-06-22 23:38:52', '2023-09-03 00:08:12', 0, NULL);
-INSERT INTO `menu` VALUES (99, 95, '0,95', '我的已办', 1, '/task/completed', 'cxygzl/views/task/completed', NULL, 1, 4, 'skill', NULL, '2023-06-23 10:19:04', '2023-09-03 00:08:21', 0, NULL);
-INSERT INTO `menu` VALUES (100, 1, '0,1', '属性管理', 1, 'prop', 'cxygzl/views/system/prop/index', NULL, 1, 1, 'bug', NULL, '2023-07-17 22:16:44', '2023-07-17 22:17:36', 0, NULL);
-INSERT INTO `menu` VALUES (101, 1, '0,1', '消息列表', 1, 'message', 'cxygzl/views/system/message/index', NULL, 1, 1, 'message', NULL, '2023-07-25 20:37:35', '2023-07-25 20:37:35', 0, NULL);
+INSERT INTO `menu` VALUES (96, 95, '0,95', '待办任务', 1, '/task/pending', 'flyflow/views/task/pending', NULL, 1, 1, 'edit', NULL, '2023-06-18 15:01:34', '2023-09-03 00:07:56', 0, NULL);
+INSERT INTO `menu` VALUES (97, 95, '0,95', '我的发起', 1, 'task/started', 'flyflow/views/task/started', NULL, 1, 2, 'menu', NULL, '2023-06-18 22:07:38', '2023-09-03 00:08:04', 0, NULL);
+INSERT INTO `menu` VALUES (98, 95, '0,95', '抄送给我', 1, '/task/cc', 'flyflow/views/task/cc', NULL, 1, 3, 'dashboard', NULL, '2023-06-22 23:38:52', '2023-09-03 00:08:12', 0, NULL);
+INSERT INTO `menu` VALUES (99, 95, '0,95', '我的已办', 1, '/task/completed', 'flyflow/views/task/completed', NULL, 1, 4, 'skill', NULL, '2023-06-23 10:19:04', '2023-09-03 00:08:21', 0, NULL);
+INSERT INTO `menu` VALUES (100, 1, '0,1', '自定义用户字段', 1, 'prop', 'flyflow/views/system/prop/index', NULL, 1, 1, 'bug', NULL, '2023-07-17 22:16:44', '2023-07-17 22:17:36', 0, NULL);
+INSERT INTO `menu` VALUES (101, 1, '0,1', '消息列表', 1, 'message', 'flyflow/views/system/message/index', NULL, 1, 1, 'message', NULL, '2023-07-25 20:37:35', '2023-07-25 20:37:35', 0, NULL);
 INSERT INTO `menu` VALUES (102, 36, '0,36', '签名', 1, 'signature', 'demo/signature', NULL, 1, 1, 'menu', '', '2023-07-25 22:15:47', '2023-07-25 22:15:47', 0, NULL);
-INSERT INTO `menu` VALUES (1706144197164838914, 89, '0,89', '流程报表', 1, '/flow/data', 'cxygzl/views/flow/flowdata', NULL, 0, 1, 'document', NULL, '2023-09-25 11:10:50', '2023-09-25 11:10:50', 0, NULL);
-INSERT INTO `menu` VALUES (1716270348700979202, 1, '0,1', '前端版本维护', 1, 'system/version', 'cxygzl/views/system/version', NULL, 1, 1, 'language', NULL, '2023-10-23 09:48:33', '2023-10-23 09:48:33', 0, NULL);
-INSERT INTO `menu` VALUES (1722242469999517698, 89, '0,89', '数据管理', 1, '/flow/datamanage', 'cxygzl/views/flow/data', NULL, 1, 1, 'cascader', NULL, '2023-11-08 21:19:37', '2023-11-08 21:20:12', 0, NULL);
+INSERT INTO `menu` VALUES (1706144197164838914, 89, '0,89', '流程报表', 1, '/flow/data', 'flyflow/views/flow/flowdata', NULL, 0, 1, 'document', NULL, '2023-09-25 11:10:50', '2023-09-25 11:10:50', 0, NULL);
+INSERT INTO `menu` VALUES (1716270348700979202, 1, '0,1', '前端版本维护', 1, 'system/version', 'flyflow/views/system/version', NULL, 1, 1, 'language', NULL, '2023-10-23 09:48:33', '2023-10-23 09:48:33', 0, NULL);
+INSERT INTO `menu` VALUES (1722242469999517698, 89, '0,89', '数据管理', 1, '/flow/datamanage', 'flyflow/views/flow/data', NULL, 1, 1, 'cascader', NULL, '2023-11-08 21:19:37', '2023-11-08 21:20:12', 0, NULL);
 INSERT INTO `menu` VALUES (1732310200470892545, 3, '0,1,3', '分配权限', 4, '', NULL, 'sys:role:perm', 1, 1, '', NULL, '2023-12-06 16:05:11', '2023-12-06 16:05:11', 0, NULL);
 
 -- ----------------------------
@@ -1457,5 +1412,53 @@ INSERT INTO `dept` VALUES (5, '技术部1', 2, 0, '2023-05-05 22:26:07', '2023-0
 INSERT INTO `dept` VALUES (6, '后端组', 5, 0, '2023-05-05 23:07:20', '2023-05-05 23:07:20', 1, 1, NULL);
 INSERT INTO `dept` VALUES (7, '阿斯蒂芬', 5, 1, '2023-06-10 23:13:14', '2023-06-10 23:16:00', 1, 2, NULL);
 INSERT INTO `dept` VALUES (8, '发发发', 5, 0, '2023-07-07 00:01:54', '2023-07-07 00:01:54', 1, 3, NULL);
+
+
+
+-- ----------------------------
+-- Table structure for user
+-- ----------------------------
+DROP TABLE IF EXISTS `user`;
+CREATE TABLE `user`  (
+                         `id` bigint NOT NULL COMMENT 'id',
+                         `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户名',
+                         `pinyin` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '拼音  全拼',
+                         `py` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '拼音, 首字母缩写',
+                         `avatar_url` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '头像url',
+                         `dept_id` bigint NOT NULL COMMENT '部门id',
+                         `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                         `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+                         `update_time` datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                         `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '登录密码',
+                         `phone` varchar(18) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '手机号',
+                         `status` int NOT NULL DEFAULT 0,
+                         `parent_id` bigint NULL DEFAULT NULL COMMENT '直属领导id',
+                         `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                         PRIMARY KEY (`id`) USING BTREE,
+                         INDEX `idx_id`(`id` ASC) USING BTREE,
+                         INDEX `idx_dep_id`(`dept_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of user
+-- ----------------------------
+INSERT INTO `user` VALUES (1, '用户1', 'yonghu1', 'yh1', NULL, 1, 0, '2023-05-05 15:23:40', '2024-03-16 12:47:22', '123456', '15584589856', 1, NULL, NULL);
+INSERT INTO `user` VALUES (2, '大幅度', 'dafudu', 'dfd', NULL, 2, 0, '2023-05-05 21:02:30', '2024-03-16 12:47:22', '123456', '13241528569', 1, NULL, NULL);
+INSERT INTO `user` VALUES (3, '山东省', NULL, NULL, NULL, 1, 0, '2023-05-05 21:03:32', '2024-03-16 12:47:22', '123456', '18754215896', 1, NULL, NULL);
+INSERT INTO `user` VALUES (4, '地方', 'difang', 'df', NULL, 2, 0, '2023-05-05 21:04:33', '2024-03-16 12:47:22', '123456', '13325635214', 1, NULL, NULL);
+INSERT INTO `user` VALUES (5, '地方', 'difang', 'df', NULL, 2, 0, '2023-05-05 21:06:11', '2024-03-16 12:47:22', '123456', '13552635263', 1, NULL, NULL);
+INSERT INTO `user` VALUES (6, '水电费', 'shuidianfei', 'sdf', NULL, 2, 0, '2023-05-05 22:25:45', '2024-03-16 12:47:22', '123456', '15885968526', 1, NULL, NULL);
+INSERT INTO `user` VALUES (7, '电饭锅', 'dianfanguo', 'dfg', NULL, 5, 0, '2023-05-05 22:26:27', '2024-03-16 12:47:22', '123456', '15265265238', 1, NULL, NULL);
+INSERT INTO `user` VALUES (8, 'java1', NULL, NULL, NULL, 6, 1, '2023-05-05 23:07:39', '2024-03-16 12:47:22', NULL, NULL, 0, NULL, NULL);
+INSERT INTO `user` VALUES (9, 'dddd', 'dddd', 'dddd', NULL, 5, 0, '2023-05-07 11:40:55', '2024-03-16 12:47:22', '123456', '18755289563', 1, NULL, NULL);
+INSERT INTO `user` VALUES (10, 'ttttt', 'ttttt', 'ttttt', NULL, 1, 0, '2023-05-07 11:41:32', '2024-03-16 12:47:22', '123456', '15748568596', 1, NULL, NULL);
+INSERT INTO `user` VALUES (11, 'tttew23', 'tttew23', 'tttew23', NULL, 1, 0, '2023-05-07 11:42:31', '2024-03-16 12:47:22', '123456', '15269852365', 1, NULL, NULL);
+INSERT INTO `user` VALUES (12, '测试2', 'ceshi2', 'cs2', NULL, 1, 0, '2023-05-07 11:50:51', '2024-03-16 12:47:22', '123456', '18752859635', 1, NULL, NULL);
+INSERT INTO `user` VALUES (13, '超级管理员', 'ceshi111', 'cs111', NULL, 8, 0, '2023-05-07 11:53:14', '2024-03-16 12:47:22', '12345678', '18888888888', 1, NULL, NULL);
+INSERT INTO `user` VALUES (14, '是防辐', 'shifangfu', 'sff', NULL, 2, 1, '2023-06-10 16:18:20', '2024-03-16 12:47:22', NULL, '15265235412', 1, NULL, NULL);
+INSERT INTO `user` VALUES (15, '张三', 'zhangsan', 'zs', NULL, 2, 0, '2023-06-10 16:35:40', '2024-03-16 12:47:22', '123456', '15265235896', 1, NULL, NULL);
+
+SET FOREIGN_KEY_CHECKS = 1;
+
 
 SET FOREIGN_KEY_CHECKS = 1;

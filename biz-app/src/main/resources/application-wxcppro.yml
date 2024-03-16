@@ -4,7 +4,7 @@ spring:
     port: 6379
     database: 6
   datasource:
-    url: jdbc:mysql://myserver:3306/cxygzl_biz_wxcp?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://myserver:3306/flyflow_pro_biz_wxcp?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: 123456

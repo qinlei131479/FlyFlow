@@ -28,7 +28,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
     @Override
     public List<String> loadUserIdListByRoleIdList(List<String> roleIdList) {
 
-        String post = DingTalkHttpUtil.post(roleIdList, "/remote/loadUserIdListByRoleIdList");
+        String post = DingTalkHttpUtil.post(roleIdList, "/user/loadUserIdListByRoleIdList");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
 
@@ -57,7 +57,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> loadRoleIdListByUserId(String userId) {
-        String post = DingTalkHttpUtil.get( "/remote/loadRoleIdListByUserId?userId="+userId);
+        String post = DingTalkHttpUtil.get( "/user/loadRoleIdListByUserId?userId="+userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
     }
@@ -69,7 +69,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<RoleDto> loadAllRole() {
-        String post = DingTalkHttpUtil.get("/remote/loadAllRole");
+        String post = DingTalkHttpUtil.get("/role/loadAllRole");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<RoleDto>>>() {
         }).getData();
     }
@@ -83,7 +83,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> loadUserIdListByDeptIdList(List<String> deptIdList) {
-        String post = DingTalkHttpUtil.post(deptIdList, "/remote/loadUserIdListByDeptIdList");
+        String post = DingTalkHttpUtil.post(deptIdList, "/user/loadUserIdListByDeptIdList");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
     }
@@ -95,7 +95,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> loadAllDept(String parentDeptId) {
-        String post = DingTalkHttpUtil.get("/remote/loadAllDept?deptId=" + (parentDeptId == null ? "" : parentDeptId));
+        String post = DingTalkHttpUtil.get("/dept/loadAllDept?deptId=" + (parentDeptId == null ? "" : parentDeptId));
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
         }).getData();
     }
@@ -108,7 +108,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserDto> loadUserByDept(String deptId) {
-        String post = DingTalkHttpUtil.get("/remote/loadUserByDept?deptId=" + deptId);
+        String post = DingTalkHttpUtil.get("/user/loadUserByDept?deptId=" + deptId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserDto>>>() {
         }).getData();
     }
@@ -121,7 +121,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public DeptDto getDept(String deptId) {
-        String post = DingTalkHttpUtil.get("/remote/getDept?deptId=" + deptId);
+        String post = DingTalkHttpUtil.get("/dept/getDept?deptId=" + deptId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<DeptDto>>() {
         }).getData();
     }
@@ -134,14 +134,14 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public UserDto getUser(String userId) {
-        String post = DingTalkHttpUtil.get("/remote/getUser?userId=" + userId);
+        String post = DingTalkHttpUtil.get("/user/getUser?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<UserDto>>() {
         }).getData();
     }
 
     @Override
     public List<UserDto> searchUser(String name) {
-        String post = DingTalkHttpUtil.get("/remote/searchUser?name=" + name);
+        String post = DingTalkHttpUtil.get("/user/searchUser?name=" + name);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserDto>>>() {
         }).getData();
     }
@@ -153,7 +153,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserFieldDto> queryUserFieldList() {
-        String post = DingTalkHttpUtil.get("/remote/queryUserFieldList");
+        String post = DingTalkHttpUtil.get("/userField/list");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserFieldDto>>>() {
         }).getData();
     }
@@ -166,7 +166,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Map<String, String> queryUserFieldData(String userId) {
-        String post = DingTalkHttpUtil.get("/remote/queryUserFieldData?userId=" + userId);
+        String post = DingTalkHttpUtil.get("/userField/data?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, String>>>() {
         }).getData();
     }
@@ -177,7 +177,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void loadRemoteData() {
-        DingTalkHttpUtil.post(new HashMap<>(), "/remote/loadRemoteData");
+        DingTalkHttpUtil.post(new HashMap<>(), "/base/loadRemoteData");
     }
 
     /**
@@ -187,7 +187,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public LoginUrlDto getLoginUrl() {
-        String s = DingTalkHttpUtil.get("/remote/getLoginUrl");
+        String s = DingTalkHttpUtil.get("/base/getLoginUrl");
         R<LoginUrlDto> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<LoginUrlDto>>() {
         });
         return r.getData();
@@ -201,7 +201,7 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Object getLoginParam(String url) {
-        String s = DingTalkHttpUtil.get("/remote/getLoginParam");
+        String s = DingTalkHttpUtil.get("/base/getLoginParam");
         R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
         });
         return r.getData();

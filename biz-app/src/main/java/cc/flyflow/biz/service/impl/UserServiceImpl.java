@@ -1,15 +1,5 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.service.*;
-import cc.flyflow.common.dto.R;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.mapper.UserMapper;
@@ -19,10 +9,21 @@ import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.biz.vo.third.UserDtoExtension;
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
+import cc.flyflow.common.utils.AvatarUtil;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,7 +31,9 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.io.File;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -59,6 +62,21 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
     @Value("${role.allPermission}")
     private Boolean allPermission;
+
+    @PostConstruct
+    public void init(){
+
+        List<User> userList = this.lambdaQuery().isNull(User::getAvatarUrl).list();
+        for (User user : userList) {
+            File file = AvatarUtil.generateImg(user.getName());
+            IFileService fileService = SpringUtil.getBean(IFileService.class);
+            String url = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
+            file.delete();
+            user.setAvatarUrl(url);
+            this.updateById(user);
+        }
+
+    }
 
     /**
      * 修改密码
@@ -137,7 +155,6 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
             return R.fail(StrUtil.format("手机号[{}]已注册", phone));
         }
 
-        userBizVO.setNickName(userBizVO.getName());
         userBizVO.setPy(PinYinUtil.getFirstPinYin(userBizVO.getName()));
         userBizVO.setPinyin(PinYinUtil.getAllPinyin(userBizVO.getName()));
         userBizVO.setPassword("123456");
@@ -205,7 +222,6 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
             return R.fail(StrUtil.format("手机号[{}]已注册", phone));
         }
 
-        userBizVO.setNickName(userBizVO.getName());
         userBizVO.setPy(PinYinUtil.getFirstPinYin(userBizVO.getName()));
         userBizVO.setPinyin(PinYinUtil.getAllPinyin(userBizVO.getName()));
         this.updateById(userBizVO);

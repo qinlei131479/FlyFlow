@@ -6,8 +6,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
-
 /**
  * <p>
  * 用户表
@@ -48,11 +46,7 @@ public class User  extends BaseEntity {
     @TableField("`py`")
     private String py;
 
-    /**
-     * 昵称
-     */
-    @TableField("`nick_name`")
-    private String nickName;
+
 
     /**
      * 头像url
@@ -60,11 +54,6 @@ public class User  extends BaseEntity {
     @TableField("`avatar_url`")
     private String avatarUrl;
 
-    /**
-     * 性别1男2女
-     */
-    @TableField("`gender`")
-    private Integer gender;
 
     /**
      * 部门id
@@ -73,11 +62,7 @@ public class User  extends BaseEntity {
     private Long deptId;
 
 
-    /**
-     * 入职日期
-     */
-    @TableField("`entry_date`")
-    private Date entryDate;
+
 
 
 

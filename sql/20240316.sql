@@ -4,3 +4,9 @@ update process_instance_assign_user_record a,process_instance_execution b set a.
 where a.execution_id=b.child_execution_id;
 
 drop table process_instance_execution;
+
+
+ALTER TABLE  `user`
+    DROP COLUMN `nick_name`,
+    DROP COLUMN `gender`,
+    DROP COLUMN `entry_date`;
