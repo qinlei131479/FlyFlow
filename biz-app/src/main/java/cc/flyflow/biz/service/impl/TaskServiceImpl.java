@@ -676,7 +676,12 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R revoke(TaskParamDto taskParamDto) {
         //当前的任务id
+        String currentUserId = StpUtil.getLoginIdAsString();
 
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId);
+
+        taskParamDto.setUserId(currentUserId);
+        taskParamDto.setUserName(userDto.getName());
 
         String executionId = taskParamDto.getExecutionId();
 
@@ -692,8 +697,8 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        //已经完成的执行实例
-        ProcessInstanceAssignUserRecord one = processInstanceAssignUserRecordService.lambdaQuery().eq(ProcessInstanceAssignUserRecord::getExecutionId,
+        //找到任务列表 这里有多个 是因为可能存在转办 委派 这样是同一个执行id 只是不同的人而已
+        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordService.lambdaQuery().eq(ProcessInstanceAssignUserRecord::getExecutionId,
                 executionId)
                 .list().get(0);
 
@@ -701,8 +706,18 @@ public class TaskServiceImpl implements ITaskService {
         //已经完成的节点--用户已办任务节点
         ProcessInstanceNodeRecord processInstanceNodeRecord = processInstanceNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceNodeRecord::getExecutionId, one.getParentExecutionId())
+                .eq(ProcessInstanceNodeRecord::getExecutionId, processInstanceAssignUserRecord.getParentExecutionId())
                 .one();
+        //如果节点还是在进行中 则应该是从当前节点把任务撤销 不是撤回节点
+        if(processInstanceNodeRecord.getStatus()==ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()){
+
+            R r = CoreHttpUtil.revokeAtCurrentNode(taskParamDto);
+
+            if (!r.isOk()) {
+                return R.fail(r.getMsg());
+            }
+
+        }
 
         //查询下级的节点
         NextNodeQueryVO nodeQueryVO = cc.flyflow.biz.utils.NodeUtil.queryNextNode(processInstanceNodeRecord.getProcessInstanceId(),
@@ -749,12 +764,7 @@ public class TaskServiceImpl implements ITaskService {
         }else {
             taskParamDto.setNodeId(nodeQueryVO.getGatewayId());
         }
-        String currentUserId = StpUtil.getLoginIdAsString();
 
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId);
-
-        taskParamDto.setUserId(currentUserId);
-        taskParamDto.setUserName(userDto.getName());
         R r = CoreHttpUtil.revoke(taskParamDto);
 
         if (!r.isOk()) {

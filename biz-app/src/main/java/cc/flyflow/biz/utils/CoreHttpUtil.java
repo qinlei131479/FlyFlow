@@ -397,6 +397,18 @@ public class CoreHttpUtil {
 
     }
     /**
+     * 从当前节点撤回任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R revokeAtCurrentNode(TaskParamDto jsonObject) {
+
+        String post = post(jsonObject, "/task/revokeAtCurrentNode");
+        return JsonUtil.parseObject(post,R.class);
+
+    }
+    /**
      * 提交评论
      *
      * @param jsonObject

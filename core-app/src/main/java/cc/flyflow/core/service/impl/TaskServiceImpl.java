@@ -1,17 +1,10 @@
 package cc.flyflow.core.service.impl;
 
-import cc.flyflow.common.dto.*;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.RandomUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.constants.ApproveAttachmentTypeEnum;
 import cc.flyflow.common.constants.ApproveDescTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.constants.TaskTypeEnum;
+import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.UploadValue;
 import cc.flyflow.common.utils.JsonUtil;
@@ -21,6 +14,13 @@ import cc.flyflow.core.service.ITaskService;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.core.vo.TaskCommentDto;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
@@ -99,7 +99,7 @@ public class TaskServiceImpl implements ITaskService {
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 approveResult ? TaskTypeEnum.PASS.getValue() : TaskTypeEnum.REFUSE.getValue());
         //保存变量
-        if(approveResult) {
+        if (approveResult) {
             taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_VARIABLES,
                     taskParamDto.getParamMap());
         }
@@ -127,10 +127,10 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         //通过才设置变量
-        if(approveResult){
+        if (approveResult) {
             Map<String, Object> paramMap = taskParamDto.getParamMap();
             taskService.complete(task.getId(), paramMap);
-        }else{
+        } else {
             taskService.complete(task.getId());
 
         }
@@ -138,7 +138,6 @@ public class TaskServiceImpl implements ITaskService {
 
         return R.success();
     }
-
 
 
     /**
@@ -156,7 +155,6 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-
         boolean approveResult = taskParamDto.getApproveResult();
         runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT,
                 approveResult);
@@ -170,12 +168,11 @@ public class TaskServiceImpl implements ITaskService {
         taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.COMPLETE_SIGN_CONTRACT.getValue());
 
-        if(approveResult){
+        if (approveResult) {
             taskService.createAttachment(ApproveAttachmentTypeEnum.CONTRACT.getType(), task.getId(),
                     task.getProcessInstanceId(), null
                     , null, taskParamDto.getSignUrl());
         }
-
 
 
         taskService.complete(task.getId());
@@ -199,15 +196,15 @@ public class TaskServiceImpl implements ITaskService {
 
             List<Attachment> attachmentList = taskService.getTaskAttachments(s);
 
-            Object result=null;
-            Date finishTime=null;
+            Object result = null;
+            Date finishTime = null;
             {
                 Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(s).singleResult();
-                if(task!=null){
+                if (task != null) {
                     result = runtimeService.getVariableLocal(task.getExecutionId(),
                             ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT);
 
-                }else{
+                } else {
                     HistoricTaskInstance historicTaskInstance =
                             historyService.createHistoricTaskInstanceQuery().taskTenantId(TenantUtil.get()).taskId(s).singleResult();
 
@@ -216,22 +213,20 @@ public class TaskServiceImpl implements ITaskService {
                             .variableName(ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT).singleResult();
 
 
-
-                    if(historicVariableInstance!=null){
-                        result=historicVariableInstance.getValue();
+                    if (historicVariableInstance != null) {
+                        result = historicVariableInstance.getValue();
                     }
 
 
-                    if(historicTaskInstance!=null){
-                        finishTime=historicTaskInstance.getEndTime();
+                    if (historicTaskInstance != null) {
+                        finishTime = historicTaskInstance.getEndTime();
 
                     }
                 }
             }
 
 
-
-            SignContractInfoDto signContractInfoDto=new SignContractInfoDto();
+            SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
             signContractInfoDto.setResult(Convert.toBool(result));
             signContractInfoDto.setFinishTime(finishTime);
             Attachment attachment = attachmentList.stream().filter(w -> StrUtil.equals(ApproveAttachmentTypeEnum.CONTRACT.getType(),
@@ -266,10 +261,9 @@ public class TaskServiceImpl implements ITaskService {
                 .taskDefinitionKey(task.getTaskDefinitionKey())
                 .active()
                 .count();
-        if(count>0){
+        if (count > 0) {
             return R.fail("目标人已经是该节点处理人，不能再次设置为处理人");
         }
-
 
 
         String commentId = null;
@@ -369,7 +363,7 @@ public class TaskServiceImpl implements ITaskService {
                 .taskDefinitionKey(task.getTaskDefinitionKey())
                 .active()
                 .count();
-        if(count>0){
+        if (count > 0) {
             return R.fail("目标人已经是该节点处理人，不能再次设置为处理人");
         }
 
@@ -435,7 +429,7 @@ public class TaskServiceImpl implements ITaskService {
                 .taskDefinitionKey(task.getTaskDefinitionKey())
                 .active()
                 .count();
-        if(count<=0){
+        if (count <= 0) {
             return R.fail("减签人已经不是该节点处理人，不能减签");
         }
 
@@ -504,7 +498,7 @@ public class TaskServiceImpl implements ITaskService {
                 .taskDefinitionKey(task.getTaskDefinitionKey())
                 .active()
                 .count();
-        if(count>0){
+        if (count > 0) {
             return R.fail("加签人已经是该节点处理人，不能加签了");
         }
 
@@ -573,7 +567,7 @@ public class TaskServiceImpl implements ITaskService {
         String executionId = task.getExecutionId();
         {
             List<String> sameLevelExecutionIdList = ExecutionUtil.getSameLevelExecutionIdList(executionId);
-            if(sameLevelExecutionIdList.size()>1){
+            if (sameLevelExecutionIdList.size() > 1) {
 
                 List<HistoricTaskInstance> list = historyService.createHistoricTaskInstanceQuery()
                         .taskTenantId(TenantUtil.get())
@@ -583,7 +577,7 @@ public class TaskServiceImpl implements ITaskService {
                         .list();
                 for (HistoricTaskInstance historicTaskInstance : list) {
                     String executionId1 = historicTaskInstance.getExecutionId();
-                    if(sameLevelExecutionIdList.contains(executionId1)){
+                    if (sameLevelExecutionIdList.contains(executionId1)) {
                         return R.fail("该节点有人完成任务了，不允许驳回");
                     }
                 }
@@ -660,9 +654,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-
         runtimeService.setVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, targetKey), taskParamDto.getNodeId());
-
 
 
         String gatewayId = StrUtil.format("REVOKE_{}{}{}", DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN),
@@ -676,7 +668,6 @@ public class TaskServiceImpl implements ITaskService {
                     ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
 
-//        runtimeService.setVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, targetKey), gatewayId);
         for (Task task : taskList) {
             runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
                     TaskTypeEnum.REVOKE.getValue());
@@ -688,7 +679,7 @@ public class TaskServiceImpl implements ITaskService {
 
             if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
                 saveUserCommentToTask(ApproveDescTypeEnum.REVOKE.getType(), taskParamDto.getApproveDesc(), taskParamDto.getUserId(),
-                        StrUtil.format("[{}]撤回了任务并添加了评论",taskParamDto.getUserName()), task.getId(), task.getProcessInstanceId());
+                        StrUtil.format("[{}]撤回了任务并添加了评论", taskParamDto.getUserName()), task.getId(), task.getProcessInstanceId());
             } else {
                 saveSysCommentToTask(ApproveDescTypeEnum.REVOKE.getType(), StrUtil.format("[{}]撤回了任务",
                                 taskParamDto.getUserName()),
@@ -710,6 +701,57 @@ public class TaskServiceImpl implements ITaskService {
                 .processInstanceId(processInstanceId)
                 .moveActivityIdsToSingleActivityId(nodeIdList, gatewayId)
                 .changeState();
+        return R.success();
+    }
+
+    /**
+     * 当前节点撤回
+     *
+     * @param taskParamDto 撤回参数对象
+     * @return
+     */
+    @Transactional
+    @Override
+    public R revokeAtCurrentNode(TaskParamDto taskParamDto) {
+
+
+        String processInstanceId = taskParamDto.getProcessInstanceId();
+
+        String taskId = taskParamDto.getTaskId();
+
+        String tenantId = TenantUtil.get();
+        HistoricTaskInstance historicTaskInstance = historyService.createHistoricTaskInstanceQuery().taskTenantId(tenantId)
+                .processInstanceId(processInstanceId)
+                .taskId(taskId).singleResult();
+        if (historicTaskInstance == null) {
+            return R.fail("当前任务未完成，不能撤回");
+        }
+
+        //判断当前任务下的节点下是否还有其他未完成的任务
+        long count = taskService.createTaskQuery().taskTenantId(tenantId)
+                .processInstanceId(processInstanceId)
+                .active()
+                .taskDefinitionKey(historicTaskInstance.getTaskDefinitionKey())
+                .count();
+        if(count<=0){
+            return R.fail("当前节点下没有进行中的任务了，不能撤回");
+        }
+
+        //加签
+        Map<String, UserTask> allUserTaskMap = getAllUserTaskMap(historicTaskInstance.getProcessDefinitionId());
+        UserTask userTaskModel = allUserTaskMap.get(historicTaskInstance.getTaskDefinitionKey());
+        if (!userTaskModel.hasMultiInstanceLoopCharacteristics()) {
+            return R.fail("非多实例任务，不能加签");
+        }
+
+        MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
+        if (loopCharacteristics.isSequential()) {
+            return R.fail("串行多实例不支持撤回");
+        }
+        runtimeService.addMultiInstanceExecution(historicTaskInstance.getTaskDefinitionKey(), processInstanceId,
+                Collections.singletonMap(loopCharacteristics.getElementVariable(), taskParamDto.getUserId())
+        );
+
         return R.success();
     }
 

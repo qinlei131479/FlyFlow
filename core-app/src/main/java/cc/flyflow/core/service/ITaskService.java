@@ -90,6 +90,13 @@ public interface ITaskService {
     R revoke(TaskParamDto taskParamDto);
 
     /**
+     * 当前节点撤回
+     * @param taskParamDto 撤回参数对象
+     * @return
+     */
+    R revokeAtCurrentNode(TaskParamDto taskParamDto);
+
+    /**
      * 查询任务
      *
      * @param taskId

@@ -255,6 +255,17 @@ public class TaskController {
 
     }
 
+    /**
+     * 当前节点撤回
+     * @param taskParamDto 撤回对象
+     * @return
+     */
+    @PostMapping("revokeAtCurrentNode")
+    public R revokeAtCurrentNode(@RequestBody TaskParamDto taskParamDto) {
+        return taskService.revokeAtCurrentNode(taskParamDto);
+
+    }
+
 
     /**
      * 管理员转交
