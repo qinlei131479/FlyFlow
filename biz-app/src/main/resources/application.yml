@@ -99,7 +99,7 @@ fs:
 api:
   ori: local
   http:
-    baseUrl: http://www.baidu.com/a/b/
+    baseUrl: http://127.0.0.1:26858/test/http/
 
 
 

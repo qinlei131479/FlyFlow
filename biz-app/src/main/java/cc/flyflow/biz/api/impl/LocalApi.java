@@ -3,7 +3,6 @@ package cc.flyflow.biz.api.impl;
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.service.*;
-import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
@@ -43,24 +42,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Resource
     private IUserService userService;
 
-    /**
-     * 根据角色id集合获取拥有该角色的用户id集合
-     *
-     * @param roleIdList 角色id集合
-     * @return
-     */
-    @Override
-    public List<String> loadUserIdListByRoleIdList(List<String> roleIdList) {
-        List<UserRole> userRoleList = userRoleService.lambdaQuery().in(UserRole::getRoleId, roleIdList).list();
-        Set<String> userIdSet = userRoleList.stream().map(UserRole::getUserId).collect(Collectors.toSet());
-        if (CollUtil.isEmpty(userIdSet)) {
-            return new ArrayList<>();
-        }
-        List<User> userList = userService.lambdaQuery().in(User::getId, userIdSet)
-                .eq(User::getStatus, StatusEnum.ENABLE.getValue())
-                .list();
-        return userList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
-    }
+
 
     /**
      * 查询用户列表
@@ -81,7 +63,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
-        R<List<String>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDepIdList(),
+        R<List<String>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDeptIdList(),
                 userQueryDto.getRoleIdList());
         return listR.getData();
     }
@@ -107,24 +89,21 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public List<RoleDto> loadAllRole() {
         List<Role> roleList = roleService.lambdaQuery().list();
-        return BeanUtil.copyToList(roleList, RoleDto.class);
+
+
+        List<RoleDto> roleDtoList=new ArrayList<>();
+        for (Role role : roleList) {
+            RoleDto roleDto = RoleDto.builder().id(role.getKey())
+                    .name(role.getName())
+                    .status(role.getStatus())
+                    .build();
+            roleDtoList.add(roleDto);
+
+        }
+
+        return roleDtoList;
     }
 
-    /**
-     * 根据部门id集合获取该部门下的用户id集合
-     * 注意：直属部门，不包括子级及以下部门
-     *
-     * @param deptIdList 部门id集合
-     * @return
-     */
-    @Override
-    public List<String> loadUserIdListByDeptIdList(List<String> deptIdList) {
-        if (CollUtil.isEmpty(deptIdList)) {
-            return new ArrayList<>();
-        }
-        List<User> userList = userService.lambdaQuery().in(User::getDeptId, deptIdList).list();
-        return userList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
-    }
 
     /**
      * 获取所有的部门

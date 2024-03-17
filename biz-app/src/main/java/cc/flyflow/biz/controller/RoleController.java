@@ -1,8 +1,7 @@
 package cc.flyflow.biz.controller;
 
-import cc.flyflow.biz.entity.Role;
+import cc.flyflow.biz.service.IRoleBizService;
 import cc.flyflow.biz.service.IRoleService;
-import cc.flyflow.biz.vo.RoleQueryVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.RoleDto;
@@ -23,23 +22,26 @@ public class RoleController {
     @Resource
     private IRoleService roleService;
 
+    @Resource
+    private IRoleBizService roleBizService;
+
     /**
      * 创建角色
      * @param role
      * @return
      */
     @PostMapping("create")
-    public Object create(@RequestBody Role role){
+    public Object create(@RequestBody RoleDto role){
         return roleService.create(role);
     }
     /**
      * 修改角色
-     * @param role
+     * @param roleDto
      * @return
      */
     @PutMapping("edit")
-    public Object edit(@RequestBody Role role){
-        return roleService.edit(role);
+    public Object edit(@RequestBody RoleDto roleDto){
+        return roleService.edit(roleDto);
     }
 
 
@@ -51,7 +53,7 @@ public class RoleController {
      */
     @SneakyThrows
     @DeleteMapping("delete")
-    public Object delete(@RequestBody Role role) {
+    public Object delete(@RequestBody RoleDto role) {
 
         return roleService.delete(role);
 
@@ -63,7 +65,7 @@ public class RoleController {
      * @return 菜单ID集合(包括按钮权限ID)
      */
     @GetMapping("getRoleMenuIds")
-    R<List<Long>> getRoleMenuIds(long roleId){
+    R<List<Long>> getRoleMenuIds(String roleId){
         return roleService.getRoleMenuIds(roleId);
     }
 
@@ -92,15 +94,7 @@ public class RoleController {
     }
 
 
-    /**
-     * 查询列表
-     * @param pageDto
-     * @return
-     */
-    @PostMapping("queryList")
-    public R<List<RoleDto>> queryList(@RequestBody RoleQueryVO pageDto){
-        return roleService.queryList(pageDto);
-    }
+
 
     /**
      * 查询所有角色
@@ -109,7 +103,7 @@ public class RoleController {
      */
     @GetMapping("queryAll")
     public R queryAll(){
-        return roleService.queryAll();
+        return roleBizService.queryAll();
     }
 
     /**
@@ -118,17 +112,9 @@ public class RoleController {
      * @return
      */
     @PostMapping("saveUserList")
-    public Object saveUserList(@RequestBody List<NodeUser> nodeUserDtoList, long id){
-        return roleService.saveUserList(nodeUserDtoList,id);
+    public Object saveUserList(@RequestBody List<NodeUser> nodeUserDtoList, String  id){
+        return roleBizService.saveUserList(nodeUserDtoList,id);
     }
 
-    /**
-     * 查询角色下的用户列表
-     * @param id
-     * @return
-     */
-    @GetMapping("queryUserList")
-    public Object queryUserList(long id){
-        return roleService.queryUserList(id);
-    }
+
 }

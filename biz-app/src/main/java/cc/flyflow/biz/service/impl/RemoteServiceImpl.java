@@ -1,29 +1,29 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
+import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
-import cc.flyflow.common.dto.*;
+import cc.flyflow.biz.utils.DataUtil;
+import cc.flyflow.common.constants.MessageTypeEnum;
+import cc.flyflow.common.constants.TaskTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
-import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.third.MessageDto;
+import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.biz.utils.DataUtil;
-import cc.flyflow.common.constants.MessageTypeEnum;
-import cc.flyflow.common.constants.TaskTypeEnum;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.NodeUtil;
-import cc.flyflow.common.utils.TenantUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
 import org.anyline.service.AnylineService;
@@ -73,7 +73,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryRoleIdListByUserId(String userId) {
+    public R<List<String>> loadRoleIdListByUserId(String userId) {
         List<String> list = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
         return R.success(list);
     }
@@ -149,8 +149,10 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList) {
 
+        UserQueryDto userQueryDto = UserQueryDto.builder().roleIdList(roleIdList).build();
+
         List<String> userIdList =
-                ApiStrategyFactory.getStrategy().loadUserIdListByRoleIdList(roleIdList.stream().collect(Collectors.toList()));
+                ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
 
 
         return R.success(userIdList);
@@ -240,14 +242,17 @@ public class RemoteServiceImpl implements IRemoteService {
     /**
      * 根据部门id集合查询用户id集合
      *
-     * @param depIdList
+     * @param deptIdList
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByDepIdList(List<String> depIdList) {
+    public R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList) {
+
+        UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
 
         List<String> userIdList =
-                ApiStrategyFactory.getStrategy().loadUserIdListByDeptIdList(depIdList.stream().map(w -> String.valueOf(w)).collect(Collectors.toList()));
+                ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+
         return R.success(userIdList);
     }
 

@@ -752,6 +752,10 @@ public class TaskServiceImpl implements ITaskService {
                 Collections.singletonMap(loopCharacteristics.getElementVariable(), taskParamDto.getUserId())
         );
 
+
+        //删除评论
+        taskService.deleteComments(taskId,processInstanceId);
+
         return R.success();
     }
 

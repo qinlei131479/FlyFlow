@@ -35,9 +35,9 @@ public class RemoteController {
      * @return
      */
     @ApiOperation(value = "根据用户id查询角色id集合", notes = "根据用户id查询角色id集合", httpMethod = "GET")
-    @GetMapping("queryRoleIdListByUserId")
-    public R<List<String>> queryRoleIdListByUserId(String userId) {
-        return remoteService.queryRoleIdListByUserId(userId);
+    @GetMapping("loadRoleIdListByUserId")
+    public R<List<String>> loadRoleIdListByUserId(String userId) {
+        return remoteService.loadRoleIdListByUserId(userId);
     }
 
     /**
@@ -129,16 +129,16 @@ public class RemoteController {
     /**
      * 根据部门id集合查询用户id集合
      *
-     * @param depIdList
+     * @param deptIdList
      * @return
      */
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "List<String>", name = "depIdList", value = "", required = true)
+            @ApiImplicitParam(paramType = "body", dataType = "List<String>", name = "deptIdList", value = "", required = true)
     })
     @ApiOperation(value = "根据部门id集合查询用户id集合", notes = "根据部门id集合查询用户id集合", httpMethod = "POST")
     @PostMapping("queryUserIdListByDepIdList")
-    public R<List<String>> queryUserIdListByDepIdList(@RequestBody List<String> depIdList) {
-        return remoteService.queryUserIdListByDepIdList(depIdList);
+    public R<List<String>> queryUserIdListByDepIdList(@RequestBody List<String> deptIdList) {
+        return remoteService.queryUserIdListByDepIdList(deptIdList);
     }
 
     /**

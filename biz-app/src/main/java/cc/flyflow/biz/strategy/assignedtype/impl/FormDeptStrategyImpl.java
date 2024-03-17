@@ -1,7 +1,6 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.service.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
@@ -10,6 +9,7 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -63,7 +63,14 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
 
                     String deptUserType = node.getDeptUserType();
                     if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
-                        List<String> userIdList = ApiStrategyFactory.getStrategy().loadUserIdListByDeptIdList(deptIdList);
+
+
+                        UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
+
+                        List<String> userIdList =
+                                ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+
+
                         for (String aLong : userIdList) {
                             long count = nodeFormatUserVoList.stream()
                                     .filter(w -> StrUtil.equals(aLong, w.getId())).count();
@@ -93,8 +100,9 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
 
                         //部门下角色
 
-                        List<String> userIdList = SpringUtil.getBean(ICombinationGroupService.class).queryUserListByDeptIdListAndRoleIdList(deptIdList, roleIdList).getData();
-                        for (String s : userIdList) {
+                        List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
+
+                             for (String s : userIdList) {
                             nodeFormatUserVoList.add(buildUser(s));
 
                         }

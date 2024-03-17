@@ -1,16 +1,9 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.bo.RouteBO;
 import cc.flyflow.biz.constants.MenuTypeEnum;
 import cc.flyflow.biz.constants.SystemConstants;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.NumberUtil;
-import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import cc.flyflow.biz.bo.RouteBO;
 import cc.flyflow.biz.entity.Menu;
-import cc.flyflow.biz.entity.Role;
 import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.biz.mapper.MenuMapper;
 import cc.flyflow.biz.service.IMenuService;
@@ -20,6 +13,12 @@ import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.biz.vo.RouteVO;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.apache.commons.lang3.StringUtils;
@@ -65,22 +64,21 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
                         Menu::getRedirect,
                         Menu::getType
                         )
-                .select(Role::getKey)
+                .select(RoleMenu::getRoleId)
                 .leftJoin(RoleMenu.class,RoleMenu::getMenuId,Menu::getId)
-                .leftJoin(Role.class,Role::getId,RoleMenu::getRoleId)
                 .ne(Menu::getType, MenuTypeEnum.BUTTON.getValue())
                 .orderByAsc(Menu::getSort)
                 ;
 
         List<RouteBO> tempMenuList = this.selectJoinList(RouteBO.class,lambdaQueryWrapper);
 
-        List<Long> collect = tempMenuList.stream().map(w -> w.getId()).distinct().collect(Collectors.toList());
+        List<Long> collect = tempMenuList.stream().map(RouteBO::getId).distinct().collect(Collectors.toList());
 
         List<RouteBO> menuList=new ArrayList<>();
         for (Long aLong : collect) {
             List<RouteBO> collect1 = tempMenuList.stream().filter(w -> w.getId().longValue() == aLong).collect(Collectors.toList());
             RouteBO routeBO = collect1.get(0);
-            List<String> collect2 = collect1.stream().map(w -> w.getKey()).collect(Collectors.toList());
+            List<String> collect2 = collect1.stream().map(RouteBO::getRoleId).collect(Collectors.toList());
             routeBO.setRoles(collect2);
             menuList.add(routeBO);
         }
@@ -104,10 +102,9 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
                         Menu::getPerm
                 )
                 .leftJoin(RoleMenu.class,RoleMenu::getMenuId,Menu::getId)
-                .leftJoin(Role.class,Role::getId,RoleMenu::getRoleId)
                 .eq(Menu::getType, MenuTypeEnum.BUTTON.getValue())
                 .isNotNull(Menu::getPerm)
-                .in(Role::getKey,roleKeySet)
+                .in(RoleMenu::getRoleId,roleKeySet)
                 ;
         List<String> strings = this.selectJoinList(String.class, lambdaQueryWrapper);
         return R.success(CollUtil.newHashSet(strings));

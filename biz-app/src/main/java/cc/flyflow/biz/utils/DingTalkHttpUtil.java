@@ -34,17 +34,6 @@ public class DingTalkHttpUtil {
     }
 
     /**
-     * 根据code获取用户id
-     *
-     * @param authCode
-     * @return
-     */
-    public static R<String> getUserIdByCode(String authCode) {
-        String s = get("/user/getUserIdByCode?authCode=" + authCode);
-        return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
-        });
-    }
-    /**
      * 小程序--根据code获取用户id
      *
      * @param authCode

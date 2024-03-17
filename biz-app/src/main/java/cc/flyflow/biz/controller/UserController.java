@@ -2,6 +2,7 @@ package cc.flyflow.biz.controller;
 
 import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.service.IOrgService;
+import cc.flyflow.biz.service.IUserBizService;
 import cc.flyflow.biz.service.IUserService;
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.biz.vo.UserBizVO;
@@ -25,6 +26,8 @@ public class UserController {
 
     @Resource
     private IUserService userService;
+    @Resource
+    private IUserBizService userBizService;
     @Resource
     private IOrgService orgService;
 
@@ -96,7 +99,7 @@ public class UserController {
     @GetMapping("getCurrentUserDetail")
     public R getCurrentUserDetail() {
 
-        return userService.getCurrentUserDetail();
+        return userBizService.getCurrentUserDetail();
 
     }
 
@@ -107,7 +110,7 @@ public class UserController {
      */
     @ApiOperation(value = "获取用户详细信息", notes = "获取用户详细信息", httpMethod = "GET")
     @GetMapping("getUserDetail")
-    public R getUserDetail(long userId){
+    public R getUserDetail(String userId){
         return orgService.getUserDetail(userId);
     }
 
@@ -123,7 +126,7 @@ public class UserController {
     @ApiOperation(value = "查询用户列表", notes = "查询用户列表", httpMethod = "POST")
     @PostMapping("queryList")
     public R queryList(@RequestBody UserListQueryVO userListQueryVO){
-        return userService.queryList(userListQueryVO);
+        return userBizService.queryList(userListQueryVO);
     }
     /**
      * 删除用户

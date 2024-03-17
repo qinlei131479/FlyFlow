@@ -54,7 +54,7 @@ public interface IOrgService {
      * @param userId
      * @return
      */
-    R getUserDetail(long userId);
+    R getUserDetail(String userId);
 
 
     /**

@@ -1,7 +1,10 @@
 package cc.flyflow.common.dto.third;
 
 import cc.flyflow.common.dto.PageDto;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -12,6 +15,9 @@ import java.util.List;
  * @date 2024/2/22 17:13
  */
 @Data
+@NoArgsConstructor
+@Builder
+@AllArgsConstructor
 public class UserQueryDto extends PageDto {
     /**
      * 部门id
@@ -30,9 +36,9 @@ public class UserQueryDto extends PageDto {
     /**
      * 部门id集合
      */
-    private List<String> depIdList;
+    private List<String> deptIdList;
     /**
-     * 角色id集合
+     * 角色key集合
      */
     private List<String> roleIdList;
 }

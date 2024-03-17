@@ -1,10 +1,14 @@
 package cc.flyflow.common.dto.third;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class RoleDto {
 
     /**
@@ -12,9 +16,6 @@ public class RoleDto {
      */
     private String name;
     private String id;
-
-    private String key;
-
     private Integer status;
 
 

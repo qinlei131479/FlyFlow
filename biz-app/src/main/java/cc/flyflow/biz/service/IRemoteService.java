@@ -19,7 +19,7 @@ public interface IRemoteService {
      * @param userId
      * @return
      */
-    R<List<String>> queryRoleIdListByUserId(String userId);
+    R<List<String>> loadRoleIdListByUserId(String userId);
 
     /**
      * 根据部门id获取部门列表
@@ -67,10 +67,10 @@ public interface IRemoteService {
     /**
      * 根据部门id集合查询用户id集合
      *
-     * @param depIdList
+     * @param deptIdList
      * @return
      */
-    R<List<String>> queryUserIdListByDepIdList(List<String> depIdList);
+    R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList);
 
     /**
      * 检查是否是所有的子级

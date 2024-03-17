@@ -145,7 +145,7 @@ public class BizHttpUtil {
                                                               String tenantId) {
 
         UserQueryDto userQueryDto=new UserQueryDto();
-        userQueryDto.setDepIdList(deptIdList);
+        userQueryDto.setDeptIdList(deptIdList);
         userQueryDto.setRoleIdList(roleIdList);
         return postArray(userQueryDto, "/remote/queryUserIdListByRoleIdListAndDeptIdList", tenantId);
     }
@@ -156,8 +156,8 @@ public class BizHttpUtil {
      * @param userId
      * @param tenantId
      */
-    public static List<String> queryRoleIdListByUserId(String userId,String tenantId) {
-        String s = get("/remote/queryRoleIdListByUserId?userId=" + userId, tenantId);
+    public static List<String> loadRoleIdListByUserId(String userId, String tenantId) {
+        String s = get("/remote/loadRoleIdListByUserId?userId=" + userId, tenantId);
         return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
     }

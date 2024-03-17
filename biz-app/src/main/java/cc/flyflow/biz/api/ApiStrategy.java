@@ -34,13 +34,6 @@ public interface ApiStrategy {
      */
     PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto);
 
-    /**
-     * 根据角色id集合获取拥有该角色的用户id集合
-     *
-     * @param roleIdList 角色id集合
-     * @return
-     */
-    List<String> loadUserIdListByRoleIdList(List<String> roleIdList);
 
     /**
      * 根据用户id查询角色id集合
@@ -58,14 +51,7 @@ public interface ApiStrategy {
      */
     List<RoleDto> loadAllRole();
 
-    /**
-     * 根据部门id集合获取该部门下的用户id集合
-     * 注意：直属部门，不包括子级及以下部门
-     *
-     * @param deptIdList 部门id集合
-     * @return
-     */
-    List<String> loadUserIdListByDeptIdList(List<String> deptIdList);
+
 
     /**
      * 根据父级id获取所有的部门

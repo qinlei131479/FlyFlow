@@ -774,9 +774,9 @@ public class ExpressionHandler {
             //当前用户
             String userId = nodeUserDto.getId();
 
-            List<String> roleIdList = BizHttpUtil.queryRoleIdListByUserId(userId, tenantId);
+            List<String> roleIdList = BizHttpUtil.loadRoleIdListByUserId(userId, tenantId);
 
-            return selectHandler(roleIdList, paramList.stream().map(w -> w.getId()).collect(Collectors.toList()), symbol);
+            return selectHandler(roleIdList, paramList.stream().map(NodeUser::getId).collect(Collectors.toList()), symbol);
 
         }
         Map<String, Object> userInfo = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();

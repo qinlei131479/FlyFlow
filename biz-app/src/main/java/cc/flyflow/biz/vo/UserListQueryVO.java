@@ -17,7 +17,7 @@ public class UserListQueryVO extends PageDto {
     /**
      * 部门id集合
      */
-    private List<String> depIdList;
+    private List<String> deptIdList;
     /**
      * 部门id
      */

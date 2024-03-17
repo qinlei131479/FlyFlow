@@ -1,10 +1,25 @@
 package cc.flyflow.biz.service.impl;
 
 
-import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.entity.Dept;
 import cc.flyflow.biz.entity.Process;
+import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.utils.CoreHttpUtil;
+import cc.flyflow.biz.utils.DataUtil;
+import cc.flyflow.biz.utils.DeptUtil;
+import cc.flyflow.biz.vo.*;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.dto.PageResultDto;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.TaskDto;
+import cc.flyflow.common.dto.TaskQueryParamDto;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.RoleDto;
+import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.dto.third.UserFieldDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
@@ -12,32 +27,10 @@ import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.service.*;
-import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.DataUtil;
-import cc.flyflow.biz.utils.DeptUtil;
-import cc.flyflow.biz.vo.OrgDataVo;
-import cc.flyflow.biz.vo.OrgSelectShowVo;
-import cc.flyflow.biz.vo.UserFieldDataVo;
-import cc.flyflow.biz.vo.UserBizVO;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.PageResultDto;
-import cc.flyflow.common.dto.TaskDto;
-import cc.flyflow.common.dto.TaskQueryParamDto;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.RoleDto;
-import cc.flyflow.common.dto.third.UserDto;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -46,6 +39,8 @@ public class OrgServiceImpl implements IOrgService {
 
     @Resource
     private IUserService userService;
+    @Resource
+    private IUserBizService userBizService;
 
     @Resource
     private IDeptLeaderService deptLeaderService;
@@ -303,55 +298,59 @@ public class OrgServiceImpl implements IOrgService {
      * @return
      */
     @Override
-    public R getUserDetail(long userId) {
+    public R getUserDetail(String userId) {
 
 
-        MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
-                .selectAll(User.class)
-                .selectAs(Dept::getName, UserBizVO::getDeptName)
-                .leftJoin(Dept.class, Dept::getId, User::getDeptId)
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
 
-                .eq(User::getId, userId);
-        UserBizVO userBizVO = userService.selectJoinOne(UserBizVO.class, lambdaQueryWrapper);
 
-        if(userBizVO.getParentId()!=null){
-            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userBizVO.getParentId()));
+        UserDetailVO userDetailVO = BeanUtil.copyProperties(user, UserDetailVO.class);
+
+        String deptId = userDetailVO.getDeptId();
+
+        DeptDto dept = ApiStrategyFactory.getStrategy().getDept(deptId);
+        userDetailVO.setDeptName(dept.getName());
+
+        if(user.getParentId()!=null){
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(String.valueOf(user.getParentId()));
             NodeUser nodeUser=new NodeUser();
             nodeUser.setId(userDto.getId());
             nodeUser.setName(userDto.getName());
             nodeUser.setType(NodeUserTypeEnum.USER.getKey());
             nodeUser.setSelected(true);
             nodeUser.setAvatar(userDto.getAvatarUrl());
-            userBizVO.setParentShow(CollUtil.newArrayList(nodeUser));
+            userDetailVO.setParentShow(CollUtil.newArrayList(nodeUser));
 
         }
 
-        if (userBizVO != null) {
+        if (userDetailVO != null) {
             List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadAllDept(null);
 
-            List<String> depIdRootList = DeptUtil.queryRootIdList(String.valueOf(userBizVO.getDeptId()), deptDtoList);
+            List<String> depIdRootList = DeptUtil.queryRootIdList(String.valueOf(deptId), deptDtoList);
 
-            userBizVO.setDepIdList(CollUtil.reverse(depIdRootList));
+            userDetailVO.setDeptIdList(CollUtil.reverse(depIdRootList));
 
         }
+        Map<String, String> userFieldData = ApiStrategyFactory.getStrategy().queryUserFieldData(userId);
+        List<UserFieldDto> userFieldList = ApiStrategyFactory.getStrategy().queryUserFieldList();
         //添加扩展字段
-        List<UserFieldData> userFieldDataList = userFieldDataService.lambdaQuery().eq(UserFieldData::getUserId, userId).list();
         //判断有没有新的扩展字段
-        List<UserField> userFieldList = userFieldService.lambdaQuery().list();
         List<UserFieldDataVo> userFieldDataVos = BeanUtil.copyToList(userFieldList, UserFieldDataVo.class);
         for (UserFieldDataVo userFieldDataVo : userFieldDataVos) {
-            UserFieldData userFieldData = userFieldDataList.stream().filter(w -> StrUtil.equals(w.getKey(), userFieldDataVo.getKey())).findAny().orElse(null);
             if (userFieldData != null) {
-                userFieldDataVo.setData(userFieldData.getData());
+                userFieldDataVo.setData(userFieldData.get(userFieldDataVo.getKey()));
             }
         }
 
 
-        userBizVO.setUserFieldDataList(userFieldDataVos);
-        List<UserRole> userRoleList = userRoleService.queryListByUserId(String.valueOf(userId)).getData();
-        userBizVO.setRoleIds(userRoleList.stream().map(UserRole::getRoleId).collect(Collectors.toList()));
 
-        return R.success(userBizVO);
+        userDetailVO.setUserFieldDataList(userFieldDataVos);
+
+        List<String> roleIdList = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
+
+        userDetailVO.setRoleIds(roleIdList);
+
+        return R.success(userDetailVO);
     }
 
     /**

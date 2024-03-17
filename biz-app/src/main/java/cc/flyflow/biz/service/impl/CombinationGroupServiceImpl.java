@@ -73,7 +73,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * 根据部门id集合和角色id集合 获取用户列表
      *
      * @param deptIdList 部门id集合
-     * @param roleIdList 角色id集合
+     * @param roleIdList 角色key集合
      * @return
      */
     @Override
@@ -82,8 +82,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 .distinct()
                 .select(User::getId)
                 .innerJoin(UserRole.class, UserRole::getUserId, User::getId)
-                .in(User::getDeptId, deptIdList)
-                .in(UserRole::getRoleId, roleIdList);
+                .in(CollUtil.isNotEmpty(deptIdList), User::getDeptId, deptIdList)
+                .in(CollUtil.isNotEmpty(roleIdList),UserRole::getRoleId, roleIdList);
         List<String> userIdList = userService.selectJoinList(String.class, wrapper);
         return R.success(userIdList);
     }

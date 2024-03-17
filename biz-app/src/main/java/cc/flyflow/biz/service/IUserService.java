@@ -2,7 +2,6 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.vo.UserBizVO;
-import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
@@ -34,12 +33,7 @@ public interface IUserService extends MPJBaseService<User> {
      */
     R status(User user);
 
-    /**
-     * 获取当前用户详细信息
-     *
-     * @return
-     */
-    R getCurrentUserDetail();
+
     /**
      * 创建用户
      *
@@ -57,15 +51,6 @@ public interface IUserService extends MPJBaseService<User> {
     R editUser(UserBizVO userBizVO);
 
 
-
-
-    /**
-     * 查询用户列表
-     *
-     * @param userListQueryVO
-     * @return
-     */
-    R queryList(UserListQueryVO userListQueryVO);
 
     /**
      * 查询本地数据库用户列表

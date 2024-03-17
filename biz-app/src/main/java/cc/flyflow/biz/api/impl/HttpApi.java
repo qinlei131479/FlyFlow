@@ -1,11 +1,11 @@
 package cc.flyflow.biz.api.impl;
 
-import cc.flyflow.biz.utils.ApiHttpUtil;
-import cc.flyflow.common.dto.third.*;
-import cn.hutool.core.lang.Dict;
 import cc.flyflow.biz.api.ApiStrategy;
+import cc.flyflow.biz.utils.ApiHttpUtil;
 import cc.flyflow.common.dto.LoginUrlDto;
+import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.lang.Dict;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
@@ -24,19 +24,6 @@ public class HttpApi implements ApiStrategy, InitializingBean {
 
 
     /**
-     * 根据角色id集合获取拥有该角色的用户id集合
-     *
-     * @param roleIdList 角色id集合
-     * @return
-     */
-    @Override
-    public List<String> loadUserIdListByRoleIdList(List<String> roleIdList) {
-        String post = ApiHttpUtil.post(Dict.create().set("roleIdList",roleIdList), "userIdListByRoleIdList");
-        return JsonUtil.parseArray(post,String.class);
-
-    }
-
-    /**
      * 根据部门id集合和角色id集合查询人员id集合
      *
      * @param userQueryDto 查询参数
@@ -44,7 +31,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
-        return null;
+        String post = ApiHttpUtil.post(userQueryDto, "/userIdListByRoleIdListAndDeptIdList");
+        return JsonUtil.parseArray(post, String.class);
     }
 
     /**
@@ -82,18 +70,6 @@ public class HttpApi implements ApiStrategy, InitializingBean {
         return JsonUtil.parseArray(post,RoleDto.class);
     }
 
-    /**
-     * 根据部门id集合获取该部门下的用户id集合
-     * 注意：直属部门，不包括子级及以下部门
-     *
-     * @param deptIdList 部门id集合
-     * @return
-     */
-    @Override
-    public List<String> loadUserIdListByDeptIdList(List<String> deptIdList) {
-        String post = ApiHttpUtil.post(Dict.create().set("deptIdList",deptIdList), "userIdListByDeptIdList");
-        return JsonUtil.parseArray(post,String.class);
-    }
 
     /**
      * 获取所有的部门

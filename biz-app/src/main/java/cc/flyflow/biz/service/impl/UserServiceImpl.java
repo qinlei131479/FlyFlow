@@ -1,13 +1,10 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.mapper.UserMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.vo.UserBizVO;
-import cc.flyflow.biz.vo.UserListQueryVO;
-import cc.flyflow.biz.vo.third.UserDtoExtension;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
@@ -15,8 +12,6 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.AvatarUtil;
 import cc.flyflow.common.utils.JsonUtil;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.map.MapUtil;
@@ -26,16 +21,15 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.File;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -51,17 +45,10 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     private IUserFieldDataService userFieldDataService;
     @Resource
     private IUserFieldService userFieldService;
-    @Lazy
-    @Resource
-    private IRoleService roleService;
+
     @Resource
     private IUserRoleService userRoleService;
-    @Resource
-    private IMenuService menuService;
 
-
-    @Value("${role.allPermission}")
-    private Boolean allPermission;
 
     @PostConstruct
     public void init(){
@@ -105,40 +92,6 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         return R.success();
     }
 
-    /**
-     * 获取当前用户详细信息
-     *
-     * @return
-     */
-    @Override
-    public R getCurrentUserDetail() {
-        String userId = StpUtil.getLoginIdAsString();
-
-        //User user = this.getById(userId);
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
-
-
-        UserDtoExtension userDtoExtension = BeanUtil.copyProperties(user, UserDtoExtension.class);
-
-        Set<String> roleKeySet = null;
-        if (allPermission) {
-            roleKeySet = roleService.list().stream().map(w -> w.getKey()).collect(Collectors.toSet());
-        } else {
-            roleKeySet = roleService.queryRoleKeyByUserId(userId).getData();
-        }
-
-
-        userDtoExtension.setRoles(roleKeySet);
-        if (CollUtil.isNotEmpty(roleKeySet)) {
-            userDtoExtension.setPerms(menuService.listRolePerms(roleKeySet).getData());
-
-        } else {
-            userDtoExtension.setPerms(new HashSet<>());
-        }
-
-
-        return R.success(userDtoExtension);
-    }
 
     /**
      * 创建用户
@@ -148,6 +101,8 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
      */
     @Override
     public R createUser(UserBizVO userBizVO) {
+
+
 
         String phone = userBizVO.getPhone();
         Long count = this.lambdaQuery().eq(User::getPhone, phone).count();
@@ -274,28 +229,6 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     }
 
 
-    /**
-     * 用户管理 查询用户列表
-     *
-     * @param userListQueryVO
-     * @return
-     */
-    @Override
-    public R queryList(UserListQueryVO userListQueryVO) {
-
-        UserQueryDto userQueryDto = new UserQueryDto();
-        userQueryDto.setDeptId(userListQueryVO.getDeptId());
-        userQueryDto.setKeywords(userListQueryVO.getKeywords());
-        userQueryDto.setStatus(userListQueryVO.getStatus());
-        userQueryDto.setName(userListQueryVO.getName());
-        userQueryDto.setDepIdList(userListQueryVO.getDepIdList());
-        userQueryDto.setPageNum(userListQueryVO.getPageNum());
-        userQueryDto.setPageSize(userListQueryVO.getPageSize());
-
-        PageResultDto<UserDto> resultDto = ApiStrategyFactory.getStrategy().queryUserList(userQueryDto);
-        return R.success(resultDto);
-
-    }
 
     /**
      * 查询本地数据库用户列表
@@ -310,7 +243,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
                 .selectAs(Dept::getName, UserBizVO::getDeptName)
                 .leftJoin(Dept.class, Dept::getId, User::getDeptId)
                 .like(StrUtil.isNotBlank(userListQueryVO.getName()), User::getName, userListQueryVO.getName())
-                .in(CollUtil.isNotEmpty(userListQueryVO.getDepIdList()), User::getDeptId, userListQueryVO.getDepIdList())
+                .in(CollUtil.isNotEmpty(userListQueryVO.getDeptIdList()), User::getDeptId, userListQueryVO.getDeptIdList())
                 .eq(userListQueryVO.getDeptId() != null, User::getDeptId, userListQueryVO.getDeptId())
                 .eq(userListQueryVO.getStatus() != null, User::getStatus, userListQueryVO.getStatus())
                 .and(StrUtil.isNotBlank(userListQueryVO.getKeywords()),

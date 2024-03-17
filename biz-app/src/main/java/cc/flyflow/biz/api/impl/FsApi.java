@@ -1,5 +1,6 @@
 package cc.flyflow.biz.api.impl;
 
+import cc.flyflow.biz.utils.DingTalkHttpUtil;
 import cc.flyflow.biz.utils.FsHttpUtil;
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.common.dto.LoginUrlDto;
@@ -22,21 +23,6 @@ import java.util.Map;
 public class FsApi implements ApiStrategy, InitializingBean {
 
 
-    /**
-     * 根据角色id集合获取拥有该角色的用户id集合
-     *
-     * @param roleIdList 角色id集合
-     * @return
-     */
-    @Override
-    public List<String> loadUserIdListByRoleIdList(List<String> roleIdList) {
-
-        String post = FsHttpUtil.post(roleIdList, "/user/loadUserIdListByRoleIdList");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
-        }).getData();
-
-
-    }
 
     /**
      * 根据部门id集合和角色id集合查询人员id集合
@@ -46,7 +32,9 @@ public class FsApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
-        return null;
+        String post = DingTalkHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
+        }).getData();
     }
 
     /**
@@ -88,19 +76,6 @@ public class FsApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
-    /**
-     * 根据部门id集合获取该部门下的用户id集合
-     * 注意：直属部门，不包括子级及以下部门
-     *
-     * @param deptIdList 部门id集合
-     * @return
-     */
-    @Override
-    public List<String> loadUserIdListByDeptIdList(List<String> deptIdList) {
-        String post = FsHttpUtil.post(deptIdList, "/user/loadUserIdListByDeptIdList");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
-        }).getData();
-    }
 
     /**
      * 获取所有的部门
