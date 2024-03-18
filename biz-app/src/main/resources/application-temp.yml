@@ -1,0 +1,41 @@
+spring:
+  redis:
+    host: myserver
+    port: 6379
+    database: 8
+  datasource:
+    url: jdbc:mysql://myserver:3306/flyflow_pro_biz_temp?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+
+
+logging:
+  config: classpath:logback-wxcp-pro.xml
+
+
+
+file:
+  dir: /home/cxygzl/static
+  showUrl: http://124.221.39.139:55666/api/file/show
+
+##核心模块访问路径
+core:
+  url: http://127.0.0.1:26875
+
+sa-token:
+  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
+  is-concurrent: true
+
+
+##流程的数据api开关
+api:
+  ori: local
+server:
+  port: 26874
+
+
+
+#钉钉这边显示所有的角色权限
+role:
+  allPermission: false
