@@ -73,7 +73,7 @@ public class HttpUtil {
             }
 
         } catch (Exception e) {
-            log.error("前置检查事件异常", e);
+            log.error("POST异常", e);
         }
         return result;
     }

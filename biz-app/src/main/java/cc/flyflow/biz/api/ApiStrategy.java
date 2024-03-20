@@ -22,6 +22,14 @@ public interface ApiStrategy {
     }
 
     /**
+     * 账号密码登录
+     * @param password 密码
+     * @param account 账号
+     * @return 用户id
+     */
+    String loginWeb(String password,String account);
+
+    /**
      * 根据部门id集合和角色id集合查询人员id集合
      * @param userQueryDto 查询参数
      * @return

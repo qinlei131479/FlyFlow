@@ -21,7 +21,18 @@ import java.util.Map;
 @Service
 @Slf4j
 public class HttpApi implements ApiStrategy, InitializingBean {
-
+    /**
+     * 账号密码登录
+     *
+     * @param password 密码
+     * @param account  账号
+     * @return 用户id
+     */
+    @Override
+    public String loginWeb(String password, String account) {
+        String post = ApiHttpUtil.post(Dict.create().set("account",account).set("password",password), "login");
+        return post;
+    }
 
     /**
      * 根据部门id集合和角色id集合查询人员id集合
@@ -31,7 +42,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
-        String post = ApiHttpUtil.post(userQueryDto, "/userIdListByRoleIdListAndDeptIdList");
+        String post = ApiHttpUtil.post(userQueryDto, "userIdListByRoleIdListAndDeptIdList");
         return JsonUtil.parseArray(post, String.class);
     }
 

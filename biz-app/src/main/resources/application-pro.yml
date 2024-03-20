@@ -16,8 +16,8 @@ logging:
 
 
 file:
-  dir: /home/cxygzl/static
-  showUrl: https://pro.cxygzl.com/api/file/show
+  dir: /home/flyflow/static
+  showUrl: http://pro.flyflow.cc/api/file/show
 
 
 sa-token:

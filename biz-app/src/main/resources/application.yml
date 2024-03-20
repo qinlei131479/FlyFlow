@@ -15,7 +15,7 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
   application:
-    name: cxygzl-biz
+    name: flyflow-biz
   datasource:
     ##数据库地址
     url: jdbc:mysql://localhost:3307/flyflow_pro_biz?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
@@ -61,9 +61,8 @@ mybatis-plus:
 
 file:
   ##静态文件在磁盘位置，此处与nginx配置要一直
-  dir: /tmp/cxygzl
+  dir: /tmp/flyflow
   ##静态文件访问路径
-#  showUrl: https://dd.cxygzl.com/api/file/show
   showUrl: http://127.0.0.1:${server.port}/file/show
 
 

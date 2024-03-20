@@ -1,6 +1,6 @@
 spring:
   application:
-    name: cxygzl-core
+    name: flyflow-core
   datasource:
     url: jdbc:mysql://localhost:3307/flyflow_pro_core?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver

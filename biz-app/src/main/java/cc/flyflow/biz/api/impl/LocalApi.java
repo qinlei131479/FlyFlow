@@ -3,6 +3,7 @@ package cc.flyflow.biz.api.impl;
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
@@ -42,7 +43,28 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Resource
     private IUserService userService;
 
+    /**
+     * 账号密码登录
+     *
+     * @param password 密码
+     * @param account  账号
+     * @return 用户id
+     */
+    @Override
+    public String loginWeb(String password, String account) {
 
+        User u = userService.lambdaQuery()
+                .eq(User::getPhone, account)
+                .eq(User::getPassword, password)
+                .eq(User::getStatus, StatusEnum.ENABLE.getValue())
+
+                .one();
+        if (u != null) {
+            return String.valueOf(u.getId());
+        }
+
+        return null;
+    }
 
     /**
      * 查询用户列表

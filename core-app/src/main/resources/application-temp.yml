@@ -10,7 +10,7 @@ spring:
     database: 8
 
 logging:
-  config: classpath:logback-wxcp-pro.xml
+  config: classpath:logback-qw-pro.xml
 
 
 server:

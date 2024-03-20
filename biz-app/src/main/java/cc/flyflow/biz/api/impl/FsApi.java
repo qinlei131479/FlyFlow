@@ -23,6 +23,17 @@ import java.util.Map;
 public class FsApi implements ApiStrategy, InitializingBean {
 
 
+    /**
+     * 账号密码登录
+     *
+     * @param password 密码
+     * @param account  账号
+     * @return 用户id
+     */
+    @Override
+    public String loginWeb(String password, String account) {
+        return null;
+    }
 
     /**
      * 根据部门id集合和角色id集合查询人员id集合

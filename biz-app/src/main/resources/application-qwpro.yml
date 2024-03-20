@@ -11,13 +11,13 @@ spring:
 
 
 logging:
-  config: classpath:logback-wxcp-pro.xml
+  config: classpath:logback-qw-pro.xml
 
 
 
 file:
-  dir: /home/cxygzl/static
-  showUrl: https://wxcp.cxygzl.com/api/file/show
+  dir: /home/flyflow/static
+  showUrl: http://qw.flyflow.cc/api/file/show
 
 ##核心模块访问路径
 core:

@@ -1,22 +1,20 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.constants.SecurityConstants;
-import cn.dev33.satoken.stp.SaTokenInfo;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.http.useragent.UserAgent;
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.entity.User;
+import cc.flyflow.biz.constants.SecurityConstants;
 import cc.flyflow.biz.service.ILoginService;
 import cc.flyflow.biz.service.IUserService;
 import cc.flyflow.biz.utils.DingTalkHttpUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.LoginPlatEnum;
-import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.utils.PlatformUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
+import cn.dev33.satoken.stp.SaTokenInfo;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.useragent.UserAgent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
@@ -81,18 +79,14 @@ public class LoginServiceImpl implements ILoginService {
         String phone = userBizVO.getPhone();
         String password = userBizVO.getPassword();
 
-        User u = userService.lambdaQuery()
-                .eq(User::getPhone, phone)
-                .eq(User::getPassword, password)
-                .eq(User::getStatus, StatusEnum.ENABLE.getValue())
+        //对接登录
+        String userId = ApiStrategyFactory.getStrategy().loginWeb(password, phone);
 
-                .one();
-        if (u == null) {
+
+        if (StrUtil.isBlank(userId)) {
             return R.fail("账号或者密码错误");
         }
-
-
-        StpUtil.login(u.getId(), platform.getType());
+        StpUtil.login(userId, platform.getType());
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
