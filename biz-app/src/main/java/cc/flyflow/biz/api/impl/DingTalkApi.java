@@ -197,8 +197,8 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public Object getLoginParam(String url) {
-        String s = DingTalkHttpUtil.get("/base/getLoginParam");
+    public Object getLoginParam(Map<String, Object> paramMap) {
+        String s = DingTalkHttpUtil.post(paramMap,"/base/getLoginParam");
         R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
         });
         return r.getData();

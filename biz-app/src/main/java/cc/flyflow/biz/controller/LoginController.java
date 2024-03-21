@@ -16,6 +16,7 @@ import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.Map;
 
 /**
  * 用户接口
@@ -134,10 +135,10 @@ public class LoginController {
      *
      * @return
      */
-    @ApiOperation(value = "获取登录参数", notes = "获取登录参数", httpMethod = "GET")
-    @GetMapping("/getLoginParam")
-    public R getLoginParam(String url) {
-        return loginService.getLoginParam(url);
+    @ApiOperation(value = "获取登录参数", notes = "获取登录参数", httpMethod = "POST")
+    @PostMapping("/getLoginParam")
+    public R getLoginParam(@RequestBody Map<String, Object> paramMap) {
+        return loginService.getLoginParam(paramMap);
     }
 
 

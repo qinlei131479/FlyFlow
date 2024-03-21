@@ -1,12 +1,11 @@
 package cc.flyflow.biz.api.impl;
 
+import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.utils.DingTalkHttpUtil;
 import cc.flyflow.biz.utils.WxCpHttpUtil;
-import cc.flyflow.common.dto.third.*;
-import cn.hutool.core.lang.Dict;
-import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -201,8 +200,8 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public Object getLoginParam(String url) {
-        String s = WxCpHttpUtil.post(Dict.create().set("url",url),"/base/getLoginParam");
+    public Object getLoginParam(Map<String, Object> paramMap) {
+        String s = WxCpHttpUtil.post(paramMap,"/base/getLoginParam");
         R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
         });
         return r.getData();

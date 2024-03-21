@@ -202,8 +202,8 @@ public class FsApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public Object getLoginParam(String url) {
-        String s = FsHttpUtil.get("/base/getLoginParam?url="+ url);
+    public Object getLoginParam(Map<String, Object> paramMap) {
+        String s = FsHttpUtil.post(paramMap,"/base/getLoginParam");
         R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
         });
         return r.getData();

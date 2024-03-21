@@ -3,6 +3,8 @@ package cc.flyflow.biz.service;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.dto.R;
 
+import java.util.Map;
+
 public interface ILoginService {
 
     /**
@@ -51,7 +53,7 @@ public interface ILoginService {
      * 获取登录参数
      * @return
      */
-    R getLoginParam(String url);
+    R getLoginParam(Map<String,Object> paramMap);
 
 
 

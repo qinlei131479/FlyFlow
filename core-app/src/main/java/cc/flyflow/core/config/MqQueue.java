@@ -4,6 +4,7 @@ import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.utils.JsonUtil;
@@ -84,13 +85,19 @@ public class MqQueue {
     }
 
     @SneakyThrows
-    public static void put(Object o, String url, String tenantId) {
+    public static void send(Object o, String url, String tenantId, String processInstanceId) {
 
         log.info("存入队列数据：{} {} {}", JsonUtil.toJSONString(o), url, tenantId);
+
+        if(StrUtil.isBlank(processInstanceId)){
+            log.info("请求地址：{} processInstanceId empty 参数:{}",url,JsonUtil.toJSONString(o));
+        }
+
         MqQueueObject mqQueueObject = new MqQueueObject();
         mqQueueObject.setObject(o);
         mqQueueObject.setUrl(url);
         mqQueueObject.setTenantId(tenantId);
+        mqQueueObject.setProcessInstanceId(processInstanceId);
         String key = IdUtil.fastSimpleUUID();
         mqQueueObject.setKey(key);
         ARRAY_BLOCKING_QUEUE.put(mqQueueObject);

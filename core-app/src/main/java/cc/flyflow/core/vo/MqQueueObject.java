@@ -14,5 +14,6 @@ public class MqQueueObject {
     private String url;
     private String key;
     private String tenantId;
+    private String processInstanceId;
 
 }

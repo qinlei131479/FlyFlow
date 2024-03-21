@@ -20,6 +20,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.Map;
 
 @Component
 @Slf4j
@@ -177,8 +178,8 @@ public class LoginServiceImpl implements ILoginService {
      * @return
      */
     @Override
-    public R getLoginParam(String url) {
-        return R.success(ApiStrategyFactory.getStrategy().getLoginParam(url));
+    public R getLoginParam(Map<String, Object> paramMap) {
+        return R.success(ApiStrategyFactory.getStrategy().getLoginParam(paramMap));
 
     }
 

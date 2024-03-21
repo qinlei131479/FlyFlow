@@ -177,7 +177,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public Object getLoginParam(String url) {
+    public Object getLoginParam(Map<String, Object> paramMap) {
         return null;
     }
 
