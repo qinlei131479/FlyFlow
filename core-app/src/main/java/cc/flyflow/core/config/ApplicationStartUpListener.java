@@ -1,0 +1,29 @@
+package cc.flyflow.core.config;
+
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationListener;
+import org.springframework.stereotype.Component;
+
+/**
+ * 应用启动完成
+ */
+@Component
+@Slf4j
+public class ApplicationStartUpListener implements ApplicationListener<ApplicationReadyEvent> {
+
+
+
+    @SneakyThrows
+    @Override
+    public void onApplicationEvent(ApplicationReadyEvent event) {
+        log.info("应用启动完成");
+
+
+
+    }
+
+
+
+}

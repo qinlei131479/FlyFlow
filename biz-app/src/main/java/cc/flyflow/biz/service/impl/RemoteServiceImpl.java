@@ -19,7 +19,6 @@ import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
-import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
@@ -102,8 +101,9 @@ public class RemoteServiceImpl implements IRemoteService {
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
-                .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                .eq(ProcessInstanceRecord::getTenantId, messageDto.getTenantId())
                 .one();
+
 
         String userId = processInstanceRecord.getUserId();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);

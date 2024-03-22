@@ -57,7 +57,7 @@ mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 file:
   ##静态文件在磁盘位置，此处与nginx配置要一直
@@ -113,3 +113,14 @@ ko-time:
 ## 是否每个用户都是所有的权限
 role:
   allPermission: false
+
+## folkmq 配置 folkmq详细使用 https://folkmq.noear.org/article/692
+folkMq:
+  ##url
+  url: folkmq:ws://127.0.0.1:18602
+  ## 名称
+  name: flyflowCore
+  ##队列主题
+  topic: flyFlowBiz
+  ak: flyflow
+  sk: hhflyflow

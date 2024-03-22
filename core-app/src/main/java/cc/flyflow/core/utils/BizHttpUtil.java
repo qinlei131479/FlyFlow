@@ -354,7 +354,11 @@ public class BizHttpUtil {
      * @return
      */
     public static void saveCC(ProcessInstanceCopyDto processCopyDto) {
-        post(processCopyDto, "/remote/savecc", processCopyDto.getTenantId());
+        MqQueue.send(processCopyDto, "/remote/savecc",
+                processCopyDto.getTenantId(), processCopyDto.getProcessInstanceId());
+
+
+        // post(processCopyDto, "/remote/savecc", processCopyDto.getTenantId());
     }
 
     /**

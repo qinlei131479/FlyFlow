@@ -1,4 +1,4 @@
-package cc.flyflow.core.vo;
+package cc.flyflow.common.dto;
 
 import lombok.Data;
 

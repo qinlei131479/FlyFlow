@@ -48,3 +48,15 @@ flowable:
   idm:
     enabled: false
   async-executor-activate: true
+
+
+## folkmq 配置 folkmq详细使用 https://folkmq.noear.org/article/692
+folkMq:
+  ##url
+  url: folkmq:ws://127.0.0.1:18602
+  ## 名称
+  name: flyflowCore
+  ##队列主题
+  topic: flyFlowBiz
+  ak: flyflow
+  sk: hhflyflow
