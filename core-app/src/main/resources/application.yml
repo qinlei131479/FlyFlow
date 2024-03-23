@@ -50,6 +50,7 @@ flowable:
   async-executor-activate: true
 
 
+
 ## folkmq 配置 folkmq详细使用 https://folkmq.noear.org/article/692
 folkMq:
   ##url
@@ -58,5 +59,6 @@ folkMq:
   name: flyflowCore
   ##队列主题
   topic: flyFlowBiz
+  ## 客户端连接账号密码 在docker部署的时候设置的
   ak: flyflow
   sk: hhflyflow
