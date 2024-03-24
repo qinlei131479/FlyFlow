@@ -55,16 +55,6 @@ public class User  extends BaseEntity {
     private String avatarUrl;
 
 
-    /**
-     * 部门id
-     */
-    @TableField("`dept_id`")
-    private Long deptId;
-
-
-
-
-
 
     /**
      * 登录密码

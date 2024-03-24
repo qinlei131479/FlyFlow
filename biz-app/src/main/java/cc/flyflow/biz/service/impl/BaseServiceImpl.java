@@ -1,21 +1,9 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.constants.SystemConstants;
-import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
-import cc.flyflow.biz.service.*;
-import cc.flyflow.biz.vo.*;
-import cc.flyflow.common.dto.*;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.io.resource.ClassPathResource;
-import cn.hutool.core.util.StrUtil;
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
@@ -25,6 +13,7 @@ import cc.flyflow.biz.utils.PrintUtil;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
@@ -34,6 +23,14 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.resource.ClassPathResource;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
@@ -43,6 +40,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 @Slf4j
@@ -211,6 +209,9 @@ public class BaseServiceImpl implements IBaseService {
             return R.success(new ArrayList<>());
         }
 
+        //处理参数
+        Map<String, Object> paramMap = nodeFormatParamVo.getParamMap();
+
         String process = null;
         if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
 
@@ -219,6 +220,10 @@ public class BaseServiceImpl implements IBaseService {
 
             flowId = processInstanceRecord.getFlowId();
             process = processInstanceRecord.getProcess();
+
+            //流程发起了 设置主部门id
+            paramMap.put(ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY,
+                    processInstanceRecord.getMainDeptId());
 
         }
         if (StrUtil.isBlank(process)) {
@@ -233,8 +238,7 @@ public class BaseServiceImpl implements IBaseService {
 
         //禁止指定审批人
         boolean disableSelectUser = true;
-        //处理参数
-        Map<String, Object> paramMap = nodeFormatParamVo.getParamMap();
+
         if (paramMap == null) {
             paramMap = new HashMap<>();
         }
@@ -481,9 +485,12 @@ public class BaseServiceImpl implements IBaseService {
 
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId);
+        List<String> deptIdList = starterUser.getDeptIdList();
 
-        DeptDto dept = ApiStrategyFactory.getStrategy().getDept(starterUser.getDeptId());
 
+        //处理部门
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+        String deptName = deptList.stream().map(DeptDto::getName).collect(Collectors.joining(","));
 
         PrintDataResultVO printDataResultVO = new PrintDataResultVO();
         printDataResultVO.setProcessInstanceResult(processInstanceRecord.getResult());
@@ -493,7 +500,7 @@ public class BaseServiceImpl implements IBaseService {
         printDataResultVO.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
         printDataResultVO.setProcessStatusShow(ProcessInstanceRecordStatusEnum.get(processInstanceRecord.getStatus()).getName());
         printDataResultVO.setStarterName(starterUser.getName());
-        printDataResultVO.setStarterDeptName(dept.getName());
+        printDataResultVO.setStarterDeptName(deptName);
         printDataResultVO.setProcessName(processInstanceRecord.getName());
         printDataResultVO.setStartTime(DateUtil.format(processInstanceRecord.getCreateTime(), "yyyy-MM-dd HH:mm"));
 

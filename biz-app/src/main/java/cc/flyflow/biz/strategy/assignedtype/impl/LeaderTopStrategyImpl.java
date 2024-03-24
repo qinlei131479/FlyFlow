@@ -1,16 +1,16 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
-import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.common.dto.third.DeptDto;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.biz.service.IRemoteService;
+import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.third.DeptDto;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -52,7 +52,9 @@ public class LeaderTopStrategyImpl implements ApprovalNodeAssignedTypeStrategy, 
 
         IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        R<List<DeptDto>> r = remoteService.queryParentDepListByUserId(StpUtil.getLoginIdAsString());
+        R<List<DeptDto>> r = remoteService.queryParentDeptList(MapUtil.getStr(paramMap,
+                ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY));
+
 
         List<DeptDto> deptDtoList = r.getData();
 

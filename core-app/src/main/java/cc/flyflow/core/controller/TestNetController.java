@@ -141,7 +141,7 @@ public class TestNetController {
                         UserDto.builder().id("user" + k).name("用户" + k).token(IdUtil.fastSimpleUUID()).avatarUrl("https" +
                                 "://f" +
                                 ".ittool.cc/pic/m" +
-                                ".jpg").deptId("dept" + deptId).status(1).build();
+                                ".jpg").deptIdList(CollUtil.newArrayList("dept" + deptId)).status(1).build();
                 userList.add(u);
 
             {
@@ -174,13 +174,13 @@ public class TestNetController {
 
     @PostMapping("loadUserIdListByDeptIdList")
     public List<String> loadUserIdListByDeptIdList(@RequestBody List<String> deptIdList) {
-        return userList.stream().filter(w -> deptIdList.contains(w.getDeptId())).map(w -> w.getId()).collect(Collectors.toList());
+        return userList.stream().filter(w-> !CollUtil.intersection(deptIdList, w.getDeptIdList()).isEmpty()).map(w -> w.getId()).collect(Collectors.toList());
     }
 
 
     @GetMapping("loadUserByDept")
     public List<UserDto> loadUserByDept(String deptId) {
-        return userList.stream().filter(w -> deptId.equals(w.getDeptId())).collect(Collectors.toList());
+        return userList.stream().filter(w ->w.getDeptIdList().contains(deptId)).collect(Collectors.toList());
     }
 
     @GetMapping("searchUser")

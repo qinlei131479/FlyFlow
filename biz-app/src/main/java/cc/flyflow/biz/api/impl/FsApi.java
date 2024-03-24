@@ -127,6 +127,17 @@ public class FsApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 批量获取部门集合
+     *
+     * @param deptIdList 部门id集合
+     * @return
+     */
+    @Override
+    public List<DeptDto> getDeptList(List<String> deptIdList) {
+        return null;
+    }
+
+    /**
      * 根据用户id获取用户
      *
      * @param userId

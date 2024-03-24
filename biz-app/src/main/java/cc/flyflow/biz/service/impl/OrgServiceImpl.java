@@ -3,6 +3,7 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Dept;
+import cc.flyflow.biz.entity.DeptUser;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.service.*;
@@ -40,7 +41,7 @@ public class OrgServiceImpl implements IOrgService {
     @Resource
     private IUserService userService;
     @Resource
-    private IUserBizService userBizService;
+    private IDeptUserService deptUserService;
 
     @Resource
     private IDeptLeaderService deptLeaderService;
@@ -278,9 +279,9 @@ public class OrgServiceImpl implements IOrgService {
         List<DeptDto> deptList = DataUtil.selectChildrenByDept(String.valueOf(id), allDept);
 
 
-        Set<String> depIdSet = deptList.stream().map(w -> w.getId()).collect(Collectors.toSet());
+        Set<String> depIdSet = deptList.stream().map(DeptDto::getId).collect(Collectors.toSet());
 
-        Long count = userService.lambdaQuery().in(User::getDeptId, depIdSet).count();
+        Long count = deptUserService.lambdaQuery().in(DeptUser::getDeptId, depIdSet).count();
 
 
         if (count > 0) {
@@ -306,10 +307,12 @@ public class OrgServiceImpl implements IOrgService {
 
         UserDetailVO userDetailVO = BeanUtil.copyProperties(user, UserDetailVO.class);
 
-        String deptId = userDetailVO.getDeptId();
+      //  String deptId = userDetailVO.getDeptId();
 
-        DeptDto dept = ApiStrategyFactory.getStrategy().getDept(deptId);
-        userDetailVO.setDeptName(dept.getName());
+        List<String> deptIdList = userDetailVO.getDeptIdList();
+
+       // List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+       // userDetailVO.setDeptName(dept.getName());
 
         if(user.getParentId()!=null){
             UserDto userDto = ApiStrategyFactory.getStrategy().getUser(String.valueOf(user.getParentId()));
@@ -323,12 +326,10 @@ public class OrgServiceImpl implements IOrgService {
 
         }
 
-        if (userDetailVO != null) {
-            List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadAllDept(null);
+         {
 
-            List<String> depIdRootList = DeptUtil.queryRootIdList(String.valueOf(deptId), deptDtoList);
 
-            userDetailVO.setDeptIdList(CollUtil.reverse(depIdRootList));
+            userDetailVO.setDeptIdList(deptIdList);
 
         }
         Map<String, String> userFieldData = ApiStrategyFactory.getStrategy().queryUserFieldData(userId);

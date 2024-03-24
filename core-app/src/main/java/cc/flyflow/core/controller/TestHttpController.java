@@ -135,7 +135,7 @@ public class TestHttpController {
                     UserDto.builder().id("user" + k).name("用户" + k).token(IdUtil.fastSimpleUUID()).avatarUrl("https" +
                             "://f" +
                             ".ittool.cc/pic/m" +
-                            ".jpg").deptId("dept" + deptId).status(1).build();
+                            ".jpg").deptIdList(CollUtil.newArrayList("dept" + deptId)).status(1).build();
             userList.add(u);
 
             {
@@ -186,7 +186,9 @@ public class TestHttpController {
 
         }
         if (CollUtil.isNotEmpty(deptIdList)) {
-            List<String> collect = userList.stream().filter(w -> deptIdList.contains(w.getDeptId())).map(w -> w.getId()).collect(Collectors.toList());
+            List<String> collect = userList.stream()
+                    .filter(w-> !CollUtil.intersection(deptIdList, w.getDeptIdList()).isEmpty())
+                    .map(w -> w.getId()).collect(Collectors.toList());
             if (CollUtil.isEmpty(collect)) {
                 return new ArrayList<>();
             }
@@ -248,7 +250,7 @@ public class TestHttpController {
     public List<UserDto> userListByDeptId(@RequestBody Map map) {
         String deptId = MapUtil.getStr(map, "deptId");
 
-        return userList.stream().filter(w -> deptId.equals(w.getDeptId())).collect(Collectors.toList());
+        return userList.stream().filter(w->w.getDeptIdList().contains(deptId)).collect(Collectors.toList());
 
     }
 

@@ -27,6 +27,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 打印工具类
@@ -42,8 +43,8 @@ public class PrintUtil {
 
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUserDto = ApiStrategyFactory.getStrategy().getUser(starterUserId);
-        String deptId = starterUserDto.getDeptId();
-        DeptDto dept = ApiStrategyFactory.getStrategy().getDept(deptId);
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().getDeptList(starterUserDto.getDeptIdList());
+
 
         Document doc = Jsoup.parse(content);
         {
@@ -52,7 +53,7 @@ public class PrintUtil {
                 String attr = element.attr("data-info");
                 JSONObject jsonObject = JsonUtil.parseObject(URLDecoder.decode(attr, Charset.defaultCharset()));
                 String id = jsonObject.getString("id");
-                String printData = getPrintData(id, userDto, starterUserDto, dept, processInstanceRecord, process);
+                String printData = getPrintData(id, userDto, starterUserDto, deptDtoList, processInstanceRecord, process);
                 if (printData == null) {
                     printData = "";
                 }
@@ -89,13 +90,15 @@ public class PrintUtil {
         return doc.html();
     }
 
-    public static String getPrintData(String field, UserDto userDto, UserDto startUser, DeptDto starterDeptDto,
+    public static String getPrintData(String field, UserDto userDto, UserDto startUser,
+                                      List<DeptDto> starterDeptDtoList,
                                       ProcessInstanceRecord processInstanceRecord, Process process){
         if(StrUtil.equals("starterName",field)){
             return startUser.getName();
         }
         if(StrUtil.equals("starterDeptName",field)){
-            return starterDeptDto.getName();
+            String collect = starterDeptDtoList.stream().map(w -> w.getName()).collect(Collectors.joining(","));
+            return collect;
         }
         if(StrUtil.equals("processName",field)){
             return processInstanceRecord.getName();

@@ -7,6 +7,7 @@ import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
@@ -30,6 +31,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -48,6 +50,9 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
     @Resource
     private IUserRoleService userRoleService;
+
+    @Resource
+    private IDeptUserService deptUserService;
 
 
     @PostConstruct
@@ -99,6 +104,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
      * @param userBizVO
      * @return
      */
+    @Transactional
     @Override
     public R createUser(UserBizVO userBizVO) {
 
@@ -114,6 +120,14 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         userBizVO.setPinyin(PinYinUtil.getAllPinyin(userBizVO.getName()));
         userBizVO.setPassword("123456");
         this.save(userBizVO);
+        //保存部门
+        List<String> deptIdList = userBizVO.getDeptIdList();
+        for (String s : deptIdList) {
+            DeptUser deptUser=new DeptUser();
+            deptUser.setUserId(String.valueOf(userBizVO.getId()));
+            deptUser.setDeptId(s);
+            deptUserService.save(deptUser);
+        }
 
         //额外的字段
         Map<String, Object> fieldData = userBizVO.getFieldData();
@@ -164,15 +178,16 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     @Override
     public R editUser(UserBizVO userBizVO) {
 
+        Long userId = userBizVO.getId();
         if (userBizVO.getParentId() != null) {
-            if (userBizVO.getParentId().longValue() == userBizVO.getId().longValue()) {
+            if (userBizVO.getParentId().longValue() == userId.longValue()) {
                 return R.fail("直属领导不能是用户自己");
             }
         }
 
 
         String phone = userBizVO.getPhone();
-        Long count = this.lambdaQuery().eq(User::getPhone, phone).ne(User::getId, userBizVO.getId()).count();
+        Long count = this.lambdaQuery().eq(User::getPhone, phone).ne(User::getId, userId).count();
         if (count > 0) {
             return R.fail(StrUtil.format("手机号[{}]已注册", phone));
         }
@@ -180,10 +195,19 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         userBizVO.setPy(PinYinUtil.getFirstPinYin(userBizVO.getName()));
         userBizVO.setPinyin(PinYinUtil.getAllPinyin(userBizVO.getName()));
         this.updateById(userBizVO);
+        //处理部门
+        deptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
+        List<String> deptIdList = userBizVO.getDeptIdList();
+        for (String s : deptIdList) {
+            DeptUser deptUser = new DeptUser();
+            deptUser.setUserId(String.valueOf(userId));
+            deptUser.setDeptId(s);
+            deptUserService.save(deptUser);
+        }
 
         //删除所有的扩展字段
         LambdaQueryWrapper<UserFieldData> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(UserFieldData::getUserId, userBizVO.getId());
+        queryWrapper.eq(UserFieldData::getUserId, userId);
         userFieldDataService.remove(queryWrapper);
 
         //额外的字段
@@ -202,7 +226,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
             }
             UserFieldData userFieldData = new UserFieldData();
 
-            userFieldData.setUserId(userBizVO.getId());
+            userFieldData.setUserId(userId);
 
             userFieldData.setData(str);
             userFieldData.setKey(key);
@@ -211,13 +235,13 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         }
         //先删除用户角色
         LambdaQueryWrapper<UserRole> objectLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        userRoleService.remove(objectLambdaQueryWrapper.eq(UserRole::getUserId, userBizVO.getId()));
+        userRoleService.remove(objectLambdaQueryWrapper.eq(UserRole::getUserId, userId));
         //保存角色
         List<String> roleIds = userBizVO.getRoleIds();
         for (String roleId : roleIds) {
             UserRole entity = new UserRole();
 
-            entity.setUserId(String.valueOf(userBizVO.getId()));
+            entity.setUserId(String.valueOf(userId));
             entity.setRoleId(roleId);
 
             userRoleService.save(entity);
@@ -238,19 +262,29 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
      */
     @Override
     public PageResultDto<UserDto> queryLocalList(UserQueryDto userListQueryVO) {
+        String queryVODeptId = userListQueryVO.getDeptId();
+        List<String> queryVODeptIdList = userListQueryVO.getDeptIdList();
         MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
                 .selectAll(User.class)
-                .selectAs(Dept::getName, UserBizVO::getDeptName)
-                .leftJoin(Dept.class, Dept::getId, User::getDeptId)
+
                 .like(StrUtil.isNotBlank(userListQueryVO.getName()), User::getName, userListQueryVO.getName())
-                .in(CollUtil.isNotEmpty(userListQueryVO.getDeptIdList()), User::getDeptId, userListQueryVO.getDeptIdList())
-                .eq(userListQueryVO.getDeptId() != null, User::getDeptId, userListQueryVO.getDeptId())
                 .eq(userListQueryVO.getStatus() != null, User::getStatus, userListQueryVO.getStatus())
                 .and(StrUtil.isNotBlank(userListQueryVO.getKeywords()),
                         k -> k.like(User::getName, userListQueryVO.getKeywords()).or().like(User::getPhone,
                                 userListQueryVO.getKeywords())
                 )
                 .orderByDesc(User::getCreateTime);
+
+        if(StrUtil.isNotBlank(queryVODeptId)||CollUtil.isNotEmpty(queryVODeptIdList)){
+            lambdaQueryWrapper.leftJoin(DeptUser.class,DeptUser::getUserId, User::getId);
+            if(StrUtil.isNotBlank(queryVODeptId)){
+                lambdaQueryWrapper.eq(DeptUser::getDeptId,queryVODeptId);
+            }
+            if(CollUtil.isNotEmpty(queryVODeptIdList)){
+                lambdaQueryWrapper.in(DeptUser::getDeptId,queryVODeptIdList);
+            }
+        }
+
 
 
         Page<UserBizVO> objectPage = this.selectJoinListPage(new Page<>(userListQueryVO.getPageNum(),
@@ -264,10 +298,16 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
             userDto.setParentId(String.valueOf(record.getParentId()));
             userDto.setName(record.getName());
             userDto.setAvatarUrl(record.getAvatarUrl());
-            userDto.setDeptId(String.valueOf(record.getDeptId()));
             userDto.setStatus(record.getStatus());
             userDto.setPhone(record.getPhone());
-            userDto.setDeptName(record.getDeptName());
+
+            //获取部门数据
+            List<DeptDto> deptDtoList = deptUserService.queryDeptList(userDto.getId());
+            List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+            String deptName = deptDtoList.stream().map(DeptDto::getName).collect(Collectors.joining(","));
+
+            userDto.setDeptName(deptName);
+            userDto.setDeptIdList(deptIdList);
 
 
             userDtoList.add(userDto);

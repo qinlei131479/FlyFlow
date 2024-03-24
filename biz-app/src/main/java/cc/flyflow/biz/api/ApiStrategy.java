@@ -94,6 +94,14 @@ public interface ApiStrategy {
      */
     DeptDto getDept(String deptId);
 
+    /**
+     * 批量获取部门集合
+     * @param deptIdList 部门id集合
+     * @return
+     */
+    List<DeptDto> getDeptList(List<String> deptIdList);
+
+
 
     /**
      * 根据名字搜索用户

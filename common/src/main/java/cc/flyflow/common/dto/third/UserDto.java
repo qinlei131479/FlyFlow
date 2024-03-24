@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -30,7 +32,7 @@ public class UserDto {
     /**
      * 用户所属部门id 可以为空
      */
-    private String deptId;
+    private List<String> deptIdList;
     /**
      * 用户状态 0禁用 1启用
      */

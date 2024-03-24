@@ -1,13 +1,5 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.RandomUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
@@ -15,6 +7,15 @@ import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.lang.Dict;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -129,6 +130,8 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
             ProcessInstanceRecordParamDto processInstanceRecordParamDto = new ProcessInstanceRecordParamDto();
             processInstanceRecordParamDto.setUserId(startUserId);
+            processInstanceRecordParamDto.setMainDeptId(MapUtil.getStr(variables,
+                    START_USER_MAIN_DEPTID_KEY));
             processInstanceRecordParamDto.setParentProcessInstanceId(nestedProcessInstanceId);
             processInstanceRecordParamDto.setFlowId(flowId);
             processInstanceRecordParamDto.setTenantId(tenantId);

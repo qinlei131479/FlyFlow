@@ -313,20 +313,7 @@ public class RemoteServiceImpl implements IRemoteService {
         return R.success(userFieldList);
     }
 
-    /**
-     * 根据当前用户查询包括自己部门在内的上级部门对象
-     *
-     * @param userId
-     * @return
-     */
-    @Override
-    public R<List<DeptDto>> queryParentDepListByUserId(String userId) {
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId));
-        String deptId = (user.getDeptId());
 
-
-        return queryParentDepList(deptId);
-    }
 
     /**
      * 查询上级部门
@@ -335,7 +322,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<DeptDto>> queryParentDepList(String deptId) {
+    public R<List<DeptDto>> queryParentDeptList(String deptId) {
 
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
         List<DeptDto> deptList = DataUtil.selectParentByDept(deptId, allDept);
@@ -343,18 +330,7 @@ public class RemoteServiceImpl implements IRemoteService {
         return R.success(deptList);
     }
 
-    /**
-     * 根据用户查询子级部门
-     *
-     * @param userId
-     * @return
-     */
-    @Override
-    public R<List<DeptDto>> queryChildDeptListByUserId(String userId) {
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId));
-        String deptId = (user.getDeptId());
-        return queryChildDeptList(deptId);
-    }
+
 
     /**
      * 获取子级部门集合

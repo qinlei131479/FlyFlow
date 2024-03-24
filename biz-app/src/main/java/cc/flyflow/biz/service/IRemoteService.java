@@ -93,26 +93,15 @@ public interface IRemoteService {
     R<List<UserFieldDto>> queryUseField();
 
 
-    /**
-     * 根据当前用户查询包括自己部门在内的上级部门对象
-     * @param userId
-     * @return
-     */
-    R<List<DeptDto>> queryParentDepListByUserId(String userId);
+
 
     /**
      * 查询上级部门
      * @param deptId
      * @return
      */
-    R<List<DeptDto>> queryParentDepList(String deptId);
+    R<List<DeptDto>> queryParentDeptList(String deptId);
 
-    /**
-     * 根据用户查询子级部门
-     * @param userId
-     * @return
-     */
-    R<List<DeptDto>> queryChildDeptListByUserId(String userId);
 
     /**
      * 获取子级部门集合

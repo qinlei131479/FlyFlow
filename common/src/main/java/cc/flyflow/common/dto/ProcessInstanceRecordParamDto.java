@@ -17,7 +17,11 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ProcessInstanceRecordParamDto {
-
+    /**
+     * 发起人主部门id
+     */
+    @ApiModelProperty("发起人主部门id")
+    private String mainDeptId;
 
     /**
      * 用户id

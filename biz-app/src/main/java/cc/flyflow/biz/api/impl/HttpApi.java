@@ -129,6 +129,16 @@ public class HttpApi implements ApiStrategy, InitializingBean {
         return JsonUtil.parseObject(post,DeptDto.class);
     }
 
+    /**
+     * 批量获取部门集合
+     *
+     * @param deptIdList 部门id集合
+     * @return
+     */
+    @Override
+    public List<DeptDto> getDeptList(List<String> deptIdList) {
+        return null;
+    }
 
     @Override
     public List<UserDto> searchUser(String name) {

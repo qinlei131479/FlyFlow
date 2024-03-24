@@ -182,26 +182,13 @@ public class BizHttpUtil {
     }
 
     /**
-     * 根据用户id查询上级部门id集合
-     *
-     * @param userId   用户id
-     * @param tenantId
-     */
-    public static R<List<DeptDto>> queryParentDepListByUserId(String userId,
-                                                              String tenantId) {
-        String s = get("/remote/queryParentDepListByUserId?userId=" + userId, tenantId);
-        R<List<DeptDto>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
-        });
-        return r;
-    }
-    /**
      * 查询上级部门
      *
      * @param deptId
      * @param tenantId
      */
-    public static R<List<DeptDto>> queryParentDepList(String deptId, String tenantId) {
-        String s = get("/remote/queryParentDepList?deptId=" + deptId, tenantId);
+    public static R<List<DeptDto>> queryParentDeptList(String deptId, String tenantId) {
+        String s = get("/remote/queryParentDeptList?deptId=" + deptId, tenantId);
         R<List<DeptDto>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
         });
         return r;
@@ -218,18 +205,7 @@ public class BizHttpUtil {
         });
         return r;
     }
-    /**
-     * 根据用户id查询子级部门id集合
-     *
-     * @param userId 用户id
-     */
-    public static R<List<DeptDto>> queryChildDeptListByUserId(String userId,
-                                                              String tenantId) {
-        String s = get("/remote/queryChildDeptListByUserId?userId=" + userId, tenantId);
-        R<List<DeptDto>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
-        });
-        return r;
-    }
+
 
     /**
      * 查询流程管理员

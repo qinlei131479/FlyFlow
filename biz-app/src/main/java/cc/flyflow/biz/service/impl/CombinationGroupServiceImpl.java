@@ -51,6 +51,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     private IUserService userService;
 
     @Resource
+    private IDeptUserService deptUserService;
+    @Resource
     private IProcessMainService processMainService;
 
     @Resource
@@ -82,8 +84,11 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 .distinct()
                 .select(User::getId)
                 .innerJoin(UserRole.class, UserRole::getUserId, User::getId)
-                .in(CollUtil.isNotEmpty(deptIdList), User::getDeptId, deptIdList)
                 .in(CollUtil.isNotEmpty(roleIdList),UserRole::getRoleId, roleIdList);
+        if(CollUtil.isNotEmpty(deptIdList)){
+            wrapper.innerJoin(DeptUser.class,DeptUser::getUserId, User::getId)
+                    .in(DeptUser::getDeptId,deptIdList);
+        }
         List<String> userIdList = userService.selectJoinList(String.class, wrapper);
         return R.success(userIdList);
     }
@@ -273,7 +278,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     Set<String> deptIdSet =
                             processStarters.stream().filter(w -> w.getType().equals(NodeUserTypeEnum.DEPT.getKey())).map(w -> w.getTypeId()).collect(Collectors.toSet());
 
-                    existMap.put(process.getId(), deptIdSet.contains(user.getDeptId()));
+                    //判断部门交集
+                    List<String> userDeptIdList = deptUserService.queryDeptIdList(user.getId());
+                    existMap.put(process.getId(), !CollUtil.intersection(userDeptIdList,deptIdSet).isEmpty());
 
 
                 }

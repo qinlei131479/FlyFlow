@@ -3,6 +3,7 @@ package cc.flyflow.core.node.impl;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.R;
@@ -32,7 +33,12 @@ public class AssignUserLeaderTopStrategyImpl implements InitializingBean, Assign
 
         //去获取主管
 
-        R<List<DeptDto>> r = BizHttpUtil.queryParentDepListByUserId(rootUserId, tenantId);
+//        R<List<DeptDto>> r = BizHttpUtil.queryParentDepListByUserId(rootUserId, tenantId);
+
+
+        R<List<DeptDto>> r =
+                BizHttpUtil.queryParentDeptList(MapUtil.getStr(variables,ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),
+                        tenantId);
 
         List<DeptDto> deptDtoList = r.getData();
 

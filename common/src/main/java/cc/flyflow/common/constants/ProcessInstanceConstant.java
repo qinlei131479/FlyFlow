@@ -133,6 +133,8 @@ public class ProcessInstanceConstant {
         //http租户id的key
         public static final String HTTP_HEADER_TENANT_ID_KEY="Flyflow-Tenant-Id";
 
+        //发起人主部门id的key
+        public static final String START_USER_MAIN_DEPTID_KEY="startUserMainDeptId";
         //系统编码
         public static final String SYS_CODE = "flyflow";
         //发起人
@@ -264,9 +266,9 @@ public class ProcessInstanceConstant {
         //不存在于
         public static final String NOT_IN = "notin";
 
-        //存在于
+        //属于同级及子级
         public static final String IN_CHILD = "in_child";
-        //不存在于
+        //不属于同级及子级
         public static final String NOT_IN_CHILD = "notin_child";
         //重合
         public static final String INTERSECTION = "intersection";

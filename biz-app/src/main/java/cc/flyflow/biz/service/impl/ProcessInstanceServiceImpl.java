@@ -1,24 +1,8 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.service.*;
-import cc.flyflow.common.constants.*;
-import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.third.MessageDto;
-import cc.flyflow.common.utils.JsonUtil;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.poi.excel.ExcelUtil;
-import cn.hutool.poi.excel.ExcelWriter;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
@@ -32,12 +16,27 @@ import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
+import cc.flyflow.common.constants.*;
+import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Dict;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.poi.excel.ExcelUtil;
+import cn.hutool.poi.excel.ExcelWriter;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
 import org.anyline.service.AnylineService;
@@ -134,6 +133,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
         NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
         paramMap.put(ProcessInstanceConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
+        //TODO 设置主部门id
+//        paramMap.put(ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY, user.getDeptIdList().get(0));
 
 
         processInstanceParamDto.setBizKey(process.getUniqueId());
@@ -589,7 +590,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List records = new ArrayList();
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
-        DeptDto dept = ApiStrategyFactory.getStrategy().getDept(user.getDeptId());
+        //DeptDto dept = ApiStrategyFactory.getStrategy().getDept(user.getDeptId());
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(user.getDeptIdList());
 
         //计算需要几行
         Process process = processService.getByFlowId(processInstanceRecord.getFlowId());
@@ -602,7 +604,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         //找出明细
         List<FormItemVO> layoutFormList = formItemVOList.stream().filter(w -> StrUtil.equals(w.getType(), FormTypeEnum.LAYOUT.getType())).collect(Collectors.toList());
         if (layoutFormList.isEmpty()) {
-            Dict set = createExcelCommonContent(processInstanceRecord, user, dept, operDesc);
+            Dict set = createExcelCommonContent(processInstanceRecord, user, deptList, operDesc);
             int colIndex = 0;
             for (FormItemVO formItemVO : formItemVOList) {
                 Object o = paramMap.get(formItemVO.getId());
@@ -630,7 +632,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 int index = 1;
                 for (Object object : list) {
                     int colIndex = 0;
-                    Dict set = createExcelCommonContent(processInstanceRecord, user, dept, operDesc);
+                    Dict set = createExcelCommonContent(processInstanceRecord, user, deptList, operDesc);
                     for (FormItemVO formItemVO : formItemVOList) {
 
                         if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getType())) {
@@ -777,7 +779,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     }
 
     private static Dict createExcelCommonContent(ProcessInstanceRecord processInstanceRecord, UserDto user,
-                                                 DeptDto dept, String operDesc) {
+                                                 List<DeptDto> deptDtoList, String operDesc) {
         String processInstanceId = processInstanceRecord.getProcessInstanceId();
         Integer result = processInstanceRecord.getResult();
         Date endTime = processInstanceRecord.getEndTime();
@@ -789,6 +791,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             duration = second1 - second2;
         }
 
+        String deptName = deptDtoList.stream().map(DeptDto::getName).collect(Collectors.joining(","));
+
         Dict set = Dict.create()
                 .set("标题", processInstanceRecord.getName())
                 .set("编号", processInstanceRecord.getProcessInstanceBizCode())
@@ -799,7 +803,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set("耗时", DataUtil.getDate(duration))
                 .set("发起人UserID", user.getId())
                 .set("发起人姓名", user.getName())
-                .set("发起人部门", dept.getName())
+                .set("发起人部门",deptName)
                 .set("审批记录(含处理人UserID)", operDesc);
 
         if (endTime == null) {

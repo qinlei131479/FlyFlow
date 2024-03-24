@@ -10,6 +10,8 @@ import cc.flyflow.common.dto.third.*;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
@@ -42,6 +44,8 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private IDeptService deptService;
     @Resource
     private IUserService userService;
+    @Resource
+    private IDeptUserService deptUserService;
 
     /**
      * 账号密码登录
@@ -155,9 +159,17 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserDto> loadUserByDept(String deptId) {
-        List<User> userList = userService.lambdaQuery()
-                .eq(User::getDeptId, deptId)
-                .list();
+
+        MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
+                .selectAll(User.class)
+
+                .leftJoin(DeptUser.class, DeptUser::getUserId, User::getId)
+
+                .eq(DeptUser::getDeptId,deptId);
+        List<User> userList = userService.selectJoinList(User.class, lambdaQueryWrapper);
+
+
+
         return BeanUtil.copyToList(userList, UserDto.class);
     }
 
@@ -172,7 +184,9 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public UserDto getUser(String userId) {
         User user = userService.getById(userId);
-        return BeanUtil.copyProperties(user, UserDto.class);
+        UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
+        userDto.setDeptIdList(deptUserService.queryDeptIdList(userId));
+        return userDto;
     }
 
     /**
@@ -188,6 +202,31 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(deptId));
 
         return deptDto;
+    }
+
+    /**
+     * 批量获取部门集合
+     *
+     * @param deptIdList 部门id集合
+     * @return
+     */
+    @Override
+    public List<DeptDto> getDeptList(List<String> deptIdList) {
+
+
+        List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId,deptIdList).list();
+
+        List<DeptDto> deptDtoList = BeanUtil.copyToList(deptList, DeptDto.class);
+
+        List<DeptLeader> deptLeaderList = deptLeaderService.lambdaQuery().in(DeptLeader::getDeptId, deptIdList).list();
+        for (DeptDto deptDto : deptDtoList) {
+            List<String> userIdList = deptLeaderList.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptDto.getId()))
+                    .map(DeptLeader::getUserId).collect(Collectors.toList());
+            deptDto.setLeaderUserIdList(userIdList);
+        }
+
+
+        return deptDtoList;
     }
 
     @Override

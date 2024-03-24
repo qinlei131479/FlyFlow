@@ -15,7 +15,6 @@ public class UserDtoExtension extends UserDto {
 
     private String deptName;
 
-    private List<Long> deptIdList;
     private Set<String> roles;
     private Set<String> perms;
     //扩展字段

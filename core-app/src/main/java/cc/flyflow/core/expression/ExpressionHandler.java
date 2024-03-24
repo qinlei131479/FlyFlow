@@ -30,9 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -242,7 +240,6 @@ public class ExpressionHandler {
 
 
     }
-
 
 
     public boolean numberHandler(String key, String symbol, Object param, Object value) {
@@ -570,9 +567,8 @@ public class ExpressionHandler {
         return deptCompare(param, symbol, variables.get(key), execution.getTenantId());
     }
 
-    public boolean deptCompare(  String param, String symbol,Object value,String tenantId) {
+    public boolean deptCompare(String param, String symbol, Object value, String tenantId) {
         param = EscapeUtil.unescape(param);
-
 
 
         String jsonString = JsonUtil.toJSONString(value);
@@ -599,65 +595,97 @@ public class ExpressionHandler {
         if (CollUtil.isEmpty(nodeUserDtoList) || nodeUserDtoList.size() != 1) {
             return false;
         }
-        NodeUser nodeUserDto = nodeUserDtoList.get(0);
+        // NodeUser nodeUserDto = nodeUserDtoList.get(0);
 
         //参数
         List<NodeUser> paramDeptList = JsonUtil.parseArray(param, NodeUser.class);
-        List<String> deptIdList = paramDeptList.stream().map(w -> (w.getId())).collect(Collectors.toList());
+        List<String> deptIdList = paramDeptList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
-        String deptId = nodeUserDto.getId();
+//        String deptId = nodeUserDto.getId();
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.IN_CHILD)) {
-            //属于
-            List<DeptDto> deptDtoList = BizHttpUtil.queryParentDepList(deptId, tenantId).getData();
-            List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
+            //属于同级及子级
 
+            Set<String> queryDeptIdList=new HashSet<>();
+
+            for (NodeUser nodeUser : nodeUserDtoList) {
+                String deptId = nodeUser.getId();
+                //查询所有的上级部门
+                List<DeptDto> deptDtoList = BizHttpUtil.queryParentDeptList(deptId, tenantId).getData();
+                List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+                queryDeptIdList.addAll(collect);
+            }
             int oldSize = deptIdList.size();
-            deptIdList.removeAll(collect);
-
+            deptIdList.removeAll(queryDeptIdList);
             return deptIdList.size() < oldSize;
+
         }
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_IN_CHILD)) {
-            //不属于
-            List<DeptDto> deptDtoList = BizHttpUtil.queryParentDepList(deptId, tenantId).getData();
-            List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
+            //notin_child
+
+            Set<String> queryDeptIdList=new HashSet<>();
+
+            for (NodeUser nodeUser : nodeUserDtoList) {
+                String deptId = nodeUser.getId();
+                List<DeptDto> deptDtoList = BizHttpUtil.queryParentDeptList(deptId, tenantId).getData();
+                List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+
+                queryDeptIdList.addAll(collect);
+            }
+
+
 
             int oldSize = deptIdList.size();
-            deptIdList.removeAll(collect);
+            deptIdList.removeAll(queryDeptIdList);
             return deptIdList.size() >= oldSize;
+
         }
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.IN)) {
             //属于
 
+            List<String> collect = nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
-            return deptIdList.contains(deptId);
+           return !CollUtil.intersection(collect, deptIdList).isEmpty();
+
         }
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_IN)) {
             //不属于
-            return !deptIdList.contains(deptId);
+            List<String> collect = nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+            return CollUtil.intersection(collect, deptIdList).isEmpty();
+
 
         }
 
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.CONTAIN)) {
             //包含
-            List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId, tenantId).getData();
-            List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
+            Set<String> queryDeptIdSet=new HashSet<>();
+            for (NodeUser nodeUser : nodeUserDtoList) {
+                String deptId = nodeUser.getId();
+                List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId, tenantId).getData();
+                List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+                queryDeptIdSet.addAll(collect);
+            }
 
-            deptIdList.removeAll(collect);
+
+            deptIdList.removeAll(queryDeptIdSet);
             return deptIdList.isEmpty();
         }
 
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_CONTAIN)) {
             //不包含
-            List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId,tenantId ).getData();
-            List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
-
+            Set<String> queryDeptIdSet=new HashSet<>();
+            for (NodeUser nodeUser : nodeUserDtoList) {
+                String deptId = nodeUser.getId();
+                List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId, tenantId).getData();
+                List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+                queryDeptIdSet.addAll(collect);
+            }
             int size = deptIdList.size();
-
-            deptIdList.removeAll(collect);
+            deptIdList.removeAll(queryDeptIdSet);
             return deptIdList.size() == size;
         }
 
@@ -680,7 +708,7 @@ public class ExpressionHandler {
     }
 
     public boolean userCompare(String key, String param1, String symbol, Map<String, Object> execution,
-                               String userKey,String tenantId) {
+                               String userKey, String tenantId) {
 
         param1 = EscapeUtil.unescape(param1);
         Object o = JsonUtil.parseArray(param1, Object.class).get(0);
@@ -762,12 +790,18 @@ public class ExpressionHandler {
 
             UserDto userDto = BeanUtil.mapToBean(map, UserDto.class, CopyOptions.create());
 
-            NodeUser n=new NodeUser();
-            n.setId(userDto.getDeptId());
-            n.setType(NodeUserTypeEnum.DEPT.getKey());
+            List<String> deptIdList = userDto.getDeptIdList();
+
+            List<NodeUser> nodeUserList = new ArrayList<>();
+//            for (String s : deptIdList) {
+//                NodeUser n=new NodeUser();
+//                n.setId(s);
+//                n.setType(NodeUserTypeEnum.DEPT.getKey());
+//                nodeUserList.add(n);
+//            }
 
 
-            return deptCompare( Convert.toStr(o), symbol,CollUtil.newArrayList(n),tenantId );
+            return deptCompare(Convert.toStr(o), symbol, nodeUserList, tenantId);
 
         }
         if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.ROLE, userKey)) {

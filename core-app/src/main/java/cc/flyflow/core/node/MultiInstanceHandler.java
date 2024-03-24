@@ -121,9 +121,11 @@ public class MultiInstanceHandler {
                     {
                         //去获取主管
 
+                        Object deptId = execution.getVariable(START_USER_MAIN_DEPTID_KEY);
+
 
                         R<List<DeptDto>> r =
-                                BizHttpUtil.queryParentDepListByUserId(rootUserId, tenantId);
+                                BizHttpUtil.queryParentDeptList(Convert.toStr(deptId), tenantId);
 
                         List<DeptDto> deptDtoList = r.getData();
                         if (CollUtil.isNotEmpty(deptDtoList)) {

@@ -53,7 +53,7 @@ public class FormServiceImpl implements IFormService {
     private IProcessInstanceFormValueChangeRecordService processInstanceFormValueChangeRecordService;
 
     @Resource
-    private IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService;
+    private IDeptUserService deptUserService;
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -318,8 +318,20 @@ public class FormServiceImpl implements IFormService {
             }
         }
 
+
+
         Dict set = Dict.create().set("formList", formItemVOList).set("dynamic", dynamic).set("formChangeRecord",
                 formChangeRecordMap);
+        //如果是发起表单 选择当前发起流程的部门
+        if(StrUtil.equals("start",taskDto.getFrom())){
+            String loginIdAsString = StpUtil.getLoginIdAsString();
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
+            List<String> deptIdList = userDto.getDeptIdList();
+
+            List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+            set.put("startUserDeptList",deptList);
+
+        }
 
         return R.success(set);
     }
@@ -803,15 +815,21 @@ public class FormServiceImpl implements IFormService {
             if (defaultRoot != null && defaultRoot) {
                 //处理默认值
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
-                String deptId = user.getDeptId();
-                DeptDto dept = ApiStrategyFactory.getStrategy().getDept(deptId);
-                NodeUser nodeUserDto = new NodeUser();
-                nodeUserDto.setId(String.valueOf(dept.getId()));
-                nodeUserDto.setName(dept.getName());
-                nodeUserDto.setType(NodeUserTypeEnum.DEPT.getKey());
-                nodeUserDto.setSelected(true);
+                List<String> deptIdList = user.getDeptIdList();
+                List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+                List<NodeUser> nodeUserList=new ArrayList<>();
+                for (DeptDto deptDto : deptList) {
+                    NodeUser nodeUserDto = new NodeUser();
+                    nodeUserDto.setId(String.valueOf(deptDto.getId()));
+                    nodeUserDto.setName(deptDto.getName());
+                    nodeUserDto.setType(NodeUserTypeEnum.DEPT.getKey());
+                    nodeUserDto.setSelected(true);
 
-                formItemVOProps.setValue(CollUtil.newArrayList(nodeUserDto));
+                    nodeUserList.add(nodeUserDto);
+                }
+
+
+                formItemVOProps.setValue(nodeUserList);
             }
         }
 

@@ -179,19 +179,7 @@ public class RemoteController {
         return remoteService.queryUseField();
     }
 
-    /**
-     * 根据用户id查询上级部门列表
-     *
-     * @param userId
-     * @return
-     */
-    @ApiOperation(value = "根据用户id查询上级部门列表", notes = "根据用户id查询上级部门列表", httpMethod = "GET")
-    @SneakyThrows
-    @GetMapping("queryParentDepListByUserId")
-    public R<List<DeptDto>> queryParentDepListByUserId(String userId) {
 
-        return remoteService.queryParentDepListByUserId(userId);
-    }
     /**
      * 查询上级部门
      *
@@ -200,10 +188,10 @@ public class RemoteController {
      */
     @ApiOperation(value = "查询上级部门", notes = "查询上级部门", httpMethod = "GET")
     @SneakyThrows
-    @GetMapping("queryParentDepList")
-    public R<List<DeptDto>> queryParentDepList(String deptId) {
+    @GetMapping("queryParentDeptList")
+    public R<List<DeptDto>> queryParentDeptList(String deptId) {
 
-        return remoteService.queryParentDepList(deptId);
+        return remoteService.queryParentDeptList(deptId);
     }
     /**
      * 查询子级部门
@@ -218,19 +206,7 @@ public class RemoteController {
 
         return remoteService.queryChildDeptList(deptId);
     }
-    /**
-     * 根据用户id查询子级部门列表
-     *
-     * @param userId
-     * @return
-     */
-    @ApiOperation(value = "根据用户id查询子级部门列表", notes = "根据用户id查询子级部门列表", httpMethod = "GET")
-    @SneakyThrows
-    @GetMapping("queryChildDeptListByUserId")
-    public R<List<DeptDto>> queryChildDeptListByUserId(String userId) {
 
-        return remoteService.queryChildDeptListByUserId(userId);
-    }
 
     /**
      * 开始节点事件
