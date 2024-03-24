@@ -1,12 +1,14 @@
 package cc.flyflow.core.expression;
 
 import cc.flyflow.common.dto.flow.*;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionResultStrategyFactory;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.DataUtil;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
@@ -757,9 +759,11 @@ public class ExpressionHandler {
             //参数
 
             Map<String, Object> map = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
-            String deptId = MapUtil.getStr(map, "deptId");
+
+            UserDto userDto = BeanUtil.mapToBean(map, UserDto.class, CopyOptions.create());
+
             NodeUser n=new NodeUser();
-            n.setId(deptId);
+            n.setId(userDto.getDeptId());
             n.setType(NodeUserTypeEnum.DEPT.getKey());
 
 

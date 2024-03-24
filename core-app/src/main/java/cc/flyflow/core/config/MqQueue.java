@@ -2,6 +2,7 @@ package cc.flyflow.core.config;
 
 import cc.flyflow.common.dto.MqQueueObject;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.util.HashUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -62,7 +63,10 @@ public class MqQueue {
 
         synchronized (processInstanceId.intern()) {
 
-            log.info("存入队列数据：{} {} {}", JsonUtil.toJSONString(o), url, tenantId);
+
+            int hash = Math.abs(HashUtil.apHash(processInstanceId));
+            int i = hash % 10;
+            log.info("存入队列数据：参数 {}  请求地址 {} 租户id {} 队列：{}", JsonUtil.toJSONString(o), url, tenantId,i);
 
 
             MqQueueObject mqQueueObject = new MqQueueObject();
@@ -74,7 +78,8 @@ public class MqQueue {
             mqQueueObject.setKey(key);
 
             String topic = SpringUtil.getProperty("folkMq.topic");
-            client.publish(topic, new MqMessage(JsonUtil.toJSONString(mqQueueObject)).sequence(true));
+            client.publish(StrUtil.format("{}[{}]",topic,i),
+                    new MqMessage(JsonUtil.toJSONString(mqQueueObject)).sequence(true));
         }
 
     }

@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.MqQueueObject;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +13,6 @@ import org.noear.folkmq.FolkMQ;
 import org.noear.folkmq.client.MqClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.util.ReflectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -66,37 +66,45 @@ public class MqQueue {
 
         //订阅
 
-        client.subscribe(folkMqTopic, message -> {
-            String content = message.getContent();
-            MqQueueObject mqQueueObject = JsonUtil.parseObject(content, MqQueueObject.class);
-            String url = mqQueueObject.getUrl();
+        for(int i=0;i<10;i++){
+
+            client.subscribe(StrUtil.format("{}[{}]",folkMqTopic,i), message -> {
+                String content = message.getContent();
+                MqQueueObject mqQueueObject = JsonUtil.parseObject(content, MqQueueObject.class);
+                String url = mqQueueObject.getUrl();
 //            String post = BizHttpUtil.post(mqQueueObject.getObject(), url, mqQueueObject.getTenantId());
 
-            String methodName = StrUtil.subAfter(url, "/", true);
+                String methodName = StrUtil.subAfter(url, "/", true);
 
-            Method method = getMethod(remoteService.getClass(), methodName);
-            String tenantId = mqQueueObject.getTenantId();
-            TenantUtil.put(tenantId);
+                Method method = getMethod(remoteService.getClass(), methodName);
+                String tenantId = mqQueueObject.getTenantId();
+                TenantUtil.put(tenantId);
 
 
-            try {
-                log.info("收到消息 methodName:{}  {}", methodName,JsonUtil.toJSONString(mqQueueObject));
+                try {
+                    log.info("收到消息 methodName:{}  {}", methodName,JsonUtil.toJSONString(mqQueueObject));
 
-                Parameter[] parameters = method.getParameters();
-                Class<?> type = parameters[0].getType();
+                    Parameter[] parameters = method.getParameters();
+                    Class<?> type = parameters[0].getType();
 
-                Object object = mqQueueObject.getObject();
-                String jsonString = JsonUtil.toJSONString(object);
-                Object o = JsonUtil.parseObject(jsonString, type);
-                R r = (R) ReflectionUtils.invokeMethod(method, remoteService, o);
-                log.info("消息执行结束:{}",JsonUtil.toJSONString(r));
-                if (!r.isOk()) {
-                    throw new RuntimeException("调用biz失败");
+                    Object object = mqQueueObject.getObject();
+                    String jsonString = JsonUtil.toJSONString(object);
+                    Object o = JsonUtil.parseObject(jsonString, type);
+                    log.info("参数：{}",JsonUtil.toJSONString(o));
+                    R r = ReflectUtil.invoke(remoteService, methodName, o);
+                    log.info("消息执行结束:{}",JsonUtil.toJSONString(r));
+                    if (!r.isOk()) {
+                        throw new RuntimeException("调用biz失败");
+                    }
+                }catch (Throwable e){
+                    log.error("消息执行异常:",e);
+                    throw new RuntimeException(e);
+                }finally {
+                    TenantUtil.clear();
                 }
-            } finally {
-                TenantUtil.clear();
-            }
-        });
+            });
+        }
+
 
     }
 

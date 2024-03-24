@@ -1,11 +1,5 @@
 package cc.flyflow.core.node;
 
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
@@ -16,8 +10,17 @@ import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SameAsStarter;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -106,8 +109,12 @@ public class MultiInstanceHandler {
                     String adminId = longR.getData();
                     int index = userIdList.indexOf(rootUserId);
                     userIdList.remove(rootUserId);
-                    userIdList.add(index, adminId);
+                    if (StrUtil.isNotBlank(adminId) && !userIdList.contains(adminId)) {
+                        userIdList.add(index, adminId);
+
+                    }
                 } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_DEPT_LEADER, handler)) {
+                    int index = userIdList.indexOf(rootUserId);
                     userIdList.remove(rootUserId);
 
 
@@ -120,16 +127,34 @@ public class MultiInstanceHandler {
 
                         List<DeptDto> deptDtoList = r.getData();
                         if (CollUtil.isNotEmpty(deptDtoList)) {
-                            if (deptDtoList.size() >= 1) {
+                            if (!deptDtoList.isEmpty()) {
                                 DeptDto deptDto = deptDtoList.get(0);
                                 List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                                 if (CollUtil.isNotEmpty(leaderUserIdList)) {
-                                    userIdList.addAll(leaderUserIdList);
+                                    for (String s : leaderUserIdList) {
+                                        if (!userIdList.contains(s)) {
+                                            userIdList.add(index,s);
+                                        }
+                                    }
                                 }
                             }
                         }
 
                     }
+                } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_PARENT, handler)) {
+                    //直属领导处理
+                    int index = userIdList.indexOf(rootUserId);
+                    userIdList.remove(rootUserId);
+                    //去获取直属领导
+                    Map<String, Object> map = BizHttpUtil.queryUserInfo(rootUserId, tenantId).getData();
+                    UserDto userDto = BeanUtil.mapToBean(map, UserDto.class, CopyOptions.create());
+                    String parentId = userDto.getParentId();
+                    if (StrUtil.isNotBlank(parentId) && !userIdList.contains(parentId)) {
+                        userIdList.add(index, parentId);
+
+                    }
+
+
                 }
             }
             //处理是否去重的问题
@@ -235,7 +260,7 @@ public class MultiInstanceHandler {
 
         }
 
-        log.info("执行id：{}  是否是根节点执行：{}",execution.getId(),execution.isMultiInstanceRoot());
+        log.info("执行id：{}  是否是根节点执行：{}", execution.getId(), execution.isMultiInstanceRoot());
 
         return new ArrayList<>();
     }
@@ -471,7 +496,6 @@ public class MultiInstanceHandler {
             modePercentage = node.getCompleteRate();
         }
         log.debug("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
-
 
 
         if (

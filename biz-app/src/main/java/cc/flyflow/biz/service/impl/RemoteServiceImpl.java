@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -486,23 +487,24 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
         //处理任务
-        ProcessInstanceNodeRecord processInstanceNodeRecord = processNodeRecordService.lambdaQuery()
+        List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = processNodeRecordService.lambdaQuery()
 
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
-                .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId()).one();
-        if (processInstanceNodeRecord != null) {
+                .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId()).list();
+        if (CollUtil.isNotEmpty(processInstanceNodeRecordList)) {
 
 
+            Set<String> executionIdSet = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toSet());
 
-
-                processNodeRecordAssignUserService.lambdaUpdate()
+            processNodeRecordAssignUserService.lambdaUpdate()
                         .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode())
                         .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())
                         .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                         .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
-                        .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, processInstanceNodeRecord.getExecutionId())
+                        .in(ProcessInstanceAssignUserRecord::getParentExecutionId,
+                                executionIdSet)
                         .update(new ProcessInstanceAssignUserRecord());
 
 

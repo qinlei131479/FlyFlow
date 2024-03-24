@@ -105,7 +105,7 @@ public class RemoteController {
             @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceCopyDto", name = "copyDto", value = "", required = true)
     })
     @ApiOperation(value = "保存抄送", notes = "保存抄送", httpMethod = "POST")
-    @PostMapping("savecc")
+    @PostMapping("saveCC")
     public R saveCC(@RequestBody ProcessInstanceCopyDto copyDto) {
         return remoteService.saveCC(copyDto);
     }

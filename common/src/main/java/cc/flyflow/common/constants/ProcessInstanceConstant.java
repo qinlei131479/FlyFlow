@@ -193,6 +193,8 @@ public class ProcessInstanceConstant {
         public static final String TO_DEPT_LEADER = "TO_DEPT_LEADER";
         //流程管理员
         public static final String TO_ADMIN = "TO_ADMIN";
+        //发起人直属领导
+        public static final String TO_PARENT = "TO_PARENT";
     }
 
     /**

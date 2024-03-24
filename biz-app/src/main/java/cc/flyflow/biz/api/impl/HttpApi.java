@@ -177,7 +177,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     public LoginUrlDto getLoginUrl() {
         LoginUrlDto loginUrlDto=new LoginUrlDto();
         loginUrlDto.setInnerUrl(true);
-        loginUrlDto.setUrl("/404");
+        loginUrlDto.setUrl("/aplogin");
         return loginUrlDto;
     }
 
