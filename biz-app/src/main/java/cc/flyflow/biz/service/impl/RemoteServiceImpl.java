@@ -109,16 +109,16 @@ public class RemoteServiceImpl implements IRemoteService {
         String userId = processInstanceRecord.getUserId();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
-        if(StrUtil.equals(MessageTypeEnum.TODO_TASK.getType(),messageDto.getType())){
+        if (StrUtil.equals(MessageTypeEnum.TODO_TASK.getType(), messageDto.getType())) {
 
-            messageDto.setTitle(StrUtil.format("[{}]提交的“{}”待您处理",userDto.getName(),processInstanceRecord.getName()));
+            messageDto.setTitle(StrUtil.format("[{}]提交的“{}”待您处理", userDto.getName(), processInstanceRecord.getName()));
             messageDto.setContent(StrUtil.format("[{}]提交的任务[{}]需要您来处理，请及时查看", userDto.getName(),
                     processInstanceRecord.getName()));
 
 
         }
 
-        if(StrUtil.equals(MessageTypeEnum.EXPIRED_TASK.getType(),messageDto.getType())){
+        if (StrUtil.equals(MessageTypeEnum.EXPIRED_TASK.getType(), messageDto.getType())) {
 
             messageDto.setTitle(StrUtil.format("任务超时提醒"));
             messageDto.setContent(StrUtil.format("[{}]提交给您的的任务[{}]已超时，请及时处理",
@@ -134,7 +134,6 @@ public class RemoteServiceImpl implements IRemoteService {
         messageDto.setFlowName(processInstanceRecord.getName());
         messageDto.setGroupName(processInstanceRecord.getGroupName());
         messageService.saveMessage(messageDto);
-
 
 
         ApiStrategyFactory.getStrategy().sendMsg(messageDto);
@@ -314,7 +313,6 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
 
-
     /**
      * 查询上级部门
      *
@@ -329,7 +327,6 @@ public class RemoteServiceImpl implements IRemoteService {
 
         return R.success(deptList);
     }
-
 
 
     /**
@@ -393,7 +390,6 @@ public class RemoteServiceImpl implements IRemoteService {
         processInstanceRecordService.save(entity);
 
 
-
         //保存数据到数据库
         {
 
@@ -429,7 +425,7 @@ public class RemoteServiceImpl implements IRemoteService {
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
                 .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
                 .one();
-        if (processInstanceNodeRecord!=null) {
+        if (processInstanceNodeRecord != null) {
 
 
             {
@@ -458,32 +454,30 @@ public class RemoteServiceImpl implements IRemoteService {
      * @param recordParamDto
      * @return
      */
+    @Transactional
     @Override
     public R cancelNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
 
 
         //处理任务
         List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = processNodeRecordService.lambdaQuery()
-
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId()).list();
+        if(processInstanceNodeRecordList.size()>1){
+            log.error("当前节点有多个进行中的，请查看:{}",JsonUtil.toJSONString(processInstanceNodeRecordList));
+        }
         if (CollUtil.isNotEmpty(processInstanceNodeRecordList)) {
-
-
             Set<String> executionIdSet = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toSet());
-
+            //相关的用户任务置为已撤销
             processNodeRecordAssignUserService.lambdaUpdate()
-                        .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode())
-                        .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())
-                        .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
-                        .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
-                        .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
-                        .in(ProcessInstanceAssignUserRecord::getParentExecutionId,
-                                executionIdSet)
-                        .update(new ProcessInstanceAssignUserRecord());
-
-
+                    .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode())
+                    .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())
+                    .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
+                    .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
+                    .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
+                    .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdSet)
+                    .update(new ProcessInstanceAssignUserRecord());
 
         }
 

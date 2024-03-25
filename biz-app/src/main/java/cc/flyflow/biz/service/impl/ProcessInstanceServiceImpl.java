@@ -591,7 +591,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
         //DeptDto dept = ApiStrategyFactory.getStrategy().getDept(user.getDeptId());
-        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(user.getDeptIdList());
+        List<DeptDto> deptList =
+                ApiStrategyFactory.getStrategy().getDeptList(CollUtil.newArrayList(processInstanceRecord.getMainDeptId()));
 
         //计算需要几行
         Process process = processService.getByFlowId(processInstanceRecord.getFlowId());

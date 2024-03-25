@@ -48,4 +48,9 @@ public class ProcessInstanceRecordVO extends ProcessInstanceRecord {
      */
     @ApiModelProperty("发起时间显示")
     private String startTimeShow;
+    /**
+     * 流程唯一id
+     */
+    @ApiModelProperty("流程唯一id")
+    private String flowUniqueId;
 }

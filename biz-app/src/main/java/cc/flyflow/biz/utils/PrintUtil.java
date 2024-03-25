@@ -3,6 +3,7 @@ package cc.flyflow.biz.utils;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.net.URLDecoder;
 import cn.hutool.core.text.StrBuilder;
@@ -43,7 +44,9 @@ public class PrintUtil {
 
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUserDto = ApiStrategyFactory.getStrategy().getUser(starterUserId);
-        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().getDeptList(starterUserDto.getDeptIdList());
+        //流程打印 是根据流程实例 用户选择的部门来打印
+        List<DeptDto> deptDtoList =
+                ApiStrategyFactory.getStrategy().getDeptList(CollUtil.newArrayList(processInstanceRecord.getMainDeptId()));
 
 
         Document doc = Jsoup.parse(content);

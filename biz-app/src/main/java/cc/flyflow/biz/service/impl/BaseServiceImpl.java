@@ -485,11 +485,12 @@ public class BaseServiceImpl implements IBaseService {
 
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId);
-        List<String> deptIdList = starterUser.getDeptIdList();
+       // List<String> deptIdList = starterUser.getDeptIdList();
 
 
         //处理部门
-        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+        List<DeptDto> deptList =
+                ApiStrategyFactory.getStrategy().getDeptList(CollUtil.newArrayList(processInstanceRecord.getMainDeptId()));
         String deptName = deptList.stream().map(DeptDto::getName).collect(Collectors.joining(","));
 
         PrintDataResultVO printDataResultVO = new PrintDataResultVO();
@@ -506,7 +507,7 @@ public class BaseServiceImpl implements IBaseService {
 
 
         //查询所有的变量
-        Map<String, Object> paramMap = new HashMap<>();
+        Map<String, Object> paramMap = null;
         if (processInstanceRecord.getStatus().intValue() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
 
             paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();

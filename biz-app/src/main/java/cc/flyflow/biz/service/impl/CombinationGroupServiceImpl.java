@@ -646,6 +646,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             record.setRootUserAvatarUrl(userDto.getAvatarUrl());
             record.setRootUserName(userDto.getName());
             record.setCancelEnable(false);
+            record.setFlowUniqueId(process.getUniqueId());
 
             //查询流程变量
             Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(record.getProcessInstanceId()).getData();

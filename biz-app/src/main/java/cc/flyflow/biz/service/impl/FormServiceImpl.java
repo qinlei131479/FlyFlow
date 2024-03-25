@@ -147,6 +147,8 @@ public class FormServiceImpl implements IFormService {
         String processInstanceId = taskDto.getProcessInstanceId();
         Long ccId = taskDto.getCcId();
 
+
+
         if (StrUtil.isBlank(flowId)) {
             if (null != (ccId)) {
                 ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
@@ -329,7 +331,24 @@ public class FormServiceImpl implements IFormService {
             List<String> deptIdList = userDto.getDeptIdList();
 
             List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
-            set.put("startUserDeptList",deptList);
+
+            //说明是重新发起的
+            if(StrUtil.isBlank(processInstanceId)){
+                set.put("startUserDeptList",deptList);
+            }else{
+                ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+                String mainDeptId = processInstanceRecord.getMainDeptId();
+                //找出来不同于流程的主部门id
+                List<DeptDto> neDeptList =
+                        deptList.stream().filter(w -> !StrUtil.equals(w.getId(), mainDeptId)).collect(Collectors.toList());
+                //找出来相同的部门id 将之前流程发起的部门放在第一位
+                List<DeptDto> eqDeptList =
+                        deptList.stream().filter(w -> StrUtil.equals(w.getId(), mainDeptId)).collect(Collectors.toList());
+                eqDeptList.addAll(neDeptList);
+                set.put("startUserDeptList",eqDeptList);
+
+            }
+
 
         }
 
@@ -827,9 +846,15 @@ public class FormServiceImpl implements IFormService {
 
                     nodeUserList.add(nodeUserDto);
                 }
-
-
                 formItemVOProps.setValue(nodeUserList);
+
+
+                if(StrUtil.equals(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType())){
+                    //单部门
+                    formItemVOProps.setValue(CollUtil.newArrayList(nodeUserList.get(0)));
+
+                }
+
             }
         }
 
