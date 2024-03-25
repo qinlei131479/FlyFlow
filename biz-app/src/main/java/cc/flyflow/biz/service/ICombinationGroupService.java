@@ -38,6 +38,13 @@ public interface ICombinationGroupService {
     R<List<FormGroupVo>> listGroupWithProcessMain();
 
     /**
+     * 搜索流程
+     * @param word 关键词
+     * @return
+     */
+    R<List<FormGroupVo.FlowVo>> searchFlowList(String word);
+
+    /**
      * 查询所有我可以发起的表单组
      *
      * @return

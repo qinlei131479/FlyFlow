@@ -84,10 +84,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 .distinct()
                 .select(User::getId)
                 .innerJoin(UserRole.class, UserRole::getUserId, User::getId)
-                .in(CollUtil.isNotEmpty(roleIdList),UserRole::getRoleId, roleIdList);
-        if(CollUtil.isNotEmpty(deptIdList)){
-            wrapper.innerJoin(DeptUser.class,DeptUser::getUserId, User::getId)
-                    .in(DeptUser::getDeptId,deptIdList);
+                .in(CollUtil.isNotEmpty(roleIdList), UserRole::getRoleId, roleIdList);
+        if (CollUtil.isNotEmpty(deptIdList)) {
+            wrapper.innerJoin(DeptUser.class, DeptUser::getUserId, User::getId)
+                    .in(DeptUser::getDeptId, deptIdList);
         }
         List<String> userIdList = userService.selectJoinList(String.class, wrapper);
         return R.success(userIdList);
@@ -220,6 +220,75 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     }
 
     /**
+     * 搜索流程
+     *
+     * @param word 关键词
+     * @return
+     */
+    @Override
+    public R<List<FormGroupVo.FlowVo>> searchFlowList(String word) {
+
+        List<ProcessMain> processMainList = processMainService.lambdaQuery()
+                .eq(ProcessMain::getTenantId, TenantUtil.get())
+                .like(ProcessMain::getName, word)
+                .orderByAsc(ProcessMain::getSort).orderByDesc(ProcessMain::getCreateTime).list();
+
+        List<FormGroupVo.FlowVo> flowVoList = new ArrayList<>();
+
+
+        for (ProcessMain processMain : processMainList) {
+
+            List<Process> processList = processService.lambdaQuery()
+
+                    .eq(Process::getUniqueId, processMain.getUniqueId())
+                    .eq(Process::getTenantId, TenantUtil.get())
+                    .eq(Process::getHidden
+                            , false).orderByDesc(Process::getUpdateTime).list();
+
+            Process process = null;
+            {
+                process = processList.stream().filter(w -> !w.getStop()).findAny().orElse(null);
+                if (process == null) {
+                    process = processList.get(0);
+                }
+            }
+
+            String settings = process.getSettings();
+            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+            Boolean reportEnable = false;
+
+            if (flowSettingDto != null) {
+                FlowSettingDto.Report report = flowSettingDto.getReport();
+
+
+                if (report != null) {
+                    reportEnable = report.getEnable();
+                }
+
+            } else {
+                log.info("流程设置为空:{}", process.getFlowId());
+            }
+
+            FormGroupVo.FlowVo flowVo = FormGroupVo.FlowVo.builder()
+                    .flowId(process.getFlowId())
+                    .uniqueId(process.getUniqueId())
+                    .rangeShow(processMain.getRangeShow())
+                    .name(processMain.getName())
+                    .remark(process.getRemark())
+                    .logo(processMain.getLogo())
+                    .reportEnable(reportEnable)
+                    .stop(process.getStop())
+                    .uniqueId(processMain.getUniqueId())
+                    .updated(processMain.getUpdateTime())
+                    .build();
+
+            flowVoList.add(flowVo);
+        }
+
+        return R.success(flowVoList);
+    }
+
+    /**
      * 查询所有我可以发起的表单组
      *
      * @return
@@ -280,7 +349,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                     //判断部门交集
                     List<String> userDeptIdList = deptUserService.queryDeptIdList(user.getId());
-                    existMap.put(process.getId(), !CollUtil.intersection(userDeptIdList,deptIdSet).isEmpty());
+                    existMap.put(process.getId(), !CollUtil.intersection(userDeptIdList, deptIdSet).isEmpty());
 
 
                 }

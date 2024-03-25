@@ -50,6 +50,17 @@ public class CombinationGroupController {
     }
 
     /**
+     * 搜索流程
+     *
+     * @param word 关键词
+     * @return
+     */
+    @GetMapping("searchFlowList")
+    public R<List<FormGroupVo.FlowVo>> searchFlowList(String word) {
+        return combinationGroupService.searchFlowList(word);
+    }
+
+    /**
      * 查询所有我可以发起的表单组
      *
      * @return
@@ -104,6 +115,7 @@ public class CombinationGroupController {
 
     /**
      * 查询已办任务
+     *
      * @param pageVO
      * @return
      */
@@ -114,6 +126,7 @@ public class CombinationGroupController {
 
     /**
      * 查询已发起的任务
+     *
      * @param pageVO
      * @return
      */
@@ -124,6 +137,7 @@ public class CombinationGroupController {
 
     /**
      * 查询抄送任务
+     *
      * @param pageVO
      * @return
      */
