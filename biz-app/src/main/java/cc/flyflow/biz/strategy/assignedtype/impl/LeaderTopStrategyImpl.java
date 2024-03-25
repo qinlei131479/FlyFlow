@@ -10,6 +10,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.third.DeptDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -69,6 +70,10 @@ public class LeaderTopStrategyImpl implements ApprovalNodeAssignedTypeStrategy, 
 
                 List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                 for (String s : leaderUserIdList) {
+                    boolean b = nodeFormatUserVoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), s));
+                    if(b){
+                        continue;
+                    }
                     NodeFormatUserVo nodeFormatUserVo = buildUser(s);
                     nodeFormatUserVoList.add(nodeFormatUserVo);
                 }
