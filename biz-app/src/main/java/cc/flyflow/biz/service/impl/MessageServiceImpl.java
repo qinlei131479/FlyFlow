@@ -2,6 +2,7 @@ package cc.flyflow.biz.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.lang.Dict;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.Message;
@@ -32,13 +33,28 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R<Long> queryUnreadNum() {
+    public R queryUnreadNum(Long lastId) {
+        if(lastId==null){
+            lastId=0L;
+        }
         String userId = StpUtil.getLoginIdAsString();
         Long num = this.lambdaQuery()
                 .eq(Message::getReaded,false)
                 .eq(Message::getTenantId,TenantUtil.get())
                 .eq(Message::getUserId, userId).count();
-        return R.success(num);
+
+        Message message = this.lambdaQuery().eq(Message::getTenantId, TenantUtil.get())
+                .gt(Message::getId,lastId)
+                .eq(Message::getUserId, userId).orderByDesc(Message::getCreateTime)
+                .last("limit 1").one();
+
+        Dict set = Dict.create().set("num", num)
+                .set("maxId", message == null ? null : message.getId())
+                .set("title",message==null?null:message.getTitle())
+                .set("content",message==null?null:message.getContent())
+                ;
+
+        return R.success(set);
     }
 
     /**

@@ -34,8 +34,8 @@ public class MessageController {
     @NotWriteLogAnno(printResultLog = false)
     @SneakyThrows
     @GetMapping("/unreadNum")
-    public R<Long> queryUnreadNum() {
-        return messageService.queryUnreadNum();
+    public R queryUnreadNum(Long lastId) {
+        return messageService.queryUnreadNum(lastId);
     }
 
     /**

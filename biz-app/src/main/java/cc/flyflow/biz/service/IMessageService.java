@@ -20,7 +20,7 @@ public interface IMessageService extends IService<Message> {
      *
      * @return
      */
-    R<Long> queryUnreadNum();
+    R queryUnreadNum(Long lastId);
 
     /**
      * 保存消息
