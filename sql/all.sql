@@ -11,7 +11,7 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 17/03/2024 16:53:11
+ Date: 25/03/2024 22:04:41
 */
 
 SET NAMES utf8mb4;
@@ -125,7 +125,6 @@ CREATE TABLE `user`  (
                          `pinyin` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '拼音  全拼',
                          `py` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '拼音, 首字母缩写',
                          `avatar_url` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '头像url',
-                         `dept_id` bigint NOT NULL COMMENT '部门id',
                          `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
                          `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
                          `update_time` datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
@@ -135,28 +134,27 @@ CREATE TABLE `user`  (
                          `parent_id` bigint NULL DEFAULT NULL COMMENT '直属领导id',
                          `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                          PRIMARY KEY (`id`) USING BTREE,
-                         INDEX `idx_id`(`id` ASC) USING BTREE,
-                         INDEX `idx_dep_id`(`dept_id` ASC) USING BTREE
+                         INDEX `idx_id`(`id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of user
 -- ----------------------------
-INSERT INTO `user` VALUES (1, '用户1', 'yonghu1', 'yh1', NULL, 1, 0, '2023-05-05 15:23:40', '2024-03-16 12:47:22', '123456', '15584589856', 1, NULL, NULL);
-INSERT INTO `user` VALUES (2, '大幅度', 'dafudu', 'dfd', NULL, 2, 0, '2023-05-05 21:02:30', '2024-03-16 12:47:22', '123456', '13241528569', 1, NULL, NULL);
-INSERT INTO `user` VALUES (3, '山东省', NULL, NULL, NULL, 1, 0, '2023-05-05 21:03:32', '2024-03-16 12:47:22', '123456', '18754215896', 1, NULL, NULL);
-INSERT INTO `user` VALUES (4, '地方', 'difang', 'df', NULL, 2, 0, '2023-05-05 21:04:33', '2024-03-16 12:47:22', '123456', '13325635214', 1, NULL, NULL);
-INSERT INTO `user` VALUES (5, '地方', 'difang', 'df', NULL, 2, 0, '2023-05-05 21:06:11', '2024-03-16 12:47:22', '123456', '13552635263', 1, NULL, NULL);
-INSERT INTO `user` VALUES (6, '水电费', 'shuidianfei', 'sdf', NULL, 2, 0, '2023-05-05 22:25:45', '2024-03-16 12:47:22', '123456', '15885968526', 1, NULL, NULL);
-INSERT INTO `user` VALUES (7, '电饭锅', 'dianfanguo', 'dfg', NULL, 5, 0, '2023-05-05 22:26:27', '2024-03-16 12:47:22', '123456', '15265265238', 1, NULL, NULL);
-INSERT INTO `user` VALUES (8, 'java1', NULL, NULL, NULL, 6, 1, '2023-05-05 23:07:39', '2024-03-16 12:47:22', NULL, NULL, 0, NULL, NULL);
-INSERT INTO `user` VALUES (9, 'dddd', 'dddd', 'dddd', NULL, 5, 0, '2023-05-07 11:40:55', '2024-03-16 12:47:22', '123456', '18755289563', 1, NULL, NULL);
-INSERT INTO `user` VALUES (10, 'ttttt', 'ttttt', 'ttttt', NULL, 1, 0, '2023-05-07 11:41:32', '2024-03-16 12:47:22', '123456', '15748568596', 1, NULL, NULL);
-INSERT INTO `user` VALUES (11, 'tttew23', 'tttew23', 'tttew23', NULL, 1, 0, '2023-05-07 11:42:31', '2024-03-16 12:47:22', '123456', '15269852365', 1, NULL, NULL);
-INSERT INTO `user` VALUES (12, '测试2', 'ceshi2', 'cs2', NULL, 1, 0, '2023-05-07 11:50:51', '2024-03-16 12:47:22', '123456', '18752859635', 1, NULL, NULL);
-INSERT INTO `user` VALUES (13, '超级管理员', 'ceshi111', 'cs111', NULL, 8, 0, '2023-05-07 11:53:14', '2024-03-16 12:47:22', '12345678', '18888888888', 1, NULL, NULL);
-INSERT INTO `user` VALUES (14, '是防辐', 'shifangfu', 'sff', NULL, 2, 1, '2023-06-10 16:18:20', '2024-03-16 12:47:22', NULL, '15265235412', 1, NULL, NULL);
-INSERT INTO `user` VALUES (15, '张三', 'zhangsan', 'zs', NULL, 2, 0, '2023-06-10 16:35:40', '2024-03-16 12:47:22', '123456', '15265235896', 1, NULL, NULL);
+INSERT INTO `user` VALUES (1, '用户1', 'yonghu1', 'yh1', NULL, 0, '2023-05-05 15:23:40', '2024-03-16 12:47:22', '123456', '15584589856', 1, NULL, NULL);
+INSERT INTO `user` VALUES (2, '大幅度', 'dafudu', 'dfd', NULL, 0, '2023-05-05 21:02:30', '2024-03-16 12:47:22', '123456', '13241528569', 1, NULL, NULL);
+INSERT INTO `user` VALUES (3, '山东省', NULL, NULL, NULL, 0, '2023-05-05 21:03:32', '2024-03-16 12:47:22', '123456', '18754215896', 1, NULL, NULL);
+INSERT INTO `user` VALUES (4, '地方', 'difang', 'df', NULL, 0, '2023-05-05 21:04:33', '2024-03-16 12:47:22', '123456', '13325635214', 1, NULL, NULL);
+INSERT INTO `user` VALUES (5, '地方', 'difang', 'df', NULL, 0, '2023-05-05 21:06:11', '2024-03-16 12:47:22', '123456', '13552635263', 1, NULL, NULL);
+INSERT INTO `user` VALUES (6, '水电费', 'shuidianfei', 'sdf', NULL, 0, '2023-05-05 22:25:45', '2024-03-16 12:47:22', '123456', '15885968526', 1, NULL, NULL);
+INSERT INTO `user` VALUES (7, '电饭锅', 'dianfanguo', 'dfg', NULL, 0, '2023-05-05 22:26:27', '2024-03-16 12:47:22', '123456', '15265265238', 1, NULL, NULL);
+INSERT INTO `user` VALUES (8, 'java1', NULL, NULL, NULL, 1, '2023-05-05 23:07:39', '2024-03-16 12:47:22', NULL, NULL, 0, NULL, NULL);
+INSERT INTO `user` VALUES (9, 'dddd', 'dddd', 'dddd', NULL, 0, '2023-05-07 11:40:55', '2024-03-16 12:47:22', '123456', '18755289563', 1, NULL, NULL);
+INSERT INTO `user` VALUES (10, 'ttttt', 'ttttt', 'ttttt', NULL, 0, '2023-05-07 11:41:32', '2024-03-16 12:47:22', '123456', '15748568596', 1, NULL, NULL);
+INSERT INTO `user` VALUES (11, 'tttew23', 'tttew23', 'tttew23', NULL, 0, '2023-05-07 11:42:31', '2024-03-16 12:47:22', '123456', '15269852365', 1, NULL, NULL);
+INSERT INTO `user` VALUES (12, '测试2', 'ceshi2', 'cs2', NULL, 0, '2023-05-07 11:50:51', '2024-03-16 12:47:22', '123456', '18752859635', 1, NULL, NULL);
+INSERT INTO `user` VALUES (13, '超级管理员', 'ceshi111', 'cs111', NULL, 0, '2023-05-07 11:53:14', '2024-03-16 12:47:22', '12345678', '18888888888', 1, NULL, NULL);
+INSERT INTO `user` VALUES (14, '是防辐', 'shifangfu', 'sff', NULL, 1, '2023-06-10 16:18:20', '2024-03-16 12:47:22', NULL, '15265235412', 1, NULL, NULL);
+INSERT INTO `user` VALUES (15, '张三', 'zhangsan', 'zs', NULL, 0, '2023-06-10 16:35:40', '2024-03-16 12:47:22', '123456', '15265235896', 1, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for signature_record
@@ -445,7 +443,8 @@ CREATE TABLE `process_instance_record`  (
                                             `id` bigint NOT NULL COMMENT 'id',
                                             `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名字',
                                             `logo` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '头像',
-                                            `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
+                                            `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '发起人的用户id',
+                                            `main_dept_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '发起人主部门id',
                                             `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
                                             `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
                                             `update_time` datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
@@ -809,6 +808,40 @@ INSERT INTO `menu` VALUES (1706144197164838914, 89, '0,89', '流程报表', 1, '
 INSERT INTO `menu` VALUES (1716270348700979202, 1, '0,1', '前端版本维护', 1, 'system/version', 'flyflow/views/system/version', NULL, 1, 1, 'language', NULL, '2023-10-23 09:48:33', '2023-10-23 09:48:33', 0, NULL);
 INSERT INTO `menu` VALUES (1722242469999517698, 89, '0,89', '数据管理', 1, '/flow/datamanage', 'flyflow/views/flow/data', NULL, 1, 1, 'cascader', NULL, '2023-11-08 21:19:37', '2023-11-08 21:20:12', 0, NULL);
 INSERT INTO `menu` VALUES (1732310200470892545, 3, '0,1,3', '分配权限', 4, '', NULL, 'sys:role:perm', 1, 1, '', NULL, '2023-12-06 16:05:11', '2023-12-06 16:05:11', 0, NULL);
+
+-- ----------------------------
+-- Table structure for dept_user
+-- ----------------------------
+DROP TABLE IF EXISTS `dept_user`;
+CREATE TABLE `dept_user`  (
+                              `id` bigint NOT NULL COMMENT '部门id',
+                              `dept_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0' COMMENT '部门id',
+                              `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                              `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'user_id',
+                              `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+                              `update_time` datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                              `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                              PRIMARY KEY (`id`) USING BTREE,
+                              INDEX `idx_id`(`id` ASC) USING BTREE,
+                              INDEX `idx_parent_id`(`dept_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '部门-主管表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of dept_user
+-- ----------------------------
+INSERT INTO `dept_user` VALUES (1, '1', 0, '1', '2023-05-05 15:23:40', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (2, '2', 0, '2', '2023-05-05 21:02:30', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (3, '1', 0, '3', '2023-05-05 21:03:32', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (4, '2', 0, '4', '2023-05-05 21:04:33', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (5, '2', 0, '5', '2023-05-05 21:06:11', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (6, '2', 0, '6', '2023-05-05 22:25:45', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (7, '5', 0, '7', '2023-05-05 22:26:27', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (9, '5', 0, '9', '2023-05-07 11:40:55', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (10, '1', 0, '10', '2023-05-07 11:41:32', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (11, '1', 0, '11', '2023-05-07 11:42:31', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (12, '1', 0, '12', '2023-05-07 11:50:51', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (13, '8', 0, '13', '2023-05-07 11:53:14', '2024-03-16 12:47:22', NULL);
+INSERT INTO `dept_user` VALUES (15, '2', 0, '15', '2023-06-10 16:35:40', '2024-03-16 12:47:22', NULL);
 
 -- ----------------------------
 -- Table structure for dept_leader

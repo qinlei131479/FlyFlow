@@ -106,8 +106,8 @@ public class BizHttpUtil {
      * @param processInstanceParamDto
      */
     public static void processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
-        MqQueue.send(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId(),
-                processInstanceParamDto.getProcessInstanceId());
+        post(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId());
+
     }
 
     /**
@@ -126,8 +126,10 @@ public class BizHttpUtil {
      * @param processInstanceParamDto
      */
     public static void processStartEvent(ProcessInstanceRecordParamDto processInstanceParamDto) {
-        MqQueue.send(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId(),
-                processInstanceParamDto.getProcessInstanceId());
+
+        post(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId());
+//        MqQueue.send(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId(),
+//                processInstanceParamDto.getProcessInstanceId());
     }
 
     /**

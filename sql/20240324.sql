@@ -18,3 +18,8 @@ INSERT INTO  `dept_user` (`id`, `dept_id`, `del_flag`, `user_id`, `create_time`,
 ALTER TABLE  `process_instance_record`
     ADD COLUMN `main_dept_id` varchar(50) NULL COMMENT '发起人主部门id' AFTER `logo`,
     MODIFY COLUMN `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '发起人的用户id' AFTER `logo`;
+
+update process_instance_record a,`user` b set a.main_dept_id=b.dept_id where a.user_id=b.id and a.main_dept_id is null;
+
+ALTER TABLE  `user`
+    DROP COLUMN `dept_id`;
