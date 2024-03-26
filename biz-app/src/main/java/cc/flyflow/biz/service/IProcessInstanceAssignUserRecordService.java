@@ -1,9 +1,9 @@
 package cc.flyflow.biz.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.R;
+import com.github.yulichang.base.MPJBaseService;
 
 /**
  * <p>
@@ -13,7 +13,7 @@ import cc.flyflow.common.dto.R;
  * @author xiaoge
  * @since 2023-05-10
  */
-public interface IProcessInstanceAssignUserRecordService extends IService<ProcessInstanceAssignUserRecord> {
+public interface IProcessInstanceAssignUserRecordService extends MPJBaseService<ProcessInstanceAssignUserRecord> {
     /**
      * 设置执行人
      * @param processInstanceAssignUserRecordParamDto

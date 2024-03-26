@@ -463,7 +463,9 @@ public class RemoteServiceImpl implements IRemoteService {
         List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
-                .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId()).list();
+                .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
+                .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
+                .list();
         if(processInstanceNodeRecordList.size()>1){
             log.error("当前节点有多个进行中的，请查看:{}",JsonUtil.toJSONString(processInstanceNodeRecordList));
         }
