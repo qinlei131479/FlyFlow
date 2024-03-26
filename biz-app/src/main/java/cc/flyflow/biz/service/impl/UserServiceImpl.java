@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import org.anyline.util.encrypt.MD5Util;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,17 +57,26 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
 
     @PostConstruct
-    public void init(){
+    public void init() {
 
-        List<User> userList = this.lambdaQuery().isNull(User::getAvatarUrl).list();
+        //设置默认头像和密码
+        List<User> userList = this.lambdaQuery().and(w -> w.isNull(User::getPassword).or().isNull(User::getAvatarUrl)).list();
         for (User user : userList) {
-            File file = AvatarUtil.generateImg(user.getName());
-            IFileService fileService = SpringUtil.getBean(IFileService.class);
-            String url = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
-            file.delete();
-            user.setAvatarUrl(url);
+            if (StrUtil.isBlank(user.getAvatarUrl())) {
+                File file = AvatarUtil.generateImg(user.getName());
+                IFileService fileService = SpringUtil.getBean(IFileService.class);
+                String url = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
+                file.delete();
+                user.setAvatarUrl(url);
+            }
+            if (StrUtil.isBlank(user.getPassword())) {
+                user.setPassword(MD5Util.crypto2("123456"));
+            }
+
             this.updateById(user);
+
         }
+        //设置默认密码
 
     }
 
@@ -78,9 +88,8 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
      */
     @Override
     public R password(User user) {
-
-        this.lambdaUpdate().set(User::getPassword, user.getPassword()).eq(User::getId, user.getId()).update(new User());
-
+        String pwd = MD5Util.crypto2(user.getPassword());
+        this.lambdaUpdate().set(User::getPassword, pwd).eq(User::getId, user.getId()).update(new User());
         return R.success();
     }
 
@@ -109,21 +118,25 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     public R createUser(UserBizVO userBizVO) {
 
 
-
         String phone = userBizVO.getPhone();
         Long count = this.lambdaQuery().eq(User::getPhone, phone).count();
         if (count > 0) {
             return R.fail(StrUtil.format("手机号[{}]已注册", phone));
         }
-
+        List<String> deptIdList = userBizVO.getDeptIdList();
+        if (CollUtil.isEmpty(deptIdList)) {
+            return R.fail("请选择部门");
+        }
         userBizVO.setPy(PinYinUtil.getFirstPinYin(userBizVO.getName()));
         userBizVO.setPinyin(PinYinUtil.getAllPinyin(userBizVO.getName()));
-        userBizVO.setPassword("123456");
+
+        String pwd = MD5Util.crypto2("123456");
+        userBizVO.setPassword(pwd);
         this.save(userBizVO);
         //保存部门
-        List<String> deptIdList = userBizVO.getDeptIdList();
+
         for (String s : deptIdList) {
-            DeptUser deptUser=new DeptUser();
+            DeptUser deptUser = new DeptUser();
             deptUser.setUserId(String.valueOf(userBizVO.getId()));
             deptUser.setDeptId(s);
             deptUserService.save(deptUser);
@@ -184,7 +197,11 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
                 return R.fail("直属领导不能是用户自己");
             }
         }
+        List<String> deptIdList = userBizVO.getDeptIdList();
 
+        if (CollUtil.isEmpty(deptIdList)) {
+            return R.fail("请选择部门");
+        }
 
         String phone = userBizVO.getPhone();
         Long count = this.lambdaQuery().eq(User::getPhone, phone).ne(User::getId, userId).count();
@@ -197,7 +214,6 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         this.updateById(userBizVO);
         //处理部门
         deptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
-        List<String> deptIdList = userBizVO.getDeptIdList();
         for (String s : deptIdList) {
             DeptUser deptUser = new DeptUser();
             deptUser.setUserId(String.valueOf(userId));
@@ -253,7 +269,6 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     }
 
 
-
     /**
      * 查询本地数据库用户列表
      *
@@ -275,23 +290,22 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
                 )
                 .orderByDesc(User::getCreateTime);
 
-        if(StrUtil.isNotBlank(queryVODeptId)||CollUtil.isNotEmpty(queryVODeptIdList)){
-            lambdaQueryWrapper.leftJoin(DeptUser.class,DeptUser::getUserId, User::getId);
-            if(StrUtil.isNotBlank(queryVODeptId)){
-                lambdaQueryWrapper.eq(DeptUser::getDeptId,queryVODeptId);
+        if (StrUtil.isNotBlank(queryVODeptId) || CollUtil.isNotEmpty(queryVODeptIdList)) {
+            lambdaQueryWrapper.leftJoin(DeptUser.class, DeptUser::getUserId, User::getId);
+            if (StrUtil.isNotBlank(queryVODeptId)) {
+                lambdaQueryWrapper.eq(DeptUser::getDeptId, queryVODeptId);
             }
-            if(CollUtil.isNotEmpty(queryVODeptIdList)){
-                lambdaQueryWrapper.in(DeptUser::getDeptId,queryVODeptIdList);
+            if (CollUtil.isNotEmpty(queryVODeptIdList)) {
+                lambdaQueryWrapper.in(DeptUser::getDeptId, queryVODeptIdList);
             }
         }
-
 
 
         Page<UserBizVO> objectPage = this.selectJoinListPage(new Page<>(userListQueryVO.getPageNum(),
                 userListQueryVO.getPageSize()), UserBizVO.class, lambdaQueryWrapper);
         List<UserBizVO> records = objectPage.getRecords();
 
-        List<UserDto> userDtoList=new ArrayList<>();
+        List<UserDto> userDtoList = new ArrayList<>();
         for (UserBizVO record : records) {
             UserDto userDto = new UserDto();
             userDto.setId(String.valueOf(record.getId()));
@@ -313,7 +327,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
             userDtoList.add(userDto);
         }
 
-        PageResultDto<UserDto> pageResultDto=new PageResultDto<>();
+        PageResultDto<UserDto> pageResultDto = new PageResultDto<>();
         pageResultDto.setTotal(objectPage.getTotal());
         pageResultDto.setRecords(userDtoList);
 

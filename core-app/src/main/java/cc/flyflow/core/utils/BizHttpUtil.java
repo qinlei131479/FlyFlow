@@ -106,8 +106,8 @@ public class BizHttpUtil {
      * @param processInstanceParamDto
      */
     public static void processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
-        post(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId());
-
+        MqQueue.send(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId(),
+                processInstanceParamDto.getProcessInstanceId());
     }
 
     /**

@@ -13,6 +13,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
+import org.anyline.util.encrypt.MD5Util;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
 
@@ -56,10 +57,11 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String loginWeb(String password, String account) {
+        String pwd = MD5Util.crypto2(password);
 
         User u = userService.lambdaQuery()
                 .eq(User::getPhone, account)
-                .eq(User::getPassword, password)
+                .eq(User::getPassword, pwd)
                 .eq(User::getStatus, StatusEnum.ENABLE.getValue())
 
                 .one();

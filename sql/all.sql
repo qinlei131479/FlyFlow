@@ -11,7 +11,7 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 25/03/2024 22:04:41
+ Date: 26/03/2024 14:24:40
 */
 
 SET NAMES utf8mb4;
@@ -140,21 +140,19 @@ CREATE TABLE `user`  (
 -- ----------------------------
 -- Records of user
 -- ----------------------------
-INSERT INTO `user` VALUES (1, '用户1', 'yonghu1', 'yh1', NULL, 0, '2023-05-05 15:23:40', '2024-03-16 12:47:22', '123456', '15584589856', 1, NULL, NULL);
-INSERT INTO `user` VALUES (2, '大幅度', 'dafudu', 'dfd', NULL, 0, '2023-05-05 21:02:30', '2024-03-16 12:47:22', '123456', '13241528569', 1, NULL, NULL);
-INSERT INTO `user` VALUES (3, '山东省', NULL, NULL, NULL, 0, '2023-05-05 21:03:32', '2024-03-16 12:47:22', '123456', '18754215896', 1, NULL, NULL);
-INSERT INTO `user` VALUES (4, '地方', 'difang', 'df', NULL, 0, '2023-05-05 21:04:33', '2024-03-16 12:47:22', '123456', '13325635214', 1, NULL, NULL);
-INSERT INTO `user` VALUES (5, '地方', 'difang', 'df', NULL, 0, '2023-05-05 21:06:11', '2024-03-16 12:47:22', '123456', '13552635263', 1, NULL, NULL);
-INSERT INTO `user` VALUES (6, '水电费', 'shuidianfei', 'sdf', NULL, 0, '2023-05-05 22:25:45', '2024-03-16 12:47:22', '123456', '15885968526', 1, NULL, NULL);
-INSERT INTO `user` VALUES (7, '电饭锅', 'dianfanguo', 'dfg', NULL, 0, '2023-05-05 22:26:27', '2024-03-16 12:47:22', '123456', '15265265238', 1, NULL, NULL);
-INSERT INTO `user` VALUES (8, 'java1', NULL, NULL, NULL, 1, '2023-05-05 23:07:39', '2024-03-16 12:47:22', NULL, NULL, 0, NULL, NULL);
-INSERT INTO `user` VALUES (9, 'dddd', 'dddd', 'dddd', NULL, 0, '2023-05-07 11:40:55', '2024-03-16 12:47:22', '123456', '18755289563', 1, NULL, NULL);
-INSERT INTO `user` VALUES (10, 'ttttt', 'ttttt', 'ttttt', NULL, 0, '2023-05-07 11:41:32', '2024-03-16 12:47:22', '123456', '15748568596', 1, NULL, NULL);
-INSERT INTO `user` VALUES (11, 'tttew23', 'tttew23', 'tttew23', NULL, 0, '2023-05-07 11:42:31', '2024-03-16 12:47:22', '123456', '15269852365', 1, NULL, NULL);
-INSERT INTO `user` VALUES (12, '测试2', 'ceshi2', 'cs2', NULL, 0, '2023-05-07 11:50:51', '2024-03-16 12:47:22', '123456', '18752859635', 1, NULL, NULL);
-INSERT INTO `user` VALUES (13, '超级管理员', 'ceshi111', 'cs111', NULL, 0, '2023-05-07 11:53:14', '2024-03-16 12:47:22', '12345678', '18888888888', 1, NULL, NULL);
-INSERT INTO `user` VALUES (14, '是防辐', 'shifangfu', 'sff', NULL, 1, '2023-06-10 16:18:20', '2024-03-16 12:47:22', NULL, '15265235412', 1, NULL, NULL);
-INSERT INTO `user` VALUES (15, '张三', 'zhangsan', 'zs', NULL, 0, '2023-06-10 16:35:40', '2024-03-16 12:47:22', '123456', '15265235896', 1, NULL, NULL);
+INSERT INTO `user` VALUES (1, '用户1', 'yonghu1', 'yh1', NULL, 0, '2023-05-05 15:23:40', '2024-03-26 06:23:59', NULL, '15584589856', 1, NULL, NULL);
+INSERT INTO `user` VALUES (2, '大幅度', 'dafudu', 'dfd', NULL, 0, '2023-05-05 21:02:30', '2024-03-26 06:23:59', NULL, '13241528569', 1, NULL, NULL);
+INSERT INTO `user` VALUES (3, '山东省', NULL, NULL, NULL, 0, '2023-05-05 21:03:32', '2024-03-26 06:23:59', NULL, '18754215896', 1, NULL, NULL);
+INSERT INTO `user` VALUES (4, '地方', 'difang', 'df', NULL, 0, '2023-05-05 21:04:33', '2024-03-26 06:23:59', NULL, '13325635214', 1, NULL, NULL);
+INSERT INTO `user` VALUES (5, '地方', 'difang', 'df', NULL, 0, '2023-05-05 21:06:11', '2024-03-26 06:23:59', NULL, '13552635263', 1, NULL, NULL);
+INSERT INTO `user` VALUES (6, '水电费', 'shuidianfei', 'sdf', NULL, 0, '2023-05-05 22:25:45', '2024-03-26 06:23:59', NULL, '15885968526', 1, NULL, NULL);
+INSERT INTO `user` VALUES (7, '电饭锅', 'dianfanguo', 'dfg', NULL, 0, '2023-05-05 22:26:27', '2024-03-26 06:23:59', NULL, '15265265238', 1, NULL, NULL);
+INSERT INTO `user` VALUES (9, 'dddd', 'dddd', 'dddd', NULL, 0, '2023-05-07 11:40:55', '2024-03-26 06:23:59', NULL, '18755289563', 1, NULL, NULL);
+INSERT INTO `user` VALUES (10, 'ttttt', 'ttttt', 'ttttt', NULL, 0, '2023-05-07 11:41:32', '2024-03-26 06:23:59', NULL, '15748568596', 1, NULL, NULL);
+INSERT INTO `user` VALUES (11, 'tttew23', 'tttew23', 'tttew23', NULL, 0, '2023-05-07 11:42:31', '2024-03-26 06:23:59', NULL, '15269852365', 1, NULL, NULL);
+INSERT INTO `user` VALUES (12, '测试2', 'ceshi2', 'cs2', NULL, 0, '2023-05-07 11:50:51', '2024-03-26 06:23:59', NULL, '18752859635', 1, NULL, NULL);
+INSERT INTO `user` VALUES (13, '超级管理员', 'ceshi111', 'cs111', NULL, 0, '2023-05-07 11:53:14', '2024-03-26 06:23:59', NULL, '18888888888', 1, NULL, NULL);
+INSERT INTO `user` VALUES (15, '张三', 'zhangsan', 'zs', NULL, 0, '2023-06-10 16:35:40', '2024-03-26 06:23:59', NULL, '15265235896', 1, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for signature_record
