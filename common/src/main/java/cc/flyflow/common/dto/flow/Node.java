@@ -180,6 +180,11 @@ public class Node  implements Cloneable, Serializable {
     private String deptUserType;
 
     /**
+     * 是否包含子级部门
+     */
+    @ApiModelProperty("是否包含子级部门")
+    private Boolean containChildrenDept;
+    /**
      * 表单权限
      */
     @ApiModelProperty("表单权限")

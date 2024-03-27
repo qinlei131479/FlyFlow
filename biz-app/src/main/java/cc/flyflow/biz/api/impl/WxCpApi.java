@@ -132,7 +132,9 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> getDeptList(List<String> deptIdList) {
-        return null;
+        String post = WxCpHttpUtil.post(deptIdList,"/dept/batchGet" );
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
+        }).getData();
     }
 
     /**

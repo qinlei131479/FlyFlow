@@ -18,8 +18,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -28,6 +31,10 @@ import java.util.stream.Collectors;
 @Component
 @Slf4j
 public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
+
+    @Resource
+    private IRemoteService remoteService;
+
     @Override
     public void afterPropertiesSet() throws Exception {
         afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FORM_DEPT);
@@ -57,7 +64,27 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
             if (StrUtil.isNotBlank(jsonString)) {
                 List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
                 List<String> deptIdList =
-                        nodeUserDtoList.stream().map(w -> (w.getId())).collect(Collectors.toList());
+                        nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+
+                Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
+
+                Boolean containChildrenDept = node.getContainChildrenDept();
+                if (containChildrenDept != null && containChildrenDept) {
+                    //包含子级
+                    for (String s : deptIdList) {
+                        List<DeptDto> deptDtoList = remoteService.queryChildDeptList(s).getData();
+                        for (DeptDto deptDto : deptDtoList) {
+
+                            deptIdSet.add(deptDto.getId());
+
+                        }
+
+                    }
+                }
+                deptIdList.clear();
+                deptIdList.addAll(deptIdSet);
+
 
                 if (CollUtil.isNotEmpty(deptIdList)) {
 

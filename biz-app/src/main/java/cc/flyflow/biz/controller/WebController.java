@@ -7,11 +7,13 @@ import cc.flyflow.common.config.NotWriteLogAnno;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 
 
+@RestController
 public class WebController {
 
     @RequestMapping("/")

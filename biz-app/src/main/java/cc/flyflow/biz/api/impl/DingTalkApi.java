@@ -1,7 +1,7 @@
 package cc.flyflow.biz.api.impl;
 
-import cc.flyflow.biz.utils.DingTalkHttpUtil;
 import cc.flyflow.biz.api.ApiStrategy;
+import cc.flyflow.biz.utils.DingTalkHttpUtil;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
@@ -131,7 +131,9 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> getDeptList(List<String> deptIdList) {
-        return null;
+        String post = DingTalkHttpUtil.post(deptIdList,"/dept/batchGet" );
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
+        }).getData();
     }
 
     /**

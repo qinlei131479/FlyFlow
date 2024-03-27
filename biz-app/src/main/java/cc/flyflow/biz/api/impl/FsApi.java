@@ -134,7 +134,9 @@ public class FsApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> getDeptList(List<String> deptIdList) {
-        return null;
+        String post = FsHttpUtil.post(deptIdList,"/dept/batchGet" );
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
+        }).getData();
     }
 
     /**

@@ -423,6 +423,7 @@ public class RemoteServiceImpl implements IRemoteService {
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
+                .eq(ProcessInstanceNodeRecord::getTenantId, recordParamDto.getTenantId())
                 .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
                 .one();
         if (processInstanceNodeRecord != null) {
@@ -438,6 +439,7 @@ public class RemoteServiceImpl implements IRemoteService {
                         .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                         .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
+                        .eq(ProcessInstanceAssignUserRecord::getTenantId, recordParamDto.getTenantId())
                         .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, processInstanceNodeRecord.getExecutionId())
                         .update(new ProcessInstanceAssignUserRecord());
 
@@ -464,6 +466,7 @@ public class RemoteServiceImpl implements IRemoteService {
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getCode())
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
+                .eq(ProcessInstanceNodeRecord::getTenantId, recordParamDto.getTenantId())
                 .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
                 .list();
         if(processInstanceNodeRecordList.size()>1){
@@ -478,6 +481,7 @@ public class RemoteServiceImpl implements IRemoteService {
                     .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                     .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
                     .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
+                    .eq(ProcessInstanceAssignUserRecord::getTenantId, recordParamDto.getTenantId())
                     .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdSet)
                     .update(new ProcessInstanceAssignUserRecord());
 

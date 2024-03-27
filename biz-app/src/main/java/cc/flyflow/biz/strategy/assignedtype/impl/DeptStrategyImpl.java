@@ -16,8 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Map;
+import javax.annotation.Resource;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -26,6 +26,10 @@ import java.util.stream.Collectors;
 @Component
 @Slf4j
 public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
+
+    @Resource
+    private IRemoteService remoteService;
+
     @Override
     public void afterPropertiesSet() throws Exception {
         afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FIXED_DEPT);
@@ -48,8 +52,25 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         //表单部门
 
         List<NodeUser> nodeUserList = node.getNodeUserList();
-        List<String> deptIdList = nodeUserList.stream().map(w -> w.getId()).collect(Collectors.toList());
+        List<String> deptIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
+        Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
+
+        Boolean containChildrenDept = node.getContainChildrenDept();
+        if (containChildrenDept != null && containChildrenDept) {
+            //包含子级
+            for (String s : deptIdList) {
+                List<DeptDto> deptDtoList = remoteService.queryChildDeptList(s).getData();
+                for (DeptDto deptDto : deptDtoList) {
+
+                    deptIdSet.add(deptDto.getId());
+
+                }
+
+            }
+        }
+        deptIdList.clear();
+        deptIdList.addAll(deptIdSet);
 
         String deptUserType = node.getDeptUserType();
         if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {

@@ -137,7 +137,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> getDeptList(List<String> deptIdList) {
-        return null;
+        String post = ApiHttpUtil.post(Dict.create().set("deptIdList",deptIdList), "batchGetDept");
+        return JsonUtil.parseArray(post,DeptDto.class);
     }
 
     @Override

@@ -41,12 +41,35 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
         } else if (StrUtil.isBlankIfStr(variable)) {
 
         } else {
+            //是否包含子级部门
+            Boolean containChildrenDept = node.getContainChildrenDept();
+            if (containChildrenDept == null) {
+                containChildrenDept = false;
+            }
 
             String jsonString = JsonUtil.toJSONString(variable);
             List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
 
             List<String> deptIdList = nodeUserDtoList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
 //部门id
+            Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
+
+
+            if (containChildrenDept) {
+                //包含子级
+                for (String s : deptIdList) {
+                    List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(s, tenantId).getData();
+                    for (DeptDto deptDto : deptDtoList) {
+
+                        deptIdSet.add(deptDto.getId());
+
+                    }
+
+                }
+            }
+
+            deptIdList.clear();
+            deptIdList.addAll(deptIdSet);
 
             if (CollUtil.isNotEmpty(deptIdList)) {
 
