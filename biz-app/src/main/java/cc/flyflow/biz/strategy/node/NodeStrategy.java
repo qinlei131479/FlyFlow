@@ -22,6 +22,7 @@ import cc.flyflow.common.dto.SignContractInfoDto;
 import cc.flyflow.common.dto.SimpleApproveDescDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.DateUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -97,20 +98,48 @@ public interface NodeStrategy {
 
     }
 
-    default List<NodeFormatUserVo> buildUser(List<NodeUser> nodeUserList) {
+    /**
+     * 构建用户
+     *
+     * @param nodeUserList        选项值
+     * @param containChildrenDept 是否包含子级部门
+     * @return
+     */
+    default List<NodeFormatUserVo> buildUser(List<NodeUser> nodeUserList, boolean containChildrenDept) {
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
         //用户id
         List<String> userIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
-                NodeUserTypeEnum.USER.getKey())).map(w -> (w.getId())).collect(Collectors.toList());
+                NodeUserTypeEnum.USER.getKey())).map(NodeUser::getId).collect(Collectors.toList());
         //部门id
-        List<String> deptIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getKey())).map(w -> (w.getId())).collect(Collectors.toList());
+        List<String> deptIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
+                NodeUserTypeEnum.DEPT.getKey())).map(NodeUser::getId).collect(Collectors.toList());
+
+        IRemoteService iRemoteService = SpringUtil.getBean(IRemoteService.class);
 
         if (CollUtil.isNotEmpty(deptIdList)) {
 
-            IRemoteService iRemoteService = SpringUtil.getBean(IRemoteService.class);
+            Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
 
+            if (containChildrenDept) {
+
+                //包含子级
+                for (String s : deptIdList) {
+                    List<DeptDto> deptDtoList = iRemoteService.queryChildDeptList(s).getData();
+                    for (DeptDto deptDto : deptDtoList) {
+
+                        deptIdSet.add(deptDto.getId());
+
+                    }
+
+                }
+            }
+            deptIdList.clear();
+            deptIdList.addAll(deptIdSet);
+
+
+            //查询用户id
             List<String> data =
-                    iRemoteService.queryUserIdListByDepIdList(deptIdList.stream().map(w -> String.valueOf(w)).collect(Collectors.toList())).getData();
+                    iRemoteService.queryUserIdListByDepIdList(deptIdList.stream().map(String::valueOf).collect(Collectors.toList())).getData();
 
             if (CollUtil.isNotEmpty(data)) {
                 for (String datum : data) {
@@ -122,7 +151,7 @@ public interface NodeStrategy {
         }
         {
             for (String aLong : userIdList) {
-                nodeFormatUserVoList.addAll(CollUtil.newArrayList(buildUser(aLong)));
+                nodeFormatUserVoList.add(buildUser(aLong));
             }
         }
         return nodeFormatUserVoList;
@@ -205,7 +234,7 @@ public interface NodeStrategy {
         IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
                 .lambdaQuery()
-                .in(ProcessInstanceAssignUserRecord::getNodeId,NodeUtil.getFinalNodeIdList(node.getId()))
+                .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
                 .in(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                 .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)

@@ -1,5 +1,6 @@
 package cc.flyflow.core.node.impl;
 
+import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -13,12 +14,15 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
  * 指定具体用户
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-07-07 13:42
@@ -38,7 +42,28 @@ public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUser
 
         if (CollUtil.isNotEmpty(deptIdList)) {
 
-            R<List<String>> r= BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
+            Boolean containChildrenDept = node.getContainChildrenDept();
+
+            Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
+
+            if (containChildrenDept != null && containChildrenDept) {
+                //包含子级
+                for (String s : deptIdList) {
+                    List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(s, tenantId).getData();
+                    for (DeptDto deptDto : deptDtoList) {
+
+                        deptIdSet.add(deptDto.getId());
+
+                    }
+
+                }
+            }
+
+            deptIdList.clear();
+            deptIdList.addAll(deptIdSet);
+
+
+            R<List<String>> r = BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
 
             List<String> data = r.getData();
             if (CollUtil.isNotEmpty(data)) {

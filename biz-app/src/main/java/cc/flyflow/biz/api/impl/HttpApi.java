@@ -10,13 +10,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- *  根据配置的地址对接接口实现
+ * 根据配置的地址对接接口实现
  */
 @Service
 @Slf4j
@@ -30,7 +29,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String loginWeb(String password, String account) {
-        String post = ApiHttpUtil.post(Dict.create().set("account",account).set("password",password), "login");
+        String post = ApiHttpUtil.post(Dict.create().set("account", account).set("password", password), "login");
         return post;
     }
 
@@ -55,7 +54,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     @Override
     public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
         String post = ApiHttpUtil.post(userQueryDto, "userList");
-        return JsonUtil.parseObject(post,new JsonUtil.TypeReference<PageResultDto<UserDto>>(){});
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<PageResultDto<UserDto>>() {
+        });
     }
 
     /**
@@ -66,8 +66,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> loadRoleIdListByUserId(String userId) {
-        String post = ApiHttpUtil.post(Dict.create().set("userId",userId), "roleIdListByUserId");
-        return JsonUtil.parseArray(post,String.class);
+        String post = ApiHttpUtil.post(Dict.create().set("userId", userId), "roleIdListByUserId");
+        return JsonUtil.parseArray(post, String.class);
     }
 
     /**
@@ -78,7 +78,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     @Override
     public List<RoleDto> loadAllRole() {
         String post = ApiHttpUtil.post(Dict.create(), "roleAll");
-        return JsonUtil.parseArray(post,RoleDto.class);
+        return JsonUtil.parseArray(post, RoleDto.class);
     }
 
 
@@ -89,7 +89,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> loadAllDept(String parentDeptId) {
-        String post = ApiHttpUtil.post(Dict.create().set("parentDeptId",parentDeptId), "deptListByParentDeptId");
+        String post = ApiHttpUtil.post(Dict.create().set("parentDeptId", parentDeptId), "deptListByParentDeptId");
         return JsonUtil.parseArray(post, DeptDto.class);
     }
 
@@ -101,8 +101,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserDto> loadUserByDept(String deptId) {
-        String post = ApiHttpUtil.post(Dict.create().set("deptId",deptId), "userListByDeptId");
-        return JsonUtil.parseArray(post,UserDto.class);
+        String post = ApiHttpUtil.post(Dict.create().set("deptId", deptId), "userListByDeptId");
+        return JsonUtil.parseArray(post, UserDto.class);
     }
 
     /**
@@ -113,8 +113,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public UserDto getUser(String userId) {
-        String post = ApiHttpUtil.post(Dict.create().set("userId",userId), "userById");
-        return JsonUtil.parseObject(post,UserDto.class);
+        String post = ApiHttpUtil.post(Dict.create().set("userId", userId), "userById");
+        return JsonUtil.parseObject(post, UserDto.class);
     }
 
     /**
@@ -125,8 +125,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public DeptDto getDept(String deptId) {
-        String post = ApiHttpUtil.post(Dict.create().set("deptId",deptId), "deptById");
-        return JsonUtil.parseObject(post,DeptDto.class);
+        String post = ApiHttpUtil.post(Dict.create().set("deptId", deptId), "deptById");
+        return JsonUtil.parseObject(post, DeptDto.class);
     }
 
     /**
@@ -137,14 +137,14 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> getDeptList(List<String> deptIdList) {
-        String post = ApiHttpUtil.post(Dict.create().set("deptIdList",deptIdList), "batchGetDept");
-        return JsonUtil.parseArray(post,DeptDto.class);
+        String post = ApiHttpUtil.post(Dict.create().set("deptIdList", deptIdList), "batchGetDept");
+        return JsonUtil.parseArray(post, DeptDto.class);
     }
 
     @Override
     public List<UserDto> searchUser(String name) {
-        String post = ApiHttpUtil.post(Dict.create().set("name",name), "userByName");
-        return JsonUtil.parseArray(post,UserDto.class);
+        String post = ApiHttpUtil.post(Dict.create().set("name", name), "userByName");
+        return JsonUtil.parseArray(post, UserDto.class);
     }
 
     /**
@@ -154,7 +154,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserFieldDto> queryUserFieldList() {
-      return new ArrayList<>();
+        String post = ApiHttpUtil.post(new HashMap<>(), "userFieldList");
+        return JsonUtil.parseArray(post, UserFieldDto.class);
     }
 
     /**
@@ -165,10 +166,11 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Map<String, String> queryUserFieldData(String userId) {
-        return new HashMap<>();
+        String post = ApiHttpUtil.post(Dict.create().set("userId", userId), "userFieldData");
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<Map<String, String>>() {
+        });
 
     }
-
 
 
     /**
@@ -186,7 +188,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public LoginUrlDto getLoginUrl() {
-        LoginUrlDto loginUrlDto=new LoginUrlDto();
+        LoginUrlDto loginUrlDto = new LoginUrlDto();
         loginUrlDto.setInnerUrl(true);
         loginUrlDto.setUrl("/aplogin");
         return loginUrlDto;
@@ -209,6 +211,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void sendMsg(MessageDto messageDto) {
+         ApiHttpUtil.post(messageDto, "messageNotify");
 
     }
 
@@ -221,7 +224,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getUserIdByToken(String token) {
-        String post = ApiHttpUtil.post(Dict.create().set("token",token), "userIdByToken");
+        String post = ApiHttpUtil.post(Dict.create().set("token", token), "userIdByToken");
         return post;
     }
 
