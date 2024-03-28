@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -180,35 +181,46 @@ public class RemoteServiceImpl implements IRemoteService {
     @Transactional
     @Override
     public R saveCC(ProcessInstanceCopyDto copyDto) {
-
         String processInstanceId = copyDto.getProcessInstanceId();
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
 
+        //批量保存抄送
+        List<ProcessInstanceCopy> processInstanceCopyList = new ArrayList<>();
+        for (String uid : copyDto.getUserIdList()) {
+            ProcessInstanceCopy processInstanceCopy = BeanUtil.copyProperties(copyDto, ProcessInstanceCopy.class);
+            processInstanceCopy.setGroupId(processInstanceRecord.getGroupId());
+            processInstanceCopy.setGroupName(processInstanceRecord.getGroupName());
+            processInstanceCopy.setProcessName(processInstanceRecord.getName());
+            processInstanceCopy.setStartTime(processInstanceRecord.getCreateTime());
+            processInstanceCopy.setUserId(uid);
+            processInstanceCopyList.add(processInstanceCopy);
+        }
+        processCopyService.saveBatch(processInstanceCopyList,50);
 
-        ProcessInstanceCopy processInstanceCopy = BeanUtil.copyProperties(copyDto, ProcessInstanceCopy.class);
-        processInstanceCopy.setGroupId(Long.valueOf(processInstanceRecord.getGroupId()));
-        processInstanceCopy.setGroupName(processInstanceRecord.getGroupName());
-        processInstanceCopy.setProcessName(processInstanceRecord.getName());
-        processInstanceCopy.setStartTime(processInstanceRecord.getCreateTime());
-
-
-        processCopyService.save(processInstanceCopy);
-
-        Long count = processInstanceUserCopyService.lambdaQuery()
-                .eq(ProcessInstanceUserCopy::getUserId, copyDto.getUserId())
+        //查询出当前流程实例中有过抄送的用户
+        List<ProcessInstanceUserCopy> existUserCopyList = processInstanceUserCopyService.lambdaQuery()
+                .in(ProcessInstanceUserCopy::getUserId, copyDto.getUserIdList())
                 .eq(ProcessInstanceUserCopy::getProcessInstanceId, copyDto.getProcessInstanceId())
-                .count();
+                .list();
+        List<String> existUserIdList =
+                existUserCopyList.stream().map(ProcessInstanceUserCopy::getUserId).collect(Collectors.toList());
 
-        log.info("抄送数量:{} {} {}", copyDto.getUserId(), copyDto.getProcessInstanceId(), count);
-        if (count == 0) {
+        //以流程为维度 插入用户是否收到抄送了
+        List<ProcessInstanceUserCopy> processInstanceUserCopyList = new ArrayList<>();
+        for (String s : copyDto.getUserIdList()) {
+            if (existUserIdList.contains(s)) {
+                continue;
+            }
             ProcessInstanceUserCopy processInstanceUserCopy = BeanUtil.copyProperties(copyDto, ProcessInstanceUserCopy.class);
-            processInstanceUserCopy.setGroupId(Long.valueOf(processInstanceRecord.getGroupId()));
+            processInstanceUserCopy.setGroupId(processInstanceRecord.getGroupId());
             processInstanceUserCopy.setGroupName(processInstanceRecord.getGroupName());
             processInstanceUserCopy.setProcessName(processInstanceRecord.getName());
-
-
-            processInstanceUserCopyService.save(processInstanceUserCopy);
+            processInstanceUserCopy.setUserId(s);
+            processInstanceUserCopyList.add(processInstanceUserCopy);
+        }
+        if (CollUtil.isNotEmpty(processInstanceUserCopyList)) {
+            processInstanceUserCopyService.saveBatch(processInstanceUserCopyList,50);
         }
 
 
@@ -469,8 +481,8 @@ public class RemoteServiceImpl implements IRemoteService {
                 .eq(ProcessInstanceNodeRecord::getTenantId, recordParamDto.getTenantId())
                 .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
                 .list();
-        if(processInstanceNodeRecordList.size()>1){
-            log.error("当前节点有多个进行中的，请查看:{}",JsonUtil.toJSONString(processInstanceNodeRecordList));
+        if (processInstanceNodeRecordList.size() > 1) {
+            log.error("当前节点有多个进行中的，请查看:{}", JsonUtil.toJSONString(processInstanceNodeRecordList));
         }
         if (CollUtil.isNotEmpty(processInstanceNodeRecordList)) {
             Set<String> executionIdSet = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toSet());

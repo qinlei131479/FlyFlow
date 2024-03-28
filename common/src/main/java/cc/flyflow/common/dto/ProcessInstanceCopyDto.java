@@ -6,6 +6,8 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
+
 @ApiModel
 @Data
 public class ProcessInstanceCopyDto {
@@ -56,12 +58,11 @@ public class ProcessInstanceCopyDto {
     @ApiModelProperty("表单数据")
     private String formData;
 
-    /**
-     * 抄送人id
-     */
-    @ApiModelProperty("抄送人id")
-    private String userId;
 
+    /**
+     *  抄送人
+     */
+    private List<String> userIdList;
 
     /**
      * 租户id

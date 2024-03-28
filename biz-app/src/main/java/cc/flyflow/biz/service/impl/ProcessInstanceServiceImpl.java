@@ -133,8 +133,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
         NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
         paramMap.put(ProcessInstanceConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
-        //TODO 设置主部门id
-//        paramMap.put(ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY, user.getDeptIdList().get(0));
 
 
         processInstanceParamDto.setBizKey(process.getUniqueId());

@@ -51,6 +51,8 @@ public class BizHttpUtil {
      */
     public static void startNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
 
+//        post(nodeRecordParamDto, "/remote/startNodeEvent", nodeRecordParamDto.getTenantId());
+
         MqQueue.send(nodeRecordParamDto, "/remote/startNodeEvent", nodeRecordParamDto.getTenantId(),
                 nodeRecordParamDto.getProcessInstanceId() );
 
@@ -64,6 +66,7 @@ public class BizHttpUtil {
      * @param nodeRecordParamDto
      */
     public static void endNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
+//        post(nodeRecordParamDto, "/remote/endNodeEvent", nodeRecordParamDto.getTenantId());
         MqQueue.send(nodeRecordParamDto, "/remote/endNodeEvent", nodeRecordParamDto.getTenantId(),
                 nodeRecordParamDto.getProcessInstanceId() );
     }
@@ -74,6 +77,7 @@ public class BizHttpUtil {
      * @param nodeRecordParamDto
      */
     public static void cancelNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
+//        post(nodeRecordParamDto, "/remote/cancelNodeEvent", nodeRecordParamDto.getTenantId());
         MqQueue.send(nodeRecordParamDto, "/remote/cancelNodeEvent", nodeRecordParamDto.getTenantId(),
                 nodeRecordParamDto.getProcessInstanceId() );
     }
@@ -97,6 +101,7 @@ public class BizHttpUtil {
      * @param messageDto
      */
     public static void saveMessage(MessageDto messageDto) {
+//        post(messageDto, "/remote/saveMessage", messageDto.getTenantId());
         MqQueue.send(messageDto, "/remote/saveMessage", messageDto.getTenantId(),messageDto.getProcessInstanceId() );
     }
 
@@ -106,6 +111,7 @@ public class BizHttpUtil {
      * @param processInstanceParamDto
      */
     public static void processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
+//        post(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId());
         MqQueue.send(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId(),
                 processInstanceParamDto.getProcessInstanceId());
     }
@@ -116,6 +122,7 @@ public class BizHttpUtil {
      * @param processInstanceVariableDto
      */
     public static void variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
+//        post(processInstanceVariableDto, "/remote/variableUpdatedEvent", processInstanceVariableDto.getTenantId());
         MqQueue.send(processInstanceVariableDto, "/remote/variableUpdatedEvent",
                 processInstanceVariableDto.getTenantId(),processInstanceVariableDto.getProcessInstanceId() );
     }
@@ -127,9 +134,9 @@ public class BizHttpUtil {
      */
     public static void processStartEvent(ProcessInstanceRecordParamDto processInstanceParamDto) {
 
-        post(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId());
-//        MqQueue.send(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId(),
-//                processInstanceParamDto.getProcessInstanceId());
+//        post(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId());
+        MqQueue.send(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId(),
+                processInstanceParamDto.getProcessInstanceId());
     }
 
     /**
@@ -298,6 +305,8 @@ public class BizHttpUtil {
      * @return
      */
     public static void createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+//        post(processInstanceAssignUserRecordParamDto, "/remote/createTaskEvent",
+//                processInstanceAssignUserRecordParamDto.getTenantId());
         MqQueue.send(processInstanceAssignUserRecordParamDto, "/remote/createTaskEvent",
                 processInstanceAssignUserRecordParamDto.getTenantId(), processInstanceAssignUserRecordParamDto.getProcessInstanceId());
     }
@@ -309,6 +318,8 @@ public class BizHttpUtil {
      * @return
      */
     public static void taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+//        post(processInstanceAssignUserRecordParamDto, "/remote/taskCompletedEvent",
+//                processInstanceAssignUserRecordParamDto.getTenantId());
         MqQueue.send(processInstanceAssignUserRecordParamDto, "/remote/taskCompletedEvent",
                 processInstanceAssignUserRecordParamDto.getTenantId(), processInstanceAssignUserRecordParamDto.getProcessInstanceId());
     }
@@ -320,6 +331,8 @@ public class BizHttpUtil {
      * @return
      */
     public static void taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+//        post(processInstanceAssignUserRecordParamDto, "/remote/taskEndEvent",
+//                processInstanceAssignUserRecordParamDto.getTenantId());
         MqQueue.send(processInstanceAssignUserRecordParamDto, "/remote/taskEndEvent",
                 processInstanceAssignUserRecordParamDto.getTenantId(), processInstanceAssignUserRecordParamDto.getProcessInstanceId());
     }
@@ -335,8 +348,8 @@ public class BizHttpUtil {
         MqQueue.send(processCopyDto, "/remote/saveCC",
                 processCopyDto.getTenantId(), processCopyDto.getProcessInstanceId());
 
+//         post(processCopyDto, "/remote/saveCC", processCopyDto.getTenantId());
 
-        // post(processCopyDto, "/remote/savecc", processCopyDto.getTenantId());
     }
 
     /**
@@ -345,7 +358,9 @@ public class BizHttpUtil {
      * @param processNodeDataDto
      * @return
      */
-    public static void saveNodeOriData(ProcessNodeDataDto processNodeDataDto) {
-        post(processNodeDataDto, "/remote/saveNodeData", processNodeDataDto.getTenantId());
+    public static R saveNodeOriData(ProcessNodeDataDto processNodeDataDto) {
+        String post = post(processNodeDataDto, "/remote/saveNodeData", processNodeDataDto.getTenantId());
+        return JsonUtil.parseObject(post,R.class);
+
     }
 }
