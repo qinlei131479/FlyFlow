@@ -8,6 +8,7 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
@@ -60,7 +61,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
         ExecutionEntityImpl entity = (ExecutionEntityImpl) flowableProcessStartedEvent.getEntity();
         DelegateExecution execution = flowableProcessStartedEvent.getExecution();
         String flowId = entity.getProcessDefinitionKey();
-        //上级实例id
+        //上级实例id 主要是涉及到子流程的
         String nestedProcessInstanceId = flowableProcessStartedEvent.getNestedProcessInstanceId();
         {
             //设置唯一id
@@ -139,6 +140,12 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             processInstanceRecordParamDto.setProcessInstanceBizKey(entity.getProcessInstanceBusinessKey());
             processInstanceRecordParamDto.setProcessInstanceBizCode(processInstanceBizCode);
             processInstanceRecordParamDto.setFormData(JsonUtil.toJSONString(variables));
+            //判断是子流程启动
+            if(StrUtil.isNotBlank(nestedProcessInstanceId)){
+                String superExecutionId = execution.getParent().getSuperExecutionId();
+                String parentExecutionId = ExecutionUtil.getParentExecutionId(superExecutionId);
+                processInstanceRecordParamDto.setParentProcessNodeExecutionId(parentExecutionId);
+            }
             BizHttpUtil.processStartEvent(processInstanceRecordParamDto);
         }
         {

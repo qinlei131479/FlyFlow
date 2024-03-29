@@ -509,8 +509,8 @@ public class ModelUtil {
             boundaryEvent.setAttachedToRef(userTask);
             TimerEventDefinition eventDefinition = new TimerEventDefinition();
             eventDefinition.setTimeDuration(userTask.getDueDate());
-            if(!expireSetting.getOnce()){
-                eventDefinition.setTimeCycle("R10/"+userTask.getDueDate());
+            if (!expireSetting.getOnce()) {
+                eventDefinition.setTimeCycle("R10/" + userTask.getDueDate());
             }
             boundaryEvent.addEventDefinition(eventDefinition);
 
@@ -1023,6 +1023,15 @@ public class ModelUtil {
             callActivity.setLoopCharacteristics(loopCharacteristics);
 
 
+        } else {
+            //单实例  多实例 1个
+
+            MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
+            loopCharacteristics.setSequential(node.getSequential());
+            loopCharacteristics.setLoopCardinality("1");
+            loopCharacteristics.setCompletionCondition(StrUtil.format("${(nrOfCompletedInstances*100)>=" +
+                    "(nrOfInstances*{})}", 100));
+            callActivity.setLoopCharacteristics(loopCharacteristics);
         }
 
         HashMap<String, List<ExtensionElement>> extensionElements = new HashMap<>();

@@ -137,6 +137,11 @@ public class ProcessInstanceRecord  extends BaseEntity {
     @ApiModelProperty("结果")
     @TableField("`result`")
     private Integer result;
+    /**
+     * 主流程节点执行id
+     */
+    @TableField("`parent_process_node_execution_id`")
+    private String parentProcessNodeExecutionId;
 
 
 

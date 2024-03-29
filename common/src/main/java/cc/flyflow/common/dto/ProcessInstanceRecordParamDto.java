@@ -54,6 +54,11 @@ public class ProcessInstanceRecordParamDto {
 
     @ApiModelProperty(hidden = true)
     private String parentProcessInstanceId;
+    /**
+     * 主流程节点执行id
+     */
+    @ApiModelProperty("主流程节点执行id")
+    private String parentProcessNodeExecutionId;
 
     /**
      * 表单数据

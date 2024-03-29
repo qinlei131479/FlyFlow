@@ -94,7 +94,7 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto);
 
-        StaticLog.info("节点开始了： {} {}  {}",flowId,executionId,activityName);
+        StaticLog.info("节点开始了： {} {}  {} ",flowId,executionId,activityName);
 
 
         //清除变量

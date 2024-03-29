@@ -34,7 +34,7 @@ public class NodeShowVo {
     /**
      * 状态 1进行中2已完成3已撤销0未开始 {@link ProcessInstanceNodeRecordStatusEnum}
      */
-    @ApiModelProperty("状态 1进行中2已完成3已撤销0未开始 {@link constants.cc.flyflow.biz.ProcessInstanceNodeRecordStatusEnum}")
+    @ApiModelProperty("状态 1进行中2已完成3已撤销0未开始 {@link ProcessInstanceNodeRecordStatusEnum}")
     private Integer status;
 
 
@@ -81,5 +81,42 @@ public class NodeShowVo {
      */
     @ApiModelProperty("评论列表")
     private List<ProcessFormatNodeApproveDescVo> approveDescList;
+    /**
+     * 子流程列表
+     */
+    @ApiModelProperty("子流程列表")
+    private List<SubProcessShowVo> subProcessShowVoList;
 
+    /**
+     * 子流程显示对象
+     */
+    @ApiModel(description = "子流程显示对象")
+    @Data
+    public static class SubProcessShowVo {
+        /**
+         * 流程实例id
+         */
+        @ApiModelProperty("流程实例id")
+        private String processInstanceId;
+        /**
+         * 发起人id
+         */
+        @ApiModelProperty("发起人id")
+        private String startUserId;
+        /**
+         * 发起人姓名
+         */
+        @ApiModelProperty("发起人姓名")
+        private String startUserName;
+        /**
+         * 流程名称
+         */
+        @ApiModelProperty("流程名称")
+        private String processName;
+        /**
+         * 流程状态
+         */
+        @ApiModelProperty("流程状态")
+        private Integer processStatus;
+    }
 }

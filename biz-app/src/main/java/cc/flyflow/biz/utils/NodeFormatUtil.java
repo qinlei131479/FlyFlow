@@ -1,10 +1,14 @@
 package cc.flyflow.biz.utils;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
+import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
+import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.DateUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -110,6 +114,36 @@ public class NodeFormatUtil {
         }
 
         nodeShowVo.setUserVoList(nodeFormatUserVoList);
+
+        //处理子流程
+        if(node.getType().intValue()==NodeTypeEnum.SUB_PROCESS.getValue()){
+            //子流程
+            ArrayList<NodeShowVo.SubProcessShowVo> subProcessShowVoList = new ArrayList<>();
+
+            if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
+                IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
+                //查询当前节点的子流程
+                List<ProcessInstanceRecord> subProcessList = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getParentProcessNodeExecutionId,
+                        node.getExecutionId()).list();
+
+                for (ProcessInstanceRecord processInstanceRecord : subProcessList) {
+
+                    UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
+
+                    NodeShowVo.SubProcessShowVo v=new NodeShowVo.SubProcessShowVo();
+                    v.setProcessInstanceId(processInstanceRecord.getProcessInstanceId());
+                    v.setStartUserId(processInstanceRecord.getUserId());
+                    v.setStartUserName(user.getName());
+                    v.setProcessName(processInstanceRecord.getName());
+                    v.setProcessStatus(processInstanceRecord.getStatus());
+
+
+                    subProcessShowVoList.add(v);
+                }
+            }
+            nodeShowVo.setSubProcessShowVoList(subProcessShowVoList);
+
+        }
 
 
         List<NodeShowVo> branchShowList = new ArrayList<>();

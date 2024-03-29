@@ -120,7 +120,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         log.info("{}-{}上级跳转过来的id:{}", nodeId, processInstanceNodeRecordParamDto.getNodeName(), parentNodeId);
 
 
-     if (StrUtil.isNotBlank(parentNodeId)) {
+        if (StrUtil.isNotBlank(parentNodeId)) {
             //说明是跳转过来的 要重新构建流程树
 
             Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();

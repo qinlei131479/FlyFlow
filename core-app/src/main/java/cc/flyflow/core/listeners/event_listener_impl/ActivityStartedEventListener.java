@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 实例节点开始了
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-10-10 10:12
@@ -35,7 +36,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         String tenantId = execution.getTenantId();
 
         String executionId = flowableActivityEvent.getExecutionId();
-        log.info("节点开始  节点id：{} 名字:{} executionId:{}", activityId, activityName,executionId);
+        log.info("节点开始  节点id：{} 名字:{} executionId:{}", activityId, activityName, executionId);
 
 
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
@@ -43,8 +44,14 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
+        DelegateExecution parent = execution.getParent();
+        if (parent != null && parent.isMultiInstanceRoot()) {
+            //上级是多实例
+        } else {
+            saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId);
+        }
 
-        saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(),tenantId );
+
     }
 
     @Override

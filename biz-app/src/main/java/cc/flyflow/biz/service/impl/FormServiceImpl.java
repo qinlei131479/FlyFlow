@@ -323,7 +323,7 @@ public class FormServiceImpl implements IFormService {
 
 
         Dict set = Dict.create().set("formList", formItemVOList).set("dynamic", dynamic).set("formChangeRecord",
-                formChangeRecordMap);
+                formChangeRecordMap).set("selectStartDept",false).set("startUserDeptList",new ArrayList<>());
         //如果是发起表单 选择当前发起流程的部门
         if(StrUtil.equals("start",taskDto.getFrom())){
             String loginIdAsString = StpUtil.getLoginIdAsString();
@@ -335,6 +335,7 @@ public class FormServiceImpl implements IFormService {
             //说明是重新发起的
             if(StrUtil.isBlank(processInstanceId)){
                 set.put("startUserDeptList",deptList);
+                set.put("selectStartDept",true);
             }else{
                 ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
                 String mainDeptId = processInstanceRecord.getMainDeptId();
@@ -346,9 +347,26 @@ public class FormServiceImpl implements IFormService {
                         deptList.stream().filter(w -> StrUtil.equals(w.getId(), mainDeptId)).collect(Collectors.toList());
                 eqDeptList.addAll(neDeptList);
                 set.put("startUserDeptList",eqDeptList);
+                set.put("selectStartDept",true);
 
             }
 
+        }else if(StrUtil.isNotBlank(processInstanceId)){
+
+
+
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+            String mainDeptId = processInstanceRecord.getMainDeptId();
+            if(StrUtil.isBlank(mainDeptId)){
+                set.put("selectStartDept",true);
+
+                String loginIdAsString = StpUtil.getLoginIdAsString();
+                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
+                List<String> deptIdList = userDto.getDeptIdList();
+
+                List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+                set.put("startUserDeptList",deptList);
+            }
 
         }
 

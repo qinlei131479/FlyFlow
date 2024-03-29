@@ -34,6 +34,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.SneakyThrows;
@@ -142,6 +143,7 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail("签署合同节点禁止提交");
             }
         }
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
         if (taskParamDto.getApproveResult()) {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
@@ -157,7 +159,7 @@ public class TaskServiceImpl implements ITaskService {
             //对比变量是否一致
             //保存变化记录的变量集合
             for (FormItemVO formItemVO : formItemVOList) {
-                Object newValue = taskParamDto.getParamMap().get(formItemVO.getId());
+                Object newValue = paramMap.get(formItemVO.getId());
                 Object oldValue = variablesData.get(formItemVO.getId());
                 boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(oldValue,
                         newValue
@@ -190,6 +192,20 @@ public class TaskServiceImpl implements ITaskService {
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
+
+        //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
+        String mainDeptId = MapUtil.getStr(paramMap, ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+        if (StrUtil.isNotBlank(mainDeptId)) {
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(taskResultDto.getProcessInstanceId());
+            String mainDeptIdDb = processInstanceRecord.getMainDeptId();
+            if (StrUtil.isBlank(mainDeptIdDb)) {
+                processInstanceRecordService.lambdaUpdate()
+                        .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
+                        .set(ProcessInstanceRecord::getMainDeptId,mainDeptId)
+                        .update(new ProcessInstanceRecord());
+            }
+        }
+
 
         if (taskParamDto.getApproveResult()) {
             processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.PASS.getValue(), "提交任务");
@@ -629,7 +645,7 @@ public class TaskServiceImpl implements ITaskService {
         }
         taskParamDto.setTargetUserNameList(targetUserNameList);
 
-        R r  = CoreHttpUtil.delAssignee(taskParamDto);
+        R r = CoreHttpUtil.delAssignee(taskParamDto);
 
         if (!r.isOk()) {
             return R.fail(r.getMsg());
@@ -699,7 +715,7 @@ public class TaskServiceImpl implements ITaskService {
 
         //找到任务列表 这里有多个 是因为可能存在转办 委派 这样是同一个执行id 只是不同的人而已
         ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordService.lambdaQuery().eq(ProcessInstanceAssignUserRecord::getExecutionId,
-                executionId)
+                        executionId)
                 .list().get(0);
 
 
@@ -709,7 +725,7 @@ public class TaskServiceImpl implements ITaskService {
                 .eq(ProcessInstanceNodeRecord::getExecutionId, processInstanceAssignUserRecord.getParentExecutionId())
                 .one();
         //如果节点还是在进行中 则应该是从当前节点把任务撤销 不是撤回节点
-        if(processInstanceNodeRecord.getStatus()==ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()){
+        if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()) {
 
             R r = CoreHttpUtil.revokeAtCurrentNode(taskParamDto);
 
@@ -741,9 +757,6 @@ public class TaskServiceImpl implements ITaskService {
         //如果是从网关里撤回，id就是网关id 否则就是节点id
 
 
-
-
-
         //节点的执行id
         List<String> executionIdList = processInstanceNodeRecordList.stream().map(w -> w.getExecutionId()).collect(Collectors.toList());
 
@@ -759,9 +772,9 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setTargetNodeId(processInstanceNodeRecord.getNodeId());
         taskParamDto.setNodeIdList(nodeIdList);
         taskParamDto.setTaskIdList(taskIdList);
-        if(!nodeQueryVO.getContainGateway()){
+        if (!nodeQueryVO.getContainGateway()) {
             taskParamDto.setNodeId(nodeQueryVO.getProcessInstanceNodeRecordList().get(0).getNodeId());
-        }else {
+        } else {
             taskParamDto.setNodeId(nodeQueryVO.getGatewayId());
         }
 
