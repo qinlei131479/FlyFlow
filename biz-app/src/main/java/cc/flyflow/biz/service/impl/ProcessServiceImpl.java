@@ -1,27 +1,25 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
-import cc.flyflow.biz.service.*;
-import cc.flyflow.common.dto.R;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
-import com.baomidou.lock.annotation.Lock4j;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.mapper.ProcessMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.DbUtil;
 import cc.flyflow.biz.vo.ProcessVO;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.lock.annotation.Lock4j;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -124,7 +122,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     @Override
     public R<ProcessVO> getDetail(String flowId) {
         ProcessVO processVO = this.getProcessVO(flowId);
-        if(processVO==null){
+        if (processVO == null) {
             return R.fail("流程不存在");
         }
         return R.success(processVO);
@@ -396,7 +394,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             for (NodeUser nodeUserDto : nodeUserList) {
                 ProcessStarter processStarter = new ProcessStarter();
                 processStarter.setTenantId(TenantUtil.get());
-
+                processStarter.setContainChildrenDept(nodeUserDto.getContainChildrenDept());
                 processStarter.setProcessId(p.getId());
                 processStarter.setFlowId(p.getFlowId());
                 processStarter.setTypeId((nodeUserDto.getId()));

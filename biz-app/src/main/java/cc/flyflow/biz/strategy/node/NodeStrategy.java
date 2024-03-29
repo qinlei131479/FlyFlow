@@ -101,11 +101,10 @@ public interface NodeStrategy {
     /**
      * 构建用户
      *
-     * @param nodeUserList        选项值
-     * @param containChildrenDept 是否包含子级部门
+     * @param nodeUserList 选项值
      * @return
      */
-    default List<NodeFormatUserVo> buildUser(List<NodeUser> nodeUserList, boolean containChildrenDept) {
+    default List<NodeFormatUserVo> buildUser(List<NodeUser> nodeUserList) {
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
         //用户id
         List<String> userIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
@@ -120,19 +119,23 @@ public interface NodeStrategy {
 
             Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
 
-            if (containChildrenDept) {
+            List<String> queryChildrenDeptIdList=new ArrayList<>();
 
-                //包含子级
-                for (String s : deptIdList) {
-                    List<DeptDto> deptDtoList = iRemoteService.queryChildDeptList(s).getData();
-                    for (DeptDto deptDto : deptDtoList) {
-
-                        deptIdSet.add(deptDto.getId());
-
-                    }
-
+            for (NodeUser nodeUser : nodeUserList) {
+                //找出来包含子级的
+                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getKey()) && nodeUser.getContainChildrenDept()) {
+                    queryChildrenDeptIdList.add(nodeUser.getId());
                 }
             }
+
+            Map<String, List<DeptDto>> childrenDeptMap =
+                    iRemoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
+            for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+                Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+                deptIdSet.addAll(collect);
+            }
+
+
             deptIdList.clear();
             deptIdList.addAll(deptIdSet);
 

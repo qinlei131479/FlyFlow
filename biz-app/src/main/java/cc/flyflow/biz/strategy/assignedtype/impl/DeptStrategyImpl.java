@@ -5,6 +5,7 @@ import cc.flyflow.biz.service.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -56,19 +57,19 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
         Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
 
-        Boolean containChildrenDept = node.getContainChildrenDept();
-        if (containChildrenDept != null && containChildrenDept) {
-            //包含子级
-            for (String s : deptIdList) {
-                List<DeptDto> deptDtoList = remoteService.queryChildDeptList(s).getData();
-                for (DeptDto deptDto : deptDtoList) {
 
-                    deptIdSet.add(deptDto.getId());
-
-                }
-
-            }
+        //需要查询下级部门的id集合
+        List<String> queryChildrenDeptIdList =
+                nodeUserList.stream().filter(w -> w.getType().equals(NodeUserTypeEnum.DEPT.getKey()) && w.getContainChildrenDept()).map(NodeUser::getId).collect(Collectors.toList());
+        Map<String, List<DeptDto>> childrenDeptMap =
+                remoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
+        for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+            Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+            deptIdSet.addAll(collect);
         }
+
+
+
         deptIdList.clear();
         deptIdList.addAll(deptIdSet);
 

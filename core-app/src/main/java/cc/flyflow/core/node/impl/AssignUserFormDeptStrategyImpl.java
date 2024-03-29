@@ -57,14 +57,12 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
 
             if (containChildrenDept) {
                 //包含子级
-                for (String s : deptIdList) {
-                    List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(s, tenantId).getData();
-                    for (DeptDto deptDto : deptDtoList) {
+                Map<String, List<DeptDto>> childrenDeptMap = BizHttpUtil.batchQueryChildDeptList(deptIdList, tenantId).getData();
 
-                        deptIdSet.add(deptDto.getId());
 
-                    }
-
+                for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+                    Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+                    deptIdSet.addAll(collect);
                 }
             }
 

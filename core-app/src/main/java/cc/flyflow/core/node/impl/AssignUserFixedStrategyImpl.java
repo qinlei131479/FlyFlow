@@ -14,10 +14,7 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -42,22 +39,27 @@ public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUser
 
         if (CollUtil.isNotEmpty(deptIdList)) {
 
-            Boolean containChildrenDept = node.getContainChildrenDept();
+
 
             Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
 
-            if (containChildrenDept != null && containChildrenDept) {
-                //包含子级
-                for (String s : deptIdList) {
-                    List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(s, tenantId).getData();
-                    for (DeptDto deptDto : deptDtoList) {
+            List<String> queryChildrenDeptIdList=new ArrayList<>();
 
-                        deptIdSet.add(deptDto.getId());
-
-                    }
-
+            for (NodeUser nodeUser : userDtoList) {
+                //找出来包含子级的
+                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getKey()) && nodeUser.getContainChildrenDept()) {
+                    queryChildrenDeptIdList.add(nodeUser.getId());
                 }
             }
+
+
+            Map<String, List<DeptDto>> childrenDeptMap = BizHttpUtil.batchQueryChildDeptList(queryChildrenDeptIdList, tenantId).getData();
+            for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+                Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+                deptIdSet.addAll(collect);
+            }
+
+
 
             deptIdList.clear();
             deptIdList.addAll(deptIdSet);

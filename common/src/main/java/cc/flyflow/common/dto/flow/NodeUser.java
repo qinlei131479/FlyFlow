@@ -20,30 +20,35 @@ public class NodeUser {
     /**
      * 用户id
      */
-    @ApiModelProperty(value = "用户id", position = 1)
+    @ApiModelProperty("用户id")
     private String id;
     /**
      * 用户名称
      */
-    @ApiModelProperty(value = "用户名称", position = 2)
+    @ApiModelProperty("用户名称")
     private String name;
     /**
      * 类型
      */
-    @ApiModelProperty(value = "类型", position = 3)
+    @ApiModelProperty("类型")
     private String type;
     /**
      * 选择
      */
-    @ApiModelProperty(value = "选择", position = 4)
+    @ApiModelProperty("选择")
     private Boolean selected;
 
     /**
      * 头像
      */
-    @ApiModelProperty(value = "头像", position = 5)
+    @ApiModelProperty("头像")
     private String avatar;
 
+    /**
+     * 是否包含下级部门
+     */
+    @ApiModelProperty("是否包含下级部门")
+    private Boolean containChildrenDept = false;
 
 
 }

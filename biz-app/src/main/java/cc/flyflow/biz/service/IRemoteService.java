@@ -105,12 +105,14 @@ public interface IRemoteService {
     R<List<DeptDto>> queryParentDeptList(String deptId);
 
 
+
+
     /**
-     * 获取子级部门集合
-     * @param deptId
+     * 批量获取部门的下级部门
+     * @param deptIdList 部门id集合
      * @return
      */
-    R<List<DeptDto>> queryChildDeptList(String deptId);
+    R<Map<String,List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList);
 
     /**
      * 开始节点事件

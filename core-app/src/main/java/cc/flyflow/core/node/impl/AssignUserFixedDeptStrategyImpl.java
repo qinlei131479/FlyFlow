@@ -1,5 +1,6 @@
 package cc.flyflow.core.node.impl;
 
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
@@ -8,6 +9,7 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -34,10 +36,7 @@ public class AssignUserFixedDeptStrategyImpl implements InitializingBean, Assign
         String deptUserType = node.getDeptUserType();
 
         //是否包含子级部门
-        Boolean containChildrenDept = node.getContainChildrenDept();
-        if (containChildrenDept == null) {
-            containChildrenDept = false;
-        }
+
 
         {
 
@@ -47,17 +46,21 @@ public class AssignUserFixedDeptStrategyImpl implements InitializingBean, Assign
             List<String> deptIdList = nodeUserDtoList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
             Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
 
-            if (containChildrenDept) {
-                //包含子级
-                for (String s : deptIdList) {
-                    List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(s, tenantId).getData();
-                    for (DeptDto deptDto : deptDtoList) {
 
-                        deptIdSet.add(deptDto.getId());
+            List<String> queryChildrenDeptIdList=new ArrayList<>();
 
-                    }
-
+            for (NodeUser nodeUser : nodeUserDtoList) {
+                //找出来包含子级的
+                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getKey()) && nodeUser.getContainChildrenDept()) {
+                    queryChildrenDeptIdList.add(nodeUser.getId());
                 }
+            }
+
+
+            Map<String, List<DeptDto>> childrenDeptMap = BizHttpUtil.batchQueryChildDeptList(queryChildrenDeptIdList, tenantId).getData();
+            for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+                Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+                deptIdSet.addAll(collect);
             }
 
             deptIdList.clear();

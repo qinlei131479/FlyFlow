@@ -51,6 +51,11 @@ public class ProcessStarter  extends BaseEntity {
     @TableField("`data`")
     private String data;
 
+    /**
+     * 是否包含下级部门
+     */
+    @TableField("contain_children_dept")
+    private Boolean containChildrenDept;
 
 
 }

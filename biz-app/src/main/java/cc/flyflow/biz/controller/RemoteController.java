@@ -87,6 +87,7 @@ public class RemoteController {
 
     /**
      * 根据角色id集合和部门id集合查询人员id集合
+     *
      * @param userQueryDto 查询对象  只关注roleIdList和deptIdList即可
      * @return
      */
@@ -193,20 +194,18 @@ public class RemoteController {
 
         return remoteService.queryParentDeptList(deptId);
     }
+
+
     /**
-     * 查询子级部门
+     * 批量获取部门的下级部门
      *
-     * @param deptId
+     * @param deptIdList 部门id集合
      * @return
      */
-    @ApiOperation(value = "查询子级部门", notes = "查询子级部门", httpMethod = "GET")
-    @SneakyThrows
-    @GetMapping("queryChildDeptList")
-    public R<List<DeptDto>> queryChildDeptList(String deptId) {
-
-        return remoteService.queryChildDeptList(deptId);
+    @PostMapping("batchQueryChildDeptList")
+    public R<Map<String, List<DeptDto>>> batchQueryChildDeptList(@RequestBody List<String> deptIdList) {
+        return remoteService.batchQueryChildDeptList(deptIdList);
     }
-
 
     /**
      * 开始节点事件
@@ -222,7 +221,6 @@ public class RemoteController {
     public R startNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
         return remoteService.startNodeEvent(recordParamDto);
     }
-
 
 
     /**
@@ -330,15 +328,18 @@ public class RemoteController {
     public R processEndEvent(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
         return remoteService.processEndEvent(processInstanceParamDto);
     }
+
     /**
      * 变量修改了事件
+     *
      * @param processInstanceVariableDto 流程实例变量对象
      * @return
      */
     @PostMapping("variableUpdatedEvent")
-    public R variableUpdatedEvent(@RequestBody ProcessInstanceVariableDto processInstanceVariableDto){
+    public R variableUpdatedEvent(@RequestBody ProcessInstanceVariableDto processInstanceVariableDto) {
         return remoteService.variableUpdatedEvent(processInstanceVariableDto);
     }
+
     /**
      * 查询流程管理员
      *

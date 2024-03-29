@@ -51,8 +51,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
      */
     @Override
     public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                       List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
-
+                       List<NodeFormatUserVo> nodeFormatUserVoList, Map<String, Object> paramMap) {
 
 
         //表单部门
@@ -72,15 +71,16 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                 Boolean containChildrenDept = node.getContainChildrenDept();
                 if (containChildrenDept != null && containChildrenDept) {
                     //包含子级
-                    for (String s : deptIdList) {
-                        List<DeptDto> deptDtoList = remoteService.queryChildDeptList(s).getData();
-                        for (DeptDto deptDto : deptDtoList) {
 
-                            deptIdSet.add(deptDto.getId());
 
-                        }
-
+                    //需要查询下级部门的id集合
+                    Map<String, List<DeptDto>> childrenDeptMap =
+                            remoteService.batchQueryChildDeptList(deptIdList).getData();
+                    for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+                        Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+                        deptIdSet.addAll(collect);
                     }
+
                 }
                 deptIdList.clear();
                 deptIdList.addAll(deptIdSet);
@@ -106,7 +106,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                             }
                             nodeFormatUserVoList.add(buildUser(aLong));
                         }
-                    } else if(ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)){
+                    } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
                         List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
                         for (DeptDto deptDto : deptDtoList) {
                             List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
@@ -119,7 +119,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                                 nodeFormatUserVoList.add(buildUser(s));
                             }
                         }
-                    } else if(ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)){
+                    } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
 
                         List<NodeUser> roleList = node.getRoleList();
                         List<String> roleIdList =
@@ -129,7 +129,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
 
                         List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
 
-                             for (String s : userIdList) {
+                        for (String s : userIdList) {
                             nodeFormatUserVoList.add(buildUser(s));
 
                         }

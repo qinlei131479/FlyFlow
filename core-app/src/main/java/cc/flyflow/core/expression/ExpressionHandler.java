@@ -663,10 +663,11 @@ public class ExpressionHandler {
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.CONTAIN)) {
             //包含
             Set<String> queryDeptIdSet=new HashSet<>();
-            for (NodeUser nodeUser : nodeUserDtoList) {
-                String deptId = nodeUser.getId();
-                List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId, tenantId).getData();
-                List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+
+            List<String> queryChildrenDeptIdList = nodeUserDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
+            Map<String, List<DeptDto>> childrenDeptMap = BizHttpUtil.batchQueryChildDeptList(queryChildrenDeptIdList, tenantId).getData();
+            for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+                Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
                 queryDeptIdSet.addAll(collect);
             }
 
@@ -678,12 +679,16 @@ public class ExpressionHandler {
         if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_CONTAIN)) {
             //不包含
             Set<String> queryDeptIdSet=new HashSet<>();
-            for (NodeUser nodeUser : nodeUserDtoList) {
-                String deptId = nodeUser.getId();
-                List<DeptDto> deptDtoList = BizHttpUtil.queryChildDeptList(deptId, tenantId).getData();
-                List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+
+
+            List<String> queryChildrenDeptIdList = nodeUserDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
+            Map<String, List<DeptDto>> childrenDeptMap = BizHttpUtil.batchQueryChildDeptList(queryChildrenDeptIdList, tenantId).getData();
+            for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+                Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
                 queryDeptIdSet.addAll(collect);
             }
+
+
             int size = deptIdList.size();
             deptIdList.removeAll(queryDeptIdSet);
             return deptIdList.size() == size;

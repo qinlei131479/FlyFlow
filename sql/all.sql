@@ -344,21 +344,21 @@ CREATE TABLE `process_sub_process`  (
 -- Table structure for process_starter
 -- ----------------------------
 DROP TABLE IF EXISTS `process_starter`;
-CREATE TABLE `process_starter`  (
-                                    `id` bigint NOT NULL COMMENT 'id',
-                                    `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                    `create_time` datetime NOT NULL COMMENT '创建时间',
-                                    `update_time` datetime NOT NULL COMMENT '更新时间',
-                                    `type_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id或者部门id',
-                                    `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 类型 user dept',
-                                    `process_id` bigint NOT NULL COMMENT '流程表id',
-                                    `data` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '数据',
-                                    `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                    `flow_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
-                                    PRIMARY KEY (`id`) USING BTREE,
-                                    INDEX `idx_id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程发起人' ROW_FORMAT = DYNAMIC;
-
+CREATE TABLE `process_starter` (
+                                   `id` bigint NOT NULL COMMENT 'id',
+                                   `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                   `create_time` datetime NOT NULL COMMENT '创建时间',
+                                   `update_time` datetime NOT NULL COMMENT '更新时间',
+                                   `type_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id或者部门id',
+                                   `contain_children_dept` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否包含下级部门',
+                                   `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 类型 user dept',
+                                   `process_id` bigint NOT NULL COMMENT '流程表id',
+                                   `data` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '数据',
+                                   `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                   `flow_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
+                                   PRIMARY KEY (`id`) USING BTREE,
+                                   KEY `idx_id` (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程发起人范围';
 -- ----------------------------
 -- Records of process_starter
 -- ----------------------------

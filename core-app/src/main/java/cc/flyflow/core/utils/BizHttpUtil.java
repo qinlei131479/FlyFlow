@@ -202,15 +202,17 @@ public class BizHttpUtil {
         });
         return r;
     }
+
     /**
-     * 查询子级部门
+     * 批量查询子级部门
      *
-     * @param deptId
+     * @param deptIdList
      * @param tenantId
      */
-    public static R<List<DeptDto>> queryChildDeptList(String deptId, String tenantId) {
-        String s = get("/remote/queryChildDeptList?deptId=" + deptId, tenantId);
-        R<List<DeptDto>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
+    public static R<Map<String, List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList, String tenantId) {
+        String s = post(deptIdList,"/remote/batchQueryChildDeptList" , tenantId);
+        R<Map<String, List<DeptDto>>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Map<String,
+                List<DeptDto>>>>() {
         });
         return r;
     }

@@ -19,6 +19,7 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -60,6 +61,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
     @Resource
     private IProcessStarterService processStarterService;
+
+    @Resource
+    private IRemoteService remoteService;
 
 
     @Resource
@@ -344,8 +348,30 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         existMap.put(process.getId(), true);
                         continue;
                     }
-                    Set<String> deptIdSet =
-                            processStarters.stream().filter(w -> w.getType().equals(NodeUserTypeEnum.DEPT.getKey())).map(w -> w.getTypeId()).collect(Collectors.toSet());
+                    Set<String> deptIdSet = new HashSet<>();
+
+                    //需要查询包含子级的部门id
+                    List<String> queryChildrenDeptIdList=new ArrayList<>();
+                    for (ProcessStarter processStarter : processStarters) {
+                        if (processStarter.getType().equals(NodeUserTypeEnum.DEPT.getKey())) {
+                            deptIdSet.add(processStarter.getTypeId());
+                            //包含下级
+                            if(processStarter.getContainChildrenDept()){
+                                queryChildrenDeptIdList.add(processStarter.getTypeId());
+
+                            }
+                        }
+                    }
+                    Map<String, List<DeptDto>> childrenDeptMap =
+                            remoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
+                    for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+                        Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+                        deptIdSet.addAll(collect);
+                    }
+
+
+
+
 
                     //判断部门交集
                     List<String> userDeptIdList = deptUserService.queryDeptIdList(user.getId());

@@ -36,7 +36,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
     default NodeFormatUserVo buildUser(String userId){
        return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildUser(userId);
     }
-    default List<NodeFormatUserVo>  buildUser( List<NodeUser> nodeUserList,boolean containChildrenDept){
-       return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildUser(nodeUserList,containChildrenDept);
+    default List<NodeFormatUserVo>  buildUser( List<NodeUser> nodeUserList){
+       return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildUser(nodeUserList);
     }
 }

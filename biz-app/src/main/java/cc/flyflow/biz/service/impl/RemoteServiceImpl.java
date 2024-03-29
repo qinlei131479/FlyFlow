@@ -31,10 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -341,18 +338,28 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
 
+
+
     /**
-     * 获取子级部门集合
+     * 批量获取部门的下级部门
      *
-     * @param deptId
+     * @param deptIdList 部门id集合
      * @return
      */
     @Override
-    public R<List<DeptDto>> queryChildDeptList(String deptId) {
+    public R<Map<String, List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList) {
+        Map<String, List<DeptDto>> map=new HashMap<>();
+        if(CollUtil.isEmpty(deptIdList)){
+            return R.success(map);
+        }
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> deptList = DataUtil.selectChildrenByDept(deptId, allDept);
 
-        return R.success(deptList);
+        for (String deptId : deptIdList) {
+            List<DeptDto> deptList = DataUtil.selectChildrenByDept(deptId, allDept);
+            map.put(deptId,deptList);
+        }
+
+        return R.success(map);
     }
 
     /**
