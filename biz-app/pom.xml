@@ -26,7 +26,7 @@
         <dependency>
             <groupId>org.noear</groupId>
             <artifactId>folkmq-transport-java-websocket</artifactId>
-            <version>1.3.2</version>
+            <version>1.4.1</version>
         </dependency>
 
 <!--为了支持jdk17 如果使用jdk17 请引入-->
