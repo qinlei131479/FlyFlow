@@ -859,7 +859,7 @@ public class ExpressionHandler {
             return selectHandler((userValue == null || StrUtil.isBlankIfStr(userValue)) ? new ArrayList<>() :
                             (CollUtil.newArrayList(userValue)),
                     CollUtil.isEmpty(selectValueList) ? null :
-                            selectValueList.stream().map(w -> w.getKey()).collect(Collectors.toList()), symbol);
+                            selectValueList.stream().map(SelectValue::getKey).collect(Collectors.toList()), symbol);
         }
 
         //多选
@@ -870,7 +870,7 @@ public class ExpressionHandler {
             return selectHandler((userValue == null || StrUtil.isBlankIfStr(userValue)) ? new ArrayList<>() :
                             (JsonUtil.parseOriArray(Convert.toStr(userValue))),
                     CollUtil.isEmpty(selectValueList) ? null :
-                            selectValueList.stream().map(w -> w.getKey()).collect(Collectors.toList()), symbol);
+                            selectValueList.stream().map(SelectValue::getKey).collect(Collectors.toList()), symbol);
         }
 
 

@@ -138,7 +138,7 @@ public class ProcessInstanceConstant {
         //系统编码
         public static final String SYS_CODE = "flyflow";
         //发起人
-        public static final String STARTER_USER = "rootUser";
+        public static final String STARTER_USER = "root";
         //发起人节点
         public static final String START_NODE = "root";
         //流程编号

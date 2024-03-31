@@ -147,7 +147,11 @@ public class FormServiceImpl implements IFormService {
         String processInstanceId = taskDto.getProcessInstanceId();
         Long ccId = taskDto.getCcId();
 
+        TaskResultDto taskResultDto = null;
+        if (StrUtil.isNotBlank(taskId)) {
+            taskResultDto = CoreHttpUtil.queryTask(taskId, StpUtil.getLoginIdAsString()).getData();
 
+        }
 
         if (StrUtil.isBlank(flowId)) {
             if (null != (ccId)) {
@@ -155,7 +159,6 @@ public class FormServiceImpl implements IFormService {
                 flowId = processCopy.getFlowId();
                 processInstanceId = processCopy.getProcessInstanceId();
             } else if (StrUtil.isNotBlank(taskId)) {
-                TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
                 flowId = taskResultDto.getFlowId();
                 processInstanceId = taskResultDto.getProcessInstanceId();
             } else if (StrUtil.isNotBlank(processInstanceId)) {
@@ -321,11 +324,10 @@ public class FormServiceImpl implements IFormService {
         }
 
 
-
         Dict set = Dict.create().set("formList", formItemVOList).set("dynamic", dynamic).set("formChangeRecord",
-                formChangeRecordMap).set("selectStartDept",false).set("startUserDeptList",new ArrayList<>());
+                formChangeRecordMap).set("selectStartDept", false).set("startUserDeptList", new ArrayList<>());
         //如果是发起表单 选择当前发起流程的部门
-        if(StrUtil.equals("start",taskDto.getFrom())){
+        if (StrUtil.equals("start", taskDto.getFrom())) {
             String loginIdAsString = StpUtil.getLoginIdAsString();
             UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
             List<String> deptIdList = userDto.getDeptIdList();
@@ -333,10 +335,10 @@ public class FormServiceImpl implements IFormService {
             List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
 
             //说明是重新发起的
-            if(StrUtil.isBlank(processInstanceId)){
-                set.put("startUserDeptList",deptList);
-                set.put("selectStartDept",true);
-            }else{
+            if (StrUtil.isBlank(processInstanceId)) {
+                set.put("startUserDeptList", deptList);
+                set.put("selectStartDept", true);
+            } else {
                 ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
                 String mainDeptId = processInstanceRecord.getMainDeptId();
                 //找出来不同于流程的主部门id
@@ -346,26 +348,23 @@ public class FormServiceImpl implements IFormService {
                 List<DeptDto> eqDeptList =
                         deptList.stream().filter(w -> StrUtil.equals(w.getId(), mainDeptId)).collect(Collectors.toList());
                 eqDeptList.addAll(neDeptList);
-                set.put("startUserDeptList",eqDeptList);
-                set.put("selectStartDept",true);
+                set.put("startUserDeptList", eqDeptList);
+                set.put("selectStartDept", true);
 
             }
 
-        }else if(StrUtil.isNotBlank(processInstanceId)){
-
-
-
+        } else if (StrUtil.isNotBlank(processInstanceId) && StrUtil.isNotBlank(taskId) && taskResultDto.getCurrentTask()) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
             String mainDeptId = processInstanceRecord.getMainDeptId();
-            if(StrUtil.isBlank(mainDeptId)){
-                set.put("selectStartDept",true);
+            if (StrUtil.isBlank(mainDeptId)) {
+                set.put("selectStartDept", true);
 
                 String loginIdAsString = StpUtil.getLoginIdAsString();
                 UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
                 List<String> deptIdList = userDto.getDeptIdList();
 
                 List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
-                set.put("startUserDeptList",deptList);
+                set.put("startUserDeptList", deptList);
             }
 
         }
@@ -546,7 +545,6 @@ public class FormServiceImpl implements IFormService {
     private List<FormItemVO> getStartedProcessInstanceFormList(String processInstanceId) {
 
 
-
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
 
@@ -603,8 +601,6 @@ public class FormServiceImpl implements IFormService {
 
         String processInstanceId = taskResultDto.getProcessInstanceId();
         Process oaForms = processService.getByFlowId(flowId);
-
-
 
 
         //变量
@@ -854,7 +850,7 @@ public class FormServiceImpl implements IFormService {
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
                 List<String> deptIdList = user.getDeptIdList();
                 List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
-                List<NodeUser> nodeUserList=new ArrayList<>();
+                List<NodeUser> nodeUserList = new ArrayList<>();
                 for (DeptDto deptDto : deptList) {
                     NodeUser nodeUserDto = new NodeUser();
                     nodeUserDto.setId(String.valueOf(deptDto.getId()));
@@ -867,7 +863,7 @@ public class FormServiceImpl implements IFormService {
                 formItemVOProps.setValue(nodeUserList);
 
 
-                if(StrUtil.equals(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType())){
+                if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType())) {
                     //单部门
                     formItemVOProps.setValue(CollUtil.newArrayList(nodeUserList.get(0)));
 
