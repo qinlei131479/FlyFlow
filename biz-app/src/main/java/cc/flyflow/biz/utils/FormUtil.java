@@ -1,6 +1,11 @@
 package cc.flyflow.biz.utils;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
@@ -163,6 +168,12 @@ public class FormUtil {
                 //先处理流程变量
                 Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
                 p.putAll(data);
+            }else{
+                String userId = StpUtil.getLoginIdAsString();
+                UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+                NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
+                paramMap.put(ProcessInstanceConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
+
             }
             //再存储实时变量
             p.putAll(paramMap);

@@ -57,9 +57,7 @@ public class MqQueue {
 
     @SneakyThrows
     public static void send(Object o, String url, String tenantId, String processInstanceId) {
-        if (StrUtil.isBlank(processInstanceId)) {
-            log.info("请求地址：{} processInstanceId empty 参数:{}", url, JsonUtil.toJSONString(o));
-        }
+
 
         synchronized (processInstanceId.intern()) {
 
