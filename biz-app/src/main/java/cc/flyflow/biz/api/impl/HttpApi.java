@@ -8,6 +8,7 @@ import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.lang.Dict;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -20,6 +21,9 @@ import java.util.Map;
 @Service
 @Slf4j
 public class HttpApi implements ApiStrategy, InitializingBean {
+    @Value("${login.captcha}")
+    private Boolean captcha;
+
     /**
      * 账号密码登录
      *
@@ -191,6 +195,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
         LoginUrlDto loginUrlDto = new LoginUrlDto();
         loginUrlDto.setInnerUrl(true);
         loginUrlDto.setUrl("/aplogin");
+        loginUrlDto.setCaptcha(captcha);
         return loginUrlDto;
     }
 

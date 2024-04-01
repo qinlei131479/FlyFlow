@@ -3,7 +3,6 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.SecurityConstants;
 import cc.flyflow.biz.service.ILoginService;
-import cc.flyflow.biz.service.IUserService;
 import cc.flyflow.biz.utils.DingTalkHttpUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.LoginPlatEnum;
@@ -16,6 +15,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.useragent.UserAgent;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -27,8 +27,8 @@ import java.util.Map;
 public class LoginServiceImpl implements ILoginService {
 
 
-    @Resource
-    private IUserService userService;
+    @Value("${login.captcha}")
+    private Boolean captcha;
 
     @Resource
     private RedisTemplate redisTemplate;
@@ -65,17 +65,22 @@ public class LoginServiceImpl implements ILoginService {
      * @return
      */
     private R loginAtWeb(UserBizVO userBizVO, LoginPlatEnum platform) {
-        Object cacheVerifyCode =
-                redisTemplate.opsForValue().get(SecurityConstants.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());
-        if (cacheVerifyCode == null) {
-            return R.fail("验证码错误");
-        } else {
-            // 验证码比对
-            if (!StrUtil.equals(userBizVO.getVerifyCode(), Convert.toStr(cacheVerifyCode))) {
-                return R.fail("验证码错误");
 
+        if (captcha) {
+            //是否开启了验证码
+            Object cacheVerifyCode =
+                    redisTemplate.opsForValue().get(SecurityConstants.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());
+            if (cacheVerifyCode == null) {
+                return R.fail("验证码错误");
+            } else {
+                // 验证码比对
+                if (!StrUtil.equals(userBizVO.getVerifyCode(), Convert.toStr(cacheVerifyCode))) {
+                    return R.fail("验证码错误");
+
+                }
             }
         }
+
 
         String phone = userBizVO.getPhone();
         String password = userBizVO.getPassword();
@@ -182,8 +187,6 @@ public class LoginServiceImpl implements ILoginService {
         return R.success(ApiStrategyFactory.getStrategy().getLoginParam(paramMap));
 
     }
-
-
 
 
 }

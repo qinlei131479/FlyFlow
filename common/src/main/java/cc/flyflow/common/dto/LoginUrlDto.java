@@ -16,12 +16,18 @@ public class LoginUrlDto {
     /**
      * 是否是内部地址  如果是内部地址，如下url类似于 /page/a 否则就是完整的http请求
      */
-    @ApiModelProperty(value = "是否是内部地址  如果是内部地址，如下url类似于 /page/a 否则就是完整的http请求", position = 1)
+    @ApiModelProperty("是否是内部地址  如果是内部地址，如下url类似于 /page/a 否则就是完整的http请求")
     private Boolean innerUrl;
     /**
      * 登录地址
      */
-    @ApiModelProperty(value = "登录地址", position = 2)
+    @ApiModelProperty("登录地址")
     private String url;
+    /**
+     * 是否开启验证码
+     * 默认开启的
+     */
+    @ApiModelProperty("是否开启验证码 默认开启的")
+    private Boolean captcha = true;
 
 }

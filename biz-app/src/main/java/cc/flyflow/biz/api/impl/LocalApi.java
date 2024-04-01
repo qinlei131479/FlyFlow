@@ -15,6 +15,7 @@ import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.util.encrypt.MD5Util;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -47,6 +48,9 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private IUserService userService;
     @Resource
     private IDeptUserService deptUserService;
+
+    @Value("${login.captcha}")
+    private Boolean captcha;
 
     /**
      * 账号密码登录
@@ -296,7 +300,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public LoginUrlDto getLoginUrl() {
-        return LoginUrlDto.builder().innerUrl(true).url("/aplogin").build();
+        return LoginUrlDto.builder().innerUrl(true).url("/aplogin").captcha(captcha).build();
     }
 
     /**

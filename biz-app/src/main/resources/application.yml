@@ -126,3 +126,7 @@ folkMq:
   ## 客户端连接账号密码 在docker部署的时候设置的
   ak: flyflow
   sk: hhflyflow
+
+##账号密码登录页面：是否开启验证码
+login:
+  captcha: false
