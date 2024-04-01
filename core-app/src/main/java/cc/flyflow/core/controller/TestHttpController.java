@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 
-@RestController
+//@RestController
 @RequestMapping("test/http")
 public class TestHttpController {
 

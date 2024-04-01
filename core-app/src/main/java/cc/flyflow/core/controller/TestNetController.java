@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  * @description
  * @date 2023-07-07 15:27
  */
-@RestController
+//@RestController
 @RequestMapping("test/net")
 public class TestNetController {
 

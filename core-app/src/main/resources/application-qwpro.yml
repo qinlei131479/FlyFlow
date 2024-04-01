@@ -20,14 +20,4 @@ biz:
   url: http://127.0.0.1:26870
 
 
-## folkmq 配置 folkmq详细使用 https://folkmq.noear.org/article/692
-folkMq:
-  ##url
-  url: folkmq:ws://tencent:18602
-  ## 名称
-  name: flyflowQW
-  ##队列主题
-  topic: topicQW
-  ##启动docker容器的ak 和 sk
-  ak: flyflowp
-  sk: hhflyflowp
+

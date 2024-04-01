@@ -30,15 +30,3 @@ api:
   ori: local
 
 
-
-## folkmq 配置 folkmq详细使用 https://folkmq.noear.org/article/692
-folkMq:
-  ##url
-  url: folkmq:ws://127.0.0.1:18602
-  ## 名称
-  name: flyflowPro
-  ##队列主题
-  topic: topicPro
-  ##启动docker容器的ak 和 sk
-  ak: flyflowp
-  sk: hhflyflowp
