@@ -91,6 +91,10 @@ public class RemoteController {
      * @param userQueryDto 查询对象  只关注roleIdList和deptIdList即可
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "UserQueryDto", name = "userQueryDto", value = "查询对象 只关注roleIdList和deptIdList即可", required = true)
+    })
+    @ApiOperation(value = "根据角色id集合和部门id集合查询人员id集合", notes = "根据角色id集合和部门id集合查询人员id集合", httpMethod = "POST")
     @PostMapping("queryUserIdListByRoleIdListAndDeptIdList")
     public R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(@RequestBody UserQueryDto userQueryDto) {
         return remoteService.queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
@@ -202,6 +206,10 @@ public class RemoteController {
      * @param deptIdList 部门id集合
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "List<String>", name = "deptIdList", value = "部门id集合", required = true)
+    })
+    @ApiOperation(value = "批量获取部门的下级部门", notes = "批量获取部门的下级部门", httpMethod = "POST")
     @PostMapping("batchQueryChildDeptList")
     public R<Map<String, List<DeptDto>>> batchQueryChildDeptList(@RequestBody List<String> deptIdList) {
         return remoteService.batchQueryChildDeptList(deptIdList);
@@ -335,6 +343,10 @@ public class RemoteController {
      * @param processInstanceVariableDto 流程实例变量对象
      * @return
      */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceVariableDto", name = "processInstanceVariableDto", value = "流程实例变量对象", required = true)
+    })
+    @ApiOperation(value = "变量修改了事件", notes = "变量修改了事件", httpMethod = "POST")
     @PostMapping("variableUpdatedEvent")
     public R variableUpdatedEvent(@RequestBody ProcessInstanceVariableDto processInstanceVariableDto) {
         return remoteService.variableUpdatedEvent(processInstanceVariableDto);
@@ -389,6 +401,20 @@ public class RemoteController {
     @PostMapping("saveNodeData")
     public R saveNodeData(@RequestBody ProcessNodeDataDto processNodeDataDto) {
         return remoteService.saveNodeData(processNodeDataDto);
+    }
+
+    /**
+     * 保存执行数据
+     * @param processInstanceExecutionDto
+     * @return
+     */
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceExecutionDto", name = "processInstanceExecutionDto", value = "", required = true)
+    })
+    @ApiOperation(value = "保存执行数据", notes = "保存执行数据", httpMethod = "POST")
+    @PostMapping("saveExecution")
+    public R saveExecution(@RequestBody ProcessInstanceExecutionDto processInstanceExecutionDto) {
+        return remoteService.saveExecution(processInstanceExecutionDto);
     }
 
     /**

@@ -3,6 +3,7 @@ package cc.flyflow.core.listeners.event_listener_impl;
 import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
+import cc.flyflow.common.dto.ProcessInstanceExecutionDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Listener;
 import cc.flyflow.common.dto.flow.Node;
@@ -95,6 +96,14 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
         BizHttpUtil.createTaskEvent(processInstanceAssignUserRecordParamDto);
 
+        //保存执行信息
+        ProcessInstanceExecutionDto processInstanceExecutionDto = new ProcessInstanceExecutionDto();
+        processInstanceExecutionDto.setExecutionId(executionId);
+        processInstanceExecutionDto.setParentIdExecutionId(parentExecutionId);
+        processInstanceExecutionDto.setProcessInstanceId(processInstanceId);
+        processInstanceExecutionDto.setNodeId(nodeId);
+        processInstanceExecutionDto.setTenantId(tenantId);
+        BizHttpUtil.saveExecution(processInstanceExecutionDto);
 
         //待办消息
 

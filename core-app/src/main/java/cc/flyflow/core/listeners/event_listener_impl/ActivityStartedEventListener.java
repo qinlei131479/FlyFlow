@@ -48,7 +48,8 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         if (parent != null && parent.isMultiInstanceRoot()) {
             //上级是多实例
         } else {
-            saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId);
+            saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
+                    execution.getParentId());
         }
 
 

@@ -64,6 +64,9 @@ public class RemoteServiceImpl implements IRemoteService {
     @Resource
     private IMessageService messageService;
 
+    @Resource
+    private IProcessInstanceExecutionService processInstanceExecutionService;
+
     /**
      * 根据用户id查询角色id集合
      *
@@ -629,5 +632,22 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<String> getNodeData(String flowId, String nodeId) {
         return processNodeDataService.getNodeData(flowId, nodeId);
+    }
+
+    /**
+     * 保存执行数据
+     *
+     * @param processInstanceExecutionDto
+     * @return
+     */
+    @Override
+    public R saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto) {
+
+        ProcessInstanceExecution entity = BeanUtil.copyProperties(processInstanceExecutionDto,
+                ProcessInstanceExecution.class);
+
+        processInstanceExecutionService.save(entity);
+
+        return R.success();
     }
 }

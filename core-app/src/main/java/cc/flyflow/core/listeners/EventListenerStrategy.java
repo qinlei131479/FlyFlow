@@ -1,5 +1,6 @@
 package cc.flyflow.core.listeners;
 
+import cc.flyflow.common.dto.ProcessInstanceExecutionDto;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
@@ -46,7 +47,8 @@ public interface EventListenerStrategy {
 
 
     default void saveStartEventContent(String flowId, String processInstanceId,
-                                       String activityId, String activityName, String executionId,String tenantId) {
+                                       String activityId, String activityName, String executionId,String tenantId,
+                                       String parentExecutionId) {
 
 
 
@@ -94,6 +96,14 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto);
 
+        //保存执行信息
+        ProcessInstanceExecutionDto processInstanceExecutionDto = new ProcessInstanceExecutionDto();
+        processInstanceExecutionDto.setExecutionId(executionId);
+        processInstanceExecutionDto.setParentIdExecutionId(parentExecutionId);
+        processInstanceExecutionDto.setProcessInstanceId(processInstanceId);
+        processInstanceExecutionDto.setNodeId(activityId);
+        processInstanceExecutionDto.setTenantId(tenantId);
+        BizHttpUtil.saveExecution(processInstanceExecutionDto);
         StaticLog.info("节点开始了： {} {}  {} ",flowId,executionId,activityName);
 
 

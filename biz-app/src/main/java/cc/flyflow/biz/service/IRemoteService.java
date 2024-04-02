@@ -220,4 +220,11 @@ public interface IRemoteService {
      * @return
      */
     R<String> getNodeData(String flowId,String nodeId);
+
+    /**
+     * 保存执行数据
+     * @param processInstanceExecutionDto
+     * @return
+     */
+    R saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto);
 }

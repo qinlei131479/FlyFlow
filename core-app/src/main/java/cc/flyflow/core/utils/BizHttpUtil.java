@@ -364,4 +364,20 @@ public class BizHttpUtil {
         return JsonUtil.parseObject(post,R.class);
 
     }
+
+
+    /**
+     *  保存执行信息
+     *
+     * @param processInstanceExecutionDto
+     * @return
+     */
+    public static R saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto) {
+        String post = post(processInstanceExecutionDto, "/remote/saveExecution",
+                processInstanceExecutionDto.getTenantId());
+        return JsonUtil.parseObject(post,R.class);
+
+    }
+
+
 }

@@ -45,7 +45,7 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
 
 
         saveStartEventContent(flowId, processInstanceId, activityId, activityName,
-                flowableActivityEvent.getExecutionId(), tenantId);
+                flowableActivityEvent.getExecutionId(), tenantId, execution.getParentId());
 
     }
 
