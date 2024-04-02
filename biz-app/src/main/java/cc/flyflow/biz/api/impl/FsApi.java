@@ -1,8 +1,7 @@
 package cc.flyflow.biz.api.impl;
 
-import cc.flyflow.biz.utils.DingTalkHttpUtil;
-import cc.flyflow.biz.utils.FsHttpUtil;
 import cc.flyflow.biz.api.ApiStrategy;
+import cc.flyflow.biz.utils.FsHttpUtil;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
@@ -43,7 +42,7 @@ public class FsApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
-        String post = DingTalkHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
+        String post = FsHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
     }

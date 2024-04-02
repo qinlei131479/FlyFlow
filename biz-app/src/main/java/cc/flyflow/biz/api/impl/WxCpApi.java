@@ -1,7 +1,6 @@
 package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
-import cc.flyflow.biz.utils.DingTalkHttpUtil;
 import cc.flyflow.biz.utils.WxCpHttpUtil;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
@@ -43,7 +42,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
-        String post = DingTalkHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
+        String post = WxCpHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
     }
