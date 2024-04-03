@@ -1,16 +1,15 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.utils.FormUtil;
+import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson2.JSONObject;
-import cc.flyflow.biz.form.FormStrategy;
-import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.utils.JsonUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -105,7 +104,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             return null;
         }
 
-        List<JSONObject> jsonArray = JsonUtil.parseArray(JsonUtil.toJSONString(value));
+        List<Map<Object, Object>> jsonArray = JsonUtil.parseArray(JsonUtil.toJSONString(value));
 
         Object oriForm = formItemVO.getProps().getOriForm();
 
@@ -113,7 +112,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
         List<List<Dict>> list=new ArrayList();
 
-        for (JSONObject map : jsonArray) {
+        for (Map map : jsonArray) {
             List<Dict> l=new ArrayList();
 
             List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);

@@ -1,10 +1,5 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.core.node.NodeDataStoreFactory;
-import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.extra.spring.SpringUtil;
-import com.alibaba.fastjson2.JSONObject;
 import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.constants.NodeExpireSettingTypeEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
@@ -14,6 +9,11 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowNode;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -69,8 +69,8 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
 
         //定时器的节点id
         String jobHandlerConfiguration = jobEntity.getJobHandlerConfiguration();
-        JSONObject jsonObject = JsonUtil.parseObject(jobHandlerConfiguration);
-        String activityId = jsonObject.getString("activityId");
+        Map<Object, Object> jsonObject = JsonUtil.parseObject(jobHandlerConfiguration);
+        String activityId = MapUtil.getStr(jsonObject,"activityId");
 
         FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
 

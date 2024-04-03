@@ -1,13 +1,12 @@
 package cc.flyflow.core.servicetask;
 
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
-import com.alibaba.fastjson2.JSONObject;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionResultStrategyFactory;
 import cc.flyflow.core.node.NodeDataStoreFactory;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import liquibase.repackaged.org.apache.commons.collections4.MapUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -94,9 +93,9 @@ public class RouteServiceTask implements JavaDelegate {
         if (MapUtils.isNotEmpty(params)) {
             params.forEach((k, v) -> {
                 if (v instanceof ObjectNode) {
-                    JSONObject jsonObject = JSONObject.parseObject(v.toString());
-                    Map<String, Object> vs = new HashMap<>();
-                    for (String objkey : jsonObject.keySet()) {
+                    Map<Object, Object> jsonObject = JsonUtil.parseObject(v.toString());
+                    Map<Object, Object> vs = new HashMap<>();
+                    for (Object objkey : jsonObject.keySet()) {
                         vs.put(objkey, jsonObject.get(objkey));
                     }
                     context.setVariable(k, factory.createValueExpression(vs, Map.class));

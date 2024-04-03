@@ -1,15 +1,9 @@
 package cc.flyflow.biz.utils;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.net.URLDecoder;
-import cn.hutool.core.text.StrBuilder;
-import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson2.JSONObject;
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.vo.PrintDataResultVO;
 import cc.flyflow.common.constants.ApproveResultEnum;
@@ -17,6 +11,12 @@ import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.net.URLDecoder;
+import cn.hutool.core.text.StrBuilder;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -54,8 +54,8 @@ public class PrintUtil {
             Elements mention = doc.getElementsByAttributeValue("data-w-e-type", "mention");
             for (Element element : mention) {
                 String attr = element.attr("data-info");
-                JSONObject jsonObject = JsonUtil.parseObject(URLDecoder.decode(attr, Charset.defaultCharset()));
-                String id = jsonObject.getString("id");
+                Map<Object, Object> jsonObject = JsonUtil.parseObject(URLDecoder.decode(attr, Charset.defaultCharset()));
+                String id = MapUtil.getStr(jsonObject,"id");
                 String printData = getPrintData(id, userDto, starterUserDto, deptDtoList, processInstanceRecord, process);
                 if (printData == null) {
                     printData = "";
@@ -134,12 +134,12 @@ public class PrintUtil {
         if(formItemVO==null){
             return "";
         }
-        Map<String, Object> paramMap=new HashMap<>();
+        Map<Object, Object> paramMap=new HashMap<>();
         //表单数据
         if(processInstanceRecord.getStatus()!= ProcessInstanceRecordStatusEnum.JXZ.getCode()){
             //不是进行中的
             String formData = processInstanceRecord.getFormData();
-            JSONObject jsonObject = JsonUtil.parseObject(formData);
+            Map<Object, Object> jsonObject = JsonUtil.parseObject(formData);
             paramMap.putAll(jsonObject);
         }else{
             Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceRecord.getProcessInstanceId()).getData();

@@ -31,7 +31,6 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.alibaba.fastjson2.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -459,7 +458,7 @@ public class FormServiceImpl implements IFormService {
         if (StrUtil.isBlank(result)) {
             throw new BusinessException("网络请求异常");
         }
-        JSONObject jsonObject = JsonUtil.parseObject(result);
+        Map<Object, Object> jsonObject = JsonUtil.parseObject(result);
         if (jsonObject.isEmpty()) {
             return;
         }
