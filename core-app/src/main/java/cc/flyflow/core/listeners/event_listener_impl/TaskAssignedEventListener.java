@@ -103,6 +103,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceExecutionDto.setProcessInstanceId(processInstanceId);
         processInstanceExecutionDto.setNodeId(nodeId);
         processInstanceExecutionDto.setTenantId(tenantId);
+        processInstanceExecutionDto.setFlowId(flowId);
         BizHttpUtil.saveExecution(processInstanceExecutionDto);
 
         //待办消息

@@ -191,21 +191,23 @@ public class BaseServiceImpl implements IBaseService {
 
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
 
-            if(StrUtil.isNotBlank(taskId)){
+            if (StrUtil.isNotBlank(taskId)) {
                 TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
-                flowId=taskResultDto.getFlowId();
-                processInstanceId=taskResultDto.getProcessInstanceId();
-            }else if(StrUtil.isNotBlank(ccId)){
+                flowId = taskResultDto.getFlowId();
+                processInstanceId = taskResultDto.getProcessInstanceId();
+            } else if (StrUtil.isNotBlank(ccId)) {
                 ProcessInstanceCopy copy = processCopyService.getById(ccId);
 
-                flowId=copy.getFlowId();
-                processInstanceId=copy.getProcessInstanceId();
+                flowId = copy.getFlowId();
+                processInstanceId = copy.getProcessInstanceId();
             }
 
         }
+        if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+            flowId = processInstanceRecord.getFlowId();
+        }
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
-
-
             return R.success(new ArrayList<>());
         }
 
@@ -385,8 +387,6 @@ public class BaseServiceImpl implements IBaseService {
         }
 
 
-
-
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
         String starterUserId = processInstanceRecord.getUserId();
@@ -480,12 +480,11 @@ public class BaseServiceImpl implements IBaseService {
     public R<PrintDataResultVO> queryPrintData(String processInstanceId) {
 
 
-
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId);
-       // List<String> deptIdList = starterUser.getDeptIdList();
+        // List<String> deptIdList = starterUser.getDeptIdList();
 
 
         //处理部门

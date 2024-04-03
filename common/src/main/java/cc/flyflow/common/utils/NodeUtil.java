@@ -1,6 +1,7 @@
 package cc.flyflow.common.utils;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.constants.NodeTypeEnum;
@@ -147,6 +148,32 @@ public class NodeUtil {
         }
 
         handleInclusiveGatewayAsLine(childNode, gatewayNodeId, executionId, processInstanceNodeRecordParamDtoList);
+
+    }
+
+    /**
+     * 标记所有的子级节点 显示
+     * @param node
+     */
+    public static void setChildNodeRemarkdNodeShow(Node node){
+        if (!isNode(node)) {
+            return;
+        }
+        node.setRemarkedAtNodeShow(true);
+        Integer type = node.getType();
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+
+            //条件分支
+            List<Node> branchs = node.getConditionNodes();
+            for (Node branch : branchs) {
+                setChildNodeRemarkdNodeShow(branch);
+
+
+            }
+        }
+        Node childNode = node.getChildNode();
+        setChildNodeRemarkdNodeShow(childNode);
 
     }
 
@@ -560,20 +587,31 @@ public class NodeUtil {
      *
      * @param rootNode 根节点
      * @param parentId 上级节点id
-     * @param c
+     * @param currentNode 当前节点
+     * @param revoked
      */
-    public static void handleChildrenAfterJump(Node rootNode, String parentId, Node c) {
+    public static void handleChildrenAfterJump(Node rootNode, String parentId, Node currentNode, boolean revoked) {
         if (!isNode(rootNode)) {
             return;
         }
         Node childNode = rootNode.getChildNode();
 
 
-        if (((StrUtil.contains(parentId, rootNode.getId()) &&
-                StrUtil.startWith(parentId, ProcessInstanceConstant.VariableKey.START_NODE)
-        ) || (StrUtil.equals(parentId, rootNode.getId()))) && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
-            rootNode.setChildNode(c);
-            Node finalChildrenNode = getFinalChildrenNode(c);
+        //不是被标记的 （是root节点 或者节点id完全一致）
+        if (!(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false)) && (
+                (StrUtil.contains(parentId, rootNode.getId()) &&
+                        StrUtil.startWith(parentId, ProcessInstanceConstant.VariableKey.START_NODE)
+                )
+                        ||
+                        (StrUtil.equals(parentId, rootNode.getId()))) && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
+            if(revoked){
+                //如果是撤回 则需要将c下面的所有节点标记getChildrenNodeList()
+                setChildNodeRemarkdNodeShow(rootNode);
+               // c.setChildNode(null);
+               // c.setConditionNodes(new ArrayList<>());
+            }
+            rootNode.setChildNode(currentNode);
+            Node finalChildrenNode = getFinalChildrenNode(currentNode);
             if (finalChildrenNode.getType().intValue() != NodeTypeEnum.END.getValue()) {
                 finalChildrenNode.setChildNode(childNode);
             }
@@ -590,13 +628,13 @@ public class NodeUtil {
             for (Node branch : branchs) {
 
                 Node children = branch.getChildNode();
-                handleChildrenAfterJump(children, parentId, c);
+                handleChildrenAfterJump(children, parentId, currentNode, revoked);
 
             }
 
         }
 
-        handleChildrenAfterJump(childNode, parentId, c);
+        handleChildrenAfterJump(childNode, parentId, currentNode, revoked);
 
     }
 

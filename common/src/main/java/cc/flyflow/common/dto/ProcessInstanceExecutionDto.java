@@ -26,6 +26,10 @@ public class ProcessInstanceExecutionDto {
      * 实例id
      */
     private String processInstanceId;
+    /**
+     * 流程id
+     */
+    private String flowId;
 
     /**
      * 节点id

@@ -66,6 +66,10 @@ public class NodeFormatUtil {
 
         //默认未开始
         nodeShowVo.setStatus(ProcessInstanceNodeRecordStatusEnum.WKS.getCode());
+        if(StrUtil.isBlank(node.getExecutionId())&&node.isRemarkedAtNodeShow()){
+            //这是针对的撤回的 主要是从分支里撤回的
+            nodeShowVo.setStatus(ProcessInstanceNodeRecordStatusEnum.YCX.getCode());
+        }
 
 
         //执行id

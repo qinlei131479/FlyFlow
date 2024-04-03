@@ -5,6 +5,7 @@ import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessService;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -45,7 +46,7 @@ public class NodeUtil {
             return;
         }
 
-        if ((((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId,
+        if ((!Convert.toBool(node.isRemarkedAtNodeShow(),false))&&(((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId,
                 ProcessInstanceConstant.VariableKey.START_NODE)) ||
                 (StrUtil.equals(nodeId, node.getId()))) && StrUtil.isBlank(node.getExecutionId()))) {
             node.setExecutionId(executionId);

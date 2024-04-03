@@ -103,6 +103,7 @@ public interface EventListenerStrategy {
         processInstanceExecutionDto.setProcessInstanceId(processInstanceId);
         processInstanceExecutionDto.setNodeId(activityId);
         processInstanceExecutionDto.setTenantId(tenantId);
+        processInstanceExecutionDto.setFlowId(flowId);
         BizHttpUtil.saveExecution(processInstanceExecutionDto);
         StaticLog.info("节点开始了： {} {}  {} ",flowId,executionId,activityName);
 

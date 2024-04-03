@@ -16,7 +16,7 @@ import java.util.Map;
  */
 @ApiModel(description = "节点对象")
 @Data
-public class Node  implements Cloneable, Serializable {
+public class Node implements Cloneable, Serializable {
     /**
      * 节点唯一id
      */
@@ -188,7 +188,7 @@ public class Node  implements Cloneable, Serializable {
      * 表单权限
      */
     @ApiModelProperty("表单权限")
-    private Map<String,String> formPerms;
+    private Map<String, String> formPerms;
     /**
      * 没有人时处理方式
      */
@@ -315,7 +315,6 @@ public class Node  implements Cloneable, Serializable {
     private Integer signType;
 
 
-
     /**
      * 是否可以拒签---签署合同
      */
@@ -340,5 +339,9 @@ public class Node  implements Cloneable, Serializable {
     @ApiModelProperty("监听器")
     private Listener listener;
 
+    /**
+     * 在渲染流程节点显示是，如果是true表示被标记了 不能再次被标记，即使没有执行id
+     */
+    private boolean remarkedAtNodeShow = false;
 
 }
