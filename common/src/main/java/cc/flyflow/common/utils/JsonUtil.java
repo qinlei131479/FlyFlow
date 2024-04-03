@@ -2,12 +2,12 @@ package cc.flyflow.common.utils;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
-import com.fasterxml.jackson.databind.DeserializationFeature;
+import cn.hutool.extra.spring.SpringUtil;
+import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -33,16 +33,10 @@ public class JsonUtil {
     public static <T> List<T> parseArray(String json, Class<T> tClass) {
         ObjectMapper objectMapper =buildObjectWrapper();
 
-        List list = objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List>() {
-        });
+        JavaType javaType = objectMapper.getTypeFactory().constructParametricType(List.class, tClass);
 
-        List tList=new ArrayList();
-        for (Object o : list) {
-            String jsonString = toJSONString(o);
-            T t = parseObject(jsonString, tClass);
-            tList.add(t);
-        }
-        return tList;
+        List list = objectMapper.readValue(json, javaType);
+        return list;
 
     }
 
@@ -86,9 +80,7 @@ public class JsonUtil {
     }
 
     private static ObjectMapper buildObjectWrapper(){
-        ObjectMapper objectMapper =new ObjectMapper();
-
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,false);
+        ObjectMapper objectMapper = SpringUtil.getBean(ObjectMapper.class);
         return objectMapper;
     }
 
