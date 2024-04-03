@@ -104,7 +104,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             return null;
         }
 
-        List<Map<Object, Object>> jsonArray = JsonUtil.parseArray(JsonUtil.toJSONString(value));
+        List<Map<Object, Object>> jsonArray = JsonUtil.parseArrayOfMap(JsonUtil.toJSONString(value));
 
         Object oriForm = formItemVO.getProps().getOriForm();
 

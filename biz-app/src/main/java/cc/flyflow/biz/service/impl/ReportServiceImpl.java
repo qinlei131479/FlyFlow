@@ -124,7 +124,7 @@ public class ReportServiceImpl implements IReportService {
                     }
                     Object v = row.get(formItemVO.getId());
                     List<Map<Object,Object>> jsonArray = v == null ? new ArrayList<>() :
-                            (v instanceof String ? JsonUtil.parseArray(v.toString()) : JsonUtil.parseArray(JsonUtil.toJSONString(v)));
+                            (v instanceof String ? JsonUtil.parseArrayOfMap(v.toString()) : JsonUtil.parseArrayOfMap(JsonUtil.toJSONString(v)));
 
                     int subIndex = 1;
                     for (Map<Object,Object> jsonObject : jsonArray) {

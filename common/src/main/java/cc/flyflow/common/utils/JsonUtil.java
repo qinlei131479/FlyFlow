@@ -43,12 +43,12 @@ public class JsonUtil {
             tList.add(t);
         }
         return tList;
-//        return JSON.parseArray(json, tClass);
+
     }
 
     @SneakyThrows
-    public static List<Map<Object,Object>> parseArray(String json) {
-//        return JSON.parseArray(json, JSONObject.class);
+    public static List<Map<Object,Object>> parseArrayOfMap(String json) {
+
         ObjectMapper objectMapper =buildObjectWrapper();
 
         return objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List<Map<Object,Object>>>() {
@@ -58,9 +58,6 @@ public class JsonUtil {
     @SneakyThrows
     public static List<Object> parseOriArray(String json) {
         ObjectMapper objectMapper =buildObjectWrapper();
-
-//
-//        return JSON.parseArray(json);
 
         return objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {
         });
@@ -76,7 +73,6 @@ public class JsonUtil {
 
         return objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<Map<Object,Object>>() {
         });
-       // return JSON.parseObject(json);
     }
 
     @SneakyThrows
@@ -84,7 +80,6 @@ public class JsonUtil {
         if (StrUtil.isBlank(json)) {
             return null;
         }
-//        return JSON.parseObject(json, tClass);
         ObjectMapper objectMapper =buildObjectWrapper();
 
         return objectMapper.readValue(json,tClass);
@@ -106,7 +101,6 @@ public class JsonUtil {
 
         return objectMapper.readValue(json, tTypeReference);
 
-//        return JSON.parseObject(json, tTypeReference);
     }
 
     /**
