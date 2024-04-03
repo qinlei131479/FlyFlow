@@ -1,5 +1,8 @@
 package cc.flyflow.core.expression.condition;
 
+import cc.flyflow.common.dto.flow.Condition;
+import cc.flyflow.common.dto.flow.GroupCondition;
+import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.utils.DataUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -7,9 +10,6 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.common.dto.flow.Condition;
-import cc.flyflow.common.dto.flow.GroupCondition;
-import cc.flyflow.common.dto.flow.Node;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -95,11 +95,11 @@ public class NodeExpressionResultStrategyFactory {
     }
 
 
-    public static boolean handle(Node node, Map<String, Object> paramMap,String  tenantId) {
+    public static boolean handle(EmptyNode emptyNode, Map<String, Object> paramMap, String  tenantId) {
         List<Boolean> exps = new ArrayList<>();
 
 
-        List<GroupCondition> groups = node.getConditionList();
+        List<GroupCondition> groups = emptyNode.getConditionList();
         if (CollUtil.isEmpty(groups)) {
             return true;
         }
@@ -108,9 +108,9 @@ public class NodeExpressionResultStrategyFactory {
             exps.add(s);
         }
 
-        if (node.getGroupRelationMode()) {
+        if (emptyNode.getGroupRelationMode()) {
 
-            if (!node.getMode()) {
+            if (!emptyNode.getMode()) {
                 String join = CollUtil.join(exps, "||");
 
 
@@ -122,7 +122,7 @@ public class NodeExpressionResultStrategyFactory {
             return DataUtil.expression("${(" + join + ")}", Dict.create());
 
         }
-        Object groupRelation = node.getGroupRelation();
+        Object groupRelation = emptyNode.getGroupRelation();
 
 
         List<Map> mapList = JsonUtil.toList(Map.class, groupRelation);

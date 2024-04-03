@@ -1,5 +1,6 @@
 package cc.flyflow.core.node.impl;
 
+import cc.flyflow.common.dto.flow.node.SuperUserNode;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -28,13 +29,14 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
         Set<String> assignList = new HashSet<>();
         //表单值
 
-        Object variable = variables.get(node.getFormUserId());
+        Object variable = variables.get(superUserNode.getFormUserId());
 
-        String deptUserType = node.getDeptUserType();
+        String deptUserType = superUserNode.getDeptUserType();
 
         if (variable == null) {
 
@@ -42,7 +44,7 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
 
         } else {
             //是否包含子级部门
-            Boolean containChildrenDept = node.getContainChildrenDept();
+            Boolean containChildrenDept = superUserNode.getContainChildrenDept();
             if (containChildrenDept == null) {
                 containChildrenDept = false;
             }
@@ -88,7 +90,7 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
                 } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
                     //部门下的角色
 
-                    List<NodeUser> roleList = node.getRoleList();
+                    List<NodeUser> roleList = superUserNode.getRoleList();
                     List<String> roleIdList =
                             roleList.stream().map(w -> (w.getId())).collect(Collectors.toList());
 

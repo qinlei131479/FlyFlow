@@ -1,6 +1,7 @@
 package cc.flyflow.biz.strategy.node.impl;
 
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
+import cc.flyflow.common.dto.flow.node.CommentNode;
 import cc.flyflow.common.utils.DateUtil;
 import cn.hutool.core.convert.Convert;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
@@ -39,6 +40,7 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
 
     private   void buildCommentDesc(Node node, NodeShowVo nodeVo) {
 
+        CommentNode commentNode= (CommentNode) node;
 
         //处理用户评论
         {
@@ -48,7 +50,7 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
 
             {
 
-                Object value = node.getValue();
+                Object value = commentNode.getValue();
                 SimpleApproveDescDto simpleApproveDescDto = Convert.convert(SimpleApproveDescDto.class, value);
 
                 NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId());

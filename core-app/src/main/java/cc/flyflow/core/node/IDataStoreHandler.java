@@ -38,8 +38,12 @@ public interface IDataStoreHandler {
 
 
     default Node getNode(String flowId, String nodeId,String tenantId){
-        String text = this.get(flowId, nodeId, tenantId);
-        return JsonUtil.parseObject(text,Node.class);
+        try {
+            String text = this.get(flowId, nodeId, tenantId);
+            return JsonUtil.parseObject(text,Node.class);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
 

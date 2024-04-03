@@ -6,6 +6,7 @@ import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.SuperUserNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -37,8 +38,9 @@ public class UserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
     public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
                        List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
         //指定用户
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
-        List<NodeUser> nodeUserList = node.getNodeUserList();
+        List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
         List<NodeFormatUserVo> nodeFormatUserVos = buildUser(nodeUserList
         );
         nodeFormatUserVoList.addAll(nodeFormatUserVos);

@@ -2,8 +2,10 @@ package cc.flyflow.common.dto;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * 首页统计数据
@@ -11,6 +13,8 @@ import lombok.Data;
 @ApiModel(description = "首页统计数据")
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class IndexPageStatistics {
     /**
      * 待办数量

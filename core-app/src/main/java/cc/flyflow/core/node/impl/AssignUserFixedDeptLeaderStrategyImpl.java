@@ -1,5 +1,6 @@
 package cc.flyflow.core.node.impl;
 
+import cc.flyflow.common.dto.flow.node.SuperUserNode;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -28,10 +29,12 @@ public class AssignUserFixedDeptLeaderStrategyImpl implements InitializingBean, 
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
+
         Set<String> userIdList = new HashSet<>();
 
 
-        List<NodeUser> userDtoList = node.getNodeUserList();
+        List<NodeUser> userDtoList = superUserNode.getNodeUserList();
         //部门id
         List<String> deptIdList = userDtoList.stream()
                 .filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getKey()))

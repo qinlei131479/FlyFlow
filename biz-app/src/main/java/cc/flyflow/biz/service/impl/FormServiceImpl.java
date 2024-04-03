@@ -16,6 +16,9 @@ import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskResultDto;
 import cc.flyflow.common.dto.flow.*;
+import cc.flyflow.common.dto.flow.node.CopyNode;
+import cc.flyflow.common.dto.flow.node.RootNode;
+import cc.flyflow.common.dto.flow.node.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.HttpUtil;
@@ -179,9 +182,11 @@ public class FormServiceImpl implements IFormService {
 
         Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
 
+        RootNode rootNode= (RootNode) node;
+
         Boolean dynamic = false;
 
-        HttpSetting dynamicFormConfig = node.getDynamicFormConfig();
+        HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
                 !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
 
@@ -417,7 +422,9 @@ public class FormServiceImpl implements IFormService {
 
         Node node = JsonUtil.parseObject(process, Node.class);
 
-        HttpSetting dynamicFormConfig = node.getDynamicFormConfig();
+        RootNode rootNode= (RootNode) node;
+
+        HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
                 !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
 
@@ -508,7 +515,10 @@ public class FormServiceImpl implements IFormService {
 
         String data = nodeDataService.getNodeData(flowId, nodeId).getData();
         Node node = JsonUtil.parseObject(data, Node.class);
-        Map<String, String> formPerms = node.getFormPerms();
+
+        CopyNode copyNode= (CopyNode) node;
+
+        Map<String, String> formPerms = copyNode.getFormPerms();
 
 
         String formItemString = oaForms.getFormItemsPc();
@@ -556,7 +566,17 @@ public class FormServiceImpl implements IFormService {
         //发起人表单权限
         String process = oaForms.getProcess();
         Node nodeDto = JsonUtil.parseObject(process, Node.class);
-        Map<String, String> formPerms1 = nodeDto.getFormPerms();
+        Map<String, String> formPerms1 = null;
+
+        if(nodeDto instanceof RootNode){
+            RootNode rootNode = (RootNode) nodeDto;
+            formPerms1=rootNode.getFormPerms();
+        }
+
+        if(nodeDto instanceof SuperUserNode){
+            SuperUserNode rootNode = (SuperUserNode) nodeDto;
+            formPerms1=rootNode.getFormPerms();
+        }
 
 
         String formItemString = oaForms.getFormItemsPc();
@@ -619,7 +639,17 @@ public class FormServiceImpl implements IFormService {
         }
 
         Node node = nodeDataService.getNode(flowId, nodeId).getData();
-        Map<String, String> formPerms = node.getFormPerms();
+        Map<String, String> formPerms = null;
+
+        if(node instanceof RootNode){
+            RootNode rootNode = (RootNode) node;
+            formPerms=rootNode.getFormPerms();
+        }
+
+        if(node instanceof SuperUserNode){
+            SuperUserNode rootNode = (SuperUserNode) node;
+            formPerms=rootNode.getFormPerms();
+        }
 
 
         String formItemString = oaForms.getFormItemsPc();
@@ -676,7 +706,18 @@ public class FormServiceImpl implements IFormService {
         Node startNode = JsonUtil.parseObject(process, Node.class);
 
 
-        Map<String, String> formPerms = startNode.getFormPerms();
+        Map<String, String> formPerms = null;
+
+        if(startNode instanceof RootNode){
+            RootNode rootNode = (RootNode) startNode;
+            formPerms=rootNode.getFormPerms();
+        }
+
+        if(startNode instanceof SuperUserNode){
+            SuperUserNode rootNode = (SuperUserNode) startNode;
+            formPerms=rootNode.getFormPerms();
+        }
+
         List<FormItemVO> t = JsonUtil.parseArray(formItemString, FormItemVO.class);
 
 

@@ -1,6 +1,6 @@
 package cc.flyflow.common.dto;
 
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.EmptyNode;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -14,7 +14,7 @@ public class CheckConditionMatchDto {
      * 节点条件
      */
     @ApiModelProperty(value = "节点条件", position = 1)
-    private Node node;
+    private EmptyNode node;
     /**
      * 参数
      */

@@ -4,6 +4,7 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessService;
+import cc.flyflow.common.dto.flow.node.*;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
@@ -46,7 +47,7 @@ public class NodeUtil {
             return;
         }
 
-        if ((!Convert.toBool(node.isRemarkedAtNodeShow(),false))&&(((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId,
+        if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) && (((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId,
                 ProcessInstanceConstant.VariableKey.START_NODE)) ||
                 (StrUtil.equals(nodeId, node.getId()))) && StrUtil.isBlank(node.getExecutionId()))) {
             node.setExecutionId(executionId);
@@ -56,27 +57,17 @@ public class NodeUtil {
 
         Integer type = node.getType();
 
-        if (NodeTypeEnum.getByValue(type).getBranch() && CollUtil.isNotEmpty(node.getConditionNodes())) {
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             //条件分支
-            List<Node> branchs = node.getConditionNodes();
-            for (Node branch : branchs) {
-                Node children = branch.getChildNode();
-//                if (StrUtil.isNotBlank(children.getExecutionId())) {
-//                    //判断下当前节点是否废弃了 分支下的第一个节点是已撤销 说明是撤回了 整个分支不能用了
-//                    IProcessInstanceNodeRecordService processNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
-//                    ProcessInstanceNodeRecord one = processNodeRecordService.lambdaQuery()
-//                            .eq(ProcessInstanceNodeRecord::getExecutionId, children.getExecutionId())
-//                            .one();
-//                    if (one != null && one.getStatus() == ProcessInstanceNodeRecordStatusEnum.YCX.getCode()) {
-//                        break;
-//                    }
-//
-//                }
-
-
-                handleNodeAddExecutionId(children, nodeId, executionId);
-
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            if (CollUtil.isNotEmpty(branchs)) {
+                for (Node branch : branchs) {
+                    Node children = branch.getChildNode();
+                    handleNodeAddExecutionId(children, nodeId, executionId);
+                }
             }
         }
 
@@ -104,7 +95,9 @@ public class NodeUtil {
      *
      * @param node 根节点
      */
-    public static void handleStarterForm(Node node, List<FormItemVO> formItemVOList) {
+    public static void handleStarterForm(RootNode node, List<FormItemVO> formItemVOList) {
+
+
         Map<String, String> formPerms = node.getFormPerms();
         handlerPerm(formItemVOList, formPerms, ProcessInstanceConstant.FormPermClass.EDIT);
     }
@@ -140,7 +133,10 @@ public class NodeUtil {
         if (type.intValue() == NodeTypeEnum.APPROVAL.getValue()) {
             //审批节点
             //当前节点的权限
-            Map<String, String> formPerms = node.getFormPerms();
+
+            ApproveNode approveNode = (ApproveNode) node;
+
+            Map<String, String> formPerms = approveNode.getFormPerms();
 
             handlerPerm(formItemVOList, formPerms, ProcessInstanceConstant.FormPermClass.READ);
 
@@ -149,8 +145,9 @@ public class NodeUtil {
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
 
+            GatewayNode gatewayNode= (GatewayNode) node;
             //分支
-            List<Node> branchs = node.getConditionNodes();
+            List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
@@ -177,16 +174,18 @@ public class NodeUtil {
         if (type.intValue() == NodeTypeEnum.CC.getValue()) {
             //审批节点
             //当前节点的权限
-            Map<String, String> formPerms = node.getFormPerms();
+            CopyNode copyNode = (CopyNode) node;
+            Map<String, String> formPerms = copyNode.getFormPerms();
             handlerPerm(formItemVOList, formPerms, ProcessInstanceConstant.FormPermClass.READ);
 
         }
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode= (GatewayNode) node;
 
             //分支
-            List<Node> branchs = node.getConditionNodes();
+            List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
@@ -214,7 +213,7 @@ public class NodeUtil {
 
 
         if (StrUtil.isNotBlank(node.getExecutionId()) || NodeTypeEnum.COMMENT.getValue().intValue() == node.getType() || childNode.getType() == NodeTypeEnum.END.getValue().intValue()) {
-            Node tempNode = new Node();
+            CommentNode tempNode = new CommentNode();
             tempNode.setId("N" + IdUtil.fastSimpleUUID());
             tempNode.setNodeName("评论");
             tempNode.setChildNode(childNode);
@@ -232,6 +231,41 @@ public class NodeUtil {
 
 
     /**
+     * 如果下级不是节点 设置为null
+     *
+     * @param node
+     */
+    public static void handEmptyNode(Node node) {
+
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node.getChildNode())) {
+            node.setChildNode(null);
+            return;
+        }
+
+        Integer type = node.getType();
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode= (GatewayNode) node;
+
+            //分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            for (Node branch : branchs) {
+                branch.setParentId(node.getId());
+                Node children = branch.getChildNode();
+                handEmptyNode(children);
+            }
+
+        }
+
+        handEmptyNode(node.getChildNode());
+    }
+
+    /**
      * 处理用户任务节点
      *
      * @param node 跟节点
@@ -243,23 +277,26 @@ public class NodeUtil {
 
         Integer type = node.getType();
         if (type.intValue() == NodeTypeEnum.APPROVAL.getValue()) {
+
+            ApproveNode approveNode = (ApproveNode) node;
             //如果是系统自动拒绝 则审批人为空选项置为自动拒绝
-            if (node.getAssignedType() == ProcessInstanceConstant.AssignedTypeClass.SYSTEM_REFUSE) {
+            if (approveNode.getAssignedType() == ProcessInstanceConstant.AssignedTypeClass.SYSTEM_REFUSE) {
                 Nobody nobody = new Nobody();
                 nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_REFUSE);
-                node.setNobody(nobody);
-            } else if (node.getAssignedType() == ProcessInstanceConstant.AssignedTypeClass.SYSTEM_PASS) {
+                approveNode.setNobody(nobody);
+            } else if (approveNode.getAssignedType() == ProcessInstanceConstant.AssignedTypeClass.SYSTEM_PASS) {
                 Nobody nobody = new Nobody();
                 nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_PASS);
-                node.setNobody(nobody);
+                approveNode.setNobody(nobody);
             }
         }
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode= (GatewayNode) node;
 
             //分支
-            List<Node> branchs = node.getConditionNodes();
+            List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
@@ -316,9 +353,10 @@ public class NodeUtil {
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode= (GatewayNode) node;
 
             //分支
-            List<Node> branchs = node.getConditionNodes();
+            List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();

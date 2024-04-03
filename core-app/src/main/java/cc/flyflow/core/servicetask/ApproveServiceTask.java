@@ -4,6 +4,7 @@ import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.Refuse;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
@@ -66,7 +67,10 @@ public class ApproveServiceTask implements JavaDelegate {
                 String targetKey = ProcessInstanceConstant.VariableKey.END;
 
                 Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
-                Refuse refuse = node.getRefuse();
+
+                ApproveNode approveNode= (ApproveNode) node;
+
+                Refuse refuse = approveNode.getRefuse();
                 if (refuse != null) {
                     String handler = refuse.getHandler();
                     if (StrUtil.equals(handler, ProcessInstanceConstant.UserTaskRefuseHandler.TO_NODE)) {

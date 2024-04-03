@@ -7,6 +7,7 @@ import cc.flyflow.common.dto.ProcessInstanceExecutionDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Listener;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -131,10 +132,11 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
+        ApproveNode approveNode= (ApproveNode) node;
         {
             //任务监听器
 
-            Listener listener = node.getListener();
+            Listener listener = approveNode.getListener();
             if (listener != null) {
                 HttpSetting assign = listener.getAssign();
                 if (assign != null) {

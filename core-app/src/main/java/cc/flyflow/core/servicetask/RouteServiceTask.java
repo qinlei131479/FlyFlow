@@ -2,6 +2,8 @@ package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.EmptyNode;
+import cc.flyflow.common.dto.flow.node.RouteNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionResultStrategyFactory;
 import cc.flyflow.core.node.NodeDataStoreFactory;
@@ -43,15 +45,20 @@ public class RouteServiceTask implements JavaDelegate {
         String tenantId = entity.getTenantId();
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
+        RouteNode rn= (RouteNode) node;
+
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
 
-        List<Node> list = node.getList();
+        List<EmptyNode> list = rn.getList();
 
-        for (Node routeNode : list) {
+        for (EmptyNode routeNode : list) {
+
             boolean match = NodeExpressionResultStrategyFactory.handle(routeNode, execution.getVariables(),
                     tenantId);
             if(match){
+
+              //  RouteNode r= (RouteNode) routeNode;
 
                 //判断发起人
                 String targetKey = routeNode.getNodeId();

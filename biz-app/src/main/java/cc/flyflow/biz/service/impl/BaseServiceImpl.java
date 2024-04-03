@@ -17,6 +17,9 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.RootNode;
+import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.HttpUtil;
@@ -421,7 +424,9 @@ public class BaseServiceImpl implements IBaseService {
         String nodeDataJson =
                 processNodeDataService.getNodeData(flowId, nodeId).getData();
         Node node = JsonUtil.parseObject(nodeDataJson, Node.class);
-        List operList = node.getOperList();
+
+
+
         String process = oaForms.getProcess();
 
         TaskOperDataResultVO taskOperDataResultVO = new TaskOperDataResultVO();
@@ -429,13 +434,34 @@ public class BaseServiceImpl implements IBaseService {
         taskOperDataResultVO.setNodeId(nodeId);
         taskOperDataResultVO.setTaskExist(currentTask);
         taskOperDataResultVO.setFrontJoinTask(taskResultDto.getFrontJoinTask());
-        taskOperDataResultVO.setOperList(operList);
+
+        if(node instanceof ApproveNode){
+            ApproveNode approveNode= (ApproveNode) node;
+            List operList = approveNode.getOperList();
+            taskOperDataResultVO.setOperList(operList);
+
+
+        }
+
+        if(node instanceof RootNode){
+            RootNode rootNode= (RootNode) node;
+            List operList = rootNode.getOperList();
+            taskOperDataResultVO.setOperList(operList);
+
+
+        }
+
         taskOperDataResultVO.setNode(node);
         taskOperDataResultVO.setProcess(JsonUtil.parseObject(process, Node.class));
 
-        Boolean needSignature = node.getNeedSignature();
 
-        taskOperDataResultVO.setNeedSignature(needSignature);
+        if(node instanceof ApproveNode){
+            ApproveNode approveNode= (ApproveNode) node;
+            Boolean needSignature = approveNode.getNeedSignature();
+            taskOperDataResultVO.setNeedSignature(needSignature);
+        }
+
+
 
         return R.success(taskOperDataResultVO);
     }
@@ -564,7 +590,10 @@ public class BaseServiceImpl implements IBaseService {
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
         Node node = processNodeDataService.getNode(flowId, nodeId).getData();
-        HttpSetting signatureFromRemoteSetting = node.getSignatureFromRemoteSetting();
+
+        SignContractNode signContractNode= (SignContractNode) node;
+
+        HttpSetting signatureFromRemoteSetting = signContractNode.getSignatureFromRemoteSetting();
         HashMap<String, Object> extraMap = new HashMap<>();
         extraMap.put("currentUserId", userId);
         String s = HttpUtil.flowExtenstionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,

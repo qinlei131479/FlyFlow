@@ -1,5 +1,7 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.util.StrUtil;
@@ -83,7 +85,17 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
                     Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
                     if (node != null) {
-                        Nobody nobody = node.getNobody();
+                        Nobody nobody = null;
+                        if(node instanceof ApproveNode){
+                            ApproveNode approveNode= (ApproveNode) node;
+                            nobody=approveNode.getNobody();
+                        }
+                        if(node instanceof SignContractNode){
+                            SignContractNode signContractNode= (SignContractNode) node;
+                            nobody=signContractNode.getNobody();
+
+                        }
+
 
                         String handler = nobody.getHandler();
 

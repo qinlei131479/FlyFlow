@@ -23,6 +23,7 @@ import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.UploadValue;
+import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -358,15 +359,17 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail("非合同节点，不能查询");
         }
 
+        SignContractNode signContractNode= (SignContractNode) node;
+
         //判断是否来自上传
-        Boolean fileFromUpload = node.getFileFromUpload();
+        Boolean fileFromUpload = signContractNode.getFileFromUpload();
 
         String url = null;
 
-        List<UploadValue> fileList = node.getFileList();
+        List<UploadValue> fileList = signContractNode.getFileList();
 
         if (!fileFromUpload) {
-            String s = HttpUtil.flowExtenstionHttpRequest(node.getFileFromRemoteSetting(), taskResultDto.getVariableAll(),
+            String s = HttpUtil.flowExtenstionHttpRequest(signContractNode.getFileFromRemoteSetting(), taskResultDto.getVariableAll(),
                     taskResultDto.getFlowId(),
                     taskResultDto.getProcessInstanceId(), null, null, null, TenantUtil.get());
             if (StrUtil.isBlank(s)) {
@@ -384,14 +387,14 @@ public class TaskServiceImpl implements ITaskService {
         String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId, flowUniqueId);
 
         Set range = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey, 0, Long.MAX_VALUE);
-        if (node.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
+        if (signContractNode.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
             //每个人不同文件
 
             SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
             signContractInfoDto.setUrl(url);
 //            signContractInfoDto.setImgUrlList(PdfUtil.toImgUrlList(url));
             signContractInfoDto.setIndex(range.size());
-            signContractInfoDto.setRefuseAble(node.getRefuseAble());
+            signContractInfoDto.setRefuseAble(signContractNode.getRefuseAble());
             return R.success(signContractInfoDto);
         }
 
@@ -403,7 +406,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
             signContractInfoDto.setIndex(0);
-            signContractInfoDto.setRefuseAble(node.getRefuseAble());
+            signContractInfoDto.setRefuseAble(signContractNode.getRefuseAble());
             return R.success(signContractInfoDto);
         }
         for (Object o : range) {
@@ -416,7 +419,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
             signContractInfoDto.setIndex(Convert.toInt(v.getScore()));
-            signContractInfoDto.setRefuseAble(node.getRefuseAble());
+            signContractInfoDto.setRefuseAble(signContractNode.getRefuseAble());
 
             return R.success(signContractInfoDto);
         }
@@ -426,7 +429,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         signContractInfoDto.setIndex(0);
-        signContractInfoDto.setRefuseAble(node.getRefuseAble());
+        signContractInfoDto.setRefuseAble(signContractNode.getRefuseAble());
         return R.success(signContractInfoDto);
     }
 

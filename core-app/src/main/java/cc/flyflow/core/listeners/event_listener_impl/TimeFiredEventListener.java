@@ -6,6 +6,7 @@ import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
@@ -84,6 +85,8 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
         if (node != null) {
             if (node.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()) {
 
+                ApproveNode approveNode= (ApproveNode) node;
+
                 //查询所有进行中的用户任务
                 List<Task> taskListAll = taskService.createTaskQuery().taskTenantId(tenantId)
                         .processInstanceId(processInstanceId)
@@ -92,7 +95,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                         taskListAll.stream().filter(w -> w.getTaskDefinitionKey().equals(nodeId)).collect(Collectors.toList());
 
                 //审批节点
-                ExpireSetting expireSetting = node.getExpireSetting();
+                ExpireSetting expireSetting = approveNode.getExpireSetting();
                 if (expireSetting != null && expireSetting.getEnable()) {
                     //启用了
                     if(expireSetting.getType()== NodeExpireSettingTypeEnum.PASS.getValue()){

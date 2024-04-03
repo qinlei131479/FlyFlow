@@ -7,6 +7,7 @@ import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
@@ -42,11 +43,13 @@ public class LeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Ini
     public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
                        List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
+
         //制定主管
 
         //指定主管审批
         //第几级主管审批
-        Integer level = node.getDeptLeaderLevel();
+        Integer level = superUserNode.getDeptLeaderLevel();
 
         //去获取主管
 

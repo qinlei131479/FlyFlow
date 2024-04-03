@@ -11,6 +11,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -270,7 +271,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         Node node = JsonUtil.parseObject(processStr, Node.class);
         NodeUtil.handleParentId(node, null);
         //处理发起人节点
-        cc.flyflow.biz.utils.NodeUtil.handleStarterForm(node, JsonUtil.parseArray(processVO.getFormItems(),
+        cc.flyflow.biz.utils.NodeUtil.handleStarterForm((RootNode) node, JsonUtil.parseArray(processVO.getFormItems(),
                 FormItemVO.class));
         //处理审批节点表单
         cc.flyflow.biz.utils.NodeUtil.handleApproveForm(node, JsonUtil.parseArray(processVO.getFormItems(),
@@ -279,6 +280,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         cc.flyflow.biz.utils.NodeUtil.handleCopyForm(node, JsonUtil.parseArray(processVO.getFormItems(),
                 FormItemVO.class));
         cc.flyflow.biz.utils.NodeUtil.handleApprove(node);
+        cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
+
+       // SuperNode superNode = JsonUtil.parseObject(JsonUtil.toJSONString(node), SuperNode.class);
 
 
         R<String> r = CoreHttpUtil.createFlow(node, StpUtil.getLoginIdAsString(), processVO.getName());

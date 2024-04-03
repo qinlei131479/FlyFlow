@@ -1,6 +1,7 @@
 package cc.flyflow.common.dto.flow;
 
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.dto.flow.node.EmptyNode;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -98,7 +99,7 @@ public class FormItemVO {
          * 节点条件
          */
         @ApiModelProperty("节点条件")
-        private Node condition;
+        private EmptyNode condition;
 
         /**
          * 表单配置

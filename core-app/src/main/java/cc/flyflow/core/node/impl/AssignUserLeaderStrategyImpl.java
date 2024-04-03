@@ -3,6 +3,7 @@ package cc.flyflow.core.node.impl;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
@@ -26,11 +27,13 @@ public class AssignUserLeaderStrategyImpl implements InitializingBean, AssignUse
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
+
         List<String> userIdList=new ArrayList<>();
 
         //指定主管审批
         //第几级主管审批
-        Integer level = node.getDeptLeaderLevel();
+        Integer level = superUserNode.getDeptLeaderLevel();
 
         //去获取主管
 

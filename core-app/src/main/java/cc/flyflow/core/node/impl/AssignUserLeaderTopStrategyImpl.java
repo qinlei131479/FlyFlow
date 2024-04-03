@@ -1,5 +1,6 @@
 package cc.flyflow.core.node.impl;
 
+import cc.flyflow.common.dto.flow.node.SuperUserNode;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -28,6 +29,8 @@ public class AssignUserLeaderTopStrategyImpl implements InitializingBean, Assign
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
+
         List<String> userIdList = new ArrayList<>();
 
 
@@ -45,7 +48,7 @@ public class AssignUserLeaderTopStrategyImpl implements InitializingBean, Assign
         //上级主管依次审批
 
         //第几级主管审批截止
-        Integer level = node.getDeptLeaderLevel();
+        Integer level = superUserNode.getDeptLeaderLevel();
 
 
         if (CollUtil.isNotEmpty(deptDtoList)) {

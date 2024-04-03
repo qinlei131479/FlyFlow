@@ -6,10 +6,11 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
-import cc.flyflow.common.dto.flow.Nobody;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.SameAsStarter;
+import cc.flyflow.common.dto.flow.*;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.SignContractNode;
+import cc.flyflow.common.dto.flow.node.SubProcessNode;
+import cc.flyflow.common.dto.flow.node.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
@@ -91,72 +92,81 @@ public class MultiInstanceHandler {
         Node node = nodeDataStoreHandler.getNode(flowId, nodeId, tenantId);
         if (node != null) {
 
+            SuperUserNode superUserNode = (SuperUserNode) node;
+
             Map<String, Object> variables = execution.getVariables();
 
-            Integer assignedType = node.getAssignedType();
+            Integer assignedType = superUserNode.getAssignedType();
 
             List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
 
             //处理发起人和审批人一致的问题
-            SameAsStarter sameAsStarter = node.getSameAsStarter();
-            if (sameAsStarter != null && userIdList.contains(rootUserId)) {
-                String handler = sameAsStarter.getHandler();
-                if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_PASS, handler)) {
-                    userIdList.remove(rootUserId);
-                } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
-                    R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
-                    String adminId = longR.getData();
-                    int index = userIdList.indexOf(rootUserId);
-                    userIdList.remove(rootUserId);
-                    if (StrUtil.isNotBlank(adminId) && !userIdList.contains(adminId)) {
-                        userIdList.add(index, adminId);
 
-                    }
-                } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_DEPT_LEADER, handler)) {
-                    int index = userIdList.indexOf(rootUserId);
-                    userIdList.remove(rootUserId);
+            if (node instanceof ApproveNode) {
+
+                ApproveNode approveNode = (ApproveNode) node;
 
 
-                    {
-                        //去获取主管
+                SameAsStarter sameAsStarter = approveNode.getSameAsStarter();
+                if (sameAsStarter != null && userIdList.contains(rootUserId)) {
+                    String handler = sameAsStarter.getHandler();
+                    if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_PASS, handler)) {
+                        userIdList.remove(rootUserId);
+                    } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
+                        R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
+                        String adminId = longR.getData();
+                        int index = userIdList.indexOf(rootUserId);
+                        userIdList.remove(rootUserId);
+                        if (StrUtil.isNotBlank(adminId) && !userIdList.contains(adminId)) {
+                            userIdList.add(index, adminId);
 
-                        Object deptId = execution.getVariable(START_USER_MAIN_DEPTID_KEY);
+                        }
+                    } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_DEPT_LEADER, handler)) {
+                        int index = userIdList.indexOf(rootUserId);
+                        userIdList.remove(rootUserId);
 
 
-                        R<List<DeptDto>> r =
-                                BizHttpUtil.queryParentDeptList(Convert.toStr(deptId), tenantId);
+                        {
+                            //去获取主管
 
-                        List<DeptDto> deptDtoList = r.getData();
-                        if (CollUtil.isNotEmpty(deptDtoList)) {
-                            if (!deptDtoList.isEmpty()) {
-                                DeptDto deptDto = deptDtoList.get(0);
-                                List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
-                                if (CollUtil.isNotEmpty(leaderUserIdList)) {
-                                    for (String s : leaderUserIdList) {
-                                        if (!userIdList.contains(s)) {
-                                            userIdList.add(index,s);
+                            Object deptId = execution.getVariable(START_USER_MAIN_DEPTID_KEY);
+
+
+                            R<List<DeptDto>> r =
+                                    BizHttpUtil.queryParentDeptList(Convert.toStr(deptId), tenantId);
+
+                            List<DeptDto> deptDtoList = r.getData();
+                            if (CollUtil.isNotEmpty(deptDtoList)) {
+                                if (!deptDtoList.isEmpty()) {
+                                    DeptDto deptDto = deptDtoList.get(0);
+                                    List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
+                                    if (CollUtil.isNotEmpty(leaderUserIdList)) {
+                                        for (String s : leaderUserIdList) {
+                                            if (!userIdList.contains(s)) {
+                                                userIdList.add(index, s);
+                                            }
                                         }
                                     }
                                 }
                             }
+
+                        }
+                    } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_PARENT, handler)) {
+                        //直属领导处理
+                        int index = userIdList.indexOf(rootUserId);
+                        userIdList.remove(rootUserId);
+                        //去获取直属领导
+                        Map<String, Object> map = BizHttpUtil.queryUserInfo(rootUserId, tenantId).getData();
+                        UserDto userDto = BeanUtil.mapToBean(map, UserDto.class, CopyOptions.create());
+                        String parentId = userDto.getParentId();
+                        if (StrUtil.isNotBlank(parentId) && !userIdList.contains(parentId)) {
+                            userIdList.add(index, parentId);
+
                         }
 
-                    }
-                } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_PARENT, handler)) {
-                    //直属领导处理
-                    int index = userIdList.indexOf(rootUserId);
-                    userIdList.remove(rootUserId);
-                    //去获取直属领导
-                    Map<String, Object> map = BizHttpUtil.queryUserInfo(rootUserId, tenantId).getData();
-                    UserDto userDto = BeanUtil.mapToBean(map, UserDto.class, CopyOptions.create());
-                    String parentId = userDto.getParentId();
-                    if (StrUtil.isNotBlank(parentId) && !userIdList.contains(parentId)) {
-                        userIdList.add(index, parentId);
 
                     }
-
-
                 }
             }
             //处理是否去重的问题
@@ -238,7 +248,18 @@ public class MultiInstanceHandler {
 
     private List<String> handleEmptyAssign(ExecutionEntityImpl execution, Node node, String flowId, String tenantId) {
 
-        Nobody nobody = node.getNobody();
+        Nobody nobody = null;
+
+        if (node instanceof ApproveNode) {
+            ApproveNode approveNode = (ApproveNode) node;
+            nobody = approveNode.getNobody();
+        }
+        if (node instanceof SignContractNode) {
+            SignContractNode signContractNode = (SignContractNode) node;
+            nobody = signContractNode.getNobody();
+
+        }
+
 
         String handler = nobody.getHandler();
 
@@ -280,10 +301,13 @@ public class MultiInstanceHandler {
         String flowId = entity.getProcessDefinitionKey();
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
-        Integer multipleMode = node.getMultipleMode();
+
+        SubProcessNode subProcessNode = (SubProcessNode) node;
+
+        Integer multipleMode = subProcessNode.getMultipleMode();
 
 
-        Object variable = execution.getVariable(node.getMultipleModeValue().toString());
+        Object variable = execution.getVariable(subProcessNode.getMultipleModeValue().toString());
         if (variable == null) {
             return new ArrayList<>();
         }
@@ -353,7 +377,9 @@ public class MultiInstanceHandler {
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
 
-        Integer multipleMode = node.getMultipleMode();
+        SuperUserNode superUserNode = (SuperUserNode) node;
+
+        Integer multipleMode = superUserNode.getMultipleMode();
 
 
         //实例总数
@@ -364,8 +390,8 @@ public class MultiInstanceHandler {
 
         //完成比例
         BigDecimal modePercentage = BigDecimal.valueOf(100);
-        if (node.getCompleteRate() != null) {
-            modePercentage = node.getCompleteRate();
+        if (superUserNode.getCompleteRate() != null) {
+            modePercentage = superUserNode.getCompleteRate();
         }
         log.info("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
 
@@ -484,7 +510,9 @@ public class MultiInstanceHandler {
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
 
-        Integer multipleMode = node.getMultipleMode();
+        SignContractNode signContractNode = (SignContractNode) node;
+
+        Integer multipleMode = signContractNode.getMultipleMode();
 
         //实例总数
         int nrOfInstances = (int) execution.getVariable("nrOfInstances");
@@ -494,8 +522,8 @@ public class MultiInstanceHandler {
 
         //完成比例
         BigDecimal modePercentage = BigDecimal.valueOf(100);
-        if (node.getCompleteRate() != null) {
-            modePercentage = node.getCompleteRate();
+        if (signContractNode.getCompleteRate() != null) {
+            modePercentage = signContractNode.getCompleteRate();
         }
         log.debug("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
 

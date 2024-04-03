@@ -1,5 +1,6 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
+import cc.flyflow.common.dto.flow.node.SuperUserNode;
 import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.biz.service.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
@@ -40,9 +41,10 @@ public class RoleStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
     public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
                        List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
         //角色
-        List<NodeUser> nodeUserList = node.getNodeUserList();
+        List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
 
         List<String> roleIdList = nodeUserList.stream().map(w -> w.getId()).collect(Collectors.toList());
         //去获取主管
