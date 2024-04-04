@@ -6,11 +6,11 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
-import cc.flyflow.common.dto.flow.*;
-import cc.flyflow.common.dto.flow.node.ApproveNode;
-import cc.flyflow.common.dto.flow.node.SignContractNode;
-import cc.flyflow.common.dto.flow.node.SubProcessNode;
-import cc.flyflow.common.dto.flow.node.SuperUserNode;
+import cc.flyflow.common.dto.flow.Nobody;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.SameAsStarter;
+import cc.flyflow.common.dto.flow.node.*;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
@@ -377,9 +377,23 @@ public class MultiInstanceHandler {
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
 
-        SuperUserNode superUserNode = (SuperUserNode) node;
+        Integer multipleMode = null;
+        BigDecimal completeRate = null;
+        if (node instanceof SuperUserNode) {
+            SuperUserNode superUserNode = (SuperUserNode) node;
+            multipleMode = superUserNode.getMultipleMode();
+            completeRate = superUserNode.getCompleteRate();
 
-        Integer multipleMode = superUserNode.getMultipleMode();
+        }
+
+        if (node instanceof RootNode) {
+            RootNode superUserNode = (RootNode) node;
+            multipleMode = superUserNode.getMultipleMode();
+
+        }
+        if (multipleMode == null) {
+            multipleMode = ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME;
+        }
 
 
         //实例总数
@@ -390,8 +404,8 @@ public class MultiInstanceHandler {
 
         //完成比例
         BigDecimal modePercentage = BigDecimal.valueOf(100);
-        if (superUserNode.getCompleteRate() != null) {
-            modePercentage = superUserNode.getCompleteRate();
+        if (completeRate != null) {
+            modePercentage = completeRate;
         }
         log.info("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
 

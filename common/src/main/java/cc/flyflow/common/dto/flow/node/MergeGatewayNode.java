@@ -1,6 +1,7 @@
 package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.Node;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import lombok.Data;
 
 /**
@@ -9,6 +10,7 @@ import lombok.Data;
  * @description: TODO
  * @date 2024/4/3 16:56
  */
+@JsonTypeName("-2")
 @Data
 public class MergeGatewayNode extends Node {
 }

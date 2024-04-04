@@ -2,6 +2,7 @@ package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -14,6 +15,7 @@ import java.util.Map;
  * @description: TODO
  * @date 2024/4/3 16:56
  */
+@JsonTypeName("0")
 @Data
 public class RootNode extends Node {
 
@@ -33,5 +35,10 @@ public class RootNode extends Node {
      */
     @ApiModelProperty("操作列表")
     private List operList;
+    /**
+     * 多人审批方式
+     */
+    @ApiModelProperty("多人审批方式")
+    private Integer multipleMode;
 
 }

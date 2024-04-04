@@ -1,9 +1,9 @@
 package cc.flyflow.common.dto.flow;
 
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.dto.flow.node.*;
-import com.fasterxml.jackson.annotation.JsonSubTypes;
+import cc.flyflow.common.dto.flow.node.NodeJacksonTypeIdResolver;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.annotation.JsonTypeIdResolver;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -14,27 +14,9 @@ import java.io.Serializable;
  * 节点对象
  */
 
-@JsonTypeInfo(use = JsonTypeInfo.Id.NAME,property = "type",defaultImpl = NullNode.class
+@JsonTypeInfo(use = JsonTypeInfo.Id.CUSTOM,property = "type",defaultImpl = Node.class
         ,visible = true)
-@JsonSubTypes({
-        @JsonSubTypes.Type(value= NullNode.class,name = "-999"),
-        @JsonSubTypes.Type(value= CommentNode.class,name = "-3"),
-        @JsonSubTypes.Type(value= MergeGatewayNode.class,name = "-2"),
-        @JsonSubTypes.Type(value= EndNode.class,name = "-1"),
-        @JsonSubTypes.Type(value= RootNode.class,name = "0"),
-        @JsonSubTypes.Type(value= ApproveNode.class,name = "1"),
-        @JsonSubTypes.Type(value= CopyNode.class,name = "2"),
-        @JsonSubTypes.Type(value= EmptyNode.class,name = "3"),
-        @JsonSubTypes.Type(value= ExclusiveGatewayNode.class,name = "4"),
-        @JsonSubTypes.Type(value= ParallelGatewayNode.class,name = "5"),
-        @JsonSubTypes.Type(value= TriggerNode.class,name = "6"),
-        @JsonSubTypes.Type(value= DelayNode.class,name = "7"),
-        @JsonSubTypes.Type(value= ExclusiveGatewayNode.class,name = "8"),
-        @JsonSubTypes.Type(value= SubProcessNode.class,name = "9"),
-        @JsonSubTypes.Type(value= RouteNode.class,name = "10"),
-        @JsonSubTypes.Type(value= TriggerNode.class,name = "11"),
-        @JsonSubTypes.Type(value= SignContractNode.class,name = "12"),
-})
+@JsonTypeIdResolver(NodeJacksonTypeIdResolver.class)
 @ApiModel(description = "节点对象")
 @Data
 public class Node implements Cloneable, Serializable {

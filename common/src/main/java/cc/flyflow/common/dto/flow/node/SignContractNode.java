@@ -3,6 +3,7 @@ package cc.flyflow.common.dto.flow.node;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.UploadValue;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -14,6 +15,7 @@ import java.util.List;
  * @description: TODO
  * @date 2024/4/3 16:56
  */
+@JsonTypeName("12")
 @Data
 public class SignContractNode extends SuperUserNode {
     /**

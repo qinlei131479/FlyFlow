@@ -1,6 +1,7 @@
 package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.*;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -13,6 +14,7 @@ import java.util.List;
  * @date 2024/4/3 16:56
  */
 @Data
+@JsonTypeName("1")
 public class ApproveNode extends SuperUserNode {
     /**
      * 没有人时处理方式

@@ -1,7 +1,9 @@
 package cc.flyflow.core.config;
 
+import cc.flyflow.common.utils.ReflectionsCache;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.reflections.Reflections;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
@@ -18,6 +20,11 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
     @SneakyThrows
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
+        Reflections reflections = new Reflections("cc.flyflow.common.dto.flow");
+
+        if (reflections != null) {
+            ReflectionsCache.setReflections(reflections);
+        }
         log.info("应用启动完成");
 
 

@@ -1,5 +1,6 @@
 package cc.flyflow.common.dto.flow.node;
 
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import lombok.Data;
 
 /**
@@ -8,6 +9,7 @@ import lombok.Data;
  * @description: TODO
  * @date 2024/4/3 16:56
  */
+@JsonTypeName("5")
 @Data
 public class ParallelGatewayNode extends GatewayNode {
 }
