@@ -22,7 +22,7 @@ import cc.flyflow.common.dto.SignContractInfoDto;
 import cc.flyflow.common.dto.SimpleApproveDescDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.SuperUserNode;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.DateUtil;

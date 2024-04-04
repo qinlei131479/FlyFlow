@@ -1,8 +1,7 @@
-package cc.flyflow.common.dto.flow.node;
+package cc.flyflow.common.config;
 
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.ReflectionsCache;
-import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.DatabindContext;
@@ -73,10 +72,10 @@ public class NodeJacksonTypeIdResolver implements TypeIdResolver {
                 return subType;
             }
         }
-        if(StrUtil.isBlank(type)||StrUtil.equalsAnyIgnoreCase(type,"null","node")){
-            return Node.class;
-        }
-        return null;
+//        if(StrUtil.isBlank(type)||StrUtil.equalsAnyIgnoreCase(type,"null","node")){
+//            return Node.class;
+//        }
+        return Node.class;
     }
 
     @Override

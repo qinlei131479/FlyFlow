@@ -3,6 +3,7 @@ package cc.flyflow.common.dto.flow.node;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.UploadValue;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

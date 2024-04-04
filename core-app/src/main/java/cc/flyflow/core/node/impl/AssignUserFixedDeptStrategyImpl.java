@@ -5,7 +5,7 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.SuperUserNode;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;

@@ -1,6 +1,7 @@
 package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.*;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

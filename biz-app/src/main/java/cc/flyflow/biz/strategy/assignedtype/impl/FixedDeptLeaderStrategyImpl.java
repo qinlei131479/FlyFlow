@@ -1,7 +1,7 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.common.dto.flow.node.SuperUserNode;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;

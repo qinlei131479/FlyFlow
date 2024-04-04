@@ -1,6 +1,6 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
-import cc.flyflow.common.dto.flow.node.SuperUserNode;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.biz.service.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;

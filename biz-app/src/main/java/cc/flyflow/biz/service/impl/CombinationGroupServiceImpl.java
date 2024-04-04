@@ -19,8 +19,7 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.node.RootNode;
-import cc.flyflow.common.dto.flow.node.SuperUserNode;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
@@ -912,16 +911,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         if (StrUtil.isNotBlank(nodeId)) {
             Node node = processNodeDataService.getNode(flowId, nodeId).getData();
-            Map<String, String> map =null;
+            SuperUserRootNode superUserRootNode= (SuperUserRootNode) node;
+            Map<String, String> map =superUserRootNode.getFormPerms();
 
-            if (node instanceof RootNode) {
-                RootNode rootNode = (RootNode) node;
-                map = rootNode.getFormPerms();
-            }
-            if (node instanceof SuperUserNode) {
-                SuperUserNode superUserNode = (SuperUserNode) node;
-                map = superUserNode.getFormPerms();
-            }
 
             if (node.getType().intValue() != NodeTypeEnum.SIGN_CONTRACT.getValue()) {
                 formPermMap.putAll(map);

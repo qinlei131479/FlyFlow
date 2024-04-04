@@ -2,6 +2,7 @@ package cc.flyflow.common.dto.flow;
 
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.flow.node.EmptyNode;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -99,6 +100,7 @@ public class FormItemVO {
          * 节点条件
          */
         @ApiModelProperty("节点条件")
+        @JsonTypeInfo(use = JsonTypeInfo.Id.NAME,property = "type",defaultImpl = EmptyNode.class)
         private EmptyNode condition;
 
         /**

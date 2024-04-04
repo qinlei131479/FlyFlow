@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.dto.flow.node.SuperUserNode;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.constants.ProcessInstanceConstant;

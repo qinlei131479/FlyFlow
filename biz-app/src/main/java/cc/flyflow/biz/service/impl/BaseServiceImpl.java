@@ -447,8 +447,6 @@ public class BaseServiceImpl implements IBaseService {
             RootNode rootNode= (RootNode) node;
             List operList = rootNode.getOperList();
             taskOperDataResultVO.setOperList(operList);
-
-
         }
 
         taskOperDataResultVO.setNode(node);

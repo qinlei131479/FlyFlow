@@ -11,6 +11,8 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SameAsStarter;
 import cc.flyflow.common.dto.flow.node.*;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
@@ -376,24 +378,10 @@ public class MultiInstanceHandler {
 
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
+        Integer multipleMode = superUserRootNode.getMultipleMode();
+        BigDecimal completeRate = superUserRootNode.getCompleteRate();
 
-        Integer multipleMode = null;
-        BigDecimal completeRate = null;
-        if (node instanceof SuperUserNode) {
-            SuperUserNode superUserNode = (SuperUserNode) node;
-            multipleMode = superUserNode.getMultipleMode();
-            completeRate = superUserNode.getCompleteRate();
-
-        }
-
-        if (node instanceof RootNode) {
-            RootNode superUserNode = (RootNode) node;
-            multipleMode = superUserNode.getMultipleMode();
-
-        }
-        if (multipleMode == null) {
-            multipleMode = ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME;
-        }
 
 
         //实例总数

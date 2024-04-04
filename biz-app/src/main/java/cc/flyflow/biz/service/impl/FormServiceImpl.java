@@ -18,7 +18,7 @@ import cc.flyflow.common.dto.TaskResultDto;
 import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.CopyNode;
 import cc.flyflow.common.dto.flow.node.RootNode;
-import cc.flyflow.common.dto.flow.node.SuperUserNode;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.HttpUtil;

@@ -1,14 +1,11 @@
-package cc.flyflow.common.dto.flow.node;
+package cc.flyflow.common.dto.flow.node.parent;
 
 import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author zhj
@@ -17,18 +14,9 @@ import java.util.Map;
  * @date 2024/4/3 16:56
  */
 @Data
-public class SuperUserNode extends Node {
+public class SuperUserNode extends SuperUserRootNode {
 
-    /**
-     * 表单权限
-     */
-    @ApiModelProperty("表单权限")
-    private Map<String, String> formPerms;
-    /**
-     * 会签完成比例
-     */
-    @ApiModelProperty("会签完成比例")
-    private BigDecimal completeRate;
+
 
     /**
      * 部门主管级别
@@ -68,11 +56,7 @@ public class SuperUserNode extends Node {
      */
     @ApiModelProperty("是否包含子级部门")
     private Boolean containChildrenDept;
-    /**
-     * 多人审批方式
-     */
-    @ApiModelProperty("多人审批方式")
-    private Integer multipleMode;
+
 
     /**
      * 是否是多选

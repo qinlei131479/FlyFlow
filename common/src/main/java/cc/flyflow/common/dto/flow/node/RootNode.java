@@ -1,13 +1,12 @@
 package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.HttpSetting;
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author zhj
@@ -17,13 +16,9 @@ import java.util.Map;
  */
 @JsonTypeName("0")
 @Data
-public class RootNode extends Node {
+public class RootNode extends SuperUserRootNode {
 
-    /**
-     * 表单权限
-     */
-    @ApiModelProperty("表单权限")
-    private Map<String, String> formPerms;
+
     /**
      * 动态表单配置
      */
@@ -35,10 +30,6 @@ public class RootNode extends Node {
      */
     @ApiModelProperty("操作列表")
     private List operList;
-    /**
-     * 多人审批方式
-     */
-    @ApiModelProperty("多人审批方式")
-    private Integer multipleMode;
+
 
 }

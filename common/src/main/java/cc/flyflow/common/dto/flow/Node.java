@@ -1,7 +1,7 @@
 package cc.flyflow.common.dto.flow;
 
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.dto.flow.node.NodeJacksonTypeIdResolver;
+import cc.flyflow.common.config.NodeJacksonTypeIdResolver;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.annotation.JsonTypeIdResolver;
 import io.swagger.annotations.ApiModel;

@@ -2,8 +2,10 @@ package cc.flyflow.biz.vo;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * 验证码响应对象
@@ -14,6 +16,8 @@ import lombok.Data;
 @ApiModel(description = "验证码响应对象")
 @Builder
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class CaptchaResult {
     /**
      * 验证码关联key
