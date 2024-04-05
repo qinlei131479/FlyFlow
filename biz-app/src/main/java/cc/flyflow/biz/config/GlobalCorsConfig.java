@@ -26,14 +26,4 @@ public class GlobalCorsConfig {// extends WebMvcConfigurerAdapter {
         configSource.registerCorsConfiguration("/**", config);
         return new CorsFilter(configSource);
     }
-
-    /*@Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")
-                .allowCredentials(true)
-                .allowedMethods("*")
-                .allowedOrigins("*")
-                .allowedHeaders("*")
-                .maxAge(3600 * 5);
-    }*/
 }

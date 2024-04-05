@@ -17,12 +17,12 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
-import org.anyline.util.encrypt.MD5Util;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,7 +70,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
                 user.setAvatarUrl(url);
             }
             if (StrUtil.isBlank(user.getPassword())) {
-                user.setPassword(MD5Util.crypto2("123456"));
+                user.setPassword(SecureUtil.md5("123456"));
             }
 
             this.updateById(user);
@@ -88,7 +88,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
      */
     @Override
     public R password(User user) {
-        String pwd = MD5Util.crypto2(user.getPassword());
+        String pwd = SecureUtil.md5(user.getPassword());
         this.lambdaUpdate().set(User::getPassword, pwd).eq(User::getId, user.getId()).update(new User());
         return R.success();
     }
@@ -130,7 +130,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
         userBizVO.setPy(PinYinUtil.getFirstPinYin(userBizVO.getName()));
         userBizVO.setPinyin(PinYinUtil.getAllPinyin(userBizVO.getName()));
 
-        String pwd = MD5Util.crypto2("123456");
+        String pwd = SecureUtil.md5("123456");
         userBizVO.setPassword(pwd);
         this.save(userBizVO);
         //保存部门
