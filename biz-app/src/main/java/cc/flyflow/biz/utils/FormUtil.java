@@ -97,15 +97,16 @@ public class FormUtil {
 
     /**
      * 处理分栏布局表单
+     *
      * @param formItemVO
-     * @param value 分栏布局的表单值
-     * @param formPerms 所有权限
+     * @param value      分栏布局的表单值
+     * @param formPerms  所有权限
      */
-    public static void handArrangementForm(FormItemVO formItemVO,Map<String,Object> paramMap,
-                                           Map<String,String> formPerms,
-                                           String editPermReplaced){
+    public static void handArrangementForm(FormItemVO formItemVO, Map<String, Object> paramMap,
+                                           Map<String, String> formPerms,
+                                           String editPermReplaced) {
         if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
-            formItemVO.setPerm( ProcessInstanceConstant.FormPermClass.READ);
+            formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.READ);
             FormItemVO.Props formItemVOProps = formItemVO.getProps();
 
             Object oriForm = formItemVOProps.getOriForm();
@@ -117,13 +118,13 @@ public class FormUtil {
 
             for (List<FormItemVO> formItemVOS : list) {
                 for (FormItemVO itemVO : formItemVOS) {
-                    if(StrUtil.equals(itemVO.getType(),FormTypeEnum.EMPTY.getType())){
+                    if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getType())) {
                         //空表单不处理
                         continue;
                     }
 
                     FormUtil.handFormPerm(itemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
-                              editPermReplaced
+                            editPermReplaced
                     );
                     itemVO.getProps().setValue(paramMap.get(itemVO.getId()));
 
@@ -135,15 +136,15 @@ public class FormUtil {
 
     }
 
-    public static void handPageDynamicFormData(FormItemVO formItemVO,String processInstanceId,Map<String,Object> paramMap){
+    public static void handPageDynamicFormData(FormItemVO formItemVO, String processInstanceId, Map<String, Object> paramMap) {
 
-        if(formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())){
+        if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
             Object value = formItemVO.getProps().getValue();
             List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
             });
             for (List<FormItemVO> list : lists) {
                 for (FormItemVO itemVO : list) {
-                    handPageDynamicFormData(itemVO,processInstanceId,paramMap);
+                    handPageDynamicFormData(itemVO, processInstanceId, paramMap);
                 }
             }
             formItemVO.getProps().setValue(lists);
@@ -168,7 +169,7 @@ public class FormUtil {
                 //先处理流程变量
                 Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
                 p.putAll(data);
-            }else{
+            } else {
                 String userId = StpUtil.getLoginIdAsString();
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
                 NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
@@ -188,6 +189,11 @@ public class FormUtil {
 
 
                     Object value = config.getValue();
+                    Boolean from = config.getFrom();
+                    //默认就是固定值
+                    if (from == null) {
+                        from = true;
+                    }
 
 
                     String contentConfig = config.getContentConfig();
@@ -195,8 +201,14 @@ public class FormUtil {
                         ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
 
                     } else {
-                        ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, value);
+                        if(from){
+                            //固定值
+                            ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, value);
+                        }else{
+                            //来自其他表单
+                            ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, paramMap.get(value));
 
+                        }
                     }
                 }
             }
@@ -219,33 +231,34 @@ public class FormUtil {
 
     /**
      * 处理标记是否是空值
+     *
      * @param formItemVO
      */
-    public static void handFormMarkBlank(FormItemVO formItemVO){
+    public static void handFormMarkBlank(FormItemVO formItemVO) {
         Object value = formItemVO.getProps().getValue();
 
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
 
 
-            List<List<FormItemVO>> list= (List<List<FormItemVO>>) value;
+            List<List<FormItemVO>> list = (List<List<FormItemVO>>) value;
             for (List<FormItemVO> formItemVOS : list) {
 
                 for (FormItemVO itemVO : formItemVOS) {
 
                     //非只读的 不处理
-                    if(!ProcessInstanceConstant.FormPermClass.READ.equals(itemVO.getPerm())){
+                    if (!ProcessInstanceConstant.FormPermClass.READ.equals(itemVO.getPerm())) {
                         continue;
                     }
 
                     boolean blank1 = FormStrategyFactory.getStrategy(itemVO.getType()).isBlank(itemVO.getProps().getValue()
                             , itemVO, null);
 
-                        itemVO.getProps().setIsBlank(blank1);
+                    itemVO.getProps().setIsBlank(blank1);
 
                 }
             }
 
-        }else if(ProcessInstanceConstant.FormPermClass.READ.equals(formItemVO.getPerm())){
+        } else if (ProcessInstanceConstant.FormPermClass.READ.equals(formItemVO.getPerm())) {
             boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO, null);
             //非只读的 不处理
             formItemVO.getProps().setIsBlank(blank);

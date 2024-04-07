@@ -44,7 +44,7 @@ public class FormItemVO {
     /**
      * 表单类型 {@link FormTypeEnum}
      */
-    @ApiModelProperty("表单类型 {@link constants.cc.flyflow.common.FormTypeEnum}")
+    @ApiModelProperty("表单类型 {@link FormTypeEnum}")
     private String type;
 
     /**
@@ -120,6 +120,11 @@ public class FormItemVO {
              */
             @ApiModelProperty("配置条件")
             private String contentConfig;
+            /**
+             * 最小值最大值配置是固定值还是来自表单
+             */
+            @ApiModelProperty("最小值最大值配置是固定值还是来自表单")
+            private Boolean from;
         }
 
 
