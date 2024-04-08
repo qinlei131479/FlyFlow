@@ -148,6 +148,7 @@ public class FormUtil {
         Map<String, Integer> formIdIndexMap = new HashMap<>();
         for (FormItemVO formItemVO : formItemVOList) {
             formIdIndexMap.put(formItemVO.getId(), index);
+            formItemVO.setFormIndex(index);
             index++;
         }
         for (FormItemVO formItemVO : formItemVOPcList) {

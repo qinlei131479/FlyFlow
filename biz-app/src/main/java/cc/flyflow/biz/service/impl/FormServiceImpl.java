@@ -392,30 +392,59 @@ public class FormServiceImpl implements IFormService {
         Long ccId = queryFormListParamVo.getCcId();
         String userId = StpUtil.getLoginIdAsString();
 
+        if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+            flowId = processInstanceRecord.getFlowId();
+        }
+
 
         Process process = processService.getByFlowId(flowId);
         if (process == null) {
             return R.fail("流程不存在");
         }
         List<FormItemVO> formItemVOList = queryFormListParamVo.getFormItemVOList();
-        if (ccId != null || (StrUtil.isBlank(taskId)&&StrUtil.isNotBlank(processInstanceId))) {
+        if (ccId != null || (StrUtil.isBlank(taskId) && StrUtil.isNotBlank(processInstanceId))) {
             //抄送页面 或者不是任务页面
-            return R.success(formItemVOList);
+            return R.success(Dict.create().set("afterFormIndex", -1).set("formList", formItemVOList));
+
         }
         //判断是否是当前待办任务页面
-        if(StrUtil.isNotBlank(taskId)){
+        if (StrUtil.isNotBlank(taskId)) {
             TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId).getData();
-            if(!taskResultDto.getCurrentTask()){
+            if (!taskResultDto.getCurrentTask()) {
                 //不是当前待办任务
-                return R.success(formItemVOList);
+                return R.success(Dict.create().set("afterFormIndex", -1).set("formList", formItemVOList));
+
             }
         }
+        Map<String, Object> paramMap = queryFormListParamVo.getParamMap();
+        String rediskey = StrUtil.format("dynamic-form-key-{}-{}", flowId, queryFormListParamVo.getRandomId());
 
-        handleDynamicForm(process.getProcess(), queryFormListParamVo.getParamMap(), formItemVOList, flowId, processInstanceId,
-                taskId,queryFormListParamVo.getRandomId());
+        Object o = redisTemplate.opsForValue().get(rediskey);
+        Map<String, Object> oldParamMap = new HashMap<>();
+        Integer afterFormIndex = -1;
+        log.info("动态表单索引:{} redis值是否空:{} redisKey:{}", afterFormIndex, o == null, rediskey);
+        if (o != null) {
+            Map<String, Object> map = JsonUtil.parseObject(JsonUtil.toJSONString(o), new JsonUtil.TypeReference<Map<String, Object>>() {
+            });
+            oldParamMap.putAll(map);
+
+            //没有配置远程动态表单
+            afterFormIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
+        } else if (StrUtil.isNotBlank(processInstanceId)) {
+            //第一次 从流程变量获取
+            Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+            afterFormIndex = MapUtil.getInt(data, "dynamicFormLastIndex", -1);
+        }
+        log.info("动态表单索引：{}", afterFormIndex);
+        //存入缓存
+        redisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
+
+        handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
+                taskId, afterFormIndex);
 
 
-        return R.success(formItemVOList);
+        return R.success(Dict.create().set("afterFormIndex", afterFormIndex).set("formList", formItemVOList));
     }
 
     /**
@@ -429,8 +458,8 @@ public class FormServiceImpl implements IFormService {
     private void handleDynamicForm(String process, Map<String, Object> paramMap,
                                    List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                    String taskId,
-                                   String randomId
-                                   ) {
+                                   int afterFormIndex
+    ) {
 
         Node node = JsonUtil.parseObject(process, Node.class);
 
@@ -440,26 +469,11 @@ public class FormServiceImpl implements IFormService {
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
                 !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
 
-            String rediskey = StrUtil.format("dynamic-form-key-{}-{}", flowId, randomId);
-
-            Object o = redisTemplate.opsForValue().get(rediskey);
-            Map<String,Object> oldParamMap=new HashMap<>();
-            if(o!=null){
-                Map<String, Object> map = JsonUtil.parseObject(JsonUtil.toJSONString(o), new JsonUtil.TypeReference<Map<String, Object>>() {
-                });
-                oldParamMap.putAll(map);
-            }
-            //存入缓存
-            redisTemplate.opsForValue().set(rediskey,JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
-
-            //没有配置远程动态表单
-            Integer afterFormIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
-
 
             //查看本地是否配置了
             for (FormItemVO formItemVO : formItemVOList) {
 
-                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap,afterFormIndex);
+                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap, afterFormIndex);
 
             }
 

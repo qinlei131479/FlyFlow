@@ -219,7 +219,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
         if (value == null) {
             return true;
         }
-        List<RelatedProcessValue> nodeUserList = JsonUtil.parseArray(value.toString(), RelatedProcessValue.class);
+        List<RelatedProcessValue> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), RelatedProcessValue.class);
 
         return CollUtil.isEmpty(nodeUserList);
     }

@@ -215,7 +215,7 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
         if(value==null){
             return true;
         }
-        List<UploadValue> nodeUserList = JsonUtil.parseArray(value.toString(), UploadValue.class);
+        List<UploadValue> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), UploadValue.class);
 
         return CollUtil.isEmpty(nodeUserList);
     }

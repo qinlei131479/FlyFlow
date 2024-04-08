@@ -220,7 +220,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
     public String getProcessInstanceExcelShow(String s) {
         List<SelectValue> list = JsonUtil.parseArray(s, SelectValue.class);
 
-        return list.stream().map(w->w.getValue()).collect(Collectors.joining(","));
+        return list.stream().map(SelectValue::getValue).collect(Collectors.joining(","));
 
     }
 
@@ -237,7 +237,8 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         if(value==null){
             return true;
         }
-        List<SelectValue> nodeUserList = JsonUtil.parseArray(value.toString(), SelectValue.class);
+
+        List<SelectValue> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), SelectValue.class);
 
         return CollUtil.isEmpty(nodeUserList);
     }

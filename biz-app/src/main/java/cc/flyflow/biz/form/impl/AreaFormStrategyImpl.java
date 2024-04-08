@@ -200,7 +200,7 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
         if(value==null){
             return true;
         }
-        AreaFormValue areaFormValue = JsonUtil.parseObject(value.toString(), AreaFormValue.class);
+        AreaFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), AreaFormValue.class);
         return StrUtil.isBlankIfStr(areaFormValue.getCode());
     }
 }

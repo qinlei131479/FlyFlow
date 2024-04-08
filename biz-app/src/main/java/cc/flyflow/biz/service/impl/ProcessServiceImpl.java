@@ -284,7 +284,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
         //处理表单标记顺序
         List<FormItemVO> formItemVOPcList = JsonUtil.toList(FormItemVO.class, processVO.getFormItemsPc());
-        FormUtil.handMarkFormIndex(JsonUtil.toList(FormItemVO.class,processVO.getFormItems()),
+        List<FormItemVO> formItemVOList = JsonUtil.toList(FormItemVO.class, processVO.getFormItems());
+        FormUtil.handMarkFormIndex(formItemVOList,
                 formItemVOPcList);
 
 
@@ -367,7 +368,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setLogo(processVO.getLogo());
         p.setSettings(processVO.getSettings());
         p.setGroupId(processVO.getGroupId());
-        p.setFormItems(processVO.getFormItems());
+        p.setFormItems(JsonUtil.toJSONString(formItemVOList));
         p.setFormItemsPc(JsonUtil.toJSONString(formItemVOPcList));
         p.setProcess(JsonUtil.toJSONString(node));
         p.setRemark(processVO.getRemark());
