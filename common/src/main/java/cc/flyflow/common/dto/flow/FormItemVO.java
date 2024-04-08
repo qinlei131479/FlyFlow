@@ -82,6 +82,11 @@ public class FormItemVO {
      */
     @ApiModelProperty("动态表单存储 --后端代码没用到 仅仅存储前端数据使用")
     private Object dynamicForm;
+    /**
+     * 表单顺序
+     */
+    @ApiModelProperty("表单顺序")
+    private Integer formIndex;
 
 
     /**

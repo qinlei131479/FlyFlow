@@ -1,31 +1,32 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.form.FormStrategyFactory;
+import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.SelectFormOptionsDataFromEnum;
+import cc.flyflow.common.dto.CheckConditionMatchDto;
+import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
-import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.constants.SelectFormOptionsDataFromEnum;
-import cc.flyflow.common.dto.CheckConditionMatchDto;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.SelectValue;
-import cc.flyflow.common.utils.HttpUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+@Slf4j
 public class FormUtil {
     /**
      * 获取流程的所有表单的唯一id
@@ -136,7 +137,75 @@ public class FormUtil {
 
     }
 
-    public static void handPageDynamicFormData(FormItemVO formItemVO, String processInstanceId, Map<String, Object> paramMap) {
+    /**
+     * 表单表单顺序
+     *
+     * @param formItemVOList   表单集合--没有分栏的
+     * @param formItemVOPcList 这是电脑端的
+     */
+    public static void handMarkFormIndex(List<FormItemVO> formItemVOList, List<FormItemVO> formItemVOPcList) {
+        int index = 0;
+        Map<String, Integer> formIdIndexMap = new HashMap<>();
+        for (FormItemVO formItemVO : formItemVOList) {
+            formIdIndexMap.put(formItemVO.getId(), index);
+            index++;
+        }
+        for (FormItemVO formItemVO : formItemVOPcList) {
+            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
+                Object oriForm = formItemVO.getProps().getOriForm();
+                List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                        new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                        });
+                for (List<FormItemVO> formItemVOS : list) {
+                    for (FormItemVO itemVO : formItemVOS) {
+                        itemVO.setFormIndex(formIdIndexMap.get(itemVO.getId()));
+                    }
+                }
+                formItemVO.getProps().setOriForm(list);
+            } else {
+                formItemVO.setFormIndex(formIdIndexMap.get(formItemVO.getId()));
+            }
+        }
+    }
+
+
+    /**
+     * 找到不一样的表单值的id
+     *
+     * @param formItemVOList 表单集合--pc端的
+     * @param paramMap       新的参数
+     * @param oldparamMap    就的参数
+     * @return
+     */
+    public static Integer getDiffFormValueIndex(List<FormItemVO> formItemVOList, Map<String, Object> paramMap,
+                                                Map<String, Object> oldparamMap) {
+        for (FormItemVO formItemVO : formItemVOList) {
+            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
+                Object value = formItemVO.getProps().getValue();
+                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+                for (List<FormItemVO> list : lists) {
+                    for (FormItemVO itemVO : list) {
+                        boolean sameValue = FormStrategyFactory.getStrategy(itemVO.getType()).isSameValue(paramMap.get(itemVO.getId()), oldparamMap.get(itemVO.getId()));
+                        if (!sameValue) {
+                            return itemVO.getFormIndex();
+                        }
+                    }
+                }
+            } else if (!formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
+                boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(paramMap.get(formItemVO.getId()), oldparamMap.get(formItemVO.getId()));
+                if (!sameValue) {
+                    return formItemVO.getFormIndex();
+                }
+            }
+        }
+        return -1;
+    }
+
+    public static void handPageDynamicFormData(FormItemVO formItemVO, String processInstanceId,
+                                               Map<String, Object> paramMap, int afterFormIndex) {
+
+        log.info("变化的表单序号：{}",afterFormIndex);
 
         if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
             Object value = formItemVO.getProps().getValue();
@@ -144,10 +213,15 @@ public class FormUtil {
             });
             for (List<FormItemVO> list : lists) {
                 for (FormItemVO itemVO : list) {
-                    handPageDynamicFormData(itemVO, processInstanceId, paramMap);
+                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex);
                 }
             }
             formItemVO.getProps().setValue(lists);
+            return;
+        }
+
+        //不是变化的表单
+        if (formItemVO.getFormIndex() != null && formItemVO.getFormIndex() <= afterFormIndex) {
             return;
         }
 
@@ -201,10 +275,10 @@ public class FormUtil {
                         ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
 
                     } else {
-                        if(from){
+                        if (from) {
                             //固定值
                             ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, value);
-                        }else{
+                        } else {
                             //来自其他表单
                             ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, paramMap.get(value));
 

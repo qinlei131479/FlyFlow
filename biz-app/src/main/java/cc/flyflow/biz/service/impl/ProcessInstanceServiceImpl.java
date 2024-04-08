@@ -252,8 +252,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .update(new ProcessInstanceRecord());
 
 
-
-
         // 流程结束 修改状态
         String flowId = processInstanceParamDto.getFlowId();
         Process process = processService.getByFlowIdContainDeleted(flowId);
@@ -271,7 +269,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
         FormStrategyFactory.buildUpdateSql(formItemVOList,
                 processInstanceParamDto.getParamMap(), processInstanceRecord.getStatus(),
-                processInstanceRecord.getResult(), dataRow,new Date()
+                processInstanceRecord.getResult(), dataRow, new Date()
         );
         anylineService.update(dataRow);
         return R.success();
@@ -304,21 +302,21 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         //先从redis中获取 如果不存在  就直接返回true
         HashOperations hashOperations = redisTemplate.opsForHash();
         Map entries = hashOperations.entries(redisKey);
-        if(CollUtil.isNotEmpty(entries)){
-            if(!entries.containsKey(processInstanceVariableDto.getVariableName())){
+        if (CollUtil.isNotEmpty(entries)) {
+            if (!entries.containsKey(processInstanceVariableDto.getVariableName())) {
                 return R.success();
             }
         }
 
 
         //构建变量
-        Map<String,Object> paramMap=new HashMap<>();
-        paramMap.put(processInstanceVariableDto.getVariableName(),processInstanceVariableDto.getVariableValue());
+        Map<String, Object> paramMap = new HashMap<>();
+        paramMap.put(processInstanceVariableDto.getVariableName(), processInstanceVariableDto.getVariableValue());
 
         //处理报表数据
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-        if(CollUtil.isEmpty(entries)) {
+        if (CollUtil.isEmpty(entries)) {
 
             //将变量id放到redis中
             for (FormItemVO formItemVO : formItemVOList) {
@@ -327,7 +325,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
         FormStrategyFactory.buildUpdateSql(formItemVOList,
                 paramMap, processInstanceRecord.getStatus(),
-                processInstanceRecord.getResult(), dataRow,null
+                processInstanceRecord.getResult(), dataRow, null
         );
         anylineService.update(dataRow);
         return R.success();
@@ -463,7 +461,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     }
 
 
-
     /**
      * 显示流程实例图片
      *
@@ -477,6 +474,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .eq(ProcessInstanceRecord::getProcessInstanceId, procInsId)
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .one();
+        if (processInstanceRecord == null) {
+            return R.fail("流程不存在");
+        }
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId);
         String content = process.getProcess();
@@ -802,7 +802,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set("耗时", DataUtil.getDate(duration))
                 .set("发起人UserID", user.getId())
                 .set("发起人姓名", user.getName())
-                .set("发起人部门",deptName)
+                .set("发起人部门", deptName)
                 .set("审批记录(含处理人UserID)", operDesc);
 
         if (endTime == null) {

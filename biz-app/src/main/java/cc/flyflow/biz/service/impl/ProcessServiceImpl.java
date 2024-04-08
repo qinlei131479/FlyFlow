@@ -6,6 +6,7 @@ import cc.flyflow.biz.mapper.ProcessMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.DbUtil;
+import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
@@ -281,6 +282,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 FormItemVO.class));
         cc.flyflow.biz.utils.NodeUtil.handleApprove(node);
         cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
+        //处理表单标记顺序
+        List<FormItemVO> formItemVOPcList = JsonUtil.toList(FormItemVO.class, processVO.getFormItemsPc());
+        FormUtil.handMarkFormIndex(JsonUtil.toList(FormItemVO.class,processVO.getFormItems()),
+                formItemVOPcList);
+
 
        // SuperNode superNode = JsonUtil.parseObject(JsonUtil.toJSONString(node), SuperNode.class);
 
@@ -362,7 +368,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setSettings(processVO.getSettings());
         p.setGroupId(processVO.getGroupId());
         p.setFormItems(processVO.getFormItems());
-        p.setFormItemsPc(processVO.getFormItemsPc());
+        p.setFormItemsPc(JsonUtil.toJSONString(formItemVOPcList));
         p.setProcess(JsonUtil.toJSONString(node));
         p.setRemark(processVO.getRemark());
         p.setSort(0);

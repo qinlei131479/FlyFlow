@@ -35,9 +35,11 @@ import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -55,7 +57,7 @@ public class FormServiceImpl implements IFormService {
     private IProcessInstanceFormValueChangeRecordService processInstanceFormValueChangeRecordService;
 
     @Resource
-    private IDeptUserService deptUserService;
+    private RedisTemplate redisTemplate;
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -182,7 +184,7 @@ public class FormServiceImpl implements IFormService {
 
         Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
 
-        RootNode rootNode= (RootNode) node;
+        RootNode rootNode = (RootNode) node;
 
         Boolean dynamic = false;
 
@@ -379,31 +381,38 @@ public class FormServiceImpl implements IFormService {
     /**
      * 动态表单
      *
-     * @param taskDto
+     * @param queryFormListParamVo
      * @return
      */
     @Override
-    public R<List<FormItemVO>> dynamicFormList(QueryFormListParamVo taskDto) {
-        String flowId = taskDto.getFlowId();
-        String processInstanceId = taskDto.getProcessInstanceId();
-        String taskId = taskDto.getTaskId();
-        Long ccId = taskDto.getCcId();
+    public R<List<FormItemVO>> dynamicFormList(QueryFormListParamVo queryFormListParamVo) {
+        String flowId = queryFormListParamVo.getFlowId();
+        String processInstanceId = queryFormListParamVo.getProcessInstanceId();
+        String taskId = queryFormListParamVo.getTaskId();
+        Long ccId = queryFormListParamVo.getCcId();
+        String userId = StpUtil.getLoginIdAsString();
 
 
         Process process = processService.getByFlowId(flowId);
         if (process == null) {
             return R.fail("流程不存在");
         }
-        List<FormItemVO> formItemVOList = taskDto.getFormItemVOList();
-
-
-        if (ccId != null) {
+        List<FormItemVO> formItemVOList = queryFormListParamVo.getFormItemVOList();
+        if (ccId != null || (StrUtil.isBlank(taskId)&&StrUtil.isNotBlank(processInstanceId))) {
+            //抄送页面 或者不是任务页面
             return R.success(formItemVOList);
-
-
         }
-        handleDynamicForm(process.getProcess(), taskDto.getParamMap(), formItemVOList, flowId, processInstanceId,
-                taskId);
+        //判断是否是当前待办任务页面
+        if(StrUtil.isNotBlank(taskId)){
+            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId).getData();
+            if(!taskResultDto.getCurrentTask()){
+                //不是当前待办任务
+                return R.success(formItemVOList);
+            }
+        }
+
+        handleDynamicForm(process.getProcess(), queryFormListParamVo.getParamMap(), formItemVOList, flowId, processInstanceId,
+                taskId,queryFormListParamVo.getRandomId());
 
 
         return R.success(formItemVOList);
@@ -418,22 +427,39 @@ public class FormServiceImpl implements IFormService {
      * @param processInstanceId
      */
     private void handleDynamicForm(String process, Map<String, Object> paramMap,
-                                   List<FormItemVO> formItemVOList, String flowId, String processInstanceId, String taskId) {
+                                   List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
+                                   String taskId,
+                                   String randomId
+                                   ) {
 
         Node node = JsonUtil.parseObject(process, Node.class);
 
-        RootNode rootNode= (RootNode) node;
+        RootNode rootNode = (RootNode) node;
 
         HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
                 !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
 
+            String rediskey = StrUtil.format("dynamic-form-key-{}-{}", flowId, randomId);
+
+            Object o = redisTemplate.opsForValue().get(rediskey);
+            Map<String,Object> oldParamMap=new HashMap<>();
+            if(o!=null){
+                Map<String, Object> map = JsonUtil.parseObject(JsonUtil.toJSONString(o), new JsonUtil.TypeReference<Map<String, Object>>() {
+                });
+                oldParamMap.putAll(map);
+            }
+            //存入缓存
+            redisTemplate.opsForValue().set(rediskey,JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
+
             //没有配置远程动态表单
+            Integer afterFormIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
+
 
             //查看本地是否配置了
             for (FormItemVO formItemVO : formItemVOList) {
 
-                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap);
+                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap,afterFormIndex);
 
             }
 
@@ -516,7 +542,7 @@ public class FormServiceImpl implements IFormService {
         String data = nodeDataService.getNodeData(flowId, nodeId).getData();
         Node node = JsonUtil.parseObject(data, Node.class);
 
-        CopyNode copyNode= (CopyNode) node;
+        CopyNode copyNode = (CopyNode) node;
 
         Map<String, String> formPerms = copyNode.getFormPerms();
 
@@ -568,14 +594,14 @@ public class FormServiceImpl implements IFormService {
         Node nodeDto = JsonUtil.parseObject(process, Node.class);
         Map<String, String> formPerms1 = null;
 
-        if(nodeDto instanceof RootNode){
+        if (nodeDto instanceof RootNode) {
             RootNode rootNode = (RootNode) nodeDto;
-            formPerms1=rootNode.getFormPerms();
+            formPerms1 = rootNode.getFormPerms();
         }
 
-        if(nodeDto instanceof SuperUserNode){
+        if (nodeDto instanceof SuperUserNode) {
             SuperUserNode rootNode = (SuperUserNode) nodeDto;
-            formPerms1=rootNode.getFormPerms();
+            formPerms1 = rootNode.getFormPerms();
         }
 
 
@@ -641,14 +667,14 @@ public class FormServiceImpl implements IFormService {
         Node node = nodeDataService.getNode(flowId, nodeId).getData();
         Map<String, String> formPerms = null;
 
-        if(node instanceof RootNode){
+        if (node instanceof RootNode) {
             RootNode rootNode = (RootNode) node;
-            formPerms=rootNode.getFormPerms();
+            formPerms = rootNode.getFormPerms();
         }
 
-        if(node instanceof SuperUserNode){
+        if (node instanceof SuperUserNode) {
             SuperUserNode rootNode = (SuperUserNode) node;
-            formPerms=rootNode.getFormPerms();
+            formPerms = rootNode.getFormPerms();
         }
 
 
@@ -708,14 +734,14 @@ public class FormServiceImpl implements IFormService {
 
         Map<String, String> formPerms = null;
 
-        if(startNode instanceof RootNode){
+        if (startNode instanceof RootNode) {
             RootNode rootNode = (RootNode) startNode;
-            formPerms=rootNode.getFormPerms();
+            formPerms = rootNode.getFormPerms();
         }
 
-        if(startNode instanceof SuperUserNode){
+        if (startNode instanceof SuperUserNode) {
             SuperUserNode rootNode = (SuperUserNode) startNode;
-            formPerms=rootNode.getFormPerms();
+            formPerms = rootNode.getFormPerms();
         }
 
         List<FormItemVO> t = JsonUtil.parseArray(formItemString, FormItemVO.class);
