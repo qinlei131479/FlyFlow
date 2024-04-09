@@ -12,7 +12,7 @@ public interface IProcessInstanceService  {
      * @param messageDto
      * @return
      */
-    R notifyMsgEvent(NotifyMessageDto messageDto);
+    R notifyMsgEvent(ProcessNotifyMessageDto messageDto);
     /**
      * 启动流程
      *

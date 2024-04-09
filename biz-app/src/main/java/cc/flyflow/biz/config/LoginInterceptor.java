@@ -36,10 +36,12 @@ public class LoginInterceptor implements WebMvcConfigurer {
                                     ResultCode.TOKEN_EXPIRED.getCode(),
                                     "");
                         }
-                        String loginIdAsString = StpUtil.getLoginIdAsString();
-                        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
+                        String userId = StpUtil.getLoginIdAsString();
+                        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
                         if (userDto == null) {
                             log.info("已登录 未查询到用户 地址:{}", request.getServletPath());
+                            //退出登录
+                            StpUtil.logout();
 
                             throw new LoginExpiredException(ResultCode.TOKEN_EXPIRED.getMsg(),
                                     ResultCode.TOKEN_EXPIRED.getCode(),

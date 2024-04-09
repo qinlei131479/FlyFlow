@@ -19,23 +19,23 @@ public class IndexPageStatistics {
     /**
      * 待办数量
      */
-    @ApiModelProperty(value = "待办数量", position = 1)
+    @ApiModelProperty("待办数量")
     private Long pendingNum;
     /**
      * 发起数量
      */
-    @ApiModelProperty(value = "发起数量", position = 2)
+    @ApiModelProperty("发起数量")
     private Long startedNum;
     /**
      * 抄送任务
      */
-    @ApiModelProperty(value = "抄送任务数量", position = 3)
+    @ApiModelProperty("抄送任务")
     private Long copyNum;
 
     /**
      * 完成数量
      */
-    @ApiModelProperty(value = "完成任务数量", position = 4)
+    @ApiModelProperty("完成数量")
     private Long completedNum;
 
 }

@@ -91,11 +91,11 @@ public class NodeUtil {
 
 
     /**
-     * 处理发起人节点表单
+     * 处理发起人节点表单权限
      *
      * @param node 根节点
      */
-    public static void handleStarterForm(RootNode node, List<FormItemVO> formItemVOList) {
+    public static void handleStarterFormPerm(RootNode node, List<FormItemVO> formItemVOList) {
 
 
         Map<String, String> formPerms = node.getFormPerms();
@@ -124,7 +124,7 @@ public class NodeUtil {
      *
      * @param node 跟节点
      */
-    public static void handleApproveForm(Node node, List<FormItemVO> formItemVOList) {
+    public static void handleApproveFormPerm(Node node, List<FormItemVO> formItemVOList) {
         if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
             return;
         }
@@ -151,21 +151,21 @@ public class NodeUtil {
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
-                handleApproveForm(children, formItemVOList);
+                handleApproveFormPerm(children, formItemVOList);
             }
 
         }
 
-        handleApproveForm(node.getChildNode(), formItemVOList);
+        handleApproveFormPerm(node.getChildNode(), formItemVOList);
 
     }
 
     /**
-     * 处理抄送节点的表单--如果没设置上 默认是只读
+     * 处理抄送节点的表单权限--如果没设置上 默认是只读
      *
      * @param node 跟节点
      */
-    public static void handleCopyForm(Node node, List<FormItemVO> formItemVOList) {
+    public static void handleCopyFormPerm(Node node, List<FormItemVO> formItemVOList) {
         if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
             return;
         }
@@ -189,12 +189,12 @@ public class NodeUtil {
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
-                handleCopyForm(children, formItemVOList);
+                handleCopyFormPerm(children, formItemVOList);
             }
 
         }
 
-        handleCopyForm(node.getChildNode(), formItemVOList);
+        handleCopyFormPerm(node.getChildNode(), formItemVOList);
 
     }
 
@@ -267,7 +267,7 @@ public class NodeUtil {
 
     /**
      * 处理用户任务节点
-     *
+     *如果是系统自动拒绝 则审批人为空选项置为自动拒绝
      * @param node 跟节点
      */
     public static void handleApprove(Node node) {

@@ -29,7 +29,7 @@ public interface IFlowService {
      * @param messageDto
      * @return
      */
-    R notifyMsg(@RequestBody NotifyMessageDto messageDto);
+    R notifyMsg(@RequestBody ProcessNotifyMessageDto messageDto);
 
     /**
      * 清理所有的流程

@@ -87,12 +87,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
     /**
      * 消息通知事件
-     *
+     *异步触发器中使用的
      * @param messageDto
      * @return
      */
     @Override
-    public R notifyMsgEvent(NotifyMessageDto messageDto) {
+    public R notifyMsgEvent(ProcessNotifyMessageDto messageDto) {
         return CoreHttpUtil.notifyMsgEvent(messageDto);
     }
 

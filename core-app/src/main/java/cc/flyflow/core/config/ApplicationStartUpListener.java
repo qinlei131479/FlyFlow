@@ -21,10 +21,7 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
         Reflections reflections = new Reflections("cc.flyflow.common.dto.flow");
-
-        if (reflections != null) {
-            ReflectionsCache.setReflections(reflections);
-        }
+        ReflectionsCache.setReflections(reflections);
         log.info("应用启动完成");
 
 

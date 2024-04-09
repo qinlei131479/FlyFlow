@@ -123,7 +123,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         List<Role> roleList = roleService.lambdaQuery().list();
 
 
-        List<RoleDto> roleDtoList=new ArrayList<>();
+        List<RoleDto> roleDtoList = new ArrayList<>();
         for (Role role : roleList) {
             RoleDto roleDto = RoleDto.builder().id(role.getKey())
                     .name(role.getName())
@@ -171,14 +171,12 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
                 .leftJoin(DeptUser.class, DeptUser::getUserId, User::getId)
 
-                .eq(DeptUser::getDeptId,deptId);
+                .eq(DeptUser::getDeptId, deptId);
         List<User> userList = userService.selectJoinList(User.class, lambdaQueryWrapper);
-
 
 
         return BeanUtil.copyToList(userList, UserDto.class);
     }
-
 
 
     /**
@@ -190,6 +188,9 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public UserDto getUser(String userId) {
         User user = userService.getById(userId);
+        if (user == null) {
+            return null;
+        }
         UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
         userDto.setDeptIdList(deptUserService.queryDeptIdList(userId));
         return userDto;
@@ -220,7 +221,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     public List<DeptDto> getDeptList(List<String> deptIdList) {
 
 
-        List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId,deptIdList).list();
+        List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId, deptIdList).list();
 
         List<DeptDto> deptDtoList = BeanUtil.copyToList(deptList, DeptDto.class);
 
@@ -282,7 +283,6 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         Map<String, String> collect = userFieldDataList.stream().collect(Collectors.toMap(w -> w.getKey(), w -> w.getData()));
         return collect;
     }
-
 
 
     /**

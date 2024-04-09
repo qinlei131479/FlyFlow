@@ -206,6 +206,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     /**
      * 创建流程
+     * 1、Locak4j保证了同一个流程不能并发创建
+     * 2、流程名称必须唯一
      *
      * @param processVO
      * @return
@@ -218,12 +220,13 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         String paramUniqueId = processVO.getUniqueId();
 
 
+        String tenantId = TenantUtil.get();
         {
             //名字唯一
             String name = processVO.getName();
             List<Process> processList = this.lambdaQuery()
                     .eq(Process::getName, name)
-                    .eq(Process::getTenantId, TenantUtil.get())
+                    .eq(Process::getTenantId, tenantId)
                     .eq(Process::getHidden, false)
                     .list();
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
@@ -239,7 +242,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 if (process.getStop()) {
                     //已停用了 但是其他的未停用 那该流程不能修改
                     Long count = this.lambdaQuery()
-                            .eq(Process::getTenantId, TenantUtil.get())
+                            .eq(Process::getTenantId, tenantId)
                             .eq(Process::getUniqueId, uniqueId)
                             .eq(Process::getStop, false)
                             .eq(Process::getHidden, false)
@@ -271,25 +274,21 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         Node node = JsonUtil.parseObject(processStr, Node.class);
         NodeUtil.handleParentId(node, null);
-        //处理发起人节点
-        cc.flyflow.biz.utils.NodeUtil.handleStarterForm((RootNode) node, JsonUtil.parseArray(processVO.getFormItems(),
+        //处理发起人节点表单权限
+        cc.flyflow.biz.utils.NodeUtil.handleStarterFormPerm((RootNode) node, JsonUtil.parseArray(processVO.getFormItems(),
                 FormItemVO.class));
-        //处理审批节点表单
-        cc.flyflow.biz.utils.NodeUtil.handleApproveForm(node, JsonUtil.parseArray(processVO.getFormItems(),
+        //处理审批节点表单的表单权限
+        cc.flyflow.biz.utils.NodeUtil.handleApproveFormPerm(node, JsonUtil.parseArray(processVO.getFormItems(),
                 FormItemVO.class));
-        //处理抄送节点表单
-        cc.flyflow.biz.utils.NodeUtil.handleCopyForm(node, JsonUtil.parseArray(processVO.getFormItems(),
+        //处理抄送节点表单权限
+        cc.flyflow.biz.utils.NodeUtil.handleCopyFormPerm(node, JsonUtil.parseArray(processVO.getFormItems(),
                 FormItemVO.class));
         cc.flyflow.biz.utils.NodeUtil.handleApprove(node);
         cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
         //处理表单标记顺序
         List<FormItemVO> formItemVOPcList = JsonUtil.toList(FormItemVO.class, processVO.getFormItemsPc());
         List<FormItemVO> formItemVOList = JsonUtil.toList(FormItemVO.class, processVO.getFormItems());
-        FormUtil.handMarkFormIndex(formItemVOList,
-                formItemVOPcList);
-
-
-       // SuperNode superNode = JsonUtil.parseObject(JsonUtil.toJSONString(node), SuperNode.class);
+        FormUtil.handMarkFormIndex(formItemVOList, formItemVOPcList);
 
 
         R<String> r = CoreHttpUtil.createFlow(node, StpUtil.getLoginIdAsString(), processVO.getName());
@@ -304,11 +303,12 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             ProcessSubProcess entity = new ProcessSubProcess();
             entity.setFlowId(flowId);
             entity.setSubFlowId(subFlowId);
-            entity.setTenantId(TenantUtil.get());
+            entity.setTenantId(tenantId);
             processSubProcessService.save(entity);
         }
 
 
+        //流程管理员
         NodeUser nodeUser = JsonUtil.parseArray(processVO.getAdmin(), NodeUser.class).get(0);
 
         if (StrUtil.isNotBlank(processVO.getFlowId())) {
@@ -321,7 +321,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             //修改所有的管理员
             this.lambdaUpdate().set(Process::getAdminId, nodeUser.getId())
                     .eq(Process::getUniqueId, oldProcess.getUniqueId())
-                    .eq(Process::getTenantId, TenantUtil.get())
+                    .eq(Process::getTenantId, tenantId)
                     .update(new Process());
 
         }
@@ -347,12 +347,14 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             }
         }
 
+        //版本号
+
         int version = 1;
 
         if (StrUtil.isNotBlank(paramUniqueId)) {
             List<Process> processList = this.lambdaQuery()
                     .eq(Process::getUniqueId, paramUniqueId)
-                    .eq(Process::getTenantId, TenantUtil.get())
+                    .eq(Process::getTenantId, tenantId)
                     .orderByDesc(Process::getVersion).list();
             if (CollUtil.isNotEmpty(processList)) {
                 version = processList.get(0).getVersion() + 1;
@@ -362,7 +364,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
 
         Process p = new Process();
-        p.setTenantId(TenantUtil.get());
+        p.setTenantId(tenantId);
         p.setFlowId(flowId);
         p.setName(processVO.getName());
         p.setLogo(processVO.getLogo());
@@ -395,7 +397,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         } else if (processVO.getPublish()) {
             processMainService.lambdaUpdate()
                     .eq(ProcessMain::getUniqueId, paramUniqueId)
-                    .eq(ProcessMain::getTenantId, TenantUtil.get())
+                    .eq(ProcessMain::getTenantId, tenantId)
                     .update(processMain);
         }
 
@@ -404,7 +406,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         if (CollUtil.isNotEmpty(nodeUserList)) {
             for (NodeUser nodeUserDto : nodeUserList) {
                 ProcessStarter processStarter = new ProcessStarter();
-                processStarter.setTenantId(TenantUtil.get());
+                processStarter.setTenantId(tenantId);
                 processStarter.setContainChildrenDept(nodeUserDto.getContainChildrenDept());
                 processStarter.setProcessId(p.getId());
                 processStarter.setFlowId(p.getFlowId());

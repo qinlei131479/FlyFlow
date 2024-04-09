@@ -43,7 +43,7 @@ public class ProcessInstanceController {
     })
     @ApiOperation(value = "消息通知事件", notes = "消息通知事件", httpMethod = "POST")
     @PostMapping("notifyMsgEvent")
-    public R notifyMsgEvent(@RequestBody NotifyMessageDto messageDto) {
+    public R notifyMsgEvent(@RequestBody ProcessNotifyMessageDto messageDto) {
         return processInstanceService.notifyMsgEvent(messageDto);
     }
 
