@@ -867,6 +867,7 @@ public class ModelUtil {
         ServiceTask serviceTask = new ServiceTask();
         serviceTask.setId(node.getId());
         serviceTask.setName(node.getNodeName());
+        //设置为异步执行
         serviceTask.setAsynchronous(true);
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(CopyServiceTask.class.getCanonicalName());

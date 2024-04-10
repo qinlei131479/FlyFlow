@@ -539,18 +539,16 @@ public class FormServiceImpl implements IFormService {
     private List<FormItemVO> getCCFormList(long ccId) {
 
         ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
+        String processInstanceId = processCopy.getProcessInstanceId();
 
         String flowId = processCopy.getFlowId();
         Process oaForms = processService.getByFlowId(flowId);
 
-        String formData = processCopy.getFormData();
-
-        Map<String, Object> variableMap = JsonUtil.parseObject(formData, new JsonUtil.TypeReference<Map<String, Object>>() {
-        });
+        //获取流程实例中最新的变量
+        Map<String, Object> variableMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
 
         String nodeId = processCopy.getNodeId();
 
-        String processInstanceId = processCopy.getProcessInstanceId();
 
 
         String data = nodeDataService.getNodeData(flowId, nodeId).getData();

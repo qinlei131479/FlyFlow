@@ -322,6 +322,7 @@ public class BaseServiceImpl implements IBaseService {
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList);
 
+
         NodeFormatResultVo nodeFormatResultVo = NodeFormatResultVo.builder()
                 .processNodeShowDtoList(processNodeShowDtos)
                 .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)

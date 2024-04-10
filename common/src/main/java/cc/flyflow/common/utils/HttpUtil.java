@@ -38,7 +38,7 @@ public class HttpUtil {
 
 
     public static String post(String url, Map<String, String> headerParamMap, Object bodyMap,String tenantId) {
-        log.info("请求地址：{}  请求头：{} 请求体：{}", url, headerParamMap, bodyMap);
+        log.info("请求地址：{}  请求头：{} 请求体：{}", url, JsonUtil.toJSONString(headerParamMap), JsonUtil.toJSONString(bodyMap));
         if (headerParamMap == null) {
             headerParamMap = new HashMap<>();
         }

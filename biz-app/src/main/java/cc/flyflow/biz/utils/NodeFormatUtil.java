@@ -35,12 +35,17 @@ public class NodeFormatUtil {
 
     /**
      * 格式化流程节点显示
+     * <p>
+     * 根据节点挨个处理：
+     * 1、人员处理：显示相关人员--如果节点已经执行了 则从数据库获取显示；没有执行实时计算显示
+     * 2、节点处理：显示节点信息状态和处理时间
+     * 3、显示人员的评论信息
      *
-     * @param node
-     * @param processInstanceId
-     * @param paramMap
-     * @param processInstanceNodeRecordParamDtoList
-     * @param selectUserNodeIdList
+     * @param node                                  当前要处理的节点
+     * @param processInstanceId                     流程实例id
+     * @param paramMap                              参数集合
+     * @param processInstanceNodeRecordParamDtoList 所有节点数据
+     * @param selectUserNodeIdList                  要选择执行人的节点id集合
      */
     public static List<NodeShowVo> formatProcessNodeShow(Node node,
                                                          String processInstanceId,
@@ -114,6 +119,8 @@ public class NodeFormatUtil {
 
         NodeStrategy strategy = NodeStrategyFactory.getStrategy(type);
         if (strategy != null) {
+
+            //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
             strategy.handleNodeShow(paramMap, node.getId(), nodeFormatUserVoList, processInstanceId,
                     node, nodeShowVo, selectUserNodeIdList);
         }
@@ -154,6 +161,7 @@ public class NodeFormatUtil {
         List<NodeShowVo> branchShowList = new ArrayList<>();
 
 
+        //分支了
         if (NodeTypeEnum.getByValue(type).getBranch()) {
 
             GatewayNode gatewayNode = (GatewayNode) node;
@@ -166,9 +174,7 @@ public class NodeFormatUtil {
 
                 //判断当前分支是否执行了
                 boolean executed = processInstanceNodeRecordParamDtoList.stream()
-                        .filter(w -> StrUtil.equals(w.getNodeId(), node.getId()))
-                        .filter(w -> StrUtil.equals(w.getExecutionId(), node.getExecutionId()))
-                        .count() > 0;
+                        .filter(w -> StrUtil.equals(w.getNodeId(), node.getId())).anyMatch(w -> StrUtil.equals(w.getExecutionId(), node.getExecutionId()));
 
 
                 for (Node branch : branchList) {
