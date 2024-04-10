@@ -112,18 +112,6 @@ public class FsApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
-    /**
-     * 获取部门数据
-     *
-     * @param deptId
-     * @return
-     */
-    @Override
-    public DeptDto getDept(String deptId) {
-        String post = FsHttpUtil.get("/dept/one?deptId=" + deptId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<DeptDto>>() {
-        }).getData();
-    }
 
     /**
      * 批量获取部门集合

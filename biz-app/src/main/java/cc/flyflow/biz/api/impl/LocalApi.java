@@ -196,20 +196,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         return userDto;
     }
 
-    /**
-     * 获取部门数据
-     *
-     * @param deptId
-     * @return
-     */
-    @Override
-    public DeptDto getDept(String deptId) {
-        Dept dept = deptService.getById(deptId);
-        DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
-        deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(deptId));
 
-        return deptDto;
-    }
 
     /**
      * 批量获取部门集合
