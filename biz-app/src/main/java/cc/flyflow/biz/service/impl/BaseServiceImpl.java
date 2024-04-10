@@ -188,7 +188,7 @@ public class BaseServiceImpl implements IBaseService {
         Map<String, Object> paramMap = nodeFormatParamVo.getParamMap();
 
         String process = null;
-        if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
+        if (StrUtil.isNotBlank(processInstanceId)) {
 
 
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
@@ -197,8 +197,11 @@ public class BaseServiceImpl implements IBaseService {
             process = processInstanceRecord.getProcess();
 
             //流程发起了 设置主部门id
-            paramMap.put(ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY,
-                    processInstanceRecord.getMainDeptId());
+            if(StrUtil.isNotBlank(processInstanceRecord.getMainDeptId())){
+                paramMap.put(ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY,
+                        processInstanceRecord.getMainDeptId());
+            }
+
 
         }
         if (StrUtil.isBlank(process)) {
