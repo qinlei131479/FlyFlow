@@ -10,8 +10,10 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.PostConstruct;
@@ -306,6 +308,8 @@ public class TestHttpController {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     private static class UserRole {
         private String userId;
         private String roleId;

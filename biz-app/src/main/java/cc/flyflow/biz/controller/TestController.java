@@ -232,9 +232,9 @@ public class TestController {
     public Object dynamicForm1(@RequestBody String s,@RequestHeader(required = false) String b){
         log.info("收到动态表单数据1：{} {}",s,b);
         HashMap<Object, Object> data = new HashMap<>();
-        com.alibaba.fastjson2.JSONObject jsonObject = JsonUtil.parseObject(s);
-        Integer number = jsonObject.getInteger("number");
-        String selectVal = jsonObject.getString("selectVal");
+        Map<Object, Object> jsonObject = JsonUtil.parseObject(s);
+        Integer number = MapUtil.getInt(jsonObject,"number");
+        String selectVal = MapUtil.getStr(jsonObject,"selectVal");
         if(number==null){
             data.put("perm","H");
             return data;
@@ -279,9 +279,9 @@ public class TestController {
     public Object dynamicForm(@RequestBody String s,@RequestHeader(required = false) String b){
         log.info("收到动态表单数据：{} {}",s,b);
         HashMap<Object, Object> data = new HashMap<>();
-        com.alibaba.fastjson2.JSONObject jsonObject = JsonUtil.parseObject(s);
-        String startDateTime = jsonObject.getString("startDateTime");
-        String endDateTime = jsonObject.getString("endDateTime");
+        Map<Object, Object> jsonObject = JsonUtil.parseObject(s);
+        String startDateTime = MapUtil.getStr(jsonObject,"startDateTime");
+        String endDateTime = MapUtil.getStr(jsonObject,"endDateTime");
         if(StrUtil.isBlank(startDateTime)){
                 data.put("hourPerm","H");
                 data.put("endDatePerm","H");

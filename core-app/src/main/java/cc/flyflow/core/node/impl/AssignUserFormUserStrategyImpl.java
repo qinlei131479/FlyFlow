@@ -1,5 +1,6 @@
 package cc.flyflow.core.node.impl;
 
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
@@ -25,11 +26,12 @@ public class AssignUserFormUserStrategyImpl implements InitializingBean, AssignU
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
         List<String> assignList=new ArrayList<>();
         //表单值
 
-        Object variable = variables.get(node.getFormUserId());
+        Object variable = variables.get(superUserNode.getFormUserId());
         if (variable == null) {
 
         } else if (StrUtil.isBlankIfStr(variable)) {

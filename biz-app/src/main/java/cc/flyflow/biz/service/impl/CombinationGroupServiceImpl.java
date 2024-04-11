@@ -19,6 +19,7 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
@@ -92,7 +93,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             wrapper.innerJoin(DeptUser.class, DeptUser::getUserId, User::getId)
                     .in(DeptUser::getDeptId, deptIdList);
         }
-        if(CollUtil.isNotEmpty(roleIdList)){
+        if (CollUtil.isNotEmpty(roleIdList)) {
             wrapper.innerJoin(UserRole.class, UserRole::getUserId, User::getId)
                     .in(UserRole::getRoleId, roleIdList);
         }
@@ -354,12 +355,12 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     Set<String> deptIdSet = new HashSet<>();
 
                     //需要查询包含子级的部门id
-                    List<String> queryChildrenDeptIdList=new ArrayList<>();
+                    List<String> queryChildrenDeptIdList = new ArrayList<>();
                     for (ProcessStarter processStarter : processStarters) {
                         if (processStarter.getType().equals(NodeUserTypeEnum.DEPT.getKey())) {
                             deptIdSet.add(processStarter.getTypeId());
                             //包含下级
-                            if(processStarter.getContainChildrenDept()){
+                            if (processStarter.getContainChildrenDept()) {
                                 queryChildrenDeptIdList.add(processStarter.getTypeId());
 
                             }
@@ -371,9 +372,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
                         deptIdSet.addAll(collect);
                     }
-
-
-
 
 
                     //判断部门交集
@@ -913,7 +911,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         if (StrUtil.isNotBlank(nodeId)) {
             Node node = processNodeDataService.getNode(flowId, nodeId).getData();
-            Map<String, String> map = node.getFormPerms();
+            SuperUserRootNode superUserRootNode= (SuperUserRootNode) node;
+            Map<String, String> map =superUserRootNode.getFormPerms();
+
+
             if (node.getType().intValue() != NodeTypeEnum.SIGN_CONTRACT.getValue()) {
                 formPermMap.putAll(map);
 

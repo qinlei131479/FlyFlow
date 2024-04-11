@@ -125,7 +125,15 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
             Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();
 
-            NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, currentNode);
+            //跳转过来的节点
+            Node jumpNode = processNodeDataService.getNode(flowId, parentNodeId).getData();
+            if (jumpNode != null && NodeTypeEnum.getByValue(jumpNode.getType()).getBranch()) {
+                NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, currentNode, true);
+            } else {
+                NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, currentNode, false);
+            }
+
+
             processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 
         }

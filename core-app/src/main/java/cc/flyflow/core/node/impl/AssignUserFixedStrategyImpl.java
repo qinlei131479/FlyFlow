@@ -1,5 +1,6 @@
 package cc.flyflow.core.node.impl;
 
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
@@ -28,10 +29,11 @@ import java.util.stream.Collectors;
 public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
 
         //指定人员
-        List<NodeUser> userDtoList = node.getNodeUserList();
+        List<NodeUser> userDtoList = superUserNode.getNodeUserList();
         //用户id
         List<String> userIdList = userDtoList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getKey())).map(w -> Convert.toStr(w.getId())).collect(Collectors.toList());
         //部门id

@@ -9,6 +9,7 @@ import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cn.hutool.core.util.StrUtil;
@@ -49,10 +50,11 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
     public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
                        List<NodeFormatUserVo> nodeFormatUserVoList, Map<String, Object> paramMap) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
         //表单部门
 
-        List<NodeUser> nodeUserList = node.getNodeUserList();
+        List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
         List<String> deptIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
         Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
@@ -73,7 +75,7 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         deptIdList.clear();
         deptIdList.addAll(deptIdSet);
 
-        String deptUserType = node.getDeptUserType();
+        String deptUserType = superUserNode.getDeptUserType();
         if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
 
             UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
@@ -105,7 +107,7 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
             }
         } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
 
-            List<NodeUser> roleList = node.getRoleList();
+            List<NodeUser> roleList = superUserNode.getRoleList();
             List<String> roleIdList =
                     roleList.stream().map(w -> (w.getId())).collect(Collectors.toList());
 

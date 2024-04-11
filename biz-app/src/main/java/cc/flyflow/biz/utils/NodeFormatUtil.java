@@ -8,6 +8,7 @@ import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
+import cc.flyflow.common.dto.flow.node.GatewayNode;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.DateUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -34,12 +35,17 @@ public class NodeFormatUtil {
 
     /**
      * 格式化流程节点显示
+     * <p>
+     * 根据节点挨个处理：
+     * 1、人员处理：显示相关人员--如果节点已经执行了 则从数据库获取显示；没有执行实时计算显示
+     * 2、节点处理：显示节点信息状态和处理时间
+     * 3、显示人员的评论信息
      *
-     * @param node
-     * @param processInstanceId
-     * @param paramMap
-     * @param processInstanceNodeRecordParamDtoList
-     * @param selectUserNodeIdList
+     * @param node                                  当前要处理的节点
+     * @param processInstanceId                     流程实例id
+     * @param paramMap                              参数集合
+     * @param processInstanceNodeRecordParamDtoList 所有节点数据
+     * @param selectUserNodeIdList                  要选择执行人的节点id集合
      */
     public static List<NodeShowVo> formatProcessNodeShow(Node node,
                                                          String processInstanceId,
@@ -66,6 +72,10 @@ public class NodeFormatUtil {
 
         //默认未开始
         nodeShowVo.setStatus(ProcessInstanceNodeRecordStatusEnum.WKS.getCode());
+        if (StrUtil.isBlank(node.getExecutionId()) && node.isRemarkedAtNodeShow()) {
+            //这是针对的撤回的 主要是从分支里撤回的
+            nodeShowVo.setStatus(ProcessInstanceNodeRecordStatusEnum.YCX.getCode());
+        }
 
 
         //执行id
@@ -108,15 +118,17 @@ public class NodeFormatUtil {
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
 
         NodeStrategy strategy = NodeStrategyFactory.getStrategy(type);
-        if(strategy!=null){
-            strategy.handleNodeShow(paramMap,node.getId(),nodeFormatUserVoList,processInstanceId,
-                    node,nodeShowVo,selectUserNodeIdList);
+        if (strategy != null) {
+
+            //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
+            strategy.handleNodeShow(paramMap, node.getId(), nodeFormatUserVoList, processInstanceId,
+                    node, nodeShowVo, selectUserNodeIdList);
         }
 
         nodeShowVo.setUserVoList(nodeFormatUserVoList);
 
         //处理子流程
-        if(node.getType().intValue()==NodeTypeEnum.SUB_PROCESS.getValue()){
+        if (node.getType().intValue() == NodeTypeEnum.SUB_PROCESS.getValue()) {
             //子流程
             ArrayList<NodeShowVo.SubProcessShowVo> subProcessShowVoList = new ArrayList<>();
 
@@ -130,7 +142,7 @@ public class NodeFormatUtil {
 
                     UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
 
-                    NodeShowVo.SubProcessShowVo v=new NodeShowVo.SubProcessShowVo();
+                    NodeShowVo.SubProcessShowVo v = new NodeShowVo.SubProcessShowVo();
                     v.setProcessInstanceId(processInstanceRecord.getProcessInstanceId());
                     v.setStartUserId(processInstanceRecord.getUserId());
                     v.setStartUserName(user.getName());
@@ -148,44 +160,49 @@ public class NodeFormatUtil {
 
         List<NodeShowVo> branchShowList = new ArrayList<>();
 
-        List<Node> branchList = node.getConditionNodes();
 
-        if (NodeTypeEnum.getByValue(type).getBranch() && CollUtil.isNotEmpty(branchList)) {
-            //条件分支
+        //分支了
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
 
-            //判断当前分支是否执行了
-            boolean executed = processInstanceNodeRecordParamDtoList.stream()
-                    .filter(w -> StrUtil.equals(w.getNodeId(), node.getId()))
-                    .filter(w -> StrUtil.equals(w.getExecutionId(), node.getExecutionId()))
-                    .count() > 0;
+            GatewayNode gatewayNode = (GatewayNode) node;
+            List<Node> branchList = gatewayNode.getConditionNodes();
+
+            if (CollUtil.isNotEmpty(branchList)) {
 
 
-            for (Node branch : branchList) {
-                Node children = branch.getChildNode();
-                if (children == null) {
-                    continue;
+                //条件分支
+
+                //判断当前分支是否执行了
+                boolean executed = processInstanceNodeRecordParamDtoList.stream()
+                        .filter(w -> StrUtil.equals(w.getNodeId(), node.getId())).anyMatch(w -> StrUtil.equals(w.getExecutionId(), node.getExecutionId()));
+
+
+                for (Node branch : branchList) {
+                    Node children = branch.getChildNode();
+                    if (children == null) {
+                        continue;
+                    }
+
+
+                    //子级的数量
+                    long childrenCount = processInstanceNodeRecordParamDtoList.stream()
+                            .filter(w -> StrUtil.equals(w.getNodeId(), children.getId()))
+                            .filter(w -> StrUtil.equals(w.getExecutionId(), children.getExecutionId()))
+                            .count();
+
+                    if (!executed || (childrenCount > 0)) {
+
+                        List<NodeShowVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, selectUserNodeIdList);
+
+                        NodeShowVo p = new NodeShowVo();
+                        p.setChildren(processNodeShowDtos);
+                        p.setId(branch.getId());
+                        p.setPlaceholder(branch.getPlaceHolder());
+                        branchShowList.add(p);
+                    }
+
                 }
-
-
-                //子级的数量
-                long childrenCount = processInstanceNodeRecordParamDtoList.stream()
-                        .filter(w -> StrUtil.equals(w.getNodeId(), children.getId()))
-                        .filter(w -> StrUtil.equals(w.getExecutionId(), children.getExecutionId()))
-                        .count();
-
-                if (!executed || (childrenCount > 0)) {
-
-                    List<NodeShowVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap, processInstanceNodeRecordParamDtoList, selectUserNodeIdList);
-
-                    NodeShowVo p = new NodeShowVo();
-                    p.setChildren(processNodeShowDtos);
-                    p.setId(branch.getId());
-                    p.setPlaceholder(branch.getPlaceHolder());
-                    branchShowList.add(p);
-                }
-
             }
-
         }
         nodeShowVo.setBranch(branchShowList);
 

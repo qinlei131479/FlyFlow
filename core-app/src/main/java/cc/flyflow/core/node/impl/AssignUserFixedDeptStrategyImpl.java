@@ -5,6 +5,7 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
@@ -27,13 +28,14 @@ import java.util.stream.Collectors;
 public class AssignUserFixedDeptStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
 
         Set<String> assignList = new HashSet<>();
         //表单值
 
 
-        String deptUserType = node.getDeptUserType();
+        String deptUserType = superUserNode.getDeptUserType();
 
         //是否包含子级部门
 
@@ -41,7 +43,7 @@ public class AssignUserFixedDeptStrategyImpl implements InitializingBean, Assign
         {
 
 
-            List<NodeUser> nodeUserDtoList = node.getNodeUserList();
+            List<NodeUser> nodeUserDtoList = superUserNode.getNodeUserList();
 
             List<String> deptIdList = nodeUserDtoList.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
             Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
@@ -86,7 +88,7 @@ public class AssignUserFixedDeptStrategyImpl implements InitializingBean, Assign
                 } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
                     //部门下的角色
 
-                    List<NodeUser> roleList = node.getRoleList();
+                    List<NodeUser> roleList = superUserNode.getRoleList();
                     List<String> roleIdList =
                             roleList.stream().map(w -> (w.getId())).collect(Collectors.toList());
 

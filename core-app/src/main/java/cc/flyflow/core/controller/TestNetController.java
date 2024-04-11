@@ -12,8 +12,10 @@ import cc.flyflow.common.dto.third.RoleDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
 import cc.flyflow.common.utils.JsonUtil;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.PostConstruct;
@@ -224,6 +226,8 @@ public class TestNetController {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     private static class UserRole {
         private String userId;
         private String roleId;

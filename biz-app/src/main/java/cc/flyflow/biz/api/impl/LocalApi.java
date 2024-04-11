@@ -11,9 +11,9 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.SecureUtil;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
-import org.anyline.util.encrypt.MD5Util;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -61,7 +61,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String loginWeb(String password, String account) {
-        String pwd = MD5Util.crypto2(password);
+        String pwd = SecureUtil.md5(password);
 
         User u = userService.lambdaQuery()
                 .eq(User::getPhone, account)
@@ -123,7 +123,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         List<Role> roleList = roleService.lambdaQuery().list();
 
 
-        List<RoleDto> roleDtoList=new ArrayList<>();
+        List<RoleDto> roleDtoList = new ArrayList<>();
         for (Role role : roleList) {
             RoleDto roleDto = RoleDto.builder().id(role.getKey())
                     .name(role.getName())
@@ -171,14 +171,12 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
                 .leftJoin(DeptUser.class, DeptUser::getUserId, User::getId)
 
-                .eq(DeptUser::getDeptId,deptId);
+                .eq(DeptUser::getDeptId, deptId);
         List<User> userList = userService.selectJoinList(User.class, lambdaQueryWrapper);
-
 
 
         return BeanUtil.copyToList(userList, UserDto.class);
     }
-
 
 
     /**
@@ -190,25 +188,15 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public UserDto getUser(String userId) {
         User user = userService.getById(userId);
+        if (user == null) {
+            return null;
+        }
         UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
         userDto.setDeptIdList(deptUserService.queryDeptIdList(userId));
         return userDto;
     }
 
-    /**
-     * 获取部门数据
-     *
-     * @param deptId
-     * @return
-     */
-    @Override
-    public DeptDto getDept(String deptId) {
-        Dept dept = deptService.getById(deptId);
-        DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
-        deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(deptId));
 
-        return deptDto;
-    }
 
     /**
      * 批量获取部门集合
@@ -220,7 +208,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     public List<DeptDto> getDeptList(List<String> deptIdList) {
 
 
-        List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId,deptIdList).list();
+        List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId, deptIdList).list();
 
         List<DeptDto> deptDtoList = BeanUtil.copyToList(deptList, DeptDto.class);
 
@@ -282,7 +270,6 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         Map<String, String> collect = userFieldDataList.stream().collect(Collectors.toMap(w -> w.getKey(), w -> w.getData()));
         return collect;
     }
-
 
 
     /**

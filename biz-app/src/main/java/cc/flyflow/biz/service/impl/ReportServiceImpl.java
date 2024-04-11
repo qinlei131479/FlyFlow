@@ -1,19 +1,7 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.lang.Dict;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.NumberUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.http.HttpUtil;
-import cn.hutool.poi.excel.ExcelWriter;
-import com.alibaba.fastjson2.JSONObject;
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.IFileService;
@@ -28,6 +16,17 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Dict;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
+import cn.hutool.poi.excel.ExcelWriter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
@@ -124,15 +123,15 @@ public class ReportServiceImpl implements IReportService {
                         headList.add(set);
                     }
                     Object v = row.get(formItemVO.getId());
-                    List<JSONObject> jsonArray = v == null ? new ArrayList<>() :
-                            (v instanceof String ? JsonUtil.parseArray(v.toString()) : JsonUtil.parseArray(JsonUtil.toJSONString(v)));
+                    List<Map<Object,Object>> jsonArray = v == null ? new ArrayList<>() :
+                            (v instanceof String ? JsonUtil.parseArrayOfMap(v.toString()) : JsonUtil.parseArrayOfMap(JsonUtil.toJSONString(v)));
 
                     int subIndex = 1;
-                    for (Object o : jsonArray) {
-                        JSONObject jsonObject = (JSONObject) o;
+                    for (Map<Object,Object> jsonObject : jsonArray) {
+
                         jsonObject.put("index", subIndex);
-                        for (Map.Entry<String, Object> entry : jsonObject.entrySet()) {
-                            String key = entry.getKey();
+                        for (Map.Entry<Object, Object> entry : jsonObject.entrySet()) {
+                            Object key = entry.getKey();
                             Object value1 = entry.getValue();
                             if (value1 == null || value1 instanceof String) {
                                 continue;

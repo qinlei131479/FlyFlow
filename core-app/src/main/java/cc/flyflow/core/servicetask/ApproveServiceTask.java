@@ -1,16 +1,16 @@
 package cc.flyflow.core.servicetask;
 
-import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
-import com.alibaba.fastjson2.JSONObject;
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.Refuse;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.ServiceTask;
@@ -67,7 +67,10 @@ public class ApproveServiceTask implements JavaDelegate {
                 String targetKey = ProcessInstanceConstant.VariableKey.END;
 
                 Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
-                Refuse refuse = node.getRefuse();
+
+                ApproveNode approveNode= (ApproveNode) node;
+
+                Refuse refuse = approveNode.getRefuse();
                 if (refuse != null) {
                     String handler = refuse.getHandler();
                     if (StrUtil.equals(handler, ProcessInstanceConstant.UserTaskRefuseHandler.TO_NODE)) {
@@ -113,9 +116,9 @@ public class ApproveServiceTask implements JavaDelegate {
         if (MapUtil.isNotEmpty(params)) {
             params.forEach((k, v) -> {
                 if (v instanceof ObjectNode) {
-                    JSONObject jsonObject = JSONObject.parseObject(v.toString());
-                    Map<String, Object> vs = new HashMap<>();
-                    for (String objkey : jsonObject.keySet()) {
+                    Map<Object, Object> jsonObject = JsonUtil.parseObject(v.toString());
+                    Map<Object, Object> vs = new HashMap<>();
+                    for (Object objkey : jsonObject.keySet()) {
                         vs.put(objkey, jsonObject.get(objkey));
                     }
                     context.setVariable(k, factory.createValueExpression(vs, Map.class));

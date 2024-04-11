@@ -5,6 +5,7 @@ import cc.flyflow.biz.config.exception.LoginExpiredException;
 import cc.flyflow.common.dto.R;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -52,7 +53,7 @@ public class GlobalExceptionHandler {
         log.error("MethodArgumentNotValidException：",e);
 
         String s = e.getBindingResult().getAllErrors().stream()
-                .map(w -> w.getDefaultMessage())
+                .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining("; "));
         R fail = R.fail(s);
         fail.setTraceId(TLogContext.getTraceId());

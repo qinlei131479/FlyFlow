@@ -1,5 +1,6 @@
 package cc.flyflow.core.servicetask;
 
+import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -57,7 +58,10 @@ public class SignContractServiceTask implements JavaDelegate {
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         if (node != null) {
-            HttpSetting notifySetting = node.getNotifySetting();
+
+            SignContractNode signContractNode= (SignContractNode) node;
+
+            HttpSetting notifySetting = signContractNode.getNotifySetting();
             if (notifySetting != null) {
                 Boolean enable = notifySetting.getEnable();
                 if (enable != null && enable) {
@@ -164,14 +168,14 @@ public class SignContractServiceTask implements JavaDelegate {
 
 
                     Map<String, Object> extraMap = new HashMap<>();
-                    extraMap.put("contractSignType", node.getSignType());
-                    if (node.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
+                    extraMap.put("contractSignType", signContractNode.getSignType());
+                    if (signContractNode.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
                         //每人一份
                         dataList.forEach(w -> w.setEffective(true));
                         extraMap.put("dataList", dataList);
 
                     }
-                    if (node.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.SAME_FILE) {
+                    if (signContractNode.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.SAME_FILE) {
                         //所有人签一份
                         boolean exist = false;
                         for (ContractInfo contractInfo : dataList) {

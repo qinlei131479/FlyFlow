@@ -1,6 +1,8 @@
 package cc.flyflow.common.dto.flow;
 
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.dto.flow.node.EmptyNode;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -42,7 +44,7 @@ public class FormItemVO {
     /**
      * 表单类型 {@link FormTypeEnum}
      */
-    @ApiModelProperty("表单类型 {@link constants.cc.flyflow.common.FormTypeEnum}")
+    @ApiModelProperty("表单类型 {@link FormTypeEnum}")
     private String type;
 
     /**
@@ -80,6 +82,11 @@ public class FormItemVO {
      */
     @ApiModelProperty("动态表单存储 --后端代码没用到 仅仅存储前端数据使用")
     private Object dynamicForm;
+    /**
+     * 表单顺序
+     */
+    @ApiModelProperty("表单顺序")
+    private Integer formIndex;
 
 
     /**
@@ -98,7 +105,8 @@ public class FormItemVO {
          * 节点条件
          */
         @ApiModelProperty("节点条件")
-        private Node condition;
+        @JsonTypeInfo(use = JsonTypeInfo.Id.NAME,property = "type",defaultImpl = EmptyNode.class)
+        private EmptyNode condition;
 
         /**
          * 表单配置
@@ -117,6 +125,11 @@ public class FormItemVO {
              */
             @ApiModelProperty("配置条件")
             private String contentConfig;
+            /**
+             * 最小值最大值配置是固定值还是来自表单
+             */
+            @ApiModelProperty("最小值最大值配置是固定值还是来自表单")
+            private Boolean from;
         }
 
 

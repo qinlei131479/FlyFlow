@@ -23,6 +23,13 @@ spring:
     ##使用的db
     database: 13
     password: 123456
+  jackson:
+    #字段为null时不返回该字段
+    default-property-inclusion: non_null
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+    deserialization:
+      fail-on-unknown-properties: false
 server:
   port: 26858
 

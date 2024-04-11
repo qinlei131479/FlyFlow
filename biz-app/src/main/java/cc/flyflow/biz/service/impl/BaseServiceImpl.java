@@ -17,6 +17,9 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.RootNode;
+import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.HttpUtil;
@@ -128,38 +131,8 @@ public class BaseServiceImpl implements IBaseService {
 
         ClassPathResource classPathResource = new ClassPathResource("area.json");
         String json = FileUtil.readUtf8String(classPathResource.getFile());
-//
-//        List<AreaVO> areaVOList = CommonUtil.parseArray(json, AreaVO.class);
-//        List<AreaVO> provinceList = areaVOList.stream().filter(w -> StrUtil.endWith(w.getCode(), "0000")).collect(Collectors.toList());
-//        List<AreaVO> cityList =
-//                areaVOList.stream()
-//                        .filter(w -> !StrUtil.endWith(w.getCode(), "0000"))
-//                        .filter(w -> StrUtil.endWith(w.getCode(), "00"))
-//                        .collect(Collectors.toList());
-//        List<AreaVO> areaList =
-//                areaVOList.stream()
-//                        .filter(w -> !StrUtil.endWith(w.getCode(), "0000"))
-//                        .filter(w -> !StrUtil.endWith(w.getCode(), "00"))
-//                        .collect(Collectors.toList());
-//        provinceList.forEach(res -> res.setParentCode("000000"));
-//        cityList.forEach(res -> res.setParentCode(res.getProvince() + "0000"));
-//        areaList.forEach(res -> res.setParentCode(res.getProvince() + res.getCity() + "00"));
-//
-//        List<AreaVO> list = new ArrayList<>();
-//        list.addAll(provinceList);
-//        list.addAll(cityList);
-//        list.addAll(areaList);
-//        List<TreeNode<String>> nodeList = CollUtil.newArrayList();
-//        for (AreaVO areaVO : list) {
-//
-//            TreeNode<String> treeNode = new TreeNode<>(areaVO.getCode(), areaVO.getParentCode(),
-//                    areaVO.getName(), "000000");
-//            nodeList.add(treeNode);
-//        }
-//        List<Tree<String>> treeList = TreeUtil.build(nodeList, "000000");
 
-
-        return R.success(JsonUtil.parseArray(json));
+        return R.success(JsonUtil.parseArrayOfMap(json));
     }
 
     /**
@@ -191,21 +164,23 @@ public class BaseServiceImpl implements IBaseService {
 
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
 
-            if(StrUtil.isNotBlank(taskId)){
+            if (StrUtil.isNotBlank(taskId)) {
                 TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
-                flowId=taskResultDto.getFlowId();
-                processInstanceId=taskResultDto.getProcessInstanceId();
-            }else if(StrUtil.isNotBlank(ccId)){
+                flowId = taskResultDto.getFlowId();
+                processInstanceId = taskResultDto.getProcessInstanceId();
+            } else if (StrUtil.isNotBlank(ccId)) {
                 ProcessInstanceCopy copy = processCopyService.getById(ccId);
 
-                flowId=copy.getFlowId();
-                processInstanceId=copy.getProcessInstanceId();
+                flowId = copy.getFlowId();
+                processInstanceId = copy.getProcessInstanceId();
             }
 
         }
+        if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+            flowId = processInstanceRecord.getFlowId();
+        }
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
-
-
             return R.success(new ArrayList<>());
         }
 
@@ -213,7 +188,7 @@ public class BaseServiceImpl implements IBaseService {
         Map<String, Object> paramMap = nodeFormatParamVo.getParamMap();
 
         String process = null;
-        if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
+        if (StrUtil.isNotBlank(processInstanceId)) {
 
 
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
@@ -222,8 +197,11 @@ public class BaseServiceImpl implements IBaseService {
             process = processInstanceRecord.getProcess();
 
             //流程发起了 设置主部门id
-            paramMap.put(ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY,
-                    processInstanceRecord.getMainDeptId());
+            if(StrUtil.isNotBlank(processInstanceRecord.getMainDeptId())){
+                paramMap.put(ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY,
+                        processInstanceRecord.getMainDeptId());
+            }
+
 
         }
         if (StrUtil.isBlank(process)) {
@@ -347,6 +325,7 @@ public class BaseServiceImpl implements IBaseService {
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList);
 
+
         NodeFormatResultVo nodeFormatResultVo = NodeFormatResultVo.builder()
                 .processNodeShowDtoList(processNodeShowDtos)
                 .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)
@@ -383,8 +362,6 @@ public class BaseServiceImpl implements IBaseService {
             TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
             processInstanceId = taskResultDto.getProcessInstanceId();
         }
-
-
 
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
@@ -451,7 +428,9 @@ public class BaseServiceImpl implements IBaseService {
         String nodeDataJson =
                 processNodeDataService.getNodeData(flowId, nodeId).getData();
         Node node = JsonUtil.parseObject(nodeDataJson, Node.class);
-        List operList = node.getOperList();
+
+
+
         String process = oaForms.getProcess();
 
         TaskOperDataResultVO taskOperDataResultVO = new TaskOperDataResultVO();
@@ -459,13 +438,32 @@ public class BaseServiceImpl implements IBaseService {
         taskOperDataResultVO.setNodeId(nodeId);
         taskOperDataResultVO.setTaskExist(currentTask);
         taskOperDataResultVO.setFrontJoinTask(taskResultDto.getFrontJoinTask());
-        taskOperDataResultVO.setOperList(operList);
+
+        if(node instanceof ApproveNode){
+            ApproveNode approveNode= (ApproveNode) node;
+            List operList = approveNode.getOperList();
+            taskOperDataResultVO.setOperList(operList);
+
+
+        }
+
+        if(node instanceof RootNode){
+            RootNode rootNode= (RootNode) node;
+            List operList = rootNode.getOperList();
+            taskOperDataResultVO.setOperList(operList);
+        }
+
         taskOperDataResultVO.setNode(node);
         taskOperDataResultVO.setProcess(JsonUtil.parseObject(process, Node.class));
 
-        Boolean needSignature = node.getNeedSignature();
 
-        taskOperDataResultVO.setNeedSignature(needSignature);
+        if(node instanceof ApproveNode){
+            ApproveNode approveNode= (ApproveNode) node;
+            Boolean needSignature = approveNode.getNeedSignature();
+            taskOperDataResultVO.setNeedSignature(needSignature);
+        }
+
+
 
         return R.success(taskOperDataResultVO);
     }
@@ -480,12 +478,11 @@ public class BaseServiceImpl implements IBaseService {
     public R<PrintDataResultVO> queryPrintData(String processInstanceId) {
 
 
-
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId);
-       // List<String> deptIdList = starterUser.getDeptIdList();
+        // List<String> deptIdList = starterUser.getDeptIdList();
 
 
         //处理部门
@@ -595,7 +592,10 @@ public class BaseServiceImpl implements IBaseService {
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
         Node node = processNodeDataService.getNode(flowId, nodeId).getData();
-        HttpSetting signatureFromRemoteSetting = node.getSignatureFromRemoteSetting();
+
+        SignContractNode signContractNode= (SignContractNode) node;
+
+        HttpSetting signatureFromRemoteSetting = signContractNode.getSignatureFromRemoteSetting();
         HashMap<String, Object> extraMap = new HashMap<>();
         extraMap.put("currentUserId", userId);
         String s = HttpUtil.flowExtenstionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,

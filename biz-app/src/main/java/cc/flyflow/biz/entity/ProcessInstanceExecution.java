@@ -27,7 +27,11 @@ public class ProcessInstanceExecution extends BaseEntity {
      */
     @TableField("`parent_execution_id`")
     private String parentIdExecutionId;
-
+    /**
+     * 流程id
+     */
+    @TableField("`flow_id`")
+    private String flowId;
 
     /**
      * 实例id

@@ -1,5 +1,6 @@
 package cc.flyflow.core.expression.condition;
 
+import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cn.hutool.core.collection.CollUtil;
@@ -69,7 +70,7 @@ public class NodeExpressionStrategyFactory {
      *
      * @return
      */
-    public static String handle(Node node) {
+    public static String handle(EmptyNode node) {
 
         List<String> exps = new ArrayList<>();
 
@@ -141,7 +142,9 @@ public class NodeExpressionStrategyFactory {
                 break;
             }
 
-            String exp = handle(branch);
+            EmptyNode emptyNode= (EmptyNode) branch;
+
+            String exp = handle(emptyNode);
             String s = StrUtil.subBetween(exp, "${", "}");
             expList.add(StrUtil.format("({})", s));
 
@@ -149,7 +152,7 @@ public class NodeExpressionStrategyFactory {
         }
 
 
-        String finalExp = (currentIndex + 1 == branchs.size()) ? "1==1" : StrUtil.subBetween(handle(branchs.get(currentIndex)), "${", "}");
+        String finalExp = (currentIndex + 1 == branchs.size()) ? "1==1" : StrUtil.subBetween(handle((EmptyNode) branchs.get(currentIndex)), "${", "}");
 
         String exp = StrUtil.format("${!({})&&({})}", CollUtil.join(expList, "||"), finalExp);
         log.info(" 参数索引：{}  表达式：{}", currentIndex, exp);

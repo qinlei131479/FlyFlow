@@ -1,6 +1,7 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
@@ -40,8 +41,10 @@ public class FormUserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
     public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
                        List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
+
         //表单人员
-        String formUser = node.getFormUserId();
+        String formUser = superUserNode.getFormUserId();
 
         Object o = paramMap.get(formUser);
         if (o != null) {

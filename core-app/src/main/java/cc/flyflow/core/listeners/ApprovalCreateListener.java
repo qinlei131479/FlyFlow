@@ -1,5 +1,6 @@
 package cc.flyflow.core.listeners;
 
+import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.extra.spring.SpringUtil;
@@ -49,11 +50,13 @@ public class ApprovalCreateListener implements TaskListener {
         );
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
+        ApproveNode approveNode= (ApproveNode) node;
+
         //所有的变量
         Map<String, Object> variables = taskService.getVariables(taskId);
 
         //任务创建了
-        Listener listener = node.getListener();
+        Listener listener = approveNode.getListener();
         if (listener != null) {
             HttpSetting create = listener.getCreate();
             if (create != null) {

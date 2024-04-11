@@ -43,6 +43,7 @@ public class FormGroupVo {
     @Data
     @Builder
     @AllArgsConstructor
+    @NoArgsConstructor
     public static class FlowVo {
         /**
          * 流程id

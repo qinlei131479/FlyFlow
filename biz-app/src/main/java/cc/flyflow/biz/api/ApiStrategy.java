@@ -86,13 +86,6 @@ public interface ApiStrategy {
      */
     UserDto getUser(String userId);
 
-    /**
-     * 获取部门数据
-     *
-     * @param deptId
-     * @return
-     */
-    DeptDto getDept(String deptId);
 
     /**
      * 批量获取部门集合

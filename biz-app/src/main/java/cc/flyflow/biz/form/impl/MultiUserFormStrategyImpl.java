@@ -222,7 +222,7 @@ public class MultiUserFormStrategyImpl implements InitializingBean, FormStrategy
         if(value==null){
             return true;
         }
-        List<NodeUser> nodeUserList = JsonUtil.parseArray(value.toString(), NodeUser.class);
+        List<NodeUser> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), NodeUser.class);
 
         return CollUtil.isEmpty(nodeUserList);
     }

@@ -2,14 +2,18 @@ package cc.flyflow.common.dto.third;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @ApiModel
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class DeptDto {
     /**
      * 部门id 不能为空

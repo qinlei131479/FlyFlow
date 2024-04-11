@@ -176,11 +176,12 @@ public class CoreHttpUtil {
 
     /**
      * 通知消息事件继续执行
+     * 异步触发器中使用的
      *
      * @param jsonObject
      * @return
      */
-    public static R notifyMsgEvent(NotifyMessageDto jsonObject) {
+    public static R notifyMsgEvent(ProcessNotifyMessageDto jsonObject) {
 
         String post = post(jsonObject, "/flow/notifyMsg");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {

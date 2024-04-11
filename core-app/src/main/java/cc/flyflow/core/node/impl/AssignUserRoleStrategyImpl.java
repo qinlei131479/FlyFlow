@@ -4,6 +4,7 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import org.springframework.beans.factory.InitializingBean;
@@ -25,12 +26,13 @@ public class AssignUserRoleStrategyImpl implements InitializingBean, AssignUserS
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
         List<String> assignList=new ArrayList<>();
 
         //角色
 
-        List<NodeUser> nodeUserList = node.getNodeUserList();
+        List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
 
         List<String> roleIdList = nodeUserList.stream().map(w -> w.getId()).collect(Collectors.toList());
 

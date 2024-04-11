@@ -154,7 +154,7 @@ public class FlowServiceImpl implements IFlowService {
      */
     @Transactional
     @Override
-    public R notifyMsg(NotifyMessageDto messageDto) {
+    public R notifyMsg(ProcessNotifyMessageDto messageDto) {
         String msgId = NodeDataStoreFactory.getInstance().get("msgId", messageDto.getMessageNotifyId(), TenantUtil.get());
         String nodeId = NodeDataStoreFactory.getInstance().get("nodeId", messageDto.getMessageNotifyId(),
                 TenantUtil.get());

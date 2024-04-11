@@ -109,16 +109,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
         return JsonUtil.parseObject(post,UserDto.class);
     }
 
-    /**
-     * 获取部门数据
-     *
-     * @param deptId
-     * @return
-     */
-    @Override
-    public DeptDto getDept(String deptId) {
-        return null;
-    }
+
 
     /**
      * 批量获取部门集合

@@ -6,6 +6,7 @@ import cc.flyflow.common.dto.ProcessDto;
 import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.*;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionStrategyFactory;
@@ -116,8 +117,10 @@ public class ModelUtil {
 
         if (NodeTypeEnum.getByValue(nodeDto.getType()).getBranch()) {
 
+            GatewayNode gatewayNode = (GatewayNode) nodeDto;
+
             //条件分支
-            List<Node> branchs = nodeDto.getConditionNodes();
+            List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 buildAllNode(process, branch.getChildNode(),
                         flowId, bpmnModel);
@@ -159,8 +162,10 @@ public class ModelUtil {
         //子节点
         Node children = nodeDto.getChildNode();
         if (NodeTypeEnum.getByValue(nodeDto.getType()).getBranch()) {
+            GatewayNode gatewayNode = (GatewayNode) nodeDto;
+
             //条件分支
-            List<Node> branchs = nodeDto.getConditionNodes();
+            List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 buildAllNodeInnerSequence(process, branch.getChildNode(),
                         flowId);
@@ -198,12 +203,15 @@ public class ModelUtil {
         //子节点
         Node children = nodeDto.getChildNode();
         if (NodeTypeEnum.getByValue(nodeDto.getType()).getBranch()) {
-//            children = children.getChildren();
+            GatewayNode gatewayNode = (GatewayNode) nodeDto;
+
             //条件分支
-            List<Node> branchs = nodeDto.getConditionNodes();
+            List<Node> branchs = gatewayNode.getConditionNodes();
             int ord = 1;
             int size = branchs.size();
             for (Node branch : branchs) {
+
+                EmptyNode emptyNode= (EmptyNode) branch;
 
                 //保存分支数据
                 IDataStoreHandler nodeDataStoreHandler = NodeDataStoreFactory.getInstance();
@@ -220,7 +228,7 @@ public class ModelUtil {
                     } else if (nodeDto.getType() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue().intValue() && ord > 1) {
                         expression = NodeExpressionStrategyFactory.handleDefaultBranch(branchs, ord - 1);
                     } else {
-                        expression = NodeExpressionStrategyFactory.handle(branch);
+                        expression = NodeExpressionStrategyFactory.handle(emptyNode);
                     }
 
                 }
@@ -469,6 +477,9 @@ public class ModelUtil {
      * @return
      */
     private static List<FlowElement> buildApproveNode(Node node) {
+
+        ApproveNode approveNode= (ApproveNode) node;
+
         List<FlowElement> flowElementList = new ArrayList<>();
 
 
@@ -486,7 +497,7 @@ public class ModelUtil {
 
         UserTask userTask = buildUserTask(node, node.getId(), createListener);
         //设置过期时间
-        ExpireSetting expireSetting = node.getExpireSetting();
+        ExpireSetting expireSetting = approveNode.getExpireSetting();
         if (expireSetting != null && expireSetting.getEnable()) {
             Integer value = expireSetting.getValue();
             String valueUnit = expireSetting.getValueUnit();
@@ -547,7 +558,7 @@ public class ModelUtil {
             //默认并行
             boolean isSequential = false;
 
-            Integer multipleMode = node.getMultipleMode();
+            Integer multipleMode = approveNode.getMultipleMode();
             //多人
             if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME)) {
                 //并行会签
@@ -588,6 +599,9 @@ public class ModelUtil {
      * @return
      */
     private static List<FlowElement> buildSignContractNode(Node node) {
+
+        SignContractNode signContractNode= (SignContractNode) node;
+
         List<FlowElement> flowElementList = new ArrayList<>();
 
 
@@ -633,7 +647,7 @@ public class ModelUtil {
             //默认并行
             boolean isSequential = false;
 
-            Integer multipleMode = node.getMultipleMode();
+            Integer multipleMode = signContractNode.getMultipleMode();
             //多人
             if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME)) {
                 //并行会签
@@ -674,28 +688,29 @@ public class ModelUtil {
      */
     private static IntermediateCatchEvent buildDelayNode(Node node) {
 
+        DelayNode delayNode= (DelayNode) node;
 
         TimerEventDefinition timerEventDefinition = new TimerEventDefinition();
 
-        if (node.getMode()) {
-            if (node.getDelayUnit().length() == 1) {
+        if (delayNode.getMode()) {
+            if (delayNode.getDelayUnit().length() == 1) {
                 //年月日
-                timerEventDefinition.setTimeDuration(StrUtil.format("P{}{}", node.getValue().toString(), node.getDelayUnit()));
+                timerEventDefinition.setTimeDuration(StrUtil.format("P{}{}", delayNode.getValue().toString(), delayNode.getDelayUnit()));
             } else {
                 //时分秒
-                timerEventDefinition.setTimeDuration(StrUtil.format("PT{}{}", node.getValue().toString(),
-                        StrUtil.subAfter(node.getDelayUnit(), "T", true)));
+                timerEventDefinition.setTimeDuration(StrUtil.format("PT{}{}", delayNode.getValue().toString(),
+                        StrUtil.subAfter(delayNode.getDelayUnit(), "T", true)));
 
             }
         } else {
-            DateTime dateTime = DateUtil.parseDateTime(node.getValue().toString());
+            DateTime dateTime = DateUtil.parseDateTime(delayNode.getValue().toString());
             timerEventDefinition.setTimeDate(DateUtil.format(dateTime, DateTimeFormatter.ISO_LOCAL_DATE_TIME));
 
         }
 
         IntermediateCatchEvent catchEvent = new IntermediateCatchEvent();
-        catchEvent.setId(node.getId());
-        catchEvent.setName(node.getNodeName());
+        catchEvent.setId(delayNode.getId());
+        catchEvent.setName(delayNode.getNodeName());
         catchEvent.addEventDefinition(timerEventDefinition);
 
         return catchEvent;
@@ -852,6 +867,7 @@ public class ModelUtil {
         ServiceTask serviceTask = new ServiceTask();
         serviceTask.setId(node.getId());
         serviceTask.setName(node.getNodeName());
+        //设置为异步执行
         serviceTask.setAsynchronous(true);
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(CopyServiceTask.class.getCanonicalName());
@@ -990,35 +1006,37 @@ public class ModelUtil {
      */
     private static List<FlowElement> buildCallActivityNode(Node node) {
 
+        SubProcessNode subProcessNode= (SubProcessNode) node;
+
 
         List<FlowElement> flowElementList = new ArrayList<>();
 
         CallActivity callActivity = new CallActivity();
-        callActivity.setId(node.getId());
-        callActivity.setName(node.getNodeName());
-        callActivity.setCalledElement(node.getSubFlowId());
-        ProcessDto processDto = BizHttpUtil.queryProcess(node.getSubFlowId(), TenantUtil.get()).getData();
+        callActivity.setId(subProcessNode.getId());
+        callActivity.setName(subProcessNode.getNodeName());
+        callActivity.setCalledElement(subProcessNode.getSubFlowId());
+        ProcessDto processDto = BizHttpUtil.queryProcess(subProcessNode.getSubFlowId(), TenantUtil.get()).getData();
         callActivity.setBusinessKey(processDto.getUniqueId());
-        if (node.getMultiple()) {
+        if (subProcessNode.getMultiple()) {
 
 
-            Integer multipleMode = node.getMultipleMode();
+            Integer multipleMode = subProcessNode.getMultipleMode();
 
             //多实例
 
 
             MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
-            loopCharacteristics.setSequential(node.getSequential());
+            loopCharacteristics.setSequential(subProcessNode.getSequential());
 
             if (ProcessInstanceConstant.SubProcessMultipleMode.FIX == multipleMode.intValue()) {
-                loopCharacteristics.setLoopCardinality(node.getMultipleModeValue().toString());
+                loopCharacteristics.setLoopCardinality(subProcessNode.getMultipleModeValue().toString());
             } else {
                 String inputDataItem = StrUtil.format("${multiInstanceHandler.resolveCallActivity(execution,\"{}\")}", node.getId());
                 loopCharacteristics.setInputDataItem(inputDataItem);
-                loopCharacteristics.setElementVariable(StrUtil.format("{}_call_activity_temp", node.getId()));
+                loopCharacteristics.setElementVariable(StrUtil.format("{}_call_activity_temp", subProcessNode.getId()));
             }
             loopCharacteristics.setCompletionCondition(StrUtil.format("${(nrOfCompletedInstances*100)>=" +
-                    "(nrOfInstances*{})}", node.getCompleteRate()));
+                    "(nrOfInstances*{})}", subProcessNode.getCompleteRate()));
 
             callActivity.setLoopCharacteristics(loopCharacteristics);
 
@@ -1027,7 +1045,7 @@ public class ModelUtil {
             //单实例  多实例 1个
 
             MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
-            loopCharacteristics.setSequential(node.getSequential());
+            loopCharacteristics.setSequential(subProcessNode.getSequential());
             loopCharacteristics.setLoopCardinality("1");
             loopCharacteristics.setCompletionCondition(StrUtil.format("${(nrOfCompletedInstances*100)>=" +
                     "(nrOfInstances*{})}", 100));
@@ -1054,7 +1072,7 @@ public class ModelUtil {
 
 
                 //同主流程
-                if (node.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.MAIN) {
+                if (subProcessNode.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.MAIN) {
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("source");
                     e1.setValue(ProcessInstanceConstant.VariableKey.STARTER_USER);
@@ -1063,22 +1081,22 @@ public class ModelUtil {
 
 
                 //来自表单
-                if (node.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.FORM) {
+                if (subProcessNode.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.FORM) {
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("source");
-                    e1.setValue(node.getStarterValue());
+                    e1.setValue(subProcessNode.getStarterValue());
                     value1.add(e1);
                 }
 
                 //来自多实例表单
-                if (node.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.MULTIPLE_FORM_SINGLE) {
+                if (subProcessNode.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.MULTIPLE_FORM_SINGLE) {
 
 
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("sourceExpression");
 
                     e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,1)}",
-                            StrUtil.format("{}_call_activity_temp", node.getId())));
+                            StrUtil.format("{}_call_activity_temp", subProcessNode.getId())));
 
 
                     value1.add(e1);
@@ -1089,7 +1107,7 @@ public class ModelUtil {
             }
 
 
-            List<HttpSettingData> pcFormList = node.getPcFormList();
+            List<HttpSettingData> pcFormList = subProcessNode.getPcFormList();
 
 
             //主流程向子流程传递变量
@@ -1122,10 +1140,10 @@ public class ModelUtil {
                 }
             }
 
-            List<HttpSettingData> cpFormList = node.getCpFormList();
+            List<HttpSettingData> cpFormList = subProcessNode.getCpFormList();
 
 //子流程向主流程传递变量
-            if (CollUtil.isNotEmpty(cpFormList) && !node.getMultiple()) {
+            if (CollUtil.isNotEmpty(cpFormList) && !subProcessNode.getMultiple()) {
                 for (HttpSettingData httpSettingData : cpFormList) {
 
 
@@ -1156,12 +1174,12 @@ public class ModelUtil {
 
             {
                 //多实例子流程 --多项表单 -- 多项表单传递给子流程单向表单
-                if (node.getMultiple()) {
+                if (subProcessNode.getMultiple()) {
 
 
-                    Integer multipleMode = node.getMultipleMode();
+                    Integer multipleMode = subProcessNode.getMultipleMode();
                     if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()) {
-                        if (StrUtil.isNotBlank(node.getMultipleSubFormId())) {
+                        if (StrUtil.isNotBlank(subProcessNode.getMultipleSubFormId())) {
 
 
                             ExtensionElement e = new ExtensionElement();
@@ -1172,7 +1190,7 @@ public class ModelUtil {
                             {
                                 ExtensionAttribute e1 = new ExtensionAttribute();
                                 e1.setName("target");
-                                e1.setValue(node.getMultipleSubFormId());
+                                e1.setValue(subProcessNode.getMultipleSubFormId());
                                 value1.add(e1);
                             }
                             {
@@ -1180,7 +1198,7 @@ public class ModelUtil {
                                 e1.setName("sourceExpression");
                                 e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\"," +
                                                 "execution,4)}",
-                                        StrUtil.format("{}_call_activity_temp", node.getId())));
+                                        StrUtil.format("{}_call_activity_temp", subProcessNode.getId())));
                                 value1.add(e1);
                             }
                             attributes.put(IdUtil.fastSimpleUUID(), value1);

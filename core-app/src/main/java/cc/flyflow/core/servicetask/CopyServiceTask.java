@@ -2,6 +2,7 @@ package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.dto.ProcessInstanceCopyDto;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.CopyNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.node.NodeDataStoreFactory;
@@ -36,7 +37,9 @@ public class CopyServiceTask implements JavaDelegate {
 
             Map<String, Object> variables = execution.getVariables();
 
-            Integer assignedType = node.getAssignedType();
+            CopyNode copyNode= (CopyNode) node;
+
+            Integer assignedType = copyNode.getAssignedType();
 
             List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);

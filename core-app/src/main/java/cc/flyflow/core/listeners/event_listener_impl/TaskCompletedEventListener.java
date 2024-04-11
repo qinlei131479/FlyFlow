@@ -1,5 +1,6 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.convert.Convert;
@@ -102,10 +103,11 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
+        ApproveNode approveNode= (ApproveNode) node;
         {
             //任务监听器
 
-            Listener listener = node.getListener();
+            Listener listener = approveNode.getListener();
             if(listener!=null){
                 HttpSetting complete = listener.getComplete();
                 if(complete!=null){

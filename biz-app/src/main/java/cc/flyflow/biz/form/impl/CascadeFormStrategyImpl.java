@@ -211,7 +211,7 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
         if(value==null){
             return true;
         }
-        CascadeFormValue areaFormValue = JsonUtil.parseObject(value.toString(), CascadeFormValue.class);
+        CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
         return CollUtil.isEmpty(areaFormValue.getValue());
     }
 }

@@ -15,51 +15,57 @@ import java.util.Map;
 @Data
 public class QueryFormListParamVo {
     /**
+     * 唯一id
+     */
+    @ApiModelProperty("唯一id")
+    private String randomId;
+
+    /**
      * 流程id
      */
-    @ApiModelProperty(value = "流程id", position = 1)
+    @ApiModelProperty("流程id")
     private String flowId;
     /**
      * 参数集合
      */
-    @ApiModelProperty(value = "参数集合", position = 2)
+    @ApiModelProperty("参数集合")
     private Map<String,Object> paramMap;
 
 
     /**
      * 实例id
      */
-    @ApiModelProperty(value = "实例id", position = 3)
+    @ApiModelProperty("实例id")
     private String processInstanceId;
 
     /**
      * 任务id
      */
-    @ApiModelProperty(value = "任务id", position = 4)
+    @ApiModelProperty("任务id")
     private String taskId;
     /**
      * 抄送id
      */
-    @ApiModelProperty(value = "抄送id", position = 5)
+    @ApiModelProperty("抄送id")
     private Long ccId;
     /**
      * 表单唯一id
      */
-    @ApiModelProperty(value = "表单唯一id", position = 6)
+    @ApiModelProperty("表单唯一id")
     private String formUniqueId;
     /**
      * 节点id
      */
-    @ApiModelProperty(value = "节点id", position = 7)
+    @ApiModelProperty("节点id")
     private String nodeId;
     /**
      * 表单列表
      */
-    @ApiModelProperty(value = "表单列表", position = 8)
+    @ApiModelProperty("表单列表")
     private List<FormItemVO> formItemVOList;
     /**
      * 来源  现在有值就是start 表示来自发起
      */
-    @ApiModelProperty(value = "来源  现在有值就是start 表示来自发起", position = 9)
+    @ApiModelProperty("来源  现在有值就是start 表示来自发起")
     private String from;
 }

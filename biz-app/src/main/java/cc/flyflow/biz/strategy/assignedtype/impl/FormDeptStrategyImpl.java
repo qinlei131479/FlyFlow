@@ -8,6 +8,7 @@ import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.JsonUtil;
@@ -52,10 +53,11 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
     @Override
     public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
                        List<NodeFormatUserVo> nodeFormatUserVoList, Map<String, Object> paramMap) {
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
 
         //表单部门
-        String formUser = node.getFormUserId();
+        String formUser = superUserNode.getFormUserId();
 
         Object o = paramMap.get(formUser);
         if (o != null) {
@@ -68,7 +70,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
 
                 Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
 
-                Boolean containChildrenDept = node.getContainChildrenDept();
+                Boolean containChildrenDept = superUserNode.getContainChildrenDept();
                 if (containChildrenDept != null && containChildrenDept) {
                     //包含子级
 
@@ -88,7 +90,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
 
                 if (CollUtil.isNotEmpty(deptIdList)) {
 
-                    String deptUserType = node.getDeptUserType();
+                    String deptUserType = superUserNode.getDeptUserType();
                     if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
 
 
@@ -121,7 +123,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                         }
                     } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
 
-                        List<NodeUser> roleList = node.getRoleList();
+                        List<NodeUser> roleList = superUserNode.getRoleList();
                         List<String> roleIdList =
                                 roleList.stream().map(w -> (w.getId())).collect(Collectors.toList());
 

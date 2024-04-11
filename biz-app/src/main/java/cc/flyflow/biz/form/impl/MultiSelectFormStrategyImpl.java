@@ -219,7 +219,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
         if(value==null){
             return true;
         }
-        List<SelectValue> nodeUserList = JsonUtil.parseArray(value.toString(), SelectValue.class);
+        List<SelectValue> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), SelectValue.class);
 
         return CollUtil.isEmpty(nodeUserList);
     }

@@ -1,5 +1,6 @@
 package cc.flyflow.core.servicetask;
 
+import cc.flyflow.common.dto.flow.node.TriggerNode;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
@@ -30,6 +31,7 @@ public class TriggerServiceTask implements JavaDelegate {
 
         String tenantId = entity.getTenantId();
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        TriggerNode triggerNode= (TriggerNode) node;
 
 
         Map<String, Object> variables = execution.getVariables();
@@ -37,7 +39,7 @@ public class TriggerServiceTask implements JavaDelegate {
 
         //判断后置事件
 
-        HttpSetting backNotify = node.getHttpSetting();
+        HttpSetting backNotify = triggerNode.getHttpSetting();
 
         String result = null;
         try {

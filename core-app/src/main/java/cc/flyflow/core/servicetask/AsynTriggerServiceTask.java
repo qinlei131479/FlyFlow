@@ -1,5 +1,6 @@
 package cc.flyflow.core.servicetask;
 
+import cc.flyflow.common.dto.flow.node.TriggerNode;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -36,6 +37,8 @@ public class AsynTriggerServiceTask implements JavaDelegate {
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
+        TriggerNode triggerNode= (TriggerNode) node;
+
         String messageId = StrUtil.format("message_notify_{}", node.getId());
 
         String executionId = execution.getId();
@@ -50,7 +53,7 @@ public class AsynTriggerServiceTask implements JavaDelegate {
 
         //判断后置事件
 
-        HttpSetting backNotify = node.getHttpSetting();
+        HttpSetting backNotify = triggerNode.getHttpSetting();
 
         String result = null;
         try {

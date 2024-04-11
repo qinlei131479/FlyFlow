@@ -110,7 +110,7 @@ public class FlowController {
     })
     @ApiOperation(value = "唤醒消息事件", notes = "唤醒消息事件", httpMethod = "POST")
     @PostMapping("notifyMsg")
-    public R notifyMsg(@RequestBody NotifyMessageDto messageDto) {
+    public R notifyMsg(@RequestBody ProcessNotifyMessageDto messageDto) {
 
         return flowService.notifyMsg(messageDto);
 

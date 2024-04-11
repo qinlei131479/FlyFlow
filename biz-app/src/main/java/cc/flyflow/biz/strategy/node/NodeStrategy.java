@@ -22,6 +22,7 @@ import cc.flyflow.common.dto.SignContractInfoDto;
 import cc.flyflow.common.dto.SimpleApproveDescDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.DateUtil;
@@ -63,7 +64,9 @@ public interface NodeStrategy {
     default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList, Map<String, Object> paramMap,
                                 String processInstanceId, int type, List<NodeFormatUserVo> nodeFormatUserVoList) {
 
-        Integer assignedType = node.getAssignedType();
+        SuperUserNode superUserNode= (SuperUserNode) node;
+
+        Integer assignedType = superUserNode.getAssignedType();
         nodeShowVo.setSelectUser(false);
         {
 
@@ -71,7 +74,7 @@ public interface NodeStrategy {
             boolean selectUser = selectUserNodeIdList.contains(node.getId());
             nodeShowVo.setSelectUser(selectUser);
             if (selectUser) {
-                nodeShowVo.setMultiple(node.getMultiple());
+                nodeShowVo.setMultiple(superUserNode.getMultiple());
             }
         }
 

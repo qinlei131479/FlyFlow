@@ -110,18 +110,6 @@ public class DingTalkApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
-    /**
-     * 获取部门数据
-     *
-     * @param deptId
-     * @return
-     */
-    @Override
-    public DeptDto getDept(String deptId) {
-        String post = DingTalkHttpUtil.get("/dept/getDept?deptId=" + deptId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<DeptDto>>() {
-        }).getData();
-    }
 
     /**
      * 批量获取部门集合
