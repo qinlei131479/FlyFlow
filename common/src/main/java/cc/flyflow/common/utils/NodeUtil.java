@@ -200,29 +200,19 @@ public class NodeUtil {
 
     }
 
+
     /**
-     * 获取子级节点列表
-     *
-     * @param node        节点
-     * @param nodeId      当前节点
-     * @param executionId 执行id
-     * @param match
+     * 获取所有的节点
+     * @param node
      * @return
      */
-    public static List<Node> getChildrenNodeList(Node node, String nodeId, String executionId, boolean match) {
+    public static List<Node> getAllNodeList(Node node) {
         List<Node> nodeList = new ArrayList<>();
         if (!isNode(node)) {
             return nodeList;
         }
 
-        //判断节点id 如果有执行id 判断执行id
-        if ((StrUtil.equals(node.getId(), nodeId) && (StrUtil.isNotBlank(executionId) ?
-                StrUtil.equals(node.getExecutionId(), executionId) : true)) || match) {
-
-            nodeList.add(node);
-
-            match = true;
-        }
+        nodeList.add(node);
 
 
         Integer type = node.getType();
@@ -231,21 +221,18 @@ public class NodeUtil {
 
             GatewayNode gatewayNode = (GatewayNode) node;
 
+
             //条件分支
             List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
-                Node children = branch.getChildNode();
-
-                List<Node> c = getChildrenNodeList(children, nodeId, executionId, match);
+                List<Node> c = getAllNodeList(branch);
                 nodeList.addAll(c);
 
 
             }
         }
         Node childNode = node.getChildNode();
-
-
-        List<Node> childrenNodeList = getChildrenNodeList(childNode, nodeId, executionId, match);
+        List<Node> childrenNodeList = getAllNodeList(childNode);
         nodeList.addAll(childrenNodeList);
         return nodeList;
     }

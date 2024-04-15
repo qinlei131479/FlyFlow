@@ -833,7 +833,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .list();
 
             //流程配置
-            Set<String> flowIdSet = processInstanceRecordList.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
+            Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
             List<Process> processList = processService.lambdaQuery()
                     .in(Process::getFlowId, flowIdSet)
                     .eq(Process::getTenantId, TenantUtil.get())
@@ -870,7 +870,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
-                        Set<String> taskAssign = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
+                        Set<String> taskAssign = taskDtoList.stream().map(TaskDto::getAssign).collect(Collectors.toSet());
                         String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
                         UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
                         if (taskAssign.size() == 1) {

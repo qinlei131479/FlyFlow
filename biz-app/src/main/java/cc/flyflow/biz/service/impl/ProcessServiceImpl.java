@@ -27,7 +27,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,11 +58,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     @Resource
     public IProcessMainService processMainService;
 
-    @PostConstruct
-    public void init() {
 
-
-    }
+    @Resource
+    private IProcessNodeDataService processNodeDataService;
 
     /**
      * 根据流程唯一标识查询流程列表
@@ -291,7 +288,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         FormUtil.handMarkFormIndex(formItemVOList, formItemVOPcList);
 
 
-        R<String> r = CoreHttpUtil.createFlow(node, StpUtil.getLoginIdAsString(), processVO.getName());
+        R<String> r = CoreHttpUtil.createFlow(node, StpUtil.getLoginIdAsString(), processVO.getName(), tenantId);
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }

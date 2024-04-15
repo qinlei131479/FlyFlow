@@ -67,7 +67,8 @@ public class FlowServiceImpl implements IFlowService {
 
 
         log.info("flowId={}", flowId);
-        BpmnModel bpmnModel = ModelUtil.buildBpmnModel(createFlowDto.getNode(), createFlowDto.getProcessName(), flowId);
+        BpmnModel bpmnModel = ModelUtil.buildBpmnModel(createFlowDto.getNode(), createFlowDto.getProcessName(),
+                flowId, createFlowDto.getTenantId());
         {
             byte[] bpmnBytess = new BpmnXMLConverter().convertToXML(bpmnModel);
             String filename = "/tmp/flowable-deployment/" + flowId + ".bpmn20.xml";

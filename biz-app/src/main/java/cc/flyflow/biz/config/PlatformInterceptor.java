@@ -1,9 +1,14 @@
 package cc.flyflow.biz.config;
 
+import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.ThreadLocalUtil;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.extra.servlet.ServletUtil;
 import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
-import cc.flyflow.common.utils.ThreadLocalUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -19,6 +24,11 @@ import javax.servlet.http.HttpServletResponse;
 @Slf4j
 public class PlatformInterceptor implements WebMvcConfigurer {
 
+    /**
+     * 请求耗时报警时间
+     */
+    public static Logger logger = LoggerFactory.getLogger("RECORDLogger");
+
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
@@ -26,7 +36,21 @@ public class PlatformInterceptor implements WebMvcConfigurer {
                     @Override
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
+
+
+
                         String userAgent = request.getHeader("User-Agent");
+
+                        String userId = null;
+                        if(StpUtil.isLogin()){
+                            userId = StpUtil.getLoginIdAsString();
+                        }
+                        logger.info("请求地址：{} 请求参数：{} 当前用户id：{} userAgent：{} 请求ip：{}",
+                                request.getRequestURI(), JsonUtil.toJSONString(request.getParameterMap())
+                                , userId,
+userAgent, ServletUtil.getClientIP(request)
+                                );
+
                         UserAgent agent = UserAgentUtil.parse(userAgent);
 
                         ThreadLocalUtil.putUserAgent(agent);
@@ -38,6 +62,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
                     @Override
                     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
                         ThreadLocalUtil.clear();
+                        logger.info("请求结束");
                     }
                 })
                 .addPathPatterns("/**/**");

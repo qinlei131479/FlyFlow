@@ -306,7 +306,8 @@ public class RemoteServiceImpl implements IRemoteService {
         Map<String, Object> map = BeanUtil.beanToMap(user, "id", "name", "deptId", "parentId"
         );
 
-        Map<String, String> fieldMap = ApiStrategyFactory.getStrategy().queryUserFieldData(String.valueOf(userId));
+        Map<String, String> fieldMap = ApiStrategyFactory.getStrategy().queryUserFieldData(String.valueOf(userId)
+        );
 
         map.putAll(fieldMap);
 

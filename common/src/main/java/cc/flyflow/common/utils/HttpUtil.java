@@ -32,7 +32,15 @@ public class HttpUtil {
     public static String post(Object object, String url, String baseUrl,String tenantId) {
 
 
-        return post(StrUtil.format("{}{}", baseUrl, url), null, object, tenantId);
+        return post(object, url, baseUrl, tenantId,null);
+
+    }
+
+
+    public static String post(Object object, String url, String baseUrl,String tenantId, Map<String, String> headerParamMap) {
+
+
+        return post(StrUtil.format("{}{}", baseUrl, url), headerParamMap, object, tenantId);
 
     }
 

@@ -20,11 +20,13 @@ public interface IDataStoreHandler {
 
     /**
      * 节点数据存储
+     *
      * @param flowId
      * @param nodeId
+     * @param tenantId
      * @param data
      */
-    void save(String flowId,String nodeId,Node data);
+    void save(String flowId,String nodeId,String tenantId,Node data);
     /**
      * 获取节点数据
      *

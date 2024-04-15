@@ -146,13 +146,15 @@ public class CoreHttpUtil {
      *
      * @param node
      * @param processName
+     * @param tenantId
      * @return
      */
-    public static R<String> createFlow(Node node, String userId, String processName) {
+    public static R<String> createFlow(Node node, String userId, String processName,String tenantId) {
         CreateFlowDto createFlowDto=new CreateFlowDto();
         createFlowDto.setUserId(userId);
         createFlowDto.setNode(node);
         createFlowDto.setProcessName(processName);
+        createFlowDto.setTenantId(tenantId);
 
         String post = post(createFlowDto, "/flow/create");
         R<String> r = JsonUtil.parseObject(post, R.class);
