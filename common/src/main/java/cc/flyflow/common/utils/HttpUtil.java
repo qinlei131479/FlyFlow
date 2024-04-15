@@ -1,14 +1,15 @@
 package cc.flyflow.common.utils;
 
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.flow.HttpSetting;
+import cc.flyflow.common.dto.flow.HttpSettingData;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.Header;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpStatus;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.dto.flow.HttpSetting;
-import cc.flyflow.common.dto.flow.HttpSettingData;
 import com.yomahub.tlog.hutoolhttp.TLogHutoolhttpInterceptor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -109,6 +110,15 @@ public class HttpUtil {
 
     }
 
+    public static void checkResult(String json){
+        if(StrUtil.isBlank(json)){
+            throw new RuntimeException("请求异常");
+        }
+        R r = JsonUtil.parseObject(json, R.class);
+        if(!r.isOk()){
+            throw new RuntimeException(r.getMsg());
+        }
+    }
 
     /**
      * 流程扩展请求

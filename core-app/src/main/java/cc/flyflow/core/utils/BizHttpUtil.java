@@ -17,8 +17,7 @@ import java.util.Map;
 public class BizHttpUtil {
 
 
-
-    public static String post(Object object, String url,String tenantId) {
+    public static String post(Object object, String url, String tenantId) {
         Environment environment = SpringUtil.getBean(Environment.class);
         String bizUrl = environment.getProperty("biz.url");
 
@@ -27,7 +26,7 @@ public class BizHttpUtil {
     }
 
 
-    public static <T> R<List<T>> postArray(Object object, String url,String tenantId) {
+    public static <T> R<List<T>> postArray(Object object, String url, String tenantId) {
         String post = post(object, url, tenantId);
 
         R<List<T>> r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<T>>>() {
@@ -35,11 +34,10 @@ public class BizHttpUtil {
         return r;
     }
 
-    public static String get(String url,String tenantId) {
+    public static String get(String url, String tenantId) {
         Environment environment = SpringUtil.getBean(Environment.class);
         String bizUrl = environment.getProperty("biz.url");
-
-        return HttpUtil.get(url,bizUrl, tenantId);
+        return HttpUtil.get(url, bizUrl, tenantId);
     }
 
 
@@ -50,12 +48,8 @@ public class BizHttpUtil {
      */
     public static void startNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
 
-        post(nodeRecordParamDto, "/remote/startNodeEvent", nodeRecordParamDto.getTenantId());
-
-//        MqQueue.send(nodeRecordParamDto, "/remote/startNodeEvent", nodeRecordParamDto.getTenantId(),
-//                nodeRecordParamDto.getProcessInstanceId() );
-
-
+        String post = post(nodeRecordParamDto, "/remote/startNodeEvent", nodeRecordParamDto.getTenantId());
+        HttpUtil.checkResult(post);
     }
 
 
@@ -65,9 +59,8 @@ public class BizHttpUtil {
      * @param nodeRecordParamDto
      */
     public static void endNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
-        post(nodeRecordParamDto, "/remote/endNodeEvent", nodeRecordParamDto.getTenantId());
-//        MqQueue.send(nodeRecordParamDto, "/remote/endNodeEvent", nodeRecordParamDto.getTenantId(),
-//                nodeRecordParamDto.getProcessInstanceId() );
+        String post = post(nodeRecordParamDto, "/remote/endNodeEvent", nodeRecordParamDto.getTenantId());
+        HttpUtil.checkResult(post);
     }
 
     /**
@@ -76,9 +69,8 @@ public class BizHttpUtil {
      * @param nodeRecordParamDto
      */
     public static void cancelNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
-        post(nodeRecordParamDto, "/remote/cancelNodeEvent", nodeRecordParamDto.getTenantId());
-//        MqQueue.send(nodeRecordParamDto, "/remote/cancelNodeEvent", nodeRecordParamDto.getTenantId(),
-//                nodeRecordParamDto.getProcessInstanceId() );
+        String post = post(nodeRecordParamDto, "/remote/cancelNodeEvent", nodeRecordParamDto.getTenantId());
+        HttpUtil.checkResult(post);
     }
 
     /**
@@ -87,7 +79,7 @@ public class BizHttpUtil {
      * @param deptIdList
      * @param tenantId
      */
-    public static List<DeptDto> queryDeptList(List<String> deptIdList,String tenantId) {
+    public static List<DeptDto> queryDeptList(List<String> deptIdList, String tenantId) {
         String post = post(deptIdList, "/remote/queryDeptList", tenantId);
         R<List<DeptDto>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
         });
@@ -100,8 +92,8 @@ public class BizHttpUtil {
      * @param messageDto
      */
     public static void saveMessage(MessageDto messageDto) {
-        post(messageDto, "/remote/saveMessage", messageDto.getTenantId());
-//        MqQueue.send(messageDto, "/remote/saveMessage", messageDto.getTenantId(),messageDto.getProcessInstanceId() );
+        String post = post(messageDto, "/remote/saveMessage", messageDto.getTenantId());
+        HttpUtil.checkResult(post);
     }
 
     /**
@@ -110,9 +102,8 @@ public class BizHttpUtil {
      * @param processInstanceParamDto
      */
     public static void processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
-        post(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId());
-//        MqQueue.send(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId(),
-//                processInstanceParamDto.getProcessInstanceId());
+        String post = post(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId());
+        HttpUtil.checkResult(post);
     }
 
     /**
@@ -121,9 +112,8 @@ public class BizHttpUtil {
      * @param processInstanceVariableDto
      */
     public static void variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
-        post(processInstanceVariableDto, "/remote/variableUpdatedEvent", processInstanceVariableDto.getTenantId());
-//        MqQueue.send(processInstanceVariableDto, "/remote/variableUpdatedEvent",
-//                processInstanceVariableDto.getTenantId(),processInstanceVariableDto.getProcessInstanceId() );
+        String post = post(processInstanceVariableDto, "/remote/variableUpdatedEvent", processInstanceVariableDto.getTenantId());
+        HttpUtil.checkResult(post);
     }
 
     /**
@@ -133,9 +123,8 @@ public class BizHttpUtil {
      */
     public static void processStartEvent(ProcessInstanceRecordParamDto processInstanceParamDto) {
 
-        post(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId());
-//        MqQueue.send(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId(),
-//                processInstanceParamDto.getProcessInstanceId());
+        String post = post(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId());
+        HttpUtil.checkResult(post);
     }
 
     /**
@@ -144,9 +133,10 @@ public class BizHttpUtil {
      * @param roleIdList
      * @param tenantId
      */
-    public static R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList,String tenantId) {
+    public static R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList, String tenantId) {
         return postArray(roleIdList, "/remote/queryUserIdListByRoleIdList", tenantId);
     }
+
     /**
      * 根据角色id集合和部门id集合查询用户id集合
      *
@@ -155,10 +145,10 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(List<String> roleIdList,
-                                                                         List<String> deptIdList,
-                                                              String tenantId) {
+                                                                           List<String> deptIdList,
+                                                                           String tenantId) {
 
-        UserQueryDto userQueryDto=new UserQueryDto();
+        UserQueryDto userQueryDto = new UserQueryDto();
         userQueryDto.setDeptIdList(deptIdList);
         userQueryDto.setRoleIdList(roleIdList);
         return postArray(userQueryDto, "/remote/queryUserIdListByRoleIdListAndDeptIdList", tenantId);
@@ -182,7 +172,7 @@ public class BizHttpUtil {
      * @param deptIdList
      * @param tenantId
      */
-    public static R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList,String tenantId) {
+    public static R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList, String tenantId) {
         String s = post(deptIdList, "/remote/queryUserIdListByDepIdList", tenantId);
         R<List<String>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<String>>>() {
         });
@@ -209,7 +199,7 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<Map<String, List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList, String tenantId) {
-        String s = post(deptIdList,"/remote/batchQueryChildDeptList" , tenantId);
+        String s = post(deptIdList, "/remote/batchQueryChildDeptList", tenantId);
         R<Map<String, List<DeptDto>>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Map<String,
                 List<DeptDto>>>>() {
         });
@@ -223,8 +213,8 @@ public class BizHttpUtil {
      * @param flowId   流程id
      * @param tenantId
      */
-    public static R<String> queryProcessAdmin(String flowId,String tenantId) {
-        String s = get("/remote/queryProcessAdmin?flowId=" + flowId+"&tenantId="+tenantId, tenantId);
+    public static R<String> queryProcessAdmin(String flowId, String tenantId) {
+        String s = get("/remote/queryProcessAdmin?flowId=" + flowId + "&tenantId=" + tenantId, tenantId);
         R<String> longR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
         });
         return longR;
@@ -236,8 +226,8 @@ public class BizHttpUtil {
      * @param flowId   流程id
      * @param tenantId
      */
-    public static R<FlowSettingDto> queryProcessSetting(String flowId,String tenantId) {
-        String s = get("/remote/queryProcessSetting?flowId=" + flowId+"&tenantId="+tenantId, tenantId);
+    public static R<FlowSettingDto> queryProcessSetting(String flowId, String tenantId) {
+        String s = get("/remote/queryProcessSetting?flowId=" + flowId + "&tenantId=" + tenantId, tenantId);
         R<FlowSettingDto> longR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<FlowSettingDto>>() {
         });
         return longR;
@@ -249,8 +239,8 @@ public class BizHttpUtil {
      * @param flowId   流程id
      * @param tenantId
      */
-    public static R<ProcessDto> queryProcess(String flowId,String tenantId) {
-        String s = get("/remote/queryProcess?flowId=" + flowId+"&tenantId="+tenantId, tenantId);
+    public static R<ProcessDto> queryProcess(String flowId, String tenantId) {
+        String s = get("/remote/queryProcess?flowId=" + flowId + "&tenantId=" + tenantId, tenantId);
         R<ProcessDto> longR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<ProcessDto>>() {
         });
         return longR;
@@ -264,9 +254,9 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static R<String> queryNodeOriData(String flowId, String nodeId,String tenantId) {
+    public static R<String> queryNodeOriData(String flowId, String nodeId, String tenantId) {
         String s = get(StrUtil.format("/remote/getNodeData?flowId" +
-                "={}&nodeId={}&tenantId={}", flowId, nodeId,tenantId), tenantId);
+                "={}&nodeId={}&tenantId={}", flowId, nodeId, tenantId), tenantId);
         R<String> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
         });
 
@@ -280,7 +270,7 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static R<Map<String, Object>> queryUserInfo(String userId,String tenantId) {
+    public static R<Map<String, Object>> queryUserInfo(String userId, String tenantId) {
         String s = get("/remote/queryUserAllInfo?userId=" + userId, tenantId);
         R<Map<String, Object>> mapR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
         });
@@ -292,7 +282,7 @@ public class BizHttpUtil {
      *
      * @return
      */
-    public static R<List<UserFieldDto>> queryUseField(String  tenantId) {
+    public static R<List<UserFieldDto>> queryUseField(String tenantId) {
         String s = get("/remote/queryUseField", tenantId);
         R<List<UserFieldDto>> mapR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<UserFieldDto>>>() {
         });
@@ -306,10 +296,9 @@ public class BizHttpUtil {
      * @return
      */
     public static void createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        post(processInstanceAssignUserRecordParamDto, "/remote/createTaskEvent",
+        String post = post(processInstanceAssignUserRecordParamDto, "/remote/createTaskEvent",
                 processInstanceAssignUserRecordParamDto.getTenantId());
-//        MqQueue.send(processInstanceAssignUserRecordParamDto, "/remote/createTaskEvent",
-//                processInstanceAssignUserRecordParamDto.getTenantId(), processInstanceAssignUserRecordParamDto.getProcessInstanceId());
+        HttpUtil.checkResult(post);
     }
 
     /**
@@ -319,10 +308,9 @@ public class BizHttpUtil {
      * @return
      */
     public static void taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        post(processInstanceAssignUserRecordParamDto, "/remote/taskCompletedEvent",
+        String post = post(processInstanceAssignUserRecordParamDto, "/remote/taskCompletedEvent",
                 processInstanceAssignUserRecordParamDto.getTenantId());
-//        MqQueue.send(processInstanceAssignUserRecordParamDto, "/remote/taskCompletedEvent",
-//                processInstanceAssignUserRecordParamDto.getTenantId(), processInstanceAssignUserRecordParamDto.getProcessInstanceId());
+        HttpUtil.checkResult(post);
     }
 
     /**
@@ -332,10 +320,9 @@ public class BizHttpUtil {
      * @return
      */
     public static void taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        post(processInstanceAssignUserRecordParamDto, "/remote/taskEndEvent",
+        String post = post(processInstanceAssignUserRecordParamDto, "/remote/taskEndEvent",
                 processInstanceAssignUserRecordParamDto.getTenantId());
-//        MqQueue.send(processInstanceAssignUserRecordParamDto, "/remote/taskEndEvent",
-//                processInstanceAssignUserRecordParamDto.getTenantId(), processInstanceAssignUserRecordParamDto.getProcessInstanceId());
+        HttpUtil.checkResult(post);
     }
 
 
@@ -346,10 +333,8 @@ public class BizHttpUtil {
      * @return
      */
     public static void saveCC(ProcessInstanceCopyDto processCopyDto) {
-//        MqQueue.send(processCopyDto, "/remote/saveCC",
-//                processCopyDto.getTenantId(), processCopyDto.getProcessInstanceId());
-
-         post(processCopyDto, "/remote/saveCC", processCopyDto.getTenantId());
+        String post = post(processCopyDto, "/remote/saveCC", processCopyDto.getTenantId());
+        HttpUtil.checkResult(post);
 
     }
 
@@ -359,24 +344,22 @@ public class BizHttpUtil {
      * @param processNodeDataDto
      * @return
      */
-    public static R saveNodeOriData(ProcessNodeDataDto processNodeDataDto) {
+    public static void saveNodeOriData(ProcessNodeDataDto processNodeDataDto) {
         String post = post(processNodeDataDto, "/remote/saveNodeData", processNodeDataDto.getTenantId());
-        return JsonUtil.parseObject(post,R.class);
-
+        HttpUtil.checkResult(post);
     }
 
 
     /**
-     *  保存执行信息
+     * 保存执行信息
      *
      * @param processInstanceExecutionDto
      * @return
      */
-    public static R saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto) {
+    public static void saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto) {
         String post = post(processInstanceExecutionDto, "/remote/saveExecution",
                 processInstanceExecutionDto.getTenantId());
-        return JsonUtil.parseObject(post,R.class);
-
+        HttpUtil.checkResult(post);
     }
 
 
