@@ -23,20 +23,23 @@ public interface ApiStrategy {
 
     /**
      * 账号密码登录
+     *
      * @param password 密码
-     * @param account 账号
+     * @param account  账号
      * @return 用户id
      */
     String loginWeb(String password,String account);
 
     /**
      * 根据部门id集合和角色id集合查询人员id集合
+     *
      * @param userQueryDto 查询参数
      * @return
      */
     List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto);
     /**
      * 查询用户列表
+     *
      * @param userQueryDto
      * @return
      */
@@ -89,6 +92,7 @@ public interface ApiStrategy {
 
     /**
      * 批量获取部门集合
+     *
      * @param deptIdList 部门id集合
      * @return
      */

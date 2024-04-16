@@ -38,7 +38,7 @@ public class PrintUtil {
 
     public static String fillContent(String content, String currentUserId,
                                      ProcessInstanceRecord processInstanceRecord, Process process,
-                                     List<PrintDataResultVO.Approve> approveList){
+                                     List<PrintDataResultVO.Approve> approveList,String tenantId){
 
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId);
 

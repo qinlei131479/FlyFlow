@@ -11,13 +11,13 @@ spring:
 
 
 logging:
-  config: classpath:logback-qw-pro.xml
+  config: classpath:logback-temp-pro.xml
 
 
 
 file:
   dir: /home/flyflow/static
-  showUrl: http://124.221.39.139:55666/api/file/show
+  showUrl: http://flow.xaxige.com/api/file/show
 
 ##核心模块访问路径
 core:

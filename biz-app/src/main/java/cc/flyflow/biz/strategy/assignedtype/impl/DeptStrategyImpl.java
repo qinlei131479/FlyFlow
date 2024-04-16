@@ -109,7 +109,7 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
             List<NodeUser> roleList = superUserNode.getRoleList();
             List<String> roleIdList =
-                    roleList.stream().map(w -> (w.getId())).collect(Collectors.toList());
+                    roleList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
             //部门下角色
 

@@ -570,7 +570,7 @@ public class BaseServiceImpl implements IBaseService {
             if (enable) {
                 printDataResultVO.setPrintTemplateEnable(true);
                 printDataResultVO.setPrintTemplateContent(PrintUtil.fillContent(printTemplate.getContent(),
-                        StpUtil.getLoginIdAsString(), processInstanceRecord, process, approveList));
+                        StpUtil.getLoginIdAsString(), processInstanceRecord, process, approveList, TenantUtil.get()));
             }
         }
 

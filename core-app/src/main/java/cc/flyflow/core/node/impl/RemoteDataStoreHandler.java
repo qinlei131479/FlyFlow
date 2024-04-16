@@ -39,14 +39,15 @@ public class RemoteDataStoreHandler implements IDataStoreHandler {
     /**
      * 节点数据存储
      *
-     * @param flowId 流程id
-     * @param nodeId 节点id
-     * @param data   数据
+     * @param flowId   流程id
+     * @param nodeId   节点id
+     * @param tenantId
+     * @param data     数据
      */
     @Override
-    public void save(String flowId, String nodeId, Node data) {
+    public void save(String flowId, String nodeId, String tenantId, Node data) {
         log.debug("flowId={} nodeId={} data={}", flowId, nodeId, data);
-        saveAll(flowId,nodeId,data, null);
+        saveAll(flowId,nodeId,data, tenantId);
 
     }
 

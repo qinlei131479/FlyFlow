@@ -1,12 +1,9 @@
 package cc.flyflow.biz.utils;
 
-import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.HttpUtil;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.extra.spring.SpringUtil;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class ApiHttpUtil {
@@ -20,36 +17,16 @@ public class ApiHttpUtil {
 
         String baseUrl = getBaseUrl();
 
-        return HttpUtil.post(object, url, baseUrl, null);
+        Map<String, String> headerParamMap=new HashMap<>();
+
+        return HttpUtil.post(object, url, baseUrl, null,headerParamMap);
 
 
     }
 
-    public static String get(String url) {
-
-        String baseUrl = getBaseUrl();
-
-        return HttpUtil.get(url, baseUrl, TenantUtil.get());
 
 
-    }
 
-    /**
-     * 查询当前存在的任务变量
-     * 全部都是
-     *
-     * 如果任务完成了 返回错误码
-     * @param taskId
-     * @param keyList
-     * @return
-     */
-    public static R<Map<String,Object>> queryCurrentTaskVariables(UserQueryDto userQueryDto) {
-
-
-        String post = post(userQueryDto, "userList");
-        return JsonUtil.parseObject(post,new JsonUtil.TypeReference<R<Map<String,Object>>>(){});
-
-    }
 
 
 

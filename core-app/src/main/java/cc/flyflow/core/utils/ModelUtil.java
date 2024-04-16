@@ -44,10 +44,11 @@ public class ModelUtil {
     /**
      * 构建模型
      *
-     * @param nodeDto 前端传输节点
+     * @param nodeDto  前端传输节点
+     * @param tenantId
      * @return
      */
-    public static BpmnModel buildBpmnModel(Node nodeDto, String processName, String flowId) {
+    public static BpmnModel buildBpmnModel(Node nodeDto, String processName, String flowId,String tenantId) {
         BpmnModel bpmnModel = new BpmnModel();
         bpmnModel.setTargetNamespace("flyflow");
 
@@ -78,11 +79,11 @@ public class ModelUtil {
 
 
         //创建所有的节点
-        buildAllNode(process, nodeDto, flowId, bpmnModel);
+        buildAllNode(process, nodeDto, flowId, bpmnModel,tenantId );
         //创建所有的内部节点连接线
         buildAllNodeInnerSequence(process, nodeDto, flowId);
         //创建节点间连线
-        buildAllNodeOuterSequence(process, nodeDto, null);
+        buildAllNodeOuterSequence(process, nodeDto, null,tenantId );
         //处理分支和下级连线
 
 
@@ -98,14 +99,15 @@ public class ModelUtil {
      * @param nodeDto
      * @param flowId
      * @param bpmnModel
+     * @param tenantId
      */
-    public static void buildAllNode(Process process, Node nodeDto, String flowId, BpmnModel bpmnModel) {
+    public static void buildAllNode(Process process, Node nodeDto, String flowId, BpmnModel bpmnModel,String tenantId) {
         if (!NodeUtil.isNode(nodeDto)) {
             return;
         }
 
 
-        List<FlowElement> flowElementList = buildNode(nodeDto, flowId, process, bpmnModel);
+        List<FlowElement> flowElementList = buildNode(nodeDto, flowId, process, bpmnModel, tenantId);
         for (FlowElement flowElement : flowElementList) {
             if (process.getFlowElement(flowElement.getId()) == null) {
                 process.addFlowElement(flowElement);
@@ -123,18 +125,18 @@ public class ModelUtil {
             List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 buildAllNode(process, branch.getChildNode(),
-                        flowId, bpmnModel);
+                        flowId, bpmnModel, tenantId);
 
 
             }
             if (NodeUtil.isNode(children)) {
-                buildAllNode(process, children, flowId, bpmnModel);
+                buildAllNode(process, children, flowId, bpmnModel, tenantId);
             }
 
         } else {
 
             if (NodeUtil.isNode(children)) {
-                buildAllNode(process, children, flowId, bpmnModel);
+                buildAllNode(process, children, flowId, bpmnModel,tenantId );
             }
         }
 
@@ -190,11 +192,12 @@ public class ModelUtil {
     /**
      * 递归创建节点间连线
      *
-     * @param process 流程
-     * @param nodeDto 节点对象
+     * @param process  流程
+     * @param nodeDto  节点对象
      * @param nextId
+     * @param tenantId
      */
-    public static void buildAllNodeOuterSequence(Process process, Node nodeDto, String nextId) {
+    public static void buildAllNodeOuterSequence(Process process, Node nodeDto, String nextId,String tenantId) {
 
         if (!NodeUtil.isNode(nodeDto)) {
             return;
@@ -215,10 +218,10 @@ public class ModelUtil {
 
                 //保存分支数据
                 IDataStoreHandler nodeDataStoreHandler = NodeDataStoreFactory.getInstance();
-                nodeDataStoreHandler.save(process.getId(), branch.getId(), branch);
+                nodeDataStoreHandler.save(process.getId(), branch.getId(), tenantId, branch);
 
 
-                buildAllNodeOuterSequence(process, branch.getChildNode(), nodeDto.getTailId());
+                buildAllNodeOuterSequence(process, branch.getChildNode(), nodeDto.getTailId(),tenantId );
 
                 String expression = null;
 
@@ -272,7 +275,7 @@ public class ModelUtil {
             }
 
 
-            buildAllNodeOuterSequence(process, children, nextId);
+            buildAllNodeOuterSequence(process, children, nextId, tenantId);
 
 
         } else {
@@ -282,7 +285,7 @@ public class ModelUtil {
                 for (SequenceFlow sequenceFlow : sequenceFlowList) {
                     process.addFlowElement(sequenceFlow);
                 }
-                buildAllNodeOuterSequence(process, children, nextId);
+                buildAllNodeOuterSequence(process, children, nextId, tenantId);
             } else if (nodeDto.getType() != NodeTypeEnum.END.getValue().intValue()) {
                 SequenceFlow seq = buildSingleSequenceFlow(nodeDto.getTailId(), nextId, "", StrUtil.format("{}->{}",
                         nodeDto.getNodeName(), nextId), null);
@@ -302,9 +305,11 @@ public class ModelUtil {
      * @param flowId
      * @param process
      * @param bpmnModel
+     * @param tenantId
      * @return
      */
-    private static List<FlowElement> buildNode(Node node, String flowId, Process process, BpmnModel bpmnModel) {
+    private static List<FlowElement> buildNode(Node node, String flowId, Process process, BpmnModel bpmnModel,
+                                               String tenantId) {
         List<FlowElement> flowElementList = new ArrayList<>();
         if (!NodeUtil.isNode(node)) {
             return flowElementList;
@@ -318,7 +323,7 @@ public class ModelUtil {
 
         //存储节点数据
         IDataStoreHandler nodeDataStoreHandler = NodeDataStoreFactory.getInstance();
-        nodeDataStoreHandler.save(flowId, node.getId(), node);
+        nodeDataStoreHandler.save(flowId, node.getId(), tenantId, node);
 
         //开始
         if (node.getType() == NodeTypeEnum.ROOT.getValue().intValue()) {
