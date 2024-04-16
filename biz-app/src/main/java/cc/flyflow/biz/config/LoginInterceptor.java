@@ -61,6 +61,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         "/fonts/*",
                         "/js/*",
                         "*.ico",
+                        "/error",
                         "/api/process-instance/notifyMsgEvent",
                         "/process-instance/notifyMsgEvent",
                         "/api/file/show/*",
