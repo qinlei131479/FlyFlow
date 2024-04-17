@@ -27,6 +27,7 @@ public class GlobalExceptionHandler {
     }
     @ExceptionHandler(LoginExpiredException.class)
     public R loginExpiredExceptionHandler(LoginExpiredException e){
+        log.error("登录异常:",e);
         R fail = R.fail(e.getMessage());
         fail.setCode(e.getCode());
         fail.setTraceId(TLogContext.getTraceId());
