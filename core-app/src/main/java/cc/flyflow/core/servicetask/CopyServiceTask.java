@@ -8,6 +8,7 @@ import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.collection.CollUtil;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
@@ -43,18 +44,21 @@ public class CopyServiceTask implements JavaDelegate {
 
             List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
-            //发送抄送任务
-            ProcessInstanceCopyDto processInstanceCopyDto = new ProcessInstanceCopyDto();
-            processInstanceCopyDto.setNodeTime(new Date());
-            processInstanceCopyDto.setStartUserId(rootUserId);
-            processInstanceCopyDto.setFlowId(flowId);
-            processInstanceCopyDto.setProcessInstanceId(execution.getProcessInstanceId());
-            processInstanceCopyDto.setNodeId(nodeId);
-            processInstanceCopyDto.setNodeName(node.getNodeName());
-            processInstanceCopyDto.setFormData(JsonUtil.toJSONString(variables));
-            processInstanceCopyDto.setUserIdList((userIdList));
-            processInstanceCopyDto.setTenantId(tenantId);
-            BizHttpUtil.saveCC(processInstanceCopyDto);
+            if(CollUtil.isNotEmpty(userIdList)){
+                //发送抄送任务
+                ProcessInstanceCopyDto processInstanceCopyDto = new ProcessInstanceCopyDto();
+                processInstanceCopyDto.setNodeTime(new Date());
+                processInstanceCopyDto.setStartUserId(rootUserId);
+                processInstanceCopyDto.setFlowId(flowId);
+                processInstanceCopyDto.setProcessInstanceId(execution.getProcessInstanceId());
+                processInstanceCopyDto.setNodeId(nodeId);
+                processInstanceCopyDto.setNodeName(node.getNodeName());
+                processInstanceCopyDto.setFormData(JsonUtil.toJSONString(variables));
+                processInstanceCopyDto.setUserIdList((userIdList));
+                processInstanceCopyDto.setTenantId(tenantId);
+                BizHttpUtil.saveCC(processInstanceCopyDto);
+            }
+
 
 
         }
