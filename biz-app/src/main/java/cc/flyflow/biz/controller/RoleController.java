@@ -1,11 +1,13 @@
 package cc.flyflow.biz.controller;
 
+import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.biz.service.IRoleBizService;
 import cc.flyflow.biz.service.IRoleService;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.RoleDto;
 import lombok.SneakyThrows;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -31,7 +33,7 @@ public class RoleController {
      * @return
      */
     @PostMapping("create")
-    public Object create(@RequestBody RoleDto role){
+    public Object create(@Validated(value= ValidGroup.Crud.Create.class) @RequestBody RoleDto role){
         return roleService.create(role);
     }
     /**

@@ -84,7 +84,6 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
         if (count > 0) {
             return R.fail("角色名字已存在");
         }
-
         Role role = new Role();
         role.setName(name);
         role.setKey(key);

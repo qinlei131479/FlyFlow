@@ -1,6 +1,6 @@
 package cc.flyflow.biz.controller;
 
-import cc.flyflow.biz.constants.ValidGroup;
+import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.common.dto.R;

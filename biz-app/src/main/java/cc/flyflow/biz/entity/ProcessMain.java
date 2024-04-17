@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.biz.constants.ValidGroup;
+import cc.flyflow.common.constants.ValidGroup;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;

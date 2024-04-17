@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.biz.constants.ValidGroup;
+import cc.flyflow.common.constants.ValidGroup;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
@@ -40,7 +40,7 @@ public class Process  extends BaseEntity {
      * 表单名称
      */
     @ApiModelProperty(value = "表单名称", required = true)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "表单名称不能为空")
+    @NotBlank(groups = {cc.flyflow.common.constants.ValidGroup.Crud.Create.class},message = "表单名称不能为空")
     @TableField("`name`")
     private String name;
 
