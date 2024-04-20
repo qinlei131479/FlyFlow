@@ -57,6 +57,7 @@ public class ReportServiceImpl implements IReportService {
 
     @Resource
     public AnylineService anylineService;
+
     /**
      * 查询数据列表
      *
@@ -123,11 +124,11 @@ public class ReportServiceImpl implements IReportService {
                         headList.add(set);
                     }
                     Object v = row.get(formItemVO.getId());
-                    List<Map<Object,Object>> jsonArray = v == null ? new ArrayList<>() :
+                    List<Map<Object, Object>> jsonArray = v == null ? new ArrayList<>() :
                             (v instanceof String ? JsonUtil.parseArrayOfMap(v.toString()) : JsonUtil.parseArrayOfMap(JsonUtil.toJSONString(v)));
 
                     int subIndex = 1;
-                    for (Map<Object,Object> jsonObject : jsonArray) {
+                    for (Map<Object, Object> jsonObject : jsonArray) {
 
                         jsonObject.put("index", subIndex);
                         for (Map.Entry<Object, Object> entry : jsonObject.entrySet()) {
@@ -194,7 +195,7 @@ public class ReportServiceImpl implements IReportService {
 
                 }
 
-            } else if (StrUtil.equalsAny(k, "create_time","finish_time")) {
+            } else if (StrUtil.equalsAny(k, "create_time", "finish_time")) {
 
 
                 List<String> list = JsonUtil.toList(String.class, o);
@@ -342,12 +343,14 @@ public class ReportServiceImpl implements IReportService {
      */
     @Override
     public R queryConditionList(String flowId) {
-        List<FormItemVO> conditionList = new ArrayList();
-
 
 
         Process process = processService.getByFlowId(flowId);
+        if (process == null) {
+            return R.fail("流程不存在");
+        }
 
+        List<FormItemVO> conditionList = new ArrayList();
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
@@ -436,7 +439,6 @@ public class ReportServiceImpl implements IReportService {
                     //单选多选
 
 
-
                     List<SelectValue> options = new ArrayList();
                     for (ApproveResultEnum value : ApproveResultEnum.values()) {
                         SelectValue selectValue = new SelectValue();
@@ -504,6 +506,7 @@ public class ReportServiceImpl implements IReportService {
 
         return R.success(conditionList);
     }
+
     /**
      * 导出数据报表
      *
@@ -535,7 +538,7 @@ public class ReportServiceImpl implements IReportService {
 
         while (true) {
             String uniqueId = process.getUniqueId();
-            PageNavi navi = new DefaultPageNavi(page,PAGE_MAX_COUNT);
+            PageNavi navi = new DefaultPageNavi(page, PAGE_MAX_COUNT);
 
             List<String> queryConditionList = buildSqlConditionList(param, formItemVOList);
 
@@ -631,7 +634,7 @@ public class ReportServiceImpl implements IReportService {
                     dict.set("发起人", user.getName());
                     dict.set("发起时间", DateUtil.formatDateTime(createTime));
                     dict.set("状态", ProcessInstanceRecordStatusEnum.get(status).getName());
-                    dict.set("审批结果",result==null?"": ApproveResultEnum.get(result).getLabel() );
+                    dict.set("审批结果", result == null ? "" : ApproveResultEnum.get(result).getLabel());
 
 
                     int tempIndex = 5;
