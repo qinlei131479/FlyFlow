@@ -87,7 +87,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
     /**
      * 消息通知事件
-     *异步触发器中使用的
+     * 异步触发器中使用的
+     *
      * @param messageDto
      * @return
      */
@@ -286,6 +287,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceVariableDto.getProcessInstanceId())
                 .eq(ProcessInstanceRecord::getTenantId, processInstanceVariableDto.getTenantId()).one();
+        if (processInstanceRecord == null) {
+            return R.success();
+        }
 
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowIdContainDeleted(flowId);

@@ -21,20 +21,26 @@ public class CoreHttpUtil {
     }
 
 
-    public static String post(Object object, String url) {
+    public static String post(Object object, String url, String tenantId) {
 
         String baseUrl = getBaseUrl();
 
-        return HttpUtil.post(object, url, baseUrl, null);
+        return HttpUtil.post(object, url, baseUrl, tenantId);
 
 
     }
 
     public static String get(String url) {
+        return get(url, TenantUtil.get());
+
+
+    }
+
+    public static String get(String url, String tenantId) {
 
         String baseUrl = getBaseUrl();
 
-        return HttpUtil.get(url, baseUrl, TenantUtil.get());
+        return HttpUtil.get(url, baseUrl, tenantId);
 
 
     }
@@ -42,19 +48,21 @@ public class CoreHttpUtil {
     /**
      * 查询当前存在的任务变量
      * 全部都是
-     *
+     * <p>
      * 如果任务完成了 返回错误码
+     *
      * @param taskId
      * @param keyList
      * @return
      */
-    public static R<Map<String,Object>> queryCurrentTaskVariables(String taskId, List<String> keyList) {
+    public static R<Map<String, Object>> queryCurrentTaskVariables(String taskId, List<String> keyList) {
         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
         variableQueryParamDto.setKeyList(keyList);
         variableQueryParamDto.setTaskId(taskId);
 
-        String post = post(variableQueryParamDto, "/task/queryTaskVariables");
-        return JsonUtil.parseObject(post,new JsonUtil.TypeReference<R<Map<String,Object>>>(){});
+        String post = post(variableQueryParamDto, "/task/queryTaskVariables", null);
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
+        });
 
     }
 
@@ -69,7 +77,7 @@ public class CoreHttpUtil {
         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
         variableQueryParamDto.setTaskId(taskId);
 
-        String post = post(variableQueryParamDto, "/task/queryTaskComments");
+        String post = post(variableQueryParamDto, "/task/queryTaskComments", null);
         R<List<SimpleApproveDescDto>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<SimpleApproveDescDto>>>() {
         });
         return listR;
@@ -86,7 +94,7 @@ public class CoreHttpUtil {
     public static R<List<SimpleApproveDescDto>> queryProcessInstanceComments(String processInstanceId) {
 
 
-        String post = get("/task/queryProcessInstanceComments?processInstanceId="+processInstanceId);
+        String post = get("/task/queryProcessInstanceComments?processInstanceId=" + processInstanceId);
         R<List<SimpleApproveDescDto>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<SimpleApproveDescDto>>>() {
         });
         return listR;
@@ -100,12 +108,12 @@ public class CoreHttpUtil {
      * @param processInstanceId
      * @return
      */
-    public static R<List<TaskDto>> queryTaskAssignee(String nodeId,String processInstanceId) {
+    public static R<List<TaskDto>> queryTaskAssignee(String nodeId, String processInstanceId) {
         TaskParamDto variableQueryParamDto = new TaskParamDto();
         variableQueryParamDto.setNodeId(nodeId);
         variableQueryParamDto.setProcessInstanceId(processInstanceId);
 
-        String post = post(variableQueryParamDto, "/flow/queryTaskAssignee");
+        String post = post(variableQueryParamDto, "/flow/queryTaskAssignee", null);
         R<List<TaskDto>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<TaskDto>>>() {
         });
         return listR;
@@ -118,24 +126,25 @@ public class CoreHttpUtil {
      *
      * @return
      */
-    public static R<IndexPageStatistics> querySimpleData(String userId) {
+    public static R<IndexPageStatistics> querySimpleData(String userId, String tenantId) {
 
-        String s = get("/process-instance/querySimpleData?userId=" + userId);
+        String s = get("/process-instance/querySimpleData?userId=" + userId, tenantId);
         return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<IndexPageStatistics>>() {
         });
 
     }
+
     /**
      * 查询流程表单数据
      *
      * @return
      */
     public static R<Map<String, Object>> queryExecutionVariables(String executionId) {
-        VariableQueryParamDto v=new VariableQueryParamDto();
+        VariableQueryParamDto v = new VariableQueryParamDto();
         v.setExecutionId(executionId);
 
 
-        String s = post(v,"/process-instance/queryVariables"  );
+        String s = post(v, "/process-instance/queryVariables", null);
         return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
         });
 
@@ -149,14 +158,13 @@ public class CoreHttpUtil {
      * @param tenantId
      * @return
      */
-    public static R<String> createFlow(Node node, String userId, String processName,String tenantId) {
-        CreateFlowDto createFlowDto=new CreateFlowDto();
+    public static R<String> createFlow(Node node, String userId, String processName, String tenantId) {
+        CreateFlowDto createFlowDto = new CreateFlowDto();
         createFlowDto.setUserId(userId);
         createFlowDto.setNode(node);
         createFlowDto.setProcessName(processName);
-        createFlowDto.setTenantId(tenantId);
 
-        String post = post(createFlowDto, "/flow/create");
+        String post = post(createFlowDto, "/flow/create", tenantId);
         R<String> r = JsonUtil.parseObject(post, R.class);
         return r;
 
@@ -170,7 +178,7 @@ public class CoreHttpUtil {
      */
     public static R<String> startProcess(ProcessInstanceParamDto jsonObject) {
 
-        String post = post(jsonObject, "/flow/start");
+        String post = post(jsonObject, "/flow/start", TenantUtil.get());
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<String>>() {
         });
 
@@ -185,7 +193,7 @@ public class CoreHttpUtil {
      */
     public static R notifyMsgEvent(ProcessNotifyMessageDto jsonObject) {
 
-        String post = post(jsonObject, "/flow/notifyMsg");
+        String post = post(jsonObject, "/flow/notifyMsg", null);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
         });
     }
@@ -199,7 +207,7 @@ public class CoreHttpUtil {
      */
     public static R clearProcess(ClearProcessParamDto jsonObject) {
 
-        String post = post(jsonObject, "/flow/clearProcess");
+        String post = post(jsonObject, "/flow/clearProcess", null);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
         });
     }
@@ -213,7 +221,7 @@ public class CoreHttpUtil {
      */
     public static R<PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto jsonObject) {
 
-        String post = post(jsonObject, "/flow/queryTodoTask");
+        String post = post(jsonObject, "/flow/queryTodoTask", null);
 
         R<PageResultDto<TaskDto>> r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<TaskDto>>>() {
         });
@@ -229,7 +237,7 @@ public class CoreHttpUtil {
      */
     public static R<PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto jsonObject) {
 
-        String post = post(jsonObject, "/flow/queryCompletedTask");
+        String post = post(jsonObject, "/flow/queryCompletedTask", null);
         R<PageResultDto<TaskDto>> r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<TaskDto>>>() {
         });
         return r;
@@ -244,7 +252,7 @@ public class CoreHttpUtil {
      */
     public static R<PageResultDto<ProcessInstanceDto>> queryCompletedProcessInstance(ProcessQueryParamDto jsonObject) {
 
-        String post = post(jsonObject, "/flow/queryCompletedProcessInstance");
+        String post = post(jsonObject, "/flow/queryCompletedProcessInstance", null);
         R<PageResultDto<ProcessInstanceDto>> r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<ProcessInstanceDto>>>() {
         });
         return r;
@@ -259,7 +267,7 @@ public class CoreHttpUtil {
      */
     public static R completeTask(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/task/complete");
+        String post = post(jsonObject, "/task/complete", null);
         return JsonUtil.parseObject(post, R.class);
 
     }
@@ -272,7 +280,7 @@ public class CoreHttpUtil {
      */
     public static R completeSignContractTask(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/task/completeSignContractTask");
+        String post = post(jsonObject, "/task/completeSignContractTask", null);
         return JsonUtil.parseObject(post, R.class);
 
     }
@@ -283,11 +291,11 @@ public class CoreHttpUtil {
      * @param taskIdList
      * @return
      */
-    public static R<Map<String,SignContractInfoDto>> queryTaskSignContractInfo(List<String> taskIdList) {
+    public static R<Map<String, SignContractInfoDto>> queryTaskSignContractInfo(List<String> taskIdList) {
 
-        String post = post(taskIdList, "/task/queryTaskSignContractInfo");
+        String post = post(taskIdList, "/task/queryTaskSignContractInfo", null);
 
-        R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String,SignContractInfoDto>>>() {
+        R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, SignContractInfoDto>>>() {
         });
         return r;
 
@@ -301,8 +309,8 @@ public class CoreHttpUtil {
      */
     public static R setAssignee(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/task/setAssignee");
-        return JsonUtil.parseObject(post,R.class);
+        String post = post(jsonObject, "/task/setAssignee", null);
+        return JsonUtil.parseObject(post, R.class);
 
 
     }
@@ -315,8 +323,8 @@ public class CoreHttpUtil {
      */
     public static R setAssigneeByAdmin(AdminHandOverDto jsonObject) {
 
-        String post = post(jsonObject, "/task/setAssigneeByAdmin");
-        return JsonUtil.parseObject(post,R.class);
+        String post = post(jsonObject, "/task/setAssigneeByAdmin", null);
+        return JsonUtil.parseObject(post, R.class);
 
     }
 
@@ -328,7 +336,7 @@ public class CoreHttpUtil {
      */
     public static String addAssignee(TaskParamDto jsonObject) {
 
-        return post(jsonObject, "/task/addAssignee");
+        return post(jsonObject, "/task/addAssignee", null);
 
     }
 
@@ -340,7 +348,7 @@ public class CoreHttpUtil {
      */
     public static R delAssignee(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/task/delAssignee");
+        String post = post(jsonObject, "/task/delAssignee", null);
         R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
         });
         return r;
@@ -355,7 +363,7 @@ public class CoreHttpUtil {
      */
     public static R stopProcessInstance(ProcessInstanceParamDto jsonObject) {
 
-        String post = post(jsonObject, "/process-instance/delete");
+        String post = post(jsonObject, "/process-instance/delete", null);
         R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
         });
         return r;
@@ -370,7 +378,7 @@ public class CoreHttpUtil {
      */
     public static String resolveTask(TaskParamDto jsonObject) {
 
-        return post(jsonObject, "/task/resolveTask");
+        return post(jsonObject, "/task/resolveTask", null);
 
     }
 
@@ -382,7 +390,7 @@ public class CoreHttpUtil {
      */
     public static String reject(TaskParamDto jsonObject) {
 
-        return post(jsonObject, "/task/reject");
+        return post(jsonObject, "/task/reject", null);
 
     }
 
@@ -395,10 +403,11 @@ public class CoreHttpUtil {
      */
     public static R revoke(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/task/revoke");
-        return JsonUtil.parseObject(post,R.class);
+        String post = post(jsonObject, "/task/revoke", null);
+        return JsonUtil.parseObject(post, R.class);
 
     }
+
     /**
      * 从当前节点撤回任务
      *
@@ -407,10 +416,11 @@ public class CoreHttpUtil {
      */
     public static R revokeAtCurrentNode(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/task/revokeAtCurrentNode");
-        return JsonUtil.parseObject(post,R.class);
+        String post = post(jsonObject, "/task/revokeAtCurrentNode", null);
+        return JsonUtil.parseObject(post, R.class);
 
     }
+
     /**
      * 提交评论
      *
@@ -419,8 +429,8 @@ public class CoreHttpUtil {
      */
     public static R submitComment(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/task/submitComment");
-        return JsonUtil.parseObject(post,R.class);
+        String post = post(jsonObject, "/task/submitComment", null);
+        return JsonUtil.parseObject(post, R.class);
 
     }
 
@@ -432,7 +442,7 @@ public class CoreHttpUtil {
      */
     public static R delegateTask(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/task/delegateTask");
+        String post = post(jsonObject, "/task/delegateTask", null);
         R r = JsonUtil.parseObject(post, R.class);
 
         return r;
@@ -459,12 +469,13 @@ public class CoreHttpUtil {
 
     /**
      * 删除流程
+     *
      * @param processInstanceParamDto
      * @return
      */
     public static R deleteProcessInstance(ProcessInstanceParamDto processInstanceParamDto) {
 
-        String s = post(processInstanceParamDto,StrUtil.format("/process-instance/delete"));
+        String s = post(processInstanceParamDto, StrUtil.format("/process-instance/delete"), null);
         R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
         });
         return r;
@@ -473,12 +484,13 @@ public class CoreHttpUtil {
 
     /**
      * 检查条件是否符合
+     *
      * @param processInstanceParamDto
      * @return
      */
     public static R<Boolean> checkConditionMatch(CheckConditionMatchDto processInstanceParamDto) {
 
-        String s = post(processInstanceParamDto,StrUtil.format("/base/checkConditionMatch"));
+        String s = post(processInstanceParamDto, StrUtil.format("/base/checkConditionMatch"), null);
         R<Boolean> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Boolean>>() {
         });
         return r;

@@ -1,6 +1,6 @@
 package cc.flyflow.biz.controller;
 
-import cc.flyflow.biz.constants.ValidGroup;
+import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.common.dto.R;
@@ -12,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * 流程接口
@@ -34,7 +35,7 @@ public class ProcessController {
     })
     @ApiOperation(value = "根据流程唯一标识查询流程列表", notes = "根据流程唯一标识查询流程列表", httpMethod = "GET")
     @GetMapping("/getListByUniqueId/{uniqueId}")
-    public R<ProcessVO> getListByUniqueId(@PathVariable String uniqueId){
+    public R<List<ProcessVO>> getListByUniqueId(@PathVariable String uniqueId){
         return processService.getListByUniqueId(uniqueId);
     }
 

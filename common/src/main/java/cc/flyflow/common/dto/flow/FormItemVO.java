@@ -209,6 +209,11 @@ public class FormItemVO {
         @ApiModelProperty("最大长度")
         private Integer maxLength;
         /**
+         * 数量
+         * 分栏表单里用到了
+         */
+        private Integer num;
+        /**
          * 小数位数
          */
         @ApiModelProperty("小数位数")

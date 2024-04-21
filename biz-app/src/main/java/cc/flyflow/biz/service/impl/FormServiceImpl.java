@@ -385,7 +385,7 @@ public class FormServiceImpl implements IFormService {
      * @return
      */
     @Override
-    public R<List<FormItemVO>> dynamicFormList(QueryFormListParamVo queryFormListParamVo) {
+    public R<Map<String,Object>> dynamicFormList(QueryFormListParamVo queryFormListParamVo) {
         String flowId = queryFormListParamVo.getFlowId();
         String processInstanceId = queryFormListParamVo.getProcessInstanceId();
         String taskId = queryFormListParamVo.getTaskId();

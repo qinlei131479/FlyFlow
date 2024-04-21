@@ -28,10 +28,11 @@ public interface IProcessService extends IService<Process> {
 
     /**
      * 根据流程唯一标识查询流程列表
+     *
      * @param uniqueId
      * @return
      */
-    R<ProcessVO> getListByUniqueId(String uniqueId);
+    R<List<ProcessVO>> getListByUniqueId(String uniqueId);
 
     /**
      * 设置主流程

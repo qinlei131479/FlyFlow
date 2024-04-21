@@ -1,4 +1,4 @@
-package cc.flyflow.biz.constants;
+package cc.flyflow.common.constants;
 
 import javax.validation.groups.Default;
 

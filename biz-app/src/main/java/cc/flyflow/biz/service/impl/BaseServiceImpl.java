@@ -109,12 +109,20 @@ public class BaseServiceImpl implements IBaseService {
 
         String userId = StpUtil.getLoginIdAsString();
 
+        String tenantId = TenantUtil.get();
 
-        Long coypNum = processCopyService.lambdaQuery().eq(ProcessInstanceCopy::getUserId, userId).count();
 
-        Long startendNum = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getUserId, userId).count();
+        Long coypNum = processCopyService.lambdaQuery()
+                .eq(ProcessInstanceCopy::getUserId, userId)
+                .eq(ProcessInstanceCopy::getTenantId, tenantId)
+                .count();
 
-        IndexPageStatistics indexPageStatistics = CoreHttpUtil.querySimpleData(userId).getData();
+        Long startendNum = processInstanceRecordService.lambdaQuery()
+                .eq(ProcessInstanceRecord::getUserId, userId)
+                .eq(ProcessInstanceRecord::getTenantId, tenantId)
+                .count();
+
+        IndexPageStatistics indexPageStatistics = CoreHttpUtil.querySimpleData(userId, tenantId).getData();
         indexPageStatistics.setCopyNum(coypNum);
         indexPageStatistics.setStartedNum(startendNum);
 
@@ -181,7 +189,7 @@ public class BaseServiceImpl implements IBaseService {
             flowId = processInstanceRecord.getFlowId();
         }
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
-            return R.success(new ArrayList<>());
+            return R.success(new NodeFormatResultVo());
         }
 
         //处理参数

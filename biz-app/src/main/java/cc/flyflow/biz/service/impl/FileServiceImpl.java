@@ -1,12 +1,12 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.service.IFileService;
+import cc.flyflow.common.dto.R;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.biz.service.IFileService;
-import cc.flyflow.common.dto.R;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -15,7 +15,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -23,7 +22,6 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Executor;
 
 /**
  * @author Huijun Zhao
@@ -38,8 +36,6 @@ public class FileServiceImpl implements IFileService {
     @Value("${file.showUrl}")
     private String fileShowUrl;
 
-    @Resource(name = "threadPoolCommon")
-    private Executor executor;
 
     @PostConstruct
     public void init() {

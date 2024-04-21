@@ -58,10 +58,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     @Resource
     public IProcessMainService processMainService;
 
-
-    @Resource
-    private IProcessNodeDataService processNodeDataService;
-
     /**
      * 根据流程唯一标识查询流程列表
      *
@@ -69,7 +65,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * @return
      */
     @Override
-    public R<ProcessVO> getListByUniqueId(String uniqueId) {
+    public R<List<ProcessVO>> getListByUniqueId(String uniqueId) {
         List<Process> processList =
                 this.lambdaQuery()
                         .eq(Process::getUniqueId, uniqueId)
@@ -480,12 +476,12 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 .eq(Process::getTenantId, TenantUtil.get())
                 .in(Process::getFlowId, flowIdList)
                 .list();
-        Set<String> uniqueIdSet = list.stream().map(w -> w.getUniqueId()).collect(Collectors.toSet());
+        Set<String> uniqueIdSet = list.stream().map(Process::getUniqueId).collect(Collectors.toSet());
         List<Process> processList = this.lambdaQuery()
                 .eq(Process::getTenantId, TenantUtil.get())
                 .in(Process::getUniqueId, uniqueIdSet)
                 .list();
-        List<String> collect = processList.stream().map(w -> w.getFlowId()).collect(Collectors.toList());
+        List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
         return R.success(collect);
     }
 

@@ -57,13 +57,14 @@ public class ProcessInstanceController {
     @ApiOperation(value = "查询统计数量", notes = "查询统计数量", httpMethod = "GET")
     @GetMapping("querySimpleData")
     public R<IndexPageStatistics> querySimpleData(String userId) {
-        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
+        String tenantId = TenantUtil.get();
+        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(tenantId);
 
         //待办数量
         long pendingNum = taskQuery.taskAssignee((userId)).count();
         //已完成任务
         HistoricActivityInstanceQuery historicActivityInstanceQuery =
-                historyService.createHistoricActivityInstanceQuery().activityTenantId(TenantUtil.get());
+                historyService.createHistoricActivityInstanceQuery().activityTenantId(tenantId);
 
         long completedNum = historicActivityInstanceQuery.taskAssignee(String.valueOf(userId)).finished().count();
 

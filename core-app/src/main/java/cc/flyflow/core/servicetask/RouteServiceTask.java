@@ -7,10 +7,10 @@ import cc.flyflow.common.dto.flow.node.RouteNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionResultStrategyFactory;
 import cc.flyflow.core.node.NodeDataStoreFactory;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import liquibase.repackaged.org.apache.commons.collections4.MapUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.impl.de.odysseus.el.ExpressionFactoryImpl;
 import org.flowable.common.engine.impl.de.odysseus.el.util.SimpleContext;
@@ -97,7 +97,7 @@ public class RouteServiceTask implements JavaDelegate {
     public <T> T getValue(Map<String, Object> params, String exp, Class<T> clazz) {
         ExpressionFactory factory = new ExpressionFactoryImpl();
         SimpleContext context = new SimpleContext();
-        if (MapUtils.isNotEmpty(params)) {
+        if (CollUtil.isNotEmpty(params)) {
             params.forEach((k, v) -> {
                 if (v instanceof ObjectNode) {
                     Map<Object, Object> jsonObject = JsonUtil.parseObject(v.toString());
