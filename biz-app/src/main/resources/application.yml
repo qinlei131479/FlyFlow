@@ -86,7 +86,7 @@ sa-token:
   is-log: true
 ##核心模块访问路径
 core:
-  url: http://127.0.0.1:27858
+  url: http://127.0.0.1:26858
 ##钉钉模块访问路径
 dingtalk:
   url: http://127.0.0.1:26860
