@@ -872,8 +872,8 @@ public class ModelUtil {
         ServiceTask serviceTask = new ServiceTask();
         serviceTask.setId(node.getId());
         serviceTask.setName(node.getNodeName());
-        //设置为异步执行
-        serviceTask.setAsynchronous(true);
+        //是否异步执行 默认同步  同步的好处就是 后面错了 能回滚
+        serviceTask.setAsynchronous(false);
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(CopyServiceTask.class.getCanonicalName());
         return serviceTask;
@@ -892,7 +892,7 @@ public class ModelUtil {
         serviceTask.setName(node.getNodeName());
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(TriggerServiceTask.class.getCanonicalName());
-        serviceTask.setAsynchronous(true);
+        serviceTask.setAsynchronous(false);
         ExtensionElement e = new ExtensionElement();
         {
 
@@ -933,7 +933,7 @@ public class ModelUtil {
             serviceTask.setName(StrUtil.format("{}_请求", node.getNodeName()));
             serviceTask.setImplementationType("class");
             serviceTask.setImplementation(AsynTriggerServiceTask.class.getCanonicalName());
-            serviceTask.setAsynchronous(true);
+            serviceTask.setAsynchronous(false);
             serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(node.getId()));
 
             ExtensionElement e = new ExtensionElement();
