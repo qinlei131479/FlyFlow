@@ -6,6 +6,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 表单服务
@@ -39,6 +40,6 @@ public interface IFormService {
      * @param taskDto
      * @return
      */
-    R<List<FormItemVO>> dynamicFormList(QueryFormListParamVo taskDto);
+    R<Map<String, Object>> dynamicFormList(QueryFormListParamVo taskDto);
 
 }

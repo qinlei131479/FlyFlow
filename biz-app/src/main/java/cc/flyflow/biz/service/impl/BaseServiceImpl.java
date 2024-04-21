@@ -189,7 +189,7 @@ public class BaseServiceImpl implements IBaseService {
             flowId = processInstanceRecord.getFlowId();
         }
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
-            return R.success(new ArrayList<>());
+            return R.success(new NodeFormatResultVo());
         }
 
         //处理参数

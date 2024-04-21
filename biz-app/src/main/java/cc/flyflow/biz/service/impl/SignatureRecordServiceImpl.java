@@ -49,6 +49,6 @@ public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMappe
             return R.success(signatureRecord.getUrl());
 
         }
-        return R.success();
+        return R.success("");
     }
 }

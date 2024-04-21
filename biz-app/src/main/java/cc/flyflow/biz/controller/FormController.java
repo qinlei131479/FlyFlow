@@ -82,7 +82,7 @@ public class FormController {
     })
     @ApiOperation(value = "动态表单", notes = "动态表单", httpMethod = "POST")
     @PostMapping("dynamicFormList")
-    public R<List<FormItemVO>> dynamicFormList(@RequestBody QueryFormListParamVo taskDto) {
+    public R<?> dynamicFormList(@RequestBody QueryFormListParamVo taskDto) {
         return formService.dynamicFormList(taskDto);
     }
 }

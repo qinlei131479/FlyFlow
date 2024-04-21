@@ -163,7 +163,6 @@ public class CoreHttpUtil {
         createFlowDto.setUserId(userId);
         createFlowDto.setNode(node);
         createFlowDto.setProcessName(processName);
-        createFlowDto.setTenantId(tenantId);
 
         String post = post(createFlowDto, "/flow/create", tenantId);
         R<String> r = JsonUtil.parseObject(post, R.class);

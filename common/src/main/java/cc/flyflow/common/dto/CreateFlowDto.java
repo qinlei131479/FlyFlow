@@ -29,9 +29,6 @@ public class CreateFlowDto {
      */
     @ApiModelProperty(value = "流程名称", position = 3)
     private String processName;
-    /**
-     * 租户id
-     */
-    private String  tenantId;
+
 
 }
