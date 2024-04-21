@@ -13,7 +13,9 @@ spring:
 logging:
   config: classpath:logback-pro.xml
 
-
+##核心模块访问路径
+core:
+  url: http://127.0.0.1:26858
 
 file:
   dir: /home/flyflow/static
