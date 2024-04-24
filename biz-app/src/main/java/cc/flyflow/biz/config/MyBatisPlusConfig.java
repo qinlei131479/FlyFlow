@@ -10,9 +10,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
+import java.util.Objects;
+import java.util.function.Supplier;
 
 import static cc.flyflow.common.constants.ProcessInstanceConstant.PAGE_MAX_COUNT;
 
+/**
+ * @author zhj
+ */
 @Slf4j
 @Component
 public class MyBatisPlusConfig implements MetaObjectHandler {
@@ -33,9 +38,9 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
     @Override
     public void insertFill(MetaObject metaObject) {
         Date date = new Date();
-        this.strictInsertFill(metaObject, "createTime", Date.class, date); // 起始版本 3.3.0(推荐使用)
-        this.strictInsertFill(metaObject, "updateTime", Date.class, date); // 起始版本 3.3.0(推荐使用)
-        this.strictInsertFill(metaObject, "delFlag", Boolean.class, false); // 起始版本 3.3.0(推荐使用)
+        this.strictInsertFill(metaObject, "createTime", Date.class, date);
+        this.strictInsertFill(metaObject, "updateTime", Date.class, date);
+        this.strictInsertFill(metaObject, "delFlag", Boolean.class, false);
 
     }
 
@@ -43,6 +48,26 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
     public void updateFill(MetaObject metaObject) {
         Date date = new Date();
 
-        this.strictUpdateFill(metaObject, "updateTime", Date.class,date); // 起始版本 3.3.0(推荐)
+        this.strictUpdateFill(metaObject, "updateTime", Date.class,date);
+    }
+
+    /**
+     * 严格模式填充策略,默认有值不覆盖,如果提供的值为null也不填充
+     *
+     * @param metaObject metaObject meta object parameter
+     * @param fieldName  java bean property name
+     * @param fieldVal   java bean property value of Supplier
+     * @return this
+     * @since 3.3.0
+     */
+    @Override
+    public MetaObjectHandler strictFillStrategy(MetaObject metaObject, String fieldName, Supplier<?> fieldVal) {
+//        if (metaObject.getValue(fieldName) == null) { //此处注释了 是为了insert和update强制生效
+            Object obj = fieldVal.get();
+            if (Objects.nonNull(obj)) {
+                metaObject.setValue(fieldName, obj);
+            }
+//        }
+        return this;
     }
 }

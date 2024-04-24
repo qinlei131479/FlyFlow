@@ -1,10 +1,12 @@
 package cc.flyflow.common.dto;
 
+import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.flow.UploadValue;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.Map;
 
@@ -115,6 +117,7 @@ public class TaskParamDto {
      * 目标节点
      */
     @ApiModelProperty("目标节点")
+    @NotBlank(groups = {ValidGroup.HandleTask.Reject.class},message = "节点不能为空")
     private String targetNodeId;
     /**
      * 节点id集合

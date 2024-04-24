@@ -476,6 +476,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 .eq(Process::getTenantId, TenantUtil.get())
                 .in(Process::getFlowId, flowIdList)
                 .list();
+        if (CollUtil.isEmpty(list)) {
+            return R.success(new ArrayList<>());
+        }
         Set<String> uniqueIdSet = list.stream().map(Process::getUniqueId).collect(Collectors.toSet());
         List<Process> processList = this.lambdaQuery()
                 .eq(Process::getTenantId, TenantUtil.get())

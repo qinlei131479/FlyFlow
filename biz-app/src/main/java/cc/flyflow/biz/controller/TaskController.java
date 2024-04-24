@@ -3,6 +3,7 @@ package cc.flyflow.biz.controller;
 import cc.flyflow.biz.service.ITaskService;
 import cc.flyflow.biz.vo.ContractImgVo;
 import cc.flyflow.common.config.NotWriteLogAnno;
+import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.AdminHandOverDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.SignContractInfoDto;
@@ -12,6 +13,7 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -212,7 +214,7 @@ public class TaskController {
     })
     @ApiOperation(value = "退回", notes = "退回", httpMethod = "POST")
     @PostMapping("reject")
-    public R reject(@RequestBody TaskParamDto taskParamDto) {
+    public R reject(@Validated(value= ValidGroup.HandleTask.Reject.class) @RequestBody TaskParamDto taskParamDto) {
         return taskService.reject(taskParamDto);
     }
 

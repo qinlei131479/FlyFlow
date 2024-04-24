@@ -9,16 +9,13 @@ public interface ValidGroup extends Default {
 
         }
 
-        interface Update extends Crud{
 
+
+    }
+    interface HandleTask extends ValidGroup{
+        interface Reject extends Crud{
+//拒绝任务
         }
 
-        interface Query extends Crud{
-
-        }
-
-        interface Delete extends Crud{
-
-        }
     }
 }
