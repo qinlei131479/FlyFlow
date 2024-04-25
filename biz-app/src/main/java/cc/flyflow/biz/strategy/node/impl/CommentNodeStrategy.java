@@ -30,7 +30,7 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList) {
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId) {
 
         //评论节点
 

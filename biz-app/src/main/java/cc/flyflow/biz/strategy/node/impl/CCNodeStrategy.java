@@ -24,9 +24,9 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList) {
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId) {
         handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
-                NodeTypeEnum.CC.getValue(), nodeFormatUserVoList);
+                NodeTypeEnum.CC.getValue(), nodeFormatUserVoList,flowId ,tenantId );
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
             for (NodeFormatUserVo nodeFormatUserVo : nodeFormatUserVoList) {
                 nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getCode());

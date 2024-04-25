@@ -20,8 +20,11 @@ import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.SignContractInfoDto;
 import cc.flyflow.common.dto.SimpleApproveDescDto;
+import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
@@ -48,7 +51,9 @@ public interface NodeStrategy {
     }
 
     void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                        String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList);
+                        String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
+                        String flowId,String tenantId
+                        );
 
     /**
      * 处理用户相关节点
@@ -60,11 +65,14 @@ public interface NodeStrategy {
      * @param processInstanceId
      * @param type
      * @param nodeFormatUserVoList
+     * @param flowId
+     * @param tenantId
      */
     default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList, Map<String, Object> paramMap,
-                                String processInstanceId, int type, List<NodeFormatUserVo> nodeFormatUserVoList) {
+                                String processInstanceId, int type, List<NodeFormatUserVo> nodeFormatUserVoList,
+                                String flowId,String tenantId) {
 
-        SuperUserNode superUserNode= (SuperUserNode) node;
+        SuperUserNode superUserNode = (SuperUserNode) node;
 
         Integer assignedType = superUserNode.getAssignedType();
         nodeShowVo.setSelectUser(false);
@@ -95,7 +103,49 @@ public interface NodeStrategy {
         } else {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
-                strategy.handle(node, processInstanceId, nodeShowVo, nodeFormatUserVoList, paramMap);
+                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, nodeShowVo, paramMap);
+
+                if (CollUtil.isEmpty(nodeUserList)) {
+                    //没有处理人
+                    //走审批人为空策略
+                    Nobody nobody = null;
+                    if (type == NodeTypeEnum.APPROVAL.getValue().intValue()) {
+                        ApproveNode approveNode = (ApproveNode) node;
+                        nobody = approveNode.getNobody();
+                    }
+                    if (type == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
+                        SignContractNode signContractNode = (SignContractNode) node;
+                        nobody = signContractNode.getNobody();
+                    }
+
+                    String handler = nobody.getHandler();
+
+                    if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+                        //指派给管理员
+
+
+                        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+                        String adminId = remoteService.queryProcessAdmin(flowId).getData();
+
+                        NodeUser nodeUser =
+                                NodeUser.builder().id(adminId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        nodeUserList.add(nodeUser);
+                    }
+
+                    if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+                        //指定用户
+
+                        NodeUser nodeUser = nobody.getAssignedUser().get(0);
+
+
+                        nodeUserList.add(nodeUser);
+
+                    }
+
+                }
+                List<NodeFormatUserVo> nodeFormatUserVos = buildUser(nodeUserList
+                );
+                nodeFormatUserVoList.addAll(nodeFormatUserVos);
             }
         }
 
@@ -109,6 +159,9 @@ public interface NodeStrategy {
      */
     default List<NodeFormatUserVo> buildUser(List<NodeUser> nodeUserList) {
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
+        if (CollUtil.isEmpty(nodeUserList)) {
+            return nodeFormatUserVoList;
+        }
         //用户id
         List<String> userIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
                 NodeUserTypeEnum.USER.getKey())).map(NodeUser::getId).collect(Collectors.toList());
@@ -122,7 +175,7 @@ public interface NodeStrategy {
 
             Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
 
-            List<String> queryChildrenDeptIdList=new ArrayList<>();
+            List<String> queryChildrenDeptIdList = new ArrayList<>();
 
             for (NodeUser nodeUser : nodeUserList) {
                 //找出来包含子级的

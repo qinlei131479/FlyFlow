@@ -1,7 +1,6 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
@@ -31,18 +30,15 @@ public class UserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
      * @param node
      * @param processInstanceId
      * @param nodeVo
-     * @param nodeFormatUserVoList
      * @param paramMap
      */
     @Override
-    public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                       List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
+    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+                                 Map<String, Object> paramMap) {
         //指定用户
-        SuperUserNode superUserNode= (SuperUserNode) node;
+        SuperUserNode superUserNode = (SuperUserNode) node;
 
-        List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
-        List<NodeFormatUserVo> nodeFormatUserVos = buildUser(nodeUserList
-        );
-        nodeFormatUserVoList.addAll(nodeFormatUserVos);
+        return superUserNode.getNodeUserList();
+
     }
 }

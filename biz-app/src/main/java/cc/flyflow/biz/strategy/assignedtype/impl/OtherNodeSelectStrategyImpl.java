@@ -1,13 +1,13 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cn.hutool.core.util.StrUtil;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -31,12 +31,15 @@ public class OtherNodeSelectStrategyImpl implements ApprovalNodeAssignedTypeStra
      * @param node
      * @param processInstanceId
      * @param nodeVo
-     * @param nodeFormatUserVoList
      * @param paramMap
      */
     @Override
-    public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                       List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
+    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+                                 Map<String, Object> paramMap ) {
+
+        //返回的数据
+        List<NodeUser> dataList = new ArrayList<>();
+
         //发起人自选
         Object variable = paramMap.get(StrUtil.format("{}_assignee_select", node.getId()));
         if (variable == null) {
@@ -46,8 +49,10 @@ public class OtherNodeSelectStrategyImpl implements ApprovalNodeAssignedTypeStra
 
         List<String> collect = nodeUserDtos.stream().map(w -> (w.getId())).collect(Collectors.toList());
         for (String uid : collect) {
-            NodeFormatUserVo nodeFormatUserVo =  buildUser(uid);
-            nodeFormatUserVoList.add(nodeFormatUserVo);
+            NodeUser nodeUser =
+                    NodeUser.builder().id(uid).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+            dataList.add(nodeUser);
         }
+        return dataList;
     }
 }

@@ -1,12 +1,12 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.biz.service.IRemoteService;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -37,12 +38,11 @@ public class FixedDeptLeaderStrategyImpl implements ApprovalNodeAssignedTypeStra
      * @param node
      * @param processInstanceId
      * @param nodeVo
-     * @param nodeFormatUserVoList
      * @param paramMap
      */
     @Override
-    public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                       List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
+    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+                                 Map<String, Object> paramMap ) {
 
         SuperUserNode superUserNode= (SuperUserNode) node;
 
@@ -52,6 +52,10 @@ public class FixedDeptLeaderStrategyImpl implements ApprovalNodeAssignedTypeStra
         List<String> deptIdList =
                 nodeUserDtoList.stream().map(w -> (w.getId())).collect(Collectors.toList());
 
+
+        //返回的数据
+        List<NodeUser> dataList=new ArrayList<>();
+
         if (CollUtil.isNotEmpty(deptIdList)) {
 
             {
@@ -59,12 +63,15 @@ public class FixedDeptLeaderStrategyImpl implements ApprovalNodeAssignedTypeStra
                 for (DeptDto deptDto : deptDtoList) {
                     List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                     for (String s : leaderUserIdList) {
-                        long count = nodeFormatUserVoList.stream()
+                        long count = dataList.stream()
                                 .filter(w -> StrUtil.equals(s, w.getId())).count();
                         if (count > 0) {
                             continue;
                         }
-                        nodeFormatUserVoList.add(buildUser(s));
+
+                        NodeUser nodeUser =
+                                NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        dataList.add(nodeUser);
                     }
                 }
             }
@@ -72,6 +79,7 @@ public class FixedDeptLeaderStrategyImpl implements ApprovalNodeAssignedTypeStra
 
         }
 
+        return dataList;
 
 
     }
