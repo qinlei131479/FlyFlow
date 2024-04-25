@@ -5,6 +5,7 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.EndNode;
 import cc.flyflow.common.dto.flow.node.GatewayNode;
 import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cn.hutool.core.collection.CollUtil;
@@ -556,7 +557,7 @@ public class NodeUtil {
         if (isNode(children)) {
             addEndNode(children);
         } else {
-            Node end = new Node();
+            Node end = new EndNode();
             end.setId(ProcessInstanceConstant.VariableKey.END);
             end.setType(NodeTypeEnum.END.getValue());
             end.setNodeName("结束节点");
