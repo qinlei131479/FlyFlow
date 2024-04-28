@@ -330,8 +330,17 @@ public class FormServiceImpl implements IFormService {
         }
 
 
-        Dict set = Dict.create().set("formList", formItemVOList).set("dynamic", dynamic).set("formChangeRecord",
-                formChangeRecordMap).set("selectStartDept", false).set("startUserDeptList", new ArrayList<>());
+        Dict set = Dict.create()
+                .set("flowId", flowId)
+                .set("taskId", taskId)
+                .set("processInstanceId", processInstanceId)
+                .set("nodeId", taskResultDto==null?null:taskResultDto.getNodeId())
+                .set("executionId", taskResultDto==null?null:taskResultDto.getExecutionId())
+                .set("formList", formItemVOList)
+                .set("dynamic", dynamic)
+                .set("formChangeRecord", formChangeRecordMap)
+                .set("selectStartDept", false)
+                .set("startUserDeptList", new ArrayList<>());
         //如果是发起表单 选择当前发起流程的部门
         if (StrUtil.equals("start", taskDto.getFrom())) {
             String loginIdAsString = StpUtil.getLoginIdAsString();
@@ -385,7 +394,7 @@ public class FormServiceImpl implements IFormService {
      * @return
      */
     @Override
-    public R<Map<String,Object>> dynamicFormList(QueryFormListParamVo queryFormListParamVo) {
+    public R<Map<String, Object>> dynamicFormList(QueryFormListParamVo queryFormListParamVo) {
         String flowId = queryFormListParamVo.getFlowId();
         String processInstanceId = queryFormListParamVo.getProcessInstanceId();
         String taskId = queryFormListParamVo.getTaskId();
@@ -548,7 +557,6 @@ public class FormServiceImpl implements IFormService {
         Map<String, Object> variableMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
 
         String nodeId = processCopy.getNodeId();
-
 
 
         String data = nodeDataService.getNodeData(flowId, nodeId).getData();
