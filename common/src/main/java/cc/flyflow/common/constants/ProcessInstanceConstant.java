@@ -244,6 +244,8 @@ public class ProcessInstanceConstant {
         public static final int FORM_NUMBER = 2;
         //多表单
         public static final int FORM_MULTIPLE = 3;
+        //角色
+        public static final int ROLE = 4;
     }
 
     /**

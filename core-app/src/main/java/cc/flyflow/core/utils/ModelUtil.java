@@ -1183,7 +1183,7 @@ public class ModelUtil {
 
 
                     Integer multipleMode = subProcessNode.getMultipleMode();
-                    if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()) {
+                    if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()||ProcessInstanceConstant.SubProcessMultipleMode.ROLE == multipleMode.intValue()) {
                         if (StrUtil.isNotBlank(subProcessNode.getMultipleSubFormId())) {
 
 

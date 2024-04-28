@@ -2,6 +2,7 @@ package cc.flyflow.core.node;
 
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.R;
@@ -10,7 +11,9 @@ import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SameAsStarter;
-import cc.flyflow.common.dto.flow.node.*;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.SignContractNode;
+import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
@@ -309,14 +312,16 @@ public class MultiInstanceHandler {
         Integer multipleMode = subProcessNode.getMultipleMode();
 
 
-        Object variable = execution.getVariable(subProcessNode.getMultipleModeValue().toString());
-        if (variable == null) {
-            return new ArrayList<>();
-        }
+
 
         //数字表单
 
         if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_NUMBER == multipleMode.intValue()) {
+            Object variable = execution.getVariable(subProcessNode.getMultipleModeValue().toString());
+            if (variable == null) {
+                return new ArrayList<>();
+            }
+
             int num = Convert.toInt(variable);
             List<String> list = new ArrayList<>();
 
@@ -327,8 +332,37 @@ public class MultiInstanceHandler {
         }
         //多表单
         if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()) {
+
+            Object variable = execution.getVariable(subProcessNode.getMultipleModeValue().toString());
+            if (variable == null) {
+                return new ArrayList<>();
+            }
             List<?> list = JsonUtil.toList(
                     variable);
+
+            return list;
+        }
+        //角色
+        if (ProcessInstanceConstant.SubProcessMultipleMode.ROLE == multipleMode.intValue()) {
+
+            Object multipleModeValue = subProcessNode.getMultipleModeValue();
+            List<NodeUser> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(multipleModeValue), NodeUser.class);
+            List<String> roleIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+            List<String> data = BizHttpUtil.queryUserIdListByRoleIdList(roleIdList, execution.getTenantId()).getData();
+
+            List list=new ArrayList<>();
+            for (String datum : data) {
+
+                Map<String, Object> map = BizHttpUtil.queryUserInfo(datum, execution.getTenantId()).getData();
+
+                UserDto userDto = BeanUtil.mapToBean(map, UserDto.class,CopyOptions.create());
+
+                NodeUser nodeUser =
+                        NodeUser.builder().id(datum).name(userDto.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
+                list.add(BeanUtil.beanToMap(nodeUser));
+            }
+
 
             return list;
         }
