@@ -99,7 +99,10 @@ public class FileController {
     @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")
     public void show(@PathVariable String key, HttpServletResponse response){
         String format = StrUtil.format("{}/{}", fileDir, key);
-        IoUtil.write(response.getOutputStream(),true,FileUtil.readBytes(format));
+        boolean exist = FileUtil.exist(format);
+        if(exist){
+            IoUtil.write(response.getOutputStream(),true,FileUtil.readBytes(format));
+        }
     }
 
     /**
