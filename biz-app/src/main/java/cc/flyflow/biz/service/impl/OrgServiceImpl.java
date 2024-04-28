@@ -2,10 +2,8 @@ package cc.flyflow.biz.service.impl;
 
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.entity.Dept;
-import cc.flyflow.biz.entity.DeptUser;
+import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
-import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.DataUtil;
@@ -29,6 +27,7 @@ import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.StrUtil;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -360,6 +359,7 @@ public class OrgServiceImpl implements IOrgService {
      * @param user
      * @return
      */
+    @Transactional
     @Override
     public R delete(User user) {
 
@@ -403,6 +403,12 @@ public class OrgServiceImpl implements IOrgService {
 
 
         userService.removeById(user.getId());
+
+        //删除用户和部门的关系
+        deptUserService.lambdaUpdate().eq(DeptUser::getUserId,user.getId()).remove();
+        userRoleService.lambdaUpdate().eq(UserRole::getUserId,user.getId()).remove();
+        userFieldDataService.lambdaUpdate().eq(UserFieldData::getUserId,user.getId()).remove();
+
 
         return R.success();
     }
