@@ -115,6 +115,9 @@ public class FileController {
     @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")
     public void show(@PathVariable String key,@PathVariable String s, HttpServletResponse response){
         String format = StrUtil.format("{}/{}/{}", fileDir,s, key);
+        if(!FileUtil.exist(format)){
+            return;
+        }
         IoUtil.write(response.getOutputStream(),true,FileUtil.readBytes(format));
     }
 }
