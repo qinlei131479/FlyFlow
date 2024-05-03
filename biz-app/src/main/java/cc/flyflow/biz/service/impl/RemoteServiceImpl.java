@@ -315,6 +315,20 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
     /**
+     * 根据子流程节点的执行id查询对应的子流程流程实例id
+     *
+     * @param executionId 子流程的节点执行id
+     * @return
+     */
+    @Override
+    public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId) {
+        List<ProcessInstanceRecord> list = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getParentProcessNodeExecutionId,
+                executionId).list();
+        List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
+        return R.success(collect);
+    }
+
+    /**
      * 查询用户属性配置
      *
      * @return

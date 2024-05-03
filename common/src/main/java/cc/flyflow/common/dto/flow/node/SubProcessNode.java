@@ -34,6 +34,11 @@ public class SubProcessNode extends Node {
      */
     @ApiModelProperty("子父流程传递映射")
     private List<FormMappingData> cpFormList;
+
+    /**
+     * 多实例下 子父表单传递的主流程的表单id
+     */
+    private String multiCpFormMainFormId;
     /**
      * 子流程名称
      */

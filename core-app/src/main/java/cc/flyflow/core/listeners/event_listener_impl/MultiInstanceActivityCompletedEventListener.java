@@ -1,24 +1,39 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.extra.spring.SpringUtil;
-import cn.hutool.log.StaticLog;
+import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
+import cc.flyflow.common.dto.flow.FormMappingData;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.log.StaticLog;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
+import org.flowable.engine.HistoryService;
 import org.flowable.engine.RuntimeService;
+import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableMultiInstanceActivityCompletedEventImpl;
+import org.flowable.engine.history.HistoricProcessInstance;
+import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
+import org.flowable.engine.impl.persistence.entity.HistoricProcessInstanceEntityImpl;
+import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 多实例节点结束了
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-10-10 10:12
@@ -42,7 +57,8 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         String activityName = flowableActivityEvent.getActivityName();
 
         log.info("实例完成1 节点id：{} 名字:{}", activityId, activityName);
-        String tenantId = flowableActivityEvent.getExecution().getTenantId();
+        DelegateExecution execution = flowableActivityEvent.getExecution();
+        String tenantId = execution.getTenantId();
 
         String executionId = flowableActivityEvent.getExecutionId();
         Map<String, Object> variables = runtimeService.getVariables(executionId);
@@ -63,7 +79,93 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
 
-        StaticLog.info("节点结束了： {} {}  {}",flowId,executionId,activityName);
+        StaticLog.info("节点结束了： {} {}  {}", flowId, executionId, activityName);
+
+        //判断下 如果是子流程  处理多实例子流程 子主参数传递
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+        if (node.getType() == NodeTypeEnum.SUB_PROCESS.getValue()) {
+            SubProcessNode subProcessNode = (SubProcessNode) node;
+            if (subProcessNode.getMultiple()) {
+                //处理多实例下参数传递
+                List<FormMappingData> cpFormList = subProcessNode.getCpFormList();
+                if (CollUtil.isNotEmpty(cpFormList) && StrUtil.isNotBlank(subProcessNode.getMultiCpFormMainFormId())) {
+
+
+                    List<? extends DelegateExecution> executions = execution.getExecutions();
+
+                    //查询所有的该节点的子流程id
+                    List<String> subProcessInstanceId = BizHttpUtil.querySubProcessInstanceIdByExecutionId(executionId, execution.getTenantId());
+                    if (CollUtil.isNotEmpty(subProcessInstanceId)) {
+
+
+                        HistoryService historyService = SpringUtil.getBean(HistoryService.class);
+
+                        List<HistoricProcessInstance> historicProcessInstanceList = historyService.createHistoricProcessInstanceQuery()
+                                .superProcessInstanceId(processInstanceId)
+                                .processInstanceIds(new HashSet<>(subProcessInstanceId))
+
+                                .list();
+
+
+                        List<String> relatedProcessInstanceIdList = new ArrayList<>();
+                        for (HistoricProcessInstance historicProcessInstance : historicProcessInstanceList) {
+                            HistoricProcessInstanceEntityImpl historicProcessInstanceEntity = (HistoricProcessInstanceEntityImpl) historicProcessInstance;
+
+                            //相等说明是当前最后一个子流程实例
+                            if (StrUtil.equals(historicProcessInstanceEntity.getEndActivityId(), activityId)) {
+                                continue;
+                            }
+
+                            relatedProcessInstanceIdList.add(historicProcessInstanceEntity.getProcessInstanceId());
+
+
+                        }
+
+                        List<Map<String, Object>> paramList = new ArrayList<>();
+
+                        //这里处理的是流程已经结束的历史子流程实例
+                        for (String s : relatedProcessInstanceIdList) {
+
+                            List<HistoricVariableInstance> list =
+                                    historyService.createHistoricVariableInstanceQuery().processInstanceId(s).list();
+
+                            Map<String, Object> processVariables =
+                                    list.stream().collect(Collectors.toMap(HistoricVariableInstance::getVariableName, HistoricVariableInstance::getValue));
+
+
+                            Map<String, Object> map = new HashMap<>();
+                            for (FormMappingData formMappingData : cpFormList) {
+                                Object o = processVariables.get(formMappingData.getField());
+                                map.put(formMappingData.getValue(), o);
+                            }
+                            paramList.add(map);
+
+                        }
+
+                        //此处处理的是刚结束的子流程实例
+                        for (DelegateExecution delegateExecution : executions) {
+
+                            ExecutionEntityImpl executionEntity = (ExecutionEntityImpl) delegateExecution;
+                            ExecutionEntityImpl subProcessInstance = executionEntity.getSubProcessInstance();
+                            if (subProcessInstance != null) {
+                                //这说明是最后一个子流程实例 还未提交  获取其变量存储
+                                Map<String, Object> processVariables = subProcessInstance.getVariables();
+
+                                Map<String, Object> map = new HashMap<>();
+
+                                for (FormMappingData formMappingData : cpFormList) {
+                                    Object o = processVariables.get(formMappingData.getField());
+                                    map.put(formMappingData.getValue(), o);
+                                }
+                                paramList.add(map);
+                            }
+                        }
+
+                        execution.setVariable(subProcessNode.getMultiCpFormMainFormId(), paramList);
+                    }
+                }
+            }
+        }
 
 
     }
