@@ -19,6 +19,7 @@ import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
@@ -196,7 +197,7 @@ public class RemoteServiceImpl implements IRemoteService {
             processInstanceCopy.setUserId(uid);
             processInstanceCopyList.add(processInstanceCopy);
         }
-        processCopyService.saveBatch(processInstanceCopyList,50);
+        processCopyService.saveBatch(processInstanceCopyList, 50);
 
         //查询出当前流程实例中有过抄送的用户
         List<ProcessInstanceUserCopy> existUserCopyList = processInstanceUserCopyService.lambdaQuery()
@@ -220,7 +221,7 @@ public class RemoteServiceImpl implements IRemoteService {
             processInstanceUserCopyList.add(processInstanceUserCopy);
         }
         if (CollUtil.isNotEmpty(processInstanceUserCopyList)) {
-            processInstanceUserCopyService.saveBatch(processInstanceUserCopyList,50);
+            processInstanceUserCopyService.saveBatch(processInstanceUserCopyList, 50);
         }
 
 
@@ -322,8 +323,10 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId) {
-        List<ProcessInstanceRecord> list = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getParentProcessNodeExecutionId,
-                executionId).list();
+        List<ProcessInstanceRecord> list = processInstanceRecordService.lambdaQuery()
+                .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                .eq(ProcessInstanceRecord::getParentProcessNodeExecutionId, executionId)
+                .list();
         List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
         return R.success(collect);
     }
@@ -356,8 +359,6 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
 
-
-
     /**
      * 批量获取部门的下级部门
      *
@@ -366,15 +367,15 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<Map<String, List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList) {
-        Map<String, List<DeptDto>> map=new HashMap<>();
-        if(CollUtil.isEmpty(deptIdList)){
+        Map<String, List<DeptDto>> map = new HashMap<>();
+        if (CollUtil.isEmpty(deptIdList)) {
             return R.success(map);
         }
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
 
         for (String deptId : deptIdList) {
             List<DeptDto> deptList = DataUtil.selectChildrenByDept(deptId, allDept);
-            map.put(deptId,deptList);
+            map.put(deptId, deptList);
         }
 
         return R.success(map);

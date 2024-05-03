@@ -148,7 +148,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                             ExecutionEntityImpl executionEntity = (ExecutionEntityImpl) delegateExecution;
                             ExecutionEntityImpl subProcessInstance = executionEntity.getSubProcessInstance();
                             if (subProcessInstance != null) {
-                                //这说明是最后一个子流程实例 还未提交  获取其变量存储
+                                //这说明是最后一个子流程实例 事务还未提交  获取其变量存储
                                 Map<String, Object> processVariables = subProcessInstance.getVariables();
 
                                 Map<String, Object> map = new HashMap<>();
