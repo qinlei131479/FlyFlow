@@ -146,6 +146,12 @@ public class FormItemVO {
          */
         @ApiModelProperty("是否是私有变量值 如果true 则变量值存储在任务私有变量里")
         private Boolean privateVal;
+
+        /**
+         * 是否平铺展开  单选多选用到了
+         */
+        private Boolean expand;
+
         /**
          * 远程配置
          */
