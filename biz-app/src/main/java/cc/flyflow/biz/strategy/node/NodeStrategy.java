@@ -118,29 +118,34 @@ public interface NodeStrategy {
                         nobody = signContractNode.getNobody();
                     }
 
-                    String handler = nobody.getHandler();
 
-                    if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
-                        //指派给管理员
+                    if(nobody!=null){
+                        String handler = nobody.getHandler();
+
+                        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+                            //指派给管理员
 
 
-                        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-                        String adminId = remoteService.queryProcessAdmin(flowId).getData();
+                            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+                            String adminId = remoteService.queryProcessAdmin(flowId).getData();
 
-                        NodeUser nodeUser =
-                                NodeUser.builder().id(adminId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-                        nodeUserList.add(nodeUser);
+                            NodeUser nodeUser =
+                                    NodeUser.builder().id(adminId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                            nodeUserList.add(nodeUser);
+                        }
+
+                        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+                            //指定用户
+
+                            NodeUser nodeUser = nobody.getAssignedUser().get(0);
+
+
+                            nodeUserList.add(nodeUser);
+
+                        }
                     }
 
-                    if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
-                        //指定用户
 
-                        NodeUser nodeUser = nobody.getAssignedUser().get(0);
-
-
-                        nodeUserList.add(nodeUser);
-
-                    }
 
                 }
                 List<NodeFormatUserVo> nodeFormatUserVos = buildUser(nodeUserList
