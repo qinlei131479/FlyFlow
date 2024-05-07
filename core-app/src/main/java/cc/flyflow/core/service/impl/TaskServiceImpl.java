@@ -52,7 +52,7 @@ import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.NO
  * @description
  * @date 2023-10-16 16:59
  */
-@Component
+@Component("taskServiceAtCore")
 @Slf4j
 public class TaskServiceImpl implements ITaskService {
 

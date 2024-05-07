@@ -22,6 +22,11 @@
 
     <dependencies>
 
+        <dependency>
+            <groupId>cc.flyflow</groupId>
+            <artifactId>core-app</artifactId>
+            <version>2.0.8</version>
+        </dependency>
 
 <!--为了支持jdk17 如果使用jdk17 请引入-->
 <!--        <dependency>-->

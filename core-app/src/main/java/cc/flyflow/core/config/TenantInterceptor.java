@@ -1,10 +1,9 @@
 package cc.flyflow.core.config;
 
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -15,7 +14,7 @@ import javax.servlet.http.HttpServletResponse;
 /**
  * 租户拦截器
  */
-@Configuration
+//@Configuration
 @Slf4j
 public class TenantInterceptor implements WebMvcConfigurer {
 

@@ -25,6 +25,8 @@
     </properties>
 
     <dependencies>
+
+
         <!-- https://mvnrepository.com/artifact/com.github.xiaoymin/knife4j-openapi2-spring-boot-starter -->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>

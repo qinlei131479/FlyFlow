@@ -16,7 +16,7 @@ import java.util.List;
  * @description
  * @date 2023-11-08 17:30
  */
-@Component
+@Component("processInstanceServiceImplAtCore")
 public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
     @Resource

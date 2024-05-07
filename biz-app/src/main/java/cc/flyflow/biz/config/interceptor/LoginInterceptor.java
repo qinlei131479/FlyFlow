@@ -70,6 +70,8 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         "/css/*",
                         "/img/*",
                         "/fonts/*",
+                        "/core/*",
+                        "/core/*/*",
                         "/js/*",
                         "*.ico",
                         "/error",

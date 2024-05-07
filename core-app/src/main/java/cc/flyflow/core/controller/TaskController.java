@@ -18,9 +18,9 @@ import java.util.Map;
  * 任务控制器
  */
 @Api(value = "task", tags = {"任务控制器"})
-@RestController
+@RestController("taskControllerAtCore")
 @Slf4j
-@RequestMapping("task")
+@RequestMapping("core/task")
 public class TaskController {
 
     @Autowired

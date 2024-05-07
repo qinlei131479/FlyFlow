@@ -29,9 +29,9 @@ import java.util.Map;
  * 流程实例接口
  */
 @Api(value = "process-instance", tags = {"流程实例接口"})
-@RestController
+@RestController("processInstanceControllerAtCore")
 @Slf4j
-@RequestMapping("process-instance")
+@RequestMapping("core/process-instance")
 public class ProcessInstanceController {
 
     @Autowired

@@ -18,7 +18,7 @@ spring:
     name: flyflow-biz
   datasource:
     ##数据库地址
-    url: jdbc:mysql://localhost:3307/flyflow_pro_biz?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3307/flyflow_pro_biz?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     ##数据库账号
     username: root
@@ -40,6 +40,9 @@ spring:
     date-format: yyyy-MM-dd HH:mm:ss
     deserialization:
       fail-on-unknown-properties: false
+
+
+
 ##允许端口
 server:
   port: 26859
@@ -86,7 +89,7 @@ sa-token:
   is-log: true
 ##核心模块访问路径
 core:
-  url: http://127.0.0.1:26858
+  url: http://127.0.0.1:26859
 ##钉钉模块访问路径
 dingtalk:
   url: http://127.0.0.1:26860
@@ -121,3 +124,21 @@ role:
 ##账号密码登录页面：是否开启验证码
 login:
   captcha: true
+
+
+
+
+node:
+  data:
+    store: remoteDateStore
+biz:
+  url: http://127.0.0.1:26859
+
+flowable:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3307/flyflow_pro_biz?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+

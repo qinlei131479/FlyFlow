@@ -51,7 +51,7 @@ import java.util.Map;
 @Api(value = "flow", tags = {"工作流控制器 负责流程创建编辑发起等功能"})
 @RestController
 @Slf4j
-@RequestMapping("flow")
+@RequestMapping("core/flow")
 public class FlowController {
 
     @Autowired
