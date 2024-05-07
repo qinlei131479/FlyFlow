@@ -1,4 +1,4 @@
-package cc.flyflow.biz.config;
+package cc.flyflow.biz.config.interceptor;
 
 import cc.flyflow.biz.config.exception.BusinessException;
 import cc.flyflow.biz.config.exception.ResultCode;
@@ -10,6 +10,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -27,6 +28,7 @@ import javax.servlet.http.HttpServletResponse;
  */
 @Configuration
 @Slf4j
+@Order(200)
 public class VersionInterceptor implements WebMvcConfigurer {
 
 

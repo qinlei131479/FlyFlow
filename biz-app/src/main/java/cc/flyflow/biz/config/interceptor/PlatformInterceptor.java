@@ -1,4 +1,4 @@
-package cc.flyflow.biz.config;
+package cc.flyflow.biz.config.interceptor;
 
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -22,6 +23,7 @@ import javax.servlet.http.HttpServletResponse;
  */
 @Configuration
 @Slf4j
+@Order(300)
 public class PlatformInterceptor implements WebMvcConfigurer {
 
     /**

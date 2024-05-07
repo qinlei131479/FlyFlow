@@ -4,9 +4,10 @@ import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.ProcessDto;
 import cc.flyflow.common.dto.flow.ExpireSetting;
-import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.dto.flow.FormMappingData;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.*;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionStrategyFactory;
@@ -17,6 +18,7 @@ import cc.flyflow.core.listeners.StarterUserTaskCreateListener;
 import cc.flyflow.core.node.IDataStoreHandler;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.servicetask.*;
+import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
@@ -1112,12 +1114,12 @@ public class ModelUtil {
             }
 
 
-            List<HttpSettingData> pcFormList = subProcessNode.getPcFormList();
+            List<FormMappingData> pcFormList = subProcessNode.getPcFormList();
 
 
             //主流程向子流程传递变量
             if (CollUtil.isNotEmpty(pcFormList)) {
-                for (HttpSettingData httpSettingData : pcFormList) {
+                for (FormMappingData formMappingData : pcFormList) {
 
 
                     ExtensionElement e = new ExtensionElement();
@@ -1128,14 +1130,16 @@ public class ModelUtil {
                     {
                         ExtensionAttribute e1 = new ExtensionAttribute();
                         e1.setName("target");
-                        e1.setValue(httpSettingData.getValue());
+                        e1.setValue(formMappingData.getValue());
                         value1.add(e1);
                     }
                     {
                         ExtensionAttribute e1 = new ExtensionAttribute();
                         e1.setName("sourceExpression");
-                        e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,3)}",
-                                httpSettingData.getField()));
+                        e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,3," +
+                                        "\"{}\")}",
+                                formMappingData.getField(), formMappingData.getChildren()==null?"":
+                                        Base64.encode(JsonUtil.toJSONString(formMappingData.getChildren()))));
                         value1.add(e1);
                     }
                     attributes.put(IdUtil.fastSimpleUUID(), value1);
@@ -1145,11 +1149,11 @@ public class ModelUtil {
                 }
             }
 
-            List<HttpSettingData> cpFormList = subProcessNode.getCpFormList();
+            List<FormMappingData> cpFormList = subProcessNode.getCpFormList();
 
 //子流程向主流程传递变量
             if (CollUtil.isNotEmpty(cpFormList) && !subProcessNode.getMultiple()) {
-                for (HttpSettingData httpSettingData : cpFormList) {
+                for (FormMappingData formMappingData : cpFormList) {
 
 
                     ExtensionElement e = new ExtensionElement();
@@ -1160,14 +1164,16 @@ public class ModelUtil {
                     {
                         ExtensionAttribute e1 = new ExtensionAttribute();
                         e1.setName("target");
-                        e1.setValue(httpSettingData.getValue());
+                        e1.setValue(formMappingData.getValue());
                         value1.add(e1);
                     }
                     {
                         ExtensionAttribute e1 = new ExtensionAttribute();
                         e1.setName("sourceExpression");
-                        e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,3)}",
-                                httpSettingData.getField()));
+                        e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,3," +
+                                        "\"{}\")}",
+                                formMappingData.getField(),formMappingData.getChildren()==null?"":
+                                        Base64.encode(JsonUtil.toJSONString(formMappingData.getChildren()))));
                         value1.add(e1);
                     }
                     attributes.put(IdUtil.fastSimpleUUID(), value1);
@@ -1183,7 +1189,7 @@ public class ModelUtil {
 
 
                     Integer multipleMode = subProcessNode.getMultipleMode();
-                    if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()) {
+                    if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()||ProcessInstanceConstant.SubProcessMultipleMode.ROLE == multipleMode.intValue()) {
                         if (StrUtil.isNotBlank(subProcessNode.getMultipleSubFormId())) {
 
 

@@ -3,8 +3,8 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.service.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -20,10 +20,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -47,14 +44,15 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
      * @param node
      * @param processInstanceId
      * @param nodeVo
-     * @param nodeFormatUserVoList
      * @param paramMap
      */
     @Override
-    public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                       List<NodeFormatUserVo> nodeFormatUserVoList, Map<String, Object> paramMap) {
+    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+                                 Map<String, Object> paramMap) {
         SuperUserNode superUserNode= (SuperUserNode) node;
 
+        //返回的数据
+        List<NodeUser> dataList=new ArrayList<>();
 
         //表单部门
         String formUser = superUserNode.getFormUserId();
@@ -73,8 +71,6 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                 Boolean containChildrenDept = superUserNode.getContainChildrenDept();
                 if (containChildrenDept != null && containChildrenDept) {
                     //包含子级
-
-
                     //需要查询下级部门的id集合
                     Map<String, List<DeptDto>> childrenDeptMap =
                             remoteService.batchQueryChildDeptList(deptIdList).getData();
@@ -100,25 +96,29 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                                 ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
 
 
-                        for (String aLong : userIdList) {
-                            long count = nodeFormatUserVoList.stream()
-                                    .filter(w -> StrUtil.equals(aLong, w.getId())).count();
+                        for (String uid : userIdList) {
+                            long count = dataList.stream()
+                                    .filter(w -> StrUtil.equals(uid, w.getId())).count();
                             if (count > 0) {
                                 continue;
                             }
-                            nodeFormatUserVoList.add(buildUser(aLong));
+                            NodeUser nodeUser =
+                                    NodeUser.builder().id(uid).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                            dataList.add(nodeUser);
                         }
                     } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
                         List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
                         for (DeptDto deptDto : deptDtoList) {
                             List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                             for (String s : leaderUserIdList) {
-                                long count = nodeFormatUserVoList.stream()
+                                long count = dataList.stream()
                                         .filter(w -> StrUtil.equals(s, w.getId())).count();
                                 if (count > 0) {
                                     continue;
                                 }
-                                nodeFormatUserVoList.add(buildUser(s));
+                                NodeUser nodeUser =
+                                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                                dataList.add(nodeUser);
                             }
                         }
                     } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
@@ -132,7 +132,9 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                         List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
 
                         for (String s : userIdList) {
-                            nodeFormatUserVoList.add(buildUser(s));
+                            NodeUser nodeUser =
+                                    NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                            dataList.add(nodeUser);
 
                         }
                     }
@@ -144,6 +146,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
             }
         }
 
+        return dataList;
 
     }
 }

@@ -1,7 +1,5 @@
-package cc.flyflow.biz.config;
+package cc.flyflow.biz.config.exception;
 
-import cc.flyflow.biz.config.exception.BusinessException;
-import cc.flyflow.biz.config.exception.LoginExpiredException;
 import cc.flyflow.common.dto.R;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;

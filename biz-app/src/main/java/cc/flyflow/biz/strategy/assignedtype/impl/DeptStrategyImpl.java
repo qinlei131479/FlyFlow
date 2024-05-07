@@ -3,7 +3,6 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.service.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
@@ -43,12 +42,11 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
      * @param node
      * @param processInstanceId
      * @param nodeVo
-     * @param nodeFormatUserVoList
      * @param paramMap
      */
     @Override
-    public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                       List<NodeFormatUserVo> nodeFormatUserVoList, Map<String, Object> paramMap) {
+    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+                                 Map<String, Object> paramMap) {
 
         SuperUserNode superUserNode= (SuperUserNode) node;
 
@@ -76,6 +74,11 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         deptIdList.addAll(deptIdSet);
 
         String deptUserType = superUserNode.getDeptUserType();
+
+        //返回的数据
+        List<NodeUser> dataList=new ArrayList<>();
+
+        //部门下的人员
         if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
 
             UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
@@ -85,27 +88,32 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
 
             for (String aLong : userIdList) {
-                long count = nodeFormatUserVoList.stream()
+                long count = dataList.stream()
                         .filter(w -> StrUtil.equals(aLong, w.getId())).count();
                 if (count > 0) {
                     continue;
                 }
-                nodeFormatUserVoList.add(buildUser(aLong));
+                NodeUser nodeUser = NodeUser.builder().id(aLong).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                dataList.add(nodeUser);
             }
         } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
+            //部门主管
             List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
             for (DeptDto deptDto : deptDtoList) {
                 List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                 for (String s : leaderUserIdList) {
-                    long count = nodeFormatUserVoList.stream()
+                    long count = dataList.stream()
                             .filter(w -> StrUtil.equals(s, w.getId())).count();
                     if (count > 0) {
                         continue;
                     }
-                    nodeFormatUserVoList.add(buildUser(s));
+                    NodeUser nodeUser =
+                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                    dataList.add(nodeUser);
                 }
             }
         } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
+            //部门下的某些角色
 
             List<NodeUser> roleList = superUserNode.getRoleList();
             List<String> roleIdList =
@@ -116,11 +124,15 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
             List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
 
             for (String s : userIdList) {
-                nodeFormatUserVoList.add(buildUser(s));
+
+                NodeUser nodeUser =
+                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                dataList.add(nodeUser);
 
             }
         }
 
 
+        return dataList;
     }
 }

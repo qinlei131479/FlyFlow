@@ -2,11 +2,12 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.service.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cn.hutool.core.collection.CollUtil;
@@ -16,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -36,14 +38,15 @@ public class LeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Ini
      * @param node
      * @param processInstanceId
      * @param nodeVo
-     * @param nodeFormatUserVoList
      * @param paramMap
      */
     @Override
-    public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                       List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
+    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+                                 Map<String, Object> paramMap ) {
 
         SuperUserNode superUserNode= (SuperUserNode) node;
+        //返回的数据
+        List<NodeUser> dataList = new ArrayList<>();
 
         //制定主管
 
@@ -65,12 +68,15 @@ public class LeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Ini
 
                 List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                 for (String s : leaderUserIdList) {
-                    NodeFormatUserVo nodeFormatUserVo = buildUser(s);
-                    nodeFormatUserVoList.add(nodeFormatUserVo);
+                    NodeUser nodeUser =
+                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                    dataList.add(nodeUser);
                 }
 
 
             }
         }
+
+        return dataList;
     }
 }

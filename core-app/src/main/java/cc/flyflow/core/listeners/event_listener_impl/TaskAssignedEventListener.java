@@ -132,7 +132,13 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
+
+        //非审批节点
+        if(!(node instanceof ApproveNode)){
+            return;
+        }
         ApproveNode approveNode= (ApproveNode) node;
+
         {
             //任务监听器
 

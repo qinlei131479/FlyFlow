@@ -1,9 +1,9 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -34,14 +35,15 @@ public class FormUserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
      * @param node
      * @param processInstanceId
      * @param nodeVo
-     * @param nodeFormatUserVoList
      * @param paramMap
      */
     @Override
-    public void handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                       List<NodeFormatUserVo> nodeFormatUserVoList,Map<String, Object> paramMap ) {
+    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+                                 Map<String, Object> paramMap) {
 
-        SuperUserNode superUserNode= (SuperUserNode) node;
+        SuperUserNode superUserNode = (SuperUserNode) node;
+        //返回的数据
+        List<NodeUser> dataList = new ArrayList<>();
 
         //表单人员
         String formUser = superUserNode.getFormUserId();
@@ -52,13 +54,16 @@ public class FormUserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
             if (StrUtil.isNotBlank(jsonString)) {
                 List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
                 List<String> userIdList =
-                        nodeUserDtoList.stream().map(w -> (w.getId())).collect(Collectors.toList());
-                for (String aLong : userIdList) {
-                    nodeFormatUserVoList.add(buildUser(aLong));
+                        nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
+                for (String uid : userIdList) {
+                    NodeUser nodeUser =
+                            NodeUser.builder().id(uid).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                    dataList.add(nodeUser);
                 }
             }
         }
 
+        return dataList;
 
     }
 }

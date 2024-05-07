@@ -146,6 +146,12 @@ public class FormItemVO {
          */
         @ApiModelProperty("是否是私有变量值 如果true 则变量值存储在任务私有变量里")
         private Boolean privateVal;
+
+        /**
+         * 是否平铺展开  单选多选用到了
+         */
+        private Boolean expand;
+
         /**
          * 远程配置
          */
@@ -212,6 +218,7 @@ public class FormItemVO {
          * 数量
          * 分栏表单里用到了
          */
+        @ApiModelProperty("数量 分栏表单里用到了")
         private Integer num;
         /**
          * 小数位数
@@ -280,6 +287,12 @@ public class FormItemVO {
          */
         @ApiModelProperty("最小值")
         private Object min;
+
+        /**
+         * 高度  在网页表单中用到了
+         */
+        @ApiModelProperty("高度  在网页表单中用到了")
+        private Integer height;
     }
 
 }

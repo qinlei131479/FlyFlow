@@ -62,6 +62,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
     @Resource
     private IProcessStarterService processStarterService;
+    @Resource
+    private IProcessSubProcessService processSubProcessService;
 
     @Resource
     private IRemoteService remoteService;
@@ -426,6 +428,30 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     }
 
     /**
+     * 递归删除
+     * @param flowIdSet
+     * @return
+     */
+//    private List<String> getSubFlowId(List<String> flowIdSet){
+//
+//        List<String> list=new ArrayList<>();
+//
+//        List<ProcessSubProcess> processSubProcessList = processSubProcessService.lambdaQuery()
+//                .eq(ProcessSubProcess::getTenantId, TenantUtil.get())
+//                .in(ProcessSubProcess::getFlowId, flowIdSet)
+//                .list();
+//
+//        List<String> collect = processSubProcessList.stream().map(ProcessSubProcess::getSubFlowId).collect(Collectors.toList());
+//        if(!collect.isEmpty()){
+//            list.addAll(collect);
+//            List<String> subFlowId = getSubFlowId(collect);
+//            list.addAll(subFlowId);
+//        }
+//
+//        return list;
+//    }
+
+    /**
      * 清理所有流程
      *
      * @param uniqueId 流程唯一id
@@ -444,6 +470,17 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             return R.success();
         }
         List<String> flowIdList = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
+
+        //判断是否是其他流程的子流程
+        List<ProcessSubProcess> processSubProcessList = processSubProcessService.lambdaQuery().in(ProcessSubProcess::getSubFlowId, flowIdList).list();
+        for (ProcessSubProcess processSubProcess : processSubProcessList) {
+
+            String flowId = processSubProcess.getFlowId();
+            Process byFlowId = processService.getByFlowId(flowId);
+
+            return R.fail(StrUtil.format("当前流程是流程【{}】的子流程，删除之后流程【{}】无法正常运行，请先修改",byFlowId.getName(),byFlowId.getName()));
+        }
+
         List<Long> processIdList = processList.stream().map(BaseEntity::getId).collect(Collectors.toList());
 
 

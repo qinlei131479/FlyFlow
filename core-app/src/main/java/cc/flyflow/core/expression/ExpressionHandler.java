@@ -9,6 +9,7 @@ import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.DataUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
+import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
@@ -886,6 +887,17 @@ public class ExpressionHandler {
      * @return
      */
     public Object callActivityVariables(String key, DelegateExecution execution, int flag) {
+       return  callActivityVariables(key,execution,flag,null);
+    }
+    /**
+     * 调用活动 处理变量输入
+     *
+     * @param key
+     * @param execution
+     * @return
+     */
+    public Object callActivityVariables(String key, DelegateExecution execution, int flag,
+                                        String layOutFormMappingData) {
         if (flag == 1) {
             //处理发起人
             Object variable = execution.getVariable(key);
@@ -915,9 +927,39 @@ public class ExpressionHandler {
         }
 
         Object variable = execution.getVariable(key);
-        log.info("调用活动 变量key:{} value:{}", key, variable);
+        log.info("调用活动 变量key:{} value:{} 子级映射关系:{}", key, variable,StrUtil.isBlankIfStr(layOutFormMappingData)?null:
+                Base64.decodeStr(layOutFormMappingData));
         if (variable == null) {
             return "";
+        }
+        if(StrUtil.isNotBlank(layOutFormMappingData)){
+            //有明细表单映射
+
+            List<Map> dataList=new ArrayList<>();
+
+            String s = Base64.decodeStr(layOutFormMappingData);
+            List<FormMappingData> formMappingData = JsonUtil.parseArray(s, FormMappingData.class);
+
+            List<Map> mapList = Convert.toList(Map.class, variable);
+            for (Map<String,Object> map : mapList) {
+                Map<String,Object> data=new HashMap<>();
+                Set<Map.Entry<String, Object>> entrySet = map.entrySet();
+                for (Map.Entry<String, Object> entry : entrySet) {
+                    //找到是否做了映射了
+                    FormMappingData m =
+                            formMappingData.stream().filter(w -> w.getField().equals(entry.getKey())).findFirst().orElse(null);
+
+                    if (m != null) {
+                        //找到映射关系
+                        data.put(m.getValue(),entry.getValue());
+                    }
+                }
+
+                dataList.add(data);
+            }
+
+            return dataList;
+
         }
         return variable;
     }

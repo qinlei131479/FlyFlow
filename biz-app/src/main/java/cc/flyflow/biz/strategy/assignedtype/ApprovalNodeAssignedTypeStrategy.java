@@ -26,12 +26,13 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
     /**
      * 处理评论显示
+     *
      * @param node
      * @param processInstanceId
      * @param nodeVo
-     * @param nodeFormatUserVoList
      */
-    void handle(Node node, String processInstanceId, NodeShowVo nodeVo, List<NodeFormatUserVo> nodeFormatUserVoList, Map<String, Object> paramMap);
+    List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+             Map<String, Object> paramMap);
 
     default NodeFormatUserVo buildUser(String userId){
        return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildUser(userId);

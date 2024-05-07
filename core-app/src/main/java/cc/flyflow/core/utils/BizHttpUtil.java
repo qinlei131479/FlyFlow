@@ -86,6 +86,20 @@ public class BizHttpUtil {
         return listR.getData();
     }
 
+
+    /**
+     * 根据子流程节点的执行id查询对应的子流程流程实例id
+     *
+     * @param executionId
+     * @param tenantId
+     */
+    public static List<String> querySubProcessInstanceIdByExecutionId(String executionId, String tenantId) {
+        String post = get("/remote/querySubProcessInstanceIdByExecutionId?executionId="+executionId, tenantId);
+        R<List<String>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
+        });
+        return listR.getData();
+    }
+
     /**
      * 保存消息
      *

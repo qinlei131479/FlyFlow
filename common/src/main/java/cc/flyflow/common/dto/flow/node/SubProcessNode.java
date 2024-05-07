@@ -1,7 +1,7 @@
 package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.dto.flow.FormMappingData;
 import cc.flyflow.common.dto.flow.Node;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.annotations.ApiModelProperty;
@@ -28,12 +28,17 @@ public class SubProcessNode extends Node {
      * 父子流程传递映射
      */
     @ApiModelProperty("父子流程传递映射")
-    private List<HttpSettingData> pcFormList;
+    private List<FormMappingData> pcFormList;
     /**
      * 子父流程传递映射
      */
     @ApiModelProperty("子父流程传递映射")
-    private List<HttpSettingData> cpFormList;
+    private List<FormMappingData> cpFormList;
+
+    /**
+     * 多实例下 子父表单传递的主流程的表单id
+     */
+    private String multiCpFormMainFormId;
     /**
      * 子流程名称
      */

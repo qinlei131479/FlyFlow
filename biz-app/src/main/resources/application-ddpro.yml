@@ -7,7 +7,7 @@ spring:
     url: jdbc:mysql://myserver:3306/flyflow_pro_biz_dd?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
-    password: SD342Jf632JD^123
+    password: 123456
 
 
 logging:
