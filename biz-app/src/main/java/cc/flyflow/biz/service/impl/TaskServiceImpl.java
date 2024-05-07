@@ -202,7 +202,7 @@ public class TaskServiceImpl implements ITaskService {
             if (StrUtil.isBlank(mainDeptIdDb)) {
                 processInstanceRecordService.lambdaUpdate()
                         .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                        .set(ProcessInstanceRecord::getMainDeptId,mainDeptId)
+                        .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
                         .update(new ProcessInstanceRecord());
             }
         }
@@ -359,7 +359,7 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail("非合同节点，不能查询");
         }
 
-        SignContractNode signContractNode= (SignContractNode) node;
+        SignContractNode signContractNode = (SignContractNode) node;
 
         //判断是否来自上传
         Boolean fileFromUpload = signContractNode.getFileFromUpload();
@@ -484,9 +484,8 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R resolveTask(TaskParamDto taskParamDto) {
         taskParamDto.setUserId(StpUtil.getLoginIdAsString());
-        String post = CoreHttpUtil.resolveTask(taskParamDto);
-        R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
-        });
+        R r = CoreHttpUtil.resolveTask(taskParamDto);
+
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
@@ -572,9 +571,8 @@ public class TaskServiceImpl implements ITaskService {
         }
         taskParamDto.setTargetUserNameList(targetUserNameList);
 
-        String post = CoreHttpUtil.addAssignee(taskParamDto);
-        R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
-        });
+        R r = CoreHttpUtil.addAssignee(taskParamDto);
+
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
@@ -671,9 +669,8 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R reject(TaskParamDto taskParamDto) {
         taskParamDto.setUserId(StpUtil.getLoginIdAsString());
-        String post = CoreHttpUtil.reject(taskParamDto);
-        R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
-        });
+        R r = CoreHttpUtil.reject(taskParamDto);
+
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }

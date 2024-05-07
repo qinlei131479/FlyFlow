@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 /**
  * 节点用户对象
  */
@@ -15,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Data
 @Builder
 @AllArgsConstructor
-public class NodeUser {
+public class NodeUser implements Serializable {
 
     /**
      * 用户id

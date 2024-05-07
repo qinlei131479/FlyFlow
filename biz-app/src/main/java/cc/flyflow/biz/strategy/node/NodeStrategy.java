@@ -6,7 +6,7 @@ import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
-import cc.flyflow.biz.service.IRemoteService;
+import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;

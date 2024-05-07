@@ -24,6 +24,7 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;

@@ -1,12 +1,14 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.common.dto.*;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.service.core.IBaseService;
+import cc.flyflow.common.service.core.IFlowService;
+import cc.flyflow.common.service.core.IProcessInstanceService;
+import cc.flyflow.common.service.core.ITaskService;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;
 
 import java.util.List;
@@ -60,9 +62,9 @@ public class CoreHttpUtil {
         variableQueryParamDto.setKeyList(keyList);
         variableQueryParamDto.setTaskId(taskId);
 
-        String post = post(variableQueryParamDto, "/core/task/queryTaskVariables", null);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
-        });
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.queryTaskVariables(variableQueryParamDto);
+
 
     }
 
@@ -77,29 +79,12 @@ public class CoreHttpUtil {
         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
         variableQueryParamDto.setTaskId(taskId);
 
-        String post = post(variableQueryParamDto, "/core/task/queryTaskComments", null);
-        R<List<SimpleApproveDescDto>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<SimpleApproveDescDto>>>() {
-        });
-        return listR;
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.queryTaskComments(variableQueryParamDto);
+
 
     }
 
-    /**
-     * 查询流程评论
-     * 全部都是
-     *
-     * @param processInstanceId
-     * @return
-     */
-    public static R<List<SimpleApproveDescDto>> queryProcessInstanceComments(String processInstanceId) {
-
-
-        String post = get("/core/task/queryProcessInstanceComments?processInstanceId=" + processInstanceId);
-        R<List<SimpleApproveDescDto>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<SimpleApproveDescDto>>>() {
-        });
-        return listR;
-
-    }
 
     /**
      * queryTaskAssignee
@@ -113,10 +98,10 @@ public class CoreHttpUtil {
         variableQueryParamDto.setNodeId(nodeId);
         variableQueryParamDto.setProcessInstanceId(processInstanceId);
 
-        String post = post(variableQueryParamDto, "/core/flow/queryTaskAssignee", null);
-        R<List<TaskDto>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<TaskDto>>>() {
-        });
-        return listR;
+        ITaskService service = SpringUtil.getBean(ITaskService.class);
+       return service.queryTaskAssignee(variableQueryParamDto);
+
+
 
     }
 
@@ -127,10 +112,11 @@ public class CoreHttpUtil {
      * @return
      */
     public static R<IndexPageStatistics> querySimpleData(String userId, String tenantId) {
+        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
 
-        String s = get("/core/process-instance/querySimpleData?userId=" + userId, tenantId);
-        return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<IndexPageStatistics>>() {
-        });
+        return service.querySimpleData(userId);
+
+
 
     }
 
@@ -143,10 +129,10 @@ public class CoreHttpUtil {
         VariableQueryParamDto v = new VariableQueryParamDto();
         v.setExecutionId(executionId);
 
+        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
 
-        String s = post(v, "/core/process-instance/queryVariables", null);
-        return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
-        });
+        return service.queryVariables(v);
+
 
     }
 
@@ -164,9 +150,11 @@ public class CoreHttpUtil {
         createFlowDto.setNode(node);
         createFlowDto.setProcessName(processName);
 
-        String post = post(createFlowDto, "/core/flow/create", tenantId);
-        R<String> r = JsonUtil.parseObject(post, R.class);
-        return r;
+        IFlowService service = SpringUtil.getBean(IFlowService.class);
+
+        return service.create(createFlowDto);
+
+
 
     }
 
@@ -178,9 +166,10 @@ public class CoreHttpUtil {
      */
     public static R<String> startProcess(ProcessInstanceParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/flow/start", TenantUtil.get());
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<String>>() {
-        });
+        IFlowService service = SpringUtil.getBean(IFlowService.class);
+
+        return service.start(jsonObject);
+
 
     }
 
@@ -193,9 +182,13 @@ public class CoreHttpUtil {
      */
     public static R notifyMsgEvent(ProcessNotifyMessageDto jsonObject) {
 
-        String post = post(jsonObject, "/core/flow/notifyMsg", null);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
-        });
+
+        IFlowService service = SpringUtil.getBean(IFlowService.class);
+
+        return service.notifyMsg(jsonObject);
+
+
+
     }
 
 
@@ -207,9 +200,11 @@ public class CoreHttpUtil {
      */
     public static R clearProcess(ClearProcessParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/flow/clearProcess", null);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
-        });
+
+        IFlowService service = SpringUtil.getBean(IFlowService.class);
+
+        return service.clearProcess(jsonObject);
+
     }
 
 
@@ -221,11 +216,12 @@ public class CoreHttpUtil {
      */
     public static R<PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/flow/queryTodoTask", null);
 
-        R<PageResultDto<TaskDto>> r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<TaskDto>>>() {
-        });
-        return r;
+        IFlowService service = SpringUtil.getBean(IFlowService.class);
+
+        return service.queryTodoTask(jsonObject);
+
+
 
     }
 
@@ -237,10 +233,11 @@ public class CoreHttpUtil {
      */
     public static R<PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/flow/queryCompletedTask", null);
-        R<PageResultDto<TaskDto>> r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<TaskDto>>>() {
-        });
-        return r;
+        IFlowService service = SpringUtil.getBean(IFlowService.class);
+
+        return service.queryCompletedTask(jsonObject);
+
+
 
     }
 
@@ -252,10 +249,10 @@ public class CoreHttpUtil {
      */
     public static R<PageResultDto<ProcessInstanceDto>> queryCompletedProcessInstance(ProcessQueryParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/flow/queryCompletedProcessInstance", null);
-        R<PageResultDto<ProcessInstanceDto>> r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<ProcessInstanceDto>>>() {
-        });
-        return r;
+        IFlowService service = SpringUtil.getBean(IFlowService.class);
+
+        return service.queryCompletedProcessInstance(jsonObject);
+
 
     }
 
@@ -267,8 +264,9 @@ public class CoreHttpUtil {
      */
     public static R completeTask(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/task/complete", null);
-        return JsonUtil.parseObject(post, R.class);
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.complete(jsonObject);
+
 
     }
 
@@ -280,8 +278,9 @@ public class CoreHttpUtil {
      */
     public static R completeSignContractTask(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/task/completeSignContractTask", null);
-        return JsonUtil.parseObject(post, R.class);
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.completeSignContractTask(jsonObject);
+
 
     }
 
@@ -293,11 +292,10 @@ public class CoreHttpUtil {
      */
     public static R<Map<String, SignContractInfoDto>> queryTaskSignContractInfo(List<String> taskIdList) {
 
-        String post = post(taskIdList, "/core/task/queryTaskSignContractInfo", null);
 
-        R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, SignContractInfoDto>>>() {
-        });
-        return r;
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.queryTaskSignContractInfo(taskIdList);
+
 
     }
 
@@ -309,8 +307,9 @@ public class CoreHttpUtil {
      */
     public static R setAssignee(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/task/setAssignee", null);
-        return JsonUtil.parseObject(post, R.class);
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.setAssignee(jsonObject);
+
 
 
     }
@@ -322,9 +321,9 @@ public class CoreHttpUtil {
      * @return
      */
     public static R setAssigneeByAdmin(AdminHandOverDto jsonObject) {
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.setAssigneeByAdmin(jsonObject);
 
-        String post = post(jsonObject, "/core/task/setAssigneeByAdmin", null);
-        return JsonUtil.parseObject(post, R.class);
 
     }
 
@@ -334,9 +333,10 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static String addAssignee(TaskParamDto jsonObject) {
+    public static R addAssignee(TaskParamDto jsonObject) {
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.addAssignee(jsonObject);
 
-        return post(jsonObject, "/core/task/addAssignee", null);
 
     }
 
@@ -348,10 +348,9 @@ public class CoreHttpUtil {
      */
     public static R delAssignee(TaskParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/task/delAssignee", null);
-        R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
-        });
-        return r;
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.delAssignee(jsonObject);
+
 
     }
 
@@ -363,10 +362,10 @@ public class CoreHttpUtil {
      */
     public static R stopProcessInstance(ProcessInstanceParamDto jsonObject) {
 
-        String post = post(jsonObject, "/core/process-instance/delete", null);
-        R r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R>() {
-        });
-        return r;
+        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+
+        return service.delete(jsonObject);
+
 
     }
 
@@ -376,9 +375,9 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static String resolveTask(TaskParamDto jsonObject) {
-
-        return post(jsonObject, "/core/task/resolveTask", null);
+    public static R resolveTask(TaskParamDto jsonObject) {
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.resolveTask(jsonObject);
 
     }
 
@@ -388,9 +387,9 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static String reject(TaskParamDto jsonObject) {
-
-        return post(jsonObject, "/core/task/reject", null);
+    public static R reject(TaskParamDto jsonObject) {
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.reject(jsonObject);
 
     }
 
@@ -402,9 +401,9 @@ public class CoreHttpUtil {
      * @return
      */
     public static R revoke(TaskParamDto jsonObject) {
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.revoke(jsonObject);
 
-        String post = post(jsonObject, "/core/task/revoke", null);
-        return JsonUtil.parseObject(post, R.class);
 
     }
 
@@ -415,24 +414,13 @@ public class CoreHttpUtil {
      * @return
      */
     public static R revokeAtCurrentNode(TaskParamDto jsonObject) {
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.revokeAtCurrentNode(jsonObject);
 
-        String post = post(jsonObject, "/core/task/revokeAtCurrentNode", null);
-        return JsonUtil.parseObject(post, R.class);
-
-    }
-
-    /**
-     * 提交评论
-     *
-     * @param jsonObject
-     * @return
-     */
-    public static R submitComment(TaskParamDto jsonObject) {
-
-        String post = post(jsonObject, "/core/task/submitComment", null);
-        return JsonUtil.parseObject(post, R.class);
 
     }
+
+
 
     /**
      * 委派任务
@@ -441,11 +429,9 @@ public class CoreHttpUtil {
      * @return
      */
     public static R delegateTask(TaskParamDto jsonObject) {
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.delegateTask(jsonObject);
 
-        String post = post(jsonObject, "/core/task/delegateTask", null);
-        R r = JsonUtil.parseObject(post, R.class);
-
-        return r;
 
     }
 
@@ -459,28 +445,13 @@ public class CoreHttpUtil {
      */
     public static R<TaskResultDto> queryTask(String taskId, String userId) {
 
-        String s = get(StrUtil.format("/core/task/queryTask?taskId={}&userId={}", taskId, userId));
-        R<TaskResultDto> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<TaskResultDto>>() {
-        });
-        return r;
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.queryTask(taskId,userId);
+
 
     }
 
 
-    /**
-     * 删除流程
-     *
-     * @param processInstanceParamDto
-     * @return
-     */
-    public static R deleteProcessInstance(ProcessInstanceParamDto processInstanceParamDto) {
-
-        String s = post(processInstanceParamDto, StrUtil.format("/core/process-instance/delete"), null);
-        R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
-        });
-        return r;
-
-    }
 
     /**
      * 检查条件是否符合
@@ -490,10 +461,10 @@ public class CoreHttpUtil {
      */
     public static R<Boolean> checkConditionMatch(CheckConditionMatchDto processInstanceParamDto) {
 
-        String s = post(processInstanceParamDto, StrUtil.format("/core/base/checkConditionMatch"), null);
-        R<Boolean> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Boolean>>() {
-        });
-        return r;
+        IBaseService service = SpringUtil.getBean(IBaseService.class);
+
+        return service.checkConditionMatch(processInstanceParamDto, TenantUtil.get());
+
 
     }
 

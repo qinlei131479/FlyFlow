@@ -115,6 +115,10 @@ public class HttpUtil {
             throw new RuntimeException("请求异常");
         }
         R r = JsonUtil.parseObject(json, R.class);
+        checkResult(r);
+    }
+    public static void checkResult(R r){
+
         if(!r.isOk()){
             throw new RuntimeException(r.getMsg());
         }

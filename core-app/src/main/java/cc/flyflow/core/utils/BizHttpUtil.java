@@ -5,11 +5,9 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
+import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.HttpUtil;
-import cc.flyflow.common.utils.JsonUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import org.springframework.core.env.Environment;
 
 import java.util.List;
 import java.util.Map;
@@ -17,28 +15,10 @@ import java.util.Map;
 public class BizHttpUtil {
 
 
-    public static String post(Object object, String url, String tenantId) {
-        Environment environment = SpringUtil.getBean(Environment.class);
-        String bizUrl = environment.getProperty("biz.url");
-
-        return HttpUtil.post(object, url, bizUrl, tenantId);
-
-    }
 
 
-    public static <T> R<List<T>> postArray(Object object, String url, String tenantId) {
-        String post = post(object, url, tenantId);
 
-        R<List<T>> r = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<T>>>() {
-        });
-        return r;
-    }
 
-    public static String get(String url, String tenantId) {
-        Environment environment = SpringUtil.getBean(Environment.class);
-        String bizUrl = environment.getProperty("biz.url");
-        return HttpUtil.get(url, bizUrl, tenantId);
-    }
 
 
     /**
@@ -48,8 +28,9 @@ public class BizHttpUtil {
      */
     public static void startNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
 
-        String post = post(nodeRecordParamDto, "/remote/startNodeEvent", nodeRecordParamDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.startNodeEvent(nodeRecordParamDto);
+        HttpUtil.checkResult(r);
     }
 
 
@@ -59,8 +40,9 @@ public class BizHttpUtil {
      * @param nodeRecordParamDto
      */
     public static void endNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
-        String post = post(nodeRecordParamDto, "/remote/endNodeEvent", nodeRecordParamDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.endNodeEvent(nodeRecordParamDto);
+        HttpUtil.checkResult(r);
     }
 
     /**
@@ -69,8 +51,9 @@ public class BizHttpUtil {
      * @param nodeRecordParamDto
      */
     public static void cancelNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
-        String post = post(nodeRecordParamDto, "/remote/cancelNodeEvent", nodeRecordParamDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.cancelNodeEvent(nodeRecordParamDto);
+        HttpUtil.checkResult(r);
     }
 
     /**
@@ -80,9 +63,9 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static List<DeptDto> queryDeptList(List<String> deptIdList, String tenantId) {
-        String post = post(deptIdList, "/remote/queryDeptList", tenantId);
-        R<List<DeptDto>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
-        });
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R<List<DeptDto>> listR = remoteService.queryDeptList(deptIdList);
         return listR.getData();
     }
 
@@ -94,9 +77,11 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static List<String> querySubProcessInstanceIdByExecutionId(String executionId, String tenantId) {
-        String post = get("/remote/querySubProcessInstanceIdByExecutionId?executionId="+executionId, tenantId);
-        R<List<String>> listR = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
-        });
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+        R<List<String>> listR = remoteService.querySubProcessInstanceIdByExecutionId(executionId);
         return listR.getData();
     }
 
@@ -106,8 +91,9 @@ public class BizHttpUtil {
      * @param messageDto
      */
     public static void saveMessage(MessageDto messageDto) {
-        String post = post(messageDto, "/remote/saveMessage", messageDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.saveMessage(messageDto);
+        HttpUtil.checkResult(r);
     }
 
     /**
@@ -116,8 +102,9 @@ public class BizHttpUtil {
      * @param processInstanceParamDto
      */
     public static void processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
-        String post = post(processInstanceParamDto, "/remote/processEndEvent", processInstanceParamDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.processEndEvent(processInstanceParamDto);
+        HttpUtil.checkResult(r);
     }
 
     /**
@@ -126,8 +113,11 @@ public class BizHttpUtil {
      * @param processInstanceVariableDto
      */
     public static void variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
-        String post = post(processInstanceVariableDto, "/remote/variableUpdatedEvent", processInstanceVariableDto.getTenantId());
-        HttpUtil.checkResult(post);
+
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.variableUpdatedEvent(processInstanceVariableDto);
+        HttpUtil.checkResult(r);
     }
 
     /**
@@ -137,8 +127,9 @@ public class BizHttpUtil {
      */
     public static void processStartEvent(ProcessInstanceRecordParamDto processInstanceParamDto) {
 
-        String post = post(processInstanceParamDto, "/remote/processStartEvent", processInstanceParamDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.processStartEvent(processInstanceParamDto);
+        HttpUtil.checkResult(r);
     }
 
     /**
@@ -148,7 +139,9 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList, String tenantId) {
-        return postArray(roleIdList, "/remote/queryUserIdListByRoleIdList", tenantId);
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        return remoteService.queryUserIdListByRoleIdList(roleIdList);
     }
 
     /**
@@ -165,7 +158,10 @@ public class BizHttpUtil {
         UserQueryDto userQueryDto = new UserQueryDto();
         userQueryDto.setDeptIdList(deptIdList);
         userQueryDto.setRoleIdList(roleIdList);
-        return postArray(userQueryDto, "/remote/queryUserIdListByRoleIdListAndDeptIdList", tenantId);
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
     }
 
     /**
@@ -175,9 +171,11 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static List<String> loadRoleIdListByUserId(String userId, String tenantId) {
-        String s = get("/remote/loadRoleIdListByUserId?userId=" + userId, tenantId);
-        return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<String>>>() {
-        }).getData();
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.loadRoleIdListByUserId(userId).getData();
+
     }
 
     /**
@@ -187,10 +185,10 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList, String tenantId) {
-        String s = post(deptIdList, "/remote/queryUserIdListByDepIdList", tenantId);
-        R<List<String>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<String>>>() {
-        });
-        return r;
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        return remoteService.queryUserIdListByDepIdList(deptIdList);
+
     }
 
     /**
@@ -200,10 +198,11 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<List<DeptDto>> queryParentDeptList(String deptId, String tenantId) {
-        String s = get("/remote/queryParentDeptList?deptId=" + deptId, tenantId);
-        R<List<DeptDto>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
-        });
-        return r;
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryParentDeptList(deptId);
+
     }
 
     /**
@@ -213,11 +212,12 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<Map<String, List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList, String tenantId) {
-        String s = post(deptIdList, "/remote/batchQueryChildDeptList", tenantId);
-        R<Map<String, List<DeptDto>>> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Map<String,
-                List<DeptDto>>>>() {
-        });
-        return r;
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.batchQueryChildDeptList(deptIdList);
+
+
     }
 
 
@@ -228,10 +228,12 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<String> queryProcessAdmin(String flowId, String tenantId) {
-        String s = get("/remote/queryProcessAdmin?flowId=" + flowId + "&tenantId=" + tenantId, tenantId);
-        R<String> longR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
-        });
-        return longR;
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+        return remoteService.queryProcessAdmin(flowId);
+
     }
 
     /**
@@ -241,10 +243,12 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<FlowSettingDto> queryProcessSetting(String flowId, String tenantId) {
-        String s = get("/remote/queryProcessSetting?flowId=" + flowId + "&tenantId=" + tenantId, tenantId);
-        R<FlowSettingDto> longR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<FlowSettingDto>>() {
-        });
-        return longR;
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+        return remoteService.queryProcessSetting(flowId,tenantId);
+
     }
 
     /**
@@ -254,10 +258,12 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<ProcessDto> queryProcess(String flowId, String tenantId) {
-        String s = get("/remote/queryProcess?flowId=" + flowId + "&tenantId=" + tenantId, tenantId);
-        R<ProcessDto> longR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<ProcessDto>>() {
-        });
-        return longR;
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+        return remoteService.queryProcess(flowId);
+
     }
 
     /**
@@ -269,12 +275,11 @@ public class BizHttpUtil {
      * @return
      */
     public static R<String> queryNodeOriData(String flowId, String nodeId, String tenantId) {
-        String s = get(StrUtil.format("/remote/getNodeData?flowId" +
-                "={}&nodeId={}&tenantId={}", flowId, nodeId, tenantId), tenantId);
-        R<String> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
-        });
 
-        return r;
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.getNodeData(flowId, nodeId);
     }
 
     /**
@@ -285,10 +290,12 @@ public class BizHttpUtil {
      * @return
      */
     public static R<Map<String, Object>> queryUserInfo(String userId, String tenantId) {
-        String s = get("/remote/queryUserAllInfo?userId=" + userId, tenantId);
-        R<Map<String, Object>> mapR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
-        });
-        return mapR;
+
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+        return remoteService.queryUserAllInfo(userId);
     }
 
     /**
@@ -297,10 +304,11 @@ public class BizHttpUtil {
      * @return
      */
     public static R<List<UserFieldDto>> queryUseField(String tenantId) {
-        String s = get("/remote/queryUseField", tenantId);
-        R<List<UserFieldDto>> mapR = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<List<UserFieldDto>>>() {
-        });
-        return mapR;
+
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryUseField();
     }
 
     /**
@@ -310,10 +318,11 @@ public class BizHttpUtil {
      * @return
      */
     public static void createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        String post = post(processInstanceAssignUserRecordParamDto, "/remote/createTaskEvent",
-                processInstanceAssignUserRecordParamDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.createTaskEvent(processInstanceAssignUserRecordParamDto);
+        HttpUtil.checkResult(r);
     }
+
 
     /**
      * 任务完成事件
@@ -322,9 +331,12 @@ public class BizHttpUtil {
      * @return
      */
     public static void taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        String post = post(processInstanceAssignUserRecordParamDto, "/remote/taskCompletedEvent",
-                processInstanceAssignUserRecordParamDto.getTenantId());
-        HttpUtil.checkResult(post);
+
+
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
+        HttpUtil.checkResult(r);
     }
 
     /**
@@ -334,9 +346,11 @@ public class BizHttpUtil {
      * @return
      */
     public static void taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        String post = post(processInstanceAssignUserRecordParamDto, "/remote/taskEndEvent",
-                processInstanceAssignUserRecordParamDto.getTenantId());
-        HttpUtil.checkResult(post);
+
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.taskEndEvent(processInstanceAssignUserRecordParamDto);
+        HttpUtil.checkResult(r);
     }
 
 
@@ -347,8 +361,9 @@ public class BizHttpUtil {
      * @return
      */
     public static void saveCC(ProcessInstanceCopyDto processCopyDto) {
-        String post = post(processCopyDto, "/remote/saveCC", processCopyDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.saveCC(processCopyDto);
+        HttpUtil.checkResult(r);
 
     }
 
@@ -359,8 +374,9 @@ public class BizHttpUtil {
      * @return
      */
     public static void saveNodeOriData(ProcessNodeDataDto processNodeDataDto) {
-        String post = post(processNodeDataDto, "/remote/saveNodeData", processNodeDataDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.saveNodeData(processNodeDataDto);
+        HttpUtil.checkResult(r);
     }
 
 
@@ -371,9 +387,9 @@ public class BizHttpUtil {
      * @return
      */
     public static void saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto) {
-        String post = post(processInstanceExecutionDto, "/remote/saveExecution",
-                processInstanceExecutionDto.getTenantId());
-        HttpUtil.checkResult(post);
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R r = remoteService.saveExecution(processInstanceExecutionDto);
+        HttpUtil.checkResult(r);
     }
 
 

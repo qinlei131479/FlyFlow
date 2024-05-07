@@ -12,6 +12,7 @@
         <module>core-app</module>
         <module>biz-app</module>
         <module>common</module>
+        <module>web</module>
     </modules>
 
     <properties>

@@ -6,7 +6,7 @@ import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.biz.service.IRemoteService;
+import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
