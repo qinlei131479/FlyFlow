@@ -1,7 +1,6 @@
 package cc.flyflow.common.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,7 +9,7 @@ import lombok.NoArgsConstructor;
 /**
  * 首页统计数据
  */
-@ApiModel(description = "首页统计数据")
+@Schema(description = "首页统计数据")
 @Data
 @Builder
 @NoArgsConstructor
@@ -19,23 +18,27 @@ public class IndexPageStatistics {
     /**
      * 待办数量
      */
-    @ApiModelProperty("待办数量")
+
+    @Schema(description = "待办数量")
     private Long pendingNum;
     /**
      * 发起数量
      */
-    @ApiModelProperty("发起数量")
+
+    @Schema(description = "发起数量")
     private Long startedNum;
     /**
      * 抄送任务
      */
-    @ApiModelProperty("抄送任务")
+
+    @Schema(description = "抄送任务")
     private Long copyNum;
 
     /**
      * 完成数量
      */
-    @ApiModelProperty("完成数量")
+
+    @Schema(description = "完成数量")
     private Long completedNum;
 
 }

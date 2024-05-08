@@ -2,8 +2,7 @@ package cc.flyflow.biz.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -16,7 +15,8 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-10-24
  */
-@ApiModel(description = "<p> 签名url记录表 </p>")
+
+@Schema(description = "<p> 签名url记录表 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -28,14 +28,16 @@ public class SignatureRecord extends BaseEntity {
     /**
      * 签名图片url
      */
-    @ApiModelProperty(value = "签名图片url", position = 1)
+
+    @Schema(description = "签名图片url")
     @TableField("`url`")
     private String url;
 
     /**
      * 用户
      */
-    @ApiModelProperty(value = "用户", position = 2)
+
+    @Schema(description = "用户")
     @TableField("`user_id`")
     private String userId;
 

@@ -87,6 +87,8 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         "/webjars/*",
                         "/webjars/*/*",
                         "/favicon.ico",
+                        "/v3/api-docs/*",
+                        "/v3/api-docs",
                         "/swagger-resources"
                 )
         ;

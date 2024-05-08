@@ -2,8 +2,8 @@ package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.service.IReportService;
 import cc.flyflow.common.dto.R;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -12,7 +12,8 @@ import java.util.Map;
 /**
  * 报表的控制器接口
  */
-@Api(value = "report", tags = {"报表的控制器接口"})
+
+@Tag(name = "报表的控制器接口", description = "报表的控制器接口")
 @RestController
 @RequestMapping(value = "report")
 public class ReportController {
@@ -26,7 +27,8 @@ public class ReportController {
      * @param param
      * @return
      */
-    @ApiOperation(value = "查询数据列表", notes = "查询数据列表", httpMethod = "POST")
+
+    @Operation(summary = "查询数据列表", description = "查询数据列表")
     @PostMapping("queryDataList")
     public R queryDataList(@RequestBody Map param) {
         return reportService.queryDataList(param);
@@ -38,6 +40,7 @@ public class ReportController {
      * @param param
      * @return
      */
+    @Operation(summary = "导出数据列表", description = "导出数据列表")
     @PostMapping("exportDataList")
     public R exportDataList(@RequestBody Map param) {
         return reportService.exportDataList(param);
@@ -49,7 +52,8 @@ public class ReportController {
      * @param flowId 流程id
      * @return
      */
-    @ApiOperation(value = "查询表头", notes = "查询表头", httpMethod = "GET")
+
+    @Operation(summary = "查询表头", description = "查询表头")
     @GetMapping("queryHeaderList")
     public R queryHeaderList(String flowId) {
         return reportService.queryHeaderList(flowId);
@@ -61,7 +65,8 @@ public class ReportController {
      * @param flowId 流程id
      * @return
      */
-    @ApiOperation(value = "查询可以显示的查询条件", notes = "查询可以显示的查询条件", httpMethod = "GET")
+
+    @Operation(summary = "查询可以显示的查询条件", description = "查询可以显示的查询条件")
     @GetMapping("queryConditionList")
     public R queryConditionList(String flowId) {
         return reportService.queryConditionList(flowId);

@@ -8,10 +8,10 @@ import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.common.dto.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +21,8 @@ import java.util.List;
 /**
  * 流程实例接口
  */
-@Api(value = "process-instance", tags = {"流程实例接口"})
+
+@Tag(name = "流程实例接口", description = "流程实例接口")
 @RestController
 @RequestMapping( "process-instance")
 public class ProcessInstanceController {
@@ -38,10 +39,11 @@ public class ProcessInstanceController {
      * @param messageDto
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "NotifyMessageDto", name = "messageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "消息通知事件", notes = "消息通知事件", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "消息通知事件", description = "消息通知事件")
     @PostMapping("notifyMsgEvent")
     public R notifyMsgEvent(@RequestBody ProcessNotifyMessageDto messageDto) {
         return processInstanceService.notifyMsgEvent(messageDto);
@@ -53,10 +55,11 @@ public class ProcessInstanceController {
      * @param processInstanceParamDto
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceParamDto", name = "processInstanceParamDto", value = "", required = true)
-    })
-    @ApiOperation(value = "启动流程", notes = "启动流程", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "启动流程", description = "启动流程")
     @SneakyThrows
     @PostMapping("startProcessInstance")
     public R startProcessInstance(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
@@ -73,10 +76,11 @@ public class ProcessInstanceController {
      * @param pageDto
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessDataQueryVO", name = "pageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "查询当前登录用户已办任务的流程实例", notes = "查询当前登录用户已办任务的流程实例", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "查询当前登录用户已办任务的流程实例", description = "查询当前登录用户已办任务的流程实例")
     @SneakyThrows
     @PostMapping("queryMineDoneProcessInstance")
     public R<PageResultDto<ProcessInstanceDto>> queryMineDoneProcessInstance(@RequestBody ProcessDataQueryVO pageDto) {
@@ -92,10 +96,11 @@ public class ProcessInstanceController {
      * @param pageDto
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessDataQueryVO", name = "pageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "发起的流程列表", notes = "发起的流程列表", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "发起的流程列表", description = "发起的流程列表")
     @PostMapping("queryList")
     public R<Page<ProcessInstanceRecordVO>> queryList(@RequestBody ProcessDataQueryVO pageDto) {
         return processInstanceService.queryList(pageDto);
@@ -107,7 +112,8 @@ public class ProcessInstanceController {
      * @param processInstanceId
      * @return
      */
-    @ApiOperation(value = "查询流程实例详情", notes = "查询流程实例详情", httpMethod = "GET")
+
+    @Operation(summary = "查询流程实例详情", description = "查询流程实例详情")
     @GetMapping("queryDetailByProcessInstanceId")
     public R<ProcessInstanceRecordVO> queryDetailByProcessInstanceId(String processInstanceId) {
         return processInstanceService.queryDetailByProcessInstanceId(processInstanceId);
@@ -121,10 +127,11 @@ public class ProcessInstanceController {
      * @param pageDto
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessDataQueryVO", name = "pageDto", value = "", required = true)
-    })
-    @ApiOperation(value = "查询抄送我的流程实例", notes = "查询抄送我的流程实例", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "查询抄送我的流程实例", description = "查询抄送我的流程实例")
     @SneakyThrows
     @PostMapping("queryMineCCProcessInstance")
     public R<Page<ProcessInstanceCopyVo>> queryMineCCProcessInstance(@RequestBody ProcessDataQueryVO pageDto) {
@@ -138,7 +145,8 @@ public class ProcessInstanceController {
      * @return
      */
 
-    @ApiOperation(value = "显示流程图", notes = "显示流程图", httpMethod = "GET")
+
+    @Operation(summary = "显示流程图", description = "显示流程图")
     @SneakyThrows
     @GetMapping("showImg")
     public R<NodeImageVO> showImg(String procInsId) {
@@ -154,10 +162,12 @@ public class ProcessInstanceController {
      * @param processInstanceId 流程实例id
      * @return 文件url
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "path", dataType = "string", name = "processInstanceId", value = "流程实例id", required = true)
-    })
-    @ApiOperation(value = "导出流程详情", notes = "导出流程详情", httpMethod = "POST")
+
+
+
+
+    @Parameter(name = "processInstanceId", description = "流程实例id", in = ParameterIn.PATH, required = true)
+    @Operation(summary = "导出流程详情", description = "导出流程详情")
     @PostMapping("export/{processInstanceId}")
     public R<String> export(@PathVariable String processInstanceId) {
         return processInstanceService.export(processInstanceId);
@@ -168,10 +178,11 @@ public class ProcessInstanceController {
      * @param processInstanceParamDto
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessInstanceParamDto", name = "processInstanceParamDto", value = "", required = true)
-    })
-    @ApiOperation(value = "批量导出", notes = "批量导出", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "批量导出", description = "批量导出")
     @PostMapping("exportBatch")
     public R<String> exportBatch(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
         return processInstanceService.exportBatch(processInstanceParamDto);
@@ -183,10 +194,12 @@ public class ProcessInstanceController {
      * @param processInstanceId
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "path", dataType = "string", name = "processInstanceId", value = "", required = true)
-    })
-    @ApiOperation(value = "结束流程", notes = "结束流程", httpMethod = "POST")
+
+
+
+
+    @Parameter(name = "processInstanceId", description = "", in = ParameterIn.PATH, required = true)
+    @Operation(summary = "结束流程", description = "结束流程")
     @SneakyThrows
     @PostMapping("stopProcessInstance/{processInstanceId}")
     public R stopProcessInstance(@PathVariable String processInstanceId) {
@@ -200,10 +213,11 @@ public class ProcessInstanceController {
      * @param completeParamDto
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "TaskParamDto", name = "completeParamDto", value = "", required = true)
-    })
-    @ApiOperation(value = "催办", notes = "催办", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "催办", description = "催办")
     @SneakyThrows
     @PostMapping("urgeProcessInstance")
     public R urgeProcessInstance(@RequestBody TaskParamDto completeParamDto) {
@@ -219,10 +233,12 @@ public class ProcessInstanceController {
      * @param processInstanceId
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "path", dataType = "string", name = "processInstanceId", value = "", required = true)
-    })
-    @ApiOperation(value = "查询进行中的任务", notes = "查询进行中的任务", httpMethod = "POST")
+
+
+
+
+    @Parameter(name = "processInstanceId", description = "", in = ParameterIn.PATH, required = true)
+    @Operation(summary = "查询进行中的任务", description = "查询进行中的任务")
     @SneakyThrows
     @PostMapping("queryTaskListInProgress/{processInstanceId}")
     public R<List<TaskDto>> queryTaskListInProgress(@PathVariable String processInstanceId) {

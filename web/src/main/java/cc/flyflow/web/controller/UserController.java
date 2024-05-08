@@ -7,10 +7,8 @@ import cc.flyflow.biz.service.IUserService;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.common.dto.R;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,7 +17,8 @@ import javax.annotation.Resource;
 /**
  * 用户接口
  */
-@Api(value = "user", tags = {"用户接口"})
+
+@Tag(name = "用户接口", description = "用户接口")
 @RestController
 @RequestMapping(value = {"user"})
 public class UserController {
@@ -37,10 +36,11 @@ public class UserController {
      * @param user
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "UserBizVO", name = "user", value = "", required = true)
-    })
-    @ApiOperation(value = "创建用户", notes = "创建用户", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "创建用户", description = "创建用户")
     @PostMapping("create")
     public R create(@RequestBody UserBizVO user){
         return userService.createUser(user);
@@ -50,10 +50,11 @@ public class UserController {
      * @param user
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "UserBizVO", name = "user", value = "", required = true)
-    })
-    @ApiOperation(value = "修改用户", notes = "修改用户", httpMethod = "PUT")
+
+
+
+
+    @Operation(summary = "修改用户", description = "修改用户")
     @PutMapping("edit")
     public R editUser(@RequestBody UserBizVO user){
         return userService.editUser(user);
@@ -66,10 +67,11 @@ public class UserController {
      * @param user
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "User", name = "user", value = "", required = true)
-    })
-    @ApiOperation(value = "修改密码", notes = "修改密码", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "修改密码", description = "修改密码")
     @PostMapping("password")
     public R password(@RequestBody User user){
         return userService.password(user);
@@ -79,10 +81,11 @@ public class UserController {
      * @param user
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "User", name = "user", value = "", required = true)
-    })
-    @ApiOperation(value = "修改状态", notes = "修改状态", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "修改状态", description = "修改状态")
     @PostMapping("status")
     public R status(@RequestBody User user){
         return userService.status(user);
@@ -94,7 +97,8 @@ public class UserController {
 
      * @return
      */
-    @ApiOperation(value = "获取当前用户详细信息", notes = "获取当前用户详细信息", httpMethod = "GET")
+
+    @Operation(summary = "获取当前用户详细信息", description = "获取当前用户详细信息")
     @SneakyThrows
     @GetMapping("getCurrentUserDetail")
     public R getCurrentUserDetail() {
@@ -108,7 +112,8 @@ public class UserController {
      * @param user
      * @return
      */
-    @ApiOperation(value = "获取用户详细信息", notes = "获取用户详细信息", httpMethod = "GET")
+
+    @Operation(summary = "获取用户详细信息", description = "获取用户详细信息")
     @GetMapping("getUserDetail")
     public R getUserDetail(String userId){
         return orgService.getUserDetail(userId);
@@ -120,10 +125,11 @@ public class UserController {
      * @param userListQueryVO
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "UserListQueryVO", name = "userListQueryVO", value = "", required = true)
-    })
-    @ApiOperation(value = "查询用户列表", notes = "查询用户列表", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "查询用户列表", description = "查询用户列表")
     @PostMapping("queryList")
     public R queryList(@RequestBody UserListQueryVO userListQueryVO){
         return userBizService.queryList(userListQueryVO);
@@ -133,10 +139,11 @@ public class UserController {
      * @param userListQueryVO
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "User", name = "userListQueryVO", value = "", required = true)
-    })
-    @ApiOperation(value = "删除用户", notes = "删除用户", httpMethod = "DELETE")
+
+
+
+
+    @Operation(summary = "删除用户", description = "删除用户")
     @DeleteMapping("delete")
     public R delete(@RequestBody User userListQueryVO){
         return orgService.delete(userListQueryVO);

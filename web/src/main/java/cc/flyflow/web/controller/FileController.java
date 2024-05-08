@@ -9,8 +9,11 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
@@ -24,8 +27,9 @@ import java.util.List;
 /**
  * 文件控制器
  */
+@Tag(name = "文件控制器", description = "文件控制器")
 @RestController
-@Api(tags = "文件控制器",value = "file")
+
 @RequestMapping(value = {"file"})
 public class FileController {
 
@@ -41,8 +45,10 @@ public class FileController {
      * @param file
      * @return
      */
+    @Parameter(name = "file", description = "", in = ParameterIn.QUERY, required = true)
+    @Operation(summary = "上传文件", description = "上传文件")
     @SneakyThrows
-    @ApiOperation(value = "上传文件", notes = "返回类型为String")
+
     @PostMapping("upload")
     @NotWriteLogAnno(exclude = false,all = true)
     public R<String> upload(MultipartFile file){
@@ -60,6 +66,7 @@ public class FileController {
      * @param url
      * @return
      */
+    @Operation(summary = "pdf转图片", description = "pdf转图片")
     @GetMapping("pdfToImgList")
     @SneakyThrows
     public R<List<String>> pdfToImgList(String url,Integer page,Integer count){
@@ -71,8 +78,9 @@ public class FileController {
      * @param file
      * @return
      */
+    @Operation(summary = "上传文件", description = "上传文件")
     @SneakyThrows
-    @ApiOperation(value = "上传base64文件", notes = "返回类型为String")
+
     @PostMapping("uploadBase64")
     @NotWriteLogAnno(exclude = false,all = true)
     public R<String> uploadBase64(@RequestBody FileVO file){
@@ -93,7 +101,9 @@ public class FileController {
      * 显示文件
      * @param key
      */
-    @ApiOperation(value = "显示文件", notes = "无返回值，渲染字节流")
+
+    @Parameter(name = "key", description = "", in = ParameterIn.PATH, required = true)
+    @Operation(summary = "显示文件", description = "显示文件")
     @SneakyThrows
     @GetMapping("/show/{key}")
     @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")
@@ -109,7 +119,12 @@ public class FileController {
      * 显示文件
      * @param key
      */
-    @ApiOperation(value = "显示文件", notes = "无返回值，渲染字节流")
+
+    @Parameters({
+            @Parameter(name = "key", description = "", in = ParameterIn.PATH, required = true),
+            @Parameter(name = "s", description = "", in = ParameterIn.PATH, required = true)
+    })
+    @Operation(summary = "显示文件", description = "显示文件")
     @SneakyThrows
     @GetMapping("/show/{s}/{key}")
     @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")

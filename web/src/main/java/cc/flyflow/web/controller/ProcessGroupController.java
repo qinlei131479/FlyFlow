@@ -3,10 +3,10 @@ package cc.flyflow.web.controller;
 import cc.flyflow.biz.entity.ProcessGroup;
 import cc.flyflow.biz.service.IProcessGroupService;
 import cc.flyflow.common.dto.R;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -15,7 +15,8 @@ import java.util.List;
 /**
  * 流程组接口
  */
-@Api(value = "processGroup", tags = {"流程组接口"})
+
+@Tag(name = "流程组接口", description = "流程组接口")
 @RestController
 @RequestMapping(value = {"processGroup"})
 public class ProcessGroupController {
@@ -28,7 +29,8 @@ public class ProcessGroupController {
      *
      * @return
      */
-    @ApiOperation(value = "组列表", notes = "组列表", httpMethod = "GET")
+
+    @Operation(summary = "组列表", description = "组列表")
     @GetMapping("list")
     public R<List<ProcessGroup>> queryList() {
         return processGroupService.queryList();
@@ -40,10 +42,11 @@ public class ProcessGroupController {
      * @param processGroup 分组名
      * @return 添加结果
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessGroup", name = "processGroup", value = "分组名", required = true)
-    })
-    @ApiOperation(value = "新增流程分组", notes = "新增流程分组", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "新增流程分组", description = "新增流程分组")
     @PostMapping("create")
     public R create(@RequestBody ProcessGroup processGroup) {
         return processGroupService.create(processGroup);
@@ -54,10 +57,11 @@ public class ProcessGroupController {
      * @param processGroup 分组名
      * @return 添加结果
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessGroup", name = "processGroup", value = "分组名", required = true)
-    })
-    @ApiOperation(value = "上移排序", notes = "上移排序", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "上移排序", description = "上移排序")
     @PostMapping("topSort")
     public R topSort(@RequestBody ProcessGroup processGroup) {
         return processGroupService.topSort(processGroup);
@@ -68,10 +72,11 @@ public class ProcessGroupController {
      * @param processGroup 分组名
      * @return 添加结果
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessGroup", name = "processGroup", value = "分组名", required = true)
-    })
-    @ApiOperation(value = "下移排序", notes = "下移排序", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "下移排序", description = "下移排序")
     @PostMapping("bottomSort")
     public R bottomSort(@RequestBody ProcessGroup processGroup) {
         return processGroupService.bottomSort(processGroup);
@@ -83,10 +88,11 @@ public class ProcessGroupController {
      * @param processGroup 分组名
      * @return 添加结果
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "ProcessGroup", name = "processGroup", value = "分组名", required = true)
-    })
-    @ApiOperation(value = "修改流程分组", notes = "修改流程分组", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "修改流程分组", description = "修改流程分组")
     @PostMapping("edit")
     public R edit(@RequestBody ProcessGroup processGroup) {
         return processGroupService.edit(processGroup);
@@ -98,10 +104,12 @@ public class ProcessGroupController {
      * @param id
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "path", dataType = "long", name = "id", value = "", required = true)
-    })
-    @ApiOperation(value = "删除分组", notes = "删除分组", httpMethod = "DELETE")
+
+
+
+
+    @Parameter(name = "id", description = "", in = ParameterIn.PATH, required = true)
+    @Operation(summary = "删除分组", description = "删除分组")
     @DeleteMapping("delete/{id}")
     public R delete(@PathVariable long id){
         return processGroupService.delete(id);

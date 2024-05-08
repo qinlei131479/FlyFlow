@@ -2,14 +2,14 @@ package cc.flyflow.biz.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 
-@ApiModel
+
+@Schema
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -20,20 +20,23 @@ public class ProcessForm extends BaseEntity {
     /**
      * 流程唯一id
      */
-    @ApiModelProperty("流程唯一id")
+
+    @Schema(description = "流程唯一id")
     @TableField("`unique_id`")
     private String uniqueId;
     /**
      * 流程id
      */
-    @ApiModelProperty("流程id")
+
+    @Schema(description = "流程id")
     @TableField("`flow_id`")
     private String flowId;
 
     /**
      * 表单名称
      */
-    @ApiModelProperty("表单名称")
+
+    @Schema(description = "表单名称")
     @TableField("`form_name`")
     private String formName;
 
@@ -41,7 +44,8 @@ public class ProcessForm extends BaseEntity {
     /**
      * 表单id
      */
-    @ApiModelProperty("表单id")
+
+    @Schema(description = "表单id")
     @TableField("`form_id`")
     private String formId;
 
@@ -49,14 +53,16 @@ public class ProcessForm extends BaseEntity {
     /**
      * 表单类型
      */
-    @ApiModelProperty("表单类型")
+
+    @Schema(description = "表单类型")
     @TableField("`form_type`")
     private String formType;
 
     /**
      * 表单属性
      */
-    @ApiModelProperty("表单属性")
+
+    @Schema(description = "表单属性")
     @TableField("`props`")
     private String props;
 

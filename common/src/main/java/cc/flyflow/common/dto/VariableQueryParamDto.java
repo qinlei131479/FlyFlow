@@ -1,28 +1,30 @@
 package cc.flyflow.common.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
 
-@ApiModel
+@Schema
 @Data
 public class VariableQueryParamDto {
     /**
      * 任务id
      */
-    @ApiModelProperty(value = "任务id", position = 1)
+
+    @Schema(description = "任务id")
     private String taskId;
     /**
      * 表单key
      */
-    @ApiModelProperty(value = "表单key", position = 2)
+
+    @Schema(description = "表单key")
     private List<String> keyList;
     /**
      * 执行id
      */
-    @ApiModelProperty(value = "执行id", position = 3)
+
+    @Schema(description = "执行id")
     private String executionId;
 
 }

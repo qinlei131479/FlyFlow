@@ -4,10 +4,8 @@ import cc.flyflow.biz.service.IUserFieldService;
 import cc.flyflow.biz.vo.UserFieldParamVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.UserFieldDto;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -21,7 +19,8 @@ import java.util.List;
  * @author xiaoge
  * @since 2023-05-17
  */
-@Api(value = "userField", tags = {"用户字段前端控制器"})
+
+@Tag(name = "<p> 用户字段 前端控制器 </p>", description = "<p> 用户字段 前端控制器 </p>")
 @RestController
 @RequestMapping(value = {"userField"})
 public class UserFieldController {
@@ -34,10 +33,11 @@ public class UserFieldController {
      * @param userFieldParamVOList
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "List<UserFieldParamVO>", name = "userFieldParamVOList", value = "", required = true)
-    })
-    @ApiOperation(value = "保存变量", notes = "保存变量", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "保存变量", description = "保存变量")
     @PostMapping("save")
     public R save(@RequestBody List<UserFieldParamVO> userFieldParamVOList){
         return userFieldService.save(userFieldParamVOList);
@@ -48,7 +48,8 @@ public class UserFieldController {
      * 查询用户属性字段
      * @return
      */
-    @ApiOperation(value = "查询用户属性字段", notes = "查询用户属性字段", httpMethod = "GET")
+
+    @Operation(summary = "查询用户属性字段", description = "查询用户属性字段")
     @GetMapping("queryAll")
     public R<List<UserFieldDto>> queryAll(){
         return userFieldService.queryAll();

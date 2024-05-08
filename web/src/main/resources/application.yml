@@ -130,17 +130,20 @@ node:
   data:
     store: remoteDateStore
 
-
+# springdoc-openapi项目配置
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: cc.flyflow.web.controller
+# knife4j的增强配置，不需要增强可以不配
 knife4j:
   enable: true
-  openapi:
-    title: FlyFlow API
-    concat: 小哥
-    url: https://www.flyflow.cc
-    version: v4.0
-    group:
-      test1:
-        group-name: 分组名称
-        api-rule: package
-        api-rule-resources:
-          - cc.flyflow.web.controller
+  setting:
+    language: zh_cn

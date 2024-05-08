@@ -4,10 +4,8 @@ import cc.flyflow.biz.service.IBaseService;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.common.dto.IndexPageStatistics;
 import cc.flyflow.common.dto.R;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -15,7 +13,8 @@ import javax.annotation.Resource;
 /**
  * 基础的控制器接口
  */
-@Api(value = "base", tags = {"基础的控制器接口"})
+
+@Tag(name = "基础的控制器接口", description = "基础的控制器接口")
 @RestController
 @RequestMapping(value = "base")
 public class BaseController {
@@ -29,10 +28,11 @@ public class BaseController {
      * @param webVersionVO
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "WebVersionVO", name = "webVersionVO", value = "", required = true)
-    })
-    @ApiOperation(value = "修改前端版本号", notes = "修改前端版本号", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "修改前端版本号", description = "修改前端版本号")
     @PostMapping("setWebVersion")
     public R setWebVersion(@RequestBody WebVersionVO webVersionVO) {
         return baseService.setWebVersion(webVersionVO);
@@ -43,7 +43,8 @@ public class BaseController {
      *
      * @return
      */
-    @ApiOperation(value = "获取当前系统版本号", notes = "获取当前系统版本号", httpMethod = "GET")
+
+    @Operation(summary = "获取当前系统版本号", description = "获取当前系统版本号")
     @GetMapping("getWebVersion")
     public R getWebVersion() {
         return baseService.getWebVersion();
@@ -55,7 +56,8 @@ public class BaseController {
      *
      * @return
      */
-    @ApiOperation(value = "首页数据", notes = "首页数据", httpMethod = "GET")
+
+    @Operation(summary = "首页数据", description = "首页数据")
     @GetMapping("index")
     public R<IndexPageStatistics> index() {
         return baseService.index();
@@ -67,7 +69,8 @@ public class BaseController {
      *
      * @return
      */
-    @ApiOperation(value = "获取所有地区数据", notes = "获取所有地区数据", httpMethod = "GET")
+
+    @Operation(summary = "获取所有地区数据", description = "获取所有地区数据")
     @GetMapping("areaList")
     public R areaList() {
         return baseService.areaList();
@@ -78,7 +81,8 @@ public class BaseController {
      *
      * @return
      */
-    @ApiOperation(value = "同步数据--主要是真的第三方接口，比如钉钉", notes = "同步数据--主要是真的第三方接口，比如钉钉", httpMethod = "POST")
+
+    @Operation(summary = "同步数据--主要是真的第三方接口，比如钉钉", description = "同步数据--主要是真的第三方接口，比如钉钉")
     @PostMapping("loadRemoteData")
     public R loadRemoteData() {
         return baseService.loadRemoteData();
@@ -90,10 +94,11 @@ public class BaseController {
      * @param nodeFormatParamVo
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "NodeFormatParamVo", name = "nodeFormatParamVo", value = "", required = true)
-    })
-    @ApiOperation(value = "格式化流程显示", notes = "格式化流程显示", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "格式化流程显示", description = "格式化流程显示")
     @PostMapping("formatStartNodeShow")
     public R<NodeFormatResultVo> formatStartNodeShow(@RequestBody NodeFormatParamVo nodeFormatParamVo) {
         return baseService.formatStartNodeShow(nodeFormatParamVo);
@@ -105,10 +110,11 @@ public class BaseController {
      * @param nodeFormatParamVo
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "QueryFormListParamVo", name = "nodeFormatParamVo", value = "", required = true)
-    })
-    @ApiOperation(value = "查询头部显示数据", notes = "查询头部显示数据", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "查询头部显示数据", description = "查询头部显示数据")
     @PostMapping("queryHeaderShow")
     public R<TaskHeaderShowResultVO> queryHeaderShow(@RequestBody QueryFormListParamVo nodeFormatParamVo) {
         return baseService.queryHeaderShow(nodeFormatParamVo);
@@ -120,7 +126,8 @@ public class BaseController {
      * @param taskId 任务id
      * @return
      */
-    @ApiOperation(value = "获取任务操作列表", notes = "获取任务操作列表", httpMethod = "GET")
+
+    @Operation(summary = "获取任务操作列表", description = "获取任务操作列表")
     @GetMapping("queryTaskOperData")
     public R<TaskOperDataResultVO> queryTaskOperData(String taskId) {
         return baseService.queryTaskOperData(taskId);
@@ -132,7 +139,8 @@ public class BaseController {
      * @param processInstanceId
      * @return
      */
-    @ApiOperation(value = "查询打印数据", notes = "查询打印数据", httpMethod = "GET")
+
+    @Operation(summary = "查询打印数据", description = "查询打印数据")
     @GetMapping("queryPrintData")
     public R<PrintDataResultVO> queryPrintData(String processInstanceId) {
         return baseService.queryPrintData(processInstanceId);
@@ -143,7 +151,8 @@ public class BaseController {
      * @param taskId 任务id
      * @return
      */
-    @ApiOperation(value = "获取用户默认的所有签署合同的印章url", notes = "获取用户默认的所有签署合同的印章url", httpMethod = "GET")
+
+    @Operation(summary = "获取用户默认的所有签署合同的印章url", description = "获取用户默认的所有签署合同的印章url")
     @GetMapping("getUserSignContractUrl")
     public R getUserSignContractUrl(String taskId) {
         return baseService.getUserSignContractUrl(taskId);

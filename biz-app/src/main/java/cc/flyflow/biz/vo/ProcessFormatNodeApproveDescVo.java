@@ -3,8 +3,7 @@ package cc.flyflow.biz.vo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.common.constants.ApproveDescTypeEnum;
 import cc.flyflow.common.dto.flow.UploadValue;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,7 +18,8 @@ import java.util.List;
  * @description
  * @date 2023-08-10 10:15
  */
-@ApiModel(description = "节点审批描述对象")
+
+@Schema(description = "节点审批描述对象")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -28,52 +28,62 @@ public class ProcessFormatNodeApproveDescVo {
     /**
      * 评论内容
      */
-    @ApiModelProperty(value = "评论内容", position = 1)
+
+    @Schema(description = "评论内容")
     private String desc;
     /**
      * 评论类型 {@link   ApproveDescTypeEnum}
      */
-    @ApiModelProperty(value = "评论类型 {@link   ApproveDescTypeEnum}", position = 2)
+
+    @Schema(description = "评论类型 {@link   ApproveDescTypeEnum}")
     private String descType;
     /**
      * 是否是系统评论
      */
-    @ApiModelProperty(value = "是否是系统评论", position = 3)
+
+    @Schema(description = "是否是系统评论")
     private Boolean sys;
     /**
      * 评论类型字符串
      */
-    @ApiModelProperty(value = "评论类型字符串", position = 4)
+
+    @Schema(description = "评论类型字符串")
     private String descTypeStr;
     /**
      * 显示时间格式化字符串
      */
-    @ApiModelProperty(value = "显示时间格式化字符串", position = 5)
+
+    @Schema(description = "显示时间格式化字符串")
     private String showTimeStr;
     /**
      * 用户
      */
-    @ApiModelProperty(value = "用户", position = 6)
+
+    @Schema(description = "用户")
     private NodeFormatUserVo user;
     /**
      * 日期时间
      */
-    @ApiModelProperty(value = "日期时间", position = 7)
+
+    @Schema(description = "日期时间")
     private Date date;
 
     /**
      * 评论的文件
      */
-    @ApiModelProperty(value = "评论的文件", position = 8)
+
+    @Schema(description = "评论的文件")
     private List<UploadValue> approveFileList;
     /**
      *  评论的图片
      */
-    @ApiModelProperty(value = "评论的图片", position = 9)
+
+    @Schema(description = "评论的图片")
     private List<UploadValue> approveImageList;
     /**
      * 签字的url
      */
-    @ApiModelProperty(value = "签字的url", position = 10)
+
+    @Schema(description = "签字的url")
     private List<String> signUrlList;
 }

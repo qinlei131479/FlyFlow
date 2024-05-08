@@ -5,10 +5,8 @@ import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,7 +18,8 @@ import java.util.List;
 /**
  * 表单相关控制器
  */
-@Api(value = "form", tags = {"表单相关控制器"})
+
+@Tag(name = "表单相关控制器", description = "表单相关控制器")
 @RestController
 @RequestMapping(value = "form")
 public class FormController {
@@ -32,10 +31,11 @@ public class FormController {
      *
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "FormRemoteSelectOptionParamVo", name = "formRemoteSelectOptionParamVo", value = "", required = true)
-    })
-    @ApiOperation(value = "获取下拉选项", notes = "获取下拉选项", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "获取下拉选项", description = "获取下拉选项")
     @PostMapping("selectOptions")
     public R selectOptions(@RequestBody FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
 
@@ -48,10 +48,11 @@ public class FormController {
      * @param taskDto 参数
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "QueryFormListParamVo", name = "taskDto", value = "参数", required = true)
-    })
-    @ApiOperation(value = "获取表单数据", notes = "获取表单数据", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "获取表单数据", description = "获取表单数据")
     @PostMapping("getFormList")
     public R<List<FormItemVO>> getFormList(@RequestBody QueryFormListParamVo taskDto) {
         return formService.getFormList(taskDto);
@@ -63,10 +64,11 @@ public class FormController {
      * @param taskDto 参数
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "QueryFormListParamVo", name = "taskDto", value = "参数", required = true)
-    })
-    @ApiOperation(value = "获取表单详细数据", notes = "获取表单详细数据", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "获取表单详细数据", description = "获取表单详细数据")
     @PostMapping("getFormDetail")
     public R getFormDetail(@RequestBody QueryFormListParamVo taskDto) {
         return formService.getFormDetail(taskDto);
@@ -77,10 +79,11 @@ public class FormController {
      * @param taskDto
      * @return
      */
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "body", dataType = "QueryFormListParamVo", name = "taskDto", value = "", required = true)
-    })
-    @ApiOperation(value = "动态表单", notes = "动态表单", httpMethod = "POST")
+
+
+
+
+    @Operation(summary = "动态表单", description = "动态表单")
     @PostMapping("dynamicFormList")
     public R<?> dynamicFormList(@RequestBody QueryFormListParamVo taskDto) {
         return formService.dynamicFormList(taskDto);
