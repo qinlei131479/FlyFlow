@@ -24,15 +24,15 @@ public class SwaggerConfig {
         return new Docket(DocumentationType.SWAGGER_2)
                 .apiInfo(apiInfo())
                 .select()
-                .apis(RequestHandlerSelectors.basePackage("cc.flyflow.biz.controller"))
+                .apis(RequestHandlerSelectors.basePackage("cc.flyflow.web.controller"))
                 .paths(PathSelectors.any())
                 .build();
     }
 
     private ApiInfo apiInfo() {
         return new ApiInfoBuilder()
-                .title("FlyFlow BIZ API")
-                .description("FlyFlow 业务接口 API")
+                .title("FlyFlow API")
+                .description("FlyFlow接口API")
                 .version("0.0.1")
                 .build();
     }

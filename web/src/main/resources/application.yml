@@ -107,7 +107,7 @@ api:
 
 
 ko-time:
-  pointcut: execution(public * cc.flyflow.biz.controller.*.*(..))
+  pointcut: execution(public * cc.flyflow.web.controller.*.*(..))
   log-enable: false
   saver: redis
   data-prefix: kotime
