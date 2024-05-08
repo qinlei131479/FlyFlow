@@ -15,7 +15,7 @@ import org.apache.ibatis.annotations.Select;
  */
 public interface ProcessMapper extends BaseMapper<Process> {
 
-    @Select("select * from  `process` where flow_id=#{flowId}")
+    @Select("select * from  process where flow_id=#{flowId}")
     Process selectByFlowId(@Param("flowId") String flowId);
 
 }

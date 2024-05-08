@@ -2,7 +2,6 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.common.constants.ValidGroup;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,7 +23,6 @@ import javax.validation.constraints.NotNull;
 @Getter
 @Setter
 @Accessors(chain = true)
-@TableName("`process`")
 public class Process  extends BaseEntity {
 
 

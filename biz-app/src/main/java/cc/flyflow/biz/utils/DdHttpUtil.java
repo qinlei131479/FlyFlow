@@ -7,11 +7,11 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import org.springframework.core.env.Environment;
 
-public class DingTalkHttpUtil {
+public class DdHttpUtil {
 
     public static String getBaseUrl() {
         Environment environment = SpringUtil.getBean(Environment.class);
-        String bizUrl = environment.getProperty("dingtalk.url");
+        String bizUrl = environment.getProperty("dd.url");
         return bizUrl;
     }
 

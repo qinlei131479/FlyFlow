@@ -58,6 +58,7 @@ mybatis-plus:
       logic-delete-field: del_flag # 全局逻辑删除的实体字段名(since 3.3.0,配置后可以忽略不配置步骤2)
       logic-delete-value: 1 # 逻辑已删除值(默认为 1)
       logic-not-delete-value: 0 # 逻辑未删除值(默认为 0)
+      table-prefix: flyflow_
     enable-sql-runner: false
   mapper-locations: classpath:mapper/*.xml
   configuration:
@@ -89,10 +90,10 @@ sa-token:
   is-log: true
 
 ##钉钉模块访问路径
-dingtalk:
+dd:
   url: http://127.0.0.1:26860
 ##企微模块访问路径
-wxcp:
+qw:
   url: http://127.0.0.1:26861
 ##飞书模块访问路径
 fs:

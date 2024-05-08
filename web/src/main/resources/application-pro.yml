@@ -4,7 +4,7 @@ spring:
     port: 6379
     database: 13
   datasource:
-    url: jdbc:mysql://localhost:3306/flyflow_pro_biz?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/flyflow_pro?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: SD342Jf632JD^123
@@ -13,9 +13,7 @@ spring:
 logging:
   config: classpath:logback-pro.xml
 
-##核心模块访问路径
-core:
-  url: http://127.0.0.1:26858
+
 
 file:
   dir: /home/flyflow/static

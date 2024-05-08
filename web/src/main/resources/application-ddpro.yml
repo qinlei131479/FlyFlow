@@ -4,7 +4,7 @@ spring:
     port: 6379
     database: 7
   datasource:
-    url: jdbc:mysql://myserver:3306/flyflow_pro_biz_dd?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://myserver:3306/flyflow_pro_dd?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: 123456
@@ -30,7 +30,7 @@ sa-token:
 
 ##流程的数据api开关
 api:
-  ori: dingtalk
+  ori: dd
 server:
   port: 26869
 

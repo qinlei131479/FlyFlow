@@ -4,7 +4,7 @@ spring:
     port: 6379
     database: 6
   datasource:
-    url: jdbc:mysql://myserver:3306/flyflow_pro_biz_wxcp?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://myserver:3306/flyflow_pro_qw?useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: 123456
@@ -19,9 +19,6 @@ file:
   dir: /home/flyflow/static
   showUrl: http://qw.flyflow.cc/api/file/show
 
-##核心模块访问路径
-core:
-  url: http://127.0.0.1:26871
 
 sa-token:
   # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
@@ -30,7 +27,7 @@ sa-token:
 
 ##流程的数据api开关
 api:
-  ori: wxcp
+  ori: qw
 server:
   port: 26870
 

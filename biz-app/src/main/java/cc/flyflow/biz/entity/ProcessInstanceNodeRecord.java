@@ -1,7 +1,6 @@
 package cc.flyflow.biz.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -19,7 +18,6 @@ import java.util.Date;
 @Getter
 @Setter
 @Accessors(chain = true)
-@TableName("`process_instance_node_record`")
 public class ProcessInstanceNodeRecord extends BaseEntity {
 
 

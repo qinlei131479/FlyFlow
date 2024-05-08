@@ -5,11 +5,11 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;
 
-public class WxCpHttpUtil {
+public class QwHttpUtil {
 
     public static String getBaseUrl() {
         Environment environment = SpringUtil.getBean(Environment.class);
-        String bizUrl = environment.getProperty("wxcp.url");
+        String bizUrl = environment.getProperty("qw.url");
         return bizUrl;
     }
 

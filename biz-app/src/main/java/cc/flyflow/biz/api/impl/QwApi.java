@@ -1,7 +1,7 @@
 package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
-import cc.flyflow.biz.utils.WxCpHttpUtil;
+import cc.flyflow.biz.utils.QwHttpUtil;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
@@ -19,7 +19,7 @@ import java.util.Map;
  */
 @Service
 @Slf4j
-public class WxCpApi implements ApiStrategy, InitializingBean {
+public class QwApi implements ApiStrategy, InitializingBean {
 
 
     /**
@@ -42,7 +42,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
-        String post = WxCpHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
+        String post = QwHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
     }
@@ -54,7 +54,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
-        String post = WxCpHttpUtil.post(userQueryDto, "/user/queryUserList");
+        String post = QwHttpUtil.post(userQueryDto, "/user/queryUserList");
         PageResultDto<UserDto> data = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<UserDto>>>() {
         }).getData();
         return data;
@@ -68,7 +68,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> loadRoleIdListByUserId(String userId) {
-        String post = WxCpHttpUtil.get( "/user/loadRoleIdListByUserId?userId="+userId);
+        String post = QwHttpUtil.get( "/user/loadRoleIdListByUserId?userId="+userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
     }
@@ -80,7 +80,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<RoleDto> loadAllRole() {
-        String post = WxCpHttpUtil.get("/role/all");
+        String post = QwHttpUtil.get("/role/all");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<RoleDto>>>() {
         }).getData();
     }
@@ -92,7 +92,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> loadAllDept(String parentDeptId) {
-        String post = WxCpHttpUtil.get("/dept/all?deptId=" + (parentDeptId == null ? "" : parentDeptId));
+        String post = QwHttpUtil.get("/dept/all?deptId=" + (parentDeptId == null ? "" : parentDeptId));
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
         }).getData();
     }
@@ -105,7 +105,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserDto> loadUserByDept(String deptId) {
-        String post = WxCpHttpUtil.get("/user/loadUserByDept?deptId=" + deptId);
+        String post = QwHttpUtil.get("/user/loadUserByDept?deptId=" + deptId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserDto>>>() {
         }).getData();
     }
@@ -119,7 +119,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> getDeptList(List<String> deptIdList) {
-        String post = WxCpHttpUtil.post(deptIdList,"/dept/batchGet" );
+        String post = QwHttpUtil.post(deptIdList,"/dept/batchGet" );
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
         }).getData();
     }
@@ -132,7 +132,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public UserDto getUser(String userId) {
-        String post = WxCpHttpUtil.get("/user/one?userId=" + userId);
+        String post = QwHttpUtil.get("/user/one?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<UserDto>>() {
         }).getData();
     }
@@ -141,7 +141,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
 
     @Override
     public List<UserDto> searchUser(String name) {
-        String post = WxCpHttpUtil.get("/user/searchUser?name=" + name);
+        String post = QwHttpUtil.get("/user/searchUser?name=" + name);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserDto>>>() {
         }).getData();
     }
@@ -153,7 +153,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserFieldDto> queryUserFieldList() {
-        String post = WxCpHttpUtil.get("/userField/list");
+        String post = QwHttpUtil.get("/userField/list");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserFieldDto>>>() {
         }).getData();
     }
@@ -166,7 +166,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Map<String, String> queryUserFieldData(String userId) {
-        String post = WxCpHttpUtil.get("/userField/data?userId=" + userId);
+        String post = QwHttpUtil.get("/userField/data?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, String>>>() {
         }).getData();
     }
@@ -177,7 +177,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void loadRemoteData() {
-        WxCpHttpUtil.post(new HashMap<>(), "/base/loadRemoteData");
+        QwHttpUtil.post(new HashMap<>(), "/base/loadRemoteData");
     }
 
     /**
@@ -187,7 +187,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public LoginUrlDto getLoginUrl() {
-        String s = WxCpHttpUtil.get("/base/getLoginUrl");
+        String s = QwHttpUtil.get("/base/getLoginUrl");
         R<LoginUrlDto> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<LoginUrlDto>>() {
         });
         return r.getData();
@@ -201,7 +201,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Object getLoginParam(Map<String, Object> paramMap) {
-        String s = WxCpHttpUtil.post(paramMap,"/base/getLoginParam");
+        String s = QwHttpUtil.post(paramMap,"/base/getLoginParam");
         R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
         });
         return r.getData();
@@ -215,7 +215,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
     @Override
     public void sendMsg(MessageDto messageDto) {
 
-        WxCpHttpUtil.post(messageDto,"/message/send");
+        QwHttpUtil.post(messageDto,"/message/send");
     }
 
     /**
@@ -228,7 +228,7 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
     @Override
     public String getUserIdByToken(String token) {
 
-        String s = WxCpHttpUtil.get("/user/getUserIdByCode?authCode=" + token);
+        String s = QwHttpUtil.get("/user/getUserIdByCode?authCode=" + token);
         R<String> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
         });
 
@@ -237,6 +237,6 @@ public class WxCpApi implements ApiStrategy, InitializingBean {
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet("wxcp");
+        afterPropertiesSet("qw");
     }
 }
