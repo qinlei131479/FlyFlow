@@ -19,6 +19,7 @@ import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -422,7 +423,7 @@ public class RemoteServiceImpl implements IRemoteService {
         entity.setStatus(ProcessInstanceRecordStatusEnum.JXZ.getCode());
         String processStr = process.getProcess();
         Node node = JsonUtil.parseObject(processStr, Node.class);
-        //NodeUtil.addEndNode(node);
+        NodeUtil.addEndNode(node);
         entity.setProcess(JsonUtil.toJSONString(node));
 
         processInstanceRecordService.save(entity);

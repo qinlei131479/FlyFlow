@@ -87,9 +87,7 @@ sa-token:
   token-style: uuid
   # 是否输出操作日志
   is-log: true
-##核心模块访问路径
-core:
-  url: http://127.0.0.1:26859
+
 ##钉钉模块访问路径
 dingtalk:
   url: http://127.0.0.1:26860
@@ -131,14 +129,5 @@ login:
 node:
   data:
     store: remoteDateStore
-biz:
-  url: http://127.0.0.1:26859
 
-flowable:
-  datasource:
-    type: com.zaxxer.hikari.HikariDataSource
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3307/flyflow_pro_biz?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
-    username: root
-    password: 123456
 
