@@ -1,4 +1,4 @@
-package cc.flyflow.biz.config;
+package cc.flyflow.web.config;
 
 import cc.flyflow.common.utils.ReflectionsCache;
 import lombok.extern.slf4j.Slf4j;

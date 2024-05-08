@@ -1,4 +1,4 @@
-package cc.flyflow.biz.config;
+package cc.flyflow.web.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

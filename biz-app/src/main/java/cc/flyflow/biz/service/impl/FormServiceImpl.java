@@ -1,7 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.config.exception.BusinessException;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.service.*;
@@ -21,6 +20,7 @@ import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;

@@ -35,7 +35,14 @@
             <version>4.3.0</version>
         </dependency>
 
-<!--        &lt;!&ndash; swagger &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>com.github.xiaoymin</groupId>-->
+<!--            <artifactId>knife4j-openapi3-spring-boot-starter</artifactId>-->
+<!--            <version>4.4.0</version>-->
+<!--        </dependency>-->
+
+
+        <!--        &lt;!&ndash; swagger &ndash;&gt;-->
 <!--        <dependency>-->
 <!--            &lt;!&ndash;检测spring的web请求信息，生成检测结果（json格式） &ndash;&gt;-->
 <!--            <groupId>io.springfox</groupId>-->

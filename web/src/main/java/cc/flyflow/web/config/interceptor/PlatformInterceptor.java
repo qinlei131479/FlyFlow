@@ -1,4 +1,4 @@
-package cc.flyflow.biz.config.interceptor;
+package cc.flyflow.web.config.interceptor;
 
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;

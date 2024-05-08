@@ -1,11 +1,11 @@
-package cc.flyflow.biz.config.interceptor;
+package cc.flyflow.web.config.interceptor;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.config.exception.ResultCode;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.exception.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;
@@ -82,7 +82,12 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         "/file/show/*/*",
                         "/file/show/*",
                         "/koTime",
-                        "/koTime/*"
+                        "/koTime/*",
+                        "/doc.html",
+                        "/webjars/*",
+                        "/webjars/*/*",
+                        "/favicon.ico",
+                        "/swagger-resources"
                 )
         ;
 

@@ -1,4 +1,4 @@
-package cc.flyflow.biz.config;
+package cc.flyflow.web.config;
 
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;

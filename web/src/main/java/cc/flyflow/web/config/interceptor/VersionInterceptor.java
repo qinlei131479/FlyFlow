@@ -1,8 +1,8 @@
-package cc.flyflow.biz.config.interceptor;
+package cc.flyflow.web.config.interceptor;
 
-import cc.flyflow.biz.config.exception.BusinessException;
-import cc.flyflow.biz.config.exception.ResultCode;
 import cc.flyflow.biz.constants.SystemConstants;
+import cc.flyflow.common.exception.BusinessException;
+import cc.flyflow.common.exception.ResultCode;
 import cn.hutool.cache.CacheUtil;
 import cn.hutool.cache.impl.TimedCache;
 import cn.hutool.core.comparator.VersionComparator;

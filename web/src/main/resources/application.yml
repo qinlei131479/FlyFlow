@@ -15,10 +15,10 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
   application:
-    name: flyflow-biz
+    name: flyflow
   datasource:
     ##数据库地址
-    url: jdbc:mysql://localhost:3307/flyflow_pro_biz?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3307/flyflow_pro?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     ##数据库账号
     username: root
@@ -131,3 +131,16 @@ node:
     store: remoteDateStore
 
 
+knife4j:
+  enable: true
+  openapi:
+    title: FlyFlow API
+    concat: 小哥
+    url: https://www.flyflow.cc
+    version: v4.0
+    group:
+      test1:
+        group-name: 分组名称
+        api-rule: package
+        api-rule-resources:
+          - cc.flyflow.web.controller

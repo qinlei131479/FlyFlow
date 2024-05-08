@@ -1,4 +1,4 @@
-package cc.flyflow.biz.config.exception;
+package cc.flyflow.common.exception;
 
 import lombok.Getter;
 

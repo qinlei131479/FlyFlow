@@ -1,4 +1,4 @@
-package cc.flyflow.biz.config;
+package cc.flyflow.web.config;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
