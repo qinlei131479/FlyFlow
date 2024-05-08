@@ -72,6 +72,19 @@ file:
   ##静态文件访问路径
   showUrl: http://127.0.0.1:${server.port}/file/show
 
+#  不需要表单引擎 idm引擎
+flowable:
+  common:
+    app:
+      idm-url: /a.html
+      idm-admin:
+        user: a
+        password: a
+  form:
+    enabled: false
+  idm:
+    enabled: false
+  async-executor-activate: true
 
 sa-token:
   # token名称 (同时也是cookie名称)
