@@ -377,7 +377,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
                     //判断部门交集
-                    List<String> userDeptIdList = deptUserService.queryDeptIdList(user.getId());
+                    List<String> userDeptIdList = user.getDeptIdList();
                     existMap.put(process.getId(), !CollUtil.intersection(userDeptIdList, deptIdSet).isEmpty());
 
 
