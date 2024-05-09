@@ -35,8 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import static cc.flyflow.common.constants.ProcessInstanceConstant.MERGE_GATEWAY_FLAG;
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE;
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.SUB_PROCESS_STARTER_NODE;
+import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
 
 /**
  * 模型工具类 处理模型构建相关的
@@ -440,9 +439,7 @@ public class ModelUtil {
 
 
             UserTask userTask = buildUserTask(rootUserTask, node.getId(), createListener);
-//            userTask.setSkipExpression("${expressionHandler.isAllNull(rootReject)}");
-            String exp = StrUtil.format("expressionHandler.isAllNotTrue(execution,\"{}\",\"{}\")", REJECT_TO_STARTER_NODE,
-                    SUB_PROCESS_STARTER_NODE);
+            String exp = StrUtil.format("expressionHandler.skipRootNode(execution)");
 
             userTask.setSkipExpression(StrUtil.format("${{}}", exp));
 
@@ -1117,6 +1114,33 @@ public class ModelUtil {
             List<FormMappingData> pcFormList = subProcessNode.getPcFormList();
 
 
+            {
+                //传递是否自动跳过发起人节点
+
+
+                ExtensionElement e = new ExtensionElement();
+                e.setName("flowable:in");
+                HashMap<String, List<ExtensionAttribute>> attributes = new HashMap<>();
+
+                ArrayList<ExtensionAttribute> value1 = new ArrayList<>();
+                {
+                    ExtensionAttribute e1 = new ExtensionAttribute();
+                    e1.setName("target");
+                    e1.setValue(SUB_PROCESS_AUTO_SKIP_ROOT_NODE);
+                    value1.add(e1);
+                }
+                {
+                    ExtensionAttribute e1 = new ExtensionAttribute();
+                    e1.setName("sourceExpression");
+                    e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,7," +
+                                    "\"{}\")}",
+                           "", subProcessNode.getAutoSkipRootNode()));
+                    value1.add(e1);
+                }
+                attributes.put(IdUtil.fastSimpleUUID(), value1);
+                e.setAttributes(attributes);
+                value.add(e);
+            }
             //主流程向子流程传递变量
             if (CollUtil.isNotEmpty(pcFormList)) {
                 for (FormMappingData formMappingData : pcFormList) {

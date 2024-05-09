@@ -151,6 +151,9 @@ public class ProcessInstanceConstant {
         public static final String REJECT_TO_STARTER_NODE = "rootReject";
         //是否子流程发起人处理发起人数据
         public static final String SUB_PROCESS_STARTER_NODE = "subProcessStartHandle";
+        //子流程是否配置了跳过发起人节点
+        public static final String SUB_PROCESS_AUTO_SKIP_ROOT_NODE = "subProcessAutoSkipRootNode";
+
         // 支持自动跳过
         public static final String ENABLE_SKIP_EXPRESSION = "_ACTIVITI_SKIP_EXPRESSION_ENABLED";
 

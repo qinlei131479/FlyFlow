@@ -27,6 +27,12 @@ public class SubProcessNode extends Node {
     @Schema(description = "子流程发起人值")
     private String starterValue;
     /**
+     * 是否自动跳过子流程发起人节点
+     */
+    @Schema(description = "是否自动跳过子流程发起人节点")
+    private Boolean autoSkipRootNode=false;
+
+    /**
      * 父子流程传递映射
      */
 

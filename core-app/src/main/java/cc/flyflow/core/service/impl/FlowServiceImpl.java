@@ -1,19 +1,19 @@
 package cc.flyflow.core.service.impl;
 
 import cc.flyflow.common.dto.*;
-import cc.flyflow.common.service.core.IFlowService;
-import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.RandomUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.flow.HttpSetting;
+import cc.flyflow.common.service.core.IFlowService;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.core.utils.ModelUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
@@ -38,8 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.ENABLE_SKIP_EXPRESSION;
 
 /**
  * @author Huijun Zhao
@@ -109,8 +107,6 @@ public class FlowServiceImpl implements IFlowService {
         }
         Authentication.setAuthenticatedUserId(processInstanceParamDto.getStartUserId());
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
-        //支持自动跳过
-        paramMap.put(ENABLE_SKIP_EXPRESSION, true);
 
 
         ProcessInstance processInstance = runtimeService.startProcessInstanceByKeyAndTenantId(flowId,
