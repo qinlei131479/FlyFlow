@@ -1,4 +1,4 @@
-package cc.flyflow.web.config;
+package cc.flyflow.biz.config;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
