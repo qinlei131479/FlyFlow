@@ -361,6 +361,12 @@ public class ModelUtil {
 
             flowElementList.add(buildTriggerNode(node));
         }
+        //编辑数据
+        if (node.getType() == NodeTypeEnum.EDIT_DATA.getValue().intValue()) {
+
+
+            flowElementList.add(buildEditDataNode(node));
+        }
         //异步触发器
         if (node.getType() == NodeTypeEnum.ASYN_TRIGGER.getValue().intValue()) {
 
@@ -902,6 +908,24 @@ public class ModelUtil {
 
         }
         serviceTask.addExtensionElement(e);
+
+        return serviceTask;
+    }
+    /**
+     * 创建编辑数据节点
+     *
+     * @param node
+     * @return
+     */
+    private static FlowElement buildEditDataNode(Node node) {
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(node.getId());
+        serviceTask.setName(node.getNodeName());
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(EditDataServiceTask.class.getCanonicalName());
+        serviceTask.setAsynchronous(false);
+
 
         return serviceTask;
     }

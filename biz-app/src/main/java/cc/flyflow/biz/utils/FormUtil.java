@@ -231,6 +231,23 @@ public class FormUtil {
             return;
         }
 
+        handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1);
+
+        if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
+            //
+            Object value = formItemVO.getProps().getValue();
+            List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                    new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                    });
+            formItemVO.getProps().setValue(lists);
+        }
+
+        //处理值
+        FormUtil.handFormMarkBlank(formItemVO);
+    }
+
+    public static void handlyDynamicConfigData(FormItemVO formItemVO, String processInstanceId,
+                                          Map<String, Object> paramMap, List<FormItemVO.DynamicFormConfig> dynamicFormConfig1) {
         //处理条件是否匹配
         for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
             if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
@@ -289,18 +306,6 @@ public class FormUtil {
             }
 
         }
-
-        if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
-            //
-            Object value = formItemVO.getProps().getValue();
-            List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                    new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-                    });
-            formItemVO.getProps().setValue(lists);
-        }
-
-        //处理值
-        FormUtil.handFormMarkBlank(formItemVO);
     }
 
 

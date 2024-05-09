@@ -138,6 +138,12 @@ public class FormItemVO {
             private Object value;
 
             /**
+             * 表单id
+             */
+            @Schema(description = "表单id")
+            private String formId;
+
+            /**
              * 配置条件
              */
 
