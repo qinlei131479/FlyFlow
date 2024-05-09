@@ -7,7 +7,6 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.DbUtil;
 import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
@@ -458,7 +457,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @param uniqueId 流程唯一id
      * @return
      */
-    @Transactional
     @Override
     public R clear(String uniqueId) {
 
@@ -493,7 +491,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         String userId = StpUtil.getLoginIdAsString();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
         //删除报表
-        DbUtil.dropTable(uniqueId);
+       // DbUtil.dropTable(uniqueId);
 
 
         //清理flowable
