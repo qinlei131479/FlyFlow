@@ -367,6 +367,12 @@ public class ModelUtil {
 
             flowElementList.add(buildEditDataNode(node));
         }
+        //删除数据
+        if (node.getType() == NodeTypeEnum.DEL_DATA.getValue().intValue()) {
+
+
+            flowElementList.add(buildDelDataNode(node));
+        }
         //异步触发器
         if (node.getType() == NodeTypeEnum.ASYN_TRIGGER.getValue().intValue()) {
 
@@ -924,6 +930,24 @@ public class ModelUtil {
         serviceTask.setName(node.getNodeName());
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(EditDataServiceTask.class.getCanonicalName());
+        serviceTask.setAsynchronous(false);
+
+
+        return serviceTask;
+    }
+    /**
+     * 创建删除数据节点
+     *
+     * @param node
+     * @return
+     */
+    private static FlowElement buildDelDataNode(Node node) {
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(node.getId());
+        serviceTask.setName(node.getNodeName());
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(DelDataServiceTask.class.getCanonicalName());
         serviceTask.setAsynchronous(false);
 
 
