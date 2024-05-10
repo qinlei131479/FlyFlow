@@ -109,4 +109,12 @@ public class Node implements Cloneable, Serializable {
     @Schema(description = "在渲染流程节点显示是，如果是true表示被标记了 不能再次被标记，即使没有执行id")
     private boolean remarkedAtNodeShow = false;
 
+
+
+    //以下几个字段 是配置logicflow流程图使用的 非业务字段
+    private Integer xPosition;
+    private Integer yPosition;
+    private Integer containBranchNum;
+    private Integer containNodeNum;
+
 }

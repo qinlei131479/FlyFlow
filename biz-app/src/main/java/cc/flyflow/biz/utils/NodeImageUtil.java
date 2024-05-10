@@ -1,17 +1,24 @@
 package cc.flyflow.biz.utils;
 
+import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
+import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
+import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
+import cc.flyflow.biz.vo.NodeLinkDto;
+import cc.flyflow.biz.vo.node.NodeImageVO;
+import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.Refuse;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.EmptyNode;
+import cc.flyflow.common.dto.flow.node.GatewayNode;
+import cc.flyflow.common.dto.flow.node.RouteNode;
+import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
-import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
-import cc.flyflow.biz.vo.node.NodeImageVO;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.utils.NodeUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -40,7 +47,8 @@ public class NodeImageUtil {
 
         Integer type = node.getType();
         if (NodeTypeEnum.getByValue(type).getBranch()) {
-            List<Node> conditionNodes = node.getConditionNodes();
+            GatewayNode gatewayNode= (GatewayNode) node;
+            List<Node> conditionNodes = gatewayNode.getConditionNodes();
             for (Node conditionNode : conditionNodes) {
                 addMergeGatewayNode(conditionNode.getChildNode());
             }
@@ -80,7 +88,11 @@ public class NodeImageUtil {
         List<NodeImageVO.Edge> edges = new ArrayList<>();
         for (NodeLinkDto nodeLinkDto : nodeLinkDtoList) {
             NodeImageVO.Edge edge =
-                    NodeImageVO.Edge.builder().sourceNodeId(nodeLinkDto.getPrevNodeId()).targetNodeId(nodeLinkDto.getNextNodeId()).type("polyline").build();
+                    NodeImageVO.Edge.builder().sourceNodeId(nodeLinkDto.getPrevNodeId())
+                            .targetNodeId(nodeLinkDto.getNextNodeId())
+                            .text(nodeLinkDto.getText())
+                            .properties(nodeLinkDto.getProperties())
+                            .type("process").build();
             edges.add(edge);
         }
 
@@ -88,9 +100,10 @@ public class NodeImageUtil {
         //获取所有执行的节点
         List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(NodeStatusEnum.JXZ.getCode(),
-                        NodeStatusEnum.YJS.getCode(),
-                        NodeStatusEnum.YCX.getCode()
+                .in(ProcessInstanceNodeRecord::getStatus,
+                        CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getCode(),
+                                ProcessInstanceNodeRecordStatusEnum.YJS.getCode(),
+                                ProcessInstanceNodeRecordStatusEnum.YCX.getCode()
                 ))
                 .list();
 
@@ -110,8 +123,8 @@ public class NodeImageUtil {
                 .filter(w ->
                         StrUtil.equals(w.getNodeId(), node.getId())
                                 ||
-                                (StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.STARTER)
-                                        && w.getNodeId().startsWith(ProcessInstanceConstant.VariableKey.STARTER)
+                                (StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.START_NODE)
+                                        && w.getNodeId().startsWith(ProcessInstanceConstant.VariableKey.START_NODE)
                                 )
                 ).sorted(new Comparator<ProcessInstanceNodeRecord>() {
                     @Override
@@ -121,14 +134,14 @@ public class NodeImageUtil {
                         return l1 > l2 ? 1 : -1;
                     }
                 }).collect(Collectors.toList());
-        int status = NodeStatusEnum.WKS.getCode();
+        int status = ProcessInstanceNodeRecordStatusEnum.WKS.getCode();
         if (!runNodeList.isEmpty()) {
             status = runNodeList.get(0).getStatus();
         }
 
 
         NodeImageVO.Node imageVO = NodeImageVO.Node.builder()
-                .text(node.getNodeName())
+                .text(node instanceof EmptyNode?node.getPlaceHolder(): node.getNodeName())
                 .id(node.getId())
                 .type("cxygzlRect")
                 .x(node.getXPosition())
@@ -150,7 +163,9 @@ public class NodeImageUtil {
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
 
-            List<Node> conditionNodes = node.getConditionNodes();
+            GatewayNode gatewayNode= (GatewayNode) node;
+
+            List<Node> conditionNodes = gatewayNode.getConditionNodes();
             for (Node conditionNode : conditionNodes) {
                 List<NodeImageVO.Node> nodeShowList = getNodeShowList(conditionNode, processNodeRecordList);
                 list.addAll(nodeShowList);
@@ -175,8 +190,9 @@ public class NodeImageUtil {
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode= (GatewayNode) node;
 
-            List<Node> conditionNodes = node.getConditionNodes();
+            List<Node> conditionNodes = gatewayNode.getConditionNodes();
 
             int max = 1;
 
@@ -245,7 +261,9 @@ public class NodeImageUtil {
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
 
-            List<Node> conditionNodes = node.getConditionNodes();
+            GatewayNode gatewayNode= (GatewayNode) node;
+
+            List<Node> conditionNodes = gatewayNode.getConditionNodes();
 
             for (Node conditionNode : conditionNodes) {
 
@@ -270,7 +288,11 @@ public class NodeImageUtil {
         if (NodeTypeEnum.getByValue(type).getBranch()) {
             int maxNum = 0;
             int maxBranchNum = 0;
-            List<Node> conditionNodes = node.getConditionNodes();
+
+            GatewayNode gatewayNode= (GatewayNode) node;
+
+
+            List<Node> conditionNodes = gatewayNode.getConditionNodes();
             for (Node conditionNode : conditionNodes) {
 
 
@@ -321,7 +343,10 @@ public class NodeImageUtil {
 
         if (type.intValue() == NodeTypeEnum.ROUTE.getValue()) {
             //路由分支
-            List<Node> routeList = node.getList();
+
+            RouteNode routeNode= (RouteNode) node;
+
+            List<EmptyNode> routeList = routeNode.getList();
 //            for (Node n : routeList) {
 //                NodeLinkDto build = NodeLinkDto.builder()
 //                        .prevId(node.getTempId())
@@ -359,10 +384,36 @@ public class NodeImageUtil {
                         .build();
                 list.add(build);
             }
+            if(node instanceof ApproveNode){
+                //添加拒绝之后的驳回连线
+                ApproveNode approveNode= (ApproveNode) node;
+                Refuse refuse = approveNode.getRefuse();
+                if(refuse!=null){
+                    String handler = refuse.getHandler();
+                    if (StrUtil.equals(handler, ProcessInstanceConstant.UserTaskRefuseHandler.TO_NODE)) {
+                       String targetKey = refuse.getNodeId();
+                       if(StrUtil.startWith(targetKey,ProcessInstanceConstant.VariableKey.START_NODE)){
+                           targetKey=ProcessInstanceConstant.VariableKey.START_NODE;
+                       }
+                        NodeLinkDto build = NodeLinkDto.builder()
+                                .prevId(node.getTempId())
+                                .prevNodeId(node.getId())
+                                .prevName(node.getNodeName())
+                                .nextId(targetKey)
+                                .nextNodeId(targetKey)
+                                .text("拒绝")
+                                .properties(Dict.create().set("refuse",true))
+                                .build();
+                        list.add(build);
+                    }
+                }
+            }
         } else {
 
+            GatewayNode gatewayNode= (GatewayNode) node;
+
             //条件分支
-            List<Node> branchs = node.getConditionNodes();
+            List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 // Node children = branch.getChildNode();
 
@@ -374,6 +425,7 @@ public class NodeImageUtil {
                         .nextId(branch.getTempId())
                         .nextNodeId(branch.getId())
                         .nextName(branch.getNodeName())
+                        .text(branch.getPlaceHolder())
                         .build();
                 list.add(build);
 

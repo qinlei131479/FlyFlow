@@ -1,6 +1,7 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
+import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.common.dto.*;
 
 /**
@@ -69,6 +70,13 @@ public interface IProcessInstanceService  {
      * @return
      */
     R showImg(String procInsId);
+
+    /**
+     * 显示logicflow流程图
+     * @param procInsId
+     * @return
+     */
+    R<NodeImageVO> showLogicFlowImage(String procInsId);
 
 
 

@@ -53,6 +53,10 @@ public class NodeImageVO   {
         private String targetNodeId;
 
         private String type="polyline";
+
+        private String text;
+
+        private Object properties;
     }
 
 }

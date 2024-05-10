@@ -12,6 +12,7 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.FormUtil;
+import cc.flyflow.biz.utils.NodeImageUtil;
 import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
@@ -467,10 +468,16 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     }
 
 
-    public R showLogicFlowImage(String procInsId){
+    /**
+     * logicflow的流程图
+     *
+     * @param procInsId 流程实例id
+     * @return
+     */
+    public R<NodeImageVO> showLogicFlowImage(String procInsId) {
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, procInsId).one();
         String flowId = processInstanceRecord.getFlowId();
-       Process process = processService.getByFlowId(flowId);
+        Process process = processService.getByFlowId(flowId);
         String content = process.getProcess();
         Node node = JsonUtil.parseObject(content, Node.class);
         NodeUtil.addEndNode(node);

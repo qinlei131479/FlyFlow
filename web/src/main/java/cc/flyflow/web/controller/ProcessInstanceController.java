@@ -146,6 +146,13 @@ public class ProcessInstanceController {
      */
 
 
+    @Operation(summary = "显示logicflow流程图", description = "显示logicflow流程图")
+    @SneakyThrows
+    @GetMapping("showLogicFlowImage")
+    public R<NodeImageVO> showLogicFlowImage(String procInsId) {
+        return processInstanceService.showLogicFlowImage(procInsId);
+    }
+
     @Operation(summary = "显示流程图", description = "显示流程图")
     @SneakyThrows
     @GetMapping("showImg")
