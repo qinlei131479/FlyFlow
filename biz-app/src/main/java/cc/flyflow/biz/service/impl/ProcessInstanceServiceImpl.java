@@ -26,6 +26,7 @@ import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -465,6 +466,20 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         return R.success(record);
     }
 
+
+    public R showLogicFlowImage(String procInsId){
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, procInsId).one();
+        String flowId = processInstanceRecord.getFlowId();
+       Process process = processService.getByFlowId(flowId);
+        String content = process.getProcess();
+        Node node = JsonUtil.parseObject(content, Node.class);
+        NodeUtil.addEndNode(node);
+
+
+        NodeImageVO imageVO = NodeImageUtil.initPosition(node, procInsId);
+
+        return R.success(imageVO);
+    }
 
     /**
      * 显示流程实例图片
