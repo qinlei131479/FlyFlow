@@ -2,74 +2,70 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.entity.Menu;
 import cn.hutool.core.collection.CollUtil;
-import cc.flyflow.common.dto.third.DeptDto;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class DataUtil {
-
     /**
-     * 转换秒为时分秒的形式
-     *
-     * @param seconds 待转换的秒
+     * 判断直线是否相交矩形
+     * @param linePointX1
+     * @param linePointY1
+     * @param linePointX2
+     * @param linePointY2
+     * @param rectangleLeftTopX
+     * @param rectangleLeftTopY
+     * @param rectangleRightBottomX
+     * @param rectangleRightBottomY
      * @return
      */
-    public static String getDate(Integer seconds) {
-        if(seconds==null){
-            return null;
+    public static boolean isLineIntersectRectangle(double linePointX1,
+                                                    double linePointY1,
+                                                    double linePointX2,
+                                                    double linePointY2,
+                                                    double rectangleLeftTopX,
+                                                    double rectangleLeftTopY,
+                                                    double rectangleRightBottomX,
+                                                    double rectangleRightBottomY) {
+        double lineHeight = linePointY1 - linePointY2;
+        double lineWidth = linePointX2 - linePointX1;
+        double t1 = lineHeight * rectangleLeftTopX + lineWidth * rectangleLeftTopY;
+        double t2 = lineHeight * rectangleRightBottomX + lineWidth * rectangleRightBottomY;
+        double t3 = lineHeight * rectangleLeftTopX + lineWidth * rectangleRightBottomY;
+        double t4 = lineHeight * rectangleRightBottomX + lineWidth * rectangleLeftTopY;
+        double c = linePointX1 * linePointY2 - linePointX2 * linePointY1;
+        if ((t1 + c >= 0 && t2 + c <= 0)
+                || (t1 + c <= 0 && t2 + c >= 0)
+                || (t3 + c >= 0 && t4 + c <= 0)
+                || (t3 + c <= 0 && t4 + c >= 0)) {
+            if (rectangleLeftTopX > rectangleRightBottomX) {
+                double temp = rectangleLeftTopX;
+                rectangleLeftTopX = rectangleRightBottomX;
+                rectangleRightBottomX = temp;
+            }
+
+            if (rectangleLeftTopY < rectangleRightBottomY) {
+                double temp1 = rectangleLeftTopY;
+                rectangleLeftTopY = rectangleRightBottomY;
+                rectangleRightBottomY = temp1;
+            }
+
+            if ((linePointX1 < rectangleLeftTopX && linePointX2 < rectangleLeftTopX)
+                    || (linePointX1 > rectangleRightBottomX && linePointX2 > rectangleRightBottomX)
+                    || (linePointY1 > rectangleLeftTopY && linePointY2 > rectangleLeftTopY)
+                    || (linePointY1 < rectangleRightBottomY && linePointY2 < rectangleRightBottomY)) {
+                return false;
+            } else {
+                return true;
+            }
+        } else {
+            return false;
         }
-        int h = seconds / 3600;
-        int m = (seconds % 3600) / 60;
-        int s = (seconds % 3600) % 60;
-        return h + ":" + m + ":" + s ;
     }
 
-    /**
-     * 根据当前部门id，向上查找所有的部门
-     *
-     * @param deptId
-     * @param allDeptList
-     * @return 返回包括自己部门在内的所有父级部门
-     */
-    public static List<DeptDto> selectParentByDept(String deptId, List<DeptDto> allDeptList) {
-        List<DeptDto> list=new ArrayList<>();
-        DeptDto dept = allDeptList.stream().filter(w -> w.getId().equals(deptId)).findAny().orElse(null);
-        if (dept == null || dept.getParentId() == null) {
-            return list;
-        }
-        String parentId = dept.getParentId();
-        List<DeptDto> depts = selectParentByDept(parentId, allDeptList);
-        list.add(dept);
-        list.addAll(depts);
-        return list;
 
-    }
 
-    /**
-     * 根据当前部门id，向下查找所有的部门
-     *
-     * @param deptId
-     * @param allDeptList
-     * @return 返回包括自己部门在内的所有子级部门
-     */
-    public static List<DeptDto> selectChildrenByDept(String deptId, List<DeptDto> allDeptList) {
-        List<DeptDto> list=new ArrayList<>();
-        list.add(allDeptList.stream().filter(w->w.getId().equals(deptId)).findFirst().get());
-
-        List<DeptDto> collect =
-                allDeptList.stream().filter(w -> w.getParentId().equals(deptId)).collect(Collectors.toList());
-        if (CollUtil.isEmpty(collect)) {
-            return list;
-        }
-        for (DeptDto dept : collect) {
-            List<DeptDto> depts = selectChildrenByDept(dept.getId(), allDeptList);
-            list.addAll(depts);
-        }
-        return list;
-
-    }
     /**
      * 根据当前菜单id，向下查找所有的菜单
      *

@@ -10,9 +10,7 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.FormUtil;
-import cc.flyflow.biz.utils.NodeImageUtil;
 import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
@@ -483,7 +481,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         NodeUtil.addEndNode(node);
 
 
-        NodeImageVO imageVO = NodeImageUtil.initPosition(node, procInsId);
+        NodeImageVO imageVO = com.cxygzl.biz.utils.NodeImageUtil.initPosition(node, procInsId);
 
         return R.success(imageVO);
     }
@@ -826,7 +824,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set("审批结果", result == null ? "" : (IBaseEnum.getLabelByValue(result, ApproveResultEnum.class)))
                 .set("发起时间", processInstanceRecord.getCreateTime())
                 .set("完成时间", endTime)
-                .set("耗时", DataUtil.getDate(duration))
+                .set("耗时", cc.flyflow.common.utils.DateUtil.getDate(duration))
                 .set("发起人UserID", user.getId())
                 .set("发起人姓名", user.getName())
                 .set("发起人部门", deptName)

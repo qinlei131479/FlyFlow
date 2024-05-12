@@ -6,7 +6,7 @@ import cc.flyflow.biz.entity.DeptLeader;
 import cc.flyflow.biz.mapper.DeptMapper;
 import cc.flyflow.biz.service.IDeptLeaderService;
 import cc.flyflow.biz.service.IDeptService;
-import cc.flyflow.biz.utils.DataUtil;
+import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -58,7 +58,7 @@ public class DeptServiceImpl extends MPJBaseServiceImpl<DeptMapper, Dept> implem
     public R updateDept(DeptVO deptVO) {
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
 
-        List<DeptDto> deptList = DataUtil.selectChildrenByDept(String.valueOf(deptVO.getId()), allDept);
+        List<DeptDto> deptList = DeptUtil.selectChildrenByDept(String.valueOf(deptVO.getId()), allDept);
 
 
         boolean b = deptList.stream().anyMatch(w -> w.getId().equals(deptVO.getParentId()));

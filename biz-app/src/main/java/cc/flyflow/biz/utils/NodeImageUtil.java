@@ -1,8 +1,9 @@
-package cc.flyflow.biz.utils;
+package com.cxygzl.biz.utils;
 
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
+import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.vo.NodeLinkDto;
 import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.common.constants.NodeTypeEnum;
@@ -47,7 +48,7 @@ public class NodeImageUtil {
 
         Integer type = node.getType();
         if (NodeTypeEnum.getByValue(type).getBranch()) {
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
             List<Node> conditionNodes = gatewayNode.getConditionNodes();
             for (Node conditionNode : conditionNodes) {
                 addMergeGatewayNode(conditionNode.getChildNode());
@@ -84,17 +85,6 @@ public class NodeImageUtil {
         //初始化Y坐标
         initYPosition(node, 200);
 
-        List<NodeLinkDto> nodeLinkDtoList = buildLinkList(node, null, true);
-        List<NodeImageVO.Edge> edges = new ArrayList<>();
-        for (NodeLinkDto nodeLinkDto : nodeLinkDtoList) {
-            NodeImageVO.Edge edge =
-                    NodeImageVO.Edge.builder().sourceNodeId(nodeLinkDto.getPrevNodeId())
-                            .targetNodeId(nodeLinkDto.getNextNodeId())
-                            .text(nodeLinkDto.getText())
-                            .properties(nodeLinkDto.getProperties())
-                            .type("process").build();
-            edges.add(edge);
-        }
 
         IProcessInstanceNodeRecordService processNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
         //获取所有执行的节点
@@ -104,12 +94,273 @@ public class NodeImageUtil {
                         CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getCode(),
                                 ProcessInstanceNodeRecordStatusEnum.YJS.getCode(),
                                 ProcessInstanceNodeRecordStatusEnum.YCX.getCode()
-                ))
+                        ))
                 .list();
 
 
         List<NodeImageVO.Node> nodeShowList = getNodeShowList(node, processNodeRecordList);
+
+        List<NodeLinkDto> nodeLinkDtoList = buildLinkList(node, null, true);
+        List<NodeImageVO.Edge> edges = new ArrayList<>();
+        for (NodeLinkDto nodeLinkDto : nodeLinkDtoList) {
+            NodeImageVO.Edge edge =
+                    NodeImageVO.Edge.builder().sourceNodeId(nodeLinkDto.getPrevNodeId())
+                            .targetNodeId(nodeLinkDto.getNextNodeId())
+                            .text(nodeLinkDto.getText())
+                            .properties(nodeLinkDto.getProperties())
+                            .type("process").build();
+            String sourceNodeId = edge.getSourceNodeId();
+            String targetNodeId = edge.getTargetNodeId();
+            NodeImageVO.Node sourceNode = nodeShowList.stream().filter(w -> w.getId().equals(sourceNodeId)).findFirst().get();
+            NodeImageVO.Node targetNode =
+                    nodeShowList.stream().filter(w -> w.getId().equals(targetNodeId)).findFirst().get();
+
+            {
+                buildLinkPoint(sourceNode, targetNode, edge, nodeShowList);
+
+
+            }
+
+            edges.add(edge);
+        }
+
+
         return NodeImageVO.builder().nodes(nodeShowList).edges(edges).build();
+    }
+
+    private static void buildLinkPoint(NodeImageVO.Node sourceNode, NodeImageVO.Node targetNode,
+                                       NodeImageVO.Edge edge, List<NodeImageVO.Node> nodeList) {
+        if (sourceNode.getY() != targetNode.getY().intValue()) {
+
+
+            List<NodeImageVO.EdgePoint> pointsList = new ArrayList<>();
+
+            if (sourceNode.getY() < targetNode.getY()) {
+                //左上--右下
+
+
+                NodeImageVO.EdgePoint sourceEdgePoint = new NodeImageVO.EdgePoint();
+                NodeImageVO.EdgePoint targetEdgePoint = new NodeImageVO.EdgePoint();
+                NodeImageVO.EdgePoint centerEdgePoint = new NodeImageVO.EdgePoint();
+
+                {
+                    sourceEdgePoint.setX(sourceNode.getX() + 50);
+
+                    //开始节点
+                    if (sourceNode.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
+                        sourceEdgePoint.setX(sourceNode.getX() + 35);
+                    }
+                    //网关
+                    if (sourceNode.getType().equals("flyflowDiamond")) {
+                        sourceEdgePoint.setX(sourceNode.getX() + 30);
+                    }
+
+                    sourceEdgePoint.setY(sourceNode.getY());
+                }
+
+                {
+                    targetEdgePoint.setX(targetNode.getX() + 10);
+
+
+                    targetEdgePoint.setY(targetNode.getY() - 25);
+
+                    //网关
+                    if (targetNode.getType().equals("flyflowDiamond")) {
+                        targetEdgePoint.setY(targetNode.getY() - 50);
+                    }
+                }
+
+                {
+                    centerEdgePoint.setX(targetEdgePoint.getX());
+
+
+                    centerEdgePoint.setY(sourceEdgePoint.getY());
+
+                }
+
+                //判断是否有交集
+                boolean crossNode1 = isCrossNode(nodeList, sourceEdgePoint.getX() + 1, sourceEdgePoint.getY() + 1,
+                        centerEdgePoint.getX() - 1,
+                        centerEdgePoint.getY() - 1);
+                log.info("是否有交集1：{}  {} {}", sourceNode.getText(), targetNode.getText(), crossNode1);
+
+                boolean crossNode2 = isCrossNode(nodeList, centerEdgePoint.getX() + 1, centerEdgePoint.getY() + 1,
+                        targetEdgePoint.getX() - 1,
+                        targetEdgePoint.getY() - 1);
+                log.info("是否有交集2：{}  {} {}", sourceNode.getText(), targetNode.getText(), crossNode2);
+
+                if (crossNode1 || crossNode2) {
+
+                    {
+                        sourceEdgePoint.setX(sourceNode.getX());
+                        sourceEdgePoint.setY(sourceNode.getY() + 25);
+
+                        //开始节点
+                        if (sourceNode.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
+                            sourceEdgePoint.setY(sourceNode.getY() + 25);
+                        }
+                        //网关
+                        if (sourceNode.getType().equals("flyflowDiamond")) {
+                            sourceEdgePoint.setY(sourceNode.getY() + 50);
+                        }
+
+                    }
+
+                    {
+                        targetEdgePoint.setX(targetNode.getX() - 40);
+
+
+                        targetEdgePoint.setY(targetNode.getY());
+
+                        //网关
+                        if (targetNode.getType().equals("flyflowDiamond")) {
+                            targetEdgePoint.setX(targetNode.getX() - 25);
+                        }
+                    }
+
+                    {
+                        centerEdgePoint.setX(sourceEdgePoint.getX());
+
+
+                        centerEdgePoint.setY(targetEdgePoint.getY());
+
+                    }
+
+                }
+                pointsList.add(sourceEdgePoint);
+                pointsList.add(centerEdgePoint);
+                pointsList.add(targetEdgePoint);
+            }
+            if (sourceNode.getY() > targetNode.getY()) {
+                //左下--右上
+
+
+                NodeImageVO.EdgePoint sourceEdgePoint = new NodeImageVO.EdgePoint();
+                NodeImageVO.EdgePoint targetEdgePoint = new NodeImageVO.EdgePoint();
+                NodeImageVO.EdgePoint centerEdgePoint = new NodeImageVO.EdgePoint();
+
+                {
+                    sourceEdgePoint.setX(sourceNode.getX() + 50);
+
+                    //开始节点
+                    if (sourceNode.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
+                        sourceEdgePoint.setX(sourceNode.getX() + 35);
+                    }
+                    //网关
+                    if (sourceNode.getType().equals("flyflowDiamond")) {
+                        sourceEdgePoint.setX(sourceNode.getX() + 30);
+                    }
+
+                    sourceEdgePoint.setY(sourceNode.getY());
+                }
+
+                {
+                    targetEdgePoint.setX(targetNode.getX() + 10);
+
+
+                    targetEdgePoint.setY(targetNode.getY() + 25);
+
+                    //网关
+                    if (targetNode.getType().equals("flyflowDiamond")) {
+                        targetEdgePoint.setY(targetNode.getY() + 50);
+                    }
+                }
+
+                {
+                    centerEdgePoint.setX(targetEdgePoint.getX());
+
+
+                    centerEdgePoint.setY(sourceEdgePoint.getY());
+                }
+
+
+                //判断是否有交集
+                boolean crossNode3 = isCrossNode(nodeList, sourceEdgePoint.getX() + 1, sourceEdgePoint.getY() ,
+                        centerEdgePoint.getX() - 1,
+                        centerEdgePoint.getY() );
+                log.info("是否有交集3：{}  {} {}", sourceNode.getText(), targetNode.getText(), crossNode3);
+
+                boolean crossNode4 = isCrossNode(nodeList, centerEdgePoint.getX() , centerEdgePoint.getY() - 1,
+                        targetEdgePoint.getX() ,
+                        targetEdgePoint.getY() + 1);
+                log.info("是否有交集4：{}  {} {}", sourceNode.getText(), targetNode.getText(), crossNode4);
+
+                if (crossNode3 || crossNode4) {
+
+                    {
+                        sourceEdgePoint.setX(sourceNode.getX());
+                        sourceEdgePoint.setY(sourceNode.getY() - 25);
+
+                        //开始节点
+                        if (sourceNode.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
+                            sourceEdgePoint.setY(sourceNode.getY() - 25);
+                        }
+                        //网关
+                        if (sourceNode.getType().equals("flyflowDiamond")) {
+                            sourceEdgePoint.setY(sourceNode.getY() - 50);
+                        }
+
+                    }
+
+                    {
+                        targetEdgePoint.setX(targetNode.getX() - 40);
+
+
+                        targetEdgePoint.setY(targetNode.getY());
+
+                        //网关
+                        if (targetNode.getType().equals("flyflowDiamond")) {
+                            targetEdgePoint.setX(targetNode.getX() - 25);
+                        }
+                    }
+
+                    {
+                        centerEdgePoint.setX(sourceEdgePoint.getX());
+
+
+                        centerEdgePoint.setY(targetEdgePoint.getY());
+
+                    }
+                }
+
+                pointsList.add(sourceEdgePoint);
+
+                pointsList.add(centerEdgePoint);
+                pointsList.add(targetEdgePoint);
+            }
+//            edge.setPointsList(pointsList);
+
+
+        }
+    }
+
+    /**
+     * 判断线段是否和索引节点有相交的
+     *
+     * @param nodeList
+     * @param x1
+     * @param y1
+     * @param x2
+     * @param y2
+     * @return
+     */
+    private static boolean isCrossNode(List<NodeImageVO.Node> nodeList, double x1, double y1, double x2, double y2) {
+        //判断是否相交
+        for (NodeImageVO.Node node : nodeList) {
+            boolean lineIntersectRectangle = DataUtil.isLineIntersectRectangle(x1, y1, x2, y2,
+                    node.getX() - node.getWidth() / 2,
+                    node.getY() - node.getHeight() / 2,
+
+                    node.getX() + node.getWidth() / 2,
+                    node.getY() + node.getHeight() / 2
+
+            );
+            if (lineIntersectRectangle) {
+                return true;
+            }
+
+        }
+        return false;
     }
 
     public static List<NodeImageVO.Node> getNodeShowList(Node node, List<ProcessInstanceNodeRecord> processNodeRecordList) {
@@ -141,19 +392,25 @@ public class NodeImageUtil {
 
 
         NodeImageVO.Node imageVO = NodeImageVO.Node.builder()
-                .text(node instanceof EmptyNode?node.getPlaceHolder(): node.getNodeName())
+                .text(node instanceof EmptyNode ? node.getPlaceHolder() : node.getNodeName())
                 .id(node.getId())
                 .type("cxygzlRect")
                 .x(node.getXPosition())
                 .y(node.getYPosition())
+                .width(100)
+                .height(50)
                 .properties(Dict.create()
                         .set("status", status))
                 .build();
         if (NodeTypeEnum.getByValue(node.getType()).getBranch() || node.getType() == NodeTypeEnum.MERGE_GATEWAY.getValue().intValue()) {
-            imageVO.setType("diamond");
+            imageVO.setType("flyflowDiamond");
+            imageVO.setWidth(60);
+            imageVO.setHeight(100);
         }
         if (node.getType() == NodeTypeEnum.ROOT.getValue().intValue() || node.getType() == NodeTypeEnum.END.getValue().intValue()) {
             imageVO.setType("cxygzlCircle");
+            imageVO.setWidth(50);
+            imageVO.setHeight(50);
         }
         list.add(imageVO);
 
@@ -163,7 +420,7 @@ public class NodeImageUtil {
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
 
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             List<Node> conditionNodes = gatewayNode.getConditionNodes();
             for (Node conditionNode : conditionNodes) {
@@ -190,7 +447,7 @@ public class NodeImageUtil {
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             List<Node> conditionNodes = gatewayNode.getConditionNodes();
 
@@ -210,14 +467,19 @@ public class NodeImageUtil {
             int size = conditionNodes.size();
             if (size % 2 == 0) {
                 //偶数
-                int index = 1;
+                int index = 0;
                 for (Node conditionNode : conditionNodes) {
 
-                    if (size / 2 > index) {
-                        initYPosition(conditionNode, p + h / 2 + (h * ((size - index))));
+                    if (size / 2 <= index) {
+                        int p1 = p + h / 2 + (h * ((size - index - 1)));
+                        log.info(" 1  index={} p={}", index, p1);
+                        initYPosition(conditionNode, p1);
 
                     } else {
-                        initYPosition(conditionNode, p - h / 2 - (h * ((size / 2 - index))));
+                        int p1 = p - h / 2 - (h * ((size / 2 - index - 1)));
+                        log.info("2  index={} p={}", index, p1);
+
+                        initYPosition(conditionNode, p1);
 
                     }
 
@@ -261,7 +523,7 @@ public class NodeImageUtil {
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
 
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             List<Node> conditionNodes = gatewayNode.getConditionNodes();
 
@@ -289,7 +551,7 @@ public class NodeImageUtil {
             int maxNum = 0;
             int maxBranchNum = 0;
 
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
 
             List<Node> conditionNodes = gatewayNode.getConditionNodes();
@@ -344,7 +606,7 @@ public class NodeImageUtil {
         if (type.intValue() == NodeTypeEnum.ROUTE.getValue()) {
             //路由分支
 
-            RouteNode routeNode= (RouteNode) node;
+            RouteNode routeNode = (RouteNode) node;
 
             List<EmptyNode> routeList = routeNode.getList();
 //            for (Node n : routeList) {
@@ -384,17 +646,17 @@ public class NodeImageUtil {
                         .build();
                 list.add(build);
             }
-            if(node instanceof ApproveNode){
+            if (node instanceof ApproveNode) {
                 //添加拒绝之后的驳回连线
-                ApproveNode approveNode= (ApproveNode) node;
+                ApproveNode approveNode = (ApproveNode) node;
                 Refuse refuse = approveNode.getRefuse();
-                if(refuse!=null){
+                if (refuse != null) {
                     String handler = refuse.getHandler();
                     if (StrUtil.equals(handler, ProcessInstanceConstant.UserTaskRefuseHandler.TO_NODE)) {
-                       String targetKey = refuse.getNodeId();
-                       if(StrUtil.startWith(targetKey,ProcessInstanceConstant.VariableKey.START_NODE)){
-                           targetKey=ProcessInstanceConstant.VariableKey.START_NODE;
-                       }
+                        String targetKey = refuse.getNodeId();
+                        if (StrUtil.startWith(targetKey, ProcessInstanceConstant.VariableKey.START_NODE)) {
+                            targetKey = ProcessInstanceConstant.VariableKey.START_NODE;
+                        }
                         NodeLinkDto build = NodeLinkDto.builder()
                                 .prevId(node.getTempId())
                                 .prevNodeId(node.getId())
@@ -402,7 +664,7 @@ public class NodeImageUtil {
                                 .nextId(targetKey)
                                 .nextNodeId(targetKey)
                                 .text("拒绝")
-                                .properties(Dict.create().set("refuse",true))
+                                .properties(Dict.create().set("refuse", true))
                                 .build();
                         list.add(build);
                     }
@@ -410,7 +672,7 @@ public class NodeImageUtil {
             }
         } else {
 
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             //条件分支
             List<Node> branchs = gatewayNode.getConditionNodes();

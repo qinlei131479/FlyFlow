@@ -8,7 +8,7 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
-import cc.flyflow.biz.utils.DataUtil;
+import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.constants.TaskTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
@@ -242,7 +242,7 @@ public class RemoteServiceImpl implements IRemoteService {
         List<String> deptIdList = checkParentDto.getDeptIdList();
         //查询子级包括自己
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> childrenDeptList = DataUtil.selectChildrenByDept(parentId, allDept);
+        List<DeptDto> childrenDeptList = DeptUtil.selectChildrenByDept(parentId, allDept);
 
 
         List<String> childrenDeptIdList = childrenDeptList.stream().map(w -> w.getId()).collect(Collectors.toList());
@@ -283,7 +283,7 @@ public class RemoteServiceImpl implements IRemoteService {
         //查询父级包括自己
 
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> parentDeptList = DataUtil.selectParentByDept(childId, allDept);
+        List<DeptDto> parentDeptList = DeptUtil.selectParentByDept(childId, allDept);
 
         List<String> parentDeptIdList = parentDeptList.stream().map(w -> w.getId()).collect(Collectors.toList());
         parentDeptIdList.remove(childId);
@@ -354,7 +354,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<DeptDto>> queryParentDeptList(String deptId) {
 
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> deptList = DataUtil.selectParentByDept(deptId, allDept);
+        List<DeptDto> deptList = DeptUtil.selectParentByDept(deptId, allDept);
 
         return R.success(deptList);
     }
@@ -375,7 +375,7 @@ public class RemoteServiceImpl implements IRemoteService {
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
 
         for (String deptId : deptIdList) {
-            List<DeptDto> deptList = DataUtil.selectChildrenByDept(deptId, allDept);
+            List<DeptDto> deptList = DeptUtil.selectChildrenByDept(deptId, allDept);
             map.put(deptId, deptList);
         }
 

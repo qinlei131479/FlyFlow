@@ -8,6 +8,22 @@ import java.util.Date;
 
 @Slf4j
 public class DateUtil {
+
+    /**
+     * 转换秒为时分秒的形式
+     *
+     * @param seconds 待转换的秒
+     * @return
+     */
+    public static String getDate(Integer seconds) {
+        if(seconds==null){
+            return null;
+        }
+        int h = seconds / 3600;
+        int m = (seconds % 3600) / 60;
+        int s = (seconds % 3600) % 60;
+        return h + ":" + m + ":" + s ;
+    }
     /**
      * 日期显示
      * @param date
