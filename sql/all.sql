@@ -493,7 +493,7 @@ CREATE TABLE `flyflow_process_instance_oper_record`  (
                                                          PRIMARY KEY (`id`) USING BTREE,
                                                          INDEX `idx_id`(`id` ASC) USING BTREE,
                                                          INDEX `idx_dep_id`(`user_id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程记录' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程人员操作记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of flyflow_process_instance_oper_record
@@ -847,7 +847,7 @@ CREATE TABLE `flyflow_dept_user`  (
                                       PRIMARY KEY (`id`) USING BTREE,
                                       INDEX `idx_id`(`id` ASC) USING BTREE,
                                       INDEX `idx_parent_id`(`dept_id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '部门-主管表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '部门-用户表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of flyflow_dept_user
