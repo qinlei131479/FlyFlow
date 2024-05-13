@@ -1,21 +1,30 @@
 package cc.flyflow.common.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@ApiModel
+
+@Schema
 @Data
 public class ProcessDto {
 
     /**
      * 唯一性id
      */
-    @ApiModelProperty(value = "唯一性id", position = 1)
+
+    @Schema(description = "唯一性id")
     private String uniqueId;
     /**
      * 设置项
      */
-    @ApiModelProperty(value = "设置项", position = 2)
+
+    @Schema(description = "设置项")
     private String settings;
+
+    /**
+     * 表单设置内容
+     */
+
+    @Schema(description = "表单设置内容", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String formItems;
 }

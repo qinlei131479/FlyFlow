@@ -1,7 +1,6 @@
 package cc.flyflow.common.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -11,23 +10,26 @@ import lombok.Data;
  * @description
  * @date 2023-09-14 17:01
  */
-@ApiModel(description = "消息通知对象")
+@Schema(description = "消息通知对象 异步触发器中使用的")
 @Data
 public class ProcessNotifyMessageDto {
     /**
      * 流程id
      */
-    @ApiModelProperty(value = "流程id", position = 1)
+
+    @Schema(description = "流程id")
     private String flowId;
     /**
      * 流程实例id
      */
-    @ApiModelProperty(value = "流程实例id", position = 2)
+
+    @Schema(description = "流程实例id")
     private String processInstanceId;
     /**
      * 消息通知id
      */
-    @ApiModelProperty(value = "消息通知id", position = 3)
+
+    @Schema(description = "消息通知id")
     private String messageNotifyId;
 
 }

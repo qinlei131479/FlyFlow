@@ -1,23 +1,27 @@
 package cc.flyflow.common.dto.flow;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
 
-@ApiModel
+@Schema
 @Data
 public class HttpSetting {
 
-    @ApiModelProperty(hidden = true)
+
+    @Schema(hidden = true)
     private Boolean enable;
-    @ApiModelProperty(hidden = true)
+
+    @Schema(hidden = true)
     private String url;
-    @ApiModelProperty(hidden = true)
+
+    @Schema(hidden = true)
     private List<HttpSettingData> header;
-    @ApiModelProperty(hidden = true)
+
+    @Schema(hidden = true)
     private List<HttpSettingData> body;
-    @ApiModelProperty(hidden = true)
+
+    @Schema(hidden = true)
     private List<HttpSettingData> result;
 }

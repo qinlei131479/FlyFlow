@@ -2,13 +2,15 @@ package cc.flyflow.biz.service.impl;
 
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
+import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
-import cc.flyflow.biz.vo.*;
+import cc.flyflow.biz.vo.OrgDataVo;
+import cc.flyflow.biz.vo.OrgSelectShowVo;
+import cc.flyflow.biz.vo.UserDetailVO;
+import cc.flyflow.biz.vo.UserFieldDataVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.PageResultDto;
 import cc.flyflow.common.dto.R;
@@ -138,7 +140,7 @@ public class OrgServiceImpl implements IOrgService {
 
         if (StrUtil.isNotBlank(deptId)) {
             List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-            List<DeptDto> depts = DataUtil.selectParentByDept(deptId, allDept);
+            List<DeptDto> depts = DeptUtil.selectParentByDept(deptId, allDept);
             orgSelectShowVo.setTitleDepartments(CollUtil.reverse(depts));
         }
 
@@ -275,7 +277,7 @@ public class OrgServiceImpl implements IOrgService {
         long id = dept.getId();
 
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> deptList = DataUtil.selectChildrenByDept(String.valueOf(id), allDept);
+        List<DeptDto> deptList = DeptUtil.selectChildrenByDept(String.valueOf(id), allDept);
 
 
         Set<String> depIdSet = deptList.stream().map(DeptDto::getId).collect(Collectors.toSet());

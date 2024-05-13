@@ -7,10 +7,10 @@ import cc.flyflow.common.constants.TaskTypeEnum;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.UploadValue;
+import cc.flyflow.common.service.core.ITaskService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.cmd.InjectRevokeGatewayCmd;
-import cc.flyflow.core.service.ITaskService;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.core.vo.TaskCommentDto;
@@ -52,7 +52,7 @@ import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.NO
  * @description
  * @date 2023-10-16 16:59
  */
-@Component
+@Component("taskServiceAtCore")
 @Slf4j
 public class TaskServiceImpl implements ITaskService {
 
@@ -1222,5 +1222,44 @@ public class TaskServiceImpl implements ITaskService {
 
 
         return R.success();
+    }
+
+    /**
+     * 查询任务的执行人
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R<List<TaskDto>> queryTaskAssignee(TaskParamDto taskParamDto) {
+
+        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
+        if (StrUtil.isNotBlank(taskParamDto.getNodeId())) {
+            taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getNodeId());
+        }
+        List<Task> list =
+                taskQuery.processInstanceId(taskParamDto.getProcessInstanceId()).list();
+
+
+        List<TaskDto> taskDtoList = new ArrayList<>();
+        for (Task task : list) {
+            TaskDto taskDto = new TaskDto();
+            taskDto.setAssign(task.getAssignee());
+            taskDto.setExecutionId(task.getExecutionId());
+            taskDto.setTaskId(task.getId());
+            taskDto.setTaskName(task.getName());
+            taskDto.setNodeId(task.getTaskDefinitionKey());
+            taskDto.setProcessInstanceId(task.getProcessInstanceId());
+
+            String processDefinitionId = task.getProcessDefinitionId();
+            //流程id
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
+
+            taskDto.setFlowId(flowId);
+            taskDtoList.add(taskDto);
+        }
+
+
+        return R.success(taskDtoList);
     }
 }

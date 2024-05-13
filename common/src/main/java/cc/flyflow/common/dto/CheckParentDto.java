@@ -1,7 +1,6 @@
 package cc.flyflow.common.dto;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
@@ -10,18 +9,20 @@ import java.util.List;
  * 检查是否是给定的父级
  *
  */
-@ApiModel(description = "检查是否是给定的父级")
+@Schema(description = "检查是否是给定的父级")
 @Data
 public class CheckParentDto {
     /**
      * 上级id
      */
-    @ApiModelProperty(value = "上级id", position = 1)
+
+    @Schema(description = "上级id")
     private String parentId;
     /**
      * 部门id集合
      */
-    @ApiModelProperty(value = "部门id集合", position = 2)
+
+    @Schema(description = "部门id集合")
     private List<String> deptIdList;
 
 }

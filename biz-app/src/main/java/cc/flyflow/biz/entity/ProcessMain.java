@@ -2,9 +2,7 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.common.constants.ValidGroup;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -15,11 +13,11 @@ import javax.validation.constraints.NotNull;
 /**
  * 流程主表
  */
-@ApiModel(description = "流程主表")
+
+@Schema(description = "流程主表")
 @Getter
 @Setter
 @Accessors(chain = true)
-@TableName("`process_main`")
 public class ProcessMain extends BaseEntity {
 
 
@@ -29,7 +27,8 @@ public class ProcessMain extends BaseEntity {
     /**
      * 表单名称
      */
-    @ApiModelProperty(value = "表单名称", position = 2, required = true)
+
+    @Schema(description = "表单名称", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "表单名称不能为空")
     @TableField("`name`")
     private String name;
@@ -37,7 +36,8 @@ public class ProcessMain extends BaseEntity {
     /**
      * 图标配置
      */
-    @ApiModelProperty(value = "图标配置", position = 3, required = true)
+
+    @Schema(description = "图标配置", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "表单头像不能为空")
     @TableField("`logo`")
     private String logo;
@@ -47,7 +47,8 @@ public class ProcessMain extends BaseEntity {
     /**
      * 分组ID
      */
-    @ApiModelProperty(value = "分组ID", position = 5, required = true)
+
+    @Schema(description = "分组ID", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(groups = {ValidGroup.Crud.Create.class},message = "请设置分组")
     @TableField("`group_id`")
     private Long groupId;
@@ -55,7 +56,8 @@ public class ProcessMain extends BaseEntity {
 
 
 
-    @ApiModelProperty(hidden = true)
+
+    @Schema(hidden = true)
     @TableField("`sort`")
     private Integer sort;
 
@@ -64,14 +66,16 @@ public class ProcessMain extends BaseEntity {
     /**
      * 范围描述显示
      */
-    @ApiModelProperty(value = "范围描述显示", position = 15)
+
+    @Schema(description = "范围描述显示")
     @TableField("`range_show`")
     private String rangeShow;
 
     /**
      * 唯一性id
      */
-    @ApiModelProperty(value = "唯一性id", position = 16)
+
+    @Schema(description = "唯一性id")
     @TableField("`unique_id`")
     private String uniqueId;
 

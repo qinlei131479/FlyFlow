@@ -17,7 +17,6 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@TableName("`process_instance_oper_record`")
 public class ProcessInstanceOperRecord extends BaseEntity {
 
 

@@ -2,7 +2,6 @@ package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.Node;
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
@@ -18,6 +17,5 @@ public class CommentNode extends Node {
 
 
 
-    @ApiModelProperty(hidden = true)
     private Object value;
 }

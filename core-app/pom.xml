@@ -46,21 +46,6 @@
         </dependency>
 
 
-<!--        <dependency>-->
-<!--            <groupId>org.flowable</groupId>-->
-<!--            <artifactId>flowable-ui-modeler-conf</artifactId>-->
-<!--            <version>${flowable-version}</version>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.flowable</groupId>-->
-<!--            <artifactId>flowable-ui-modeler-rest</artifactId>-->
-<!--            <version>${flowable-version}</version>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.flowable</groupId>-->
-<!--            <artifactId>flowable-ui-modeler-logic</artifactId>-->
-<!--            <version>${flowable-version}</version>-->
-<!--        </dependency>-->
 
         <dependency>
             <groupId>org.flowable</groupId>
@@ -101,22 +86,7 @@
             </resource>
         </resources>
         <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>2.3.8.RELEASE</version>
-                <configuration>
-                    <mainClass>cc.flyflow.core.CoreApp</mainClass>
-                </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>repackage</goal>
-                        </goals>
-                    </execution>
-                </executions>
 
-            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-deploy-plugin</artifactId>

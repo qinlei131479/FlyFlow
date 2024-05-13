@@ -1,43 +1,48 @@
 package cc.flyflow.biz.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
  * 对象
  */
-@ApiModel(description = "对象")
+
+@Schema(description = "对象")
 @Data
 public class UserFieldParamVO {
 
     /**
      * 字段名
      */
-    @ApiModelProperty(value = "字段名", position = 1)
+
+    @Schema(description = "字段名")
     private String name;
 
 
     /**
      * 字段类型
      */
-    @ApiModelProperty(value = "字段类型", position = 2)
+
+    @Schema(description = "字段类型")
     private String type;
 
     /**
      * 是否必填
      */
-    @ApiModelProperty(value = "是否必填", position = 3)
+
+    @Schema(description = "是否必填")
     private Boolean required;
 
     /**
      * 配置json字符串
      */
-    @ApiModelProperty(value = "配置json字符串", position = 4)
+
+    @Schema(description = "配置json字符串")
     private String props;
     /**
      * 字段唯一key
      */
-    @ApiModelProperty(value = "字段唯一key", position = 5)
+
+    @Schema(description = "字段唯一key")
     private String key;
 }

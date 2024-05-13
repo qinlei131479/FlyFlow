@@ -12,12 +12,13 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+@Slf4j
 public class NodeUtil {
 
 
@@ -552,6 +553,8 @@ public class NodeUtil {
      * @param node
      */
     public static void addEndNode(Node node) {
+
+        log.info("--------add end node -------------");
 
         Node children = node.getChildNode();
         if (isNode(children)) {

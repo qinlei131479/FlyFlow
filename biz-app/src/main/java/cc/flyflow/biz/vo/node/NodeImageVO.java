@@ -34,6 +34,8 @@ public class NodeImageVO   {
         private Integer x;
         private Integer y;
 
+        private Integer width=100;
+        private Integer height=50;
 
         private String id;
 
@@ -41,6 +43,20 @@ public class NodeImageVO   {
         private String type;
 
         private Object properties;
+
+
+        //矩形坐标
+        private double x1;
+        private double y1;
+
+        private double x2;
+        private double y2;
+
+        private double x3;
+        private double y3;
+
+        private double x4;
+        private double y4;
     }
     @Data
     @NoArgsConstructor
@@ -53,6 +69,18 @@ public class NodeImageVO   {
         private String targetNodeId;
 
         private String type="polyline";
+
+        private String text;
+
+        private Object properties;
+        private List<EdgePoint> pointsList;
+    }
+
+    @Data
+    public static class EdgePoint{
+        private Integer x;
+        private Integer y;
+        private String id;
     }
 
 }

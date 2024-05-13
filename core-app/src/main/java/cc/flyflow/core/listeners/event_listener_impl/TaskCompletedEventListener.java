@@ -1,20 +1,20 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.common.dto.flow.node.ApproveNode;
-import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.lang.Dict;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Listener;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Dict;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
@@ -103,9 +103,10 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
-        ApproveNode approveNode= (ApproveNode) node;
-        {
+
+        if(node instanceof ApproveNode){
             //任务监听器
+            ApproveNode approveNode= (ApproveNode) node;
 
             Listener listener = approveNode.getListener();
             if(listener!=null){

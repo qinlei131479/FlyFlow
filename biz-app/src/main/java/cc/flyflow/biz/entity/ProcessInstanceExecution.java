@@ -1,7 +1,6 @@
 package cc.flyflow.biz.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -15,7 +14,6 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@TableName("`process_instance_execution`")
 public class ProcessInstanceExecution extends BaseEntity {
     /**
      * 执行id

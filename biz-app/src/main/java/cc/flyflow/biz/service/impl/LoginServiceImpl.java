@@ -3,7 +3,7 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.SecurityConstants;
 import cc.flyflow.biz.service.ILoginService;
-import cc.flyflow.biz.utils.DingTalkHttpUtil;
+import cc.flyflow.biz.utils.DdHttpUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.LoginPlatEnum;
 import cc.flyflow.common.dto.R;
@@ -157,7 +157,7 @@ public class LoginServiceImpl implements ILoginService {
     public R loginAtDingTalk(String authCode) {
 
 
-        String userId = DingTalkHttpUtil.getUserIdByCodeAtMiniApp(authCode).getData();
+        String userId = DdHttpUtil.getUserIdByCodeAtMiniApp(authCode).getData();
 
 
         StpUtil.login(userId, LoginPlatEnum.DING_TALK.getType());

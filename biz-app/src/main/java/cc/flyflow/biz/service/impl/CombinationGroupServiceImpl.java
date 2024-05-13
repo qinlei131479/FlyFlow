@@ -7,7 +7,6 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.DbUtil;
 import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
@@ -22,6 +21,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;
@@ -377,7 +377,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
                     //判断部门交集
-                    List<String> userDeptIdList = deptUserService.queryDeptIdList(user.getId());
+                    List<String> userDeptIdList = user.getDeptIdList();
                     existMap.put(process.getId(), !CollUtil.intersection(userDeptIdList, deptIdSet).isEmpty());
 
 
@@ -457,7 +457,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @param uniqueId 流程唯一id
      * @return
      */
-    @Transactional
     @Override
     public R clear(String uniqueId) {
 
@@ -492,7 +491,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         String userId = StpUtil.getLoginIdAsString();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
         //删除报表
-        DbUtil.dropTable(uniqueId);
+       // DbUtil.dropTable(uniqueId);
 
 
         //清理flowable

@@ -75,6 +75,8 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                     System.currentTimeMillis());
 
 
+            //支持自动跳过
+            execution.setVariable(ENABLE_SKIP_EXPRESSION,true);
             if (StrUtil.isNotBlank(nestedProcessInstanceId)) {
                 //子流程发起人处理表单
                 execution.setVariable(SUB_PROCESS_STARTER_NODE, true);

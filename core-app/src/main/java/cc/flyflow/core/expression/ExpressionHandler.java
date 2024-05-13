@@ -34,6 +34,8 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
+
 /**
  * 表达式解析
  */
@@ -513,6 +515,34 @@ public class ExpressionHandler {
         return true;
     }
 
+    /**
+     * 是否跳过发起人节点
+     * @param execution
+     * @return
+     */
+    public boolean skipRootNode(DelegateExecution execution){
+
+        Map<String, Object> variables = execution.getVariables(CollUtil.newArrayList(SUB_PROCESS_STARTER_NODE,
+                REJECT_TO_STARTER_NODE,SUB_PROCESS_AUTO_SKIP_ROOT_NODE));
+
+        log.info("是否跳过发起人节点参数：{}  {}",execution.getProcessInstanceId(),JsonUtil.toJSONString(variables));
+
+        //是否驳回的
+        Boolean reject = MapUtil.getBool(variables, REJECT_TO_STARTER_NODE,false);
+        if(reject){
+            //不跳过
+            return false;
+        }
+        //发起人节点
+        Boolean subnode = MapUtil.getBool(variables, SUB_PROCESS_STARTER_NODE,false);
+        if(!subnode){
+            //非子流程
+            return true;
+        }
+
+        return MapUtil.getBool(variables, SUB_PROCESS_AUTO_SKIP_ROOT_NODE,false);
+    }
+
 
     public boolean stringHandler(String key, String param, Object value, String symbol) {
 
@@ -897,7 +927,7 @@ public class ExpressionHandler {
      * @return
      */
     public Object callActivityVariables(String key, DelegateExecution execution, int flag,
-                                        String layOutFormMappingData) {
+                                        String param1) {
         if (flag == 1) {
             //处理发起人
             Object variable = execution.getVariable(key);
@@ -921,23 +951,26 @@ public class ExpressionHandler {
 
         }
 
-        //子流程发起人需要执行表单任务
-        if (StrUtil.equals(key, ProcessInstanceConstant.VariableKey.SUB_PROCESS_STARTER_NODE)) {
-            return true;
+        if (flag == 7) {
+            //是否自动跳过
+            return Convert.toBool(param1,false);
+
         }
 
+
+
         Object variable = execution.getVariable(key);
-        log.info("调用活动 变量key:{} value:{} 子级映射关系:{}", key, variable,StrUtil.isBlankIfStr(layOutFormMappingData)?null:
-                Base64.decodeStr(layOutFormMappingData));
+        log.info("调用活动 变量key:{} value:{} 子级映射关系:{}", key, variable,StrUtil.isBlankIfStr(param1)?null:
+                Base64.decodeStr(param1));
         if (variable == null) {
             return "";
         }
-        if(StrUtil.isNotBlank(layOutFormMappingData)){
+        if(StrUtil.isNotBlank(param1)){
             //有明细表单映射
 
             List<Map> dataList=new ArrayList<>();
 
-            String s = Base64.decodeStr(layOutFormMappingData);
+            String s = Base64.decodeStr(param1);
             List<FormMappingData> formMappingData = JsonUtil.parseArray(s, FormMappingData.class);
 
             List<Map> mapList = Convert.toList(Map.class, variable);

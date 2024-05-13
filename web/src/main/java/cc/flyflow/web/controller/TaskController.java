@@ -1,0 +1,273 @@
+package cc.flyflow.web.controller;
+
+import cc.flyflow.biz.service.ITaskService;
+import cc.flyflow.biz.vo.ContractImgVo;
+import cc.flyflow.common.config.NotWriteLogAnno;
+import cc.flyflow.common.constants.ValidGroup;
+import cc.flyflow.common.dto.AdminHandOverDto;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.SignContractInfoDto;
+import cc.flyflow.common.dto.TaskParamDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.SneakyThrows;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+
+/**
+ * 任务实例接口
+ */
+
+@Tag(name = "任务实例接口", description = "任务实例接口")
+@RestController
+@RequestMapping(value = "task")
+public class TaskController {
+
+    @Resource
+    private ITaskService taskService;
+
+
+    /**
+     * 提交评论
+     *
+     * @param completeParamDto
+     * @return
+     */
+
+
+    @Operation(summary = "提交评论", description = "提交评论")
+    @SneakyThrows
+    @PostMapping("submitComment")
+    public R submitComment(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.submitComment(completeParamDto);
+
+    }
+
+    /**
+     * 完成任务
+     *
+     * @param completeParamDto
+     * @return
+     */
+
+
+    @Operation(summary = "完成任务", description = "完成任务")
+    @SneakyThrows
+    @PostMapping("completeTask")
+    public R completeTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.completeTask(completeParamDto);
+
+    }
+
+    /**
+     * 完成签署合同任务
+     *
+     * @param completeParamDto
+     * @return
+     */
+
+
+
+
+    @Operation(summary = "完成签署合同任务", description = "完成签署合同任务")
+    @SneakyThrows
+    @PostMapping("completeSignContractTask")
+    public R completeSignContractTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.completeSignContractTask(completeParamDto);
+
+    }
+
+    /**
+     * 获取待签署的合同
+     *
+     * @param taskId
+     * @return
+     */
+
+    @Operation(summary = "获取待签署的合同", description = "获取待签署的合同")
+    @SneakyThrows
+    @GetMapping("querySignContractInfo")
+    public R<SignContractInfoDto> querySignContractInfo(String taskId) {
+
+        return taskService.querySignContractInfo(taskId);
+
+    }
+
+    /**
+     * 查询合同图片
+     *
+     * @param contractImgVo
+     * @return
+     */
+    @Operation(summary = "查询合同图片", description = "查询合同图片")
+    @NotWriteLogAnno(exclude = false, all = false, printResultLog = false)
+    @PostMapping("queryContractImg")
+    public R queryContractImg(@RequestBody ContractImgVo contractImgVo) {
+        return taskService.queryContractImg(contractImgVo);
+    }
+
+    /**
+     * 前加签
+     *
+     * @param completeParamDto
+     * @return
+     */
+
+
+
+
+    @Operation(summary = "前加签", description = "前加签")
+    @SneakyThrows
+    @PostMapping("delegateTask")
+    public R delegateTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.delegateTask(completeParamDto);
+
+    }
+
+
+    /**
+     * 加签完成任务
+     *
+     * @param completeParamDto
+     * @return
+     */
+
+
+
+
+    @Operation(summary = "加签完成任务", description = "加签完成任务")
+    @SneakyThrows
+    @PostMapping("resolveTask")
+    public R resolveTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.resolveTask(completeParamDto);
+
+    }
+
+    /**
+     * 设置执行人
+     *
+     * @param completeParamDto
+     * @return
+     */
+
+
+
+
+    @Operation(summary = "设置执行人", description = "设置执行人")
+    @SneakyThrows
+    @PostMapping("setAssignee")
+    public R setAssignee(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.setAssignee(completeParamDto);
+
+    }
+
+    /**
+     * 加签
+     *
+     * @param completeParamDto
+     * @return
+     */
+
+
+
+
+    @Operation(summary = "加签", description = "加签")
+    @SneakyThrows
+    @PostMapping("addAssignee")
+    public R addAssignee(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.addAssignee(completeParamDto);
+
+    }
+
+    /**
+     * 减签
+     *
+     * @param completeParamDto
+     * @return
+     */
+
+
+
+
+    @Operation(summary = "减签", description = "减签")
+    @SneakyThrows
+    @PostMapping("delAssignee")
+    public R delAssignee(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.delAssignee(completeParamDto);
+
+    }
+
+
+    /**
+     * 退回
+     *
+     * @param taskParamDto
+     * @return
+     */
+
+
+
+
+    @Operation(summary = "退回", description = "退回")
+    @PostMapping("reject")
+    public R reject(@Validated(value= ValidGroup.HandleTask.Reject.class) @RequestBody TaskParamDto taskParamDto) {
+        return taskService.reject(taskParamDto);
+    }
+
+
+    /**
+     * 撤回
+     *
+     * @param taskParamDto
+     * @return
+     */
+
+
+
+
+    @Operation(summary = "撤回", description = "撤回")
+    @PostMapping("revoke")
+    public R revoke(@RequestBody TaskParamDto taskParamDto) {
+        return taskService.revoke(taskParamDto);
+    }
+
+
+    /**
+     * 管理员设置执行人--转交
+     *
+     * @param adminHandOverDto
+     * @return
+     */
+
+
+
+
+    @Operation(summary = "管理员设置执行人--转交", description = "管理员设置执行人--转交")
+    @PostMapping("setAssigneeByAdmin")
+    public R setAssigneeByAdmin(@RequestBody AdminHandOverDto adminHandOverDto) {
+        return taskService.setAssigneeByAdmin(adminHandOverDto);
+    }
+
+    /**
+     * 获取任务信息
+     *
+     * @param taskId 任务id
+     * @return
+     */
+    @Operation(summary = "获取任务信息", description = "获取任务信息")
+    @GetMapping("getTask")
+    public R getTask(String taskId) {
+        return taskService.getTask(taskId);
+    }
+
+}

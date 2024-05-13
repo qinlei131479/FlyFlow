@@ -1,8 +1,11 @@
 package cc.flyflow.biz.config;
 
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.DynamicTableNameInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
@@ -32,6 +35,19 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
         PaginationInnerInterceptor innerInterceptor = new PaginationInnerInterceptor(DbType.MYSQL);
         innerInterceptor.setMaxLimit(Long.valueOf(PAGE_MAX_COUNT));
         interceptor.addInnerInterceptor(innerInterceptor);
+
+        DynamicTableNameInnerInterceptor dynamicTableNameInnerInterceptor = new DynamicTableNameInnerInterceptor();
+        dynamicTableNameInnerInterceptor.setTableNameHandler((sql, tableName) -> {
+
+            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+            if(StrUtil.startWith(tableName,tablePrefix)){
+                return tableName;
+            }
+
+            return StrUtil.format("{}{}",tablePrefix,tableName);
+        });
+        interceptor.addInnerInterceptor(dynamicTableNameInnerInterceptor);
+
         return interceptor;
     }
 

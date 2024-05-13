@@ -10,7 +10,6 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
@@ -24,7 +23,9 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -466,6 +467,26 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
     /**
+     * logicflow的流程图
+     *
+     * @param procInsId 流程实例id
+     * @return
+     */
+    public R<NodeImageVO> showLogicFlowImage(String procInsId) {
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, procInsId).one();
+        String flowId = processInstanceRecord.getFlowId();
+        Process process = processService.getByFlowId(flowId);
+        String content = process.getProcess();
+        Node node = JsonUtil.parseObject(content, Node.class);
+        NodeUtil.addEndNode(node);
+
+
+        NodeImageVO imageVO = com.cxygzl.biz.utils.NodeImageUtil.initPosition(node, procInsId);
+
+        return R.success(imageVO);
+    }
+
+    /**
      * 显示流程实例图片
      *
      * @param procInsId
@@ -803,7 +824,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set("审批结果", result == null ? "" : (IBaseEnum.getLabelByValue(result, ApproveResultEnum.class)))
                 .set("发起时间", processInstanceRecord.getCreateTime())
                 .set("完成时间", endTime)
-                .set("耗时", DataUtil.getDate(duration))
+                .set("耗时", cc.flyflow.common.utils.DateUtil.getDate(duration))
                 .set("发起人UserID", user.getId())
                 .set("发起人姓名", user.getName())
                 .set("发起人部门", deptName)
