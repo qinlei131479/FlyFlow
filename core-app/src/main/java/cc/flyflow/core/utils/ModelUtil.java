@@ -424,7 +424,7 @@ public class ModelUtil {
      */
     private static List<FlowElement> buildStartNode(Node node) {
 
-        node.setTailId(StrUtil.format("{}_user_task", node.getId()));
+        node.setTailId(StrUtil.format("{}_service_task", node.getId()));
 
 
         List<FlowElement> flowElementList = new ArrayList<>();
@@ -436,6 +436,22 @@ public class ModelUtil {
 
         flowElementList.add(startEvent);
 
+        String userTaskId = StrUtil.format("{}_user_task", node.getId());
+        {
+            //建立审批--服务任务
+
+            ServiceTask serviceTask = new ServiceTask();
+            serviceTask.setId(StrUtil.format("{}_service_task", node.getId()));
+            serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
+            serviceTask.setImplementationType("class");
+            serviceTask.setImplementation(ApproveServiceTask.class.getCanonicalName());
+            serviceTask.setAsynchronous(false);
+
+
+            serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(userTaskId));
+
+            flowElementList.add(serviceTask);
+        }
 
         {
 
@@ -446,7 +462,7 @@ public class ModelUtil {
 
 
             Node rootUserTask = new Node();
-            rootUserTask.setId(StrUtil.format("{}_user_task", node.getId()));
+            rootUserTask.setId(userTaskId);
             rootUserTask.setNodeName("发起人");
 
 
@@ -471,10 +487,10 @@ public class ModelUtil {
                 MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
                 loopCharacteristics.setSequential(isSequential);
                 loopCharacteristics.setInputDataItem(inputDataItem);
-                loopCharacteristics.setElementVariable(StrUtil.format("{}_assignee_temp", node.getId()));
+                loopCharacteristics.setElementVariable(StrUtil.format("{}_assignee_temp",userTaskId));
                 loopCharacteristics.setCompletionCondition("${multiInstanceHandler.completionCondition(execution)}");
                 userTask.setLoopCharacteristics(loopCharacteristics);
-                String format = StrUtil.format("${{}_assignee_temp}", node.getId());
+                String format = StrUtil.format("${{}_assignee_temp}",userTaskId);
                 userTask.setAssignee(format);
             }
 
@@ -1365,9 +1381,13 @@ public class ModelUtil {
         if (node.getType() == NodeTypeEnum.ROOT.getValue().intValue()) {
 
 
-            SequenceFlow sequenceFlow = buildSingleSequenceFlow(node.getId(), StrUtil.format("{}_user_task",
+            SequenceFlow sequenceFlow1 = buildSingleSequenceFlow(node.getId(), StrUtil.format("{}_user_task",
                     node.getId()), "${12==12}", null, null);
-            sequenceFlowList.add(sequenceFlow);
+            sequenceFlowList.add(sequenceFlow1);
+            SequenceFlow sequenceFlow2 = buildSingleSequenceFlow(StrUtil.format("{}_user_task",
+                    node.getId()), StrUtil.format("{}_service_task",
+                    node.getId()), "${12==12}", null, null);
+            sequenceFlowList.add(sequenceFlow2);
 
 
         }

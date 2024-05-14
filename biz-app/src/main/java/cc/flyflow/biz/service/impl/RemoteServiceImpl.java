@@ -453,6 +453,9 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R endNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
+
+        log.info("节点结束了：{}",JsonUtil.toJSONString(recordParamDto));
+
         //删除合同
         String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", recordParamDto.getProcessInstanceId(),
                 recordParamDto.getNodeId(), recordParamDto.getFlowUniqueId());

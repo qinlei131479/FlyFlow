@@ -176,6 +176,8 @@ public class ProcessInstanceConstant {
 
         //节点跳转的key
         public static final String NODE_JUMP_KEY = "{}_parent_id";
+        //驳回之后 审批通过 自动跳回的节点
+        public static final String REJECT_PASS_AUTO_BACK_KEY = "{}_auto_jump_back";
 
         //委派的状态
         public static final String PENDING = "PENDING";

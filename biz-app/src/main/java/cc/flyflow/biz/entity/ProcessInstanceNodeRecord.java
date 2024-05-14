@@ -52,6 +52,13 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
     @TableField("`node_type`")
     private Integer nodeType;
 
+
+    /**
+     * 自动跳回到节点id
+     */
+    @TableField("`auto_jump_to_node_id`")
+    private String autoJumpToNodeId;
+
     /**
      * 节点名字
      */

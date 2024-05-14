@@ -503,28 +503,28 @@ CREATE TABLE `flyflow_process_instance_oper_record`  (
 -- Table structure for flyflow_process_instance_node_record
 -- ----------------------------
 DROP TABLE IF EXISTS `flyflow_process_instance_node_record`;
-CREATE TABLE `flyflow_process_instance_node_record`  (
-                                                         `id` bigint NOT NULL COMMENT 'id',
-                                                         `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                         `create_time` datetime NOT NULL COMMENT '创建时间',
-                                                         `update_time` datetime NOT NULL COMMENT '更新时间',
-                                                         `flow_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
-                                                         `process_instance_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
-                                                         `data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '表单数据',
-                                                         `node_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-                                                         `node_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点类型',
-                                                         `node_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点名字',
-                                                         `status` int NOT NULL COMMENT '节点状态',
-                                                         `start_time` datetime NOT NULL COMMENT '开始时间',
-                                                         `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
-                                                         `execution_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '执行id',
-                                                         `parent_node_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '上一层级id',
-                                                         `flow_unique_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流转唯一标识',
-                                                         `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                                         PRIMARY KEY (`id`) USING BTREE,
-                                                         INDEX `idx_id`(`id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程节点记录' ROW_FORMAT = DYNAMIC;
-
+CREATE TABLE `flyflow_process_instance_node_record` (
+                                                        `id` bigint NOT NULL COMMENT 'id',
+                                                        `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                        `create_time` datetime NOT NULL COMMENT '创建时间',
+                                                        `update_time` datetime NOT NULL COMMENT '更新时间',
+                                                        `flow_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                                                        `process_instance_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
+                                                        `data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '表单数据',
+                                                        `node_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                        `node_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '节点类型',
+                                                        `node_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点名字',
+                                                        `status` int NOT NULL COMMENT '节点状态',
+                                                        `auto_jump_to_node_id` varchar(150) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '要自动跳到的节点--现在只针对驳回后的审批通过',
+                                                        `start_time` datetime NOT NULL COMMENT '开始时间',
+                                                        `end_time` datetime DEFAULT NULL COMMENT '结束时间',
+                                                        `execution_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '执行id',
+                                                        `parent_node_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '上一层级id',
+                                                        `flow_unique_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流转唯一标识',
+                                                        `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                                        PRIMARY KEY (`id`) USING BTREE,
+                                                        KEY `idx_id` (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程节点记录';
 -- ----------------------------
 -- Records of flyflow_process_instance_node_record
 -- ----------------------------

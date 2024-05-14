@@ -365,8 +365,6 @@ public class NodeUtil {
                 break;
             }
         }
-
-
         return nodeList;
     }
 
@@ -553,9 +551,6 @@ public class NodeUtil {
      * @param node
      */
     public static void addEndNode(Node node) {
-
-        log.info("--------add end node -------------");
-
         Node children = node.getChildNode();
         if (isNode(children)) {
             addEndNode(children);
