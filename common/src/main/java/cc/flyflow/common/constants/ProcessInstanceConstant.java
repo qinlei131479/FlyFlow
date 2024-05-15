@@ -183,6 +183,8 @@ public class ProcessInstanceConstant {
         public static final String PENDING = "PENDING";
         //自动完成任务
         public static final String AUTO_COMPLETE_TASK = "autoCompleteTask";
+        //抄送人id集合
+        public static final String COPY_USER_ID_LIST = "copyUserIdList";
 
     }
 

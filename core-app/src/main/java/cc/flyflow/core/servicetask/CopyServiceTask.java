@@ -1,5 +1,6 @@
 package cc.flyflow.core.servicetask;
 
+import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.ProcessInstanceCopyDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.CopyNode;
@@ -38,13 +39,16 @@ public class CopyServiceTask implements JavaDelegate {
 
             Map<String, Object> variables = execution.getVariables();
 
-            CopyNode copyNode= (CopyNode) node;
+            CopyNode copyNode = (CopyNode) node;
 
             Integer assignedType = copyNode.getAssignedType();
 
             List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
-            if(CollUtil.isNotEmpty(userIdList)){
+            if (CollUtil.isNotEmpty(userIdList)) {
+                //存储到本地变量
+                execution.setVariableLocal(ProcessInstanceConstant.VariableKey.COPY_USER_ID_LIST, userIdList);
+
                 //发送抄送任务
                 ProcessInstanceCopyDto processInstanceCopyDto = new ProcessInstanceCopyDto();
                 processInstanceCopyDto.setNodeTime(new Date());
@@ -58,7 +62,6 @@ public class CopyServiceTask implements JavaDelegate {
                 processInstanceCopyDto.setTenantId(tenantId);
                 BizHttpUtil.saveCC(processInstanceCopyDto);
             }
-
 
 
         }
