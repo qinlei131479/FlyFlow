@@ -272,6 +272,20 @@ public class CoreHttpUtil {
     }
 
     /**
+     * 抢单任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R claimTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.claimTask(jsonObject);
+
+
+    }
+
+    /**
      * 完成合同签署任务
      *
      * @param jsonObject

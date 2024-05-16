@@ -225,9 +225,9 @@ public class FlowServiceImpl implements IFlowService {
 
 
         List<Task> tasks =
-                taskQuery.taskAssignee(assign).orderByTaskCreateTime().desc().listPage((taskQueryParamDto.getPageNum() - 1) * taskQueryParamDto.getPageSize(),
+                taskQuery.taskCandidateOrAssigned(assign).orderByTaskCreateTime().desc().listPage((taskQueryParamDto.getPageNum() - 1) * taskQueryParamDto.getPageSize(),
                         taskQueryParamDto.getPageSize());
-        long count = taskQuery.taskAssignee(assign).count();
+        long count = taskQuery.taskCandidateOrAssigned(assign).count();
 
         List<TaskDto> taskDtoList = new ArrayList<>();
         log.debug("当前有" + count + " 个任务:");

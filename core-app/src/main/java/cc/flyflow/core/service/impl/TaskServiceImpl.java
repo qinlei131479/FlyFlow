@@ -139,6 +139,31 @@ public class TaskServiceImpl implements ITaskService {
         return R.success();
     }
 
+    /**
+     * 抢单
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R claimTask(TaskParamDto taskParamDto) {
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+
+
+
+        taskService.claim(taskParamDto.getTaskId(),taskParamDto.getUserId());
+
+        return R.success();
+    }
 
     /**
      * 完成任务签署合同

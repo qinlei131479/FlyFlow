@@ -220,6 +220,19 @@ public class TaskServiceImpl implements ITaskService {
     }
 
     /**
+     * 抢单
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R claimTask(TaskParamDto taskParamDto) {
+        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        return CoreHttpUtil.claimTask(taskParamDto);
+    }
+
+    /**
      * 完成签署合同任务
      *
      * @param taskParamDto

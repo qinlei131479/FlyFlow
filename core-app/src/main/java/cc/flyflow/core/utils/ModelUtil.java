@@ -1,12 +1,15 @@
 package cc.flyflow.core.utils;
 
 import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.ProcessDto;
 import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.FormMappingData;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.*;
+import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -33,6 +36,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static cc.flyflow.common.constants.ProcessInstanceConstant.MERGE_GATEWAY_FLAG;
 import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
@@ -342,6 +346,13 @@ public class ModelUtil {
 
             flowElementList.addAll(buildApproveNode(node));
         }
+
+        //抢单
+        if (node.getType() == NodeTypeEnum.CLAIM.getValue().intValue()) {
+
+
+            flowElementList.addAll(buildClaimNode(node));
+        }
         //签署合同
         if (node.getType() == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
 
@@ -620,6 +631,49 @@ public class ModelUtil {
             userTask.setAssignee(format);
 
         }
+        return flowElementList;
+    }
+
+    /**
+     * 抢单节点
+     * @param node
+     * @return
+     */
+    private static List<FlowElement> buildClaimNode(Node node) {
+
+        ClaimNode claimNode= (ClaimNode) node;
+        List<NodeUser> nodeUserList = claimNode.getNodeUserList();
+
+        if(nodeUserList.stream().anyMatch(w->!w.getType().equals(NodeUserTypeEnum.USER.getKey()))){
+            throw new BusinessException("抢单节点暂不支持部门");
+        }
+
+        List<String> userIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+        List<FlowElement> flowElementList = new ArrayList<>();
+
+
+        node.setTailId(StrUtil.format("claim_service_task_{}", node.getId()));
+
+
+        UserTask userTask = buildUserTask(node, node.getId(), null);
+        userTask.setCandidateUsers(userIdList);
+
+        flowElementList.add(userTask);
+
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(StrUtil.format("claim_service_task_{}", node.getId()));
+        serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(ClaimServiceTask.class.getCanonicalName());
+        serviceTask.setAsynchronous(false);
+
+
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(node.getId()));
+
+        flowElementList.add(serviceTask);
+
         return flowElementList;
     }
 
@@ -1342,6 +1396,19 @@ public class ModelUtil {
 
 
             String gatewayId = StrUtil.format("approve_service_task_{}", nodeId);
+
+
+            {
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null);
+                sequenceFlowList.add(sequenceFlow);
+            }
+
+
+        }
+        if (node.getType() == NodeTypeEnum.CLAIM.getValue().intValue()) {
+
+
+            String gatewayId = StrUtil.format("claim_service_task_{}", nodeId);
 
 
             {
