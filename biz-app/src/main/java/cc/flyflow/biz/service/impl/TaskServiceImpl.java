@@ -85,6 +85,7 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskParamDto
      * @return
      */
+    @Transactional
     @Override
     public R submitComment(TaskParamDto taskParamDto) {
 
@@ -224,6 +225,7 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskParamDto
      * @return
      */
+    @Transactional
     @SneakyThrows
     @Override
     public R completeSignContractTask(TaskParamDto taskParamDto) {
@@ -265,7 +267,7 @@ public class TaskServiceImpl implements ITaskService {
             if (CollUtil.isEmpty(userCertList)) {
                 UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
-                String subject = "C=CN,ST=山东,L=青岛,O=程序员工作流 CA,OU=技术部,CN=FLYFLOW@" + userDto.getName();
+                String subject = "C=CN,ST=山东,L=青岛,O=飞驰工作流 CA,OU=技术部,CN=FLYFLOW@" + userDto.getName();
 
                 GenerateCertificateInfo generateCertificateInfo = CertUtil.generateCertificate(null, subject, 10);
 
@@ -758,16 +760,16 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //节点的执行id
-        List<String> executionIdList = processInstanceNodeRecordList.stream().map(w -> w.getExecutionId()).collect(Collectors.toList());
+        List<String> executionIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toList());
 
         //根据节点的执行id 找到任务的执行id
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processInstanceAssignUserRecordService.lambdaQuery()
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                 .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdList)
                 .list();
-        List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(w -> w.getTaskId()).collect(Collectors.toList());
+        List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
 
-        List<String> nodeIdList = processInstanceNodeRecordList.stream().map(w -> w.getNodeId()).collect(Collectors.toList());
+        List<String> nodeIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).collect(Collectors.toList());
 
         taskParamDto.setTargetNodeId(processInstanceNodeRecord.getNodeId());
         taskParamDto.setNodeIdList(nodeIdList);
@@ -796,6 +798,7 @@ public class TaskServiceImpl implements ITaskService {
      * @param adminHandOverDto
      * @return
      */
+    @Transactional
     @Override
     public R setAssigneeByAdmin(AdminHandOverDto adminHandOverDto) {
         String userId = StpUtil.getLoginIdAsString();

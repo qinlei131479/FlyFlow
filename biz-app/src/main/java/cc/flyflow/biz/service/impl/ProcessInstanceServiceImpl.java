@@ -104,6 +104,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      * @param processInstanceParamDto
      * @return
      */
+    @Transactional
     @Override
     public R startProcessInstance(ProcessInstanceParamDto processInstanceParamDto) {
         String uniqueId = processInstanceParamDto.getUniqueId();

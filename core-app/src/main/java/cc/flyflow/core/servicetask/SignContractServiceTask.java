@@ -124,8 +124,8 @@ public class SignContractServiceTask implements JavaDelegate {
                                     .list();
 
                             Map<String, Object> paramMap =
-                                    variableInstanceList.stream().collect(Collectors.toMap(w -> w.getVariableName(),
-                                            e -> e.getValue()));
+                                    variableInstanceList.stream().collect(Collectors.toMap(HistoricVariableInstance::getVariableName,
+                                            HistoricVariableInstance::getValue));
 
                             if (paramMap.get(ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID).equals(flowUniqueId)) {
 
