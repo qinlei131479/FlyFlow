@@ -36,7 +36,7 @@ public interface ApiStrategy {
      * @param userQueryDto 查询参数
      * @return
      */
-    List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto);
+    List<String> queryUserIdList(UserQueryDto userQueryDto);
     /**
      * 查询用户列表
      *
@@ -54,6 +54,13 @@ public interface ApiStrategy {
      */
     List<String> loadRoleIdListByUserId(String userId);
 
+    /**
+     * 根据用户id查询岗位id
+     * @param userId
+     * @return
+     */
+    List<String> loadPostIdListByUserId(String userId);
+
 
     /**
      * 获取所有的角色
@@ -61,6 +68,12 @@ public interface ApiStrategy {
      * @return
      */
     List<RoleDto> loadAllRole();
+
+    /**
+     * 获取所有的岗位
+     * @return
+     */
+    List<PostDto> loadAllPost();
 
 
 

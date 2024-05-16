@@ -145,23 +145,38 @@ public class BizHttpUtil {
     }
 
     /**
+     * 根据岗位id集合查询用户id集合
+     * @param postIdList
+     * @param tenantId
+     * @return
+     */
+    public static R<List<String>> queryUserIdListByPostIdList(List<String> postIdList, String tenantId) {
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        return remoteService.queryUserIdListByPostIdList(postIdList);
+    }
+
+    /**
      * 根据角色id集合和部门id集合查询用户id集合
      *
      * @param roleIdList 角色id集合
      * @param deptIdList 部门id集合
+     * @param postIdList
      * @param tenantId
      */
-    public static R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(List<String> roleIdList,
-                                                                           List<String> deptIdList,
-                                                                           String tenantId) {
+    public static R<List<String>> queryUserIdList(List<String> roleIdList,
+                                                  List<String> deptIdList,
+                                                  List<String> postIdList,
+                                                  String tenantId) {
 
         UserQueryDto userQueryDto = new UserQueryDto();
         userQueryDto.setDeptIdList(deptIdList);
         userQueryDto.setRoleIdList(roleIdList);
+        userQueryDto.setPostIdList(postIdList);
 
         IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        return remoteService.queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+        return remoteService.queryUserIdList(userQueryDto);
     }
 
     /**

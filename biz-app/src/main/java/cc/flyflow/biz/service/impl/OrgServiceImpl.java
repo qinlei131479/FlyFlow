@@ -17,10 +17,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
 import cc.flyflow.common.dto.TaskQueryParamDto;
 import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.RoleDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.dto.third.UserFieldDto;
+import cc.flyflow.common.dto.third.*;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
@@ -56,7 +53,7 @@ public class OrgServiceImpl implements IOrgService {
     @Resource
     private IUserFieldDataService userFieldDataService;
     @Resource
-    private IUserFieldService userFieldService;
+    private IUserPostService userPostService;
 
     @Resource
     private IProcessService processService;
@@ -88,14 +85,40 @@ public class OrgServiceImpl implements IOrgService {
                 orgTreeDataVo.setSelected(false);
                 orgs.add(orgTreeDataVo);
             }
-            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(),orgs,orgs,new ArrayList<>());
+            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(),orgs,new ArrayList<>(),orgs,new ArrayList<>());
 
 
 
             return R.success(orgSelectShowVo);
 
         }
-        OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(),new ArrayList<>(),new ArrayList<>(),new ArrayList<>());
+
+        if (StrUtil.equals(type, NodeUserTypeEnum.POST.getKey())) {
+            //岗位
+
+            List<PostDto> roleList = ApiStrategyFactory.getStrategy().loadAllPost();
+
+            List<OrgDataVo> orgs = new LinkedList<>();
+
+            for (PostDto role : roleList) {
+                OrgDataVo orgTreeDataVo = new OrgDataVo();
+                orgTreeDataVo.setId(role.getId());
+                orgTreeDataVo.setName(role.getName());
+                orgTreeDataVo.setStatus(role.getStatus());
+                orgTreeDataVo.setType(NodeUserTypeEnum.POST.getKey());
+                orgTreeDataVo.setSelected(false);
+                orgs.add(orgTreeDataVo);
+            }
+            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(),new ArrayList<>(),orgs,orgs,
+                    new ArrayList<>());
+
+
+
+            return R.success(orgSelectShowVo);
+
+        }
+        OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(),new ArrayList<>(),new ArrayList<>(),
+                new ArrayList<>(),new ArrayList<>());
 
 
 
@@ -352,6 +375,9 @@ public class OrgServiceImpl implements IOrgService {
 
         userDetailVO.setRoleIds(roleIdList);
 
+        List<String> postIdList = ApiStrategyFactory.getStrategy().loadPostIdListByUserId(userId);
+        userDetailVO.setPostIds(postIdList);
+
         return R.success(userDetailVO);
     }
 
@@ -409,6 +435,7 @@ public class OrgServiceImpl implements IOrgService {
         //删除用户和部门的关系
         deptUserService.lambdaUpdate().eq(DeptUser::getUserId,user.getId()).remove();
         userRoleService.lambdaUpdate().eq(UserRole::getUserId,user.getId()).remove();
+        userPostService.lambdaUpdate().eq(UserPost::getUserId,user.getId()).remove();
         userFieldDataService.lambdaUpdate().eq(UserFieldData::getUserId,user.getId()).remove();
 
 

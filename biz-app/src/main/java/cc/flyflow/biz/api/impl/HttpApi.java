@@ -11,6 +11,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
+    public List<String> queryUserIdList(UserQueryDto userQueryDto) {
         String post = ApiHttpUtil.post(userQueryDto, "userIdListByRoleIdListAndDeptIdList");
         return JsonUtil.parseArray(post, String.class);
     }
@@ -75,6 +76,17 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 根据用户id查询岗位id
+     *
+     * @param userId
+     * @return
+     */
+    @Override
+    public List<String> loadPostIdListByUserId(String userId) {
+        return Collections.emptyList();
+    }
+
+    /**
      * 获取所有的角色
      *
      * @return
@@ -85,6 +97,15 @@ public class HttpApi implements ApiStrategy, InitializingBean {
         return JsonUtil.parseArray(post, RoleDto.class);
     }
 
+    /**
+     * 获取所有的岗位
+     *
+     * @return
+     */
+    @Override
+    public List<PostDto> loadAllPost() {
+        return Collections.emptyList();
+    }
 
     /**
      * 获取所有的部门

@@ -84,7 +84,7 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
             UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
 
             List<String> userIdList =
-                    ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+                    ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
 
 
             for (String aLong : userIdList) {
@@ -121,7 +121,26 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
             //部门下角色
 
-            List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
+            List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
+
+            for (String s : userIdList) {
+
+                NodeUser nodeUser =
+                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                dataList.add(nodeUser);
+
+            }
+        }else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
+            //部门下的某些岗位
+
+            List<NodeUser> postList = superUserNode.getPostList();
+            List<String> postIdList =
+                    postList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+            //部门下角色
+
+            List<String> userIdList =
+                    ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).postIdList(postIdList).build());
 
             for (String s : userIdList) {
 

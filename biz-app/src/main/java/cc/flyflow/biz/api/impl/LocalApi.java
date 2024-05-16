@@ -33,6 +33,9 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private IUserRoleService userRoleService;
 
     @Resource
+    private IUserPostService userPostService;
+
+    @Resource
     private IUserFieldService userFieldService;
     @Resource
     private IUserFieldDataService userFieldDataService;
@@ -42,6 +45,8 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
     @Resource
     private IRoleService roleService;
+    @Resource
+    private IPostService postService;
     @Resource
     private IDeptService deptService;
     @Resource
@@ -94,9 +99,9 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
+    public List<String> queryUserIdList(UserQueryDto userQueryDto) {
         R<List<String>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDeptIdList(),
-                userQueryDto.getRoleIdList());
+                userQueryDto.getRoleIdList(), userQueryDto.getPostIdList());
         return listR.getData();
     }
 
@@ -111,6 +116,19 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         List<UserRole> userRoleList = userRoleService.lambdaQuery().eq(UserRole::getUserId, userId).list();
         Set<String> roleIdSet = userRoleList.stream().map(UserRole::getRoleId).collect(Collectors.toSet());
         return CollUtil.newArrayList(roleIdSet);
+    }
+
+    /**
+     * 根据用户id查询岗位id
+     *
+     * @param userId
+     * @return
+     */
+    @Override
+    public List<String> loadPostIdListByUserId(String userId) {
+        List<UserPost> userPostList = userPostService.lambdaQuery().eq(UserPost::getUserId, userId).list();
+        Set<String> postIdSet = userPostList.stream().map(UserPost::getPostId).collect(Collectors.toSet());
+        return CollUtil.newArrayList(postIdSet);
     }
 
     /**
@@ -136,6 +154,28 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         return roleDtoList;
     }
 
+    /**
+     * 获取所有的岗位
+     *
+     * @return
+     */
+    @Override
+    public List<PostDto> loadAllPost() {
+        List<Post> postList = postService.lambdaQuery().list();
+
+
+        List<PostDto> postDtoList = new ArrayList<>();
+        for (Post post : postList) {
+            PostDto roleDto = PostDto.builder().id(post.getKey())
+                    .name(post.getName())
+                    .status(post.getStatus())
+                    .build();
+            postDtoList.add(roleDto);
+
+        }
+
+        return postDtoList;
+    }
 
     /**
      * 获取所有的部门
