@@ -276,6 +276,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //处理抄送节点表单权限
         cc.flyflow.biz.utils.NodeUtil.handleCopyFormPerm(node, JsonUtil.parseArray(processVO.getFormItems(),
                 FormItemVO.class));
+        cc.flyflow.biz.utils.NodeUtil.handleClaim(node);
         cc.flyflow.biz.utils.NodeUtil.handleApprove(node);
         cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
         //处理表单标记顺序

@@ -10,6 +10,7 @@ import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
@@ -21,6 +22,7 @@ import java.util.Map;
 /**
  * 抄送任务处理器--java服务任务
  */
+@Slf4j
 public class CopyServiceTask implements JavaDelegate {
     @Override
     public void execute(DelegateExecution execution) {
@@ -31,6 +33,9 @@ public class CopyServiceTask implements JavaDelegate {
 
         String tenantId = execution.getTenantId();
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+
+
+        log.info("CopyServiceTask抄送节点执行id：{}",execution.getId());
 
 //发起人
         String rootUserId = FlowableUtils.getStartUserId(execution);
@@ -45,6 +50,7 @@ public class CopyServiceTask implements JavaDelegate {
 
             List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
+            log.info("抄送人数量：{}",userIdList.size());
             if (CollUtil.isNotEmpty(userIdList)) {
                 //存储到本地变量
                 execution.setVariableLocal(ProcessInstanceConstant.VariableKey.COPY_USER_ID_LIST, userIdList);
@@ -60,6 +66,7 @@ public class CopyServiceTask implements JavaDelegate {
                 processInstanceCopyDto.setFormData(JsonUtil.toJSONString(variables));
                 processInstanceCopyDto.setUserIdList((userIdList));
                 processInstanceCopyDto.setTenantId(tenantId);
+                processInstanceCopyDto.setExecutionId(execution.getId());
                 BizHttpUtil.saveCC(processInstanceCopyDto);
             }
 

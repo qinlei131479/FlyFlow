@@ -532,7 +532,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
 
 
-        Set<String> processInstanceIdSet = records.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
+        Set<String> processInstanceIdSet = records.stream().map(TaskDto::getProcessInstanceId).collect(Collectors.toSet());
 
         //流程实例记录
         List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.lambdaQuery()
@@ -542,7 +542,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         //发起人
         Set<String> startUserIdSet =
-                processInstanceRecordList.stream().map(w -> w.getUserId()).collect(Collectors.toSet());
+                processInstanceRecordList.stream().map(ProcessInstanceRecord::getUserId).collect(Collectors.toSet());
 
         List<UserDto> startUserList = new ArrayList<>();
         {
@@ -552,7 +552,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             }
         }
         //流程配置
-        Set<String> flowIdSet = processInstanceRecordList.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
+        Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
         List<Process> processList = processService.lambdaQuery()
                 .in(Process::getFlowId, flowIdSet)
                 .eq(Process::getTenantId, TenantUtil.get())
@@ -588,9 +588,11 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
             if (!taskDtoList.isEmpty()) {
                 //正则处理人
-                Set<String> taskAssign = taskDtoList.stream().map(TaskDto::getAssign).collect(Collectors.toSet());
-                String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                if(StrUtil.isNotBlank(taskAssignId)){
+                Set<String> taskAssign =
+                        taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
+                if(CollUtil.isNotEmpty(taskAssign)){
+                    String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
+
                     UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
                     if (taskAssign.size() == 1) {
                         record.setTaskAssignShow(userDto1.getName());
@@ -805,14 +807,19 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
                 if (!taskDtoList.isEmpty()) {
                     //正则处理人
-                    Set<String> taskAssign = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
-                    String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
-                    if (taskAssign.size() == 1) {
-                        record.setTaskAssignShow(userDto1.getName());
-                    } else {
-                        String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                        record.setTaskAssignShow(format);
+                    Set<String> taskAssign =
+                            taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
+                    if(CollUtil.isNotEmpty(taskAssign)){
+                        String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
+
+                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
+                        if (taskAssign.size() == 1) {
+                            record.setTaskAssignShow(userDto1.getName());
+                        } else {
+                            String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                            record.setTaskAssignShow(format);
+                        }
+
                     }
 
 

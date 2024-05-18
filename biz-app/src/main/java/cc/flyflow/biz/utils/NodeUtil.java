@@ -144,7 +144,7 @@ public class NodeUtil {
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
 
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
             //分支
             List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
@@ -181,7 +181,7 @@ public class NodeUtil {
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
             List<Node> branchs = gatewayNode.getConditionNodes();
@@ -249,7 +249,7 @@ public class NodeUtil {
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
             List<Node> branchs = gatewayNode.getConditionNodes();
@@ -265,8 +265,49 @@ public class NodeUtil {
     }
 
     /**
+     * 处理抢单节点
+     *
+     * @param node
+     */
+    public static void handleClaim(Node node) {
+
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        Integer type = node.getType();
+        if (type.intValue() == NodeTypeEnum.CLAIM.getValue()) {
+
+            ClaimNode approveNode = (ClaimNode) node;
+            //如果是系统自动拒绝 则审批人为空选项置为自动拒绝
+            if (approveNode.getAssignedType() == ProcessInstanceConstant.AssignedTypeClass.SYSTEM_PASS) {
+                Nobody nobody = new Nobody();
+                nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_PASS);
+                approveNode.setNobody(nobody);
+            }
+        }
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode = (GatewayNode) node;
+
+            //分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            for (Node branch : branchs) {
+                branch.setParentId(node.getId());
+                Node children = branch.getChildNode();
+                handleClaim(children);
+            }
+
+        }
+
+        handleClaim(node.getChildNode());
+    }
+
+    /**
      * 处理用户任务节点
-     *如果是系统自动拒绝 则审批人为空选项置为自动拒绝
+     * 如果是系统自动拒绝 则审批人为空选项置为自动拒绝
+     *
      * @param node 跟节点
      */
     public static void handleApprove(Node node) {
@@ -292,7 +333,7 @@ public class NodeUtil {
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
             List<Node> branchs = gatewayNode.getConditionNodes();

@@ -6,6 +6,7 @@ import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
+import cc.flyflow.common.dto.flow.node.ClaimNode;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
@@ -52,8 +53,8 @@ public interface NodeStrategy {
 
     void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                         String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
-                        String flowId,String tenantId
-                        );
+                        String flowId, String tenantId
+    );
 
     /**
      * 处理用户相关节点
@@ -70,7 +71,7 @@ public interface NodeStrategy {
      */
     default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList, Map<String, Object> paramMap,
                                 String processInstanceId, int type, List<NodeFormatUserVo> nodeFormatUserVoList,
-                                String flowId,String tenantId) {
+                                String flowId, String tenantId) {
 
         SuperUserNode superUserNode = (SuperUserNode) node;
 
@@ -86,18 +87,33 @@ public interface NodeStrategy {
             }
         }
 
+        //数据库存储的用户任务数量
+        long dbAssignUserNum = 0;
+        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
+            //抢单节点 可能没有数据
+            IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
+            dbAssignUserNum = processNodeRecordAssignUserService
+                    .lambdaQuery()
+                    .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
+                    .in(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
+                    .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                    .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
+                    .count();
+        }
 
         // 用户列表
-        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) && type != NodeTypeEnum.CC.getValue().intValue()) {
+        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
+                (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum > 0) {
+            buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
+        } else if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
+                (type != NodeTypeEnum.CLAIM.getValue())) {
 
-            if (type == NodeTypeEnum.APPROVAL.getValue().intValue()) {
+            if (type == NodeTypeEnum.APPROVAL.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-
             }
-            if (type == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
+            if (type == NodeTypeEnum.SIGN_CONTRACT.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
                 buildSignContract(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-
             }
 
         } else {
@@ -117,9 +133,13 @@ public interface NodeStrategy {
                         SignContractNode signContractNode = (SignContractNode) node;
                         nobody = signContractNode.getNobody();
                     }
+                    if (type == NodeTypeEnum.CLAIM.getValue().intValue()) {
+                        ClaimNode claimNode = (ClaimNode) node;
+                        nobody = claimNode.getNobody();
+                    }
 
 
-                    if(nobody!=null){
+                    if (nobody != null) {
                         String handler = nobody.getHandler();
 
                         if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
@@ -144,7 +164,6 @@ public interface NodeStrategy {
 
                         }
                     }
-
 
 
                 }

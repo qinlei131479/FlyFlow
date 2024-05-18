@@ -1,18 +1,20 @@
 package cc.flyflow.core.utils;
 
 
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.TaskTypeEnum;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.TaskDto;
+import cc.flyflow.common.dto.flow.Nobody;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.core.node.NodeDataStoreFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.constants.TaskTypeEnum;
-import cc.flyflow.common.dto.TaskDto;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -184,6 +186,17 @@ public class FlowableUtils {
         NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
         return rootUser.getId();
     }
+    /**
+     * 获取发起人用户id
+     *
+     * @param execution 执行实例
+     * @return
+     */
+    public static String getStartUserId(Map<String,Object> execution) {
+        Object rootUserObj = execution.get(STARTER_USER);
+        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+        return rootUser.getId();
+    }
 
     /**
      * 通过流程定义id 获取流程id
@@ -278,4 +291,34 @@ public class FlowableUtils {
         private Double score;
     }
 
+    public static List<String> handleNobodyAssign(Nobody nobody, String flowId,
+                                              String tenantId) {
+
+
+
+        String handler = nobody.getHandler();
+
+        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+            //指派给管理员
+
+            R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
+
+            String adminId = longR.getData();
+
+
+            return CollUtil.newArrayList(adminId);
+        }
+
+        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+            //指定用户
+
+            NodeUser nodeUser = nobody.getAssignedUser().get(0);
+
+            return CollUtil.newArrayList(nodeUser.getId());
+
+        }
+
+
+        return new ArrayList<>();
+    }
 }

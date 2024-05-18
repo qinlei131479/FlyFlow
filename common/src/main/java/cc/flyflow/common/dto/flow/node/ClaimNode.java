@@ -1,5 +1,7 @@
 package cc.flyflow.common.dto.flow.node;
 
+import cc.flyflow.common.dto.flow.ExpireSetting;
+import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,8 +18,18 @@ import java.util.List;
 @JsonTypeName("15")
 @Data
 public class ClaimNode extends SuperUserNode {
+    /**
+     * 没有人时处理方式
+     */
 
+    @Schema(description = "没有人时处理方式")
+    private Nobody nobody;
+    /**
+     * 过期设置
+     */
 
+    @Schema(description = "过期设置")
+    private ExpireSetting expireSetting;
     /**
      * 操作列表
      */

@@ -12,6 +12,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SameAsStarter;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.ClaimNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -234,7 +235,7 @@ public class MultiInstanceHandler {
 
         if (CollUtil.isEmpty(assignSet)) {
             log.info("没有找到执行人 开始设置默认执行人");
-            List<String> list = handleEmptyAssign(entity, node, flowId, tenantId);
+            List<String> list = handleEmptyAssign(node, flowId, tenantId);
             log.info("设置默认执行人：{}", JsonUtil.toJSONString(list));
             if (CollUtil.isEmpty(list)) {
 //                assignSet.add(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN);
@@ -251,7 +252,7 @@ public class MultiInstanceHandler {
 
     }
 
-    private List<String> handleEmptyAssign(ExecutionEntityImpl execution, Node node, String flowId, String tenantId) {
+    private List<String> handleEmptyAssign(Node node, String flowId, String tenantId) {
 
         Nobody nobody = null;
 
@@ -264,33 +265,7 @@ public class MultiInstanceHandler {
             nobody = signContractNode.getNobody();
 
         }
-
-
-        String handler = nobody.getHandler();
-
-        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
-            //指派给管理员
-
-            R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
-
-            String adminId = longR.getData();
-
-
-            return CollUtil.newArrayList(adminId);
-        }
-
-        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
-            //指定用户
-
-            NodeUser nodeUser = nobody.getAssignedUser().get(0);
-
-            return CollUtil.newArrayList(nodeUser.getId());
-
-        }
-
-        log.info("执行id：{}  是否是根节点执行：{}", execution.getId(), execution.isMultiInstanceRoot());
-
-        return new ArrayList<>();
+        return FlowableUtils.handleNobodyAssign(nobody, flowId, tenantId);
     }
 
 
@@ -310,8 +285,6 @@ public class MultiInstanceHandler {
         SubProcessNode subProcessNode = (SubProcessNode) node;
 
         Integer multipleMode = subProcessNode.getMultipleMode();
-
-
 
 
         //数字表单
@@ -351,12 +324,12 @@ public class MultiInstanceHandler {
 
             List<String> data = BizHttpUtil.queryUserIdListByRoleIdList(roleIdList, execution.getTenantId()).getData();
 
-            List list=new ArrayList<>();
+            List list = new ArrayList<>();
             for (String datum : data) {
 
                 Map<String, Object> map = BizHttpUtil.queryUserInfo(datum, execution.getTenantId()).getData();
 
-                UserDto userDto = BeanUtil.mapToBean(map, UserDto.class,CopyOptions.create());
+                UserDto userDto = BeanUtil.mapToBean(map, UserDto.class, CopyOptions.create());
 
                 NodeUser nodeUser =
                         NodeUser.builder().id(datum).name(userDto.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
@@ -377,7 +350,14 @@ public class MultiInstanceHandler {
      * @param execution
      * @return
      */
+    @Deprecated
     public List<String> resolveStarAssignee(DelegateExecution execution) {
+
+        return resolveRootNodeAssignee(execution);
+
+    }
+
+    public List<String> resolveRootNodeAssignee(DelegateExecution execution) {
 
         List<String> assignList = new ArrayList<>();
 
@@ -386,6 +366,56 @@ public class MultiInstanceHandler {
 
         assignList.add(startUserId);
 
+        return assignList;
+
+    }
+
+    /**
+     * 处理发抢单人用户任务
+     * 默认情况下自动完成
+     *
+     * @param execution
+     * @return
+     */
+    public List<String> resolveClaimAssignee(DelegateExecution execution) {
+
+        log.info("---------处理抢单人逻辑");
+
+        String tenantId = execution.getTenantId();
+        String currentActivityId = execution.getCurrentActivityId();
+        String processDefinitionId = execution.getProcessDefinitionId();
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
+
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, currentActivityId, tenantId);
+        ClaimNode claimNode = (ClaimNode) node;
+        Map<String, Object> variables = execution.getVariables();
+
+        //发起人
+        String rootUserId = FlowableUtils.getStartUserId(variables);
+
+
+        Integer assignedType = claimNode.getAssignedType();
+
+        List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
+                variables, tenantId);
+
+        if (CollUtil.isEmpty(userIdList)) {
+            //抢单人没有 直接指派
+            List<String> nobodyUserIdList = FlowableUtils.handleNobodyAssign(claimNode.getNobody(), flowId,
+                    tenantId);
+            if (CollUtil.isNotEmpty(nobodyUserIdList)) {
+
+                return nobodyUserIdList;
+
+            } else if(StrUtil.equals(claimNode.getNobody().getHandler(),
+                    ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
+              return new ArrayList<>();
+            }
+        }
+
+
+        List<String> assignList = new ArrayList<>();
+        assignList.add(null);
         return assignList;
 
     }
@@ -415,7 +445,6 @@ public class MultiInstanceHandler {
         SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
         Integer multipleMode = superUserRootNode.getMultipleMode();
         BigDecimal completeRate = superUserRootNode.getCompleteRate();
-
 
 
         //实例总数
@@ -528,6 +557,16 @@ public class MultiInstanceHandler {
 
 
         return false;
+    }
+
+    /**
+     * 发起人节点
+     * @param execution
+     * @return
+     */
+    public boolean completionConditionAtRoot(DelegateExecution execution) {
+
+        return true;
     }
 
     /**
