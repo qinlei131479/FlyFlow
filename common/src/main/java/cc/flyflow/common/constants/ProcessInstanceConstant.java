@@ -100,6 +100,8 @@ public class ProcessInstanceConstant {
         public static final int OTHER_NODE_SELECT = 14;
         //角色
         public static final int ROLE = 3;
+        //岗位
+        public static final int POST = 16;
     }
 
     /**
@@ -118,6 +120,10 @@ public class ProcessInstanceConstant {
          * 角色
          */
         public static final String ROLE = "role";
+        /**
+         * 部门下的岗位
+         */
+        public static final String POST = "post";
     }
 
     /**

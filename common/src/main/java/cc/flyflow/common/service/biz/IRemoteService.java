@@ -42,13 +42,20 @@ public interface IRemoteService {
      * @return
      */
     R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList);
+    /**
+     * 根据岗位id集合查询用户id集合
+     *
+     * @param postIdList
+     * @return
+     */
+    R<List<String>> queryUserIdListByPostIdList(List<String>postIdList);
 
     /**
      * 根据用户id查询上级部门列表
      * @param userQueryDto
      * @return
      */
-    R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto);
+    R<List<String>> queryUserIdList(UserQueryDto userQueryDto);
 
     /**
      * 保存抄送

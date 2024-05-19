@@ -225,8 +225,14 @@ public class FlowServiceImpl implements IFlowService {
         TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
 
 
+
         List<Task> tasks =
                 taskQuery.taskCandidateOrAssigned(assign).orderByTaskCreateTime().desc().listPage((taskQueryParamDto.getPageNum() - 1) * taskQueryParamDto.getPageSize(),
+                taskQuery
+                        .taskCandidateOrAssigned(assign)
+                        .orderByTaskCreateTime()
+                        .desc()
+                        .listPage((taskQueryParamDto.getPageNum() - 1) * taskQueryParamDto.getPageSize(),
                         taskQueryParamDto.getPageSize());
         long count = taskQuery.taskCandidateOrAssigned(assign).count();
 

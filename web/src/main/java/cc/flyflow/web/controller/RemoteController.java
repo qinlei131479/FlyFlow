@@ -99,9 +99,9 @@ public class RemoteController {
 
 
     @Operation(summary = "根据角色id集合和部门id集合查询人员id集合", description = "根据角色id集合和部门id集合查询人员id集合")
-    @PostMapping("queryUserIdListByRoleIdListAndDeptIdList")
-    public R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(@RequestBody UserQueryDto userQueryDto) {
-        return remoteService.queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+    @PostMapping("queryUserIdList")
+    public R<List<String>> queryUserIdList(@RequestBody UserQueryDto userQueryDto) {
+        return remoteService.queryUserIdList(userQueryDto);
     }
 
     /**

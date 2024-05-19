@@ -83,10 +83,11 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      *
      * @param deptIdList 部门id集合
      * @param roleIdList 角色key集合
+     * @param postIdList
      * @return
      */
     @Override
-    public R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList) {
+    public R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList, List<String> postIdList) {
 
         MPJLambdaWrapper<User> wrapper = JoinWrappers.lambda(User.class)
                 .distinct()
@@ -98,6 +99,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         if (CollUtil.isNotEmpty(roleIdList)) {
             wrapper.innerJoin(UserRole.class, UserRole::getUserId, User::getId)
                     .in(UserRole::getRoleId, roleIdList);
+        }
+        if (CollUtil.isNotEmpty(postIdList)) {
+            wrapper.innerJoin(UserPost.class, UserPost::getUserId, User::getId)
+                    .in(UserPost::getPostId, postIdList);
         }
         List<String> userIdList = userService.selectJoinList(String.class, wrapper);
         return R.success(userIdList);

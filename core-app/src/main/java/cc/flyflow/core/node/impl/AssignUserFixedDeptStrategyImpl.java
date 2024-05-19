@@ -90,9 +90,22 @@ public class AssignUserFixedDeptStrategyImpl implements InitializingBean, Assign
 
                     List<NodeUser> roleList = superUserNode.getRoleList();
                     List<String> roleIdList =
-                            roleList.stream().map(w -> (w.getId())).collect(Collectors.toList());
+                            roleList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
-                    R<List<String>> r = BizHttpUtil.queryUserIdListByRoleIdListAndDeptIdList(roleIdList, deptIdList, tenantId);
+                    R<List<String>> r = BizHttpUtil.queryUserIdList(roleIdList, deptIdList, null, tenantId);
+
+                    List<String> userIdList = r.getData();
+
+                    assignList.addAll(userIdList);
+
+                }else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
+                    //部门下的岗位
+
+                    List<NodeUser> postList = superUserNode.getPostList();
+                    List<String> postIdList =
+                            postList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+                    R<List<String>> r = BizHttpUtil.queryUserIdList(null, deptIdList, postIdList, tenantId);
 
                     List<String> userIdList = r.getData();
 

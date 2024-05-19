@@ -977,4 +977,34 @@ INSERT INTO `flyflow_dept` VALUES (6, '后端组', 5, 0, '2023-05-05 23:07:20', 
 INSERT INTO `flyflow_dept` VALUES (7, '阿斯蒂芬', 5, 1, '2023-06-10 23:13:14', '2023-06-10 23:16:00', 1, 2, NULL);
 INSERT INTO `flyflow_dept` VALUES (8, '发发发', 5, 0, '2023-07-07 00:01:54', '2023-07-07 00:01:54', 1, 3, NULL);
 
+CREATE TABLE `flyflow_post` (
+                                `id` bigint NOT NULL COMMENT 'id',
+                                `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+                                `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+                                `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '名字',
+                                `user_id` bigint DEFAULT NULL COMMENT '创建人',
+                                `key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+                                `status` int DEFAULT '1',
+                                `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                PRIMARY KEY (`id`) USING BTREE,
+                                KEY `idx_id` (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='岗位';
+CREATE TABLE `flyflow_user_post` (
+                                     `id` bigint NOT NULL COMMENT 'id',
+                                     `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                     `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+                                     `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+                                     `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
+                                     `post_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '岗位id',
+                                     `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                     PRIMARY KEY (`id`) USING BTREE,
+                                     KEY `idx_id` (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='用户-岗位';
+INSERT INTO `flyflow_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `path`, `component`, `perm`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `del_flag`, `tenant_id`) VALUES (1791032860534558721, 1, '0,1', '岗位管理', 1, 'post', 'system/post/index', NULL, 1, 1, 'document', NULL, '2024-05-16 17:08:04', '2024-05-16 17:10:02', 0, NULL);
+INSERT INTO `flyflow_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `path`, `component`, `perm`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `del_flag`, `tenant_id`) VALUES (1791033054936354818, 1791032860534558721, '0,1,1791032860534558721', '新增岗位', 4, '', NULL, 'sys:post:add', 1, 1, '', NULL, '2024-05-16 17:08:51', '2024-05-16 17:08:51', 0, NULL);
+INSERT INTO `flyflow_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `path`, `component`, `perm`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `del_flag`, `tenant_id`) VALUES (1791033124633104385, 1791032860534558721, '0,1,1791032860534558721', '修改岗位', 4, '', NULL, 'sys:post:edit', 1, 1, '', NULL, '2024-05-16 17:09:07', '2024-05-16 17:09:07', 0, NULL);
+INSERT INTO `flyflow_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `path`, `component`, `perm`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `del_flag`, `tenant_id`) VALUES (1791033200386428929, 1791032860534558721, '0,1,1791032860534558721', '删除岗位', 4, '', NULL, 'sys:post:delete', 1, 1, '', NULL, '2024-05-16 17:09:25', '2024-05-16 17:11:07', 0, NULL);
+
+
 SET FOREIGN_KEY_CHECKS = 1;

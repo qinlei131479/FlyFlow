@@ -53,6 +53,9 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     private IUserRoleService userRoleService;
 
     @Resource
+    private IUserPostService userPostService;
+
+    @Resource
     private IDeptUserService deptUserService;
 
 
@@ -178,6 +181,18 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
         }
 
+        //保存岗位
+        List<String> postIds = userBizVO.getPostIds();
+        for (String postId : postIds) {
+            UserPost entity = new UserPost();
+
+            entity.setUserId(String.valueOf(userBizVO.getId()));
+            entity.setPostId(postId);
+
+            userPostService.save(entity);
+
+        }
+
         return R.success();
     }
 
@@ -250,8 +265,9 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
         }
         //先删除用户角色
-        LambdaQueryWrapper<UserRole> objectLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        userRoleService.remove(objectLambdaQueryWrapper.eq(UserRole::getUserId, userId));
+        userRoleService.lambdaUpdate().eq(UserRole::getUserId,userId).remove();
+
+
         //保存角色
         List<String> roleIds = userBizVO.getRoleIds();
         for (String roleId : roleIds) {
@@ -261,6 +277,20 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
             entity.setRoleId(roleId);
 
             userRoleService.save(entity);
+
+        }
+
+        userPostService.lambdaUpdate().eq(UserPost::getUserId,userId).remove();
+
+        //保存岗位
+        List<String> postIds = userBizVO.getPostIds();
+        for (String postId : postIds) {
+            UserPost entity = new UserPost();
+
+            entity.setUserId(String.valueOf(userBizVO.getId()));
+            entity.setPostId(postId);
+
+            userPostService.save(entity);
 
         }
 

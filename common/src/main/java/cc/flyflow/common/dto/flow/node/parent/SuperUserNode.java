@@ -52,6 +52,10 @@ public class SuperUserNode extends SuperUserRootNode {
     @Schema(description = "角色列表")
     private List<NodeUser> roleList;
     /**
+     * 岗位列表
+     */
+    private List<NodeUser> postList;
+    /**
      * 部门组件时  指定人员是主管还是部门下的员工
      * {@link ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass}
      */

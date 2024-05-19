@@ -155,7 +155,24 @@ public class RemoteServiceImpl implements IRemoteService {
         UserQueryDto userQueryDto = UserQueryDto.builder().roleIdList(roleIdList).build();
 
         List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
+
+
+        return R.success(userIdList);
+    }
+
+    /**
+     * 根据岗位id集合查询用户id集合
+     *
+     * @param postIdList
+     * @return
+     */
+    @Override
+    public R<List<String>> queryUserIdListByPostIdList(List<String> postIdList) {
+        UserQueryDto userQueryDto = UserQueryDto.builder().postIdList(postIdList).build();
+
+        List<String> userIdList =
+                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
 
 
         return R.success(userIdList);
@@ -168,9 +185,9 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
+    public R<List<String>> queryUserIdList(UserQueryDto userQueryDto) {
 
-        List<String> list = ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+        List<String> list = ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
         return R.success(list);
     }
 
@@ -265,7 +282,7 @@ public class RemoteServiceImpl implements IRemoteService {
         UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
 
         List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
 
         return R.success(userIdList);
     }
