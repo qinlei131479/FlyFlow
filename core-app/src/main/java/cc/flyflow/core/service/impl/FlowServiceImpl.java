@@ -19,10 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.common.engine.impl.identity.Authentication;
-import org.flowable.engine.HistoryService;
-import org.flowable.engine.RepositoryService;
-import org.flowable.engine.RuntimeService;
-import org.flowable.engine.TaskService;
+import org.flowable.engine.*;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.history.HistoricProcessInstanceQuery;
 import org.flowable.engine.impl.persistence.entity.HistoricProcessInstanceEntityImpl;
@@ -57,6 +54,10 @@ public class FlowServiceImpl implements IFlowService {
 
     @Resource
     private RuntimeService runtimeService;
+
+
+    @Resource
+    private ManagementService managementService;
 
 
     /**
@@ -338,23 +339,38 @@ public class FlowServiceImpl implements IFlowService {
      */
     @Override
     public R<PageResultDto<ProcessInstanceDto>> queryCompletedProcessInstance(ProcessQueryParamDto processQueryParamDto) {
+        String assign = processQueryParamDto.getAssign();
+
+
+//        CustomSqlExecution<CustomMapper, List<HistoricProcessInstance>> customSqlExecution =
+//                new AbstractCustomSqlExecution<CustomMapper, List<HistoricProcessInstance>>(CustomMapper.class) {
+//            @Override
+//            public List<HistoricProcessInstance> execute(CustomMapper customMapper) {
+//                return customMapper.queryList();
+//            }
+//        };
+//
+//        List<HistoricProcessInstance> mapList = managementService.executeCustomSql(customSqlExecution);
+
+
         HistoricProcessInstanceQuery historicProcessInstanceQuery =
-                historyService.createHistoricProcessInstanceQuery().processInstanceTenantId(TenantUtil.get());
+                historyService.createHistoricProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).notDeleted()
+                        .involvedUser(assign)
+
+                ;
 
         if (CollUtil.isNotEmpty(processQueryParamDto.getFlowIdList())) {
             historicProcessInstanceQuery = historicProcessInstanceQuery.processDefinitionKeyIn(processQueryParamDto.getFlowIdList());
         }
 
         List<HistoricProcessInstance> list = historicProcessInstanceQuery
-
-                .involvedUser(processQueryParamDto.getAssign())
-                .orderByProcessInstanceStartTime().desc()
+                .orderByProcessInstanceStartTime()
+                .desc()
                 .listPage((processQueryParamDto.getPageNum() - 1) * processQueryParamDto.getPageSize(),
                         processQueryParamDto.getPageSize());
 
         long count = historicProcessInstanceQuery
 
-                .involvedUser(processQueryParamDto.getAssign())
                 .count();
 
 

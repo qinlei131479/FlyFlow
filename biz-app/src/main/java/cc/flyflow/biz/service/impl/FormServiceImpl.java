@@ -332,6 +332,8 @@ public class FormServiceImpl implements IFormService {
 
         Dict set = Dict.create()
                 .set("flowId", flowId)
+                .set("processName", process.getName())
+                .set("processRemark", process.getRemark())
                 .set("taskId", taskId)
                 .set("processInstanceId", processInstanceId)
                 .set("nodeId", taskResultDto==null?null:taskResultDto.getNodeId())

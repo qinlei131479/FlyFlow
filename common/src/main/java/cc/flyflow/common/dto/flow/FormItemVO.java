@@ -207,6 +207,10 @@ public class FormItemVO {
         @Schema(description = "表单值")
         private Object value;
         /**
+         * 模板 现在只有附件表单用到了
+         */
+        private Object template;
+        /**
          * 数据是否是空的
          */
 
