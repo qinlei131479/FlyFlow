@@ -56,8 +56,8 @@ public class TenantInterceptor implements WebMvcConfigurer {
                 TenantUtil.clear();
 
             }
-        }).addPathPatterns("/**");
-
+        }).addPathPatterns("/**")
+                .excludePathPatterns("**.js","**.css")
         ;
 
 

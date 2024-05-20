@@ -290,7 +290,6 @@ public class FlowServiceImpl implements IFlowService {
         List<HistoricTaskInstance> list = historicTaskInstanceQuery
                 .taskAssignee(taskQueryParamDto.getAssign())
                 .taskWithoutDeleteReason()
-                .processDefinitionKeyIn(CollUtil.newArrayList("111"))
                 .finished()
                 .orderByHistoricTaskInstanceEndTime().desc()
                 .listPage((taskQueryParamDto.getPageNum() - 1) * taskQueryParamDto.getPageSize(),
