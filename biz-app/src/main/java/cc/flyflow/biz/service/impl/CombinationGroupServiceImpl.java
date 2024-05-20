@@ -20,6 +20,7 @@ import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
@@ -526,10 +527,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         TaskQueryParamDto taskQueryParamDto = BeanUtil.copyProperties(pageVO, TaskQueryParamDto.class);
         taskQueryParamDto.setAssign(StpUtil.getLoginIdAsString());
 
-        R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(taskQueryParamDto);
+        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(taskQueryParamDto);
 
 
-        PageResultDto<TaskDto> pageResultDto = r.getData();
+        cc.flyflow.common.dto.third.PageResultDto<TaskDto> pageResultDto = r.getData();
         List<TaskDto> records = pageResultDto.getRecords();
         if (CollUtil.isEmpty(records)) {
             return R.success(pageResultDto);
@@ -638,7 +639,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         TaskQueryParamDto taskQueryParamDto = BeanUtil.copyProperties(pageVO, TaskQueryParamDto.class);
         taskQueryParamDto.setAssign(StpUtil.getLoginIdAsString());
 
-        R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryCompletedTask(taskQueryParamDto);
+        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryCompletedTask(taskQueryParamDto);
 
 
         PageResultDto<TaskDto> pageResultDto = r.getData();
@@ -743,8 +744,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         //查询所有的流程id
         List<String> allFlowIdList = new ArrayList<>();
-        if (CollUtil.isNotEmpty(pageDto.getFlowIdList())) {
-            List<String> data = processService.getAllRelatedFlowId(pageDto.getFlowIdList()).getData();
+        if (CollUtil.isNotEmpty(pageDto.getUniqueIdList())) {
+            List<String> data = processService.getAllRelatedFlowIdByUniqueIdList(pageDto.getUniqueIdList()).getData();
             allFlowIdList.addAll(data);
         }
 
@@ -753,6 +754,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .in(CollUtil.isNotEmpty(allFlowIdList), ProcessInstanceRecord::getFlowId,
                         allFlowIdList)
+                .in(CollUtil.isNotEmpty(pageDto.getStatusList()), ProcessInstanceRecord::getStatus,
+                        pageDto.getStatusList())
                 .orderByDesc(ProcessInstanceRecord::getCreateTime)
                 .page(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()));
 

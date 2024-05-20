@@ -1,8 +1,7 @@
 package cc.flyflow.core.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
-import org.flowable.engine.history.HistoricProcessInstance;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -15,21 +14,36 @@ import java.util.List;
 @Mapper
 public interface CustomMapper {
 
-    @Select({"SELECT\n" +
-            "\tRES.*,\n" +
-            "\tDEF.KEY_ AS PROC_DEF_KEY_,\n" +
-            "\tDEF.NAME_ AS PROC_DEF_NAME_,\n" +
-            "\tDEF.VERSION_ AS PROC_DEF_VERSION_,\n" +
-            "\tDEF.DEPLOYMENT_ID_ AS DEPLOYMENT_ID_ \n" +
-            "FROM\n" +
-            "\tACT_HI_PROCINST RES\n" +
-            "\tLEFT OUTER JOIN ACT_RE_PROCDEF DEF ON RES.PROC_DEF_ID_ = DEF.ID_ \n" +
-            "WHERE\n" +
-            "\tRES.DELETE_REASON_ IS NULL \n" +
-            "\tAND (\n" +
-            "\tEXISTS ( SELECT LINK.USER_ID_ FROM ACT_HI_IDENTITYLINK LINK WHERE USER_ID_ = 1 AND LINK.PROC_INST_ID_ = RES.ID_ )) \n" +
-            "\tAND RES.TENANT_ID_ = 1\n" +
-            "  and RES.START_USER_ID_ != 1"})
-    List<HistoricProcessInstance> queryList();
+
+    /**
+     * 查询已办的流程id列表
+     * @param pageIndex
+     * @param pageCount
+     * @param userId 人员
+     * @param tenantId 租户id
+     * @param flowIdList 流程id集合
+     * @param statusList 状态集合
+     * @return
+     */
+    List<String> queryCompletedProcessInstanceIdList(@Param("pageIndex") int pageIndex, @Param("pageCount") int pageCount,
+                                                     @Param("userId") String userId,
+                                                     @Param("tenantId") String tenantId,
+                                                     @Param("flowIdList") List<String> flowIdList,
+                                                     @Param("statusList") List<Integer> statusList
+                                                     );
+
+    /**
+     * 查询已办的流程数量
+     * @param userId
+     * @param tenantId
+     * @param flowIdList
+     * @param statusList
+     * @return
+     */
+    Long queryCompletedProcessInstanceIdCount(@Param("userId") String userId,
+                                              @Param("tenantId") String tenantId,
+                                              @Param("flowIdList") List<String> flowIdList,
+                                              @Param("statusList") List<Integer> statusList
+                                              );
 
 }

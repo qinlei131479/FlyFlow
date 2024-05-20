@@ -490,6 +490,23 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     }
 
     /**
+     * 根据主流程id集合 获取flowIdList
+     *
+     * @param uniqueIdList
+     * @return
+     */
+    @Override
+    public R<List<String>> getAllRelatedFlowIdByUniqueIdList(List<String> uniqueIdList) {
+
+        List<Process> processList = this.lambdaQuery()
+                .eq(Process::getTenantId, TenantUtil.get())
+                .in(Process::getUniqueId, uniqueIdList)
+                .list();
+        List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
+        return R.success(collect);
+    }
+
+    /**
      * 清理数据
      *
      * @param uniqueId      流程唯一id

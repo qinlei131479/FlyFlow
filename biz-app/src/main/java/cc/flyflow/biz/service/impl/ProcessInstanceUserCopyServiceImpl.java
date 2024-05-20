@@ -1,12 +1,5 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.common.dto.R;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.entity.ProcessInstanceUserCopy;
@@ -17,7 +10,14 @@ import cc.flyflow.biz.service.IProcessInstanceUserCopyService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.base.MPJBaseServiceImpl;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 @Service
 @Slf4j
-public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInstanceUserCopyMapper,
+public class ProcessInstanceUserCopyServiceImpl extends MPJBaseServiceImpl<ProcessInstanceUserCopyMapper,
         ProcessInstanceUserCopy> implements IProcessInstanceUserCopyService, IClearService {
 
     @Resource
@@ -45,45 +45,54 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
     @Override
     public R queryMineCCProcessInstance(ProcessDataQueryVO pageDto) {
 
-        List<String> flowIdList = pageDto.getFlowIdList();
-        if(CollUtil.isNotEmpty(flowIdList)){
-            flowIdList = processService.getAllRelatedFlowId(flowIdList).getData();
+        List<String> uniqueIdList = pageDto.getUniqueIdList();
+        List<String> flowIdList = new ArrayList<>();
+        if(CollUtil.isNotEmpty(uniqueIdList)){
+            List<String> data = processService.getAllRelatedFlowIdByUniqueIdList(uniqueIdList).getData();
+            flowIdList.addAll(data);
         }
 
 
         String userId = StpUtil.getLoginIdAsString();
 
-        Page<ProcessInstanceUserCopy> page = this.lambdaQuery()
+        MPJLambdaWrapper<ProcessInstanceUserCopy> lambdaQueryWrapper = new MPJLambdaWrapper<ProcessInstanceUserCopy>()
+                .selectAll(ProcessInstanceUserCopy.class)
+                .selectAs(ProcessInstanceRecord::getCreateTime,ProcessInstanceCopyVo::getStartTime)
+                .selectAs(ProcessInstanceRecord::getStatus,ProcessInstanceCopyVo::getProcessInstanceStatus)
+                .selectAs(ProcessInstanceRecord::getResult,ProcessInstanceCopyVo::getProcessInstanceResult)
                 .eq(ProcessInstanceUserCopy::getUserId, userId)
                 .in(CollUtil.isNotEmpty(flowIdList), ProcessInstanceUserCopy::getFlowId,
                         flowIdList)
-                .orderByDesc(ProcessInstanceUserCopy::getCreateTime)
-                .page(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()));
+                .orderByDesc(ProcessInstanceUserCopy::getCreateTime);
 
-        List<ProcessInstanceUserCopy> records = page.getRecords();
+            lambdaQueryWrapper.innerJoin(ProcessInstanceRecord.class,ProcessInstanceRecord::getProcessInstanceId,
+                    ProcessInstanceUserCopy::getProcessInstanceId)
+                    .in( CollUtil.isNotEmpty(pageDto.getStatusList()),ProcessInstanceRecord::getStatus,pageDto.getStatusList());
 
-        List<ProcessInstanceCopyVo> processCopyVoList = BeanUtil.copyToList(records, ProcessInstanceCopyVo.class);
+
+        Page<ProcessInstanceCopyVo> page = this.selectJoinListPage(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()),
+                ProcessInstanceCopyVo.class, lambdaQueryWrapper);
+
+
+
+        List<ProcessInstanceCopyVo> records = page.getRecords();
 
         if (CollUtil.isNotEmpty(records)) {
 
             //发起人
-            Set<String> startUserIdSet = records.stream().map(w -> w.getStartUserId()).collect(Collectors.toSet());
+            Set<String> startUserIdSet = records.stream().map(ProcessInstanceCopyVo::getStartUserId).collect(Collectors.toSet());
 
             List<UserDto> startUserList = new ArrayList<>();
             for (String s : startUserIdSet) {
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
                 startUserList.add(user);
             }
-            Set<String> processInstanceIdSet = records.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
 
             //流程实例记录
-            List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.lambdaQuery().in(ProcessInstanceRecord::getProcessInstanceId,
-                    processInstanceIdSet).list();
 
-            for (ProcessInstanceCopyVo record : processCopyVoList) {
 
-                ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> StrUtil.equals(w.getProcessInstanceId(),
-                        record.getProcessInstanceId())).findFirst().get();
+            for (ProcessInstanceCopyVo record : records) {
+
 
 
                 UserDto startUser = startUserList.stream().filter(w -> w.getId()
@@ -91,19 +100,12 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
                 record.setStartUserName(startUser.getName());
 
 
-                record.setStartTime(processInstanceRecord.getCreateTime());
-
-                record.setProcessInstanceStatus(processInstanceRecord.getStatus());
-                record.setProcessInstanceResult(processInstanceRecord.getResult());
-
             }
         }
 
-        Page p = BeanUtil.copyProperties(page, Page.class);
+        PageResultDto pageResultDto=new PageResultDto(page.getTotal(),records);
 
-        p.setRecords(processCopyVoList);
-
-        return R.success(p);
+        return R.success(pageResultDto);
     }
 
     /**

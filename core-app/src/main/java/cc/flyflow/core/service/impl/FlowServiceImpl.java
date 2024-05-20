@@ -6,6 +6,7 @@ import cc.flyflow.common.service.core.IFlowService;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.core.mapper.CustomMapper;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
@@ -18,11 +19,10 @@ import cn.hutool.json.JSONUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
 import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.common.engine.impl.cmd.CustomSqlExecution;
 import org.flowable.common.engine.impl.identity.Authentication;
 import org.flowable.engine.*;
-import org.flowable.engine.history.HistoricProcessInstance;
-import org.flowable.engine.history.HistoricProcessInstanceQuery;
-import org.flowable.engine.impl.persistence.entity.HistoricProcessInstanceEntityImpl;
+import org.flowable.engine.impl.cmd.AbstractCustomSqlExecution;
 import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
@@ -219,7 +219,7 @@ public class FlowServiceImpl implements IFlowService {
      * @return
      */
     @Override
-    public R<PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto taskQueryParamDto) {
+    public R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto taskQueryParamDto) {
         String assign = taskQueryParamDto.getAssign();
 
         TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
@@ -269,7 +269,7 @@ public class FlowServiceImpl implements IFlowService {
 
         }
 
-        PageResultDto<TaskDto> pageResultDto = new PageResultDto<>();
+        cc.flyflow.common.dto.third.PageResultDto<TaskDto> pageResultDto = new cc.flyflow.common.dto.third.PageResultDto<>();
         pageResultDto.setTotal(count);
         pageResultDto.setRecords(taskDtoList);
 
@@ -284,12 +284,13 @@ public class FlowServiceImpl implements IFlowService {
      * @return
      */
     @Override
-    public R<PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto taskQueryParamDto) {
+    public R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto taskQueryParamDto) {
         HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery().taskTenantId(TenantUtil.get());
 
         List<HistoricTaskInstance> list = historicTaskInstanceQuery
                 .taskAssignee(taskQueryParamDto.getAssign())
                 .taskWithoutDeleteReason()
+                .processDefinitionKeyIn(CollUtil.newArrayList("111"))
                 .finished()
                 .orderByHistoricTaskInstanceEndTime().desc()
                 .listPage((taskQueryParamDto.getPageNum() - 1) * taskQueryParamDto.getPageSize(),
@@ -328,7 +329,7 @@ public class FlowServiceImpl implements IFlowService {
 
             taskDtoList.add(taskDto);
         }
-        PageResultDto<TaskDto> pageResultDto = new PageResultDto<>();
+        cc.flyflow.common.dto.third.PageResultDto<TaskDto> pageResultDto = new cc.flyflow.common.dto.third.PageResultDto<>();
         pageResultDto.setTotal(count);
         pageResultDto.setRecords(taskDtoList);
 
@@ -343,65 +344,48 @@ public class FlowServiceImpl implements IFlowService {
      * @return
      */
     @Override
-    public R<PageResultDto<ProcessInstanceDto>> queryCompletedProcessInstance(ProcessQueryParamDto processQueryParamDto) {
+    public R<cc.flyflow.common.dto.third.PageResultDto<String>> queryCompletedProcessInstance(ProcessQueryParamDto processQueryParamDto) {
         String assign = processQueryParamDto.getAssign();
 
 
-//        CustomSqlExecution<CustomMapper, List<HistoricProcessInstance>> customSqlExecution =
-//                new AbstractCustomSqlExecution<CustomMapper, List<HistoricProcessInstance>>(CustomMapper.class) {
-//            @Override
-//            public List<HistoricProcessInstance> execute(CustomMapper customMapper) {
-//                return customMapper.queryList();
-//            }
-//        };
-//
-//        List<HistoricProcessInstance> mapList = managementService.executeCustomSql(customSqlExecution);
+        Integer pageNum = processQueryParamDto.getPageNum();
+        Integer pageSize = processQueryParamDto.getPageSize();
+        String tenantId = TenantUtil.get();
+        List<String> flowIdList = processQueryParamDto.getFlowIdList();
+
+        CustomSqlExecution<CustomMapper, List<String>> listExecution =
+                new AbstractCustomSqlExecution<CustomMapper, List<String>>(CustomMapper.class) {
+            @Override
+            public List<String> execute(CustomMapper customMapper) {
+
+                    return customMapper.queryCompletedProcessInstanceIdList((pageNum-1)*pageSize,pageSize,assign,
+                            tenantId,flowIdList,processQueryParamDto.getStatusList());
 
 
-        HistoricProcessInstanceQuery historicProcessInstanceQuery =
-                historyService.createHistoricProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).notDeleted()
-                        .involvedUser(assign)
+            }
+        };
 
-                ;
+        CustomSqlExecution<CustomMapper, Long> countExecution =
+                new AbstractCustomSqlExecution<CustomMapper, Long>(CustomMapper.class) {
+            @Override
+            public Long execute(CustomMapper customMapper) {
 
-        if (CollUtil.isNotEmpty(processQueryParamDto.getFlowIdList())) {
-            historicProcessInstanceQuery = historicProcessInstanceQuery.processDefinitionKeyIn(processQueryParamDto.getFlowIdList());
-        }
+                    return customMapper.queryCompletedProcessInstanceIdCount(assign,
+                            tenantId,flowIdList,processQueryParamDto.getStatusList());
 
-        List<HistoricProcessInstance> list = historicProcessInstanceQuery
-                .orderByProcessInstanceStartTime()
-                .desc()
-                .listPage((processQueryParamDto.getPageNum() - 1) * processQueryParamDto.getPageSize(),
-                        processQueryParamDto.getPageSize());
+            }
+        };
 
-        long count = historicProcessInstanceQuery
-
-                .count();
+        //获取流程实例id集合
+        List<String> processInstanceIdList = managementService.executeCustomSql(listExecution);
+        Long count = managementService.executeCustomSql(countExecution);
 
 
-        List<ProcessInstanceDto> processInstanceParamDtoList = new ArrayList<>();
-
-        for (HistoricProcessInstance historicProcessInstance : list) {
-
-            HistoricProcessInstanceEntityImpl historicProcessInstanceEntity = (HistoricProcessInstanceEntityImpl) historicProcessInstance;
-            String processInstanceId = historicProcessInstanceEntity.getProcessInstanceId();
-            String flowId = historicProcessInstanceEntity.getProcessDefinitionKey();
-            String processName = historicProcessInstanceEntity.getProcessDefinitionName();
-
-            ProcessInstanceDto processInstanceDto = new ProcessInstanceDto();
-            processInstanceDto.setProcessInstanceId(processInstanceId);
-            processInstanceDto.setFlowId(flowId);
-            processInstanceDto.setProcessName(processName);
-            processInstanceDto.setStartUserId(historicProcessInstance.getStartUserId());
-            processInstanceDto.setStartTime(historicProcessInstance.getStartTime());
-            processInstanceDto.setEndTime(historicProcessInstance.getEndTime());
-            processInstanceParamDtoList.add(processInstanceDto);
 
 
-        }
-        PageResultDto<ProcessInstanceDto> pageResultDto = new PageResultDto<>();
+        cc.flyflow.common.dto.third.PageResultDto<String> pageResultDto = new cc.flyflow.common.dto.third.PageResultDto<>();
         pageResultDto.setTotal(count);
-        pageResultDto.setRecords(processInstanceParamDtoList);
+        pageResultDto.setRecords(processInstanceIdList);
 
 
         return R.success(pageResultDto);

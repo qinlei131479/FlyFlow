@@ -1,7 +1,7 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.github.yulichang.base.MPJBaseService;
 
 /**
  * <p>
@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @author Vincent
  * @since 2023-05-07
  */
-public interface IProcessInstanceRecordService extends IService<ProcessInstanceRecord> {
+public interface IProcessInstanceRecordService extends MPJBaseService<ProcessInstanceRecord> {
 
     /**
      * 根据流程实例id查询流程记录

@@ -210,6 +210,11 @@ public class FormItemVO {
          * 模板 现在只有附件表单用到了
          */
         private Object template;
+
+        /**
+         * 状态列表
+         */
+        private List<String> statusList;
         /**
          * 数据是否是空的
          */

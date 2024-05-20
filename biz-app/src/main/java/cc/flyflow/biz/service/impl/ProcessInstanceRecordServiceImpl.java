@@ -4,7 +4,7 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceRecordMapper;
 import cc.flyflow.biz.service.IClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.yulichang.base.MPJBaseServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.List;
  * @since 2023-05-07
  */
 @Service
-public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService, IClearService {
+public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService, IClearService {
     /**
      * 根据流程实例id查询流程记录
      *

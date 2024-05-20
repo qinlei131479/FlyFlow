@@ -22,6 +22,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
+import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
@@ -174,33 +175,35 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R queryMineDoneProcessInstance(ProcessDataQueryVO pageVO) {
 
-        List<String> flowIdList = pageVO.getFlowIdList();
-        if (CollUtil.isNotEmpty(flowIdList)) {
-            flowIdList = processService.getAllRelatedFlowId(flowIdList).getData();
+        List<String> uniqueIdList = pageVO.getUniqueIdList();
+
+        List<String> flowIdList=new ArrayList<>();
+        if (CollUtil.isNotEmpty(uniqueIdList)) {
+            List<String> data = processService.getAllRelatedFlowIdByUniqueIdList(uniqueIdList).getData();
+            flowIdList.addAll(data);
         }
 
         ProcessQueryParamDto processQueryParamDto = BeanUtil.copyProperties(pageVO, ProcessQueryParamDto.class);
         processQueryParamDto.setAssign(StpUtil.getLoginIdAsString());
         processQueryParamDto.setFlowIdList(flowIdList);
-        R<PageResultDto<ProcessInstanceDto>> r = CoreHttpUtil.queryCompletedProcessInstance(processQueryParamDto);
+        processQueryParamDto.setStatusList(pageVO.getStatusList());
+        R<cc.flyflow.common.dto.third.PageResultDto<String>> r = CoreHttpUtil.queryCompletedProcessInstance(processQueryParamDto);
 
-        PageResultDto<ProcessInstanceDto> pageResultDto = r.getData();
-        List<ProcessInstanceDto> records = pageResultDto.getRecords();
+        cc.flyflow.common.dto.third.PageResultDto<String> pageResultDto = r.getData();
+        List<String> records = pageResultDto.getRecords();
         if (CollUtil.isEmpty(records)) {
             return R.success(pageResultDto);
 
         }
 
 
-        Set<String> processInstanceIdSet = records.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
-
         //流程实例记录
         List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.lambdaQuery().in(ProcessInstanceRecord::getProcessInstanceId,
-                processInstanceIdSet).list();
+                records).list();
 
         //发起人
         Set<String> startUserIdSet =
-                processInstanceRecordList.stream().map(w -> w.getUserId()).collect(Collectors.toSet());
+                processInstanceRecordList.stream().map(ProcessInstanceRecord::getUserId).collect(Collectors.toSet());
 
         List<UserDto> startUserList = new ArrayList<>();
         {
@@ -211,27 +214,39 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
 
-        for (ProcessInstanceDto record : records) {
+        List<ProcessInstanceDto> dtos=new ArrayList<>();
+        for (String processInstanceId : records) {
 
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> StrUtil.equals(w.getProcessInstanceId(),
-                    record.getProcessInstanceId())).findAny().orElse(null);
+                    processInstanceId)).findAny().orElse(null);
 
-            if (processInstanceRecord != null) {
+            ProcessInstanceDto record = new ProcessInstanceDto();
+            record.setProcessInstanceId(processInstanceId);
+            record.setFlowId(processInstanceRecord.getFlowId());
+            record.setStartUserId(processInstanceRecord.getUserId());
+            record.setStartTime(processInstanceRecord.getCreateTime());
+            record.setEndTime(processInstanceRecord.getEndTime());
 
-                record.setProcessName(processInstanceRecord.getName());
+            record.setProcessName(processInstanceRecord.getName());
 
 
-                UserDto startUser = startUserList.stream().filter(w -> w.getId()
-                        .equals(processInstanceRecord.getUserId())).findAny().orElse(null);
-                record.setGroupName(processInstanceRecord.getGroupName());
-                record.setStartUserName(startUser.getName());
-                record.setProcessInstanceResult(processInstanceRecord.getResult());
-                record.setProcessInstanceStatus(processInstanceRecord.getStatus());
-            }
+            UserDto startUser = startUserList.stream().filter(w -> w.getId()
+                    .equals(processInstanceRecord.getUserId())).findAny().orElse(null);
+            record.setGroupName(processInstanceRecord.getGroupName());
+            record.setStartUserName(startUser.getName());
+            record.setProcessInstanceResult(processInstanceRecord.getResult());
+            record.setProcessInstanceStatus(processInstanceRecord.getStatus());
+
+            dtos.add(record);
 
         }
 
-        return R.success(pageResultDto);
+        PageResultDto pageResult=new PageResultDto();
+        pageResult.setTotal(pageResultDto.getTotal());
+        pageResult.setRecords(dtos);
+
+
+        return R.success(pageResult);
     }
 
     /**

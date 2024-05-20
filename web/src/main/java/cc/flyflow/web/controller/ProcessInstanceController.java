@@ -83,7 +83,7 @@ public class ProcessInstanceController {
     @Operation(summary = "查询当前登录用户已办任务的流程实例", description = "查询当前登录用户已办任务的流程实例")
     @SneakyThrows
     @PostMapping("queryMineDoneProcessInstance")
-    public R<PageResultDto<ProcessInstanceDto>> queryMineDoneProcessInstance(@RequestBody ProcessDataQueryVO pageDto) {
+    public R<cc.flyflow.common.dto.third.PageResultDto<ProcessInstanceDto>> queryMineDoneProcessInstance(@RequestBody ProcessDataQueryVO pageDto) {
 
         return processInstanceService.queryMineDoneProcessInstance(pageDto);
 

@@ -24,4 +24,9 @@ public class ProcessQueryParamDto extends PageDto{
 
     @Schema(description = "流程id")
     private List<String> flowIdList;
+
+    /**
+     * 状态列表
+     */
+    private List<Integer> statusList;
 }
