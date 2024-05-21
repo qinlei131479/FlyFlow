@@ -88,10 +88,13 @@ public class ProcessInstanceConstant {
         //指定部门
         public static final int FIXED_DEPT = 15;
         //指定部门主管
+        @Deprecated
         public static final int FIXED_DEPT_LEADER = 10;
         //指定主管
+        @Deprecated
         public static final int LEADER = 2;
         //连续多级主管
+        @Deprecated
         public static final int LEADER_TOP = 7;
         //发起人自选
         @Deprecated
@@ -102,6 +105,10 @@ public class ProcessInstanceConstant {
         public static final int ROLE = 3;
         //岗位
         public static final int POST = 16;
+        //发起人部门信息
+        public static final int STATER_DEPT = 17;
+        //发起人的连续部门信息
+        public static final int STATER_DEPT_TOP = 18;
     }
 
     /**

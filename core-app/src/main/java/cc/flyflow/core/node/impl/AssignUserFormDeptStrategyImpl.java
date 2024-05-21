@@ -1,16 +1,15 @@
 package cc.flyflow.core.node.impl;
 
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.utils.JsonUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -73,54 +72,16 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
 
             if (CollUtil.isNotEmpty(deptIdList)) {
 
-                if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
-                    //人员
-                    R<List<String>> r = BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
-
-                    List<String> data = r.getData();
-                    if (CollUtil.isNotEmpty(data)) {
-                        assignList.addAll(data);
-                    }
-                } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
-                    //主管
-                    List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList, tenantId);
-                    for (DeptDto deptDto : deptDtoList) {
-                        assignList.addAll(deptDto.getLeaderUserIdList());
-                    }
-                } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
-                    //部门下的角色
-
-                    List<NodeUser> roleList = superUserNode.getRoleList();
-                    List<String> roleIdList =
-                            roleList.stream().map(NodeUser::getId).collect(Collectors.toList());
-
-                    R<List<String>> r = BizHttpUtil.queryUserIdList(roleIdList, deptIdList, null, tenantId);
-
-                    List<String> userIdList = r.getData();
-
-                    assignList.addAll(userIdList);
-
-                }else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
-                    //部门下的岗位
-
-                    List<NodeUser> postList = superUserNode.getPostList();
-                    List<String> postIdList =
-                            postList.stream().map(NodeUser::getId).collect(Collectors.toList());
-
-                    R<List<String>> r = BizHttpUtil.queryUserIdList(null, deptIdList, postIdList, tenantId);
-
-                    List<String> userIdList = r.getData();
-
-                    assignList.addAll(userIdList);
-
-                }
-
+                Set<String> strings = handleDeptInfo(tenantId, deptUserType, deptIdList, superUserNode.getRoleList(),
+                        superUserNode.getPostList());
+                assignList.addAll(strings);
 
             }
 
         }
         return new ArrayList<>(assignList);
     }
+
 
     @Override
     public void afterPropertiesSet() throws Exception {

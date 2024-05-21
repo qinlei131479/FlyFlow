@@ -260,7 +260,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
             userDto.setDeptIdList(m.get(user.getId()));
             map.put(String.valueOf(user.getId()),userDto);
         }
-        return Collections.emptyMap();
+        return map;
     }
 
     /**

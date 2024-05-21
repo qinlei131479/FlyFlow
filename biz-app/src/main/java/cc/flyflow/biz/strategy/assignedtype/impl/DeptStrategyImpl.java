@@ -1,7 +1,5 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
@@ -10,15 +8,16 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.UserQueryDto;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
+import cc.flyflow.common.service.biz.IRemoteService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -75,83 +74,7 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
         String deptUserType = superUserNode.getDeptUserType();
 
-        //返回的数据
-        List<NodeUser> dataList=new ArrayList<>();
+       return handleDeptInfo(deptUserType,deptIdList,superUserNode.getRoleList(),superUserNode.getPostList());
 
-        //部门下的人员
-        if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
-
-            UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
-
-            List<String> userIdList =
-                    ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
-
-
-            for (String aLong : userIdList) {
-                long count = dataList.stream()
-                        .filter(w -> StrUtil.equals(aLong, w.getId())).count();
-                if (count > 0) {
-                    continue;
-                }
-                NodeUser nodeUser = NodeUser.builder().id(aLong).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-                dataList.add(nodeUser);
-            }
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
-            //部门主管
-            List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
-            for (DeptDto deptDto : deptDtoList) {
-                List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
-                for (String s : leaderUserIdList) {
-                    long count = dataList.stream()
-                            .filter(w -> StrUtil.equals(s, w.getId())).count();
-                    if (count > 0) {
-                        continue;
-                    }
-                    NodeUser nodeUser =
-                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-                    dataList.add(nodeUser);
-                }
-            }
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
-            //部门下的某些角色
-
-            List<NodeUser> roleList = superUserNode.getRoleList();
-            List<String> roleIdList =
-                    roleList.stream().map(NodeUser::getId).collect(Collectors.toList());
-
-            //部门下角色
-
-            List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
-
-            for (String s : userIdList) {
-
-                NodeUser nodeUser =
-                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-                dataList.add(nodeUser);
-
-            }
-        }else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
-            //部门下的某些岗位
-
-            List<NodeUser> postList = superUserNode.getPostList();
-            List<String> postIdList =
-                    postList.stream().map(NodeUser::getId).collect(Collectors.toList());
-
-            //部门下角色
-
-            List<String> userIdList =
-                    ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).postIdList(postIdList).build());
-
-            for (String s : userIdList) {
-
-                NodeUser nodeUser =
-                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-                dataList.add(nodeUser);
-
-            }
-        }
-
-
-        return dataList;
     }
 }
