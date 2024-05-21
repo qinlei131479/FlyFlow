@@ -568,11 +568,15 @@ public class TaskServiceImpl implements ITaskService {
 
 
             if (CollUtil.isNotEmpty(collect)) {
-                Set<String> uidSet = collect.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
+                Set<String> uidSet = collect.stream().map(TaskDto::getAssign).collect(Collectors.toSet());
 
                 List<String> userNameList = new ArrayList<>();
+
+
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(uidSet);
+
                 for (String s : uidSet) {
-                    UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+                    UserDto user = userDtoMap.get(s);
                     userNameList.add(user.getName());
                 }
                 return R.fail(StrUtil.format("{}，已经是该任务执行人，不能被加签", CollUtil.join(userNameList, ",")));
@@ -580,8 +584,11 @@ public class TaskServiceImpl implements ITaskService {
 
         }
         List<String> targetUserNameList = new ArrayList<>();
+
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList));
+
         for (String s : targetUserIdList) {
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+            UserDto user = userDtoMap.get(s);
             targetUserNameList.add(user.getName());
         }
         taskParamDto.setTargetUserNameList(targetUserNameList);
@@ -638,12 +645,16 @@ public class TaskServiceImpl implements ITaskService {
             if (collect.size() != targetUserIdList.size()) {
                 List<String> userNameList = new ArrayList<>();
 
+
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList));
+
+
                 for (String s : targetUserIdList) {
                     boolean b = collect.stream().anyMatch(w -> StrUtil.equals(w.getAssign(), s));
                     if (b) {
                         continue;
                     }
-                    UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+                    UserDto user = userDtoMap.get(s);
                     userNameList.add(user.getName());
                 }
 
@@ -655,8 +666,12 @@ public class TaskServiceImpl implements ITaskService {
             taskParamDto.setTargetExecutionIdList(executionIdList);
         }
         List<String> targetUserNameList = new ArrayList<>();
+
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList));
+
+
         for (String s : targetUserIdList) {
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+            UserDto user = userDtoMap.get(s);
             targetUserNameList.add(user.getName());
         }
         taskParamDto.setTargetUserNameList(targetUserNameList);

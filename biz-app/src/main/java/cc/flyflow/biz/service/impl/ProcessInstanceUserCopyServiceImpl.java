@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -83,10 +84,11 @@ public class ProcessInstanceUserCopyServiceImpl extends MPJBaseServiceImpl<Proce
             Set<String> startUserIdSet = records.stream().map(ProcessInstanceCopyVo::getStartUserId).collect(Collectors.toSet());
 
             List<UserDto> startUserList = new ArrayList<>();
-            for (String s : startUserIdSet) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
-                startUserList.add(user);
-            }
+
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            startUserList.addAll(stringUserDtoMap.values());
+
+
 
             //流程实例记录
 

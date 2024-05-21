@@ -188,11 +188,12 @@ public class OrgServiceImpl implements IOrgService {
                 List<String> leaderIdList = dept.getLeaderUserIdList();
 
                 //主管id集合
-//                List<String> leaderIdList = deptLeaderService.queryLeaderIdList(dept.getId());
+
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(leaderIdList));
 
                 List<NodeUser> leaderUserList=new ArrayList<>();
                 for (String s : leaderIdList) {
-                    UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+                    UserDto user = userDtoMap.get(s);
                     NodeUser nodeUser=new NodeUser();
                     nodeUser.setId(s);
                     nodeUser.setName(user.getName());
@@ -229,8 +230,12 @@ public class OrgServiceImpl implements IOrgService {
             List<String> leaderIdList =dept.getLeaderUserIdList();
 
             List<NodeUser> leaderUserList=new ArrayList<>();
+
+            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(leaderIdList));
+
+
             for (String s : leaderIdList) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+                UserDto user = userDtoMap.get(s);
 
                 NodeUser nodeUser=new NodeUser();
                 nodeUser.setId(s);

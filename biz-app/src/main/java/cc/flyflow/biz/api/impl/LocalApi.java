@@ -236,7 +236,32 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         return userDto;
     }
 
+    /**
+     * 批量获取用户
+     *
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
+        if(CollUtil.isEmpty(userIdList)){
+            return new HashMap<>();
+        }
 
+        //查询数据库  key是用户id
+        Map<String, List<String>> m = deptUserService.queryDeptIdList(CollUtil.newArrayList(userIdList));
+
+        List<User> list = userService.lambdaQuery().in(User::getId, userIdList).list();
+
+        Map<String, UserDto> map=new HashMap<>();
+
+        for (User user : list) {
+            UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
+            userDto.setDeptIdList(m.get(user.getId()));
+            map.put(String.valueOf(user.getId()),userDto);
+        }
+        return Collections.emptyMap();
+    }
 
     /**
      * 批量获取部门集合

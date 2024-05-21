@@ -6,12 +6,15 @@ import cc.flyflow.biz.mapper.DeptUserMapper;
 import cc.flyflow.biz.service.IDeptUserService;
 import cc.flyflow.common.dto.third.DeptDto;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -40,6 +43,32 @@ public class DeptUserServiceImpl extends MPJBaseServiceImpl<DeptUserMapper, Dept
     @Override
     public List<String> queryDeptIdList(String userId) {
         return this.lambdaQuery().eq(DeptUser::getUserId,userId).list().stream().map(DeptUser::getDeptId).collect(Collectors.toList());
+
+    }
+
+    /**
+     * 批量查询人员部门id集合
+     *
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public Map<String, List<String>> queryDeptIdList(List<String> userIdList) {
+        if(CollUtil.isEmpty(userIdList)){
+            return new HashMap<>();
+        }
+        List<DeptUser> list = this.lambdaQuery().in(DeptUser::getUserId, userIdList).list();
+
+        Map<String, List<DeptUser>> collect = list.stream().collect(Collectors.groupingBy(DeptUser::getUserId));
+
+        Map<String, List<String>> map=new HashMap<>();
+        for (Map.Entry<String, List<DeptUser>> entry : collect.entrySet()) {
+            String key = entry.getKey();
+            List<String> deptIdList = entry.getValue().stream().map(DeptUser::getDeptId).collect(Collectors.toList());
+            map.put(key,deptIdList);
+        }
+
+        return map;
 
     }
 

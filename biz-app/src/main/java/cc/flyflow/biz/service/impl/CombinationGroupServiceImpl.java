@@ -552,10 +552,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<UserDto> startUserList = new ArrayList<>();
         {
-            for (String userIds : startUserIdSet) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(userIds);
-                startUserList.add(user);
-            }
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            startUserList.addAll(stringUserDtoMap.values());
         }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
@@ -662,10 +660,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<UserDto> startUserList = new ArrayList<>();
         {
-            for (String userIds : startUserIdSet) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(userIds);
-                startUserList.add(user);
-            }
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            startUserList.addAll(stringUserDtoMap.values());
         }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
@@ -874,10 +870,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Set<String> startUserIdSet = records.stream().map(w -> w.getStartUserId()).collect(Collectors.toSet());
 
             List<UserDto> startUserList = new ArrayList<>();
-            for (String s : startUserIdSet) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
-                startUserList.add(user);
-            }
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            startUserList.addAll(stringUserDtoMap.values());
             Set<String> processInstanceIdSet = records.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
 
             //流程实例记录

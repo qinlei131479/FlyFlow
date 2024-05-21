@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.third.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * API接口
@@ -101,6 +102,13 @@ public interface ApiStrategy {
      * @return
      */
     UserDto getUser(String userId);
+
+    /**
+     * 批量获取用户
+     * @param userIdList
+     * @return
+     */
+    Map<String,UserDto> batchGetUser(Set<String> userIdList);
 
 
     /**

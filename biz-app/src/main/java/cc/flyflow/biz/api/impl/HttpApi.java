@@ -11,10 +11,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 根据配置的地址对接接口实现
@@ -104,7 +101,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<PostDto> loadAllPost() {
-        return Collections.emptyList();
+        String post = ApiHttpUtil.post(Dict.create(), "postAll");
+        return JsonUtil.parseArray(post, PostDto.class);
     }
 
     /**
@@ -142,6 +140,17 @@ public class HttpApi implements ApiStrategy, InitializingBean {
         return JsonUtil.parseObject(post, UserDto.class);
     }
 
+    /**
+     * 批量获取用户
+     *
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
+        String post = ApiHttpUtil.post(Dict.create().set("userIdList", userIdList), "userByIdList");
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<Map<String,UserDto>>());
+    }
 
     /**
      * 批量获取部门集合

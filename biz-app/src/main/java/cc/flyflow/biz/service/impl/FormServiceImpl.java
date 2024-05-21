@@ -273,12 +273,15 @@ public class FormServiceImpl implements IFormService {
                                 continue;
                             }
                             List<FormChangeRecordDto> list = new ArrayList<>();
+
+                            Set<String> userIdSet = collect.stream().map(ProcessInstanceFormValueChangeRecord::getUserId).collect(Collectors.toSet());
+                            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
                             for (ProcessInstanceFormValueChangeRecord processInstanceFormValueChangeRecord : collect) {
                                 String userId = processInstanceFormValueChangeRecord.getUserId();
                                 String oldValue = processInstanceFormValueChangeRecord.getOldValue();
                                 String newValue = processInstanceFormValueChangeRecord.getNewValue();
 
-                                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+                                UserDto userDto = userDtoMap.get(userId);
 
                                 FormChangeRecordDto formChangeRecordDto = new FormChangeRecordDto();
                                 formChangeRecordDto.setFormId(processInstanceFormValueChangeRecord.getFormId());
@@ -307,12 +310,16 @@ public class FormServiceImpl implements IFormService {
                     continue;
                 }
                 List<FormChangeRecordDto> list = new ArrayList<>();
+
+                Set<String> userIdSet = collect.stream().map(ProcessInstanceFormValueChangeRecord::getUserId).collect(Collectors.toSet());
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+
                 for (ProcessInstanceFormValueChangeRecord processInstanceFormValueChangeRecord : collect) {
                     String userId = processInstanceFormValueChangeRecord.getUserId();
                     String oldValue = processInstanceFormValueChangeRecord.getOldValue();
                     String newValue = processInstanceFormValueChangeRecord.getNewValue();
 
-                    UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+                    UserDto userDto = userDtoMap.get(userId);
 
                     FormChangeRecordDto formChangeRecordDto = new FormChangeRecordDto();
                     formChangeRecordDto.setFormId(processInstanceFormValueChangeRecord.getFormId());

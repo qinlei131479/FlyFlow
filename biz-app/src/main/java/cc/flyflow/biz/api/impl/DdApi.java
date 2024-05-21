@@ -10,10 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -155,6 +152,17 @@ public class DdApi implements ApiStrategy, InitializingBean {
         String post = DdHttpUtil.get("/user/getUser?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<UserDto>>() {
         }).getData();
+    }
+
+    /**
+     * 批量获取用户
+     *
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
+        return Collections.emptyMap();
     }
 
     @Override

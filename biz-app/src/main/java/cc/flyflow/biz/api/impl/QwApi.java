@@ -10,10 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 企业微信对接api
@@ -159,7 +156,16 @@ public class QwApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
-
+    /**
+     * 批量获取用户
+     *
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
+        return Collections.emptyMap();
+    }
 
     @Override
     public List<UserDto> searchUser(String name) {

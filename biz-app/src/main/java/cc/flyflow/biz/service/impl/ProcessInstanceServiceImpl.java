@@ -207,10 +207,11 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         List<UserDto> startUserList = new ArrayList<>();
         {
-            for (String userIds : startUserIdSet) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(userIds);
-                startUserList.add(user);
-            }
+
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            startUserList.addAll(stringUserDtoMap.values());
+
+
         }
 
 
@@ -401,19 +402,16 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
 
-        //流程配置
-        Set<String> flowIdSet = records.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
-        List<Process> processList = processService.lambdaQuery()
-                .in(Process::getFlowId, flowIdSet)
-                .eq(Process::getTenantId, TenantUtil.get())
-                .list();
+
 
         List<ProcessInstanceRecordVO> processInstanceRecordVOList = BeanUtil.copyToList(records, ProcessInstanceRecordVO.class);
 
+        Set<String> userIdSet = processInstanceRecordVOList.stream().map(ProcessInstanceRecordVO::getUserId).collect(Collectors.toSet());
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
 
         for (ProcessInstanceRecordVO record : processInstanceRecordVOList) {
 
-            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(record.getUserId());
+            UserDto userDto =userDtoMap.get(record.getUserId());
 
 
             record.setFormData(null);
@@ -850,8 +848,11 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, processInstanceId).getData();
             Set<String> userIdSet = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
             List<String> userNameList = new ArrayList<>();
+
+            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+
             for (String s : userIdSet) {
-                UserDto u = ApiStrategyFactory.getStrategy().getUser(s);
+                UserDto u = userDtoMap.get(s);
                 userNameList.add(u.getName());
             }
             set.set("当前处理人姓名", CollUtil.join(userNameList, ","));
@@ -1002,8 +1003,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             return listR;
         }
         List<TaskDto> taskDtoList = listR.getData();
+
+        Set<String> userIdSet = taskDtoList.stream().map(TaskDto::getAssign).collect(Collectors.toSet());
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+
         for (TaskDto taskDto : taskDtoList) {
-            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(taskDto.getAssign());
+            UserDto userDto = userDtoMap.get(taskDto.getAssign());
             taskDto.setUserName(userDto.getName());
         }
 
