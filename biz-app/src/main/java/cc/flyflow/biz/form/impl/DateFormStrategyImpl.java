@@ -2,6 +2,7 @@ package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.constants.FormTypeEnum;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -199,5 +201,22 @@ public class DateFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
         return StrUtil.isBlankIfStr(value);
+    }
+
+    /**
+     * 处理发起表单 默认值是发起人相关的 或者发起时间
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void handleStartNodeDefaultValue(FormItemVO formItemVO) {
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+        Boolean defaultRoot = formItemVOProps.getDefaultRoot();
+        if (defaultRoot != null && defaultRoot) {
+            //处理默认值
+
+
+            formItemVOProps.setValue(DateUtil.format(new Date(), DatePattern.NORM_DATE_PATTERN));
+        }
     }
 }

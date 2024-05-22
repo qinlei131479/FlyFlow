@@ -1,5 +1,6 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -241,5 +242,19 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         List<SelectValue> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), SelectValue.class);
 
         return CollUtil.isEmpty(nodeUserList);
+    }
+
+    /**
+     * 处理选项
+     *
+     * @param formItemVO
+     * @param processParamMap
+     * @param flowId
+     * @param processInstanceId
+     */
+    @Override
+    public void handleSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId, String processInstanceId) {
+        FormUtil.handSelectOptions(formItemVO, processParamMap, flowId, processInstanceId);
+
     }
 }

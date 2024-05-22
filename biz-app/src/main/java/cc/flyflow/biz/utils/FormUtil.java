@@ -16,13 +16,11 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,10 +58,7 @@ public class FormUtil {
      */
     public static void handSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
                                          String processInstanceId) {
-        if (!StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType(),
-                FormTypeEnum.MULTI_SELECT.getType())) {
-            return;
-        }
+
         if (!StrUtil.equals(formItemVO.getPerm(), ProcessInstanceConstant.FormPermClass.EDIT)) {
             return;
         }
@@ -81,61 +76,6 @@ public class FormUtil {
         }
     }
 
-    /**
-     * 处理空值
-     *
-     * @param formItemVO
-     * @param value
-     */
-    public static void handDefaultNullValue(FormItemVO formItemVO, Object value) {
-
-        Object o = FormStrategyFactory.getStrategy(formItemVO.getType()).handleBlankValue(value);
-
-        formItemVO.getProps().setValue(o);
-
-
-    }
-
-    /**
-     * 处理分栏布局表单
-     *
-     * @param formItemVO
-     * @param value      分栏布局的表单值
-     * @param formPerms  所有权限
-     */
-    public static void handArrangementForm(FormItemVO formItemVO, Map<String, Object> paramMap,
-                                           Map<String, String> formPerms,
-                                           String editPermReplaced) {
-        if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
-            formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.READ);
-            FormItemVO.Props formItemVOProps = formItemVO.getProps();
-
-            Object oriForm = formItemVOProps.getOriForm();
-
-            List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                    new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-                    });
-
-
-            for (List<FormItemVO> formItemVOS : list) {
-                for (FormItemVO itemVO : formItemVOS) {
-                    if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getType())) {
-                        //空表单不处理
-                        continue;
-                    }
-
-                    FormUtil.handFormPerm(itemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
-                            editPermReplaced
-                    );
-                    itemVO.getProps().setValue(paramMap.get(itemVO.getId()));
-
-
-                }
-            }
-            formItemVOProps.setValue(list);
-        }
-
-    }
 
     /**
      * 表单表单顺序
@@ -206,7 +146,6 @@ public class FormUtil {
     public static void handPageDynamicFormData(FormItemVO formItemVO, String processInstanceId,
                                                Map<String, Object> paramMap, int afterFormIndex) {
 
-        log.info("变化的表单序号：{}",afterFormIndex);
 
         if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
             Object value = formItemVO.getProps().getValue();
@@ -242,8 +181,8 @@ public class FormUtil {
             formItemVO.getProps().setValue(lists);
         }
 
-        //处理值
-        FormUtil.handFormMarkBlank(formItemVO);
+        FormStrategyFactory.getStrategy(formItemVO.getType()).markFormIsBlank(formItemVO);
+
     }
 
     public static void handlyDynamicConfigData(FormItemVO formItemVO, String processInstanceId,
@@ -309,140 +248,6 @@ public class FormUtil {
     }
 
 
-    /**
-     * 处理标记是否是空值
-     *
-     * @param formItemVO
-     */
-    public static void handFormMarkBlank(FormItemVO formItemVO) {
-        Object value = formItemVO.getProps().getValue();
 
-        if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
-
-
-            List<List<FormItemVO>> list = (List<List<FormItemVO>>) value;
-            for (List<FormItemVO> formItemVOS : list) {
-
-                for (FormItemVO itemVO : formItemVOS) {
-
-                    //非只读的 不处理
-                    if (!ProcessInstanceConstant.FormPermClass.READ.equals(itemVO.getPerm())) {
-                        continue;
-                    }
-
-                    boolean blank1 = FormStrategyFactory.getStrategy(itemVO.getType()).isBlank(itemVO.getProps().getValue()
-                            , itemVO, null);
-
-                    itemVO.getProps().setIsBlank(blank1);
-
-                }
-            }
-
-        } else if (ProcessInstanceConstant.FormPermClass.READ.equals(formItemVO.getPerm())) {
-            boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO, null);
-            //非只读的 不处理
-            formItemVO.getProps().setIsBlank(blank);
-
-        }
-    }
-
-    /**
-     * 处理表单值和选项
-     *
-     * @param formItemVO
-     * @param variableMap
-     * @param flowId
-     * @param processInstanceId
-     */
-    public static void handFormValueAndOptions(FormItemVO formItemVO, Map<String, Object> variableMap, String flowId,
-                                               String processInstanceId) {
-
-        String fid = formItemVO.getId();
-        if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
-            //明细
-            //此处是所有的值
-            List<Map<String, Object>> subVlueList = MapUtil.get(variableMap, fid, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
-            }, new ArrayList<>());
-
-            Object oriForm = formItemVO.getProps().getOriForm();
-            List<List<FormItemVO>> l = new ArrayList<>();
-            for (Map<String, Object> map : subVlueList) {
-                List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
-                for (FormItemVO itemVO : subItemList) {
-                    Object value1 = map.get(itemVO.getId());
-
-
-                    FormUtil.handDefaultNullValue(itemVO, value1);
-                    //处理单选多选选项
-                    FormUtil.handSelectOptions(itemVO, variableMap, flowId, processInstanceId);
-
-
-                }
-                l.add(subItemList);
-
-
-            }
-
-            formItemVO.getProps().setValue(l);
-        } else {
-            Object value = variableMap.get(fid);
-            FormUtil.handDefaultNullValue(formItemVO, value);
-            //处理单选多选选项
-            FormUtil.handSelectOptions(formItemVO, variableMap, flowId, processInstanceId);
-
-        }
-
-    }
-
-    /**
-     * 处理表单权限
-     *
-     * @param formItemVO
-     * @param formPerms
-     * @param defaultPerm      空气权限替换的
-     * @param editPermReplaced 如果是可编辑的 替换的权限
-     */
-    public static void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced
-    ) {
-        String fid = formItemVO.getId();
-        String perm = formPerms.get(fid);
-        formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
-        if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
-                ProcessInstanceConstant.FormPermClass.EDIT)) {
-            formItemVO.setPerm(editPermReplaced);
-        }
-
-
-        if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
-            //明细
-            //这个表单配置
-            Object formConfigList = formItemVO.getProps().getOriForm();
-
-
-            List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, formConfigList);
-            for (FormItemVO itemVO : subItemList) {
-
-
-                String permSub = formPerms.get(itemVO.getId());
-                itemVO.setPerm(permSub);
-
-                if (StrUtil.isBlank(permSub)) {
-                    itemVO.setPerm(defaultPerm);
-
-
-                }
-
-                if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(itemVO.getPerm(),
-                        ProcessInstanceConstant.FormPermClass.EDIT)) {
-                    itemVO.setPerm(editPermReplaced);
-                }
-
-
-            }
-
-            formItemVO.getProps().setOriForm(subItemList);
-
-        }
-    }
 
 }

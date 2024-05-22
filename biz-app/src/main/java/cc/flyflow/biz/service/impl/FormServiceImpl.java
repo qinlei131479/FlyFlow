@@ -2,14 +2,16 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Process;
-import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.entity.ProcessInstanceCopy;
+import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
+import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
@@ -27,13 +29,10 @@ import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -196,49 +195,11 @@ public class FormServiceImpl implements IFormService {
 
             //查看本地是否配置了
             for (FormItemVO formItemVO : formItemVOList) {
-
-                if (StrUtil.endWith(formItemVO.getType(), FormTypeEnum.ARRANGEMENT.getType())) {
-                    Object oriForm = formItemVO.getProps().getOriForm();
-
-
-                    List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                            new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-                            });
-                    for (List<FormItemVO> formItemVOS : list) {
-                        for (FormItemVO itemVO : formItemVOS) {
-                            List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = itemVO.getDynamicFormConfig();
-                            if (CollUtil.isEmpty(dynamicFormConfig1)) {
-                                continue;
-                            }
-                            for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
-
-                                if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
-                                    continue;
-                                }
-                                dynamic = true;
-                                break;
-
-                            }
-                        }
-                    }
-                } else {
-                    List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
-                    if (CollUtil.isEmpty(dynamicFormConfig1)) {
-                        continue;
-                    }
-                    for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
-
-                        if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
-                            continue;
-                        }
-                        dynamic = true;
-                        break;
-
-                    }
-
+                boolean b = FormStrategyFactory.getStrategy(formItemVO.getType()).containDynamicForm(formItemVO);
+                if(b){
+                    dynamic=true;
+                    break;
                 }
-
-
             }
         } else {
             dynamic = true;
@@ -254,85 +215,9 @@ public class FormServiceImpl implements IFormService {
 
 
             for (FormItemVO formItemVO : formItemVOList) {
-
-
-                if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.ARRANGEMENT.getType())) {
-                    Object oriForm = formItemVO.getProps().getOriForm();
-                    List<List<FormItemVO>> formItemVoList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                            new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-                            });
-                    for (List<FormItemVO> formItemVOS : formItemVoList) {
-                        for (FormItemVO itemVO : formItemVOS) {
-                            if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getType())) {
-                                continue;
-                            }
-
-                            List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> StrUtil.equals(w.getFormId(), itemVO.getId())).collect(Collectors.toList());
-
-                            if (CollUtil.isEmpty(collect)) {
-                                continue;
-                            }
-                            List<FormChangeRecordDto> list = new ArrayList<>();
-
-                            Set<String> userIdSet = collect.stream().map(ProcessInstanceFormValueChangeRecord::getUserId).collect(Collectors.toSet());
-                            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
-                            for (ProcessInstanceFormValueChangeRecord processInstanceFormValueChangeRecord : collect) {
-                                String userId = processInstanceFormValueChangeRecord.getUserId();
-                                String oldValue = processInstanceFormValueChangeRecord.getOldValue();
-                                String newValue = processInstanceFormValueChangeRecord.getNewValue();
-
-                                UserDto userDto = userDtoMap.get(userId);
-
-                                FormChangeRecordDto formChangeRecordDto = new FormChangeRecordDto();
-                                formChangeRecordDto.setFormId(processInstanceFormValueChangeRecord.getFormId());
-                                formChangeRecordDto.setUserId(userId);
-                                formChangeRecordDto.setUserName(userDto.getName());
-                                formChangeRecordDto.setValue(JsonUtil.toObject(newValue));
-                                formChangeRecordDto.setOldValue(JsonUtil.toObject(oldValue));
-                                formChangeRecordDto.setDate(DateUtil.formatDateTime(processInstanceFormValueChangeRecord.getCreateTime()));
-
-
-                                list.add(formChangeRecordDto);
-                            }
-                            formChangeRecordMap.put(itemVO.getId(), list);
-
-                        }
-                    }
-
-                    continue;
-
-                }
-
-                List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> StrUtil.equals(w.getFormId(), formItemVO.getId())).collect(Collectors.toList());
-
-
-                if (CollUtil.isEmpty(collect)) {
-                    continue;
-                }
-                List<FormChangeRecordDto> list = new ArrayList<>();
-
-                Set<String> userIdSet = collect.stream().map(ProcessInstanceFormValueChangeRecord::getUserId).collect(Collectors.toSet());
-                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
-
-                for (ProcessInstanceFormValueChangeRecord processInstanceFormValueChangeRecord : collect) {
-                    String userId = processInstanceFormValueChangeRecord.getUserId();
-                    String oldValue = processInstanceFormValueChangeRecord.getOldValue();
-                    String newValue = processInstanceFormValueChangeRecord.getNewValue();
-
-                    UserDto userDto = userDtoMap.get(userId);
-
-                    FormChangeRecordDto formChangeRecordDto = new FormChangeRecordDto();
-                    formChangeRecordDto.setFormId(processInstanceFormValueChangeRecord.getFormId());
-                    formChangeRecordDto.setUserId(userId);
-                    formChangeRecordDto.setUserName(userDto.getName());
-                    formChangeRecordDto.setValue(JsonUtil.toObject(newValue));
-                    formChangeRecordDto.setOldValue(JsonUtil.toObject(oldValue));
-                    formChangeRecordDto.setDate(DateUtil.formatDateTime(processInstanceFormValueChangeRecord.getCreateTime()));
-
-
-                    list.add(formChangeRecordDto);
-                }
-                formChangeRecordMap.put(formItemVO.getId(), list);
+                Map<String, List<FormChangeRecordDto>> stringListMap = FormStrategyFactory.getStrategy(formItemVO.getType()).handValueChangeRecord(formItemVO,
+                        formValueChangeRecordList);
+                formChangeRecordMap.putAll(stringListMap);
             }
         }
 
@@ -548,7 +433,8 @@ public class FormServiceImpl implements IFormService {
                 }
             }
 
-            FormUtil.handFormMarkBlank(formItemVO);
+            FormStrategyFactory.getStrategy(formItemVO.getType()).markFormIsBlank(formItemVO);
+
 
         }
 
@@ -584,16 +470,25 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
-            FormUtil.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.HIDE,
+
+            FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+            strategy.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.HIDE,
                     ProcessInstanceConstant.FormPermClass.READ);
 
-            FormUtil.handFormValueAndOptions(formItemVO, variableMap, flowId, processInstanceId);
+            //处理选项
+            strategy.handleSelectOptions(formItemVO,variableMap,flowId,
+                    processInstanceId);
+
+            //处理表单值
+            strategy.handFormValue(formItemVO,variableMap);
+
+            //处理表单空值显示--主要是数字等特殊表单 如果是空字符串 要处理成null
+            strategy.handleFormBlankValue(formItemVO,variableMap);
+
+            //处理表单是否是空值
+            strategy.markFormIsBlank(formItemVO);
 
 
-            FormUtil.handFormMarkBlank(formItemVO);
-            //处理分栏布局的表单
-
-            FormUtil.handArrangementForm(formItemVO, variableMap, formPerms, ProcessInstanceConstant.FormPermClass.READ);
 
         }
         return formItemVOList;
@@ -642,14 +537,20 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
-            FormUtil.handFormPerm(formItemVO, formPerms1, ProcessInstanceConstant.FormPermClass.READ, ProcessInstanceConstant.FormPermClass.READ);
+            FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+            strategy.handFormPerm(formItemVO, formPerms1, ProcessInstanceConstant.FormPermClass.READ, ProcessInstanceConstant.FormPermClass.READ);
 
-            FormUtil.handFormValueAndOptions(formItemVO, variableMap, flowId, processInstanceId);
+            //处理选项 主要是 单选多选
+            strategy.handleSelectOptions(formItemVO,variableMap,flowId,processInstanceId);
+            //处理表单值
+            strategy.handFormValue(formItemVO,variableMap);
 
-            FormUtil.handFormMarkBlank(formItemVO);
+            //处理表单空值显示
+            strategy.handleFormBlankValue(formItemVO,variableMap);
 
-            //处理分栏布局的表单
-            FormUtil.handArrangementForm(formItemVO, variableMap, formPerms1, ProcessInstanceConstant.FormPermClass.READ);
+
+            strategy.markFormIsBlank(formItemVO);
+
 
         }
         return formItemVOList;
@@ -716,22 +617,26 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
-            FormUtil.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
+            //处理表单权限
+            FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+            strategy.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
                     (!currentTask) ?
                             ProcessInstanceConstant.FormPermClass.READ :
                             null
             );
 
-            FormUtil.handFormValueAndOptions(formItemVO, paramMap, flowId, processInstanceId);
+            //处理选项
+            strategy.handleSelectOptions(formItemVO,paramMap,flowId,processInstanceId);
+            //处理表单值
+            strategy.handFormValue(formItemVO,paramMap);
 
-            FormUtil.handFormMarkBlank(formItemVO);
+            //处理表单空值显示
+            strategy.handleFormBlankValue(formItemVO,paramMap);
 
-            //处理分栏布局的表单
+            //标记是否是空值
+            strategy.markFormIsBlank(formItemVO);
 
 
-            FormUtil.handArrangementForm(formItemVO, paramMap, formPerms, (!currentTask) ?
-                    ProcessInstanceConstant.FormPermClass.READ :
-                    null);
 
         }
 
@@ -787,185 +692,14 @@ public class FormServiceImpl implements IFormService {
             String perm = MapUtil.getStr(formPerms, formItemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
             formItemVO.setPerm(perm);
 
-            FormItemVO.Props formItemVOProps = formItemVO.getProps();
-            if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.ARRANGEMENT.getType())) {
-                Object oriForm = formItemVOProps.getOriForm();
-
-                List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                        new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-                        });
-                for (List<FormItemVO> formItemVOS : list) {
-                    for (FormItemVO itemVO : formItemVOS) {
-                        String perm1 = MapUtil.getStr(formPerms, itemVO.getId(),
-                                ProcessInstanceConstant.FormPermClass.EDIT);
-                        itemVO.setPerm(perm1);
-                        handleForm(itemVO, processParamMap, flowId, processInstanceId);
+            FormStrategyFactory.getStrategy(formItemVO.getType()).handleStartNodeForm(formItemVO,processParamMap,
+                    flowId,processInstanceId,formPerms);
 
 
-                    }
-                }
-                formItemVOProps.setValue(list);
-
-            } else if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getType())) {
-                //明细
-                Object oriForm = formItemVOProps.getOriForm();
-                List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
-                for (FormItemVO itemVO : subList) {
-                    String perm1 = MapUtil.getStr(formPerms, itemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
-                    itemVO.setPerm(perm1);
-
-                    handleForm(itemVO, processParamMap, flowId, processInstanceId);
-
-
-                }
-
-                List list = new ArrayList();
-                list.add(subList);
-
-                formItemVOProps.setValue(list);
-
-
-                if (StrUtil.isNotBlank(processInstanceId)) {
-
-                    List<Map<String, Object>> subParamList = MapUtil.get(processParamMap, formItemVO.getId(),
-                            new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
-                            });
-
-
-                    List<List<FormItemVO>> l = new ArrayList<>();
-                    for (Map<String, Object> map : subParamList) {
-                        List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
-                        for (FormItemVO itemVO : subItemList) {
-                            Object value1 = map.get(itemVO.getId());
-                            FormUtil.handDefaultNullValue(itemVO, value1);
-
-                        }
-                        l.add(subItemList);
-                    }
-                    formItemVOProps.setValue(l);
-                }
-
-            } else {
-
-                handleForm(formItemVO, processParamMap, flowId, processInstanceId);
-            }
 
         }
         return t;
     }
 
 
-    /**
-     * 处理表单
-     *
-     * @param formItemVO
-     * @param flowId
-     * @param processInstanceId
-     */
-    private static void handleForm(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
-                                   String processInstanceId) {
-        FormItemVO.Props formItemVOProps = formItemVO.getProps();
-
-        //处理单选多选选项
-
-        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType(),
-                FormTypeEnum.MULTI_SELECT.getType())) {
-
-            FormUtil.handSelectOptions(formItemVO, processParamMap, flowId, processInstanceId);
-
-
-        }
-
-        if (CollUtil.isNotEmpty(processParamMap)) {
-            Object o = processParamMap.get(formItemVO.getId());
-            formItemVOProps.setValue(o);
-            return;
-        }
-
-        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getType(), FormTypeEnum.SELECT_MULTI_USER.getType())) {
-            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
-            if (defaultRoot != null && defaultRoot) {
-                //处理默认值
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
-                NodeUser nodeUserDto = new NodeUser();
-                nodeUserDto.setId(String.valueOf(user.getId()));
-                nodeUserDto.setName(user.getName());
-                nodeUserDto.setType(NodeUserTypeEnum.USER.getKey());
-                nodeUserDto.setSelected(true);
-                nodeUserDto.setAvatar(user.getAvatarUrl());
-
-                formItemVOProps.setValue(CollUtil.newArrayList(nodeUserDto));
-            }
-        }
-        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType())) {
-            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
-            if (defaultRoot != null && defaultRoot) {
-                //处理默认值
-
-
-                formItemVOProps.setValue(DateUtil.format(new Date(), DatePattern.NORM_DATE_PATTERN));
-            }
-        }
-        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE_TIME.getType())) {
-            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
-            if (defaultRoot != null && defaultRoot) {
-                //处理默认值
-
-
-                formItemVOProps.setValue(DateUtil.format(new Date(), DatePattern.NORM_DATETIME_PATTERN));
-            }
-        }
-        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getType())) {
-            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
-            if (defaultRoot != null && defaultRoot) {
-                //处理默认值
-
-
-                formItemVOProps.setValue(DateUtil.format(new Date(), DatePattern.NORM_TIME_PATTERN));
-            }
-        }
-        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SIGNATURE.getType()) && formItemVOProps.getLastContent() && StrUtil.isBlankIfStr(formItemVOProps.getValue())) {
-
-            ISignatureRecordService bean = SpringUtil.getBean(ISignatureRecordService.class);
-
-            List<SignatureRecord> signatureRecordList = bean.lambdaQuery().eq(SignatureRecord::getUserId, StpUtil.getLoginIdAsString())
-                    .orderByDesc(SignatureRecord::getCreateTime)
-                    .list();
-            if (CollUtil.isNotEmpty(signatureRecordList)) {
-                SignatureRecord signatureRecord = signatureRecordList.get(0);
-                formItemVOProps.setValue(signatureRecord.getUrl());
-
-            }
-
-        }
-        if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType(), FormTypeEnum.SELECT_MULTI_DEPT.getType())) {
-            Boolean defaultRoot = formItemVOProps.getDefaultRoot();
-            if (defaultRoot != null && defaultRoot) {
-                //处理默认值
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
-                List<String> deptIdList = user.getDeptIdList();
-                List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
-                List<NodeUser> nodeUserList = new ArrayList<>();
-                for (DeptDto deptDto : deptList) {
-                    NodeUser nodeUserDto = new NodeUser();
-                    nodeUserDto.setId(String.valueOf(deptDto.getId()));
-                    nodeUserDto.setName(deptDto.getName());
-                    nodeUserDto.setType(NodeUserTypeEnum.DEPT.getKey());
-                    nodeUserDto.setSelected(true);
-
-                    nodeUserList.add(nodeUserDto);
-                }
-                formItemVOProps.setValue(nodeUserList);
-
-
-                if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType())) {
-                    //单部门
-                    formItemVOProps.setValue(CollUtil.newArrayList(nodeUserList.get(0)));
-
-                }
-
-            }
-        }
-
-    }
 }

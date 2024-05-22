@@ -1,7 +1,12 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -111,6 +116,7 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
 
         return list;
     }
+
     /**
      * 获取索引
      *
@@ -123,9 +129,10 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
         String key = StrUtil.format("{}_id", formItemVO.getId());
         value.addColumn(key);
         value.setUnique(false);
-        value.setName(StrUtil.format("idx_{}",key));
+        value.setName(StrUtil.format("idx_{}", key));
         return CollUtil.newArrayList(value);
     }
+
     /**
      * 查询sql的表字段
      *
@@ -174,7 +181,7 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
     public R checkValue(Object value) {
         try {
             List<NodeUser> nodeUserList = BeanUtil.copyToList(JsonUtil.toList(value), NodeUser.class);
-            if(nodeUserList.size()>1){
+            if (nodeUserList.size() > 1) {
                 return R.fail("字段格式错误");
             }
             return R.success();
@@ -198,14 +205,14 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
             return null;
         }
         List<NodeUser> nodeUserList = BeanUtil.copyToList(JsonUtil.toList(value), NodeUser.class);
-        if(CollUtil.isEmpty(nodeUserList)){
+        if (CollUtil.isEmpty(nodeUserList)) {
             return null;
         }
         if (nodeUserList.size() < 3) {
             return nodeUserList.stream().map(w -> w.getName()).collect(Collectors.joining(","));
         }
         String collect = nodeUserList.subList(0, 2).stream().map(w -> w.getName()).collect(Collectors.joining(","));
-        return StrUtil.format("{} 等{}个",collect,nodeUserList.size());
+        return StrUtil.format("{} 等{}个", collect, nodeUserList.size());
     }
 
     /**
@@ -244,8 +251,9 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
     @Override
     public String getProcessInstanceExcelShow(String s) {
         List<NodeUser> nodeUserList = JsonUtil.parseArray(s, NodeUser.class);
-        return nodeUserList.stream().map(w->w.getName()).collect(Collectors.joining(","));
+        return nodeUserList.stream().map(w -> w.getName()).collect(Collectors.joining(","));
     }
+
     /**
      * 判断是否为空
      *
@@ -256,11 +264,45 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
         List<NodeUser> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), NodeUser.class);
 
         return CollUtil.isEmpty(nodeUserList);
+    }
+
+    /**
+     * 处理发起表单 默认值是发起人相关的 或者发起时间
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void handleStartNodeDefaultValue(FormItemVO formItemVO) {
+
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+
+        Boolean defaultRoot = formItemVOProps.getDefaultRoot();
+        if (defaultRoot != null && defaultRoot) {
+            //处理默认值
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
+            List<String> deptIdList = user.getDeptIdList();
+            List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+            List<NodeUser> nodeUserList = new ArrayList<>();
+            for (DeptDto deptDto : deptList) {
+                NodeUser nodeUserDto = new NodeUser();
+                nodeUserDto.setId(String.valueOf(deptDto.getId()));
+                nodeUserDto.setName(deptDto.getName());
+                nodeUserDto.setType(NodeUserTypeEnum.DEPT.getKey());
+                nodeUserDto.setSelected(true);
+
+                nodeUserList.add(nodeUserDto);
+            }
+
+
+            formItemVOProps.setValue(CollUtil.newArrayList(nodeUserList.get(0)));
+
+
+        }
     }
 }

@@ -2,12 +2,13 @@ package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
@@ -126,7 +127,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
                 Object value1 = map.get(itemVO.getId());
 
-                FormUtil.handDefaultNullValue(itemVO, value1);
+                FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO,map);
 
 
                 Dict formItem = Dict.create()
@@ -229,5 +230,135 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
 
         return StrUtil.isBlankIfStr(value);
+    }
+
+    /**
+     * 处理发起节点表单
+     *
+     * @param formItemVO
+     * @param processParamMap
+     * @param flowId
+     * @param processInstanceId
+     * @param formPerms
+     */
+    @Override
+    public void handleStartNodeForm(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId, String processInstanceId, Map<String, String> formPerms) {
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+        //明细
+        Object oriForm = formItemVOProps.getOriForm();
+        List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
+        for (FormItemVO itemVO : subList) {
+            String perm1 = MapUtil.getStr(formPerms, itemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
+            itemVO.setPerm(perm1);
+
+            FormStrategyFactory.getStrategy(itemVO.getType()).handleStartNodeForm(itemVO, processParamMap, flowId,
+                    processInstanceId,formPerms);
+
+
+        }
+
+        List list = new ArrayList();
+        list.add(subList);
+
+        formItemVOProps.setValue(list);
+
+
+        if (StrUtil.isNotBlank(processInstanceId)) {
+
+            List<Map<String, Object>> subParamList = MapUtil.get(processParamMap, formItemVO.getId(),
+                    new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
+                    });
+
+
+            List<List<FormItemVO>> l = new ArrayList<>();
+            for (Map<String, Object> map : subParamList) {
+                List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
+                for (FormItemVO itemVO : subItemList) {
+
+                    FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO,map);
+
+
+
+                }
+                l.add(subItemList);
+            }
+            formItemVOProps.setValue(l);
+        }
+    }
+
+    /**
+     * 标记表单是否是空值
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void markFormIsBlank(FormItemVO formItemVO) {
+
+        Object value = formItemVO.getProps().getValue();
+
+        List<List<FormItemVO>> list = (List<List<FormItemVO>>) value;
+        for (List<FormItemVO> formItemVOS : list) {
+            for (FormItemVO itemVO : formItemVOS) {
+                FormStrategyFactory.getStrategy(itemVO.getType()).markFormIsBlank(itemVO);
+            }
+        }
+    }
+
+    /**
+     * 处理表单权限问题
+     *
+     * @param formItemVO
+     * @param formPerms
+     * @param defaultPerm
+     * @param editPermReplaced
+     */
+    @Override
+    public void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced) {
+
+
+        {
+            String perm = formPerms.get(formItemVO.getId());
+            formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
+            if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
+                    ProcessInstanceConstant.FormPermClass.EDIT)) {
+                formItemVO.setPerm(editPermReplaced);
+            }
+        }
+
+        //明细
+        //这个表单配置
+        Object formConfigList = formItemVO.getProps().getOriForm();
+
+
+        List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, formConfigList);
+        for (FormItemVO itemVO : subItemList) {
+            FormStrategyFactory.getStrategy(itemVO.getType()).handFormPerm(itemVO,formPerms,defaultPerm,editPermReplaced);
+        }
+
+        formItemVO.getProps().setOriForm(subItemList);
+    }
+
+    @Override
+    public void handleFormBlankValue(FormItemVO formItemVO,  Map<String, Object> variableMap) {
+        String fid = formItemVO.getId();
+
+        //明细
+        //此处是所有的值
+        List<Map<String, Object>> subVlueList = MapUtil.get(variableMap, fid, new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
+        }, new ArrayList<>());
+
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<FormItemVO>> l = new ArrayList<>();
+        for (Map<String, Object> map : subVlueList) {
+            List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
+            for (FormItemVO itemVO : subItemList) {
+                FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO,map);
+            }
+            l.add(subItemList);
+
+
+        }
+
+        formItemVO.getProps().setValue(l);
     }
 }
