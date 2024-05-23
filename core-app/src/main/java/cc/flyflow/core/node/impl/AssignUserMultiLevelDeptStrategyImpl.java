@@ -16,52 +16,51 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * 连续多级主管
+ * 连续多级部门
  *
  * @author Huijun Zhao
  * @description
  * @date 2023-07-07 13:42
  */
 @Component
-public class AssignUserStarterDeptTopStrategyImpl implements InitializingBean, AssignUserStrategy {
+public class AssignUserMultiLevelDeptStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
-        SuperUserNode superUserNode= (SuperUserNode) node;
+        SuperUserNode superUserNode = (SuperUserNode) node;
 
         List<String> userIdList = new ArrayList<>();
-
-
-        //去获取主管
-
-
-        R<List<DeptDto>> r =
-                BizHttpUtil.queryParentDeptList(MapUtil.getStr(variables,ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),
-                        tenantId);
-
-        List<DeptDto> deptDtoList = r.getData();
-
-        //上级主管依次审批
-
         //第几级主管审批截止
         Integer level = superUserNode.getDeptLeaderLevel();
 
 
+        //去获取主管
+
+        Boolean querySortAsc = superUserNode.getQuerySortAsc();
+        List<DeptDto> deptDtoList = null;
+        if (querySortAsc) {
+            R<List<DeptDto>> r =
+                    BizHttpUtil.queryParentDeptListAtUntilLevel(MapUtil.getStr(variables,
+                                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),
+                            tenantId, level);
+
+            deptDtoList = r.getData();
+
+        } else {
+            R<List<DeptDto>> r =
+                    BizHttpUtil.queryRootDeptChildDeptListAtUntilLevel(tenantId, level);
+
+            deptDtoList = r.getData();
+        }
+
+        //上级主管依次审批
+
+
         if (CollUtil.isNotEmpty(deptDtoList)) {
-            int index = 1;
-
-            List<String> deptIdList=new ArrayList<>();
-            for (DeptDto deptDto : deptDtoList) {
-                if (level != null && level < index) {
-                    break;
-                }
-                deptIdList.add(deptDto.getId());
-
-
-                index++;
-            }
+            List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
 
             Set<String> strings = handleDeptInfo(tenantId, superUserNode.getDeptUserType(), deptIdList, superUserNode.getRoleList(),
                     superUserNode.getPostList());
@@ -74,7 +73,7 @@ public class AssignUserStarterDeptTopStrategyImpl implements InitializingBean, A
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.STATER_DEPT_TOP);
+        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.MULTI_LEVEL_DEPT);
 
     }
 }

@@ -221,6 +221,59 @@ public class BizHttpUtil {
     }
 
     /**
+     * 查询指定层级的上级部门
+     *
+     * @param deptId
+     * @param tenantId
+     */
+    public static R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId, String tenantId,int level) {
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryParentDeptListAtFixLevel(deptId,level);
+
+    }
+    /**
+     * 查询一直到指定层级的上级部门
+     *
+     * @param deptId
+     * @param tenantId
+     */
+    public static R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId, String tenantId,int level) {
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryParentDeptListAtUntilLevel(deptId,level);
+
+    }
+
+    /**
+     * 查询根部门的指定层级的下级部门
+     *
+     * @param tenantId
+     */
+    public static R<List<DeptDto>> queryRootDeptChildDeptListAtFixLevel( String tenantId,int level) {
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryRootDeptChildDeptListAtFixLevel(level);
+
+    }
+
+    /**
+     * 查询根部门的一直到指定层级的下级部门
+     *
+     * @param tenantId
+     */
+    public static R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel( String tenantId,int level) {
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryRootDeptChildDeptListAtUntilLevel(level);
+
+    }
+
+    /**
      * 批量查询子级部门
      *
      * @param deptIdList

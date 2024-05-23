@@ -82,4 +82,8 @@ public class SuperUserNode extends SuperUserRootNode {
 
     @Schema(description = "人员指定类型")
     private Integer assignedType;
+    /**
+     * 查询升序用在了 发起人的部门和发起人的连续多级部门
+     */
+    private Boolean querySortAsc=true;
 }

@@ -16,19 +16,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author zhj
  */
 @Component
 @Slf4j
-public class StarterDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
+public class MultiLevelDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.STATER_DEPT);
+        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.MULTI_LEVEL_DEPT);
     }
 
     /**
@@ -41,39 +40,49 @@ public class StarterDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy
      */
     @Override
     public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                                 Map<String, Object> paramMap) {
+                                 Map<String, Object> paramMap ) {
 
-        SuperUserNode superUserNode = (SuperUserNode) node;
+        SuperUserNode superUserNode= (SuperUserNode) node;
         //返回的数据
         List<NodeUser> dataList = new ArrayList<>();
 
-
-        //第几级部门审批
+        //指定主管审批
+        //第几级主管审批
         Integer level = superUserNode.getDeptLeaderLevel();
 
-        //去获取主管
+        //顺序查询
+        Boolean querySortAsc = superUserNode.getQuerySortAsc();
+
+        //去获取部门
 
         IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        R<List<DeptDto>> r = remoteService.queryParentDeptList(MapUtil.getStr(paramMap,
-                ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY));
-
-        List<DeptDto> deptDtoList = r.getData();
-        if (CollUtil.isNotEmpty(deptDtoList)) {
-            if (deptDtoList.size() >= level) {
-                DeptDto deptDto = deptDtoList.get(level - 1);
+        List<DeptDto> deptDtoList=null;
+        if(querySortAsc){
+            R<List<DeptDto>> r = remoteService.queryParentDeptListAtUntilLevel(MapUtil.getStr(paramMap,
+                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),level);
 
 
-                String deptUserType = superUserNode.getDeptUserType();
+            deptDtoList = r.getData();
+        }else{
 
-                return handleDeptInfo(deptUserType, CollUtil.newArrayList(deptDto.getId()),
-                        superUserNode.getRoleList(),
-                        superUserNode.getPostList());
+            R<List<DeptDto>> r = remoteService.queryRootDeptChildDeptListAtUntilLevel(level);
 
 
-            }
+            deptDtoList = r.getData();
         }
 
+
+
+
+        if (CollUtil.isNotEmpty(deptDtoList)) {
+
+            List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+            String deptUserType = superUserNode.getDeptUserType();
+
+            return handleDeptInfo(deptUserType, collect,
+                    superUserNode.getRoleList(),
+                    superUserNode.getPostList());
+        }
         return dataList;
     }
 }

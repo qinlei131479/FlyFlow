@@ -3,15 +3,21 @@ package cc.flyflow.biz.utils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.third.DeptDto;
+import cn.hutool.extra.spring.SpringUtil;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class DeptUtil {
 
     public static List<String> queryRootIdList(String deptId, List<DeptDto> deptList){
-        if(StrUtil.isBlank(deptId)||StrUtil.equals(deptId,"0")){
+
+        String rootId = SpringUtil.getProperty("dept.rootId");
+
+        if(StrUtil.isBlank(deptId)||StrUtil.equals(deptId,rootId)){
             return new ArrayList<>();
         }
         List<String> list=new ArrayList<>();
@@ -68,6 +74,28 @@ public class DeptUtil {
         }
         return list;
 
+    }
+
+    /**
+     * 给所有指定的部门 标记层级
+     * @param allDeptList 所有的部门
+     * @param pId 初始部门
+     * @param level 层级
+     * @return
+     */
+    public static Map<String,Integer> markLevel( List<DeptDto> allDeptList,String pId,int level){
+
+        Map<String,Integer> map=new HashMap<>();
+
+        List<DeptDto> collect = allDeptList.stream().filter(w -> w.getParentId().equals(pId)).collect(Collectors.toList());
+        for (DeptDto deptDto : collect) {
+            map.put(deptDto.getId(),level);
+            Map<String, Integer> m = markLevel(allDeptList, deptDto.getId(), level + 1);
+            map.putAll(m);
+
+        }
+
+        return map;
     }
 
 }

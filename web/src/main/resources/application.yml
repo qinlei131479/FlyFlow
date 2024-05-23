@@ -101,6 +101,9 @@ sa-token:
   token-style: uuid
   # 是否输出操作日志
   is-log: true
+##部门的根节点id 默认是0
+dept:
+  rootId: 0
 
 ##钉钉模块访问路径
 dd:
