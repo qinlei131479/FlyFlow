@@ -189,6 +189,8 @@ public class ProcessInstanceConstant {
 
         public static final String APPROVE_NODE_RESULT = "approveNodeResult";
 
+        //节点类型
+        public static final String NODE_TYPE="nodeType";
 
         //流程唯一id
         public static final String FLOW_UNIQUE_ID = "flowUniqueId";

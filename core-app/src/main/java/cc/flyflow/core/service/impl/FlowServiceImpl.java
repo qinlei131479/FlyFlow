@@ -13,6 +13,7 @@ import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.core.utils.ModelUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -35,6 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.NODE_TYPE;
 
 /**
  * @author Huijun Zhao
@@ -265,6 +268,7 @@ public class FlowServiceImpl implements IFlowService {
             taskDto.setTaskId(taskId);
             taskDto.setAssign(task.getAssignee());
             taskDto.setTaskName(task.getName());
+            taskDto.setNodeType(MapUtil.getInt(taskServiceVariables,NODE_TYPE));
             taskDtoList.add(taskDto);
 
         }
