@@ -158,6 +158,17 @@ public class FsApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 查询子级的用户id
+     *
+     * @param userId 用户id
+     * @return
+     */
+    @Override
+    public List<String> getChildUserList(String userId) {
+        return Collections.emptyList();
+    }
+
+    /**
      * 批量获取用户
      *
      * @param userIdList

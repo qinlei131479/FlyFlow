@@ -127,12 +127,36 @@ public interface IRemoteService {
     R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId,int level);
 
     /**
+     *  查询指定层级的直属领导
+     * @param userId
+     * @param level
+     * @return
+     */
+    R<String> queryParentLeaderIdAtFixLevel(String userId, int level);
+
+    /**
+     * 查询指定子级人员
+     * @param userId
+     * @param level
+     * @return
+     */
+    R<List<String>> queryChildIdListAtFixLevel(String userId,int level);
+
+    /**
      * 查询上级部门  直到level
      * @param deptId
      * @param level
      * @return
      */
     R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId,int level);
+
+    /**
+     * 从当前部门id到指定的上级部门id的所以部门id集合
+     * @param deptId
+     * @param targetDeptId
+     * @return
+     */
+    R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId,String targetDeptId);
 
     /**
      * 查询指定部门的下级部门id

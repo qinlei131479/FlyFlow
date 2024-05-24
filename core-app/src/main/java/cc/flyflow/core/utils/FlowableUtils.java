@@ -186,17 +186,7 @@ public class FlowableUtils {
         NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
         return rootUser.getId();
     }
-    /**
-     * 获取发起人用户id
-     *
-     * @param execution 执行实例
-     * @return
-     */
-    public static String getStartUserId(Map<String,Object> execution) {
-        Object rootUserObj = execution.get(STARTER_USER);
-        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
-        return rootUser.getId();
-    }
+
 
     /**
      * 通过流程定义id 获取流程id

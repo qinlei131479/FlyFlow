@@ -237,6 +237,18 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 查询子级的用户id
+     *
+     * @param userId 用户id
+     * @return
+     */
+    @Override
+    public List<String> getChildUserList(String userId) {
+        List<User> list = userService.lambdaQuery().eq(User::getParentId, userId).list();
+        return list.stream().map(w->String.valueOf(w.getId())).collect(Collectors.toList());
+    }
+
+    /**
      * 批量获取用户
      *
      * @param userIdList

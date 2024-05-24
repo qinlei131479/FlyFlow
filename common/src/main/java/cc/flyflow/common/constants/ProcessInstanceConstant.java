@@ -87,6 +87,8 @@ public class ProcessInstanceConstant {
         public static final int FORM_DEPT = 9;
         //指定部门
         public static final int FIXED_DEPT = 15;
+        //指定连续上级部门
+        public static final int FIXED_MULTI_PARENT_DEPT = 21;
         //指定部门主管
         @Deprecated
         public static final int FIXED_DEPT_LEADER = 10;

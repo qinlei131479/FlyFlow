@@ -1,7 +1,10 @@
 package cc.flyflow.biz.utils;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Menu;
+import cc.flyflow.common.dto.third.UserDto;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +13,7 @@ import java.util.stream.Collectors;
 public class DataUtil {
     /**
      * 判断直线是否相交矩形
+     *
      * @param linePointX1
      * @param linePointY1
      * @param linePointX2
@@ -21,13 +25,13 @@ public class DataUtil {
      * @return
      */
     public static boolean isLineIntersectRectangle(double linePointX1,
-                                                    double linePointY1,
-                                                    double linePointX2,
-                                                    double linePointY2,
-                                                    double rectangleLeftTopX,
-                                                    double rectangleLeftTopY,
-                                                    double rectangleRightBottomX,
-                                                    double rectangleRightBottomY) {
+                                                   double linePointY1,
+                                                   double linePointX2,
+                                                   double linePointY2,
+                                                   double rectangleLeftTopX,
+                                                   double rectangleLeftTopY,
+                                                   double rectangleRightBottomX,
+                                                   double rectangleRightBottomY) {
         double lineHeight = linePointY1 - linePointY2;
         double lineWidth = linePointX2 - linePointX1;
         double t1 = lineHeight * rectangleLeftTopX + lineWidth * rectangleLeftTopY;
@@ -65,7 +69,6 @@ public class DataUtil {
     }
 
 
-
     /**
      * 根据当前菜单id，向下查找所有的菜单
      *
@@ -74,8 +77,8 @@ public class DataUtil {
      * @return 返回包括自己在内的所有子级菜单
      */
     public static List<Menu> selectChildrenByMenu(long menuId, List<Menu> allMenuList) {
-        List<Menu> list=new ArrayList<>();
-        list.add(allMenuList.stream().filter(w->w.getId().longValue()==menuId).findFirst().get());
+        List<Menu> list = new ArrayList<>();
+        list.add(allMenuList.stream().filter(w -> w.getId().longValue() == menuId).findFirst().get());
 
         List<Menu> collect = allMenuList.stream().filter(w -> w.getParentId().longValue() == menuId).collect(Collectors.toList());
         if (CollUtil.isEmpty(collect)) {
@@ -85,6 +88,59 @@ public class DataUtil {
             List<Menu> depts = selectChildrenByMenu(dept.getId(), allMenuList);
             list.addAll(depts);
         }
+        return list;
+
+    }
+
+    /**
+     * 查找用户上级
+     *
+     * @param userId
+     * @param level  层级
+     * @return
+     */
+    public static String getUserParentLeaderIdAtFixLevel(String userId, int level, int circleNum) {
+
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        if (user == null) {
+            return null;
+        }
+        if (level == circleNum) {
+            return user.getParentId();
+        }
+        if (StrUtil.isBlank(user.getParentId())) {
+            return null;
+        }
+        return getUserParentLeaderIdAtFixLevel(user.getParentId(), level, circleNum + 1);
+
+    }
+
+    /**
+     * 或许指定层级的下级人员
+     * @param userId
+     * @param level 层级
+     * @param circleNum
+     * @return
+     */
+    public static List<String> getUserChildIdAtFixLevel(String userId, int level, int circleNum) {
+
+        List<String> childUserList = ApiStrategyFactory.getStrategy().getChildUserList(userId);
+        if(CollUtil.isEmpty(childUserList)){
+            return new ArrayList<>();
+        }
+
+
+        if (level == circleNum) {
+            return childUserList;
+        }
+
+        List<String> list=new ArrayList<>();
+
+        for (String s : childUserList) {
+            List<String> userChildIdAtFixLevel = getUserChildIdAtFixLevel(s, level, circleNum + 1);
+            list.addAll(userChildIdAtFixLevel);
+        }
+
         return list;
 
     }

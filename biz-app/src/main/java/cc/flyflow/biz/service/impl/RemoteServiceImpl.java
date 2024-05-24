@@ -8,6 +8,7 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.constants.TaskTypeEnum;
@@ -396,6 +397,32 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
     /**
+     * 查询指定层级的直属领导
+     *
+     * @param userId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<String> queryParentLeaderIdAtFixLevel(String userId, int level) {
+        String userParentUserId = DataUtil.getUserParentLeaderIdAtFixLevel(userId, level, 1);
+        return R.success(userParentUserId);
+    }
+
+    /**
+     * 查询指定子级人员
+     *
+     * @param userId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<String>> queryChildIdListAtFixLevel(String userId, int level) {
+        List<String> userChildIdAtFixLevel = DataUtil.getUserChildIdAtFixLevel(userId, level, 1);
+        return R.success(userChildIdAtFixLevel);
+    }
+
+    /**
      * 查询上级部门  直到level
      *
      * @param deptId
@@ -415,6 +442,32 @@ public class RemoteServiceImpl implements IRemoteService {
             }
             deptIdList.add(deptDto);
             index++;
+        }
+
+
+        return R.success(deptIdList);
+    }
+
+    /**
+     * 从当前部门id到指定的上级部门id的所以部门id集合
+     *
+     * @param deptId
+     * @param targetDeptId
+     * @return
+     */
+    @Override
+    public R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId, String targetDeptId) {
+        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+
+
+        List<DeptDto> deptIdList=new ArrayList<>();
+        for (DeptDto deptDto : deptDtoList) {
+
+            deptIdList.add(deptDto);
+            if (StrUtil.equals(targetDeptId,deptDto.getId())) {
+                break;
+            }
         }
 
 

@@ -19,6 +19,7 @@ import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.core.utils.BizHttpUtil;
@@ -391,7 +392,7 @@ public class MultiInstanceHandler {
         Map<String, Object> variables = execution.getVariables();
 
         //发起人
-        String rootUserId = FlowableUtils.getStartUserId(variables);
+        String rootUserId = FlowUtil.getStartUserId(variables);
 
 
         Integer assignedType = claimNode.getAssignedType();

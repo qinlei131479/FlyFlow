@@ -2,6 +2,7 @@ package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ClaimNode;
+import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.node.NodeDataStoreFactory;
@@ -63,7 +64,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
         //发起人
-        String rootUserId = FlowableUtils.getStartUserId(task.getVariables());
+        String rootUserId = FlowUtil.getStartUserId(task.getVariables());
 
         if (node instanceof ClaimNode) {
             //监听器
