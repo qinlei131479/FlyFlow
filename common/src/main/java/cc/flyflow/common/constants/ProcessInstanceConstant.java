@@ -105,10 +105,14 @@ public class ProcessInstanceConstant {
         public static final int ROLE = 3;
         //岗位
         public static final int POST = 16;
-        //指定层级部门信息
-        public static final int FIX_LEVEL_DEPT = 17;
-        //连续多层级部门信息
-        public static final int MULTI_LEVEL_DEPT = 18;
+        //发起人部门信息
+        public static final int STARTER_DEPT_FIX_LEVEL_DEPT = 17;
+        //发起人连续多层级部门信息
+        public static final int STARTER_DEPT_MULTI_LEVEL_DEPT = 18;
+        //根部门层级信息
+        public static final int ROOT_DEPT_FIX_LEVEL_DEPT = 19;
+        //根部门连续多层级部门信息
+        public static final int ROOT_DEPT_MULTI_LEVEL_DEPT = 20;
     }
 
     /**

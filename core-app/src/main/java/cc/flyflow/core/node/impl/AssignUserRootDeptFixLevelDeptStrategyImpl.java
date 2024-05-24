@@ -8,7 +8,6 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.map.MapUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -26,7 +25,7 @@ import java.util.stream.Collectors;
  * @date 2023-07-07 13:42
  */
 @Component
-public class AssignUserFixLevelDeptStrategyImpl implements InitializingBean, AssignUserStrategy {
+public class AssignUserRootDeptFixLevelDeptStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
@@ -38,22 +37,14 @@ public class AssignUserFixLevelDeptStrategyImpl implements InitializingBean, Ass
         //第几级主管审批
         Integer level = superUserNode.getDeptLeaderLevel();
 
-        Boolean querySortAsc = superUserNode.getQuerySortAsc();
 
         //去获取主管
-        List<DeptDto> deptDtoList = null;
-        if (querySortAsc) {
-            R<List<DeptDto>> r =
-                    BizHttpUtil.queryParentDeptListAtFixLevel(MapUtil.getStr(variables,
-                                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),
-                            tenantId, level);
 
-            deptDtoList = r.getData();
-        } else {
-            R<List<DeptDto>> r =
-                    BizHttpUtil.queryRootDeptChildDeptListAtFixLevel( tenantId, level);
-            deptDtoList = r.getData();
-        }
+
+        R<List<DeptDto>> r =
+                BizHttpUtil.queryRootDeptChildDeptListAtFixLevel(tenantId, level);
+        List<DeptDto> deptDtoList = r.getData();
+
 
         if (CollUtil.isNotEmpty(deptDtoList)) {
             List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
@@ -71,7 +62,7 @@ public class AssignUserFixLevelDeptStrategyImpl implements InitializingBean, Ass
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FIX_LEVEL_DEPT);
+        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.ROOT_DEPT_FIX_LEVEL_DEPT);
 
     }
 }

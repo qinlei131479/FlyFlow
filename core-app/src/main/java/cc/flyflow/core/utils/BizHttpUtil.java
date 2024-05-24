@@ -260,6 +260,20 @@ public class BizHttpUtil {
 
     }
 
+
+    /**
+     * 查询指定部门的指定层级的下级部门
+     *
+     * @param tenantId
+     */
+    public static R<List<DeptDto>> queryChildDeptListAtFixLevel( String deptId,String tenantId,int level) {
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryChildDeptListAtFixLevel(deptId,level);
+
+    }
+
     /**
      * 查询根部门的一直到指定层级的下级部门
      *
@@ -270,6 +284,19 @@ public class BizHttpUtil {
         IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
         return remoteService.queryRootDeptChildDeptListAtUntilLevel(level);
+
+    }
+
+    /**
+     * 查询指定部门的一直到指定层级的下级部门
+     *
+     * @param tenantId
+     */
+    public static R<List<DeptDto>> queryChildDeptListAtUntilLevel(String deptId, String tenantId,int level) {
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryChildDeptListAtUntilLevel(deptId,level);
 
     }
 

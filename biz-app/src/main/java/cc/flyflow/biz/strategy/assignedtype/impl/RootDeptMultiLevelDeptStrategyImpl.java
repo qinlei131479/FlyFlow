@@ -10,7 +10,6 @@ import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.map.MapUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -26,10 +25,10 @@ import java.util.stream.Collectors;
  */
 @Component
 @Slf4j
-public class FixLevelDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
+public class RootDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FIX_LEVEL_DEPT);
+        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.ROOT_DEPT_MULTI_LEVEL_DEPT);
     }
 
     /**
@@ -48,43 +47,30 @@ public class FixLevelDeptStrategyImpl implements ApprovalNodeAssignedTypeStrateg
         //返回的数据
         List<NodeUser> dataList = new ArrayList<>();
 
-
-        //第几级部门审批
+        //指定主管审批
+        //第几级主管审批
         Integer level = superUserNode.getDeptLeaderLevel();
 
-        //查询顺序
-        Boolean querySortAsc = superUserNode.getQuerySortAsc();
+
         //去获取部门
 
         IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        List<DeptDto> deptDtoList = null;
-        if (querySortAsc) {
-            //从下往上
-            R<List<DeptDto>> r = remoteService.queryParentDeptListAtFixLevel(MapUtil.getStr(paramMap,
-                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),level);
 
-            deptDtoList = r.getData();
-        } else {
-            //从上往下
-            R<List<DeptDto>> r = remoteService.queryRootDeptChildDeptListAtFixLevel(level);
 
-            deptDtoList = r.getData();
-        }
+        R<List<DeptDto>> r = remoteService.queryRootDeptChildDeptListAtUntilLevel(level);
+
+        List<DeptDto> deptDtoList = r.getData();
+
 
         if (CollUtil.isNotEmpty(deptDtoList)) {
-            List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
-           {
 
-                String deptUserType = superUserNode.getDeptUserType();
+            List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+            String deptUserType = superUserNode.getDeptUserType();
 
-                return handleDeptInfo(deptUserType, deptIdList,
-                        superUserNode.getRoleList(),
-                        superUserNode.getPostList());
-
-
-            }
+            return handleDeptInfo(deptUserType, collect,
+                    superUserNode.getRoleList(),
+                    superUserNode.getPostList());
         }
-
         return dataList;
     }
 }

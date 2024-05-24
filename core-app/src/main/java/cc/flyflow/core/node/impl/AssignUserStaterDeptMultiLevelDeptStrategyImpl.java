@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  * @date 2023-07-07 13:42
  */
 @Component
-public class AssignUserMultiLevelDeptStrategyImpl implements InitializingBean, AssignUserStrategy {
+public class AssignUserStaterDeptMultiLevelDeptStrategyImpl implements InitializingBean, AssignUserStrategy {
     @Override
     public List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId) {
 
@@ -41,17 +41,19 @@ public class AssignUserMultiLevelDeptStrategyImpl implements InitializingBean, A
 
         Boolean querySortAsc = superUserNode.getQuerySortAsc();
         List<DeptDto> deptDtoList = null;
+        String deptId = MapUtil.getStr(variables,
+                ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (querySortAsc) {
+
             R<List<DeptDto>> r =
-                    BizHttpUtil.queryParentDeptListAtUntilLevel(MapUtil.getStr(variables,
-                                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),
+                    BizHttpUtil.queryParentDeptListAtUntilLevel(deptId,
                             tenantId, level);
 
             deptDtoList = r.getData();
 
         } else {
             R<List<DeptDto>> r =
-                    BizHttpUtil.queryRootDeptChildDeptListAtUntilLevel(tenantId, level);
+                    BizHttpUtil.queryChildDeptListAtUntilLevel(deptId,tenantId, level);
 
             deptDtoList = r.getData();
         }
@@ -73,7 +75,7 @@ public class AssignUserMultiLevelDeptStrategyImpl implements InitializingBean, A
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.MULTI_LEVEL_DEPT);
+        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.STARTER_DEPT_MULTI_LEVEL_DEPT);
 
     }
 }
