@@ -872,13 +872,14 @@ public class TaskServiceImpl implements ITaskService {
 
         boolean taskExist = true;
 
+        String tenantId = TenantUtil.get();
         {
-            TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
+            TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(tenantId);
 
             Task task = taskQuery.taskId(taskId).singleResult();
             if (task == null) {
                 HistoricTaskInstance historicTaskInstance =
-                        historyService.createHistoricTaskInstanceQuery().taskTenantId(TenantUtil.get()).taskId(taskId).singleResult();
+                        historyService.createHistoricTaskInstanceQuery().taskTenantId(tenantId).taskId(taskId).singleResult();
                 if (historicTaskInstance == null) {
                     return R.fail("任务不存在");
                 }
@@ -911,7 +912,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
         Map<String, Object> variableAll = new HashMap<>();
 

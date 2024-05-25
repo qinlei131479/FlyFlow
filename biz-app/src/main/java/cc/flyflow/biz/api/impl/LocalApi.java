@@ -243,7 +243,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> getChildUserList(String userId) {
+    public List<String> getChildUserIdList(String userId) {
         List<User> list = userService.lambdaQuery().eq(User::getParentId, userId).list();
         return list.stream().map(w->String.valueOf(w.getId())).collect(Collectors.toList());
     }

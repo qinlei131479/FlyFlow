@@ -124,7 +124,7 @@ public class DataUtil {
      */
     public static List<String> getUserChildIdAtFixLevel(String userId, int level, int circleNum) {
 
-        List<String> childUserList = ApiStrategyFactory.getStrategy().getChildUserList(userId);
+        List<String> childUserList = ApiStrategyFactory.getStrategy().getChildUserIdList(userId);
         if(CollUtil.isEmpty(childUserList)){
             return new ArrayList<>();
         }

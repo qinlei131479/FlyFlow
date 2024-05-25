@@ -161,8 +161,10 @@ public class DdApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> getChildUserList(String userId) {
-        return Collections.emptyList();
+    public List<String> getChildUserIdList(String userId) {
+        String post = DdHttpUtil.get("/user/getChildUserIdList?userId=" + userId);
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
+        }).getData();
     }
 
     /**
@@ -173,7 +175,9 @@ public class DdApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
-        return Collections.emptyMap();
+        String post = DdHttpUtil.post(userIdList,"/user/batchGetUser");
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, UserDto>>>() {
+        }).getData();
     }
 
     @Override

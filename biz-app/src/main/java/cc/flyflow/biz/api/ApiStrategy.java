@@ -108,7 +108,7 @@ public interface ApiStrategy {
      * @param userId 用户id
      * @return
      */
-    List<String> getChildUserList(String userId);
+    List<String> getChildUserIdList(String userId);
 
     /**
      * 批量获取用户

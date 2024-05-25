@@ -147,7 +147,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> getChildUserList(String userId) {
+    public List<String> getChildUserIdList(String userId) {
         return Collections.emptyList();
     }
 
