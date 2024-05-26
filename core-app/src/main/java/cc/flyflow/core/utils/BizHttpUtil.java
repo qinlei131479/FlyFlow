@@ -422,6 +422,21 @@ public class BizHttpUtil {
         return remoteService.queryParentLeaderIdAtFixLevel(userId,level);
     }
     /**
+     *  查询用户到指定层级的所有上级
+     *
+     * @param userId
+     * @param tenantId
+     * @return
+     */
+    public static R<List<String>> queryParentLeaderIdUntilFixLevel(String userId,int level, String tenantId) {
+
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+        return remoteService.queryParentLeaderIdUntilFixLevel(userId,level);
+    }
+    /**
      *  查询用户指定层级的下级
      *
      * @param userId
@@ -435,6 +450,21 @@ public class BizHttpUtil {
 
 
         return remoteService.queryChildIdListAtFixLevel(userId,level);
+    }
+    /**
+     *  查询用户到指定层级的所有下级
+     *
+     * @param userId
+     * @param tenantId
+     * @return
+     */
+    public static R<List<String>> queryChildIdListUntilFixLevel(String userId,int level, String tenantId) {
+
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+        return remoteService.queryChildIdListUntilFixLevel(userId,level);
     }
 
     /**

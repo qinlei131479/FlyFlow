@@ -135,12 +135,28 @@ public interface IRemoteService {
     R<String> queryParentLeaderIdAtFixLevel(String userId, int level);
 
     /**
+     *查询到指定层级的所有直属领导
+     * @param userId
+     * @param level
+     * @return
+     */
+    R<List<String>> queryParentLeaderIdUntilFixLevel(String userId, int level);
+
+    /**
      * 查询指定子级人员
      * @param userId
      * @param level
      * @return
      */
     R<List<String>> queryChildIdListAtFixLevel(String userId,int level);
+
+    /**
+     * 查询子级人员 直到指定层级
+     * @param userId
+     * @param level
+     * @return
+     */
+    R<List<String>> queryChildIdListUntilFixLevel(String userId,int level);
 
     /**
      * 查询上级部门  直到level

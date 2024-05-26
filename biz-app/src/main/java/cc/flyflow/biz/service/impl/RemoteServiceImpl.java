@@ -410,6 +410,19 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
     /**
+     * 查询到指定层级的所有直属领导
+     *
+     * @param userId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<String>> queryParentLeaderIdUntilFixLevel(String userId, int level) {
+        Set<String> list = DataUtil.getUserParentLeaderIdUntilFixLevel(userId, level, 1);
+        return R.success(CollUtil.newArrayList(list));
+    }
+
+    /**
      * 查询指定子级人员
      *
      * @param userId
@@ -420,6 +433,19 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<String>> queryChildIdListAtFixLevel(String userId, int level) {
         List<String> userChildIdAtFixLevel = DataUtil.getUserChildIdAtFixLevel(userId, level, 1);
         return R.success(userChildIdAtFixLevel);
+    }
+
+    /**
+     * 查询子级人员 直到指定层级
+     *
+     * @param userId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<String>> queryChildIdListUntilFixLevel(String userId, int level) {
+        Set<String> userChildIdUntilFixLevel = DataUtil.getUserChildIdUntilFixLevel(userId, level, 1);
+        return R.success(CollUtil.newArrayList(userChildIdUntilFixLevel));
     }
 
     /**

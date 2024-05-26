@@ -81,6 +81,8 @@ public class ProcessInstanceConstant {
         public static final int SYSTEM_PASS = 12;
         //直属领导
         public static final int PARENT_LEADER = 13;
+        //连续直属领导
+        public static final int PARENT_MULTI_LEVEL__LEADER = 22;
         //表单人员
         public static final int FORM_USER = 8;
         //表单部门
