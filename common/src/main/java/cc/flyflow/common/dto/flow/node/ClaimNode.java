@@ -2,6 +2,7 @@ package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.Nobody;
+import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -36,4 +37,11 @@ public class ClaimNode extends SuperUserNode {
 
     @Schema(description = "操作列表")
     private List operList;
+    /**
+     * 审批节点--审批人是来自其他审批节点指定 此处存储的就是可以指定的其他审批节点id
+     */
+
+    @Schema(description = "审批节点--审批人是来自其他审批节点指定 此处存储的就是可以指定的其他审批节点id")
+    private List<Node> fromOtherNodeList;
+
 }
