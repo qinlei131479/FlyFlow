@@ -20,8 +20,11 @@ public class FlowUtil {
      * @param execution 执行实例
      * @return
      */
-    public static String getStartUserId(Map<String,Object> execution) {
+    public static String getStartUserId(Map<String, Object> execution) {
         Object rootUserObj = execution.get(STARTER_USER);
+        if (rootUserObj == null) {
+            return null;
+        }
         NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
         return rootUser.getId();
     }
