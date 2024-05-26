@@ -4,13 +4,6 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessService;
-import cc.flyflow.common.dto.flow.node.*;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
@@ -18,7 +11,13 @@ import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.*;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -145,7 +144,7 @@ public class NodeUtil {
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
 
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
             //分支
             List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
@@ -182,7 +181,7 @@ public class NodeUtil {
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
             List<Node> branchs = gatewayNode.getConditionNodes();
@@ -250,7 +249,7 @@ public class NodeUtil {
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
             List<Node> branchs = gatewayNode.getConditionNodes();
@@ -266,8 +265,49 @@ public class NodeUtil {
     }
 
     /**
+     * 处理抢单节点
+     *
+     * @param node
+     */
+    public static void handleClaim(Node node) {
+
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        Integer type = node.getType();
+        if (type.intValue() == NodeTypeEnum.CLAIM.getValue()) {
+
+            ClaimNode approveNode = (ClaimNode) node;
+            //如果是系统自动拒绝 则审批人为空选项置为自动拒绝
+            if (approveNode.getAssignedType() == ProcessInstanceConstant.AssignedTypeClass.SYSTEM_PASS) {
+                Nobody nobody = new Nobody();
+                nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_PASS);
+                approveNode.setNobody(nobody);
+            }
+        }
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode = (GatewayNode) node;
+
+            //分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            for (Node branch : branchs) {
+                branch.setParentId(node.getId());
+                Node children = branch.getChildNode();
+                handleClaim(children);
+            }
+
+        }
+
+        handleClaim(node.getChildNode());
+    }
+
+    /**
      * 处理用户任务节点
-     *如果是系统自动拒绝 则审批人为空选项置为自动拒绝
+     * 如果是系统自动拒绝 则审批人为空选项置为自动拒绝
+     *
      * @param node 跟节点
      */
     public static void handleApprove(Node node) {
@@ -293,7 +333,7 @@ public class NodeUtil {
 
 
         if (NodeTypeEnum.getByValue(type).getBranch()) {
-            GatewayNode gatewayNode= (GatewayNode) node;
+            GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
             List<Node> branchs = gatewayNode.getConditionNodes();
@@ -325,47 +365,6 @@ public class NodeUtil {
             return null;
         }
         return parentNode.getId();
-
-    }
-
-    /**
-     * 获取所有的上级节点
-     *
-     * @param node
-     * @param parentNode
-     * @param lastNodeMap 存放数据的
-     */
-    public static void getLastNodeList(Node node, Node parentNode, Map<String, List<Node>> lastNodeMap) {
-
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
-            return;
-        }
-
-        if (cc.flyflow.common.utils.NodeUtil.isNode(parentNode)) {
-            List<Node> nodeList = lastNodeMap.get(parentNode.getId());
-            List<Node> clone = ObjectUtil.clone(nodeList);
-            clone.add(parentNode);
-            lastNodeMap.put(node.getId(), clone);
-        }
-
-
-        Integer type = node.getType();
-
-
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
-            GatewayNode gatewayNode= (GatewayNode) node;
-
-            //分支
-            List<Node> branchs = gatewayNode.getConditionNodes();
-            for (Node branch : branchs) {
-                branch.setParentId(node.getId());
-                Node children = branch.getChildNode();
-                getLastNodeList(children, node, lastNodeMap);
-            }
-
-        }
-
-        getLastNodeList(node.getChildNode(), node, lastNodeMap);
 
     }
 

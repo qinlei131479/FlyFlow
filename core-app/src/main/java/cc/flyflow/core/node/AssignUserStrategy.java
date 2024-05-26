@@ -1,9 +1,18 @@
 package cc.flyflow.core.node;
 
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cn.hutool.core.collection.CollUtil;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 指定用户策略处理器
@@ -29,5 +38,57 @@ public interface AssignUserStrategy {
      */
     List<String> handle(Node node, String rootUserId, Map<String,Object> variables,String tenantId);
 
+    /**
+     * 处理部门下的人员信息
+     * @param tenantId
+     * @param deptUserType
+     * @param deptIdList
+     * @param roleList
+     * @param postList
+     * @return
+     */
+    default   Set<String> handleDeptInfo(String tenantId, String deptUserType, List<String> deptIdList,
+                                              List<NodeUser> roleList, List<NodeUser> postList ) {
+        Set<String> assignList =new HashSet<>();
+        if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
+            //人员
+            R<List<String>> r = BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
 
+            List<String> data = r.getData();
+            if (CollUtil.isNotEmpty(data)) {
+                assignList.addAll(data);
+            }
+        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
+            //主管
+            List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList, tenantId);
+            for (DeptDto deptDto : deptDtoList) {
+                assignList.addAll(deptDto.getLeaderUserIdList());
+            }
+        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
+            //部门下的角色
+
+            List<String> roleIdList =
+                    roleList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+            R<List<String>> r = BizHttpUtil.queryUserIdList(roleIdList, deptIdList, null, tenantId);
+
+            List<String> userIdList = r.getData();
+
+            assignList.addAll(userIdList);
+
+        }else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
+            //部门下的岗位
+
+            List<String> postIdList =
+                    postList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+            R<List<String>> r = BizHttpUtil.queryUserIdList(null, deptIdList, postIdList, tenantId);
+
+            List<String> userIdList = r.getData();
+
+            assignList.addAll(userIdList);
+
+        }
+        return  assignList;
+    }
 }

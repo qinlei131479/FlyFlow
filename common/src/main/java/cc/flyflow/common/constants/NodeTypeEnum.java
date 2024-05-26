@@ -18,6 +18,7 @@ public enum NodeTypeEnum {
     SIGN_CONTRACT( "签署合同",12,false),
     EDIT_DATA( "编辑数据",13,false),
     DEL_DATA( "删除数据",14,false),
+    CLAIM( "抢单",15,false),
     CC( "抄送节点",2,false),
     EXCLUSIVE_GATEWAY( "条件分支",4,true),
     INCLUSIVE_GATEWAY( "包容分支",8,true),

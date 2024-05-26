@@ -139,6 +139,32 @@ public class TaskServiceImpl implements ITaskService {
         return R.success();
     }
 
+    /**
+     * 抢单
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R claimTask(TaskParamDto taskParamDto) {
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+//        taskService.setDueDate(taskParamDto.getTaskId(),DateUtil.offsetMillisecond(new Date(),20));
+
+
+
+        taskService.claim(taskParamDto.getTaskId(),taskParamDto.getUserId());
+
+        return R.success();
+    }
 
     /**
      * 完成任务签署合同
@@ -846,13 +872,14 @@ public class TaskServiceImpl implements ITaskService {
 
         boolean taskExist = true;
 
+        String tenantId = TenantUtil.get();
         {
-            TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
+            TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(tenantId);
 
             Task task = taskQuery.taskId(taskId).singleResult();
             if (task == null) {
                 HistoricTaskInstance historicTaskInstance =
-                        historyService.createHistoricTaskInstanceQuery().taskTenantId(TenantUtil.get()).taskId(taskId).singleResult();
+                        historyService.createHistoricTaskInstanceQuery().taskTenantId(tenantId).taskId(taskId).singleResult();
                 if (historicTaskInstance == null) {
                     return R.fail("任务不存在");
                 }
@@ -885,7 +912,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
         Map<String, Object> variableAll = new HashMap<>();
 

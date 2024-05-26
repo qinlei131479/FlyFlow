@@ -1,14 +1,21 @@
 package cc.flyflow.biz.strategy.assignedtype;
 
-import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserQueryDto;
+import cc.flyflow.common.service.biz.IRemoteService;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 审批人节点人员类型策略
@@ -32,12 +39,93 @@ public interface ApprovalNodeAssignedTypeStrategy {
      * @param nodeVo
      */
     List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-             Map<String, Object> paramMap);
+                          Map<String, Object> paramMap);
 
-    default NodeFormatUserVo buildUser(String userId){
-       return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildUser(userId);
+    /**
+     * 涉及部门下的 人员 主管 角色 岗位处理
+     * @param deptUserType
+     * @param deptIdList
+     * @param roleList
+     * @param postList
+     * @return 人员列表
+     */
+    default List<NodeUser> handleDeptInfo(String deptUserType, List<String> deptIdList,
+                                          List<NodeUser> roleList, List<NodeUser> postList) {
+
+        //返回的数据
+        List<NodeUser> dataList = new ArrayList<>();
+
+        //部门下的人员
+        if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
+
+            UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
+
+            List<String> userIdList =
+                    ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
+
+
+            for (String aLong : userIdList) {
+                long count = dataList.stream()
+                        .filter(w -> StrUtil.equals(aLong, w.getId())).count();
+                if (count > 0) {
+                    continue;
+                }
+                NodeUser nodeUser = NodeUser.builder().id(aLong).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                dataList.add(nodeUser);
+            }
+        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
+            //部门主管
+            List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
+            for (DeptDto deptDto : deptDtoList) {
+                List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
+                for (String s : leaderUserIdList) {
+                    long count = dataList.stream()
+                            .filter(w -> StrUtil.equals(s, w.getId())).count();
+                    if (count > 0) {
+                        continue;
+                    }
+                    NodeUser nodeUser =
+                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                    dataList.add(nodeUser);
+                }
+            }
+        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
+            //部门下的某些角色
+
+            List<String> roleIdList =
+                    roleList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+            //部门下角色
+
+            List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
+
+            for (String s : userIdList) {
+
+                NodeUser nodeUser =
+                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                dataList.add(nodeUser);
+
+            }
+        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
+            //部门下的某些岗位
+
+            List<String> postIdList =
+                    postList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+            //部门下角色
+
+            List<String> userIdList =
+                    ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).postIdList(postIdList).build());
+
+            for (String s : userIdList) {
+
+                NodeUser nodeUser =
+                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                dataList.add(nodeUser);
+
+            }
+        }
+        return dataList;
     }
-    default List<NodeFormatUserVo>  buildUser( List<NodeUser> nodeUserList){
-       return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildUser(nodeUserList);
-    }
+
 }

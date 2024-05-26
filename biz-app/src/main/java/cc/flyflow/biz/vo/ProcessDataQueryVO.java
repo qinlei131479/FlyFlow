@@ -36,6 +36,11 @@ public class ProcessDataQueryVO extends PageDto {
     @Schema(description = "流程id集合")
     private List<String> flowIdList;
     /**
+     * 流程主id集合
+     */
+    @Schema(description = "流程主id集合")
+    private List<String> uniqueIdList;
+    /**
      * 流程结束时间 开始-结束
      */
 
@@ -59,6 +64,11 @@ public class ProcessDataQueryVO extends PageDto {
 
     @Schema(description = "流程状态 {@link ProcessInstanceRecordStatusEnum}")
     private Integer status;
+
+    /**
+     * 状态列表
+     */
+    private List<Integer> statusList;
 
 
 }

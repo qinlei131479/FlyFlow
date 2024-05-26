@@ -1,15 +1,21 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -189,5 +195,196 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
             index++;
         }
         return allBlank;
+    }
+
+    /**
+     * 是否包含动态表单
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public boolean containDynamicForm(FormItemVO formItemVO) {
+
+        Object oriForm = formItemVO.getProps().getOriForm();
+
+
+        List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+        for (List<FormItemVO> formItemVOS : list) {
+            for (FormItemVO itemVO : formItemVOS) {
+
+                boolean b = FormStrategyFactory.getStrategy(itemVO.getType()).containDynamicForm(itemVO);
+
+
+                if (b) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * 处理表单的变更记录
+     *
+     * @param formItemVO
+     * @param formValueChangeRecordList
+     * @return
+     */
+    @Override
+    public Map<String, List<FormChangeRecordDto>> handValueChangeRecord(FormItemVO formItemVO, List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList) {
+        Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
+
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<FormItemVO>> formItemVoList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+        for (List<FormItemVO> formItemVOS : formItemVoList) {
+            for (FormItemVO itemVO : formItemVOS) {
+                if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getType())) {
+                    continue;
+                }
+
+                Map<String, List<FormChangeRecordDto>> stringListMap = FormStrategyFactory.getStrategy(itemVO.getType()).handValueChangeRecord(itemVO,
+                        formValueChangeRecordList);
+                formChangeRecordMap.putAll(stringListMap);
+
+            }
+        }
+        return formChangeRecordMap;
+    }
+
+    /**
+     * 处理发起节点表单
+     *
+     * @param formItemVO
+     * @param processParamMap
+     * @param flowId
+     * @param processInstanceId
+     * @param formPerms
+     */
+    @Override
+    public void handleStartNodeForm(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId, String processInstanceId, Map<String, String> formPerms) {
+
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+
+        Object oriForm = formItemVOProps.getOriForm();
+
+        List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+        for (List<FormItemVO> formItemVOS : list) {
+            for (FormItemVO itemVO : formItemVOS) {
+                String perm1 = MapUtil.getStr(formPerms, itemVO.getId(),
+                        ProcessInstanceConstant.FormPermClass.EDIT);
+                itemVO.setPerm(perm1);
+                FormStrategyFactory.getStrategy(itemVO.getType()).handleStartNodeForm(formItemVO, processParamMap, flowId, processInstanceId, formPerms);
+            }
+        }
+        formItemVOProps.setValue(list);
+    }
+
+    /**
+     * 处理表单权限问题
+     *
+     * @param formItemVO
+     * @param formPerms
+     * @param defaultPerm
+     * @param editPermReplaced
+     */
+    @Override
+    public void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced) {
+
+
+        formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.READ);
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+
+        Object oriForm = formItemVOProps.getOriForm();
+
+        List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+
+
+        for (List<FormItemVO> formItemVOS : list) {
+            for (FormItemVO itemVO : formItemVOS) {
+                FormStrategyFactory.getStrategy(itemVO.getType()).handFormPerm(itemVO,
+                        formPerms,
+                        defaultPerm,
+                        editPermReplaced);
+            }
+        }
+        formItemVOProps.setOriForm(list);
+    }
+
+    /**
+     * 标记表单是否是空值
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void markFormIsBlank(FormItemVO formItemVO) {
+        Object value = formItemVO.getProps().getValue();
+
+        List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+        });
+        for (List<FormItemVO> list : lists) {
+            for (FormItemVO itemVO : list) {
+                FormStrategyFactory.getStrategy(itemVO.getType()).markFormIsBlank(itemVO);
+            }
+        }
+        formItemVO.getProps().setValue(lists);
+
+
+    }
+
+
+    @Override
+    public void handleFormBlankValue(FormItemVO formItemVO, Map<String, Object> variableMap) {
+
+
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+        for (List<FormItemVO> formItemVOS : list) {
+            for (FormItemVO itemVO : formItemVOS) {
+
+                FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, variableMap);
+
+            }
+        }
+        formItemVO.getProps().setValue(list);
+
+    }
+
+    /**
+     * 设置表单值
+     *
+     * @param formItemVO
+     * @param processParamMap
+     */
+    @Override
+    public void handFormValue(FormItemVO formItemVO, Map<String, Object> processParamMap) {
+
+
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+
+        Object oriForm = formItemVOProps.getOriForm();
+
+        List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+
+
+        for (List<FormItemVO> formItemVOS : list) {
+            for (FormItemVO itemVO : formItemVOS) {
+                FormStrategyFactory.getStrategy(itemVO.getType()).handFormValue(itemVO,processParamMap);
+            }
+        }
+        formItemVOProps.setValue(list);
     }
 }

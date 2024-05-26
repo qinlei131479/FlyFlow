@@ -1,7 +1,11 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -226,5 +230,26 @@ public class MultiUserFormStrategyImpl implements InitializingBean, FormStrategy
 
         return CollUtil.isEmpty(nodeUserList);
     }
+    /**
+     * 处理发起表单 默认值是发起人相关的 或者发起时间
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void handleStartNodeDefaultValue(FormItemVO formItemVO) {
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+        Boolean defaultRoot = formItemVOProps.getDefaultRoot();
+        if (defaultRoot != null && defaultRoot) {
+            //处理默认值
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
+            NodeUser nodeUserDto = new NodeUser();
+            nodeUserDto.setId(String.valueOf(user.getId()));
+            nodeUserDto.setName(user.getName());
+            nodeUserDto.setType(NodeUserTypeEnum.USER.getKey());
+            nodeUserDto.setSelected(true);
+            nodeUserDto.setAvatar(user.getAvatarUrl());
 
+            formItemVOProps.setValue(CollUtil.newArrayList(nodeUserDto));
+        }
+    }
 }

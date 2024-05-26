@@ -1,6 +1,11 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -226,5 +231,37 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
         List<NodeUser> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), NodeUser.class);
 
         return CollUtil.isEmpty(nodeUserList);
+    }
+
+    /**
+     * 处理发起表单 默认值是发起人相关的 或者发起时间
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void handleStartNodeDefaultValue(FormItemVO formItemVO) {
+
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+
+        Boolean defaultRoot = formItemVOProps.getDefaultRoot();
+        if (defaultRoot != null && defaultRoot) {
+            //处理默认值
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
+            List<String> deptIdList = user.getDeptIdList();
+            List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+            List<NodeUser> nodeUserList = new ArrayList<>();
+            for (DeptDto deptDto : deptList) {
+                NodeUser nodeUserDto = new NodeUser();
+                nodeUserDto.setId(String.valueOf(deptDto.getId()));
+                nodeUserDto.setName(deptDto.getName());
+                nodeUserDto.setType(NodeUserTypeEnum.DEPT.getKey());
+                nodeUserDto.setSelected(true);
+
+                nodeUserList.add(nodeUserDto);
+            }
+            formItemVOProps.setValue(nodeUserList);
+
+
+        }
     }
 }

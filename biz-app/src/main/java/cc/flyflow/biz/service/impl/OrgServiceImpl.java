@@ -12,15 +12,12 @@ import cc.flyflow.biz.vo.OrgSelectShowVo;
 import cc.flyflow.biz.vo.UserDetailVO;
 import cc.flyflow.biz.vo.UserFieldDataVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.PageResultDto;
+import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
 import cc.flyflow.common.dto.TaskQueryParamDto;
 import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.RoleDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.dto.third.UserFieldDto;
+import cc.flyflow.common.dto.third.*;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
@@ -28,6 +25,7 @@ import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,7 +54,7 @@ public class OrgServiceImpl implements IOrgService {
     @Resource
     private IUserFieldDataService userFieldDataService;
     @Resource
-    private IUserFieldService userFieldService;
+    private IUserPostService userPostService;
 
     @Resource
     private IProcessService processService;
@@ -71,6 +69,11 @@ public class OrgServiceImpl implements IOrgService {
      */
     @Override
     public R<OrgSelectShowVo> getOrgTreeData(String deptId, String type, Boolean showLeave) {
+
+        String rootId = SpringUtil.getProperty("dept.rootId");
+        if (StrUtil.isBlank(deptId)) {
+            deptId = rootId;
+        }
 
         if (StrUtil.equals(type, NodeUserTypeEnum.ROLE.getKey())) {
             //角色
@@ -88,17 +91,38 @@ public class OrgServiceImpl implements IOrgService {
                 orgTreeDataVo.setSelected(false);
                 orgs.add(orgTreeDataVo);
             }
-            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(),orgs,orgs,new ArrayList<>());
-
+            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(), orgs, new ArrayList<>(), orgs, new ArrayList<>());
 
 
             return R.success(orgSelectShowVo);
 
         }
-        OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(),new ArrayList<>(),new ArrayList<>(),new ArrayList<>());
+
+        if (StrUtil.equals(type, NodeUserTypeEnum.POST.getKey())) {
+            //岗位
+
+            List<PostDto> roleList = ApiStrategyFactory.getStrategy().loadAllPost();
+
+            List<OrgDataVo> orgs = new LinkedList<>();
+
+            for (PostDto role : roleList) {
+                OrgDataVo orgTreeDataVo = new OrgDataVo();
+                orgTreeDataVo.setId(role.getId());
+                orgTreeDataVo.setName(role.getName());
+                orgTreeDataVo.setStatus(role.getStatus());
+                orgTreeDataVo.setType(NodeUserTypeEnum.POST.getKey());
+                orgTreeDataVo.setSelected(false);
+                orgs.add(orgTreeDataVo);
+            }
+            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(), new ArrayList<>(), orgs, orgs,
+                    new ArrayList<>());
 
 
+            return R.success(orgSelectShowVo);
 
+        }
+        OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
+                new ArrayList<>(), new ArrayList<>());
 
 
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadAllDept(deptId);
@@ -165,12 +189,13 @@ public class OrgServiceImpl implements IOrgService {
                 List<String> leaderIdList = dept.getLeaderUserIdList();
 
                 //主管id集合
-//                List<String> leaderIdList = deptLeaderService.queryLeaderIdList(dept.getId());
 
-                List<NodeUser> leaderUserList=new ArrayList<>();
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(leaderIdList));
+
+                List<NodeUser> leaderUserList = new ArrayList<>();
                 for (String s : leaderIdList) {
-                    UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
-                    NodeUser nodeUser=new NodeUser();
+                    UserDto user = userDtoMap.get(s);
+                    NodeUser nodeUser = new NodeUser();
                     nodeUser.setId(s);
                     nodeUser.setName(user.getName());
                     nodeUser.setType(NodeUserTypeEnum.USER.getKey());
@@ -199,17 +224,20 @@ public class OrgServiceImpl implements IOrgService {
         for (DeptDto dept : deptDtoList) {
 
 
-
             TreeNode<String> treeNode = new TreeNode<>(String.valueOf(dept.getId()), String.valueOf(dept.getParentId()),
                     dept.getName(), 1);
 
-            List<String> leaderIdList =dept.getLeaderUserIdList();
+            List<String> leaderIdList = dept.getLeaderUserIdList();
 
-            List<NodeUser> leaderUserList=new ArrayList<>();
+            List<NodeUser> leaderUserList = new ArrayList<>();
+
+            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(leaderIdList));
+
+
             for (String s : leaderIdList) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+                UserDto user = userDtoMap.get(s);
 
-                NodeUser nodeUser=new NodeUser();
+                NodeUser nodeUser = new NodeUser();
                 nodeUser.setId(s);
                 nodeUser.setName(user.getName());
                 nodeUser.setType(NodeUserTypeEnum.USER.getKey());
@@ -230,8 +258,11 @@ public class OrgServiceImpl implements IOrgService {
             nodeList.add(treeNode);
 
         }
+
+        String rootId = SpringUtil.getProperty("dept.rootId");
+
         // 0表示最顶层的id是0
-        List<Tree<String>> treeList = TreeUtil.build(nodeList, "0");
+        List<Tree<String>> treeList = TreeUtil.build(nodeList, rootId);
 
         return R.success(treeList);
     }
@@ -308,16 +339,16 @@ public class OrgServiceImpl implements IOrgService {
 
         UserDetailVO userDetailVO = BeanUtil.copyProperties(user, UserDetailVO.class);
 
-      //  String deptId = userDetailVO.getDeptId();
+        //  String deptId = userDetailVO.getDeptId();
 
         List<String> deptIdList = userDetailVO.getDeptIdList();
 
-       // List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
-       // userDetailVO.setDeptName(dept.getName());
+        // List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+        // userDetailVO.setDeptName(dept.getName());
 
-        if(user.getParentId()!=null){
+        if (user.getParentId() != null) {
             UserDto userDto = ApiStrategyFactory.getStrategy().getUser(String.valueOf(user.getParentId()));
-            NodeUser nodeUser=new NodeUser();
+            NodeUser nodeUser = new NodeUser();
             nodeUser.setId(userDto.getId());
             nodeUser.setName(userDto.getName());
             nodeUser.setType(NodeUserTypeEnum.USER.getKey());
@@ -327,7 +358,7 @@ public class OrgServiceImpl implements IOrgService {
 
         }
 
-         {
+        {
 
 
             userDetailVO.setDeptIdList(deptIdList);
@@ -345,12 +376,14 @@ public class OrgServiceImpl implements IOrgService {
         }
 
 
-
         userDetailVO.setUserFieldDataList(userFieldDataVos);
 
         List<String> roleIdList = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
 
         userDetailVO.setRoleIds(roleIdList);
+
+        List<String> postIdList = ApiStrategyFactory.getStrategy().loadPostIdListByUserId(userId);
+        userDetailVO.setPostIds(postIdList);
 
         return R.success(userDetailVO);
     }
@@ -394,7 +427,7 @@ public class OrgServiceImpl implements IOrgService {
         {
             List<String> deptIdList = deptLeaderService.queryDeptIdList(String.valueOf(user.getId()));
 
-            if(!deptIdList.isEmpty()){
+            if (!deptIdList.isEmpty()) {
                 List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId, deptIdList).list();
                 if (!deptList.isEmpty()) {
                     return R.fail(StrUtil.format("当前用户是部门[{}]的负责人，请先修改部门负责人之后才能离职", deptList.stream().map(w -> w.getName()).collect(Collectors.joining(","))));
@@ -407,9 +440,10 @@ public class OrgServiceImpl implements IOrgService {
         userService.removeById(user.getId());
 
         //删除用户和部门的关系
-        deptUserService.lambdaUpdate().eq(DeptUser::getUserId,user.getId()).remove();
-        userRoleService.lambdaUpdate().eq(UserRole::getUserId,user.getId()).remove();
-        userFieldDataService.lambdaUpdate().eq(UserFieldData::getUserId,user.getId()).remove();
+        deptUserService.lambdaUpdate().eq(DeptUser::getUserId, user.getId()).remove();
+        userRoleService.lambdaUpdate().eq(UserRole::getUserId, user.getId()).remove();
+        userPostService.lambdaUpdate().eq(UserPost::getUserId, user.getId()).remove();
+        userFieldDataService.lambdaUpdate().eq(UserFieldData::getUserId, user.getId()).remove();
 
 
         return R.success();

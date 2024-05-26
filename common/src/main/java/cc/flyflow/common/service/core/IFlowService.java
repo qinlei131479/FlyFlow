@@ -47,7 +47,7 @@ public interface IFlowService {
      * @param taskQueryParamDto
      * @return
      */
-    R<PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto taskQueryParamDto);
+    R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto taskQueryParamDto);
 
     /**
      * 查询用户已办任务
@@ -55,7 +55,7 @@ public interface IFlowService {
      * @param taskQueryParamDto
      * @return
      */
-    R<PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto taskQueryParamDto);
+    R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto taskQueryParamDto);
 
     /**
      * 获取我已办的流程实例
@@ -63,5 +63,5 @@ public interface IFlowService {
      * @param processQueryParamDto
      * @return
      */
-     R<PageResultDto<ProcessInstanceDto>> queryCompletedProcessInstance(ProcessQueryParamDto processQueryParamDto);
+     R<cc.flyflow.common.dto.third.PageResultDto<String>> queryCompletedProcessInstance(ProcessQueryParamDto processQueryParamDto);
 }

@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.third.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * API接口
@@ -36,7 +37,7 @@ public interface ApiStrategy {
      * @param userQueryDto 查询参数
      * @return
      */
-    List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto);
+    List<String> queryUserIdList(UserQueryDto userQueryDto);
     /**
      * 查询用户列表
      *
@@ -54,6 +55,13 @@ public interface ApiStrategy {
      */
     List<String> loadRoleIdListByUserId(String userId);
 
+    /**
+     * 根据用户id查询岗位id
+     * @param userId
+     * @return
+     */
+    List<String> loadPostIdListByUserId(String userId);
+
 
     /**
      * 获取所有的角色
@@ -61,6 +69,12 @@ public interface ApiStrategy {
      * @return
      */
     List<RoleDto> loadAllRole();
+
+    /**
+     * 获取所有的岗位
+     * @return
+     */
+    List<PostDto> loadAllPost();
 
 
 
@@ -88,6 +102,20 @@ public interface ApiStrategy {
      * @return
      */
     UserDto getUser(String userId);
+
+    /**
+     * 查询子级的用户id
+     * @param userId 用户id
+     * @return
+     */
+    List<String> getChildUserIdList(String userId);
+
+    /**
+     * 批量获取用户
+     * @param userIdList
+     * @return
+     */
+    Map<String,UserDto> batchGetUser(Set<String> userIdList);
 
 
     /**

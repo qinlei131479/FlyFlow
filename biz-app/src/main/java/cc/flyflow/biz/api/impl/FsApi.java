@@ -10,9 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 企业微信对接api
@@ -41,7 +39,7 @@ public class FsApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
+    public List<String> queryUserIdList(UserQueryDto userQueryDto) {
         String post = FsHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
@@ -75,6 +73,17 @@ public class FsApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 根据用户id查询岗位id
+     *
+     * @param userId
+     * @return
+     */
+    @Override
+    public List<String> loadPostIdListByUserId(String userId) {
+        return Collections.emptyList();
+    }
+
+    /**
      * 获取所有的角色
      *
      * @return
@@ -86,6 +95,15 @@ public class FsApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
+    /**
+     * 获取所有的岗位
+     *
+     * @return
+     */
+    @Override
+    public List<PostDto> loadAllPost() {
+        return Collections.emptyList();
+    }
 
     /**
      * 获取所有的部门
@@ -139,6 +157,31 @@ public class FsApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
+    /**
+     * 查询子级的用户id
+     *
+     * @param userId 用户id
+     * @return
+     */
+    @Override
+    public List<String> getChildUserIdList(String userId) {
+        String post = FsHttpUtil.get("/user/getChildUserIdList?userId=" + userId);
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
+        }).getData();
+    }
+
+    /**
+     * 批量获取用户
+     *
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
+        String post = FsHttpUtil.post(userIdList,"/user/batchGetUser");
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, UserDto>>>() {
+        }).getData();
+    }
 
     @Override
     public List<UserDto> searchUser(String name) {

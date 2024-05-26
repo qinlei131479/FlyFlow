@@ -215,7 +215,7 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto jsonObject) {
+    public static R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto jsonObject) {
 
 
         IFlowService service = SpringUtil.getBean(IFlowService.class);
@@ -232,7 +232,7 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto jsonObject) {
+    public static R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto jsonObject) {
 
         IFlowService service = SpringUtil.getBean(IFlowService.class);
 
@@ -248,7 +248,7 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<PageResultDto<ProcessInstanceDto>> queryCompletedProcessInstance(ProcessQueryParamDto jsonObject) {
+    public static R<cc.flyflow.common.dto.third.PageResultDto<String>> queryCompletedProcessInstance(ProcessQueryParamDto jsonObject) {
 
         IFlowService service = SpringUtil.getBean(IFlowService.class);
 
@@ -267,6 +267,20 @@ public class CoreHttpUtil {
 
         ITaskService taskService = SpringUtil.getBean(ITaskService.class);
         return taskService.complete(jsonObject);
+
+
+    }
+
+    /**
+     * 抢单任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R claimTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.claimTask(jsonObject);
 
 
     }

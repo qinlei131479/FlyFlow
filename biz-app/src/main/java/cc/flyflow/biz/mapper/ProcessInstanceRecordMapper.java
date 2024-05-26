@@ -1,7 +1,7 @@
 package cc.flyflow.biz.mapper;
 
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.github.yulichang.base.MPJBaseMapper;
 
 /**
  * <p>
@@ -11,6 +11,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  * @author Vincent
  * @since 2023-05-07
  */
-public interface ProcessInstanceRecordMapper extends BaseMapper<ProcessInstanceRecord> {
+public interface ProcessInstanceRecordMapper extends MPJBaseMapper<ProcessInstanceRecord> {
 
 }

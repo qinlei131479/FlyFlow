@@ -1,5 +1,6 @@
 package cc.flyflow.web.config;
 
+import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.ReflectionsCache;
 import lombok.extern.slf4j.Slf4j;
 import org.reflections.Reflections;
@@ -18,7 +19,9 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
 
-        Reflections reflections = new Reflections("cc.flyflow.common.dto.flow");
+        String packageName = Node.class.getPackage().getName();
+
+        Reflections reflections = new Reflections(packageName);
         ReflectionsCache.setReflections(reflections);
         log.info("应用启动完成");
 

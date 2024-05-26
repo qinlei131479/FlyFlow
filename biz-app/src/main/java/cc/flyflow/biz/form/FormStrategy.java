@@ -1,13 +1,21 @@
 package cc.flyflow.biz.form;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
+import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 表单接口
@@ -57,6 +65,13 @@ public interface FormStrategy {
      */
     default Object handleBlankValue(Object value) {
         return value;
+    }
+
+    default void handleFormBlankValue(FormItemVO formItemVO, Map<String, Object> variableMap){
+        Object value = variableMap.get(formItemVO.getId());
+        Object o = FormStrategyFactory.getStrategy(formItemVO.getType()).handleBlankValue(value);
+
+        formItemVO.getProps().setValue(o);
     }
 
     /**
@@ -132,4 +147,152 @@ public interface FormStrategy {
         return value == null;
     }
 
+    /**
+     * 是否包含动态表单
+     * @param formItemVO
+     * @return
+     */
+    default boolean containDynamicForm(FormItemVO formItemVO){
+        List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
+        if (CollUtil.isEmpty(dynamicFormConfig1)) {
+            return false;
+        }
+        for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
+
+            if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
+                continue;
+            }
+
+            return true;
+
+        }
+        return false;
+    }
+
+    /**
+     * 处理表单的变更记录
+     * @param formItemVO
+     * @param formValueChangeRecordList
+     * @return
+     */
+    default Map<String, List<FormChangeRecordDto>>  handValueChangeRecord(FormItemVO formItemVO,List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList ){
+        Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
+        List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> StrUtil.equals(w.getFormId(), formItemVO.getId())).collect(Collectors.toList());
+
+
+        if (CollUtil.isEmpty(collect)) {
+            return formChangeRecordMap;
+        }
+        List<FormChangeRecordDto> list = new ArrayList<>();
+
+        Set<String> userIdSet = collect.stream().map(ProcessInstanceFormValueChangeRecord::getUserId).collect(Collectors.toSet());
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+
+        for (ProcessInstanceFormValueChangeRecord processInstanceFormValueChangeRecord : collect) {
+            String userId = processInstanceFormValueChangeRecord.getUserId();
+            String oldValue = processInstanceFormValueChangeRecord.getOldValue();
+            String newValue = processInstanceFormValueChangeRecord.getNewValue();
+
+            UserDto userDto = userDtoMap.get(userId);
+
+            FormChangeRecordDto formChangeRecordDto = new FormChangeRecordDto();
+            formChangeRecordDto.setFormId(processInstanceFormValueChangeRecord.getFormId());
+            formChangeRecordDto.setUserId(userId);
+            formChangeRecordDto.setUserName(userDto.getName());
+            formChangeRecordDto.setValue(JsonUtil.toObject(newValue));
+            formChangeRecordDto.setOldValue(JsonUtil.toObject(oldValue));
+            formChangeRecordDto.setDate(DateUtil.formatDateTime(processInstanceFormValueChangeRecord.getCreateTime()));
+
+
+            list.add(formChangeRecordDto);
+        }
+        formChangeRecordMap.put(formItemVO.getId(), list);
+        return formChangeRecordMap;
+    }
+
+
+    /**
+     * 处理选项
+     * @param formItemVO
+     * @param processParamMap
+     * @param flowId
+     * @param processInstanceId
+     */
+    default void handleSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
+                                     String processInstanceId) {
+
+    }
+
+    /**
+     * 处理发起表单 默认值是发起人相关的 或者发起时间
+     * @param formItemVO
+     */
+    default void handleStartNodeDefaultValue(FormItemVO formItemVO){
+
+    }
+
+    /**
+     * 处理发起节点表单
+     *
+     * @param formItemVO
+     * @param processParamMap
+     * @param flowId
+     * @param processInstanceId
+     * @param formPerms
+     */
+    default void handleStartNodeForm(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
+                                     String processInstanceId,Map<String, String> formPerms){
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+
+        //处理单选多选选项
+        FormStrategyFactory.getStrategy(formItemVO.getType()).handleSelectOptions(formItemVO, processParamMap, flowId, processInstanceId);
+
+
+        if (CollUtil.isNotEmpty(processParamMap)) {
+            Object o = processParamMap.get(formItemVO.getId());
+            formItemVOProps.setValue(o);
+            return;
+        }
+
+        FormStrategyFactory.getStrategy(formItemVO.getType()).handleStartNodeDefaultValue(formItemVO);
+
+    }
+
+    /**
+     * 标记表单是否是空值
+     * @param formItemVO
+     */
+    default void markFormIsBlank(FormItemVO formItemVO){
+        Object value = formItemVO.getProps().getValue();
+
+        boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO, null);
+        //非只读的 不处理
+        formItemVO.getProps().setIsBlank(blank);
+    }
+
+    /**
+     * 处理表单权限问题
+     * @param formItemVO
+     * @param formPerms
+     * @param defaultPerm 默认权限
+     * @param editPermReplaced 如果是编辑权限替换
+     */
+    default void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced
+    ){
+        String perm = formPerms.get(formItemVO.getId());
+        formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
+        if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
+                ProcessInstanceConstant.FormPermClass.EDIT)) {
+            formItemVO.setPerm(editPermReplaced);
+        }
+    }
+
+    /**
+     * 设置表单值
+     * @param formItemVO
+     * @param processParamMap
+     */
+    default void handFormValue(FormItemVO formItemVO,Map<String, Object> processParamMap){
+        formItemVO.getProps().setValue(processParamMap.get(formItemVO.getId()));
+    }
 }

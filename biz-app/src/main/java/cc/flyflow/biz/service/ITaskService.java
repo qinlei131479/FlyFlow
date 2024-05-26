@@ -27,6 +27,13 @@ public interface ITaskService {
     R completeTask(TaskParamDto taskParamDto);
 
     /**
+     * 抢单
+     * @param taskParamDto
+     * @return
+     */
+    R claimTask(TaskParamDto taskParamDto);
+
+    /**
      * 完成签署合同任务
      * @param taskParamDto
      * @return

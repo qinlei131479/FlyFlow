@@ -22,6 +22,7 @@ public enum FormTypeEnum {
     RICHTEXT("RichText","富文本",""),
     WEB("Web","网页",""),
     DESCRIPTION("Description","说明",""),
+    TITLE("Title","说明",""),
     AREA("Area","地区",new HashMap<>()),
     NUMBER("Number","数字",null),
     DATE("Date","日期",null),

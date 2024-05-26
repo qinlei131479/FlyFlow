@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.third.DeptDto;
 import com.github.yulichang.base.MPJBaseService;
 
 import java.util.List;
+import java.util.Map;
 
 public interface IDeptUserService extends MPJBaseService<DeptUser> {
     /**
@@ -20,6 +21,14 @@ public interface IDeptUserService extends MPJBaseService<DeptUser> {
      * @return
      */
     List<String> queryDeptIdList(String userId);
+
+    /**
+     * 批量查询人员部门id集合
+     *
+     * @param userIdList
+     * @return
+     */
+    Map<String,List<String>> queryDeptIdList(List<String> userIdList);
 
     /**
      * 查询部门集合

@@ -1,22 +1,36 @@
 package cc.flyflow.biz.strategy.node.impl;
 
 import cc.flyflow.biz.constants.NodeFormatUserVoStatusEnum;
-import cn.hutool.core.util.StrUtil;
+import cc.flyflow.biz.entity.ProcessInstanceCopy;
+import cc.flyflow.biz.service.IProcessInstanceCopyService;
+import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.CopyNode;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 @Component
 @Slf4j
 public class CCNodeStrategy implements NodeStrategy, InitializingBean {
+
+    @Resource
+    private IProcessInstanceCopyService processInstanceCopyService;
+
     @Override
     public void afterPropertiesSet() throws Exception {
         afterPropertiesSet(NodeTypeEnum.CC.getValue());
@@ -25,13 +39,45 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId) {
-        handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
-                NodeTypeEnum.CC.getValue(), nodeFormatUserVoList,flowId ,tenantId );
+        CopyNode superUserNode = (CopyNode) node;
+        Integer assignedType = superUserNode.getAssignedType();
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
+            nodeFormatUserVoList.clear();
+            List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getExecutionId(), tenantId);
+
+            nodeFormatUserVoList.addAll(nodeFormatUserVos);
+
             for (NodeFormatUserVo nodeFormatUserVo : nodeFormatUserVoList) {
                 nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getCode());
             }
+        }else {
+            ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
+            if (strategy != null) {
+                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, nodeVo, paramMap);
+                List<NodeFormatUserVo> nodeFormatUserVos = buildUser(nodeUserList);
+                nodeFormatUserVoList.addAll(nodeFormatUserVos);
+            }
         }
 
+    }
+
+    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String executionId, String tenantId) {
+        List<ProcessInstanceCopy> list = processInstanceCopyService.lambdaQuery()
+                .eq(ProcessInstanceCopy::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceCopy::getExecutionId, executionId)
+                .eq(ProcessInstanceCopy::getTenantId, tenantId)
+                .list();
+
+        if (CollUtil.isNotEmpty(list)) {
+
+            List<NodeUser> nodeUserList = new ArrayList<>();
+            for (ProcessInstanceCopy processInstanceCopy : list) {
+                NodeUser nodeUser =
+                        NodeUser.builder().id(processInstanceCopy.getUserId()).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                nodeUserList.add(nodeUser);
+            }
+            return buildUser(nodeUserList);
+        }
+        return new ArrayList<>();
     }
 }

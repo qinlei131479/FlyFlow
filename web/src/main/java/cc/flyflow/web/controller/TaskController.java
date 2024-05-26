@@ -64,6 +64,18 @@ public class TaskController {
     }
 
     /**
+     * 抢单
+     * @param completeParamDto
+     * @return
+     */
+    @PostMapping("claimTask")
+    public R claimTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.claimTask(completeParamDto);
+
+    }
+
+    /**
      * 完成签署合同任务
      *
      * @param completeParamDto

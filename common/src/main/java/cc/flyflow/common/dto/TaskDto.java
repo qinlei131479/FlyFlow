@@ -78,6 +78,10 @@ public class TaskDto {
     @Schema(description = "节点id")
     private String nodeId;
     /**
+     * 节点类型
+     */
+    private Integer nodeType;
+    /**
      * 任务创建时间
      */
 

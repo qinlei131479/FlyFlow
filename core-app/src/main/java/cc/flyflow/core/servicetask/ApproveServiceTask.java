@@ -38,19 +38,31 @@ public class ApproveServiceTask implements JavaDelegate {
     public void execute(DelegateExecution execution) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        String nodeIdO = entity.getActivityId();
+        String nodeIdAtServiceTask = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
         ServiceTask currentFlowElement = (ServiceTask) entity.getCurrentFlowElement();
 
 
-
         String nodeId = FlowableUtils.getNodeIdFromExtension(currentFlowElement);
 
         Integer result = execution.getVariable(StrUtil.format("{}_{}", nodeId, APPROVE_NODE_RESULT), Integer.class);
+        if(result==null||StrUtil.startWith(nodeId, START_NODE)){
+            result = execution.getVariable(StrUtil.format("{}_{}", START_NODE, APPROVE_NODE_RESULT), Integer.class);
+        }
 
-        log.info("审批服务任务 结果:{}  {} {}",flowId,nodeIdO,result);
+        //审批通过自动跳转节点
+        String autoJumpBackNodeId = execution.getVariable(StrUtil.format(REJECT_PASS_AUTO_BACK_KEY,
+                nodeId), String.class);
+
+        log.info("审批服务任务 结果:{}  {} {} 自动跳到节点：{}", flowId, nodeIdAtServiceTask, result, autoJumpBackNodeId);
+
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+
+        //删除自动跳回节点
+        runtimeService.removeVariable(execution.getId(), StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
+
 
         if (result != null) {
 
@@ -59,42 +71,61 @@ public class ApproveServiceTask implements JavaDelegate {
                     result);
 
 
-            RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+            if (result == ApproveResultEnum.PASS.getValue().intValue()) {
+                //审批通过
+
+                if (StrUtil.isNotBlank(autoJumpBackNodeId)) {
+
+                    runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, autoJumpBackNodeId), nodeId);
+
+                    runtimeService.createChangeActivityStateBuilder()
+                            .processInstanceId(processInstanceId)
+                            .moveActivityIdTo(nodeIdAtServiceTask, autoJumpBackNodeId)
+                            .changeState();
+                }
 
 
-            if (result ==  ApproveResultEnum.REFUSE.getValue().intValue()) {
+            }
+            if (result == ApproveResultEnum.REFUSE.getValue().intValue()) {
                 //跳转
                 String targetKey = ProcessInstanceConstant.VariableKey.END;
 
                 Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+                if (node instanceof ApproveNode) {
 
-                ApproveNode approveNode= (ApproveNode) node;
+                    ApproveNode approveNode = (ApproveNode) node;
 
-                Refuse refuse = approveNode.getRefuse();
-                if (refuse != null) {
-                    String handler = refuse.getHandler();
-                    if (StrUtil.equals(handler, ProcessInstanceConstant.UserTaskRefuseHandler.TO_NODE)) {
-                        targetKey = refuse.getNodeId();
+                    Refuse refuse = approveNode.getRefuse();
+                    if (refuse != null) {
+                        String handler = refuse.getHandler();
+                        if (StrUtil.equals(handler, ProcessInstanceConstant.UserTaskRefuseHandler.TO_NODE)) {
+                            targetKey = refuse.getNodeId();
+                        }
                     }
-                }
-                if (StrUtil.equals(targetKey, START_NODE)) {
-                    targetKey = StrUtil.format("{}_user_task", targetKey);
-                    runtimeService.setVariable(execution.getId(),
-                            ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
-                }
+                    if (StrUtil.equals(targetKey, START_NODE)) {
+                        targetKey = StrUtil.format("{}_user_task", targetKey);
+                        runtimeService.setVariable(execution.getId(),
+                                ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
+                    }
 //                runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
 
-                if(!StrUtil.equals(END,targetKey)){
-                    //不是结束节点的时候 再添加变量
-                    runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
+                    if (!StrUtil.equals(END, targetKey)) {
+                        //不是结束节点的时候 再添加变量
+                        runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
+                        //设置自动跳回节点
+                        if (refuse.getJumpBack() != null && refuse.getJumpBack()) {
+                            runtimeService.setVariable(execution.getId(), StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey), nodeId);
+                        }
+
+
+                    }
+
+                    runtimeService.createChangeActivityStateBuilder()
+                            .processInstanceId(processInstanceId)
+                            .moveActivityIdTo(nodeIdAtServiceTask, targetKey)
+                            .changeState();
 
                 }
-
-                runtimeService.createChangeActivityStateBuilder()
-                        .processInstanceId(processInstanceId)
-                        .moveActivityIdTo(nodeIdO, targetKey)
-                        .changeState();
-
             }
 
         }

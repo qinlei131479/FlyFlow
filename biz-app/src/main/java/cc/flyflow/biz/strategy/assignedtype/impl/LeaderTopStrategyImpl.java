@@ -24,7 +24,9 @@ import java.util.Map;
 
 /**
  * @author zhj
+ * 参考 StarterDeptTopStrategyImpl 替换
  */
+@Deprecated
 @Component
 @Slf4j
 public class LeaderTopStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {

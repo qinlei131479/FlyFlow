@@ -20,6 +20,7 @@ import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
@@ -83,10 +84,11 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      *
      * @param deptIdList 部门id集合
      * @param roleIdList 角色key集合
+     * @param postIdList
      * @return
      */
     @Override
-    public R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList) {
+    public R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList, List<String> postIdList) {
 
         MPJLambdaWrapper<User> wrapper = JoinWrappers.lambda(User.class)
                 .distinct()
@@ -98,6 +100,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         if (CollUtil.isNotEmpty(roleIdList)) {
             wrapper.innerJoin(UserRole.class, UserRole::getUserId, User::getId)
                     .in(UserRole::getRoleId, roleIdList);
+        }
+        if (CollUtil.isNotEmpty(postIdList)) {
+            wrapper.innerJoin(UserPost.class, UserPost::getUserId, User::getId)
+                    .in(UserPost::getPostId, postIdList);
         }
         List<String> userIdList = userService.selectJoinList(String.class, wrapper);
         return R.success(userIdList);
@@ -521,10 +527,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         TaskQueryParamDto taskQueryParamDto = BeanUtil.copyProperties(pageVO, TaskQueryParamDto.class);
         taskQueryParamDto.setAssign(StpUtil.getLoginIdAsString());
 
-        R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(taskQueryParamDto);
+        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(taskQueryParamDto);
 
 
-        PageResultDto<TaskDto> pageResultDto = r.getData();
+        cc.flyflow.common.dto.third.PageResultDto<TaskDto> pageResultDto = r.getData();
         List<TaskDto> records = pageResultDto.getRecords();
         if (CollUtil.isEmpty(records)) {
             return R.success(pageResultDto);
@@ -532,7 +538,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
 
 
-        Set<String> processInstanceIdSet = records.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
+        Set<String> processInstanceIdSet = records.stream().map(TaskDto::getProcessInstanceId).collect(Collectors.toSet());
 
         //流程实例记录
         List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.lambdaQuery()
@@ -542,17 +548,15 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         //发起人
         Set<String> startUserIdSet =
-                processInstanceRecordList.stream().map(w -> w.getUserId()).collect(Collectors.toSet());
+                processInstanceRecordList.stream().map(ProcessInstanceRecord::getUserId).collect(Collectors.toSet());
 
         List<UserDto> startUserList = new ArrayList<>();
         {
-            for (String userIds : startUserIdSet) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(userIds);
-                startUserList.add(user);
-            }
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            startUserList.addAll(stringUserDtoMap.values());
         }
         //流程配置
-        Set<String> flowIdSet = processInstanceRecordList.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
+        Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
         List<Process> processList = processService.lambdaQuery()
                 .in(Process::getFlowId, flowIdSet)
                 .eq(Process::getTenantId, TenantUtil.get())
@@ -588,15 +592,20 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
             if (!taskDtoList.isEmpty()) {
                 //正则处理人
-                Set<String> taskAssign = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
-                String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
-                if (taskAssign.size() == 1) {
-                    record.setTaskAssignShow(userDto1.getName());
-                } else {
-                    String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                    record.setTaskAssignShow(format);
+                Set<String> taskAssign =
+                        taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
+                if(CollUtil.isNotEmpty(taskAssign)){
+                    String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
+
+                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
+                    if (taskAssign.size() == 1) {
+                        record.setTaskAssignShow(userDto1.getName());
+                    } else {
+                        String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                        record.setTaskAssignShow(format);
+                    }
                 }
+
             }
 
             //是否是子流程发起任务
@@ -628,7 +637,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         TaskQueryParamDto taskQueryParamDto = BeanUtil.copyProperties(pageVO, TaskQueryParamDto.class);
         taskQueryParamDto.setAssign(StpUtil.getLoginIdAsString());
 
-        R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryCompletedTask(taskQueryParamDto);
+        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryCompletedTask(taskQueryParamDto);
 
 
         PageResultDto<TaskDto> pageResultDto = r.getData();
@@ -651,10 +660,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<UserDto> startUserList = new ArrayList<>();
         {
-            for (String userIds : startUserIdSet) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(userIds);
-                startUserList.add(user);
-            }
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            startUserList.addAll(stringUserDtoMap.values());
         }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
@@ -733,8 +740,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         //查询所有的流程id
         List<String> allFlowIdList = new ArrayList<>();
-        if (CollUtil.isNotEmpty(pageDto.getFlowIdList())) {
-            List<String> data = processService.getAllRelatedFlowId(pageDto.getFlowIdList()).getData();
+        if (CollUtil.isNotEmpty(pageDto.getUniqueIdList())) {
+            List<String> data = processService.getAllRelatedFlowIdByUniqueIdList(pageDto.getUniqueIdList()).getData();
             allFlowIdList.addAll(data);
         }
 
@@ -743,6 +750,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .in(CollUtil.isNotEmpty(allFlowIdList), ProcessInstanceRecord::getFlowId,
                         allFlowIdList)
+                .in(CollUtil.isNotEmpty(pageDto.getStatusList()), ProcessInstanceRecord::getStatus,
+                        pageDto.getStatusList())
                 .orderByDesc(ProcessInstanceRecord::getCreateTime)
                 .page(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()));
 
@@ -802,14 +811,19 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
                 if (!taskDtoList.isEmpty()) {
                     //正则处理人
-                    Set<String> taskAssign = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
-                    String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
-                    if (taskAssign.size() == 1) {
-                        record.setTaskAssignShow(userDto1.getName());
-                    } else {
-                        String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                        record.setTaskAssignShow(format);
+                    Set<String> taskAssign =
+                            taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
+                    if(CollUtil.isNotEmpty(taskAssign)){
+                        String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
+
+                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
+                        if (taskAssign.size() == 1) {
+                            record.setTaskAssignShow(userDto1.getName());
+                        } else {
+                            String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                            record.setTaskAssignShow(format);
+                        }
+
                     }
 
 
@@ -856,10 +870,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Set<String> startUserIdSet = records.stream().map(w -> w.getStartUserId()).collect(Collectors.toSet());
 
             List<UserDto> startUserList = new ArrayList<>();
-            for (String s : startUserIdSet) {
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
-                startUserList.add(user);
-            }
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            startUserList.addAll(stringUserDtoMap.values());
             Set<String> processInstanceIdSet = records.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
 
             //流程实例记录

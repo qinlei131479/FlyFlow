@@ -45,7 +45,11 @@ public class ProcessInstanceCopy extends BaseEntity {
      */
     @TableField("`flow_id`")
     private String flowId;
-
+    /**
+     * 执行id
+     */
+    @TableField(value = "execution_id")
+    private String executionId;
     /**
      * 实例id
      */

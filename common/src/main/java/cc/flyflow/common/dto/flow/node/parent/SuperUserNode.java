@@ -52,6 +52,10 @@ public class SuperUserNode extends SuperUserRootNode {
     @Schema(description = "角色列表")
     private List<NodeUser> roleList;
     /**
+     * 岗位列表
+     */
+    private List<NodeUser> postList;
+    /**
      * 部门组件时  指定人员是主管还是部门下的员工
      * {@link ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass}
      */
@@ -78,4 +82,8 @@ public class SuperUserNode extends SuperUserRootNode {
 
     @Schema(description = "人员指定类型")
     private Integer assignedType;
+    /**
+     * 查询升序用在了 发起人的部门和发起人的连续多级部门
+     */
+    private Boolean querySortAsc=true;
 }

@@ -207,6 +207,15 @@ public class FormItemVO {
         @Schema(description = "表单值")
         private Object value;
         /**
+         * 模板 现在只有附件表单用到了
+         */
+        private Object template;
+
+        /**
+         * 状态列表
+         */
+        private List<String> statusList;
+        /**
          * 数据是否是空的
          */
 
@@ -348,6 +357,23 @@ public class FormItemVO {
 
         @Schema(description = "高度  在网页表单中用到了")
         private Integer height;
+
+        /**
+         * 是否加粗 在标题表单用到了
+         */
+        private Boolean fontBold;
+        /**
+         * 字体大小 表单表单用到了
+         */
+        private Integer fontSize;
+        /**
+         * 上面 的距离 表单表单用到了
+         */
+        private Integer marginTop;
+        /**
+         * 下面的距离 表单表单用到了
+         */
+        private Integer marginBottom;
     }
 
 }

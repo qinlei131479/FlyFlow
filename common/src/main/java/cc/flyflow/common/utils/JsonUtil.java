@@ -31,6 +31,9 @@ public class JsonUtil {
 
     @SneakyThrows
     public static <T> List<T> parseArray(String json, Class<T> tClass) {
+        if(StrUtil.isBlank(json)){
+            return null;
+        }
         ObjectMapper objectMapper =buildObjectWrapper();
 
         JavaType javaType = objectMapper.getTypeFactory().constructParametricType(List.class, tClass);

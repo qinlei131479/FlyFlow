@@ -1,11 +1,15 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.biz.entity.SignatureRecord;
 import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.biz.service.ISignatureRecordService;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -151,5 +155,32 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
         return StrUtil.isBlankIfStr(value);
+    }
+
+    /**
+     * 处理发起表单 默认值是发起人相关的 或者发起时间
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void handleStartNodeDefaultValue(FormItemVO formItemVO) {
+        FormItemVO.Props formItemVOProps = formItemVO.getProps();
+
+        if (formItemVOProps.getLastContent() && StrUtil.isBlankIfStr(formItemVOProps.getValue())) {
+
+            ISignatureRecordService bean = SpringUtil.getBean(ISignatureRecordService.class);
+
+            List<SignatureRecord> signatureRecordList = bean.lambdaQuery().eq(SignatureRecord::getUserId, StpUtil.getLoginIdAsString())
+                    .orderByDesc(SignatureRecord::getCreateTime)
+                    .list();
+            if (CollUtil.isNotEmpty(signatureRecordList)) {
+                SignatureRecord signatureRecord = signatureRecordList.get(0);
+                formItemVOProps.setValue(signatureRecord.getUrl());
+
+            }
+
+        }
+
+
     }
 }

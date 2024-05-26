@@ -85,6 +85,7 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskParamDto
      * @return
      */
+    @Transactional
     @Override
     public R submitComment(TaskParamDto taskParamDto) {
 
@@ -219,11 +220,25 @@ public class TaskServiceImpl implements ITaskService {
     }
 
     /**
+     * 抢单
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R claimTask(TaskParamDto taskParamDto) {
+        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        return CoreHttpUtil.claimTask(taskParamDto);
+    }
+
+    /**
      * 完成签署合同任务
      *
      * @param taskParamDto
      * @return
      */
+    @Transactional
     @SneakyThrows
     @Override
     public R completeSignContractTask(TaskParamDto taskParamDto) {
@@ -265,7 +280,7 @@ public class TaskServiceImpl implements ITaskService {
             if (CollUtil.isEmpty(userCertList)) {
                 UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
 
-                String subject = "C=CN,ST=山东,L=青岛,O=程序员工作流 CA,OU=技术部,CN=FLYFLOW@" + userDto.getName();
+                String subject = "C=CN,ST=山东,L=青岛,O=飞驰工作流 CA,OU=技术部,CN=FLYFLOW@" + userDto.getName();
 
                 GenerateCertificateInfo generateCertificateInfo = CertUtil.generateCertificate(null, subject, 10);
 
@@ -553,11 +568,15 @@ public class TaskServiceImpl implements ITaskService {
 
 
             if (CollUtil.isNotEmpty(collect)) {
-                Set<String> uidSet = collect.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
+                Set<String> uidSet = collect.stream().map(TaskDto::getAssign).collect(Collectors.toSet());
 
                 List<String> userNameList = new ArrayList<>();
+
+
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(uidSet);
+
                 for (String s : uidSet) {
-                    UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+                    UserDto user = userDtoMap.get(s);
                     userNameList.add(user.getName());
                 }
                 return R.fail(StrUtil.format("{}，已经是该任务执行人，不能被加签", CollUtil.join(userNameList, ",")));
@@ -565,8 +584,11 @@ public class TaskServiceImpl implements ITaskService {
 
         }
         List<String> targetUserNameList = new ArrayList<>();
+
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList));
+
         for (String s : targetUserIdList) {
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+            UserDto user = userDtoMap.get(s);
             targetUserNameList.add(user.getName());
         }
         taskParamDto.setTargetUserNameList(targetUserNameList);
@@ -623,12 +645,16 @@ public class TaskServiceImpl implements ITaskService {
             if (collect.size() != targetUserIdList.size()) {
                 List<String> userNameList = new ArrayList<>();
 
+
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList));
+
+
                 for (String s : targetUserIdList) {
                     boolean b = collect.stream().anyMatch(w -> StrUtil.equals(w.getAssign(), s));
                     if (b) {
                         continue;
                     }
-                    UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+                    UserDto user = userDtoMap.get(s);
                     userNameList.add(user.getName());
                 }
 
@@ -640,8 +666,12 @@ public class TaskServiceImpl implements ITaskService {
             taskParamDto.setTargetExecutionIdList(executionIdList);
         }
         List<String> targetUserNameList = new ArrayList<>();
+
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList));
+
+
         for (String s : targetUserIdList) {
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(s);
+            UserDto user = userDtoMap.get(s);
             targetUserNameList.add(user.getName());
         }
         taskParamDto.setTargetUserNameList(targetUserNameList);
@@ -758,16 +788,16 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //节点的执行id
-        List<String> executionIdList = processInstanceNodeRecordList.stream().map(w -> w.getExecutionId()).collect(Collectors.toList());
+        List<String> executionIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toList());
 
         //根据节点的执行id 找到任务的执行id
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processInstanceAssignUserRecordService.lambdaQuery()
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                 .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdList)
                 .list();
-        List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(w -> w.getTaskId()).collect(Collectors.toList());
+        List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
 
-        List<String> nodeIdList = processInstanceNodeRecordList.stream().map(w -> w.getNodeId()).collect(Collectors.toList());
+        List<String> nodeIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).collect(Collectors.toList());
 
         taskParamDto.setTargetNodeId(processInstanceNodeRecord.getNodeId());
         taskParamDto.setNodeIdList(nodeIdList);
@@ -796,6 +826,7 @@ public class TaskServiceImpl implements ITaskService {
      * @param adminHandOverDto
      * @return
      */
+    @Transactional
     @Override
     public R setAssigneeByAdmin(AdminHandOverDto adminHandOverDto) {
         String userId = StpUtil.getLoginIdAsString();

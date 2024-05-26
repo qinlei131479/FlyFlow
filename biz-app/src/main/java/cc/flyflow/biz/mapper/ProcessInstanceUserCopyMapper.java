@@ -1,7 +1,7 @@
 package cc.flyflow.biz.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import cc.flyflow.biz.entity.ProcessInstanceUserCopy;
+import com.github.yulichang.base.MPJBaseMapper;
 
 /**
  * <p>
@@ -11,6 +11,6 @@ import cc.flyflow.biz.entity.ProcessInstanceUserCopy;
  * @author Vincent
  * @since 2023-05-20
  */
-public interface ProcessInstanceUserCopyMapper extends BaseMapper<ProcessInstanceUserCopy> {
+public interface ProcessInstanceUserCopyMapper extends MPJBaseMapper<ProcessInstanceUserCopy> {
 
 }

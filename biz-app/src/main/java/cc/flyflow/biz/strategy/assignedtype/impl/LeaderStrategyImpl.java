@@ -23,9 +23,11 @@ import java.util.Map;
 
 /**
  * @author zhj
+ * 参考 StarterDeptStrategyImpl 替换
  */
 @Component
 @Slf4j
+@Deprecated
 public class LeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {

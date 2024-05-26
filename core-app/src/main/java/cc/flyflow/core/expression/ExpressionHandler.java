@@ -845,6 +845,9 @@ public class ExpressionHandler {
 
             //参数
             List<NodeUser> paramList = JsonUtil.parseArray(JsonUtil.toJSONString(o), NodeUser.class);
+            if(paramList==null){
+                paramList=new ArrayList<>();
+            }
             //当前用户
             String userId = nodeUserDto.getId();
 

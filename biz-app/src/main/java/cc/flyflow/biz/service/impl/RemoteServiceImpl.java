@@ -8,6 +8,7 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.constants.TaskTypeEnum;
@@ -25,6 +26,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
 import org.anyline.service.AnylineService;
@@ -155,7 +157,24 @@ public class RemoteServiceImpl implements IRemoteService {
         UserQueryDto userQueryDto = UserQueryDto.builder().roleIdList(roleIdList).build();
 
         List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
+
+
+        return R.success(userIdList);
+    }
+
+    /**
+     * 根据岗位id集合查询用户id集合
+     *
+     * @param postIdList
+     * @return
+     */
+    @Override
+    public R<List<String>> queryUserIdListByPostIdList(List<String> postIdList) {
+        UserQueryDto userQueryDto = UserQueryDto.builder().postIdList(postIdList).build();
+
+        List<String> userIdList =
+                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
 
 
         return R.success(userIdList);
@@ -168,9 +187,9 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto) {
+    public R<List<String>> queryUserIdList(UserQueryDto userQueryDto) {
 
-        List<String> list = ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+        List<String> list = ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
         return R.success(list);
     }
 
@@ -265,7 +284,7 @@ public class RemoteServiceImpl implements IRemoteService {
         UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
 
         List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdListByRoleIdListAndDeptIdList(userQueryDto);
+                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
 
         return R.success(userIdList);
     }
@@ -359,6 +378,177 @@ public class RemoteServiceImpl implements IRemoteService {
         return R.success(deptList);
     }
 
+    /**
+     * 查询指定的上级部门
+     *
+     * @param deptId 起点部门id
+     * @param level  指定层级
+     * @return
+     */
+    @Override
+    public R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId, int level) {
+        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+        List<DeptDto> deptList = DeptUtil.selectParentByDept(deptId, allDept);
+        if (deptList.size() >= level) {
+            DeptDto deptDto = deptList.get(level - 1);
+            return R.success(CollUtil.newArrayList(deptDto));
+        }
+        return R.success(new ArrayList<>());
+    }
+
+    /**
+     * 查询指定层级的直属领导
+     *
+     * @param userId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<String> queryParentLeaderIdAtFixLevel(String userId, int level) {
+        String userParentUserId = DataUtil.getUserParentLeaderIdAtFixLevel(userId, level, 1);
+        return R.success(userParentUserId);
+    }
+
+    /**
+     * 查询指定子级人员
+     *
+     * @param userId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<String>> queryChildIdListAtFixLevel(String userId, int level) {
+        List<String> userChildIdAtFixLevel = DataUtil.getUserChildIdAtFixLevel(userId, level, 1);
+        return R.success(userChildIdAtFixLevel);
+    }
+
+    /**
+     * 查询上级部门  直到level
+     *
+     * @param deptId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId, int level) {
+        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+
+        int index = 1;
+        List<DeptDto> deptIdList=new ArrayList<>();
+        for (DeptDto deptDto : deptDtoList) {
+            if (level < index) {
+                break;
+            }
+            deptIdList.add(deptDto);
+            index++;
+        }
+
+
+        return R.success(deptIdList);
+    }
+
+    /**
+     * 从当前部门id到指定的上级部门id的所以部门id集合
+     *
+     * @param deptId
+     * @param targetDeptId
+     * @return
+     */
+    @Override
+    public R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId, String targetDeptId) {
+        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+
+
+        List<DeptDto> deptIdList=new ArrayList<>();
+        for (DeptDto deptDto : deptDtoList) {
+
+            deptIdList.add(deptDto);
+            if (StrUtil.equals(targetDeptId,deptDto.getId())) {
+                break;
+            }
+        }
+
+
+        return R.success(deptIdList);
+    }
+
+    /**
+     * 查询指定部门的下级部门id
+     *
+     * @param deptId 起点部门id
+     * @param level  层级
+     * @return
+     */
+    @Override
+    public R<List<DeptDto>> queryChildDeptListAtFixLevel(String deptId, int level) {
+        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+
+        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
+
+        List<DeptDto> deptDtoList=new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : map.entrySet()) {
+                if(entry.getValue()==level){
+                    DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
+                    deptDtoList.add(deptDto);
+                }
+        }
+
+
+        return R.success(deptDtoList);
+    }
+
+    /**
+     * 查询根节点 子级的指定层级部门
+     *
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<DeptDto>> queryRootDeptChildDeptListAtFixLevel(int level) {
+        String rootId = SpringUtil.getProperty("dept.rootId");
+
+        return queryChildDeptListAtFixLevel(rootId,level);
+    }
+
+    /**
+     * 查询指定部门的下级部门id，所有《=level的都包含
+     *
+     * @param deptId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<DeptDto>> queryChildDeptListAtUntilLevel(String deptId, int level) {
+        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+
+        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
+
+        List<DeptDto> deptDtoList=new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : map.entrySet()) {
+            if(entry.getValue()<=level){
+                DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
+                deptDtoList.add(deptDto);
+            }
+        }
+
+
+        return R.success(deptDtoList);
+    }
+
+    /**
+     * 查询根部门的下级部门id，所有《=level的都包含
+     *
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel(int level) {
+        String rootId = SpringUtil.getProperty("dept.rootId");
+
+        return queryChildDeptListAtUntilLevel(rootId,level);
+    }
 
     /**
      * 批量获取部门的下级部门
@@ -453,6 +643,9 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R endNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
+
+        log.info("节点结束了：{}", JsonUtil.toJSONString(recordParamDto));
+
         //删除合同
         String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", recordParamDto.getProcessInstanceId(),
                 recordParamDto.getNodeId(), recordParamDto.getFlowUniqueId());

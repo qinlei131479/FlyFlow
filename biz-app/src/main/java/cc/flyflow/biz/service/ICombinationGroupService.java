@@ -16,11 +16,13 @@ public interface ICombinationGroupService {
     /**
      * 根据部门id集合和角色id集合 获取用户列表
      *
-     * @param deptIdList 部门id集合
+     * @param deptIdList  部门id集合
      * @param roleKeyList 角色key集合
+     * @param postIdList
      * @return
      */
-    R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleKeyList);
+    R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleKeyList,
+                                                           List<String> postIdList);
 
 
     /**

@@ -55,7 +55,7 @@ public class OrgController {
     })
     @Operation(summary = "按层级查询组织架构树", description = "按层级查询组织架构树")
     @GetMapping("tree")
-    public R<OrgSelectShowVo> getOrgTreeData(@RequestParam(defaultValue ="0") String deptId,
+    public R<OrgSelectShowVo> getOrgTreeData( String deptId,
                                                                     String type,
                                                                     @RequestParam(defaultValue = "false") Boolean showLeave){
         return orgService.getOrgTreeData(deptId, type, showLeave);

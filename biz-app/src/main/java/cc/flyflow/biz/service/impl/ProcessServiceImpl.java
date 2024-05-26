@@ -276,6 +276,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //处理抄送节点表单权限
         cc.flyflow.biz.utils.NodeUtil.handleCopyFormPerm(node, JsonUtil.parseArray(processVO.getFormItems(),
                 FormItemVO.class));
+        cc.flyflow.biz.utils.NodeUtil.handleClaim(node);
         cc.flyflow.biz.utils.NodeUtil.handleApprove(node);
         cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
         //处理表单标记顺序
@@ -483,6 +484,23 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         List<Process> processList = this.lambdaQuery()
                 .eq(Process::getTenantId, TenantUtil.get())
                 .in(Process::getUniqueId, uniqueIdSet)
+                .list();
+        List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
+        return R.success(collect);
+    }
+
+    /**
+     * 根据主流程id集合 获取flowIdList
+     *
+     * @param uniqueIdList
+     * @return
+     */
+    @Override
+    public R<List<String>> getAllRelatedFlowIdByUniqueIdList(List<String> uniqueIdList) {
+
+        List<Process> processList = this.lambdaQuery()
+                .eq(Process::getTenantId, TenantUtil.get())
+                .in(Process::getUniqueId, uniqueIdList)
                 .list();
         List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
         return R.success(collect);

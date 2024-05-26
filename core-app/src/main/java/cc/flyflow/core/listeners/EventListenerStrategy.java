@@ -19,8 +19,7 @@ import org.springframework.data.redis.core.ZSetOperations;
 
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.NODE_JUMP_KEY;
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.REDIS_KEY_OF_FLOW_UNIQUE_ID;
+import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
 
 /**
  * 节点单个条件处理器
@@ -85,6 +84,10 @@ public interface EventListenerStrategy {
 
         }
 
+        //是否收到自动跳转回去的节点id
+        String autoJumpBackNodeId = MapUtil.getStr(processVariables, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY,
+                activityId));
+        processInstanceNodeRecordParamDto.setAutoJumpToNodeId(autoJumpBackNodeId);
 
         if (node != null) {
 
@@ -107,9 +110,14 @@ public interface EventListenerStrategy {
         BizHttpUtil.saveExecution(processInstanceExecutionDto);
         StaticLog.info("节点开始了： {} {}  {} ",flowId,executionId,activityName);
 
+        //设置到流程执行本地变量里
+        if(StrUtil.isNotBlank(autoJumpBackNodeId)) {
+            runtimeService.setVariableLocal(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, activityId), autoJumpBackNodeId);
+        }
 
         //清除变量
         runtimeService.removeVariable(executionId, StrUtil.format(NODE_JUMP_KEY, activityId));
+//        runtimeService.removeVariable(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, activityId));
     }
 
 }

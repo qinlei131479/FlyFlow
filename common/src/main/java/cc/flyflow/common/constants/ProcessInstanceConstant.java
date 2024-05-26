@@ -87,11 +87,16 @@ public class ProcessInstanceConstant {
         public static final int FORM_DEPT = 9;
         //指定部门
         public static final int FIXED_DEPT = 15;
+        //指定连续上级部门
+        public static final int FIXED_MULTI_PARENT_DEPT = 21;
         //指定部门主管
+        @Deprecated
         public static final int FIXED_DEPT_LEADER = 10;
         //指定主管
+        @Deprecated
         public static final int LEADER = 2;
         //连续多级主管
+        @Deprecated
         public static final int LEADER_TOP = 7;
         //发起人自选
         @Deprecated
@@ -100,6 +105,16 @@ public class ProcessInstanceConstant {
         public static final int OTHER_NODE_SELECT = 14;
         //角色
         public static final int ROLE = 3;
+        //岗位
+        public static final int POST = 16;
+        //发起人部门信息
+        public static final int STARTER_DEPT_FIX_LEVEL_DEPT = 17;
+        //发起人连续多层级部门信息
+        public static final int STARTER_DEPT_MULTI_LEVEL_DEPT = 18;
+        //根部门层级信息
+        public static final int ROOT_DEPT_FIX_LEVEL_DEPT = 19;
+        //根部门连续多层级部门信息
+        public static final int ROOT_DEPT_MULTI_LEVEL_DEPT = 20;
     }
 
     /**
@@ -118,6 +133,10 @@ public class ProcessInstanceConstant {
          * 角色
          */
         public static final String ROLE = "role";
+        /**
+         * 部门下的岗位
+         */
+        public static final String POST = "post";
     }
 
     /**
@@ -170,17 +189,23 @@ public class ProcessInstanceConstant {
 
         public static final String APPROVE_NODE_RESULT = "approveNodeResult";
 
+        //节点类型
+        public static final String NODE_TYPE="nodeType";
 
         //流程唯一id
         public static final String FLOW_UNIQUE_ID = "flowUniqueId";
 
         //节点跳转的key
         public static final String NODE_JUMP_KEY = "{}_parent_id";
+        //驳回之后 审批通过 自动跳回的节点
+        public static final String REJECT_PASS_AUTO_BACK_KEY = "{}_auto_jump_back";
 
         //委派的状态
         public static final String PENDING = "PENDING";
         //自动完成任务
         public static final String AUTO_COMPLETE_TASK = "autoCompleteTask";
+        //抄送人id集合
+        public static final String COPY_USER_ID_LIST = "copyUserIdList";
 
     }
 

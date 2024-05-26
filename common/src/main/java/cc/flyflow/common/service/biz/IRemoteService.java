@@ -42,13 +42,20 @@ public interface IRemoteService {
      * @return
      */
     R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList);
+    /**
+     * 根据岗位id集合查询用户id集合
+     *
+     * @param postIdList
+     * @return
+     */
+    R<List<String>> queryUserIdListByPostIdList(List<String>postIdList);
 
     /**
      * 根据用户id查询上级部门列表
      * @param userQueryDto
      * @return
      */
-    R<List<String>> queryUserIdListByRoleIdListAndDeptIdList(UserQueryDto userQueryDto);
+    R<List<String>> queryUserIdList(UserQueryDto userQueryDto);
 
     /**
      * 保存抄送
@@ -110,6 +117,76 @@ public interface IRemoteService {
      * @return
      */
     R<List<DeptDto>> queryParentDeptList(String deptId);
+
+    /**
+     * 查询指定的上级部门
+     * @param deptId 起点部门id
+     * @param level 指定层级
+     * @return
+     */
+    R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId,int level);
+
+    /**
+     *  查询指定层级的直属领导
+     * @param userId
+     * @param level
+     * @return
+     */
+    R<String> queryParentLeaderIdAtFixLevel(String userId, int level);
+
+    /**
+     * 查询指定子级人员
+     * @param userId
+     * @param level
+     * @return
+     */
+    R<List<String>> queryChildIdListAtFixLevel(String userId,int level);
+
+    /**
+     * 查询上级部门  直到level
+     * @param deptId
+     * @param level
+     * @return
+     */
+    R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId,int level);
+
+    /**
+     * 从当前部门id到指定的上级部门id的所以部门id集合
+     * @param deptId
+     * @param targetDeptId
+     * @return
+     */
+    R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId,String targetDeptId);
+
+    /**
+     * 查询指定部门的下级部门id
+     * @param deptId 起点部门id
+     * @param level 层级
+     * @return
+     */
+    R<List<DeptDto>> queryChildDeptListAtFixLevel(String deptId,int level);
+
+    /**
+     * 查询根节点 子级的指定层级部门
+     * @param level
+     * @return
+     */
+    R<List<DeptDto>> queryRootDeptChildDeptListAtFixLevel(int level);
+
+    /**
+     * 查询指定部门的下级部门id，所有《=level的都包含
+     * @param deptId
+     * @param level
+     * @return
+     */
+    R<List<DeptDto>> queryChildDeptListAtUntilLevel(String deptId, int level);
+
+    /**
+     * 查询根部门的下级部门id，所有《=level的都包含
+     * @param level
+     * @return
+     */
+    R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel( int level);
 
 
 

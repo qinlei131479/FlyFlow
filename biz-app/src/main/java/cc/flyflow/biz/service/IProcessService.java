@@ -86,4 +86,11 @@ public interface IProcessService extends IService<Process> {
      */
     R<List<String>> getAllRelatedFlowId(List<String> flowIdList);
 
+    /**
+     * 根据主流程id集合 获取flowIdList
+     * @param uniqueIdList
+     * @return
+     */
+    R<List<String>> getAllRelatedFlowIdByUniqueIdList(List<String> uniqueIdList);
+
 }

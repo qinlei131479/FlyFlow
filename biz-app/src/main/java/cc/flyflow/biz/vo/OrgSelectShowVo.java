@@ -33,6 +33,12 @@ public class OrgSelectShowVo {
     @Schema(description = "角色集合")
     private List<OrgDataVo> roleList;
     /**
+     * 岗位集合
+     */
+
+    @Schema(description = "岗位集合")
+    private List<OrgDataVo> postList;
+    /**
      * 子级部门
      */
 

@@ -64,5 +64,4 @@ public class ProcessInstanceUserCopy extends BaseEntity {
     @TableField("`user_id`")
     private String userId;
 
-
 }

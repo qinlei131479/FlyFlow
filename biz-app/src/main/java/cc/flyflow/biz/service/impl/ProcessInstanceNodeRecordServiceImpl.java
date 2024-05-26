@@ -14,6 +14,7 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.lock.annotation.Lock4j;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
      * @param processInstanceNodeRecordParamDto
      * @return
      */
+    @Lock4j(keys = {"#processInstanceNodeRecordParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
     @Override
     public R startNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
         String flowId = processInstanceNodeRecordParamDto.getFlowId();

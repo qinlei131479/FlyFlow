@@ -1,20 +1,20 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.common.dto.flow.node.ApproveNode;
-import cc.flyflow.common.dto.flow.node.SignContractNode;
-import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
@@ -64,7 +64,6 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
         }
 
 
-
         if (entity != null) {
             log.info("实例删除了：{}", entity.getClass().getCanonicalName());
             if (entity instanceof org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl) {
@@ -86,43 +85,46 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
                     Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
                     if (node != null) {
                         Nobody nobody = null;
-                        if(node instanceof ApproveNode){
-                            ApproveNode approveNode= (ApproveNode) node;
-                            nobody=approveNode.getNobody();
+                        if (node instanceof ApproveNode) {
+                            ApproveNode approveNode = (ApproveNode) node;
+                            nobody = approveNode.getNobody();
                         }
-                        if(node instanceof SignContractNode){
-                            SignContractNode signContractNode= (SignContractNode) node;
-                            nobody=signContractNode.getNobody();
-
-                        }
-
-
-                        String handler = nobody.getHandler();
-
-                        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
-                            //直接通过
-                            e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
-                                    ApproveResultEnum.PASS.getValue());
+                        if (node instanceof SignContractNode) {
+                            SignContractNode signContractNode = (SignContractNode) node;
+                            nobody = signContractNode.getNobody();
 
                         }
-                        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
-                            //自动拒绝
-                            e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
-                                    ApproveResultEnum.REFUSE.getValue());
+                        if (nobody != null) {
+
+
+                            String handler = nobody.getHandler();
+
+                            if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
+                                //直接通过
+                                e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                                        ApproveResultEnum.PASS.getValue());
+
+                            }
+                            if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
+                                //自动拒绝
+                                e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                                        ApproveResultEnum.REFUSE.getValue());
+                            }
                         }
-                        //通知节点结束了
-                        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-                        Map<String, Object> variables = runtimeService.getVariables(executionId);
-                        ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
-                        processInstanceNodeRecordParamDto.setFlowId(flowId);
-                        processInstanceNodeRecordParamDto.setExecutionId(executionId);
-                        processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
-                        processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(variables));
-                        processInstanceNodeRecordParamDto.setNodeId(activityId);
-                        processInstanceNodeRecordParamDto.setNodeName(activityName);
-                        processInstanceNodeRecordParamDto.setTenantId(tenantId);
-                        BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
+
                     }
+                    //通知节点结束了
+                    RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+                    Map<String, Object> variables = runtimeService.getVariables(executionId);
+                    ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
+                    processInstanceNodeRecordParamDto.setFlowId(flowId);
+                    processInstanceNodeRecordParamDto.setExecutionId(executionId);
+                    processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
+                    processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(variables));
+                    processInstanceNodeRecordParamDto.setNodeId(activityId);
+                    processInstanceNodeRecordParamDto.setNodeName(activityName);
+                    processInstanceNodeRecordParamDto.setTenantId(tenantId);
+                    BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
                 }
             }
         }
