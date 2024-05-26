@@ -183,6 +183,9 @@ public class FlowableUtils {
      */
     public static String getStartUserId(DelegateExecution execution) {
         Object rootUserObj = execution.getVariable(STARTER_USER);
+        if (rootUserObj == null) {
+            return null;
+        }
         NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
         return rootUser.getId();
     }
@@ -282,8 +285,7 @@ public class FlowableUtils {
     }
 
     public static List<String> handleNobodyAssign(Nobody nobody, String flowId,
-                                              String tenantId) {
-
+                                                  String tenantId) {
 
 
         String handler = nobody.getHandler();
