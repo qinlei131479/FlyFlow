@@ -26,7 +26,6 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
 import org.anyline.service.AnylineService;
@@ -410,6 +409,20 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
     /**
+     * 根据标签id集合查询用户id集合
+     *
+     * @param labelIdList
+     * @return
+     */
+    @Override
+    public R<List<String>> queryUserIdListByLabelIdList(List<List<String>> labelIdList) {
+        UserQueryDto userQueryDto = new UserQueryDto();
+        userQueryDto.setLabelIdList(labelIdList);
+        List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
+        return R.success(userIdList);
+    }
+
+    /**
      * 查询到指定层级的所有直属领导
      *
      * @param userId
@@ -533,7 +546,8 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryRootDeptChildDeptListAtFixLevel(int level) {
-        String rootId = SpringUtil.getProperty("dept.rootId");
+        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
+
 
         return queryChildDeptListAtFixLevel(rootId,level);
     }
@@ -571,7 +585,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel(int level) {
-        String rootId = SpringUtil.getProperty("dept.rootId");
+        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
         return queryChildDeptListAtUntilLevel(rootId,level);
     }

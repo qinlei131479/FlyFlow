@@ -82,13 +82,14 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     /**
      * 根据部门id集合和角色id集合 获取用户列表
      *
-     * @param deptIdList 部门id集合
-     * @param roleIdList 角色key集合
+     * @param deptIdList  部门id集合
+     * @param roleIdList  角色key集合
      * @param postIdList
+     * @param labelIdList
      * @return
      */
     @Override
-    public R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList, List<String> postIdList) {
+    public R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList, List<String> postIdList, List<List<String>> labelIdList) {
 
         MPJLambdaWrapper<User> wrapper = JoinWrappers.lambda(User.class)
                 .distinct()
@@ -104,6 +105,11 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         if (CollUtil.isNotEmpty(postIdList)) {
             wrapper.innerJoin(UserPost.class, UserPost::getUserId, User::getId)
                     .in(UserPost::getPostId, postIdList);
+        }
+        if (CollUtil.isNotEmpty(labelIdList)) {
+            Set<String> collect = labelIdList.stream().map(w -> w.get(1)).collect(Collectors.toSet());
+            wrapper.innerJoin(UserLabel.class, UserLabel::getUserId, User::getId)
+                    .in(UserLabel::getLabelKey, collect);
         }
         List<String> userIdList = userService.selectJoinList(String.class, wrapper);
         return R.success(userIdList);
@@ -695,15 +701,20 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
-                        Set<String> taskAssign = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
-                        String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
-                        if (taskAssign.size() == 1) {
-                            record.setTaskAssignShow(userDto1.getName());
-                        } else {
-                            String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                            record.setTaskAssignShow(format);
+                        Set<String> taskAssign =
+                                taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank
+                        ).collect(Collectors.toSet());
+                        if(CollUtil.isNotEmpty(taskAssign)){
+                            String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
+                            UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
+                            if (taskAssign.size() == 1) {
+                                record.setTaskAssignShow(userDto1.getName());
+                            } else {
+                                String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                                record.setTaskAssignShow(format);
+                            }
                         }
+
                     }
                 }
 

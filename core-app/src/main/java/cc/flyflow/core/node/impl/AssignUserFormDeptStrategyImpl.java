@@ -72,8 +72,8 @@ public class AssignUserFormDeptStrategyImpl implements InitializingBean, AssignU
 
             if (CollUtil.isNotEmpty(deptIdList)) {
 
-                Set<String> strings = handleDeptInfo(tenantId, deptUserType, deptIdList, superUserNode.getRoleList(),
-                        superUserNode.getPostList());
+                Set<String> strings = handleDeptInfo(tenantId, deptIdList,
+                        superUserNode);
                 assignList.addAll(strings);
 
             }

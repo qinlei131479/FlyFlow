@@ -50,8 +50,8 @@ public class AssignUserRootDeptMultiLevelDeptStrategyImpl implements Initializin
         if (CollUtil.isNotEmpty(deptDtoList)) {
             List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
 
-            Set<String> strings = handleDeptInfo(tenantId, superUserNode.getDeptUserType(), deptIdList, superUserNode.getRoleList(),
-                    superUserNode.getPostList());
+            Set<String> strings = handleDeptInfo(tenantId, deptIdList,
+                    superUserNode);
             userIdList.addAll(strings);
         }
 

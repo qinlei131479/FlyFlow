@@ -57,11 +57,10 @@ public class AssignUserStarterDeptFixLevelDeptStrategyImpl implements Initializi
         }
 
         if (CollUtil.isNotEmpty(deptDtoList)) {
-            List<String> collect = deptDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
-            Set<String> strings = handleDeptInfo(tenantId, superUserNode.getDeptUserType(),
+            List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+            Set<String> strings = handleDeptInfo(tenantId,
                     collect,
-                    superUserNode.getRoleList(),
-                    superUserNode.getPostList());
+                    superUserNode);
             userIdList.addAll(strings);
 
 

@@ -86,4 +86,9 @@ public class SuperUserNode extends SuperUserRootNode {
      * 查询升序用在了 发起人的部门和发起人的连续多级部门
      */
     private Boolean querySortAsc=true;
+
+    /**
+     * 标签id集合
+     */
+    private List<List<String>> labelIdList;
 }

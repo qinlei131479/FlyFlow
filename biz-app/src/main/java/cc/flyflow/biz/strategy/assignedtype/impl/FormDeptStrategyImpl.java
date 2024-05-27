@@ -82,9 +82,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
 
                 if (CollUtil.isNotEmpty(deptIdList)) {
 
-                    String deptUserType = superUserNode.getDeptUserType();
-
-                    return handleDeptInfo(deptUserType, deptIdList, superUserNode.getRoleList(), superUserNode.getPostList());
+                    return handleDeptInfo(deptIdList, superUserNode);
 
 
                 }

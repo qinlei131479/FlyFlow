@@ -64,11 +64,9 @@ public class RootDeptFixLevelDeptStrategyImpl implements ApprovalNodeAssignedTyp
             List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
             {
 
-                String deptUserType = superUserNode.getDeptUserType();
 
-                return handleDeptInfo(deptUserType, deptIdList,
-                        superUserNode.getRoleList(),
-                        superUserNode.getPostList());
+                return handleDeptInfo(deptIdList,
+                        superUserNode);
 
 
             }

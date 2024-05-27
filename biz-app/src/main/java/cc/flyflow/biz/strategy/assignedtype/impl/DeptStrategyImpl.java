@@ -72,9 +72,8 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         deptIdList.clear();
         deptIdList.addAll(deptIdSet);
 
-        String deptUserType = superUserNode.getDeptUserType();
 
-       return handleDeptInfo(deptUserType,deptIdList,superUserNode.getRoleList(),superUserNode.getPostList());
+       return handleDeptInfo(deptIdList,superUserNode);
 
     }
 }

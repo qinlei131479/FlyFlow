@@ -65,11 +65,9 @@ public class RootDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssignedT
         if (CollUtil.isNotEmpty(deptDtoList)) {
 
             List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
-            String deptUserType = superUserNode.getDeptUserType();
 
-            return handleDeptInfo(deptUserType, collect,
-                    superUserNode.getRoleList(),
-                    superUserNode.getPostList());
+            return handleDeptInfo(collect,
+                    superUserNode);
         }
         return dataList;
     }

@@ -6,6 +6,7 @@ import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.service.biz.IRemoteService;
@@ -43,15 +44,18 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
     /**
      * 涉及部门下的 人员 主管 角色 岗位处理
-     * @param deptUserType
+     *
      * @param deptIdList
-     * @param roleList
-     * @param postList
      * @return 人员列表
      */
-    default List<NodeUser> handleDeptInfo(String deptUserType, List<String> deptIdList,
-                                          List<NodeUser> roleList, List<NodeUser> postList) {
+    default List<NodeUser> handleDeptInfo(List<String> deptIdList,
+                                          SuperUserNode superUserNode
+    ) {
+        String deptUserType = superUserNode.getDeptUserType();
 
+        List<NodeUser> roleList = superUserNode.getRoleList();
+        List<NodeUser> postList = superUserNode.getPostList();
+        List<List<String>> labelIdList = superUserNode.getLabelIdList();
         //返回的数据
         List<NodeUser> dataList = new ArrayList<>();
 
@@ -116,6 +120,22 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
             List<String> userIdList =
                     ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).postIdList(postIdList).build());
+
+            for (String s : userIdList) {
+
+                NodeUser nodeUser =
+                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                dataList.add(nodeUser);
+
+            }
+        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LABEL.equals(deptUserType)) {
+            //部门下的某些标签
+
+
+            //部门下标签
+
+            List<String> userIdList =
+                    ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).labelIdList(labelIdList).build());
 
             for (String s : userIdList) {
 

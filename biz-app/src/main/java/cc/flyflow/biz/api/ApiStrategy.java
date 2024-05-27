@@ -23,6 +23,12 @@ public interface ApiStrategy {
     }
 
     /**
+     * 获取部门的根节点id
+     * @return
+     */
+    String getDeptRootId();
+
+    /**
      * 账号密码登录
      *
      * @param password 密码
@@ -62,6 +68,13 @@ public interface ApiStrategy {
      */
     List<String> loadPostIdListByUserId(String userId);
 
+    /**
+     * 获取用户的标签id集合
+     * @param userId 用户id
+     * @return 第一个值是标签组id  第二个是标签id
+     */
+    List<List<String>> loadLabelIdListByUserId(String userId);
+
 
     /**
      * 获取所有的角色
@@ -75,6 +88,12 @@ public interface ApiStrategy {
      * @return
      */
     List<PostDto> loadAllPost();
+
+    /**
+     * 加载所有的标签组
+     * @return
+     */
+    List<LabelGroupDto> loadAllLabelGroup();
 
 
 

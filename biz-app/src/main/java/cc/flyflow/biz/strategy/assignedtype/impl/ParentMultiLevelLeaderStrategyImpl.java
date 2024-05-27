@@ -28,7 +28,7 @@ import java.util.Map;
 public class ParentMultiLevelLeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.PARENT_MULTI_LEVEL__LEADER);
+        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.PARENT_MULTI_LEVEL_LEADER);
     }
 
     /**

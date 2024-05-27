@@ -81,9 +81,8 @@ public class StarterDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssign
             List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
             String deptUserType = superUserNode.getDeptUserType();
 
-            return handleDeptInfo(deptUserType, collect,
-                    superUserNode.getRoleList(),
-                    superUserNode.getPostList());
+            return handleDeptInfo(collect,
+                    superUserNode);
         }
         return dataList;
     }

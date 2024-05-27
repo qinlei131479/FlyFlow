@@ -65,10 +65,9 @@ public class MultiParentFixedDeptStrategyImpl implements ApprovalNodeAssignedTyp
             list.addAll(data.stream().map(DeptDto::getId).collect(Collectors.toList()));
         }
 
-        String deptUserType = superUserNode.getDeptUserType();
 
-       return handleDeptInfo(deptUserType, CollUtil.newArrayList(list),superUserNode.getRoleList(),
-               superUserNode.getPostList());
+       return handleDeptInfo( CollUtil.newArrayList(list),
+               superUserNode);
 
     }
 }

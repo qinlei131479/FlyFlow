@@ -1,6 +1,7 @@
 package cc.flyflow.biz.service.impl;
 
 
+import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
@@ -12,7 +13,6 @@ import cc.flyflow.biz.vo.OrgSelectShowVo;
 import cc.flyflow.biz.vo.UserDetailVO;
 import cc.flyflow.biz.vo.UserFieldDataVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
 import cc.flyflow.common.dto.TaskQueryParamDto;
@@ -25,7 +25,6 @@ import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +51,10 @@ public class OrgServiceImpl implements IOrgService {
 
 
     @Resource
+    private IUserLabelService userLabelService;
+
+
+    @Resource
     private IUserFieldDataService userFieldDataService;
     @Resource
     private IUserPostService userPostService;
@@ -70,7 +73,8 @@ public class OrgServiceImpl implements IOrgService {
     @Override
     public R<OrgSelectShowVo> getOrgTreeData(String deptId, String type, Boolean showLeave) {
 
-        String rootId = SpringUtil.getProperty("dept.rootId");
+        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
+
         if (StrUtil.isBlank(deptId)) {
             deptId = rootId;
         }
@@ -259,7 +263,8 @@ public class OrgServiceImpl implements IOrgService {
 
         }
 
-        String rootId = SpringUtil.getProperty("dept.rootId");
+        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
+
 
         // 0表示最顶层的id是0
         List<Tree<String>> treeList = TreeUtil.build(nodeList, rootId);
@@ -334,7 +339,8 @@ public class OrgServiceImpl implements IOrgService {
     public R getUserDetail(String userId) {
 
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        ApiStrategy apiStrategy = ApiStrategyFactory.getStrategy();
+        UserDto user = apiStrategy.getUser(userId);
 
 
         UserDetailVO userDetailVO = BeanUtil.copyProperties(user, UserDetailVO.class);
@@ -347,7 +353,7 @@ public class OrgServiceImpl implements IOrgService {
         // userDetailVO.setDeptName(dept.getName());
 
         if (user.getParentId() != null) {
-            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(String.valueOf(user.getParentId()));
+            UserDto userDto = apiStrategy.getUser(String.valueOf(user.getParentId()));
             NodeUser nodeUser = new NodeUser();
             nodeUser.setId(userDto.getId());
             nodeUser.setName(userDto.getName());
@@ -364,8 +370,8 @@ public class OrgServiceImpl implements IOrgService {
             userDetailVO.setDeptIdList(deptIdList);
 
         }
-        Map<String, String> userFieldData = ApiStrategyFactory.getStrategy().queryUserFieldData(userId);
-        List<UserFieldDto> userFieldList = ApiStrategyFactory.getStrategy().queryUserFieldList();
+        Map<String, String> userFieldData = apiStrategy.queryUserFieldData(userId);
+        List<UserFieldDto> userFieldList = apiStrategy.queryUserFieldList();
         //添加扩展字段
         //判断有没有新的扩展字段
         List<UserFieldDataVo> userFieldDataVos = BeanUtil.copyToList(userFieldList, UserFieldDataVo.class);
@@ -378,12 +384,15 @@ public class OrgServiceImpl implements IOrgService {
 
         userDetailVO.setUserFieldDataList(userFieldDataVos);
 
-        List<String> roleIdList = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
+        List<String> roleIdList = apiStrategy.loadRoleIdListByUserId(userId);
 
         userDetailVO.setRoleIds(roleIdList);
 
-        List<String> postIdList = ApiStrategyFactory.getStrategy().loadPostIdListByUserId(userId);
+        List<String> postIdList = apiStrategy.loadPostIdListByUserId(userId);
         userDetailVO.setPostIds(postIdList);
+
+        //处理标签
+        userDetailVO.setLabelIds(apiStrategy.loadLabelIdListByUserId(userId));
 
         return R.success(userDetailVO);
     }
@@ -443,6 +452,7 @@ public class OrgServiceImpl implements IOrgService {
         deptUserService.lambdaUpdate().eq(DeptUser::getUserId, user.getId()).remove();
         userRoleService.lambdaUpdate().eq(UserRole::getUserId, user.getId()).remove();
         userPostService.lambdaUpdate().eq(UserPost::getUserId, user.getId()).remove();
+        userLabelService.lambdaUpdate().eq(UserLabel::getUserId, user.getId()).remove();
         userFieldDataService.lambdaUpdate().eq(UserFieldData::getUserId, user.getId()).remove();
 
 

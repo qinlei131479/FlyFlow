@@ -17,7 +17,15 @@ import java.util.Set;
 @Service
 @Slf4j
 public class NetApi implements ApiStrategy, InitializingBean {
-
+    /**
+     * 获取部门的根节点id
+     *
+     * @return
+     */
+    @Override
+    public String getDeptRootId() {
+        return "";
+    }
 
     /**
      * 账号密码登录
@@ -76,6 +84,17 @@ public class NetApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 获取用户的标签id集合
+     *
+     * @param userId 用户id
+     * @return 第一个值是标签组id  第二个是标签id
+     */
+    @Override
+    public List<List<String>> loadLabelIdListByUserId(String userId) {
+        return Collections.emptyList();
+    }
+
+    /**
      * 获取所有的角色
      *
      * @return
@@ -93,6 +112,16 @@ public class NetApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<PostDto> loadAllPost() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * 加载所有的标签组
+     *
+     * @return
+     */
+    @Override
+    public List<LabelGroupDto> loadAllLabelGroup() {
         return Collections.emptyList();
     }
 

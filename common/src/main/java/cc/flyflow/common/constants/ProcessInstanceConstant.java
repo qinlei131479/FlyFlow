@@ -82,7 +82,11 @@ public class ProcessInstanceConstant {
         //直属领导
         public static final int PARENT_LEADER = 13;
         //连续直属领导
-        public static final int PARENT_MULTI_LEVEL__LEADER = 22;
+        public static final int PARENT_MULTI_LEVEL_LEADER = 22;
+        /**
+         * 指定标签
+         */
+        public static final int FIX_LABEL = 23;
         //表单人员
         public static final int FORM_USER = 8;
         //表单部门
@@ -139,6 +143,10 @@ public class ProcessInstanceConstant {
          * 部门下的岗位
          */
         public static final String POST = "post";
+        /**
+         * 标签
+         */
+        public static final String LABEL = "label";
     }
 
     /**

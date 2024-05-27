@@ -12,6 +12,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -36,6 +37,9 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private IUserPostService userPostService;
 
     @Resource
+    private IUserLabelService userLabelService;
+
+    @Resource
     private IUserFieldService userFieldService;
     @Resource
     private IUserFieldDataService userFieldDataService;
@@ -56,6 +60,25 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
     @Value("${login.captcha}")
     private Boolean captcha;
+
+
+    @Resource
+    private ILabelGroupService labelGroupService;
+
+    @Resource
+    private ILabelService labelService;
+
+    /**
+     * 获取部门的根节点id
+     *
+     * @return
+     */
+    @Override
+    public String getDeptRootId() {
+        String rootId = SpringUtil.getProperty("dept.rootId");
+
+        return rootId;
+    }
 
     /**
      * 账号密码登录
@@ -101,7 +124,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public List<String> queryUserIdList(UserQueryDto userQueryDto) {
         R<List<String>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDeptIdList(),
-                userQueryDto.getRoleIdList(), userQueryDto.getPostIdList());
+                userQueryDto.getRoleIdList(), userQueryDto.getPostIdList(),userQueryDto.getLabelIdList() );
         return listR.getData();
     }
 
@@ -129,6 +152,22 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         List<UserPost> userPostList = userPostService.lambdaQuery().eq(UserPost::getUserId, userId).list();
         Set<String> postIdSet = userPostList.stream().map(UserPost::getPostId).collect(Collectors.toSet());
         return CollUtil.newArrayList(postIdSet);
+    }
+
+    /**
+     * 获取用户的标签id集合
+     *
+     * @param userId 用户id
+     * @return 第一个值是标签组id  第二个是标签id
+     */
+    @Override
+    public List<List<String>> loadLabelIdListByUserId(String userId) {
+        List<UserLabel> userLabelList = userLabelService.lambdaQuery().eq(UserLabel::getUserId, userId).list();
+        List<List<String>> list=new ArrayList<>();
+        for (UserLabel userLabel : userLabelList) {
+          list.add(CollUtil.newArrayList(userLabel.getLabelGroupKey(),userLabel.getLabelKey()));
+        }
+        return list;
     }
 
     /**
@@ -175,6 +214,40 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         }
 
         return postDtoList;
+    }
+
+    /**
+     * 加载所有的标签组
+     *
+     * @return
+     */
+    @Override
+    public List<LabelGroupDto> loadAllLabelGroup() {
+        List<LabelGroup> labelGroupList = labelGroupService.lambdaQuery().list();
+        List<Label> labelList = labelService.lambdaQuery().list();
+
+
+        List<LabelGroupDto> labelGroupDtoList = new ArrayList<>();
+        for (LabelGroup labelGroup : labelGroupList) {
+
+            List<Label> labels = labelList.stream().filter(w -> StrUtil.equals(w.getLabelGroupKey(), labelGroup.getKey())).collect(Collectors.toList());
+
+            List<LabelDto> labelDtoList=new ArrayList<>();
+            for (Label label : labels) {
+                LabelDto labelDto = LabelDto.builder().id(String.valueOf(label.getKey())).name(label.getName()).build();
+                labelDtoList.add(labelDto);
+            }
+
+            LabelGroupDto labelGroupDto = LabelGroupDto.builder().id(labelGroup.getKey())
+                    .name(labelGroup.getName())
+                    .status(labelGroup.getStatus())
+                    .labelList(labelDtoList)
+                    .build();
+            labelGroupDtoList.add(labelGroupDto);
+
+        }
+
+        return labelGroupDtoList;
     }
 
     /**

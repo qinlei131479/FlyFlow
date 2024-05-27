@@ -46,6 +46,10 @@ public class UserBizVO extends User {
     @Schema(description = "角色集合")
     private Set<String> roles;
     /**
+     *  标签id集合
+     */
+    private List<List<String>> labelIds;
+    /**
      * 权限集合
      */
 

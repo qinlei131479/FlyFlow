@@ -1,9 +1,9 @@
 package cc.flyflow.biz.utils;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.common.dto.third.DeptDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.common.dto.third.DeptDto;
-import cn.hutool.extra.spring.SpringUtil;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -15,7 +15,7 @@ public class DeptUtil {
 
     public static List<String> queryRootIdList(String deptId, List<DeptDto> deptList){
 
-        String rootId = SpringUtil.getProperty("dept.rootId");
+        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
         if(StrUtil.isBlank(deptId)||StrUtil.equals(deptId,rootId)){
             return new ArrayList<>();

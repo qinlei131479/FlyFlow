@@ -57,9 +57,8 @@ public class AssignUserMultiParentFixedDeptStrategyImpl implements InitializingB
             if (CollUtil.isNotEmpty(deptIdSet)) {
 
 
-                Set<String> strings = handleDeptInfo(tenantId, deptUserType, CollUtil.newArrayList(deptIdSet),
-                        superUserNode.getRoleList(),
-                        superUserNode.getPostList());
+                Set<String> strings = handleDeptInfo(tenantId, CollUtil.newArrayList(deptIdSet),
+                        superUserNode);
                 assignList.addAll(strings);
 
 

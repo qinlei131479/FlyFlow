@@ -71,8 +71,8 @@ public class AssignUserFixedDeptStrategyImpl implements InitializingBean, Assign
             if (CollUtil.isNotEmpty(deptIdList)) {
 
 
-                Set<String> strings = handleDeptInfo(tenantId, deptUserType, deptIdList, superUserNode.getRoleList(),
-                        superUserNode.getPostList());
+                Set<String> strings = handleDeptInfo(tenantId, deptIdList,
+                        superUserNode);
                 assignList.addAll(strings);
 
 

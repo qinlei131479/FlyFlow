@@ -59,6 +59,10 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     private IDeptUserService deptUserService;
 
 
+    @Resource
+    private IUserLabelService userLabelService;
+
+
     @PostConstruct
     public void init() {
 
@@ -192,7 +196,19 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
             userPostService.save(entity);
 
         }
+        //处理标签
+        List<List<String>> labelIds = userBizVO.getLabelIds();
+        if(CollUtil.isNotEmpty(labelIds)){
+            for (List<String> labelId : labelIds) {
+                UserLabel entity = new UserLabel();
+                entity.setUserId(String.valueOf(userBizVO.getId()));
+                entity.setLabelKey(labelId.get(1));
+                entity.setLabelGroupKey(labelId.get(0));
 
+
+                userLabelService.save(entity);
+            }
+        }
         return R.success();
     }
 
@@ -292,6 +308,20 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
             userPostService.save(entity);
 
+        }
+        //处理标签
+        userLabelService.lambdaUpdate().eq(UserLabel::getUserId,userId).remove();
+        List<List<String>> labelIds = userBizVO.getLabelIds();
+        if(CollUtil.isNotEmpty(labelIds)){
+            for (List<String> labelId : labelIds) {
+                UserLabel entity = new UserLabel();
+                entity.setUserId(String.valueOf(userBizVO.getId()));
+                entity.setLabelKey(labelId.get(1));
+                entity.setLabelGroupKey(labelId.get(0));
+
+
+                userLabelService.save(entity);
+            }
         }
 
 
