@@ -33,6 +33,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.baomidou.mybatisplus.core.toolkit.StringPool;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.toolkit.JoinWrappers;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
@@ -107,9 +108,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .in(UserPost::getPostId, postIdList);
         }
         if (CollUtil.isNotEmpty(labelIdList)) {
-            Set<String> collect = labelIdList.stream().map(w -> w.get(1)).collect(Collectors.toSet());
+            Set<String> collect =
+                    labelIdList.stream().map(w -> StrUtil.format("{}{}{}",w.get(0),StringPool.PIPE,w.get(1))).collect(Collectors.toSet());
             wrapper.innerJoin(UserLabel.class, UserLabel::getUserId, User::getId)
-                    .in(UserLabel::getLabelKey, collect);
+                    .in(UserLabel::getQueryLabelKey, collect);
         }
         List<String> userIdList = userService.selectJoinList(String.class, wrapper);
         return R.success(userIdList);

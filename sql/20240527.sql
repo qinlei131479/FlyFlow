@@ -7,9 +7,11 @@ CREATE TABLE `flyflow_user_label` (
                                       `label_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '标签key',
                                       `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
                                       `label_group_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '标签组key',
+                                      `query_label_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '标签查询key',
                                       PRIMARY KEY (`id`) USING BTREE,
                                       KEY `idx_id` (`id`) USING BTREE,
-                                      KEY `idx_user_id` (`user_id`)
+                                      KEY `idx_user_id` (`user_id`),
+                                      KEY `idx_query_label_key` (`query_label_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='用户-标签';
 CREATE TABLE `flyflow_label_group` (
                                        `id` bigint NOT NULL COMMENT 'id',

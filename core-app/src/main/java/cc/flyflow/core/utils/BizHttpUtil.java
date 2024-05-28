@@ -315,6 +315,18 @@ public class BizHttpUtil {
         return remoteService.queryRootDeptChildDeptListAtUntilLevel(level);
 
     }
+    /**
+     * 从当前部门id到指定的上级部门id的所以部门id集合
+     *
+     * @param tenantId
+     */
+    public static R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel( String deptId,String tenantId,int level) {
+
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+        return remoteService.queryParentDeptListFromDeptIdToRootLevel(deptId,level);
+
+    }
 
     /**
      * 查询指定部门的一直到指定层级的下级部门

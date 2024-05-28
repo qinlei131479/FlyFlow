@@ -8,6 +8,7 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -35,13 +36,25 @@ public class AssignUserRootDeptMultiLevelDeptStrategyImpl implements Initializin
         //第几级主管审批截止
         Integer level = superUserNode.getDeptLeaderLevel();
 
+        Boolean querySortAsc = superUserNode.getQuerySortAsc();
 
         //去获取主管
+        List<DeptDto> deptDtoList =null;
+        if(querySortAsc){
+            String deptId = MapUtil.getStr(variables,
+                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+            R<List<DeptDto>> r =
+                    BizHttpUtil.queryParentDeptListFromDeptIdToRootLevel(deptId,tenantId, level);
 
-        R<List<DeptDto>> r =
-                BizHttpUtil.queryRootDeptChildDeptListAtUntilLevel(tenantId, level);
+            deptDtoList = r.getData();
+        }else{
+            R<List<DeptDto>> r =
+                    BizHttpUtil.queryRootDeptChildDeptListAtUntilLevel(tenantId, level);
 
-        List<DeptDto> deptDtoList = r.getData();
+           deptDtoList = r.getData();
+
+        }
+
 
 
         //上级主管依次审批

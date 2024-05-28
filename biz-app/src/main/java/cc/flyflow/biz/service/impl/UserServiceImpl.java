@@ -20,6 +20,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.StringPool;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
@@ -204,6 +205,8 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
                 entity.setUserId(String.valueOf(userBizVO.getId()));
                 entity.setLabelKey(labelId.get(1));
                 entity.setLabelGroupKey(labelId.get(0));
+                entity.setQueryLabelKey(StrUtil.format("{}{}{}",entity.getLabelGroupKey(),StringPool.PIPE,
+                        entity.getLabelKey()));
 
 
                 userLabelService.save(entity);
@@ -318,6 +321,8 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
                 entity.setUserId(String.valueOf(userBizVO.getId()));
                 entity.setLabelKey(labelId.get(1));
                 entity.setLabelGroupKey(labelId.get(0));
+                entity.setQueryLabelKey(StrUtil.format("{}{}{}",entity.getLabelGroupKey(), StringPool.PIPE,
+                        entity.getLabelKey()));
 
 
                 userLabelService.save(entity);

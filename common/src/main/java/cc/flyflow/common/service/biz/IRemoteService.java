@@ -174,6 +174,14 @@ public interface IRemoteService {
     R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId,int level);
 
     /**
+     * 从指定部门id到根节点的指定层级的部门id集合
+     * @param deptId
+     * @param level
+     * @return
+     */
+    R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel(String deptId,int level);
+
+    /**
      * 从当前部门id到指定的上级部门id的所以部门id集合
      * @param deptId
      * @param targetDeptId

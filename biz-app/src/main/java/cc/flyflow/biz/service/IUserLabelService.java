@@ -5,7 +5,6 @@ import cc.flyflow.common.dto.R;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * <p>
@@ -23,13 +22,6 @@ public interface IUserLabelService extends IService<UserLabel> {
      * @return
      */
     R<List<UserLabel>> queryListByUserId(String userId);
-
-    /**
-     * 根据用户id获取角色key集合
-     * @param userId
-     * @return
-     */
-    R<Set<String>> queryKeyByUserId(String userId);
 
 
 }

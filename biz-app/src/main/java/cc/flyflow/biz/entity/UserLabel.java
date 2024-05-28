@@ -37,4 +37,9 @@ public class UserLabel extends BaseEntity {
     @Schema(description = "标签组key")
     @TableField("`label_group_key`")
     private String labelGroupKey;
+    /**
+     * 用来查询的标签key
+     */
+    @TableField("`query_label_key`")
+    private String queryLabelKey;
 }

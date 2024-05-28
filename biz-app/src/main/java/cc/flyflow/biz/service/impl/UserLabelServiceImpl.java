@@ -4,13 +4,10 @@ import cc.flyflow.biz.entity.UserLabel;
 import cc.flyflow.biz.mapper.UserLabelMapper;
 import cc.flyflow.biz.service.IUserLabelService;
 import cc.flyflow.common.dto.R;
-import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -35,20 +32,5 @@ public class UserLabelServiceImpl extends ServiceImpl<UserLabelMapper, UserLabel
         return R.success(userLabelList);
     }
 
-    /**
-     * 根据用户id获取角色key集合
-     *
-     * @param userId
-     * @return
-     */
-    @Override
-    public R<Set<String>> queryKeyByUserId(String userId) {
-        List<UserLabel> userLabelList = this.queryListByUserId(userId).getData();
-        if (CollUtil.isEmpty(userLabelList)) {
-            return R.success(CollUtil.newHashSet());
-        }
-        Set<String> keySet = userLabelList.stream().map(UserLabel::getLabelKey).collect(Collectors.toSet());
 
-        return R.success(keySet);
-    }
 }

@@ -72,19 +72,21 @@ CREATE TABLE `flyflow_user_post`  (
 -- Table structure for flyflow_user_label
 -- ----------------------------
 DROP TABLE IF EXISTS `flyflow_user_label`;
-CREATE TABLE `flyflow_user_label`  (
-                                       `id` bigint NOT NULL COMMENT 'id',
-                                       `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                       `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-                                       `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-                                       `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
-                                       `label_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '标签key',
-                                       `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                       `label_group_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '标签组key',
-                                       PRIMARY KEY (`id`) USING BTREE,
-                                       INDEX `idx_id`(`id` ASC) USING BTREE,
-                                       INDEX `idx_user_id`(`user_id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户-标签' ROW_FORMAT = DYNAMIC;
+CREATE TABLE `flyflow_user_label` (
+                                      `id` bigint NOT NULL COMMENT 'id',
+                                      `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                      `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+                                      `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+                                      `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
+                                      `label_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '标签key',
+                                      `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                      `label_group_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '标签组key',
+                                      `query_label_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '标签查询key',
+                                      PRIMARY KEY (`id`) USING BTREE,
+                                      KEY `idx_id` (`id`) USING BTREE,
+                                      KEY `idx_user_id` (`user_id`),
+                                      KEY `idx_query_label_key` (`query_label_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='用户-标签';
 
 -- ----------------------------
 -- Records of flyflow_user_label
