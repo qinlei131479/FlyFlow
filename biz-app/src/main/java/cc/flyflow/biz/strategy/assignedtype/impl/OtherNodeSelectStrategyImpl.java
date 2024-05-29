@@ -47,7 +47,7 @@ public class OtherNodeSelectStrategyImpl implements ApprovalNodeAssignedTypeStra
         }
         List<NodeUser> nodeUserDtos = JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class);
 
-        List<String> collect = nodeUserDtos.stream().map(w -> (w.getId())).collect(Collectors.toList());
+        List<String> collect = nodeUserDtos.stream().map(NodeUser::getId).collect(Collectors.toList());
         for (String uid : collect) {
             NodeUser nodeUser =
                     NodeUser.builder().id(uid).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
