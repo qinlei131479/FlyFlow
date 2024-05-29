@@ -43,7 +43,8 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
         Integer assignedType = superUserNode.getAssignedType();
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
             nodeFormatUserVoList.clear();
-            List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getExecutionId(), tenantId);
+            List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getExecutionId(),
+                    tenantId,nodeId);
 
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
 
@@ -61,10 +62,12 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
 
     }
 
-    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String executionId, String tenantId) {
+    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String executionId, String tenantId,
+                                                String nodeId) {
         List<ProcessInstanceCopy> list = processInstanceCopyService.lambdaQuery()
                 .eq(ProcessInstanceCopy::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceCopy::getExecutionId, executionId)
+                .eq(ProcessInstanceCopy::getNodeId, nodeId)
                 .eq(ProcessInstanceCopy::getTenantId, tenantId)
                 .list();
 

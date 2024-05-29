@@ -12,6 +12,21 @@ public class ThreadLocalUtil {
         threadLocal.remove();
     }
 
+    public static void put(String key,Object object) {
+        Dict dict = threadLocal.get();
+        if (dict == null) {
+            dict = new Dict();
+        }
+        dict.set(key, object);
+        threadLocal.set(dict);
+    }
+    public static Object get(String key) {
+        Dict dict = threadLocal.get();
+        if (dict == null) {
+            return null;
+        }
+       return dict.get(key);
+    }
     public static void putUserAgent(UserAgent userAgent) {
         Dict dict = threadLocal.get();
         if (dict == null) {
@@ -44,6 +59,8 @@ public class ThreadLocalUtil {
         }
         return (UserAgent) o;
     }
+
+
 
     public static String getUserAgentStr() {
         Dict dict = threadLocal.get();
