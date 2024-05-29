@@ -317,15 +317,15 @@ public interface NodeStrategy {
         IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
                 .lambdaQuery()
+                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                 .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
                 .in(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
-                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                 .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
                 .list();
 
         //处理用户评论
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
-            Set<String> taskIdList = processInstanceAssignUserRecordList.stream().map(w -> w.getTaskId()).collect(Collectors.toSet());
+            Set<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toSet());
 
             List<ProcessFormatNodeApproveDescVo> descList = new ArrayList();
 
@@ -370,8 +370,9 @@ public interface NodeStrategy {
 
         }
 
+        List<String> userIdSet = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getUserId).collect(Collectors.toList());
 
-        Set<String> userIdSet = processInstanceAssignUserRecordList.stream().map(w -> w.getUserId()).collect(Collectors.toSet());
+
         if (CollUtil.isEmpty(userIdSet) && node.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
 
             IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
@@ -388,7 +389,9 @@ public interface NodeStrategy {
             nodeFormatUserVoList.add(nodeFormatUserVo);
         }
 
-        for (String userId : userIdSet) {
+        List<String> uniqueList = cc.flyflow.common.utils.CollUtil.getUniqueList(userIdSet);
+
+        for (String userId : uniqueList) {
 
             List<ProcessInstanceAssignUserRecord> list =
                     processInstanceAssignUserRecordList.stream().filter(k -> StrUtil.equals(k.getUserId(), userId))
