@@ -340,7 +340,7 @@ public class OrgServiceImpl implements IOrgService {
 
 
         ApiStrategy apiStrategy = ApiStrategyFactory.getStrategy();
-        UserDto user = apiStrategy.getUser(userId);
+        UserDto user = apiStrategy.getUser(userId, null);
 
 
         UserDetailVO userDetailVO = BeanUtil.copyProperties(user, UserDetailVO.class);
@@ -353,7 +353,7 @@ public class OrgServiceImpl implements IOrgService {
         // userDetailVO.setDeptName(dept.getName());
 
         if (user.getParentId() != null) {
-            UserDto userDto = apiStrategy.getUser(String.valueOf(user.getParentId()));
+            UserDto userDto = apiStrategy.getUser(String.valueOf(user.getParentId()), null);
             NodeUser nodeUser = new NodeUser();
             nodeUser.setId(userDto.getId());
             nodeUser.setName(userDto.getName());

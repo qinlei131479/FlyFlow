@@ -99,7 +99,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setAuto(Convert.toBool(autoCompleteObj, false));
 
 
-        BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
+        BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto, tenantId);
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 

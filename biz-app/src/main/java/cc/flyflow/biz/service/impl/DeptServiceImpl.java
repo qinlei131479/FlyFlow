@@ -40,17 +40,21 @@ public class DeptServiceImpl extends MPJBaseServiceImpl<DeptMapper, Dept> implem
      */
     @Transactional
     @Override
-    public R create(DeptVO deptVO) {
+    public R<Long> create(DeptVO deptVO) {
 
         this.save(deptVO);
-        for (NodeUser nodeUser : deptVO.getLeaderUser()) {
-            DeptLeader deptLeader = new DeptLeader();
-            deptLeader.setDeptId(String.valueOf(deptVO.getId()));
-            deptLeader.setUserId(nodeUser.getId());
-            deptLeaderService.save(deptLeader);
+        List<NodeUser> leaderUser = deptVO.getLeaderUser();
+        if (leaderUser != null) {
+            for (NodeUser nodeUser : leaderUser) {
+                DeptLeader deptLeader = new DeptLeader();
+                deptLeader.setDeptId(String.valueOf(deptVO.getId()));
+                deptLeader.setUserId(nodeUser.getId());
+                deptLeaderService.save(deptLeader);
 
+            }
         }
-        return R.success();
+
+        return R.success(deptVO.getId());
     }
 
     @Transactional

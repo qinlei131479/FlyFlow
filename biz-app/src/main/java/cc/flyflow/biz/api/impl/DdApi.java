@@ -177,10 +177,11 @@ public class DdApi implements ApiStrategy, InitializingBean {
      * 根据用户id获取用户
      *
      * @param userId
+     * @param tenantId
      * @return
      */
     @Override
-    public UserDto getUser(String userId) {
+    public UserDto getUser(String userId, String tenantId) {
         String post = DdHttpUtil.get("/user/getUser?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<UserDto>>() {
         }).getData();
@@ -197,6 +198,17 @@ public class DdApi implements ApiStrategy, InitializingBean {
         String post = DdHttpUtil.get("/user/getChildUserIdList?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
+    }
+
+    /**
+     * 根据手机号查询租户id列表
+     *
+     * @param phone
+     * @return
+     */
+    @Override
+    public List<String> queryTenantIdListByPhone(String phone) {
+        return Collections.emptyList();
     }
 
     /**

@@ -238,7 +238,7 @@ public class FormServiceImpl implements IFormService {
         //如果是发起表单 选择当前发起流程的部门
         if (StrUtil.equals("start", taskDto.getFrom())) {
             String loginIdAsString = StpUtil.getLoginIdAsString();
-            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString, null);
             List<String> deptIdList = userDto.getDeptIdList();
 
             List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
@@ -269,7 +269,7 @@ public class FormServiceImpl implements IFormService {
                 set.put("selectStartDept", true);
 
                 String loginIdAsString = StpUtil.getLoginIdAsString();
-                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
+                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString, null);
                 List<String> deptIdList = userDto.getDeptIdList();
 
                 List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);

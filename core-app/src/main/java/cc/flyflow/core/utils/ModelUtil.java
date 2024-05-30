@@ -806,6 +806,9 @@ public class ModelUtil {
         catchEvent.setId(delayNode.getId());
         catchEvent.setName(delayNode.getNodeName());
         catchEvent.addEventDefinition(timerEventDefinition);
+        ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
+        catchEvent.addExtensionElement(extensionElement);
+
 
         return catchEvent;
     }

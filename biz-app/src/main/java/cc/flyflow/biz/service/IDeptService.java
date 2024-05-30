@@ -21,7 +21,7 @@ public interface IDeptService extends MPJBaseService<Dept> {
      * @param dept
      * @return
      */
-    R create(DeptVO deptVO);
+    R<Long> create(DeptVO deptVO);
 
     /**
      * 修改部门

@@ -202,7 +202,7 @@ public class FormUtil {
                 p.putAll(data);
             } else {
                 String userId = StpUtil.getLoginIdAsString();
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+                UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
                 NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
                 paramMap.put(ProcessInstanceConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
 

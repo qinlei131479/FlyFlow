@@ -31,8 +31,15 @@ public class Tenant extends BaseEntity {
      */
     @TableField("`admin_id`")
     private String adminId;
+    @TableField("`admin_name`")
+    private String adminName;
+
 
     @TableField("`status`")
     private Integer status;
-
+    /**
+     * 管理员手机号
+     */
+    @TableField("`admin_phone`")
+    private String adminPhone;
 }

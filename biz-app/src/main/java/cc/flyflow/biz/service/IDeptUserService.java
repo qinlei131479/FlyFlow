@@ -17,10 +17,12 @@ public interface IDeptUserService extends MPJBaseService<DeptUser> {
 
     /**
      * 查询人员所属的部门jid
+     *
      * @param userId
+     * @param tenantId
      * @return
      */
-    List<String> queryDeptIdList(String userId);
+    List<String> queryDeptIdList(String userId,String tenantId);
 
     /**
      * 批量查询人员部门id集合

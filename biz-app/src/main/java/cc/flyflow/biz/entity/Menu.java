@@ -27,8 +27,8 @@ public class Menu  extends BaseEntity {
     /**
      * 父节点ID路径
      */
-    @TableField("`tree_path`")
-    private String treePath;
+//    @TableField("`tree_path`")
+//    private String treePath;
 
     /**
      * 菜单名称

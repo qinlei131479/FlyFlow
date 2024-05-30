@@ -179,10 +179,11 @@ public class QwApi implements ApiStrategy, InitializingBean {
      * 根据用户id获取用户
      *
      * @param userId
+     * @param tenantId
      * @return
      */
     @Override
-    public UserDto getUser(String userId) {
+    public UserDto getUser(String userId, String tenantId) {
         String post = QwHttpUtil.get("/user/one?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<UserDto>>() {
         }).getData();
@@ -212,6 +213,17 @@ public class QwApi implements ApiStrategy, InitializingBean {
         String post = QwHttpUtil.post(userIdList,"/user/batchGetUser");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, UserDto>>>() {
         }).getData();
+    }
+
+    /**
+     * 根据手机号查询租户id列表
+     *
+     * @param phone
+     * @return
+     */
+    @Override
+    public List<String> queryTenantIdListByPhone(String phone) {
+        return Collections.emptyList();
     }
 
     @Override

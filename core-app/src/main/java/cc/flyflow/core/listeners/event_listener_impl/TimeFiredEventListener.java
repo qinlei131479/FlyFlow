@@ -141,7 +141,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                                     .type(MessageTypeEnum.EXPIRED_TASK.getType())
                                     .readed(false).build();
 
-                            BizHttpUtil.saveMessage(messageDto);
+                            BizHttpUtil.saveMessage(messageDto, tenantId);
                         }
 
 

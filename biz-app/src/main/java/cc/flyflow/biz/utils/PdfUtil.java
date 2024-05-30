@@ -228,7 +228,7 @@ public class PdfUtil {
         SignatureAppearance sigApp = new SignatureAppearance();
 
         String userId = StpUtil.getLoginIdAsString();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         //TODO 自行修改
         sigApp.setContact(StrUtil.format("{}@FLYFLOW", userDto.getName(), userId));

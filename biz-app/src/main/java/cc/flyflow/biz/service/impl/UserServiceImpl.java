@@ -11,14 +11,11 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
-import cc.flyflow.common.utils.AvatarUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringPool;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -29,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -68,22 +64,22 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     public void init() {
 
         //设置默认头像和密码
-        List<User> userList = this.lambdaQuery().and(w -> w.isNull(User::getPassword).or().isNull(User::getAvatarUrl)).list();
-        for (User user : userList) {
-            if (StrUtil.isBlank(user.getAvatarUrl())) {
-                File file = AvatarUtil.generateImg(user.getName());
-                IFileService fileService = SpringUtil.getBean(IFileService.class);
-                String url = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
-                file.delete();
-                user.setAvatarUrl(url);
-            }
-            if (StrUtil.isBlank(user.getPassword())) {
-                user.setPassword(SecureUtil.md5("123456"));
-            }
-
-            this.updateById(user);
-
-        }
+//        List<User> userList = this.lambdaQuery().and(w -> w.isNull(User::getPassword).or().isNull(User::getAvatarUrl)).list();
+//        for (User user : userList) {
+//            if (StrUtil.isBlank(user.getAvatarUrl())) {
+//                File file = AvatarUtil.generateImg(user.getName());
+//                IFileService fileService = SpringUtil.getBean(IFileService.class);
+//                String url = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
+//                file.delete();
+//                user.setAvatarUrl(url);
+//            }
+//            if (StrUtil.isBlank(user.getPassword())) {
+//                user.setPassword(SecureUtil.md5("123456"));
+//            }
+//
+//            this.updateById(user);
+//
+//        }
         //设置默认密码
 
     }
@@ -125,9 +121,12 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
     @Override
     public R createUser(UserBizVO userBizVO) {
 
-
+        String tenantId = userBizVO.getTenantId();
         String phone = userBizVO.getPhone();
-        Long count = this.lambdaQuery().eq(User::getPhone, phone).count();
+        Long count = this.lambdaQuery()
+                .eq(User::getPhone, phone)
+                .eq(StrUtil.isNotBlank(tenantId), User::getTenantId, tenantId)
+                .count();
         if (count > 0) {
             return R.fail(StrUtil.format("手机号[{}]已注册", phone));
         }
@@ -147,69 +146,83 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
             DeptUser deptUser = new DeptUser();
             deptUser.setUserId(String.valueOf(userBizVO.getId()));
             deptUser.setDeptId(s);
+            deptUser.setTenantId(tenantId);
             deptUserService.save(deptUser);
         }
 
         //额外的字段
         Map<String, Object> fieldData = userBizVO.getFieldData();
-        List<UserField> userFieldList = userFieldService.lambdaQuery().list();
-        for (UserField userField : userFieldList) {
-            String key = userField.getKey();
-            String str = MapUtil.getStr(fieldData, key);
-            if (StrUtil.isBlank(str)) {
-                continue;
+        List<UserField> userFieldList = userFieldService.lambdaQuery()
+                .eq(StrUtil.isNotBlank(tenantId), UserField::getTenantId, tenantId)
+                .list();
+        if (CollUtil.isNotEmpty(userFieldList)) {
+
+            for (UserField userField : userFieldList) {
+                String key = userField.getKey();
+                String str = MapUtil.getStr(fieldData, key);
+                if (StrUtil.isBlank(str)) {
+                    continue;
+                }
+
+                if (StrUtil.equals(userField.getType(), FormTypeEnum.MULTI_SELECT.getType())) {
+                    List list = MapUtil.get(fieldData, key, List.class);
+                    str = JsonUtil.toJSONString(list);
+                }
+                UserFieldData userFieldData = new UserFieldData();
+
+                userFieldData.setUserId(userBizVO.getId());
+
+                userFieldData.setData(str);
+                userFieldData.setKey(key);
+                userFieldData.setTenantId(tenantId);
+                userFieldDataService.save(userFieldData);
+
             }
-
-            if (StrUtil.equals(userField.getType(), FormTypeEnum.MULTI_SELECT.getType())) {
-                List list = MapUtil.get(fieldData, key, List.class);
-                str = JsonUtil.toJSONString(list);
-            }
-            UserFieldData userFieldData = new UserFieldData();
-
-            userFieldData.setUserId(userBizVO.getId());
-
-            userFieldData.setData(str);
-            userFieldData.setKey(key);
-            userFieldDataService.save(userFieldData);
-
         }
 
         //保存角色
         List<String> roleIds = userBizVO.getRoleIds();
-        for (String roleId : roleIds) {
-            UserRole entity = new UserRole();
+        if (CollUtil.isNotEmpty(roleIds)) {
 
-            entity.setUserId(String.valueOf(userBizVO.getId()));
-            entity.setRoleId(roleId);
+            for (String roleId : roleIds) {
+                UserRole entity = new UserRole();
 
-            userRoleService.save(entity);
+                entity.setUserId(String.valueOf(userBizVO.getId()));
+                entity.setRoleId(roleId);
+                entity.setTenantId(tenantId);
+                userRoleService.save(entity);
 
+            }
         }
-
         //保存岗位
         List<String> postIds = userBizVO.getPostIds();
-        for (String postId : postIds) {
-            UserPost entity = new UserPost();
+        if (CollUtil.isNotEmpty(postIds)) {
+            for (String postId : postIds) {
+                UserPost entity = new UserPost();
 
-            entity.setUserId(String.valueOf(userBizVO.getId()));
-            entity.setPostId(postId);
+                entity.setUserId(String.valueOf(userBizVO.getId()));
+                entity.setPostId(postId);
+                entity.setTenantId(tenantId);
+                userPostService.save(entity);
 
-            userPostService.save(entity);
-
+            }
         }
         //处理标签
         List<List<String>> labelIds = userBizVO.getLabelIds();
-        if(CollUtil.isNotEmpty(labelIds)){
-            for (List<String> labelId : labelIds) {
-                UserLabel entity = new UserLabel();
-                entity.setUserId(String.valueOf(userBizVO.getId()));
-                entity.setLabelKey(labelId.get(1));
-                entity.setLabelGroupKey(labelId.get(0));
-                entity.setQueryLabelKey(StrUtil.format("{}{}{}",entity.getLabelGroupKey(),StringPool.PIPE,
-                        entity.getLabelKey()));
+        if (CollUtil.isNotEmpty(labelIds)) {
 
+            if (CollUtil.isNotEmpty(labelIds)) {
+                for (List<String> labelId : labelIds) {
+                    UserLabel entity = new UserLabel();
+                    entity.setUserId(String.valueOf(userBizVO.getId()));
+                    entity.setLabelKey(labelId.get(1));
+                    entity.setLabelGroupKey(labelId.get(0));
+                    entity.setQueryLabelKey(StrUtil.format("{}{}{}", entity.getLabelGroupKey(), StringPool.PIPE,
+                            entity.getLabelKey()));
 
-                userLabelService.save(entity);
+                    entity.setTenantId(tenantId);
+                    userLabelService.save(entity);
+                }
             }
         }
         return R.success();
@@ -284,7 +297,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
         }
         //先删除用户角色
-        userRoleService.lambdaUpdate().eq(UserRole::getUserId,userId).remove();
+        userRoleService.lambdaUpdate().eq(UserRole::getUserId, userId).remove();
 
 
         //保存角色
@@ -299,7 +312,7 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
         }
 
-        userPostService.lambdaUpdate().eq(UserPost::getUserId,userId).remove();
+        userPostService.lambdaUpdate().eq(UserPost::getUserId, userId).remove();
 
         //保存岗位
         List<String> postIds = userBizVO.getPostIds();
@@ -313,15 +326,15 @@ public class UserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implem
 
         }
         //处理标签
-        userLabelService.lambdaUpdate().eq(UserLabel::getUserId,userId).remove();
+        userLabelService.lambdaUpdate().eq(UserLabel::getUserId, userId).remove();
         List<List<String>> labelIds = userBizVO.getLabelIds();
-        if(CollUtil.isNotEmpty(labelIds)){
+        if (CollUtil.isNotEmpty(labelIds)) {
             for (List<String> labelId : labelIds) {
                 UserLabel entity = new UserLabel();
                 entity.setUserId(String.valueOf(userBizVO.getId()));
                 entity.setLabelKey(labelId.get(1));
                 entity.setLabelGroupKey(labelId.get(0));
-                entity.setQueryLabelKey(StrUtil.format("{}{}{}",entity.getLabelGroupKey(), StringPool.PIPE,
+                entity.setQueryLabelKey(StrUtil.format("{}{}{}", entity.getLabelGroupKey(), StringPool.PIPE,
                         entity.getLabelKey()));
 
 

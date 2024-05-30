@@ -69,7 +69,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
         processInstanceParamDto.setFlowId(flowId);
         processInstanceParamDto.setParamMap(variables);
         processInstanceParamDto.setTenantId(tenantId);
-        BizHttpUtil.processEndEvent(processInstanceParamDto);
+        BizHttpUtil.processEndEvent(processInstanceParamDto, tenantId);
         {
 
             {

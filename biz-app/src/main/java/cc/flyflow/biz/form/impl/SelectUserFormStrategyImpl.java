@@ -260,7 +260,7 @@ public class SelectUserFormStrategyImpl implements InitializingBean, FormStrateg
         Boolean defaultRoot = formItemVOProps.getDefaultRoot();
         if (defaultRoot != null && defaultRoot) {
             //处理默认值
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString(), null);
             NodeUser nodeUserDto = new NodeUser();
             nodeUserDto.setId(String.valueOf(user.getId()));
             nodeUserDto.setName(user.getName());

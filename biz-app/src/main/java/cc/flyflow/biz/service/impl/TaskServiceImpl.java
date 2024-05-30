@@ -126,7 +126,7 @@ public class TaskServiceImpl implements ITaskService {
     public R completeTask(TaskParamDto taskParamDto) {
         String userId = StpUtil.getLoginIdAsString();
         taskParamDto.setUserId(String.valueOf(userId));
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
         taskParamDto.setUserName(userDto.getName());
 
         //判断任务是否是合同 如果是合同 不能提交
@@ -278,7 +278,7 @@ public class TaskServiceImpl implements ITaskService {
             byte[] certContent = null;
 
             if (CollUtil.isEmpty(userCertList)) {
-                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
                 String subject = "C=CN,ST=山东,L=青岛,O=飞驰工作流 CA,OU=技术部,CN=FLYFLOW@" + userDto.getName();
 
@@ -472,7 +472,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         taskParamDto.setUserId(StpUtil.getLoginIdAsString());
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(taskParamDto.getTargetUserId());
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(taskParamDto.getTargetUserId(), null);
         taskParamDto.setTargetUserName(user.getName());
 
         R r = CoreHttpUtil.delegateTask(taskParamDto);
@@ -522,7 +522,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R setAssignee(TaskParamDto taskParamDto) {
         taskParamDto.setUserId(StpUtil.getLoginIdAsString());
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(taskParamDto.getTargetUserId());
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(taskParamDto.getTargetUserId(), null);
         taskParamDto.setTargetUserName(user.getName());
         R r = CoreHttpUtil.setAssignee(taskParamDto);
         if (!r.isOk()) {
@@ -724,7 +724,7 @@ public class TaskServiceImpl implements ITaskService {
         //当前的任务id
         String currentUserId = StpUtil.getLoginIdAsString();
 
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
 
         taskParamDto.setUserId(currentUserId);
         taskParamDto.setUserName(userDto.getName());
@@ -831,7 +831,7 @@ public class TaskServiceImpl implements ITaskService {
     public R setAssigneeByAdmin(AdminHandOverDto adminHandOverDto) {
         String userId = StpUtil.getLoginIdAsString();
 
-        UserDto u = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto u = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         adminHandOverDto.setCurrentUserId(userId);
         adminHandOverDto.setCurrentUserName(u.getName());

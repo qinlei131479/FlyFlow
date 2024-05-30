@@ -73,7 +73,7 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
         processInstanceParamDto.setFlowId(flowId);
         processInstanceParamDto.setParamMap(variables);
         processInstanceParamDto.setTenantId(tenantId);
-        BizHttpUtil.processEndEvent(processInstanceParamDto);
+        BizHttpUtil.processEndEvent(processInstanceParamDto, tenantId);
         {
 
             {

@@ -164,10 +164,11 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      * 根据用户id获取用户
      *
      * @param userId
+     * @param tenantId
      * @return
      */
     @Override
-    public UserDto getUser(String userId) {
+    public UserDto getUser(String userId, String tenantId) {
         String post = ApiHttpUtil.post(Dict.create().set("userId", userId), "userById");
         return JsonUtil.parseObject(post, UserDto.class);
     }
@@ -193,6 +194,17 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
         String post = ApiHttpUtil.post(Dict.create().set("userIdList", userIdList), "userByIdList");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<Map<String,UserDto>>());
+    }
+
+    /**
+     * 根据手机号查询租户id列表
+     *
+     * @param phone
+     * @return
+     */
+    @Override
+    public List<String> queryTenantIdListByPhone(String phone) {
+        return Collections.emptyList();
     }
 
     /**

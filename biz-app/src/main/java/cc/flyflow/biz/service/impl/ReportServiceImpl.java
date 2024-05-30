@@ -153,7 +153,7 @@ public class ReportServiceImpl implements IReportService {
             String userId = row.getString("user_id");
             dict.set("createTime", DateUtil.formatDateTime(createTime));
             dict.set("finishTime", DateUtil.formatDateTime(finishTime));
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
             dict.set("startUserName", user.getName());
             records.add(dict);
             index++;
@@ -558,7 +558,7 @@ public class ReportServiceImpl implements IReportService {
             for (DataRow row : rows) {
                 String userId = row.getString("user_id");
                 Date createTime = row.getDate("create_time");
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+                UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
                 Integer status = row.getInt("status");
                 Integer result = row.getInt("result");

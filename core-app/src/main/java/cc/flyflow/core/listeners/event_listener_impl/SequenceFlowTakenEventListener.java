@@ -80,7 +80,7 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
             processInstanceNodeRecordParamDto.setNodeName(node.getNodeName());
             processInstanceNodeRecordParamDto.setExecutionId(executionId);
             processInstanceNodeRecordParamDto.setTenantId(tenantId);
-            BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto);
+            BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto, tenantId);
         }
         {
 
@@ -93,7 +93,7 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
 //            processNodeRecordParamDto.setNodeType(nodeDto.getType());
             processInstanceNodeRecordParamDto.setNodeName(node.getNodeName());
             processInstanceNodeRecordParamDto.setTenantId(tenantId);
-            BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
+            BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
         }
     }
 

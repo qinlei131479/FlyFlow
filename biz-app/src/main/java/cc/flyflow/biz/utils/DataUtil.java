@@ -103,7 +103,7 @@ public class DataUtil {
      */
     public static String getUserParentLeaderIdAtFixLevel(String userId, int level, int circleNum) {
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
         if (user == null) {
             return null;
         }
@@ -121,7 +121,7 @@ public class DataUtil {
 
         Set<String> list = new LinkedHashSet<>();
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
         if (user == null) {
             return list;
         }

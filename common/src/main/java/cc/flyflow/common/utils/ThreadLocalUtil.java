@@ -8,6 +8,7 @@ public class ThreadLocalUtil {
 
     private static ThreadLocal<Dict> threadLocal = new ThreadLocal<>();
 
+
     public static void clear(){
         threadLocal.remove();
     }

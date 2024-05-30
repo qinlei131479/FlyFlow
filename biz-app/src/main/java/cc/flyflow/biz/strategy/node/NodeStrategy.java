@@ -424,7 +424,7 @@ public interface NodeStrategy {
             return null;
         }
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         if (user == null) {
             return null;

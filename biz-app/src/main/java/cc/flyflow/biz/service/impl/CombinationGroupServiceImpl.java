@@ -323,7 +323,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         String userId = StpUtil.getLoginIdAsString();
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         List<FormGroupVo> formGroupVos = new LinkedList<>();
 
@@ -503,7 +503,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
 
         String userId = StpUtil.getLoginIdAsString();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
         //删除报表
        // DbUtil.dropTable(uniqueId);
 
@@ -605,7 +605,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 if(CollUtil.isNotEmpty(taskAssign)){
                     String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
 
-                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
+                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
                     if (taskAssign.size() == 1) {
                         record.setTaskAssignShow(userDto1.getName());
                     } else {
@@ -708,7 +708,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         ).collect(Collectors.toSet());
                         if(CollUtil.isNotEmpty(taskAssign)){
                             String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                            UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
+                            UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
                             if (taskAssign.size() == 1) {
                                 record.setTaskAssignShow(userDto1.getName());
                             } else {
@@ -783,7 +783,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<ProcessInstanceRecordVO> processInstanceRecordVOList = BeanUtil.copyToList(records, ProcessInstanceRecordVO.class);
 
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         for (ProcessInstanceRecordVO record : processInstanceRecordVOList) {
 
@@ -829,7 +829,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     if(CollUtil.isNotEmpty(taskAssign)){
                         String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
 
-                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
+                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
                         if (taskAssign.size() == 1) {
                             record.setTaskAssignShow(userDto1.getName());
                         } else {
@@ -933,7 +933,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         //正则处理人
                         Set<String> taskAssign = taskDtoList.stream().map(TaskDto::getAssign).collect(Collectors.toSet());
                         String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId);
+                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
                         if (taskAssign.size() == 1) {
                             record.setTaskAssignShow(userDto1.getName());
                         } else {

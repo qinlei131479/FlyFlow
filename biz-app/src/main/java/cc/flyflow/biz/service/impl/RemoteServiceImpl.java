@@ -111,7 +111,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
         String userId = processInstanceRecord.getUserId();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         if (StrUtil.equals(MessageTypeEnum.TODO_TASK.getType(), messageDto.getType())) {
 
@@ -320,7 +320,7 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<Map<String, Object>> queryUserAllInfo(String userId) {
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId));
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId), null);
 
 
         Map<String, Object> map = BeanUtil.beanToMap(user, "id", "name", "deptId", "parentId"
@@ -662,6 +662,7 @@ public class RemoteServiceImpl implements IRemoteService {
         String processInstanceId = processInstanceRecordParamDto.getProcessInstanceId();
 
         ProcessGroup processGroup = processGroupService.getById(process.getGroupId());
+
 
         entity.setName(process.getName());
         entity.setLogo(process.getLogo());

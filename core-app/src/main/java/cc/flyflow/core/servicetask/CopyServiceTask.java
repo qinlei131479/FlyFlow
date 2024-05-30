@@ -67,7 +67,7 @@ public class CopyServiceTask implements JavaDelegate {
                 processInstanceCopyDto.setUserIdList((userIdList));
                 processInstanceCopyDto.setTenantId(tenantId);
                 processInstanceCopyDto.setExecutionId(execution.getId());
-                BizHttpUtil.saveCC(processInstanceCopyDto);
+                BizHttpUtil.saveCC(processInstanceCopyDto,tenantId );
             }
 
 

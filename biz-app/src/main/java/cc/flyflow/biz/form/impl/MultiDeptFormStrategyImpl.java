@@ -246,7 +246,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
         Boolean defaultRoot = formItemVOProps.getDefaultRoot();
         if (defaultRoot != null && defaultRoot) {
             //处理默认值
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString());
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(StpUtil.getLoginIdAsString(), null);
             List<String> deptIdList = user.getDeptIdList();
             List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
             List<NodeUser> nodeUserList = new ArrayList<>();

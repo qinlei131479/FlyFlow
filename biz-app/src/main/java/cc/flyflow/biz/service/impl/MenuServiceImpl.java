@@ -25,6 +25,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +44,28 @@ import java.util.stream.Collectors;
 public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implements IMenuService {
     @Resource
     private IRoleMenuService roleMenuService;
+
+    @PostConstruct
+    public void init() {
+
+//        IMenuTemplateService service = SpringUtil.getBean(IMenuTemplateService.class);
+//        List<MenuTemplate> list = service.lambdaQuery().list();
+//        for (MenuTemplate menuTemplate : list) {
+//            Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
+//            menu.setTenantId("1");
+//            this.save(menu);
+//
+//            RoleMenu entity = new RoleMenu();
+//            entity.setRoleId("ADMIN");
+//            entity.setMenuId(menu.getId());
+//            entity.setTenantId("1");
+//
+//
+//            roleMenuService.save(entity);
+//        }
+
+
+    }
 
     /**
      * 路由列表
@@ -186,12 +209,11 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
         }
         if(menu.getType()==MenuTypeEnum.EXTLINK.getValue().intValue()){
             menu.setComponent(null);
-
         }
 
 
-        String treePath = generateMenuTreePath(menu.getParentId());
-        menu.setTreePath(treePath);
+//        String treePath = generateMenuTreePath(menu.getParentId());
+//        menu.setTreePath(treePath);
         this.save(menu);
         return R.success();
     }
@@ -203,14 +225,14 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
      */
     private String generateMenuTreePath(Long parentId) {
         String treePath = null;
-        if (SystemConstants.ROOT_NODE_ID.equals(parentId)) {
-            treePath = String.valueOf(parentId);
-        } else {
-            Menu parent = this.getById(parentId);
-            if (parent != null) {
-                treePath = parent.getTreePath() + "," + parent.getId();
-            }
-        }
+//        if (SystemConstants.ROOT_NODE_ID.equals(parentId)) {
+//            treePath = String.valueOf(parentId);
+//        } else {
+//            Menu parent = this.getById(parentId);
+//            if (parent != null) {
+//                treePath = parent.getTreePath() + "," + parent.getId();
+//            }
+//        }
         return treePath;
     }
     /**
@@ -266,8 +288,8 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
 
         Menu menu = BeanUtil.copyProperties(menuVO, Menu.class, "type");
         menu.setType(menuVO.getType().getValue());
-        String treePath = generateMenuTreePath(menu.getParentId());
-        menu.setTreePath(treePath);
+//        String treePath = generateMenuTreePath(menu.getParentId());
+//        menu.setTreePath(treePath);
         this.updateById(menu);
         return R.success();
     }

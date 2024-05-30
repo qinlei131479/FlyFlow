@@ -14,6 +14,7 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
@@ -74,13 +75,15 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
     @Transactional
     @Override
     public R create(RoleDto roleDto) {
+        String tenantId = roleDto.getTenantId();
         String key = roleDto.getId();
-        Long count = this.lambdaQuery().eq(Role::getKey, key).count();
+        Long count =
+                this.lambdaQuery().eq(Role::getKey, key).eq(StrUtil.isNotBlank(tenantId),Role::getTenantId,tenantId).count();
         if (count > 0) {
             return R.fail("角色编码已存在");
         }
         String name = roleDto.getName();
-        count = this.lambdaQuery().eq(Role::getName, name).count();
+        count = this.lambdaQuery().eq(Role::getName, name).eq(StrUtil.isNotBlank(tenantId),Role::getTenantId,tenantId).count();
         if (count > 0) {
             return R.fail("角色名字已存在");
         }
@@ -88,6 +91,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
         role.setName(name);
         role.setKey(key);
         role.setStatus(roleDto.getStatus());
+        role.setTenantId(tenantId);
         role.setUserId(Long.valueOf(StpUtil.getLoginIdAsString()));
         this.save(role);
         return R.success();

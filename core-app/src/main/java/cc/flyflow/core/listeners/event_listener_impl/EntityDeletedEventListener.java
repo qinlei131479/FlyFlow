@@ -124,7 +124,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
                     processInstanceNodeRecordParamDto.setNodeId(activityId);
                     processInstanceNodeRecordParamDto.setNodeName(activityName);
                     processInstanceNodeRecordParamDto.setTenantId(tenantId);
-                    BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
+                    BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
                 }
             }
         }
@@ -170,7 +170,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
             processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
 
-            BizHttpUtil.taskEndEvent(processInstanceAssignUserRecordParamDto);
+            BizHttpUtil.taskEndEvent(processInstanceAssignUserRecordParamDto, tenantId);
 
             log.info("实体删除了：{}", JsonUtil.toJSONString(processInstanceAssignUserRecordParamDto));
 

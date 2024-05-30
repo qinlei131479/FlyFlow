@@ -2,11 +2,13 @@ package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.security.captcha.EasyCaptchaService;
 import cc.flyflow.biz.service.ILoginService;
+import cc.flyflow.biz.service.IUserBizService;
 import cc.flyflow.biz.vo.CaptchaResult;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.config.NotWriteLogAnno;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.TenantDto;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -14,6 +16,7 @@ import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -29,7 +32,21 @@ public class LoginController {
     private ILoginService loginService;
 
     @Resource
+    private IUserBizService userBizService;
+
+    @Resource
     private EasyCaptchaService captchaService;
+
+    /**
+     * 根据手机号查询租户列表
+     *
+     * @param phone
+     * @return
+     */
+    @GetMapping("queryTenantListByPhone")
+    public R<List<TenantDto>> queryTenantListByPhone(String phone) {
+        return userBizService.queryTenantListByPhone(phone);
+    }
 
     /**
      * 获取验证码
@@ -142,9 +159,6 @@ public class LoginController {
     public R getLoginParam(@RequestBody Map<String, Object> paramMap) {
         return loginService.getLoginParam(paramMap);
     }
-
-
-
 
 
 }

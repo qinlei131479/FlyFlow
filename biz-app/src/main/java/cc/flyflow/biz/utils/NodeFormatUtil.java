@@ -143,7 +143,7 @@ public class NodeFormatUtil {
 
                 for (ProcessInstanceRecord processInstanceRecord : subProcessList) {
 
-                    UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
+                    UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), null);
 
                     NodeShowVo.SubProcessShowVo v = new NodeShowVo.SubProcessShowVo();
                     v.setProcessInstanceId(processInstanceRecord.getProcessInstanceId());

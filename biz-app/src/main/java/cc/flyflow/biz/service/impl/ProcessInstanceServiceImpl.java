@@ -130,7 +130,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         String userId = StpUtil.getLoginIdAsString();
 
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
 
         processInstanceParamDto.setStartUserId(String.valueOf(userId));
@@ -449,7 +449,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //流程配置
 
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), null);
 
 
         record.setFormData(null);
@@ -626,7 +626,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         List records = new ArrayList();
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), null);
         //DeptDto dept = ApiStrategyFactory.getStrategy().getDept(user.getDeptId());
         List<DeptDto> deptList =
                 ApiStrategyFactory.getStrategy().getDeptList(CollUtil.newArrayList(processInstanceRecord.getMainDeptId()));
@@ -875,7 +875,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
         String userId = StpUtil.getLoginIdAsString();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
 
         ProcessInstanceParamDto processInstanceParamDto = new ProcessInstanceParamDto();
@@ -952,7 +952,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
         String loginIdAsString = StpUtil.getLoginIdAsString();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString, null);
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, taskParamDto.getProcessInstanceId())

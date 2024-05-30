@@ -7,30 +7,45 @@ import cc.flyflow.common.dto.third.UserFieldDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
 import java.util.List;
 import java.util.Map;
 
+import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.DEFAULT_TENANT_ID;
+
 public class BizHttpUtil {
 
 
-
-
-
-
+    private static boolean addTenantIdToThreadLocal(String tenantId) {
+        String s = TenantUtil.get();
+        if (StrUtil.equals(s, DEFAULT_TENANT_ID) && StrUtil.isNotBlank(tenantId)) {
+            TenantUtil.put(tenantId);
+            return true;
+        }
+        return false;
+    }
 
 
     /**
      * 节点开始事件
      *
      * @param nodeRecordParamDto
+     * @param tenantId
      */
-    public static void startNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.startNodeEvent(nodeRecordParamDto);
-        HttpUtil.checkResult(r);
+    public static void startNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.startNodeEvent(nodeRecordParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
 
@@ -38,22 +53,38 @@ public class BizHttpUtil {
      * 节点结束事件
      *
      * @param nodeRecordParamDto
+     * @param tenantId
      */
-    public static void endNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.endNodeEvent(nodeRecordParamDto);
-        HttpUtil.checkResult(r);
+    public static void endNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.endNodeEvent(nodeRecordParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
      * 节点取消事件
      *
      * @param nodeRecordParamDto
+     * @param tenantId
      */
-    public static void cancelNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto) {
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.cancelNodeEvent(nodeRecordParamDto);
-        HttpUtil.checkResult(r);
+    public static void cancelNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.cancelNodeEvent(nodeRecordParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
@@ -63,10 +94,16 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static List<DeptDto> queryDeptList(List<String> deptIdList, String tenantId) {
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R<List<DeptDto>> listR = remoteService.queryDeptList(deptIdList);
-        return listR.getData();
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R<List<DeptDto>> listR = remoteService.queryDeptList(deptIdList);
+            return listR.getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
 
@@ -77,59 +114,95 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static List<String> querySubProcessInstanceIdByExecutionId(String executionId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-
-        R<List<String>> listR = remoteService.querySubProcessInstanceIdByExecutionId(executionId);
-        return listR.getData();
+            R<List<String>> listR = remoteService.querySubProcessInstanceIdByExecutionId(executionId);
+            return listR.getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
      * 保存消息
      *
      * @param messageDto
+     * @param tenantId
      */
-    public static void saveMessage(MessageDto messageDto) {
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.saveMessage(messageDto);
-        HttpUtil.checkResult(r);
+    public static void saveMessage(MessageDto messageDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.saveMessage(messageDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
      * 流程结束事件
      *
      * @param processInstanceParamDto
+     * @param tenantId
      */
-    public static void processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.processEndEvent(processInstanceParamDto);
-        HttpUtil.checkResult(r);
+    public static void processEndEvent(ProcessInstanceParamDto processInstanceParamDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.processEndEvent(processInstanceParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
      * 变量更新事件
      *
      * @param processInstanceVariableDto
+     * @param tenantId
      */
-    public static void variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
+    public static void variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
 
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.variableUpdatedEvent(processInstanceVariableDto);
-        HttpUtil.checkResult(r);
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.variableUpdatedEvent(processInstanceVariableDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
      * 流程开始事件
      *
      * @param processInstanceParamDto
+     * @param tenantId
      */
-    public static void processStartEvent(ProcessInstanceRecordParamDto processInstanceParamDto) {
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.processStartEvent(processInstanceParamDto);
-        HttpUtil.checkResult(r);
+    public static void processStartEvent(ProcessInstanceRecordParamDto processInstanceParamDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.processStartEvent(processInstanceParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
@@ -139,21 +212,34 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList, String tenantId) {
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        return remoteService.queryUserIdListByRoleIdList(roleIdList);
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            return remoteService.queryUserIdListByRoleIdList(roleIdList);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
      * 根据岗位id集合查询用户id集合
+     *
      * @param postIdList
      * @param tenantId
      * @return
      */
     public static R<List<String>> queryUserIdListByPostIdList(List<String> postIdList, String tenantId) {
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        return remoteService.queryUserIdListByPostIdList(postIdList);
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            return remoteService.queryUserIdListByPostIdList(postIdList);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
@@ -170,16 +256,22 @@ public class BizHttpUtil {
                                                   List<String> postIdList,
                                                   List<List<String>> labelIdList,
                                                   String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            UserQueryDto userQueryDto = new UserQueryDto();
+            userQueryDto.setDeptIdList(deptIdList);
+            userQueryDto.setRoleIdList(roleIdList);
+            userQueryDto.setPostIdList(postIdList);
+            userQueryDto.setLabelIdList(labelIdList);
 
-        UserQueryDto userQueryDto = new UserQueryDto();
-        userQueryDto.setDeptIdList(deptIdList);
-        userQueryDto.setRoleIdList(roleIdList);
-        userQueryDto.setPostIdList(postIdList);
-        userQueryDto.setLabelIdList(labelIdList);
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryUserIdList(userQueryDto);
+            return remoteService.queryUserIdList(userQueryDto);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
@@ -189,10 +281,16 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static List<String> loadRoleIdListByUserId(String userId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.loadRoleIdListByUserId(userId).getData();
+            return remoteService.loadRoleIdListByUserId(userId).getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -203,11 +301,18 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList, String tenantId) {
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        return remoteService.queryUserIdListByDepIdList(deptIdList);
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            return remoteService.queryUserIdListByDepIdList(deptIdList);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
+
     /**
      * 根据标签id集合查询所有的用户id集合
      *
@@ -215,9 +320,15 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<List<String>> queryUserIdListByLabelIdList(List<List<String>> labelIdList, String tenantId) {
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        return remoteService.queryUserIdListByLabelIdList(labelIdList);
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            return remoteService.queryUserIdListByLabelIdList(labelIdList);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -228,11 +339,16 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<List<DeptDto>> queryParentDeptList(String deptId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryParentDeptList(deptId);
-
+            return remoteService.queryParentDeptList(deptId);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
@@ -241,26 +357,40 @@ public class BizHttpUtil {
      * @param deptId
      * @param tenantId
      */
-    public static R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId, String tenantId,int level) {
+    public static R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId, String tenantId, int level) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryParentDeptListAtFixLevel(deptId,level);
+            return remoteService.queryParentDeptListAtFixLevel(deptId, level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
+
     /**
      * 查询一直到指定层级的上级部门
      *
      * @param deptId
      * @param tenantId
      */
-    public static R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId, String tenantId,int level) {
+    public static R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId, String tenantId, int level) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryParentDeptListAtUntilLevel(deptId,level);
+            return remoteService.queryParentDeptListAtUntilLevel(deptId, level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
+
     /**
      * 查询一直到指定部门的上级部门
      *
@@ -269,11 +399,16 @@ public class BizHttpUtil {
      */
     public static R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId, String tenantId,
                                                                        String targetDeptId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryParentDeptListAtUntilFixDeptId(deptId,targetDeptId);
-
+            return remoteService.queryParentDeptListAtUntilFixDeptId(deptId, targetDeptId);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
@@ -281,12 +416,17 @@ public class BizHttpUtil {
      *
      * @param tenantId
      */
-    public static R<List<DeptDto>> queryRootDeptChildDeptListAtFixLevel( String tenantId,int level) {
+    public static R<List<DeptDto>> queryRootDeptChildDeptListAtFixLevel(String tenantId, int level) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryRootDeptChildDeptListAtFixLevel(level);
-
+            return remoteService.queryRootDeptChildDeptListAtFixLevel(level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
 
@@ -295,11 +435,17 @@ public class BizHttpUtil {
      *
      * @param tenantId
      */
-    public static R<List<DeptDto>> queryChildDeptListAtFixLevel( String deptId,String tenantId,int level) {
+    public static R<List<DeptDto>> queryChildDeptListAtFixLevel(String deptId, String tenantId, int level) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryChildDeptListAtFixLevel(deptId,level);
+            return remoteService.queryChildDeptListAtFixLevel(deptId, level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -308,23 +454,36 @@ public class BizHttpUtil {
      *
      * @param tenantId
      */
-    public static R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel( String tenantId,int level) {
+    public static R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel(String tenantId, int level) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryRootDeptChildDeptListAtUntilLevel(level);
+            return remoteService.queryRootDeptChildDeptListAtUntilLevel(level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
+
     /**
      * 从当前部门id到指定的上级部门id的所以部门id集合
      *
      * @param tenantId
      */
-    public static R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel( String deptId,String tenantId,int level) {
+    public static R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel(String deptId, String tenantId, int level) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryParentDeptListFromDeptIdToRootLevel(deptId,level);
+            return remoteService.queryParentDeptListFromDeptIdToRootLevel(deptId, level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -333,11 +492,17 @@ public class BizHttpUtil {
      *
      * @param tenantId
      */
-    public static R<List<DeptDto>> queryChildDeptListAtUntilLevel(String deptId, String tenantId,int level) {
+    public static R<List<DeptDto>> queryChildDeptListAtUntilLevel(String deptId, String tenantId, int level) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryChildDeptListAtUntilLevel(deptId,level);
+            return remoteService.queryChildDeptListAtUntilLevel(deptId, level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -348,11 +513,16 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<Map<String, List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.batchQueryChildDeptList(deptIdList);
-
+            return remoteService.batchQueryChildDeptList(deptIdList);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -364,11 +534,17 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<String> queryProcessAdmin(String flowId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-
-        return remoteService.queryProcessAdmin(flowId);
+            return remoteService.queryProcessAdmin(flowId);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -379,11 +555,17 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<FlowSettingDto> queryProcessSetting(String flowId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-
-        return remoteService.queryProcessSetting(flowId,tenantId);
+            return remoteService.queryProcessSetting(flowId, tenantId);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -394,11 +576,17 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<ProcessDto> queryProcess(String flowId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-
-        return remoteService.queryProcess(flowId);
+            return remoteService.queryProcess(flowId);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -412,10 +600,16 @@ public class BizHttpUtil {
      */
     public static R<String> queryNodeOriData(String flowId, String nodeId, String tenantId) {
 
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.getNodeData(flowId, nodeId);
+            return remoteService.getNodeData(flowId, nodeId);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
@@ -427,71 +621,105 @@ public class BizHttpUtil {
      */
     public static R<Map<String, Object>> queryUserInfo(String userId, String tenantId) {
 
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-
-        return remoteService.queryUserAllInfo(userId);
+            return remoteService.queryUserAllInfo(userId);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
+
     /**
-     *  查询用户指定层级的上级
+     * 查询用户指定层级的上级
      *
      * @param userId
      * @param tenantId
      * @return
      */
-    public static R<String> queryParentLeaderIdAtFixLevel(String userId,int level, String tenantId) {
+    public static R<String> queryParentLeaderIdAtFixLevel(String userId, int level, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-
-        return remoteService.queryParentLeaderIdAtFixLevel(userId,level);
+            return remoteService.queryParentLeaderIdAtFixLevel(userId, level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
+
     /**
-     *  查询用户到指定层级的所有上级
+     * 查询用户到指定层级的所有上级
      *
      * @param userId
      * @param tenantId
      * @return
      */
-    public static R<List<String>> queryParentLeaderIdUntilFixLevel(String userId,int level, String tenantId) {
+    public static R<List<String>> queryParentLeaderIdUntilFixLevel(String userId, int level, String tenantId) {
+
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-
-        return remoteService.queryParentLeaderIdUntilFixLevel(userId,level);
+            return remoteService.queryParentLeaderIdUntilFixLevel(userId, level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
+
     /**
-     *  查询用户指定层级的下级
+     * 查询用户指定层级的下级
      *
      * @param userId
      * @param tenantId
      * @return
      */
-    public static R<List<String>> queryChildIdListAtFixLevel(String userId,int level, String tenantId) {
+    public static R<List<String>> queryChildIdListAtFixLevel(String userId, int level, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-
-        return remoteService.queryChildIdListAtFixLevel(userId,level);
+            return remoteService.queryChildIdListAtFixLevel(userId, level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
+
     /**
-     *  查询用户到指定层级的所有下级
+     * 查询用户到指定层级的所有下级
      *
      * @param userId
      * @param tenantId
      * @return
      */
-    public static R<List<String>> queryChildIdListUntilFixLevel(String userId,int level, String tenantId) {
+    public static R<List<String>> queryChildIdListUntilFixLevel(String userId, int level, String tenantId) {
+
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-
-        return remoteService.queryChildIdListUntilFixLevel(userId,level);
+            return remoteService.queryChildIdListUntilFixLevel(userId, level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
@@ -501,22 +729,36 @@ public class BizHttpUtil {
      */
     public static R<List<UserFieldDto>> queryUseField(String tenantId) {
 
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-        return remoteService.queryUseField();
+            return remoteService.queryUseField();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
      * 节点开始指派用户了
      *
      * @param processInstanceAssignUserRecordParamDto
+     * @param tenantId
      * @return
      */
-    public static void createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.createTaskEvent(processInstanceAssignUserRecordParamDto);
-        HttpUtil.checkResult(r);
+    public static void createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto,String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.createTaskEvent(processInstanceAssignUserRecordParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
 
@@ -524,29 +766,43 @@ public class BizHttpUtil {
      * 任务完成事件
      *
      * @param processInstanceAssignUserRecordParamDto
+     * @param tenantId
      * @return
      */
-    public static void taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+    public static void taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto,String tenantId) {
 
-
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
-        HttpUtil.checkResult(r);
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
      * 任务结束事件
      *
      * @param processInstanceAssignUserRecordParamDto
+     * @param tenantId
      * @return
      */
-    public static void taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+    public static void taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto,
+                                    String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
 
-
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.taskEndEvent(processInstanceAssignUserRecordParamDto);
-        HttpUtil.checkResult(r);
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.taskEndEvent(processInstanceAssignUserRecordParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
 
@@ -554,12 +810,20 @@ public class BizHttpUtil {
      * 保存抄送数据
      *
      * @param processCopyDto
+     * @param tenantId
      * @return
      */
-    public static void saveCC(ProcessInstanceCopyDto processCopyDto) {
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.saveCC(processCopyDto);
-        HttpUtil.checkResult(r);
+    public static void saveCC(ProcessInstanceCopyDto processCopyDto,String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.saveCC(processCopyDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
 
     }
 
@@ -567,12 +831,20 @@ public class BizHttpUtil {
      * 保存节点原始数据
      *
      * @param processNodeDataDto
+     * @param tenantId
      * @return
      */
-    public static void saveNodeOriData(ProcessNodeDataDto processNodeDataDto) {
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.saveNodeData(processNodeDataDto);
-        HttpUtil.checkResult(r);
+    public static void saveNodeOriData(ProcessNodeDataDto processNodeDataDto,String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.saveNodeData(processNodeDataDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
 
@@ -580,12 +852,20 @@ public class BizHttpUtil {
      * 保存执行信息
      *
      * @param processInstanceExecutionDto
+     * @param tenantId
      * @return
      */
-    public static void saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto) {
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R r = remoteService.saveExecution(processInstanceExecutionDto);
-        HttpUtil.checkResult(r);
+    public static void saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto,String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.saveExecution(processInstanceExecutionDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
 

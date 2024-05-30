@@ -1,6 +1,7 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.MenuTemplate;
+import cc.flyflow.common.dto.R;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
@@ -13,5 +14,12 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IMenuTemplateService extends IService<MenuTemplate> {
 
+    /**
+     * 复制新租户的菜单
+     * @param roleId
+     * @param tenantId
+     * @return
+     */
+    R copyNewTenantMenu(String roleId,String tenantId);
 
 }

@@ -2,6 +2,7 @@ package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.mapper.UserMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
@@ -55,6 +56,8 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private IDeptService deptService;
     @Resource
     private IUserService userService;
+    @Resource
+    private UserMapper userMapper;
     @Resource
     private IDeptUserService deptUserService;
 
@@ -296,16 +299,18 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      * 根据用户id获取用户
      *
      * @param userId
+     * @param tenantId
      * @return
      */
     @Override
-    public UserDto getUser(String userId) {
-        User user = userService.getById(userId);
+    public UserDto getUser(String userId, String tenantId) {
+        User user = userService.lambdaQuery().eq(User::getId,userId).eq(StrUtil.isNotBlank(tenantId),User::getTenantId,
+                tenantId).one();
         if (user == null) {
             return null;
         }
         UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
-        userDto.setDeptIdList(deptUserService.queryDeptIdList(userId));
+        userDto.setDeptIdList(deptUserService.queryDeptIdList(userId, tenantId));
         return userDto;
     }
 
@@ -346,6 +351,18 @@ public class LocalApi implements ApiStrategy, InitializingBean {
             map.put(String.valueOf(user.getId()),userDto);
         }
         return map;
+    }
+
+    /**
+     * 根据手机号查询租户id列表
+     *
+     * @param phone
+     * @return
+     */
+    @Override
+    public List<String> queryTenantIdListByPhone(String phone) {
+
+        return userMapper.queryTenantListByPhone(phone);
     }
 
     /**

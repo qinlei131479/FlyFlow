@@ -2,6 +2,9 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.TenantDto;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,7 +16,12 @@ import cc.flyflow.common.dto.R;
  */
 public interface IUserBizService  {
 
-
+    /**
+     * 根据手机号查询租户列表
+     * @param phone
+     * @return
+     */
+    R<List<TenantDto>> queryTenantListByPhone(String phone);
 
     /**
      * 获取当前用户详细信息

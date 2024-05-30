@@ -118,9 +118,10 @@ public interface ApiStrategy {
      * 根据用户id获取用户
      *
      * @param userId
+     * @param tenantId
      * @return
      */
-    UserDto getUser(String userId);
+    UserDto getUser(String userId,String tenantId);
 
     /**
      * 查询子级的用户id
@@ -136,6 +137,12 @@ public interface ApiStrategy {
      */
     Map<String,UserDto> batchGetUser(Set<String> userIdList);
 
+    /**
+     * 根据手机号查询租户id列表
+     * @param phone
+     * @return
+     */
+    List<String> queryTenantIdListByPhone(String phone);
 
     /**
      * 批量获取部门集合

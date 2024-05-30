@@ -24,11 +24,6 @@ public class MenuTemplate extends BaseEntity {
     @TableField("`parent_id`")
     private Long parentId;
 
-    /**
-     * 父节点ID路径
-     */
-    @TableField("`tree_path`")
-    private String treePath;
 
     /**
      * 菜单名称
