@@ -4,9 +4,12 @@ import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.biz.service.ITenantService;
 import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.constants.StatusEnum;
-import cc.flyflow.common.exception.BusinessException;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.exception.ResultCode;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
+import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -17,6 +20,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.PrintWriter;
 
 /**
  * 租户拦截器
@@ -45,7 +49,13 @@ public class TenantInterceptor implements WebMvcConfigurer {
                                     .eq(Tenant::getStatus, StatusEnum.ENABLE.getValue())
                                     .count();
                             if (count <= 0) {
-                                throw new BusinessException("租户被禁用，请联系管理员");
+
+                                R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getMsg());
+                                fail.setCode(ResultCode.TENANT_FORBIDDEN.getCode());
+                                fail.setTraceId(TLogContext.getTraceId());
+                                PrintWriter writer = response.getWriter();
+                                writer.append(JsonUtil.toJSONString(fail));
+                                return false;
                             }
 
 
