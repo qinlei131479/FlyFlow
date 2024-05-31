@@ -1,10 +1,10 @@
 package cc.flyflow.web.controller;
 
+import cc.flyflow.biz.local.service.ILocalRoleService;
 import cc.flyflow.biz.service.IRoleBizService;
-import cc.flyflow.biz.service.IRoleService;
+import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.RoleDto;
 import lombok.SneakyThrows;
 import org.springframework.validation.annotation.Validated;
@@ -22,7 +22,9 @@ public class RoleController {
 
 
     @Resource
-    private IRoleService roleService;
+    private ILocalRoleService localRoleService;
+    @Resource
+    private IRoleMenuService roleMenuService;
 
     @Resource
     private IRoleBizService roleBizService;
@@ -34,7 +36,7 @@ public class RoleController {
      */
     @PostMapping("create")
     public Object create(@Validated(value= ValidGroup.Crud.Create.class) @RequestBody RoleDto role){
-        return roleService.create(role);
+        return localRoleService.create(role);
     }
     /**
      * 修改角色
@@ -43,7 +45,7 @@ public class RoleController {
      */
     @PutMapping("edit")
     public Object edit(@RequestBody RoleDto roleDto){
-        return roleService.edit(roleDto);
+        return localRoleService.edit(roleDto);
     }
 
 
@@ -57,7 +59,7 @@ public class RoleController {
     @DeleteMapping("delete")
     public Object delete(@RequestBody RoleDto role) {
 
-        return roleService.delete(role);
+        return localRoleService.delete(role);
 
     }
     /**
@@ -68,7 +70,7 @@ public class RoleController {
      */
     @GetMapping("getRoleMenuIds")
     R<List<Long>> getRoleMenuIds(String roleId){
-        return roleService.getRoleMenuIds(roleId);
+        return roleMenuService.getRoleMenuIds(roleId);
     }
 
     /**
@@ -82,7 +84,7 @@ public class RoleController {
             @PathVariable String roleId,
             @RequestBody List<Long> menuIds
     ) {
-      return roleService.updateRoleMenus(roleId,menuIds);
+      return roleMenuService.updateRoleMenus(roleId,menuIds);
 
     }
     /**
@@ -92,7 +94,7 @@ public class RoleController {
      */
     @GetMapping("getDetail")
     public Object getDetail(long id){
-        return roleService.getById(id);
+        return localRoleService.getById(id);
     }
 
 
@@ -108,15 +110,7 @@ public class RoleController {
         return roleBizService.queryAll();
     }
 
-    /**
-     * 保存角色用户
-     * @param pageDto
-     * @return
-     */
-    @PostMapping("saveUserList")
-    public Object saveUserList(@RequestBody List<NodeUser> nodeUserDtoList, String  id){
-        return roleBizService.saveUserList(nodeUserDtoList,id);
-    }
+
 
 
 }

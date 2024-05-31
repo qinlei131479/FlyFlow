@@ -56,6 +56,8 @@ public class TenantInterceptor implements WebMvcConfigurer {
                                     "/login/getLoginUrl",
                                     "/login/captcha",
                                     "/doc.html",
+                                    "/koTime",
+                                    "/koTime/*",
                                     "/swagger-resources"
                             )) {
                                 log.warn("http请求头未找到租户id:{}", servletPath);

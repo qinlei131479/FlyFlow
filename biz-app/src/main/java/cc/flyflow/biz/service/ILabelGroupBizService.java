@@ -1,9 +1,6 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.NodeUser;
-
-import java.util.List;
 
 /**
  * <p>
@@ -27,13 +24,6 @@ public interface ILabelGroupBizService {
 
 
 
-    /**
-     * 保存岗位用户
-     * @param nodeUserDtoList
-     * @param id
-     * @return
-     */
-    R saveUserList(List<NodeUser> nodeUserDtoList, String id);
 
 
 }

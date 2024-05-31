@@ -27,13 +27,5 @@ public interface IPostBizService {
 
 
 
-    /**
-     * 保存岗位用户
-     * @param nodeUserDtoList
-     * @param id
-     * @return
-     */
-    R saveUserList(List<NodeUser> nodeUserDtoList, String id);
-
 
 }

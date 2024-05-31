@@ -1,17 +1,15 @@
 package cc.flyflow.web.controller;
 
+import cc.flyflow.biz.local.service.ILocalPostService;
 import cc.flyflow.biz.service.IPostBizService;
-import cc.flyflow.biz.service.IPostService;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.PostDto;
 import lombok.SneakyThrows;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * 岗位
@@ -22,7 +20,7 @@ public class PostController {
 
 
     @Resource
-    private IPostService postService;
+    private ILocalPostService postService;
 
     @Resource
     private IPostBizService postBizService;
@@ -84,15 +82,6 @@ public class PostController {
         return postBizService.queryAll();
     }
 
-    /**
-     * 保存角色用户
-     * @param
-     * @return
-     */
-    @PostMapping("saveUserList")
-    public Object saveUserList(@RequestBody List<NodeUser> nodeUserDtoList, String  id){
-        return postBizService.saveUserList(nodeUserDtoList,id);
-    }
 
 
 }

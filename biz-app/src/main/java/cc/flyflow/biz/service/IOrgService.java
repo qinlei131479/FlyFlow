@@ -1,7 +1,5 @@
 package cc.flyflow.biz.service;
 
-import cc.flyflow.biz.entity.Dept;
-import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.vo.OrgDataVo;
 import cc.flyflow.biz.vo.OrgSelectShowVo;
 import cc.flyflow.common.dto.R;
@@ -42,13 +40,6 @@ public interface IOrgService {
 
 
     /**
-     * 删除部门
-     *
-     * @param dept
-     * @return
-     */
-    R delete(Dept dept);
-    /**
      * 获取用户信息
      *
      * @param userId
@@ -57,11 +48,5 @@ public interface IOrgService {
     R getUserDetail(String userId);
 
 
-    /**
-     * 用户离职
-     * @param user
-     * @return
-     */
-    R delete(User user);
 
 }

@@ -1,6 +1,6 @@
 package cc.flyflow.web.controller;
 
-import cc.flyflow.biz.service.IUserFieldService;
+import cc.flyflow.biz.local.service.ILocalUserFieldService;
 import cc.flyflow.biz.vo.UserFieldParamVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.UserFieldDto;
@@ -25,7 +25,7 @@ import java.util.List;
 @RequestMapping(value = {"userField"})
 public class UserFieldController {
     @Resource
-    private IUserFieldService userFieldService;
+    private ILocalUserFieldService userFieldService;
 
 
     /**

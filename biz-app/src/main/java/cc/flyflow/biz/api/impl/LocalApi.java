@@ -2,7 +2,8 @@ package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.mapper.UserMapper;
+import cc.flyflow.biz.local.service.*;
+import cc.flyflow.biz.local.mapper.UserMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
@@ -32,44 +33,44 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private ICombinationGroupService combinationGroupService;
 
     @Resource
-    private IUserRoleService userRoleService;
+    private ILocalUserRoleService userRoleService;
 
     @Resource
-    private IUserPostService userPostService;
+    private ILocalUserPostService userPostService;
 
     @Resource
-    private IUserLabelService userLabelService;
+    private ILocalUserLabelService userLabelService;
 
     @Resource
-    private IUserFieldService userFieldService;
+    private ILocalUserFieldService userFieldService;
     @Resource
-    private IUserFieldDataService userFieldDataService;
+    private ILocalUserFieldDataService userFieldDataService;
 
     @Resource
-    private IDeptLeaderService deptLeaderService;
+    private ILocalDeptLeaderService deptLeaderService;
 
     @Resource
-    private IRoleService roleService;
+    private ILocalRoleService localRoleService;
     @Resource
-    private IPostService postService;
+    private ILocalPostService localPostService;
     @Resource
-    private IDeptService deptService;
+    private ILocalDeptService localDeptService;
     @Resource
-    private IUserService userService;
+    private ILocalUserService localUserService;
     @Resource
     private UserMapper userMapper;
     @Resource
-    private IDeptUserService deptUserService;
+    private ILocalDeptUserService deptUserService;
 
     @Value("${login.captcha}")
     private Boolean captcha;
 
 
     @Resource
-    private ILabelGroupService labelGroupService;
+    private ILocalLabelGroupService labelGroupService;
 
     @Resource
-    private ILabelService labelService;
+    private ILocalLabelService labelService;
 
     /**
      * 获取部门的根节点id
@@ -94,7 +95,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     public String loginWeb(String password, String account) {
         String pwd = SecureUtil.md5(password);
 
-        User u = userService.lambdaQuery()
+        User u = localUserService.lambdaQuery()
                 .eq(User::getPhone, account)
                 .eq(User::getPassword, pwd)
                 .eq(User::getStatus, StatusEnum.ENABLE.getValue())
@@ -115,7 +116,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
-        return userService.queryLocalList(userQueryDto);
+        return localUserService.queryLocalList(userQueryDto);
     }
 
     /**
@@ -180,7 +181,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<RoleDto> loadAllRole() {
-        List<Role> roleList = roleService.lambdaQuery().list();
+        List<Role> roleList = localRoleService.lambdaQuery().list();
 
 
         List<RoleDto> roleDtoList = new ArrayList<>();
@@ -203,7 +204,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<PostDto> loadAllPost() {
-        List<Post> postList = postService.lambdaQuery().list();
+        List<Post> postList = localPostService.lambdaQuery().list();
 
 
         List<PostDto> postDtoList = new ArrayList<>();
@@ -260,7 +261,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> loadAllDept(String parentDeptId) {
-        List<Dept> deptList = deptService.lambdaQuery()
+        List<Dept> deptList = localDeptService.lambdaQuery()
                 .eq(parentDeptId != null, Dept::getParentId, parentDeptId)
                 .list();
         List<DeptDto> deptDtoList = new ArrayList<>();
@@ -288,7 +289,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
                 .leftJoin(DeptUser.class, DeptUser::getUserId, User::getId)
 
                 .eq(DeptUser::getDeptId, deptId);
-        List<User> userList = userService.selectJoinList(User.class, lambdaQueryWrapper);
+        List<User> userList = localUserService.selectJoinList(User.class, lambdaQueryWrapper);
 
 
         return BeanUtil.copyToList(userList, UserDto.class);
@@ -304,7 +305,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public UserDto getUser(String userId, String tenantId) {
-        User user = userService.lambdaQuery().eq(User::getId,userId).eq(StrUtil.isNotBlank(tenantId),User::getTenantId,
+        User user = localUserService.lambdaQuery().eq(User::getId,userId).eq(StrUtil.isNotBlank(tenantId),User::getTenantId,
                 tenantId).one();
         if (user == null) {
             return null;
@@ -322,7 +323,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> getChildUserIdList(String userId) {
-        List<User> list = userService.lambdaQuery().eq(User::getParentId, userId).list();
+        List<User> list = localUserService.lambdaQuery().eq(User::getParentId, userId).list();
         return list.stream().map(w->String.valueOf(w.getId())).collect(Collectors.toList());
     }
 
@@ -341,7 +342,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         //查询数据库  key是用户id
         Map<String, List<String>> m = deptUserService.queryDeptIdList(CollUtil.newArrayList(userIdList));
 
-        List<User> list = userService.lambdaQuery().in(User::getId, userIdList).list();
+        List<User> list = localUserService.lambdaQuery().in(User::getId, userIdList).list();
 
         Map<String, UserDto> map=new HashMap<>();
 
@@ -375,7 +376,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     public List<DeptDto> getDeptList(List<String> deptIdList) {
 
 
-        List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId, deptIdList).list();
+        List<Dept> deptList = localDeptService.lambdaQuery().in(Dept::getId, deptIdList).list();
 
         List<DeptDto> deptDtoList = BeanUtil.copyToList(deptList, DeptDto.class);
 
@@ -392,7 +393,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
     @Override
     public List<UserDto> searchUser(String name) {
-        List<User> userList = userService.lambdaQuery().and(k ->
+        List<User> userList = localUserService.lambdaQuery().and(k ->
                 k.like(User::getPinyin, name)
                         .or(w -> w.like(User::getPy, name))
                         .or(w -> w.like(User::getName, name))

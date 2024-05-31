@@ -2,6 +2,7 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.utils.AvatarUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
@@ -140,5 +141,19 @@ public class FileServiceImpl implements IFileService {
 
 
         return R.success(urlList);
+    }
+
+    /**
+     * 生成名字头像 返回url地址
+     *
+     * @param name 名字
+     * @return
+     */
+    @Override
+    public R<String> generateUserNameAvatar(String name) {
+        File file = AvatarUtil.generateImg(name);
+        String url = save(FileUtil.readBytes(file), file.getName()).getData();
+        file.delete();
+        return R.success(url);
     }
 }

@@ -1,8 +1,8 @@
 package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.entity.Dept;
-import cc.flyflow.biz.service.IDeptService;
-import cc.flyflow.biz.service.IOrgService;
+import cc.flyflow.biz.local.service.ILocalDeptService;
+import cc.flyflow.biz.local.service.ILocalOrgService;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.dto.R;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,14 +16,11 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping(value = {"dept"})
 public class DeptController {
-
     @Autowired
-    private IDeptService deptService;
+    private ILocalDeptService deptService;
 
     @Resource
-    private IOrgService orgService;
-
-
+    private ILocalOrgService orgService;
 
 
 
@@ -61,6 +58,5 @@ public class DeptController {
     public R delete(@RequestBody Dept dept){
         return orgService.delete(dept);
     }
-
 
 }

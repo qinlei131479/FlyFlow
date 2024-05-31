@@ -1,7 +1,7 @@
 package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.service.ILabelGroupBizService;
-import cc.flyflow.biz.service.ILabelGroupService;
+import cc.flyflow.biz.local.service.ILocalLabelGroupService;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.LabelGroupDto;
@@ -23,7 +23,7 @@ public class LabelGroupController {
 
 
     @Resource
-    private ILabelGroupService labelGroupService;
+    private ILocalLabelGroupService labelGroupService;
 
 
 

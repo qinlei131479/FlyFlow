@@ -5,6 +5,7 @@ import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
+import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.vo.FormGroupVo;
@@ -52,10 +53,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     private IProcessGroupService processGroupService;
 
     @Resource
-    private IUserService userService;
+    private ILocalUserService userService;
 
-    @Resource
-    private IDeptUserService deptUserService;
     @Resource
     private IProcessMainService processMainService;
 

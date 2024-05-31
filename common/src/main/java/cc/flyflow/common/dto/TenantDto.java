@@ -11,11 +11,12 @@ import java.util.Date;
  * @description: TODO
  * @date 2024/5/30 9:36
  */
-@Data
 @Schema(description = ": TODO")
+@Data
 public class TenantDto {
 
 
+    @Schema(hidden = true)
     private Long id;
     /**
      * 租户id
@@ -43,7 +44,13 @@ public class TenantDto {
     /**
      * 管理员手机号
      */
+    @Schema(description = "管理员手机号")
     private String adminPhone;
+    /**
+     * 管理员密码
+     */
+    @Schema(description = "管理员密码")
+    private String adminPassword;
 
 
     @Schema(hidden = true)

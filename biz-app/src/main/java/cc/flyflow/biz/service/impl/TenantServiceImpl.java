@@ -2,6 +2,9 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Tenant;
+import cc.flyflow.biz.local.service.ILocalDeptService;
+import cc.flyflow.biz.local.service.ILocalUserService;
+import cc.flyflow.biz.local.service.ILocalRoleService;
 import cc.flyflow.biz.mapper.TenantMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.vo.DeptVO;
@@ -15,6 +18,7 @@ import cc.flyflow.common.dto.third.RoleDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -34,14 +38,12 @@ import java.util.List;
 @Service
 public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> implements ITenantService {
 
-    @Resource
-    private IUserService userService;
 
     @Resource
-    private IDeptService deptService;
+    private ILocalDeptService deptService;
 
     @Resource
-    private IRoleService roleService;
+    private ILocalRoleService roleService;
 
 
     @Resource
@@ -114,9 +116,12 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
         entity.setPhone(tenantDto.getAdminPhone());
         entity.setStatus(StatusEnum.ENABLE.getValue());
         entity.setTenantId(tenantId);
+        entity.setPassword(tenantDto.getAdminPassword());
 
 
-        userService.createUser(entity);
+        ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
+
+        localUserService.createUser(entity);
 
         Tenant tenant = BeanUtil.copyProperties(tenantDto, Tenant.class);
         tenant.setTenantId(tenantId);
