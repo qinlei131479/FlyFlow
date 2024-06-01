@@ -3,6 +3,9 @@ package cc.flyflow.biz.service;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.flow.FormItemVO;
+
+import java.util.List;
 
 /**
  * 流程实例进程
@@ -115,6 +118,18 @@ public interface IProcessInstanceService  {
      */
     R queryTaskListInProgress(String processInstanceId);
 
+    /**
+     * 查询流程实例变量
+     * @param processInstanceId
+     * @return
+     */
+    R<List<FormItemVO>> queryFormValue(String processInstanceId);
 
+    /**
+     * 修改流程变量
+     * @param taskParamDto
+     * @return
+     */
+    R editFormValue(TaskParamDto taskParamDto);
 
 }

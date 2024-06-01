@@ -1015,5 +1015,39 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         return listR;
     }
 
+    /**
+     * 查询流程实例变量
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Override
+    public R<List<FormItemVO>> queryFormValue(String processInstanceId) {
 
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
+                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                .one();
+        String flowId = processInstanceRecord.getFlowId();
+        Process process = processService.getByFlowId(flowId);
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+        Map<String, Object> map = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+        for (FormItemVO formItemVO : formItemVOS) {
+            formItemVO.getProps().setValue(map.get(formItemVO.getId()));
+        }
+
+        return R.success(formItemVOS);
+    }
+
+    /**
+     * 修改流程变量
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R editFormValue(TaskParamDto taskParamDto) {
+        R r = CoreHttpUtil.editFormValue(taskParamDto);
+        return r;
+    }
 }

@@ -1,9 +1,6 @@
 package cc.flyflow.common.service.core;
 
-import cc.flyflow.common.dto.IndexPageStatistics;
-import cc.flyflow.common.dto.ProcessInstanceParamDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.VariableQueryParamDto;
+import cc.flyflow.common.dto.*;
 
 import java.util.Map;
 
@@ -38,4 +35,11 @@ public interface IProcessInstanceService {
      * @return
      */
     R<Map<String, Object>> queryVariables(VariableQueryParamDto paramDto);
+
+    /**
+     * 修改流程变量
+     * @param taskParamDto
+     * @return
+     */
+    R editFormValue(TaskParamDto taskParamDto);
 }

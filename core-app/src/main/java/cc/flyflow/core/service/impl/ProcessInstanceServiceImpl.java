@@ -1,9 +1,6 @@
 package cc.flyflow.core.service.impl;
 
-import cc.flyflow.common.dto.IndexPageStatistics;
-import cc.flyflow.common.dto.ProcessInstanceParamDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.VariableQueryParamDto;
+import cc.flyflow.common.dto.*;
 import cc.flyflow.common.service.core.IProcessInstanceService;
 import cc.flyflow.common.utils.TenantUtil;
 import org.flowable.engine.HistoryService;
@@ -113,5 +110,23 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
         return R.success(variables);
+    }
+
+    /**
+     * 修改流程变量
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R editFormValue(TaskParamDto taskParamDto) {
+        String processInstanceId = taskParamDto.getProcessInstanceId();
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
+        if (runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count() > 0) {
+            runtimeService.setVariables(processInstanceId, paramMap);
+        } else {
+           return R.fail("流程已结束，不能修改表单");
+        }
+        return R.success();
     }
 }

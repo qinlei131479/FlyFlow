@@ -191,7 +191,6 @@ INSERT INTO `flyflow_role_menu` VALUES (1796746736957825026, 'ROOT', '1c4c899639
 INSERT INTO `flyflow_role_menu` VALUES (1796746737020739586, 'ROOT', 'daf54935aca5400aa8582f1e6dd9c8b5', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737083654146, 'ROOT', 'a8a25b842a164e1886bc70bc2a6aee06', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737146568706, 'ROOT', '6976632333664fefaaf96faa5151cc5a', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
-INSERT INTO `flyflow_role_menu` VALUES (1796746737209483266, 'ROOT', 'aedf78ffca9345a0b9c4ca7031358eb2', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737276592130, 'ROOT', '065e772414ca4d79af29128e35ee7ec0', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737339506689, 'ROOT', '1c8bfba8eb7c41c4a7a3e52c02be6173', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737406615554, 'ROOT', 'bd7490f33c7748a29ff651a20b204345', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
@@ -809,7 +808,6 @@ INSERT INTO `flyflow_menu_template` VALUES (88, 2, '重置密码', 4, '', NULL, 
 INSERT INTO `flyflow_menu_template` VALUES (89, 0, '流程管理', 2, '/flow', 'Layout', NULL, 'daf54935aca5400aa8582f1e6dd9c8b5', 1, 1, 'multi_level', NULL, '2023-06-09 23:33:13', '2024-06-01 11:30:44', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (90, 89, '流程列表', 1, '/flow/list', 'flyflow/views/flow/list', NULL, 'a8a25b842a164e1886bc70bc2a6aee06', 1, 3, 'menu', '', '2023-06-09 23:35:14', '2024-06-01 11:30:44', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (91, 89, '流程组', 1, '/flow/group', 'flyflow/views/flow/group', NULL, '6976632333664fefaaf96faa5151cc5a', 1, 1, 'redis', NULL, '2023-06-09 23:37:38', '2024-06-01 11:30:44', 0, NULL, 1);
-INSERT INTO `flyflow_menu_template` VALUES (94, 89, '创建流程', 1, '/flow/create', 'flyflow/views/flow/create', NULL, 'aedf78ffca9345a0b9c4ca7031358eb2', 1, 2, 'tree', NULL, '2023-06-11 12:57:28', '2024-06-01 11:30:44', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (95, 0, '任务管理', 2, '/task', 'Layout', NULL, '065e772414ca4d79af29128e35ee7ec0', 1, 1, 'number', '', '2023-06-17 23:14:09', '2024-06-01 11:30:44', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (96, 95, '待办任务', 1, '/task/pending', 'flyflow/views/task/pending', NULL, '1c8bfba8eb7c41c4a7a3e52c02be6173', 1, 1, 'edit', NULL, '2023-06-18 15:01:34', '2024-06-01 11:30:44', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (97, 95, '我的发起', 1, '/task/started', 'flyflow/views/task/started', NULL, 'bd7490f33c7748a29ff651a20b204345', 1, 2, 'menu', NULL, '2023-06-18 22:07:38', '2024-06-01 11:30:44', 0, NULL, 1);
@@ -895,7 +893,6 @@ INSERT INTO `flyflow_menu` VALUES (1796746735800197145, 1796746735800197123, '�
 INSERT INTO `flyflow_menu` VALUES (1796746735800197146, 0, '流程管理', 2, '/flow', 'Layout', NULL, 'daf54935aca5400aa8582f1e6dd9c8b5', 1, 1, 'multi_level', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197147, 1796746735800197146, '流程列表', 1, '/flow/list', 'flyflow/views/flow/list', NULL, 'a8a25b842a164e1886bc70bc2a6aee06', 1, 3, 'menu', '', '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197148, 1796746735800197146, '流程组', 1, '/flow/group', 'flyflow/views/flow/group', NULL, '6976632333664fefaaf96faa5151cc5a', 1, 1, 'redis', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
-INSERT INTO `flyflow_menu` VALUES (1796746735800197149, 1796746735800197146, '创建流程', 1, '/flow/create', 'flyflow/views/flow/create', NULL, 'aedf78ffca9345a0b9c4ca7031358eb2', 1, 2, 'tree', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197150, 0, '任务管理', 2, '/task', 'Layout', NULL, '065e772414ca4d79af29128e35ee7ec0', 1, 1, 'number', '', '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197151, 1796746735800197150, '待办任务', 1, '/task/pending', 'flyflow/views/task/pending', NULL, '1c8bfba8eb7c41c4a7a3e52c02be6173', 1, 1, 'edit', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197152, 1796746735800197150, '我的发起', 1, '/task/started', 'flyflow/views/task/started', NULL, 'bd7490f33c7748a29ff651a20b204345', 1, 2, 'menu', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
