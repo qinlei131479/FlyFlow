@@ -7,6 +7,7 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
@@ -1031,10 +1032,18 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Process process = processService.getByFlowId(flowId);
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
-        Map<String, Object> map = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+        Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
         for (FormItemVO formItemVO : formItemVOS) {
             formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.EDIT);
-            formItemVO.getProps().setValue(map.get(formItemVO.getId()));
+
+            FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+            //处理选项
+            strategy.handleSelectOptions(formItemVO,paramMap,flowId,processInstanceId);
+            //处理表单值
+            strategy.handFormValue(formItemVO,paramMap);
+
+            //处理表单空值显示
+            strategy.handleFormBlankValue(formItemVO,paramMap);
         }
 
         return R.success(formItemVOS);
