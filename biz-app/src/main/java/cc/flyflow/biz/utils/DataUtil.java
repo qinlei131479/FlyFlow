@@ -1,7 +1,7 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.entity.Menu;
+import cc.flyflow.biz.entity.MenuTemplate;
 import cc.flyflow.common.dto.third.UserDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -78,16 +78,16 @@ public class DataUtil {
      * @param allMenuList
      * @return 返回包括自己在内的所有子级菜单
      */
-    public static List<Menu> selectChildrenByMenu(long menuId, List<Menu> allMenuList) {
-        List<Menu> list = new ArrayList<>();
+    public static List<MenuTemplate> selectChildrenByMenu(long menuId, List<MenuTemplate> allMenuList) {
+        List<MenuTemplate> list = new ArrayList<>();
         list.add(allMenuList.stream().filter(w -> w.getId().longValue() == menuId).findFirst().get());
 
-        List<Menu> collect = allMenuList.stream().filter(w -> w.getParentId().longValue() == menuId).collect(Collectors.toList());
+        List<MenuTemplate> collect = allMenuList.stream().filter(w -> w.getParentId().longValue() == menuId).collect(Collectors.toList());
         if (CollUtil.isEmpty(collect)) {
             return list;
         }
-        for (Menu dept : collect) {
-            List<Menu> depts = selectChildrenByMenu(dept.getId(), allMenuList);
+        for (MenuTemplate dept : collect) {
+            List<MenuTemplate> depts = selectChildrenByMenu(dept.getId(), allMenuList);
             list.addAll(depts);
         }
         return list;

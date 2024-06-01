@@ -28,6 +28,6 @@ public class RoleMenu  extends BaseEntity {
      * 菜单ID
      */
     @TableField("`menu_id`")
-    private Long menuId;
+    private String menuId;
 
 }

@@ -9,7 +9,7 @@ import java.util.List;
  * @description: TODO
  * @date 2024/5/29 10:10
  */
-public class CollUtil {
+public class FlowCollUtil {
 
     public static List<String> getUniqueList(List<String> list){
         List<String> dataList=new ArrayList<>();

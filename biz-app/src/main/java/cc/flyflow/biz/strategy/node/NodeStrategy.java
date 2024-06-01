@@ -30,6 +30,7 @@ import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.DateUtil;
+import cc.flyflow.common.utils.FlowCollUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -389,7 +390,7 @@ public interface NodeStrategy {
             nodeFormatUserVoList.add(nodeFormatUserVo);
         }
 
-        List<String> uniqueList = cc.flyflow.common.utils.CollUtil.getUniqueList(userIdSet);
+        List<String> uniqueList = FlowCollUtil.getUniqueList(userIdSet);
 
         for (String userId : uniqueList) {
 

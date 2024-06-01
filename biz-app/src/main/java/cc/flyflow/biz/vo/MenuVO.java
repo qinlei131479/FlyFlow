@@ -14,6 +14,7 @@ public class MenuVO {
     private Long parentId;
 
     private String name;
+    private String uniqueId;
 
     private MenuTypeEnum type;
 

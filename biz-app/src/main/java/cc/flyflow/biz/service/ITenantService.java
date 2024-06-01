@@ -19,6 +19,11 @@ public interface ITenantService extends IService<Tenant> {
      * @return
      */
     R<PageResultDto<TenantDto>> queryList(cc.flyflow.common.dto.PageDto pageDto);
+    /**
+     * 将所有的最新菜单同步到所有的租户
+     * @return
+     */
+    R syncMenuToAllTenant();
 
     /**
      * 创建租户

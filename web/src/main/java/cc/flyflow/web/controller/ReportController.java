@@ -2,6 +2,7 @@ package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.service.IReportService;
 import cc.flyflow.common.dto.R;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +28,7 @@ public class ReportController {
      * @param param
      * @return
      */
-
+    @SaCheckPermission({"flow:report"})
     @Operation(summary = "查询数据列表", description = "查询数据列表")
     @PostMapping("queryDataList")
     public R queryDataList(@RequestBody Map param) {
@@ -40,6 +41,7 @@ public class ReportController {
      * @param param
      * @return
      */
+    @SaCheckPermission({"flow:report"})
     @Operation(summary = "导出数据列表", description = "导出数据列表")
     @PostMapping("exportDataList")
     public R exportDataList(@RequestBody Map param) {
@@ -52,7 +54,7 @@ public class ReportController {
      * @param flowId 流程id
      * @return
      */
-
+    @SaCheckPermission({"flow:report"})
     @Operation(summary = "查询表头", description = "查询表头")
     @GetMapping("queryHeaderList")
     public R queryHeaderList(String flowId) {
@@ -66,6 +68,7 @@ public class ReportController {
      * @return
      */
 
+    @SaCheckPermission({"flow:report"})
     @Operation(summary = "查询可以显示的查询条件", description = "查询可以显示的查询条件")
     @GetMapping("queryConditionList")
     public R queryConditionList(String flowId) {

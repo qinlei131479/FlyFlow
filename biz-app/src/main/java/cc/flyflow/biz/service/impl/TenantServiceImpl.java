@@ -3,10 +3,11 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.biz.local.service.ILocalDeptService;
-import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.local.service.ILocalRoleService;
+import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.mapper.TenantMapper;
-import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.service.IMenuTemplateService;
+import cc.flyflow.biz.service.ITenantService;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.StatusEnum;
@@ -76,6 +77,23 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
         return R.success(pageResultDto);
     }
 
+    /**
+     * 将所有的最新菜单同步到所有的租户
+     *
+     * @return
+     */
+    @Transactional
+    @Override
+    public R syncMenuToAllTenant() {
+
+        List<Tenant> list = this.lambdaQuery().list();
+        for (Tenant tenant : list) {
+            menuTemplateService.copyNewTenantMenu("ROOT",tenant.getTenantId());
+        }
+
+
+        return R.success();
+    }
     /**
      * 创建租户
      *

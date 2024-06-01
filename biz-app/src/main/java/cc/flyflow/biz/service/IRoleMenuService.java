@@ -30,5 +30,5 @@ public interface IRoleMenuService extends MPJBaseService<RoleMenu> {
      * @param menuIds
      * @return
      */
-    R updateRoleMenus(String roleId, List<Long> menuIds);
+    R updateRoleMenus(String roleId, List<String> menuIds);
 }

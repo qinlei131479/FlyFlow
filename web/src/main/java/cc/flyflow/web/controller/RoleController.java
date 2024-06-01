@@ -69,7 +69,7 @@ public class RoleController {
      * @return 菜单ID集合(包括按钮权限ID)
      */
     @GetMapping("getRoleMenuIds")
-    R<List<Long>> getRoleMenuIds(String roleId){
+   public R<List<Long>> getRoleMenuIds(String roleId){
         return roleMenuService.getRoleMenuIds(roleId);
     }
 
@@ -82,7 +82,7 @@ public class RoleController {
     @PutMapping("/{roleId}/menus")
     public R updateRoleMenus(
             @PathVariable String roleId,
-            @RequestBody List<Long> menuIds
+            @RequestBody List<String> menuIds
     ) {
       return roleMenuService.updateRoleMenus(roleId,menuIds);
 

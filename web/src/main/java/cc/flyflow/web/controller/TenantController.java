@@ -37,11 +37,18 @@ public class TenantController {
         return tenantService.queryList(pageDto);
     }
 
+    /**
+     * 同步所有的最新菜单到租户
+     * @return
+     */
+    @PostMapping("syncMenuToAllTenant")
+    public R syncMenuToAllTenant() {
+        return tenantService.syncMenuToAllTenant();
+    }
 
     /**
      * 创建租户
      *
-     * @param tenantDto
      * @return
      */
     @PostMapping("save")

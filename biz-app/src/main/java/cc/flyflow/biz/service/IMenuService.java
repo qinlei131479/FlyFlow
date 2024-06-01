@@ -1,7 +1,6 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.Menu;
-import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.common.dto.R;
 import com.github.yulichang.base.MPJBaseService;
 
@@ -36,24 +35,5 @@ public interface IMenuService extends MPJBaseService<Menu> {
      */
     R treeAll(String keywords,Integer status);
 
-    /**
-     * 创建菜单
-     * @param menuVO
-     * @return
-     */
-    R create(MenuVO menuVO);
 
-    /**
-     * 编辑菜单
-     * @param menuVO
-     * @return
-     */
-    R edit(MenuVO menuVO);
-
-    /**
-     * 删除菜单
-     * @param menuVO
-     * @return
-     */
-    R delete(MenuVO menuVO);
 }

@@ -24,7 +24,8 @@ public class MenuTemplate extends BaseEntity {
     @TableField("`parent_id`")
     private Long parentId;
 
-
+    @TableField("unique_id")
+    private String uniqueId;
     /**
      * 菜单名称
      */

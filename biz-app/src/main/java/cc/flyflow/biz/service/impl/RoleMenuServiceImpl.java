@@ -36,8 +36,8 @@ public class RoleMenuServiceImpl extends MPJBaseServiceImpl<RoleMenuMapper, Role
     public R<List<Long>> getRoleMenuIds(String roleId) {
 
         MPJLambdaWrapper<RoleMenu> lambdaWrapper = new MPJLambdaWrapper<>();
-        lambdaWrapper.select(RoleMenu::getMenuId)
-                .innerJoin(Menu.class, Menu::getId, RoleMenu::getMenuId)
+        lambdaWrapper.select(Menu::getId)
+                .innerJoin(Menu.class, Menu::getUniqueId, RoleMenu::getMenuId)
                 .eq(RoleMenu::getRoleId, roleId);
         List<Long> longList = this.selectJoinList(Long.class, lambdaWrapper);
 
@@ -52,7 +52,7 @@ public class RoleMenuServiceImpl extends MPJBaseServiceImpl<RoleMenuMapper, Role
      * @return
      */
     @Override
-    public R updateRoleMenus(String roleId, List<Long> menuIds) {
+    public R updateRoleMenus(String roleId, List<String> menuIds) {
         // 删除角色菜单
         this.remove(new LambdaQueryWrapper<RoleMenu>().eq(RoleMenu::getRoleId, roleId));
         // 新增角色菜单
