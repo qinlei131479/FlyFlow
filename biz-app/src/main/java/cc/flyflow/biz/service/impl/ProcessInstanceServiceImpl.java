@@ -1033,6 +1033,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
         Map<String, Object> map = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
         for (FormItemVO formItemVO : formItemVOS) {
+            formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.EDIT);
             formItemVO.getProps().setValue(map.get(formItemVO.getId()));
         }
 
