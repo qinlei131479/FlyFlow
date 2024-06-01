@@ -11,11 +11,42 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 01/06/2024 11:33:36
+ Date: 01/06/2024 22:58:00
 */
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for flyflow_user_role
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_user_role`;
+CREATE TABLE `flyflow_user_role`  (
+                                      `id` bigint NOT NULL COMMENT 'id',
+                                      `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                      `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+                                      `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+                                      `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
+                                      `role_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '角色id',
+                                      `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                                      PRIMARY KEY (`id`) USING BTREE,
+                                      INDEX `idx_id`(`id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户-角色' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_user_role
+-- ----------------------------
+INSERT INTO `flyflow_user_role` VALUES (30, 0, '2023-06-08 23:10:30', '2023-06-08 23:10:33', '13', 'ROOT', '-1');
+INSERT INTO `flyflow_user_role` VALUES (31, 0, '2023-06-10 16:22:03', '2023-06-10 16:22:03', '14', 'ts', '-1');
+INSERT INTO `flyflow_user_role` VALUES (37, 0, '2023-06-17 12:54:04', '2023-06-17 12:54:04', '1', 'ts', '-1');
+INSERT INTO `flyflow_user_role` VALUES (39, 0, '2023-06-20 21:59:54', '2023-06-20 21:59:54', '10', 'ts', '-1');
+INSERT INTO `flyflow_user_role` VALUES (40, 0, '2023-06-20 22:00:05', '2023-06-20 22:00:05', '9', 'ts', '-1');
+INSERT INTO `flyflow_user_role` VALUES (41, 0, '2023-06-20 22:00:22', '2023-06-20 22:00:22', '6', 'ts', '-1');
+INSERT INTO `flyflow_user_role` VALUES (42, 0, '2023-06-20 22:00:40', '2023-06-20 22:00:40', '5', 'ts', '-1');
+INSERT INTO `flyflow_user_role` VALUES (43, 0, '2023-06-20 22:00:54', '2023-06-20 22:00:54', '4', 'ts', '-1');
+INSERT INTO `flyflow_user_role` VALUES (44, 0, '2023-06-20 22:01:09', '2023-06-20 22:01:09', '2', 'ts', '-1');
+INSERT INTO `flyflow_user_role` VALUES (65, 0, '2023-07-30 00:51:57', '2023-07-30 00:51:57', '12', 'ts', '-1');
+INSERT INTO `flyflow_user_role` VALUES (67, 0, '2023-08-13 20:54:06', '2023-08-13 20:54:06', '15', 'ts', '-1');
 
 -- ----------------------------
 -- Table structure for flyflow_user_field
@@ -199,7 +230,6 @@ INSERT INTO `flyflow_role_menu` VALUES (1796746737469530115, 'ROOT', '0e58d537ef
 INSERT INTO `flyflow_role_menu` VALUES (1796746737532444673, 'ROOT', '3eb3be77371b4472bd6dfaad2a48ab94', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737595359234, 'ROOT', '70ece89aa2eb4417b798dd13ce776bb0', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737658273793, 'ROOT', '8dcb02f36afa4cc1a73629ed960e3583', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
-INSERT INTO `flyflow_role_menu` VALUES (1796746737658273794, 'ROOT', 'fe0ed73ddf724e62a5699d733772ed05', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737721188354, 'ROOT', '3f61eb138f1f4c59a66ac2674c03ec1e', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737784102913, 'ROOT', '502b4bc8119946ab9c04eb69044e987a', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746737851211778, 'ROOT', '0c95fef0133d4547944a134b2ff78a9c', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
@@ -221,6 +251,54 @@ INSERT INTO `flyflow_role_menu` VALUES (1796746738404859906, 'ROOT', '811f97eb71
 INSERT INTO `flyflow_role_menu` VALUES (1796746738442608642, 'ROOT', '9596d7bd83fb4fe1b9ce38ee5cbcf747', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746738480357377, 'ROOT', 'dcbda6597893487faaabe579cfc6a81d', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
 INSERT INTO `flyflow_role_menu` VALUES (1796746738518106113, 'ROOT', '40a7485d7fb644abb9a93da854384e77', 0, '2024-06-01 11:32:59', '2024-06-01 11:32:59', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796748435961286658, 'ROOT', 'dc73054b792648b2b8fd80c7ac66c4f1', 0, '2024-06-01 11:39:44', '2024-06-01 11:39:44', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796750330293587969, 'ROOT', '45a8baaa586d4aafa50607cbf0082f0b', 0, '2024-06-01 11:47:15', '2024-06-01 11:47:15', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796912190573658113, 'ROOT', '168ea183029146e396ea43e04961e3b9', 0, '2024-06-01 22:30:26', '2024-06-01 22:30:26', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796912190594629633, 'ROOT', '77e78bd56fb1415f8d09d2813d2a673f', 0, '2024-06-01 22:30:26', '2024-06-01 22:30:26', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918456859643905, 'ROOT', '168ea183029146e396ea43e04961e3b9', 0, '2024-06-01 22:55:20', '2024-06-01 22:55:20', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918456889004033, 'ROOT', '77e78bd56fb1415f8d09d2813d2a673f', 0, '2024-06-01 22:55:20', '2024-06-01 22:55:20', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943419879425, 'ts', '4b2bc89a23f34e5585e3eb539294226c', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943432462337, 'ts', '3eb3be77371b4472bd6dfaad2a48ab94', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943432462338, 'ts', '70ece89aa2eb4417b798dd13ce776bb0', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943432462339, 'ts', '8cf32124c97d4edba118717ec6579247', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943432462340, 'ts', '19b2c513a6194b78a15238ead91af2bb', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943432462341, 'ts', '56263cd6bda14dc0bd7c167076dccb35', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943440850946, 'ts', '710cfa6f1e894159a2ac6bf224b44206', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943440850947, 'ts', 'ef153859d6cd424ba939d31fdce9dab6', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943440850948, 'ts', 'a1c1761e2b1f469f9610f4b753f3fd3e', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943440850949, 'ts', 'c8bf47cc2d6f4c9db00f55b13115f1b8', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943440850950, 'ts', '6943b97336544b4780cdad12ee3f40dc', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943440850951, 'ts', 'af2ad9e6c9a34a7992834b6ad2e0f990', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943440850952, 'ts', '1c4c899639fa47eabf0efbb9685685fa', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943440850953, 'ts', '688c55a7733543e4bff4cdf2e68284ef', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045249, 'ts', '0c95fef0133d4547944a134b2ff78a9c', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045250, 'ts', 'dd829857cb5844f9af6516cb60f1c200', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045251, 'ts', 'fbdb786c428c4d4ea4af3a9cd4530bae', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045252, 'ts', '09b27c03bdb34e16b089f972acb691e8', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045253, 'ts', 'fea6715b201d44d4adcecddb5d48ba18', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045254, 'ts', '45fdfaa0c84844eb8f6b5bd9ed2f2555', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045255, 'ts', '2a42e9ddd7a349d49a5c67086d94eace', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045256, 'ts', '64039fc226c347b59a9869fc4f01e59c', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045257, 'ts', 'daf54935aca5400aa8582f1e6dd9c8b5', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045258, 'ts', '6976632333664fefaaf96faa5151cc5a', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045259, 'ts', '017a865ef8d140e3997c8e7bf9d8294d', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045260, 'ts', '0a8bb8a7a94443c8851b9b5de11c87f6', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943445045261, 'ts', 'dd64fba3de7d45cc8cfba5eee2058ebe', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239553, 'ts', '39a32efb96fe40b094691786bc6c9cdf', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239554, 'ts', '5ceddde0dc3844b6837261d9759e03f1', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239555, 'ts', '0744cf7a1f554c27b092c65ca3ab7032', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239556, 'ts', '2fabd6bd0f894d108ae3fa9027907443', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239557, 'ts', '72f868555dce42c19e37b895049bd8a9', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239558, 'ts', '811f97eb71fa43cab3e1f21a4004ff42', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239559, 'ts', '40a7485d7fb644abb9a93da854384e77', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239560, 'ts', '9596d7bd83fb4fe1b9ce38ee5cbcf747', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239561, 'ts', 'dcbda6597893487faaabe579cfc6a81d', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239562, 'ts', 'a8a25b842a164e1886bc70bc2a6aee06', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239563, 'ts', '065e772414ca4d79af29128e35ee7ec0', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239564, 'ts', '1c8bfba8eb7c41c4a7a3e52c02be6173', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239565, 'ts', 'bd7490f33c7748a29ff651a20b204345', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239566, 'ts', '433234e2db04462cb7226b2d0dc0b70e', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
+INSERT INTO `flyflow_role_menu` VALUES (1796918943449239567, 'ts', '0e58d537ef3543e29ed2575f288fae5f', 0, '2024-06-01 22:57:16', '2024-06-01 22:57:16', '-1');
 
 -- ----------------------------
 -- Table structure for flyflow_role
@@ -816,7 +894,6 @@ INSERT INTO `flyflow_menu_template` VALUES (99, 95, '我的已办', 1, '/task/co
 INSERT INTO `flyflow_menu_template` VALUES (100, 1, '自定义用户字段', 1, 'prop', 'flyflow/views/system/prop/index', NULL, '3eb3be77371b4472bd6dfaad2a48ab94', 1, 1, 'bug', NULL, '2023-07-17 22:16:44', '2024-06-01 11:30:44', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (101, 1, '消息列表', 1, 'message', 'flyflow/views/system/message/index', NULL, '70ece89aa2eb4417b798dd13ce776bb0', 1, 1, 'message', NULL, '2023-07-25 20:37:35', '2024-06-01 11:30:44', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (102, 36, '签名', 1, 'signature', 'demo/signature', NULL, '8dcb02f36afa4cc1a73629ed960e3583', 1, 1, 'menu', '', '2023-07-25 22:15:47', '2024-06-01 11:30:44', 0, NULL, 0);
-INSERT INTO `flyflow_menu_template` VALUES (1706144197164838914, 89, '流程报表', 1, '/flow/data', 'flyflow/views/flow/flowdata', NULL, 'fe0ed73ddf724e62a5699d733772ed05', 0, 1, 'document', NULL, '2023-09-25 11:10:50', '2024-06-01 11:30:44', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (1716270348700979202, 1, '前端版本维护', 1, '/system/version', 'flyflow/views/system/version', NULL, '3f61eb138f1f4c59a66ac2674c03ec1e', 1, 1, 'language', NULL, '2023-10-23 09:48:33', '2024-06-01 11:30:44', 0, NULL, 0);
 INSERT INTO `flyflow_menu_template` VALUES (1722242469999517698, 89, '数据管理', 1, '/flow/datamanage', 'flyflow/views/flow/data', NULL, '502b4bc8119946ab9c04eb69044e987a', 1, 1, 'cascader', NULL, '2023-11-08 21:19:37', '2024-06-01 11:30:44', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (1732310200470892545, 3, '分配权限', 4, '', NULL, 'sys:role:perm', '0c95fef0133d4547944a134b2ff78a9c', 1, 1, '', NULL, '2023-12-06 16:05:11', '2024-06-01 11:30:44', 0, NULL, 1);
@@ -838,6 +915,8 @@ INSERT INTO `flyflow_menu_template` VALUES (1796710573542920193, 179671018396338
 INSERT INTO `flyflow_menu_template` VALUES (1796718957625274369, 91, '主流程', 2, 'flowmain', 'Layout', NULL, '9596d7bd83fb4fe1b9ce38ee5cbcf747', 0, 1, '', NULL, '2024-06-01 09:42:36', '2024-06-01 11:02:21', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (1796719038520815618, 1796718957625274369, '停用', 4, '', NULL, 'flowmain:stop', 'dcbda6597893487faaabe579cfc6a81d', 1, 1, '', NULL, '2024-06-01 09:42:55', '2024-06-01 11:02:21', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (1796719500464680962, 1796710183963381762, '清理流程', 4, '', NULL, 'flow:clear', '40a7485d7fb644abb9a93da854384e77', 1, 1, '', NULL, '2024-06-01 09:44:45', '2024-06-01 11:02:21', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES (1796911038259982337, 1722242469999517698, '转交', 4, '', NULL, 'admin:data:handover', '168ea183029146e396ea43e04961e3b9', 1, 1, '', NULL, '2024-06-01 22:25:51', '2024-06-01 22:25:51', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES (1796911117406498818, 1722242469999517698, '修改表单', 4, '', NULL, 'admin:data:editform', '77e78bd56fb1415f8d09d2813d2a673f', 1, 1, '', NULL, '2024-06-01 22:26:10', '2024-06-01 22:26:10', 0, NULL, 1);
 
 -- ----------------------------
 -- Table structure for flyflow_menu
@@ -901,7 +980,6 @@ INSERT INTO `flyflow_menu` VALUES (1796746735800197154, 1796746735800197150, '�
 INSERT INTO `flyflow_menu` VALUES (1796746735800197155, 1796746735800197122, '自定义用户字段', 1, 'prop', 'flyflow/views/system/prop/index', NULL, '3eb3be77371b4472bd6dfaad2a48ab94', 1, 1, 'bug', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197156, 1796746735800197122, '消息列表', 1, 'message', 'flyflow/views/system/message/index', NULL, '70ece89aa2eb4417b798dd13ce776bb0', 1, 1, 'message', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197157, 1796746735800197130, '签名', 1, 'signature', 'demo/signature', NULL, '8dcb02f36afa4cc1a73629ed960e3583', 1, 1, 'menu', '', '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
-INSERT INTO `flyflow_menu` VALUES (1796746735800197158, 1796746735800197146, '流程报表', 1, '/flow/data', 'flyflow/views/flow/flowdata', NULL, 'fe0ed73ddf724e62a5699d733772ed05', 0, 1, 'document', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197159, 1796746735800197122, '前端版本维护', 1, '/system/version', 'flyflow/views/system/version', NULL, '3f61eb138f1f4c59a66ac2674c03ec1e', 1, 1, 'language', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197160, 1796746735800197146, '数据管理', 1, '/flow/datamanage', 'flyflow/views/flow/data', NULL, '502b4bc8119946ab9c04eb69044e987a', 1, 1, 'cascader', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197161, 1796746735800197124, '分配权限', 4, '', NULL, 'sys:role:perm', '0c95fef0133d4547944a134b2ff78a9c', 1, 1, '', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
@@ -923,6 +1001,8 @@ INSERT INTO `flyflow_menu` VALUES (1796746735800197176, 1796746735800197175, '�
 INSERT INTO `flyflow_menu` VALUES (1796746735800197177, 1796746735800197148, '主流程', 2, 'flowmain', 'Layout', NULL, '9596d7bd83fb4fe1b9ce38ee5cbcf747', 0, 1, '', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197178, 1796746735800197177, '停用', 4, '', NULL, 'flowmain:stop', 'dcbda6597893487faaabe579cfc6a81d', 1, 1, '', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES (1796746735800197179, 1796746735800197175, '清理流程', 4, '', NULL, 'flow:clear', '40a7485d7fb644abb9a93da854384e77', 1, 1, '', NULL, '2024-06-01 11:32:59', '2024-06-01 11:32:59', 0, '-1');
+INSERT INTO `flyflow_menu` VALUES (1796918456813506561, 1796746735800197160, '转交', 4, '', NULL, 'admin:data:handover', '168ea183029146e396ea43e04961e3b9', 1, 1, '', NULL, '2024-06-01 22:55:20', '2024-06-01 22:55:20', 0, '-1');
+INSERT INTO `flyflow_menu` VALUES (1796918456813506562, 1796746735800197160, '修改表单', 4, '', NULL, 'admin:data:editform', '77e78bd56fb1415f8d09d2813d2a673f', 1, 1, '', NULL, '2024-06-01 22:55:20', '2024-06-01 22:55:20', 0, '-1');
 
 -- ----------------------------
 -- Table structure for flyflow_label_group
@@ -1057,4 +1137,5 @@ INSERT INTO `flyflow_dept` VALUES (6, '后端组', 5, 0, '2023-05-05 23:07:20', 
 INSERT INTO `flyflow_dept` VALUES (7, '阿斯蒂芬', 5, 1, '2023-06-10 23:13:14', '2024-06-01 03:31:28', 1, 2, '-1');
 INSERT INTO `flyflow_dept` VALUES (8, '发发发', 5, 0, '2023-07-07 00:01:54', '2024-06-01 03:31:28', 1, 3, '-1');
 
+update `flyflow_user` set avatar_url=null;
 SET FOREIGN_KEY_CHECKS = 1;
