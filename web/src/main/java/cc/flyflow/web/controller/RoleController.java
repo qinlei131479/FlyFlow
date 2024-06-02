@@ -6,6 +6,7 @@ import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.RoleDto;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.SneakyThrows;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -34,6 +35,7 @@ public class RoleController {
      * @param role
      * @return
      */
+    @SaCheckPermission({"sys:role:add"})
     @PostMapping("create")
     public Object create(@Validated(value= ValidGroup.Crud.Create.class) @RequestBody RoleDto role){
         return localRoleService.create(role);
@@ -43,6 +45,7 @@ public class RoleController {
      * @param roleDto
      * @return
      */
+    @SaCheckPermission({"sys:role:edit"})
     @PutMapping("edit")
     public Object edit(@RequestBody RoleDto roleDto){
         return localRoleService.edit(roleDto);
@@ -55,6 +58,7 @@ public class RoleController {
      * @param role
      * @return
      */
+    @SaCheckPermission({"sys:role:delete"})
     @SneakyThrows
     @DeleteMapping("delete")
     public Object delete(@RequestBody RoleDto role) {
@@ -68,6 +72,7 @@ public class RoleController {
      * @param roleId 角色ID
      * @return 菜单ID集合(包括按钮权限ID)
      */
+    @SaCheckPermission({"sys:role:perm"})
     @GetMapping("getRoleMenuIds")
    public R<List<Long>> getRoleMenuIds(String roleId){
         return roleMenuService.getRoleMenuIds(roleId);
@@ -79,6 +84,7 @@ public class RoleController {
      * @param menuIds
      * @return
      */
+    @SaCheckPermission({"sys:role:perm"})
     @PutMapping("/{roleId}/menus")
     public R updateRoleMenus(
             @PathVariable String roleId,

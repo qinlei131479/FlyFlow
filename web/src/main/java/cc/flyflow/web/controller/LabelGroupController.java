@@ -5,6 +5,7 @@ import cc.flyflow.biz.local.service.ILocalLabelGroupService;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.LabelGroupDto;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.SneakyThrows;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -38,6 +39,7 @@ public class LabelGroupController {
      * @param postDto
      * @return
      */
+    @SaCheckPermission({"sys:label:add"})
     @PostMapping("create")
     public Object create(@Validated(value= ValidGroup.Crud.Create.class) @RequestBody LabelGroupDto postDto){
         return labelGroupService.create(postDto);
@@ -47,6 +49,7 @@ public class LabelGroupController {
      * @param postDto
      * @return
      */
+    @SaCheckPermission({"sys:label:edit"})
     @PutMapping("edit")
     public Object edit(@RequestBody LabelGroupDto postDto){
         return labelGroupService.edit(postDto);
@@ -59,6 +62,7 @@ public class LabelGroupController {
      * @param postDto
      * @return
      */
+    @SaCheckPermission({"sys:label:delete"})
     @SneakyThrows
     @DeleteMapping("delete")
     public Object delete(@RequestBody LabelGroupDto postDto) {

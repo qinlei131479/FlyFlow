@@ -5,6 +5,7 @@ import cc.flyflow.biz.service.IPostBizService;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PostDto;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.SneakyThrows;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +31,7 @@ public class PostController {
      * @param postDto
      * @return
      */
+    @SaCheckPermission({"sys:post:add"})
     @PostMapping("create")
     public Object create(@Validated(value= ValidGroup.Crud.Create.class) @RequestBody PostDto postDto){
         return postService.create(postDto);
@@ -39,6 +41,7 @@ public class PostController {
      * @param postDto
      * @return
      */
+    @SaCheckPermission({"sys:post:edit"})
     @PutMapping("edit")
     public Object edit(@RequestBody PostDto postDto){
         return postService.edit(postDto);
@@ -51,6 +54,7 @@ public class PostController {
      * @param postDto
      * @return
      */
+    @SaCheckPermission({"sys:post:delete"})
     @SneakyThrows
     @DeleteMapping("delete")
     public Object delete(@RequestBody PostDto postDto) {

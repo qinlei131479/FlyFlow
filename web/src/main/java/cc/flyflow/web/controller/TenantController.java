@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,6 +42,7 @@ public class TenantController {
      * 同步所有的最新菜单到租户
      * @return
      */
+    @SaCheckPermission({"sys:tenant:syncmenu"})
     @PostMapping("syncMenuToAllTenant")
     public R syncMenuToAllTenant() {
         return tenantService.syncMenuToAllTenant();
@@ -51,6 +53,7 @@ public class TenantController {
      *
      * @return
      */
+    @SaCheckPermission({"sys:tenant:add"})
     @PostMapping("save")
     public R save(@RequestBody TenantDto tenantDto) {
         return tenantService.save(tenantDto);
@@ -61,6 +64,7 @@ public class TenantController {
      * @param tenantDto
      * @return
      */
+    @SaCheckPermission({"sys:tenant:edit"})
     @PostMapping("edit")
     public R edit(@RequestBody TenantDto tenantDto) {
         return tenantService.edit(tenantDto);

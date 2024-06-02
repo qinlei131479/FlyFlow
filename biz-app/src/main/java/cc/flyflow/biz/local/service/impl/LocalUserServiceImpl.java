@@ -393,6 +393,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
                         k -> k.like(User::getName, userListQueryVO.getKeywords()).or().like(User::getPhone,
                                 userListQueryVO.getKeywords())
                 )
+                .orderByDesc(User::getStatus)
                 .orderByDesc(User::getCreateTime);
 
         if (StrUtil.isNotBlank(queryVODeptId) || CollUtil.isNotEmpty(queryVODeptIdList)) {
