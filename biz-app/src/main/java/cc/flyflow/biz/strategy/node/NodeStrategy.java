@@ -6,6 +6,7 @@ import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.flow.node.ClaimNode;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
@@ -15,10 +16,6 @@ import cc.flyflow.biz.utils.NodeUtil;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.ApproveDescTypeEnum;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
 import cc.flyflow.common.dto.SignContractInfoDto;
 import cc.flyflow.common.dto.SimpleApproveDescDto;
 import cc.flyflow.common.dto.flow.Nobody;
@@ -168,8 +165,8 @@ public interface NodeStrategy {
 
 
                 }
-                List<NodeFormatUserVo> nodeFormatUserVos = buildUser(nodeUserList
-                );
+                List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList,
+                        false);
                 nodeFormatUserVoList.addAll(nodeFormatUserVos);
             }
         }
@@ -179,10 +176,11 @@ public interface NodeStrategy {
     /**
      * 构建用户
      *
-     * @param nodeUserList 选项值
+     * @param nodeUserList       选项值
+     * @param containDisableUser 是否包含禁用的用户
      * @return
      */
-    default List<NodeFormatUserVo> buildUser(List<NodeUser> nodeUserList) {
+    default List<NodeFormatUserVo> buildBatchUser(List<NodeUser> nodeUserList, boolean containDisableUser) {
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
         if (CollUtil.isEmpty(nodeUserList)) {
             return nodeFormatUserVoList;
@@ -233,9 +231,20 @@ public interface NodeStrategy {
                 }
             }
         }
-        {
+        if (CollUtil.isNotEmpty(userIdList)) {
+
+            Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
+
+
             for (String aLong : userIdList) {
-                nodeFormatUserVoList.add(buildUser(aLong));
+                UserDto userDto = batchedGetUser.get(aLong);
+                if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue())) {
+                    continue;
+                }
+                NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(aLong).name(userDto.getName())
+                        .avatar(userDto.getAvatarUrl())
+                        .build();
+                nodeFormatUserVoList.add(nodeUserDto);
             }
         }
         return nodeFormatUserVoList;
@@ -266,7 +275,7 @@ public interface NodeStrategy {
         //处理用户评论
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
             List<String> taskIdList =
-                    processInstanceAssignUserRecordList.stream().map(w -> w.getTaskId()).collect(Collectors.toList());
+                    processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
 
             Map<String, SignContractInfoDto> taskUrlMap = new HashMap<>();
 

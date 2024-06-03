@@ -2,10 +2,9 @@
 package cc.flyflow.common.service.biz;
 
 import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.ProcessInstanceParamDto;
+import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.dto.third.MessageDto;
-import cc.flyflow.common.dto.third.UserFieldDto;
-import cc.flyflow.common.dto.third.UserQueryDto;
 
 import java.util.List;
 import java.util.Map;
@@ -219,7 +218,12 @@ public interface IRemoteService {
      */
     R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel( int level);
 
-
+    /**
+     * 批量获取用户信息
+     * @param userIdList
+     * @return
+     */
+    R<Map<String, UserDto>> batchQueryUserList(List<String> userIdList);
 
 
     /**

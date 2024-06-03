@@ -613,6 +613,21 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
     /**
+     * 批量获取用户信息
+     *
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public R<Map<String, UserDto>> batchQueryUserList(List<String> userIdList) {
+        if(CollUtil.isEmpty(userIdList)){
+            return R.success(new HashMap<>());
+        }
+        Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
+        return R.success(stringUserDtoMap);
+    }
+
+    /**
      * 批量获取部门的下级部门
      *
      * @param deptIdList 部门id集合

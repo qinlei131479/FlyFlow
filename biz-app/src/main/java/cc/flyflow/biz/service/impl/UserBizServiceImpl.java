@@ -11,7 +11,6 @@ import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.dto.third.RoleDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.TenantUtil;
@@ -27,7 +26,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -40,7 +38,7 @@ import java.util.stream.Collectors;
 @Service
 public class UserBizServiceImpl  implements IUserBizService {
 
- 
+
     @Resource
     private IMenuService menuService;
 
@@ -97,8 +95,8 @@ public class UserBizServiceImpl  implements IUserBizService {
 
         Set<String> roleKeySet = null;
         if (allPermission) {
-            List<RoleDto> roleDtos = ApiStrategyFactory.getStrategy().loadAllRole();
-            roleKeySet = roleDtos.stream().map(w -> w.getId()).collect(Collectors.toSet());
+//            List<RoleDto> roleDtos = ApiStrategyFactory.getStrategy().loadAllRole();
+            roleKeySet = CollUtil.newHashSet("ROOT");
         } else {
             List<String> strings = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
             roleKeySet = CollUtil.newHashSet(strings);

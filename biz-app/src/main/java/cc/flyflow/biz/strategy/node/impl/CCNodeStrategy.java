@@ -55,7 +55,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
                 List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, nodeVo, paramMap);
-                List<NodeFormatUserVo> nodeFormatUserVos = buildUser(nodeUserList);
+                List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, false);
                 nodeFormatUserVoList.addAll(nodeFormatUserVos);
             }
         }
@@ -79,7 +79,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
                         NodeUser.builder().id(processInstanceCopy.getUserId()).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
                 nodeUserList.add(nodeUser);
             }
-            return buildUser(nodeUserList);
+            return buildBatchUser(nodeUserList, true);
         }
         return new ArrayList<>();
     }

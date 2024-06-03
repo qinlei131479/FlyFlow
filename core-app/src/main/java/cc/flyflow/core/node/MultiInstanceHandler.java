@@ -1,9 +1,6 @@
 package cc.flyflow.core.node;
 
-import cc.flyflow.common.constants.ApproveResultEnum;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
@@ -105,8 +102,22 @@ public class MultiInstanceHandler {
 
             Integer assignedType = superUserNode.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
+            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
+
+            List<String> userIdList = new ArrayList<>();
+
+            if (CollUtil.isNotEmpty(userIdTempList)) {
+                //删除掉被禁用的
+                Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
+                for (String s : userIdTempList) {
+                    UserDto userDto = userDtoMap.get(s);
+                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
+                        continue;
+                    }
+                    userIdList.add(s);
+                }
+            }
 
             //处理发起人和审批人一致的问题
 
@@ -397,8 +408,21 @@ public class MultiInstanceHandler {
 
         Integer assignedType = claimNode.getAssignedType();
 
-        List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
+        List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                 variables, tenantId);
+        List<String> userIdList = new ArrayList<>();
+
+        if (CollUtil.isNotEmpty(userIdTempList)) {
+            //删除掉被禁用的
+            Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
+            for (String s : userIdTempList) {
+                UserDto userDto = userDtoMap.get(s);
+                if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
+                    continue;
+                }
+                userIdList.add(s);
+            }
+        }
 
         if (CollUtil.isEmpty(userIdList)) {
             //抢单人没有 直接指派
@@ -408,9 +432,9 @@ public class MultiInstanceHandler {
 
                 return nobodyUserIdList;
 
-            } else if(StrUtil.equals(claimNode.getNobody().getHandler(),
+            } else if (StrUtil.equals(claimNode.getNobody().getHandler(),
                     ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
-              return new ArrayList<>();
+                return new ArrayList<>();
             }
         }
 
@@ -562,6 +586,7 @@ public class MultiInstanceHandler {
 
     /**
      * 发起人节点
+     *
      * @param execution
      * @return
      */

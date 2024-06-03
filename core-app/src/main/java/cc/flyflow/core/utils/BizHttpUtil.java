@@ -1,10 +1,9 @@
 package cc.flyflow.core.utils;
 
 import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.ProcessInstanceParamDto;
+import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.dto.third.MessageDto;
-import cc.flyflow.common.dto.third.UserFieldDto;
-import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -567,6 +566,26 @@ public class BizHttpUtil {
             }
         }
 
+    }
+
+    /**
+     * 批量获取用户信息
+     * @param userIdList
+     * @param tenantId
+     * @return
+     */
+    public static R<Map<String, UserDto>> batchQueryUserList(List<String> userIdList, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+            return remoteService.batchQueryUserList(userIdList);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**
