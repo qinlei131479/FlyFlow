@@ -952,9 +952,12 @@ INSERT INTO `flyflow_menu_template` VALUES (1797077705950625793, 179492852301393
 INSERT INTO `flyflow_menu_template` VALUES (1797077775882256385, 1794928523013935106, '修改标签', 4, '', NULL, 'sys:label:edit', '27ebe61d4de24ec5959da5e14b32dc6b', 1, 1, '', NULL, '2024-06-02 09:28:25', '2024-06-02 09:28:25', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (1797077853422354433, 1794928523013935106, ' 删除标签', 4, '', NULL, 'sys:label:delete', '37e7a21cbf414c8c89216e88788e64f0', 1, 1, '', NULL, '2024-06-02 09:28:43', '2024-06-02 09:28:43', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (1797078779839311874, 1791032860534558721, '查询列表', 4, '', NULL, 'sys:post:list', '8cb10a88b8ea4997999ffc3067edc9be', 1, 1, '', NULL, '2024-06-02 09:32:24', '2024-06-02 09:32:38', 1, NULL, 1);
-INSERT INTO `flyflow_menu_template` VALUES (1797079063969853442, 1795991276805861378, '新增租户', 4, '', NULL, 'sys:tenant:add', '619d60464c704e12aeeb3bbeb7fed52b', 1, 1, '', NULL, '2024-06-02 09:33:32', '2024-06-02 09:33:32', 0, NULL, 1);
-INSERT INTO `flyflow_menu_template` VALUES (1797079135214301185, 1795991276805861378, '编辑租户', 4, '', NULL, 'sys:tenant:edit', 'c73ff23edccc40e08d5b83c6bd88720f', 1, 1, '', NULL, '2024-06-02 09:33:49', '2024-06-02 09:33:49', 0, NULL, 1);
-INSERT INTO `flyflow_menu_template` VALUES (1797079212246888449, 1795991276805861378, '同步菜单到租户', 4, '', NULL, 'sys:tenant:syncmenu', '9f5e1e6f9a8a43b9a9888894aa0b1f99', 1, 1, '', NULL, '2024-06-02 09:34:07', '2024-06-02 09:34:07', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES (1797079063969853442, 1795991276805861378, '新增租户', 4, '', NULL,
+                                            'sys:tenant:add', '619d60464c704e12aeeb3bbeb7fed52b', 1, 1, '', NULL, '2024-06-02 09:33:32', '2024-06-02 09:33:32', 0, NULL, 0);
+INSERT INTO `flyflow_menu_template` VALUES (1797079135214301185, 1795991276805861378, '编辑租户', 4, '', NULL,
+                                            'sys:tenant:edit', 'c73ff23edccc40e08d5b83c6bd88720f', 1, 1, '', NULL, '2024-06-02 09:33:49', '2024-06-02 09:33:49', 0, NULL, 0);
+INSERT INTO `flyflow_menu_template` VALUES (1797079212246888449, 1795991276805861378, '同步菜单到租户', 4, '', NULL,
+                                            'sys:tenant:syncmenu', '9f5e1e6f9a8a43b9a9888894aa0b1f99', 1, 1, '', NULL, '2024-06-02 09:34:07', '2024-06-02 09:34:07', 0, NULL, 0);
 
 -- ----------------------------
 -- Table structure for flyflow_menu
