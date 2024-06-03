@@ -427,6 +427,24 @@ public class BizHttpUtil {
             }
         }
     }
+    /**
+     * 从发起人向上查询一直到根部门倒数的层级部门
+     *
+     * @param tenantId
+     */
+    public static R<DeptDto> queryParentDeptListAtRootDescFixLevel(String tenantId,String deptId,
+                                                                              int level) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+            return remoteService.queryParentDeptListAtRootDescFixLevel(deptId,level);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+    }
 
 
     /**

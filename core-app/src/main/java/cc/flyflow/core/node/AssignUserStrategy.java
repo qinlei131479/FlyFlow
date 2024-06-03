@@ -8,11 +8,9 @@ import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -53,7 +51,7 @@ public interface AssignUserStrategy {
         List<NodeUser> roleList = superUserNode.getRoleList();
         List<NodeUser> postList = superUserNode.getPostList();
         List<List<String>> labelIdList = superUserNode.getLabelIdList();
-        Set<String> assignList = new HashSet<>();
+        Set<String> assignList = new LinkedHashSet<>();
         if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
             //人员
             R<List<String>> r = BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
@@ -65,7 +63,8 @@ public interface AssignUserStrategy {
         } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
             //主管
             List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList, tenantId);
-            for (DeptDto deptDto : deptDtoList) {
+            for (String deptId : deptIdList) {
+                DeptDto deptDto = deptDtoList.stream().filter(w -> StrUtil.equals(w.getId(), deptId)).findFirst().orElse(null);
                 assignList.addAll(deptDto.getLeaderUserIdList());
             }
         } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {

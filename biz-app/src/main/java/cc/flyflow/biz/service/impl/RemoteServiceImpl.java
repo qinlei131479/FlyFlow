@@ -505,6 +505,7 @@ public class RemoteServiceImpl implements IRemoteService {
         }
 
         List<DeptDto> sub = CollUtil.sub(deptDtoList, 0, deptDtoList.size() - level + 1);
+//        CollUtil.reverse(sub);
 
         return R.success(sub);
     }
@@ -533,6 +534,27 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
         return R.success(deptIdList);
+    }
+
+    /**
+     * 从指定部门向上找到根部门倒数的层级
+     *
+     * @param deptId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<DeptDto> queryParentDeptListAtRootDescFixLevel(String deptId, int level) {
+        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+
+        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+
+        if(deptDtoList.size()>=level) {
+            DeptDto deptDto = deptDtoList.get(deptDtoList.size() - level);
+            return R.success(deptDto);
+        }
+
+        return R.success(null);
     }
 
     /**

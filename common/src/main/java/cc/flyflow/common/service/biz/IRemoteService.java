@@ -189,6 +189,14 @@ public interface IRemoteService {
     R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId,String targetDeptId);
 
     /**
+     * 从指定部门向上找到根部门倒数的层级
+     * @param deptId
+     * @param level
+     * @return
+     */
+    R<DeptDto> queryParentDeptListAtRootDescFixLevel(String deptId, int level);
+
+    /**
      * 查询指定部门的下级部门id
      * @param deptId 起点部门id
      * @param level 层级

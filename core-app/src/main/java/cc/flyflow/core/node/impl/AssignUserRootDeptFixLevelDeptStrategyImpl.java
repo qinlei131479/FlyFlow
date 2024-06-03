@@ -8,6 +8,7 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -37,13 +38,26 @@ public class AssignUserRootDeptFixLevelDeptStrategyImpl implements InitializingB
         //第几级主管审批
         Integer level = superUserNode.getDeptLeaderLevel();
 
+        Boolean querySortAsc = superUserNode.getQuerySortAsc();
 
         //去获取主管
+        List<DeptDto> deptDtoList = null;
+        if (querySortAsc) {
+
+            String deptId = MapUtil.getStr(variables,
+                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+
+            DeptDto data = BizHttpUtil.queryParentDeptListAtRootDescFixLevel(tenantId, deptId, level).getData();
+            if(data!=null){
+                deptDtoList=CollUtil.newArrayList(data);
+            }
 
 
-        R<List<DeptDto>> r =
-                BizHttpUtil.queryRootDeptChildDeptListAtFixLevel(tenantId, level);
-        List<DeptDto> deptDtoList = r.getData();
+        } else {
+            R<List<DeptDto>> r =
+                    BizHttpUtil.queryRootDeptChildDeptListAtFixLevel(tenantId, level);
+            deptDtoList = r.getData();
+        }
 
 
         if (CollUtil.isNotEmpty(deptDtoList)) {

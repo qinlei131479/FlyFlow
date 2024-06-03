@@ -80,7 +80,12 @@ public interface ApprovalNodeAssignedTypeStrategy {
         } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
             //部门主管
             List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
-            for (DeptDto deptDto : deptDtoList) {
+            for (String deptId : deptIdList) {
+                DeptDto deptDto = deptDtoList.stream().filter(w -> StrUtil.equals(w.getId(), deptId)).findFirst().orElse(null);
+                if(deptDto==null){
+                    continue;
+                }
+
                 List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                 for (String s : leaderUserIdList) {
                     long count = dataList.stream()
@@ -93,6 +98,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
                     dataList.add(nodeUser);
                 }
             }
+
         } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
             //部门下的某些角色
 
