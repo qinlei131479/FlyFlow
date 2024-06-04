@@ -29,7 +29,7 @@ public interface ApiStrategy {
     String getDeptRootId();
 
     /**
-     * 账号密码登录
+     * 账号密码登录（若自动登录，就不用对接该接口）
      *
      * @param password 密码
      * @param account  账号
@@ -164,7 +164,8 @@ public interface ApiStrategy {
 
     /**
      * 根据token获取用户id
-     * 处理登录接口请求的
+     * 处理自动登录接口请求的
+     * 若账号密码登录，不需要对接该接口
      *
      * @param token
      * @return

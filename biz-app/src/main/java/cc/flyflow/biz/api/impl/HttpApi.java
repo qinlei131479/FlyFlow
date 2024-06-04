@@ -34,7 +34,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     }
 
     /**
-     * 账号密码登录
+     * 账号密码登录（若自动登录，就不用对接该接口）
      *
      * @param password 密码
      * @param account  账号
@@ -91,7 +91,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> loadPostIdListByUserId(String userId) {
-        return Collections.emptyList();
+        String post = ApiHttpUtil.post(Dict.create().set("userId", userId), "postIdListByUserId");
+        return JsonUtil.parseArray(post, String.class);
     }
 
     /**
@@ -102,7 +103,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<List<String>> loadLabelIdListByUserId(String userId) {
-        return Collections.emptyList();
+        String post = ApiHttpUtil.post(Dict.create().set("userId", userId), "labelIdListByUserId");
+        return JsonUtil.parseObject(post,new JsonUtil.TypeReference<List<List<String>>>(){});
     }
 
     /**
@@ -296,7 +298,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
 
     /**
      * 根据token获取用户id
-     * 处理登录接口请求的
+     * 处理自动登录接口请求的
+     * 若账号密码登录，不需要对接该接口
      *
      * @param token
      * @return
