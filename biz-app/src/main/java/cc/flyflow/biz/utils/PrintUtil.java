@@ -40,10 +40,10 @@ public class PrintUtil {
                                      ProcessInstanceRecord processInstanceRecord, Process process,
                                      List<PrintDataResultVO.Approve> approveList,String tenantId){
 
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
 
         String starterUserId = processInstanceRecord.getUserId();
-        UserDto starterUserDto = ApiStrategyFactory.getStrategy().getUser(starterUserId);
+        UserDto starterUserDto = ApiStrategyFactory.getStrategy().getUser(starterUserId, null);
         //流程打印 是根据流程实例 用户选择的部门来打印
         List<DeptDto> deptDtoList =
                 ApiStrategyFactory.getStrategy().getDeptList(CollUtil.newArrayList(processInstanceRecord.getMainDeptId()));

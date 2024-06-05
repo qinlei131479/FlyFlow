@@ -1,6 +1,6 @@
 package cc.flyflow.common.utils;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
@@ -16,8 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.DEFAULT_TENANT_ID;
 
 @Slf4j
 public class HttpUtil {
@@ -58,15 +56,13 @@ public class HttpUtil {
                 value=tenantId;
             }
 
-            if(StrUtil.isBlank(value)||StrUtil.equals(value,DEFAULT_TENANT_ID)){
-                log.warn("未找到租户id:{}  url:{}",value,url);
-            }
+
             HttpResponse httpResponse = HttpRequest.post(url)
                     //头信息，多个头信息多次调用此方法即可
                     .header(Header.USER_AGENT,
-                            ThreadLocalUtil.getUserAgentStr()+" "+ProcessInstanceConstant.VariableKey.SYS_CODE)
+                            ThreadLocalUtil.getUserAgentStr()+" "+ FlyFlowConstant.VariableKey.SYS_CODE)
                     //设置租户id
-                    .header(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
+                    .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                     .headerMap(headerParamMap, true)
                     .body(JsonUtil.toJSONString(bodyMap))
                     //超时，毫秒
@@ -97,13 +93,11 @@ public class HttpUtil {
             value=tenantId;
         }
 
-        if(StrUtil.isBlank(value)||StrUtil.equals(value,DEFAULT_TENANT_ID)){
-            log.warn("未找到租户id:{}  url:{}",value,url);
-        }
+
 
         return HttpRequest
                 .get(StrUtil.format("{}{}", baseUrl, url))
-                .header(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
+                .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                 .timeout(TIME_OUT)
                 .addInterceptor(tLogHutoolhttpInterceptor).execute().body();
 

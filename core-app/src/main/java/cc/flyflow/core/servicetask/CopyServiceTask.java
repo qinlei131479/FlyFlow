@@ -1,9 +1,11 @@
 package cc.flyflow.core.servicetask;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.ProcessInstanceCopyDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.CopyNode;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.node.NodeDataStoreFactory;
@@ -15,6 +17,7 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -48,12 +51,27 @@ public class CopyServiceTask implements JavaDelegate {
 
             Integer assignedType = copyNode.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
+            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
+
+            List<String> userIdList = new ArrayList<>();
+
+            if (CollUtil.isNotEmpty(userIdTempList)) {
+                //删除掉被禁用的
+                Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
+                for (String s : userIdTempList) {
+                    UserDto userDto = userDtoMap.get(s);
+                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
+                        continue;
+                    }
+                    userIdList.add(s);
+                }
+            }
+
             log.info("抄送人数量：{}",userIdList.size());
             if (CollUtil.isNotEmpty(userIdList)) {
                 //存储到本地变量
-                execution.setVariableLocal(ProcessInstanceConstant.VariableKey.COPY_USER_ID_LIST, userIdList);
+                execution.setVariableLocal(FlyFlowConstant.VariableKey.COPY_USER_ID_LIST, userIdList);
 
                 //发送抄送任务
                 ProcessInstanceCopyDto processInstanceCopyDto = new ProcessInstanceCopyDto();
@@ -67,7 +85,7 @@ public class CopyServiceTask implements JavaDelegate {
                 processInstanceCopyDto.setUserIdList((userIdList));
                 processInstanceCopyDto.setTenantId(tenantId);
                 processInstanceCopyDto.setExecutionId(execution.getId());
-                BizHttpUtil.saveCC(processInstanceCopyDto);
+                BizHttpUtil.saveCC(processInstanceCopyDto,tenantId );
             }
 
 

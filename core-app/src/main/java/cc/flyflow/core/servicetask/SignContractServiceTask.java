@@ -6,7 +6,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.constants.ApproveAttachmentTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.HttpUtil;
@@ -86,7 +86,7 @@ public class SignContractServiceTask implements JavaDelegate {
 
                         Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
                         if (task != null) {
-                            Object variableLocal = taskService.getVariableLocal(taskId, ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID);
+                            Object variableLocal = taskService.getVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID);
                             if (!StrUtil.equals(flowUniqueId, variableLocal.toString())) {
                                 continue;
                             }
@@ -95,7 +95,7 @@ public class SignContractServiceTask implements JavaDelegate {
 
 
                             Object result = runtimeService.getVariableLocal(task.getExecutionId(),
-                                    ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT
+                                    FlyFlowConstant.VariableKey.SIGN_CONTRACT_RESULT
                             );
 
                             contractInfo.setResult(result);
@@ -127,11 +127,11 @@ public class SignContractServiceTask implements JavaDelegate {
                                     variableInstanceList.stream().collect(Collectors.toMap(HistoricVariableInstance::getVariableName,
                                             HistoricVariableInstance::getValue));
 
-                            if (paramMap.get(ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID).equals(flowUniqueId)) {
+                            if (paramMap.get(FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID).equals(flowUniqueId)) {
 
 
                                 Object result = runtimeService.getVariableLocal(historicTaskInstance.getExecutionId(),
-                                        ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT
+                                        FlyFlowConstant.VariableKey.SIGN_CONTRACT_RESULT
                                 );
 
                                 ContractInfo contractInfo = new ContractInfo();
@@ -169,13 +169,13 @@ public class SignContractServiceTask implements JavaDelegate {
 
                     Map<String, Object> extraMap = new HashMap<>();
                     extraMap.put("contractSignType", signContractNode.getSignType());
-                    if (signContractNode.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
+                    if (signContractNode.getSignType().intValue() == FlyFlowConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
                         //每人一份
                         dataList.forEach(w -> w.setEffective(true));
                         extraMap.put("dataList", dataList);
 
                     }
-                    if (signContractNode.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.SAME_FILE) {
+                    if (signContractNode.getSignType().intValue() == FlyFlowConstant.SignContractSignTypeClass.SAME_FILE) {
                         //所有人签一份
                         boolean exist = false;
                         for (ContractInfo contractInfo : dataList) {

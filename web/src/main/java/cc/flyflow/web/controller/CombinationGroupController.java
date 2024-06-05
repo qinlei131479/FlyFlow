@@ -5,6 +5,7 @@ import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -87,6 +88,7 @@ public class CombinationGroupController {
 
 
 
+    @SaCheckPermission({"flowmain:stop"})
     @Parameter(name = "uniqueId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "删除主流程", description = "删除主流程")
     @DeleteMapping("deleteProcessMain/{uniqueId}")
@@ -106,6 +108,7 @@ public class CombinationGroupController {
 
     @Parameter(name = "uniqueId", description = "流程唯一id", in = ParameterIn.PATH, required = true)
     @Operation(summary = "清理流程", description = "清理流程")
+    @SaCheckPermission({"flow:clear"})
     @DeleteMapping("clear/{uniqueId}")
     public R clear(@PathVariable String uniqueId) {
         return combinationGroupService.clear(uniqueId);

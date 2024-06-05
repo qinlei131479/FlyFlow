@@ -1,6 +1,6 @@
 package cc.flyflow.core.servicetask;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.dto.flow.node.RouteNode;
@@ -26,7 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.NODE_JUMP_KEY;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY;
 
 /**
  * 触发器任务处理器--java服务任务
@@ -62,10 +62,10 @@ public class RouteServiceTask implements JavaDelegate {
 
                 //判断发起人
                 String targetKey = routeNode.getNodeId();
-                if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.START_NODE)) {
+                if (StrUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
                     targetKey = StrUtil.format("{}_user_task", targetKey);
                     runtimeService.setVariable(execution.getId(),
-                            ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
+                            FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
                 }
 
                 runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);

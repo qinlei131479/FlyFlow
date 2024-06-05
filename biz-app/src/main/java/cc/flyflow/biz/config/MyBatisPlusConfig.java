@@ -1,13 +1,18 @@
 package cc.flyflow.biz.config;
 
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.handler.TenantLineHandler;
 import com.baomidou.mybatisplus.extension.plugins.inner.DynamicTableNameInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
 import lombok.extern.slf4j.Slf4j;
+import net.sf.jsqlparser.expression.Expression;
+import net.sf.jsqlparser.expression.StringValue;
 import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
@@ -16,7 +21,7 @@ import java.util.Date;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.PAGE_MAX_COUNT;
+import static cc.flyflow.common.constants.FlyFlowConstant.PAGE_MAX_COUNT;
 
 /**
  * @author zhj
@@ -47,6 +52,43 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
             return StrUtil.format("{}{}",tablePrefix,tableName);
         });
         interceptor.addInnerInterceptor(dynamicTableNameInnerInterceptor);
+
+
+        //多租户
+        TenantLineInnerInterceptor tenantInterceptor = new TenantLineInnerInterceptor();
+        tenantInterceptor.setTenantLineHandler(new TenantLineHandler(){
+            /**
+             * 获取租户 ID 值表达式，只支持单个 ID 值
+             * <p>
+             *
+             * @return 租户 ID 值表达式
+             */
+            @Override
+            public Expression getTenantId() {
+                String s = TenantUtil.get();
+                return new StringValue(s);
+            }
+
+            /**
+             * 根据表名判断是否忽略拼接多租户条件
+             * <p>
+             * 默认都要进行解析并拼接多租户条件
+             *
+             * @param tableName 表名
+             * @return 是否忽略, true:表示忽略，false:需要解析并拼接多租户条件
+             */
+            @Override
+            public boolean ignoreTable(String tableName) {
+
+                String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+
+                return StrUtil.equalsAny(tableName,
+                        StrUtil.format("{}{}",tablePrefix,"tenant"),
+                        StrUtil.format("{}{}",tablePrefix,"menu_template")
+                );
+            }
+        });
+        interceptor.addInnerInterceptor(tenantInterceptor);
 
         return interceptor;
     }
@@ -86,4 +128,8 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
 //        }
         return this;
     }
+
+
+
+
 }

@@ -1,6 +1,6 @@
 package cc.flyflow.common.dto;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -155,7 +155,7 @@ public class FlowSettingDto {
 
     /**
      * 是否去重
-     * {@link ProcessInstanceConstant.ProcessSettingDistinctValueClass}
+     * {@link FlyFlowConstant.ProcessSettingDistinctValueClass}
      */
 
     @Schema(description = "是否去重 {@link ProcessInstanceConstant.ProcessSettingDistinctValueClass}")
@@ -168,7 +168,7 @@ public class FlowSettingDto {
         @Schema(description = "是否启用")
         private Boolean enable;
         /**
-         * 去重类型 {@link ProcessInstanceConstant.ProcessSettingDistinctValueClass}
+         * 去重类型 {@link FlyFlowConstant.ProcessSettingDistinctValueClass}
          */
 
         @Schema(description = "去重类型 {@link ProcessInstanceConstant.ProcessSettingDistinctValueClass}")

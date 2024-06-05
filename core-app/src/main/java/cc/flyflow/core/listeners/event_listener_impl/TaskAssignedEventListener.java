@@ -1,7 +1,7 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.common.constants.MessageTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.ProcessInstanceExecutionDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
@@ -54,8 +54,6 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         TaskEntityImpl task = (TaskEntityImpl) flowableEntityEvent.getEntity();
 
 
-
-
         //执行人id
         String assignee = task.getAssignee();
 
@@ -87,7 +85,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                 processInstanceId, task.getTenantId()));
 
 
-        String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
+        String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
 
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
         processInstanceAssignUserRecordParamDto.setExecutionId(executionId);
@@ -95,7 +93,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setParentExecutionId(parentExecutionId);
 
 
-        BizHttpUtil.createTaskEvent(processInstanceAssignUserRecordParamDto);
+        BizHttpUtil.createTaskEvent(processInstanceAssignUserRecordParamDto,tenantId);
 
         //保存执行信息
         ProcessInstanceExecutionDto processInstanceExecutionDto = new ProcessInstanceExecutionDto();
@@ -105,7 +103,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceExecutionDto.setNodeId(nodeId);
         processInstanceExecutionDto.setTenantId(tenantId);
         processInstanceExecutionDto.setFlowId(flowId);
-        BizHttpUtil.saveExecution(processInstanceExecutionDto);
+        BizHttpUtil.saveExecution(processInstanceExecutionDto, tenantId);
 
         //待办消息
 
@@ -128,16 +126,16 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
                 .type(MessageTypeEnum.TODO_TASK.getType())
                 .readed(false).build();
-        BizHttpUtil.saveMessage(messageDto);
+        BizHttpUtil.saveMessage(messageDto, tenantId);
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
 
         //非审批节点
-        if(!(node instanceof ApproveNode)){
+        if (!(node instanceof ApproveNode)) {
             return;
         }
-        ApproveNode approveNode= (ApproveNode) node;
+        ApproveNode approveNode = (ApproveNode) node;
 
         {
             //任务监听器

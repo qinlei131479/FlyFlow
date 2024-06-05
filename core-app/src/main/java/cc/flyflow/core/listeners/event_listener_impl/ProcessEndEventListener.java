@@ -24,8 +24,8 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.APPROVE_RESULT;
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.REDIS_KEY_OF_FLOW_UNIQUE_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RESULT;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.REDIS_KEY_OF_FLOW_UNIQUE_ID;
 
 /**
  * 流程结束了
@@ -69,7 +69,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
         processInstanceParamDto.setFlowId(flowId);
         processInstanceParamDto.setParamMap(variables);
         processInstanceParamDto.setTenantId(tenantId);
-        BizHttpUtil.processEndEvent(processInstanceParamDto);
+        BizHttpUtil.processEndEvent(processInstanceParamDto, tenantId);
         {
 
             {

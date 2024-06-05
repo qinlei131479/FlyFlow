@@ -33,7 +33,7 @@ public class RemoteDataStoreHandler implements IDataStoreHandler {
         processNodeDataDto.setNodeId(nodeId);
         processNodeDataDto.setTenantId(tenantId);
         processNodeDataDto.setData(JsonUtil.toJSONString(data));
-        BizHttpUtil.saveNodeOriData(processNodeDataDto);
+        BizHttpUtil.saveNodeOriData(processNodeDataDto, tenantId);
     }
 
     /**

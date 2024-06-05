@@ -2,7 +2,7 @@ package cc.flyflow.biz.form;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
@@ -282,7 +282,7 @@ public interface FormStrategy {
         String perm = formPerms.get(formItemVO.getId());
         formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
         if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
-                ProcessInstanceConstant.FormPermClass.EDIT)) {
+                FlyFlowConstant.FormPermClass.EDIT)) {
             formItemVO.setPerm(editPermReplaced);
         }
     }

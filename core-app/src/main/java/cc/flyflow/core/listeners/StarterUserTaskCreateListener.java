@@ -2,7 +2,7 @@ package cc.flyflow.core.listeners;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
@@ -33,7 +33,7 @@ public class StarterUserTaskCreateListener implements TaskListener {
         if (StrUtil.isBlank(assignee)) {
 
             runtimeService.setVariableLocal(taskEntity.getExecutionId(),
-                    ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
+                    FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, true);
             taskService.complete(taskEntity.getId());
 
 

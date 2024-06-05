@@ -50,7 +50,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
      */
     @Override
     public R saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc) {
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
         processInstanceOperRecord.setUserId(userId);
@@ -104,7 +104,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
                 processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
         processInstanceOperRecord.setUserId(userId);
@@ -137,7 +137,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
     @Override
     public R saveStartProcessRecord(String userId, String processInstanceId, String flowId) {
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
         processInstanceOperRecord.setUserId(userId);

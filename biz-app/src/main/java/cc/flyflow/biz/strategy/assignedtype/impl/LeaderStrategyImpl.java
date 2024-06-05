@@ -4,7 +4,7 @@ import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -31,7 +31,7 @@ import java.util.Map;
 public class LeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.LEADER);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.LEADER);
     }
 
     /**
@@ -61,7 +61,7 @@ public class LeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Ini
         IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
         R<List<DeptDto>> r = remoteService.queryParentDeptList(MapUtil.getStr(paramMap,
-                ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY));
+                FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY));
 
         List<DeptDto> deptDtoList = r.getData();
         if (CollUtil.isNotEmpty(deptDtoList)) {

@@ -34,7 +34,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 流程开始了
@@ -148,7 +148,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                 String parentExecutionId = ExecutionUtil.getParentExecutionId(superExecutionId);
                 processInstanceRecordParamDto.setParentProcessNodeExecutionId(parentExecutionId);
             }
-            BizHttpUtil.processStartEvent(processInstanceRecordParamDto);
+            BizHttpUtil.processStartEvent(processInstanceRecordParamDto, tenantId);
         }
         {
             //判断前置事件

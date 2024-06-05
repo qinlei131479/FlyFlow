@@ -3,6 +3,7 @@ package cc.flyflow.web.config.exception;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.exception.LoginExpiredException;
+import cc.flyflow.common.exception.ResultCode;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -29,6 +30,14 @@ public class GlobalExceptionHandler {
     public R loginExpiredExceptionHandler(LoginExpiredException e){
         R fail = R.fail(e.getMessage());
         fail.setCode(e.getCode());
+        fail.setTraceId(TLogContext.getTraceId());
+        return fail;
+
+    }
+    @ExceptionHandler(cn.dev33.satoken.exception.NotPermissionException.class)
+    public R notPermissionExceptionHandler(cn.dev33.satoken.exception.NotPermissionException e){
+        R fail = R.fail(e.getMessage());
+        fail.setCode(ResultCode.NOT_PERMISSION.getCode());
         fail.setTraceId(TLogContext.getTraceId());
         return fail;
 

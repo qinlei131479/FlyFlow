@@ -77,7 +77,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 //            processNodeRecordParamDto.setNodeType(nodeDto.getType());
         processInstanceNodeRecordParamDto.setNodeName(activityName);
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
-        BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto);
+        BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
         StaticLog.info("节点结束了： {} {}  {}", flowId, executionId, activityName);
 

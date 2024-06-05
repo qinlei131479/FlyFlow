@@ -84,8 +84,8 @@ public class RemoteController {
 
     @Operation(summary = "根据角色id集合查询用户id集合", description = "根据角色id集合查询用户id集合")
     @PostMapping("queryUserIdListByRoleIdList")
-    public R<List<String>> queryUserIdListByRoleIdList(@RequestBody List<String> roleIdList) {
-        return remoteService.queryUserIdListByRoleIdList(roleIdList);
+    public R queryUserIdListByRoleIdList(@RequestBody List<String> roleIdList) {
+        return remoteService.queryUserPropertyListByRoleIdList(roleIdList);
     }
 
     /**
@@ -100,8 +100,8 @@ public class RemoteController {
 
     @Operation(summary = "根据角色id集合和部门id集合查询人员id集合", description = "根据角色id集合和部门id集合查询人员id集合")
     @PostMapping("queryUserIdList")
-    public R<List<String>> queryUserIdList(@RequestBody UserQueryDto userQueryDto) {
-        return remoteService.queryUserIdList(userQueryDto);
+    public R queryUserIdList(@RequestBody UserQueryDto userQueryDto) {
+        return remoteService.queryUserPropertyList(userQueryDto);
     }
 
     /**
@@ -149,8 +149,8 @@ public class RemoteController {
 
     @Operation(summary = "根据部门id集合查询用户id集合", description = "根据部门id集合查询用户id集合")
     @PostMapping("queryUserIdListByDepIdList")
-    public R<List<String>> queryUserIdListByDepIdList(@RequestBody List<String> deptIdList) {
-        return remoteService.queryUserIdListByDepIdList(deptIdList);
+    public R queryUserIdListByDepIdList(@RequestBody List<String> deptIdList) {
+        return remoteService.queryUserPropertyListByDeptIdList(deptIdList);
     }
 
     /**

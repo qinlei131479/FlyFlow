@@ -1,13 +1,17 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ClaimNode;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -19,6 +23,7 @@ import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -64,7 +69,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         if(node!=null){
-            taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.NODE_TYPE, node.getType());
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
         }
 
         //发起人
@@ -77,9 +82,21 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
             Integer assignedType = claimNode.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
+            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
+            List<String> userIdList = new ArrayList<>();
 
+            if (CollUtil.isNotEmpty(userIdTempList)) {
+                //删除掉被禁用的
+                Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
+                for (String s : userIdTempList) {
+                    UserDto userDto = userDtoMap.get(s);
+                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
+                        continue;
+                    }
+                    userIdList.add(s);
+                }
+            }
 
 
             for (String s : userIdList) {

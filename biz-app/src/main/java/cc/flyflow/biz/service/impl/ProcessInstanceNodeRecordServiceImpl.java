@@ -23,7 +23,7 @@ import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.MERGE_GATEWAY_FLAG;
+import static cc.flyflow.common.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
 
 /**
  * <p>

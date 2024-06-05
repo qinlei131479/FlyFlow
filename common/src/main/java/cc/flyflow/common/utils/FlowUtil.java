@@ -4,7 +4,7 @@ import cc.flyflow.common.dto.flow.NodeUser;
 
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.STARTER_USER;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.STARTER_USER;
 
 /**
  * @author zhj

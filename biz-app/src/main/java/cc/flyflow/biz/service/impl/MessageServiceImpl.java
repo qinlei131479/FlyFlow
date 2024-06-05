@@ -1,17 +1,17 @@
 package cc.flyflow.biz.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.lang.Dict;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.Message;
 import cc.flyflow.biz.mapper.MessageMapper;
 import cc.flyflow.biz.service.IClearService;
 import cc.flyflow.biz.service.IMessageService;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.lang.Dict;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -37,7 +37,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         if(lastId==null){
             lastId=0L;
         }
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
         Long num = this.lambdaQuery()
                 .eq(Message::getReaded,false)
                 .eq(Message::getTenantId,TenantUtil.get())
@@ -79,7 +79,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public R<Page<Message>> queryList(cc.flyflow.common.dto.MessageDto pageDto) {
         Page<Message> messagePage = this.lambdaQuery()
-                .eq(Message::getUserId, StpUtil.getLoginIdAsString())
+                .eq(Message::getUserId, UserUtil.getCurrentUserId())
                 .eq(Message::getTenantId,TenantUtil.get())
                 .eq(pageDto.getReaded()!=null,Message::getReaded,pageDto.getReaded())
                 .orderByDesc(Message::getCreateTime)
@@ -107,7 +107,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      */
     @Override
     public R read(cc.flyflow.common.dto.MessageDto messageDto) {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
         this.lambdaUpdate()
                 .set(Message::getReaded,true)
                 .eq(Message::getUserId,userId)
@@ -125,7 +125,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      */
     @Override
     public R readAll() {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
         this.lambdaUpdate().set(Message::getReaded,true)
                 .eq(Message::getUserId,userId)

@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -8,6 +8,7 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -35,13 +36,25 @@ public class AssignUserRootDeptMultiLevelDeptStrategyImpl implements Initializin
         //第几级主管审批截止
         Integer level = superUserNode.getDeptLeaderLevel();
 
+        Boolean querySortAsc = superUserNode.getQuerySortAsc();
 
         //去获取主管
+        List<DeptDto> deptDtoList =null;
+        if(querySortAsc){
+            String deptId = MapUtil.getStr(variables,
+                    FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+            R<List<DeptDto>> r =
+                    BizHttpUtil.queryParentDeptListFromDeptIdToRootLevel(deptId,tenantId, level);
 
-        R<List<DeptDto>> r =
-                BizHttpUtil.queryRootDeptChildDeptListAtUntilLevel(tenantId, level);
+            deptDtoList = r.getData();
+        }else{
+            R<List<DeptDto>> r =
+                    BizHttpUtil.queryRootDeptChildDeptListAtUntilLevel(tenantId, level);
 
-        List<DeptDto> deptDtoList = r.getData();
+           deptDtoList = r.getData();
+
+        }
+
 
 
         //上级主管依次审批
@@ -50,8 +63,8 @@ public class AssignUserRootDeptMultiLevelDeptStrategyImpl implements Initializin
         if (CollUtil.isNotEmpty(deptDtoList)) {
             List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
 
-            Set<String> strings = handleDeptInfo(tenantId, superUserNode.getDeptUserType(), deptIdList, superUserNode.getRoleList(),
-                    superUserNode.getPostList());
+            Set<String> strings = handleDeptInfo(tenantId, deptIdList,
+                    superUserNode);
             userIdList.addAll(strings);
         }
 
@@ -61,7 +74,7 @@ public class AssignUserRootDeptMultiLevelDeptStrategyImpl implements Initializin
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.ROOT_DEPT_MULTI_LEVEL_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.ROOT_DEPT_MULTI_LEVEL_DEPT);
 
     }
 }

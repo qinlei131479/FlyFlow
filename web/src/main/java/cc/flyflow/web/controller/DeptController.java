@@ -1,10 +1,11 @@
 package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.entity.Dept;
-import cc.flyflow.biz.service.IDeptService;
-import cc.flyflow.biz.service.IOrgService;
+import cc.flyflow.biz.local.service.ILocalDeptService;
+import cc.flyflow.biz.local.service.ILocalOrgService;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.dto.R;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,14 +17,11 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping(value = {"dept"})
 public class DeptController {
-
     @Autowired
-    private IDeptService deptService;
+    private ILocalDeptService deptService;
 
     @Resource
-    private IOrgService orgService;
-
-
+    private ILocalOrgService orgService;
 
 
 
@@ -35,6 +33,7 @@ public class DeptController {
      * @param deptVO 部门对象
      * @return
      */
+    @SaCheckPermission({"sys:dept:add"})
     @PostMapping("create")
     public R create(@RequestBody DeptVO deptVO){
         return deptService.create(deptVO);
@@ -45,6 +44,7 @@ public class DeptController {
      * @param deptVO 部门对象
      * @return
      */
+    @SaCheckPermission({"sys:dept:edit"})
     @PutMapping("update")
     public R update(@RequestBody DeptVO deptVO){
         return deptService.updateDept(deptVO);
@@ -57,10 +57,10 @@ public class DeptController {
      * @param dept 部门对象
      * @return
      */
+    @SaCheckPermission({"sys:dept:delete"})
     @DeleteMapping("delete")
     public R delete(@RequestBody Dept dept){
         return orgService.delete(dept);
     }
-
 
 }

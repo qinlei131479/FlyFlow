@@ -24,11 +24,14 @@ public class Menu  extends BaseEntity {
     @TableField("`parent_id`")
     private Long parentId;
 
+    @TableField("unique_id")
+    private String uniqueId;
+
     /**
      * 父节点ID路径
      */
-    @TableField("`tree_path`")
-    private String treePath;
+//    @TableField("`tree_path`")
+//    private String treePath;
 
     /**
      * 菜单名称

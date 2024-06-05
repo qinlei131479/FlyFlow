@@ -2,7 +2,7 @@ package cc.flyflow.core.node.impl;
 
 import cc.flyflow.core.node.AssignUserStrategy;
 import cn.hutool.core.collection.CollUtil;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -27,7 +27,7 @@ public class AssignUserSelfStrategyImpl implements InitializingBean, AssignUserS
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.SELF);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.SELF);
 
     }
 }

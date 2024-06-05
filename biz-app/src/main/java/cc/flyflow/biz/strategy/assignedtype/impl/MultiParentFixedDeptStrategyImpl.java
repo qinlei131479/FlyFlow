@@ -2,7 +2,7 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -33,7 +33,7 @@ public class MultiParentFixedDeptStrategyImpl implements ApprovalNodeAssignedTyp
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FIXED_MULTI_PARENT_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.FIXED_MULTI_PARENT_DEPT);
     }
 
     /**
@@ -57,7 +57,7 @@ public class MultiParentFixedDeptStrategyImpl implements ApprovalNodeAssignedTyp
 
         //发起人的部门
         String deptId = MapUtil.getStr(paramMap,
-                ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
 
         Set<String> list=new HashSet<>();
         for (String s : deptIdList) {
@@ -65,10 +65,9 @@ public class MultiParentFixedDeptStrategyImpl implements ApprovalNodeAssignedTyp
             list.addAll(data.stream().map(DeptDto::getId).collect(Collectors.toList()));
         }
 
-        String deptUserType = superUserNode.getDeptUserType();
 
-       return handleDeptInfo(deptUserType, CollUtil.newArrayList(list),superUserNode.getRoleList(),
-               superUserNode.getPostList());
+       return handleDeptInfo( CollUtil.newArrayList(list),
+               superUserNode);
 
     }
 }

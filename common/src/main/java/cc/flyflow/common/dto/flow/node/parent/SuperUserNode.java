@@ -1,6 +1,6 @@
 package cc.flyflow.common.dto.flow.node.parent;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.NodeUser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -57,7 +57,7 @@ public class SuperUserNode extends SuperUserRootNode {
     private List<NodeUser> postList;
     /**
      * 部门组件时  指定人员是主管还是部门下的员工
-     * {@link ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass}
+     * {@link FlyFlowConstant.AssignedTypeFormDeptUserTypeClass}
      */
 
     @Schema(description = "部门组件时  指定人员是主管还是部门下的员工 {@link ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass}")
@@ -86,4 +86,9 @@ public class SuperUserNode extends SuperUserRootNode {
      * 查询升序用在了 发起人的部门和发起人的连续多级部门
      */
     private Boolean querySortAsc=true;
+
+    /**
+     * 标签id集合
+     */
+    private List<List<String>> labelIdList;
 }

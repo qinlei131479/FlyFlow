@@ -5,6 +5,7 @@ import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.UserPropertyDto;
 
 import java.util.List;
 
@@ -19,10 +20,13 @@ public interface ICombinationGroupService {
      * @param deptIdList  部门id集合
      * @param roleKeyList 角色key集合
      * @param postIdList
+     * @param labelIdList
      * @return
      */
-    R<List<String>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleKeyList,
-                                                           List<String> postIdList);
+    R<List<UserPropertyDto>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleKeyList,
+                                                                    List<String> postIdList,
+                                                                    List<List<String>> labelIdList
+                                                           );
 
 
     /**

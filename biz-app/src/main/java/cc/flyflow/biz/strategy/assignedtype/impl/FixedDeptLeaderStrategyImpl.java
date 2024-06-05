@@ -8,7 +8,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.DeptDto;
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public class FixedDeptLeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FIXED_DEPT_LEADER);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.FIXED_DEPT_LEADER);
     }
 
     /**

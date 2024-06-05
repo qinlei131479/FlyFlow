@@ -7,7 +7,7 @@ import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.vo.NodeLinkDto;
 import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.Refuse;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
@@ -147,7 +147,7 @@ public class NodeImageUtil {
                     sourceEdgePoint.setX(sourceNode.getX() + 50);
 
                     //开始节点
-                    if (sourceNode.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
+                    if (sourceNode.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
                         sourceEdgePoint.setX(sourceNode.getX() + 35);
                     }
                     //网关
@@ -196,7 +196,7 @@ public class NodeImageUtil {
                         sourceEdgePoint.setY(sourceNode.getY() + 25);
 
                         //开始节点
-                        if (sourceNode.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
+                        if (sourceNode.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
                             sourceEdgePoint.setY(sourceNode.getY() + 25);
                         }
                         //网关
@@ -243,7 +243,7 @@ public class NodeImageUtil {
                     sourceEdgePoint.setX(sourceNode.getX() + 50);
 
                     //开始节点
-                    if (sourceNode.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
+                    if (sourceNode.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
                         sourceEdgePoint.setX(sourceNode.getX() + 35);
                     }
                     //网关
@@ -292,7 +292,7 @@ public class NodeImageUtil {
                         sourceEdgePoint.setY(sourceNode.getY() - 25);
 
                         //开始节点
-                        if (sourceNode.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
+                        if (sourceNode.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
                             sourceEdgePoint.setY(sourceNode.getY() - 25);
                         }
                         //网关
@@ -374,8 +374,8 @@ public class NodeImageUtil {
                 .filter(w ->
                         StrUtil.equals(w.getNodeId(), node.getId())
                                 ||
-                                (StrUtil.startWith(node.getId(), ProcessInstanceConstant.VariableKey.START_NODE)
-                                        && w.getNodeId().startsWith(ProcessInstanceConstant.VariableKey.START_NODE)
+                                (StrUtil.startWith(node.getId(), FlyFlowConstant.VariableKey.START_NODE)
+                                        && w.getNodeId().startsWith(FlyFlowConstant.VariableKey.START_NODE)
                                 )
                 ).sorted(new Comparator<ProcessInstanceNodeRecord>() {
                     @Override
@@ -652,10 +652,10 @@ public class NodeImageUtil {
                 Refuse refuse = approveNode.getRefuse();
                 if (refuse != null) {
                     String handler = refuse.getHandler();
-                    if (StrUtil.equals(handler, ProcessInstanceConstant.UserTaskRefuseHandler.TO_NODE)) {
+                    if (StrUtil.equals(handler, FlyFlowConstant.UserTaskRefuseHandler.TO_NODE)) {
                         String targetKey = refuse.getNodeId();
-                        if (StrUtil.startWith(targetKey, ProcessInstanceConstant.VariableKey.START_NODE)) {
-                            targetKey = ProcessInstanceConstant.VariableKey.START_NODE;
+                        if (StrUtil.startWith(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
+                            targetKey = FlyFlowConstant.VariableKey.START_NODE;
                         }
                         NodeLinkDto build = NodeLinkDto.builder()
                                 .prevId(node.getTempId())

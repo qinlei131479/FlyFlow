@@ -1,13 +1,13 @@
 package cc.flyflow.biz.strategy.node.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.flow.Node;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -28,7 +28,7 @@ public class RootNodeStrategy implements NodeStrategy, InitializingBean {
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId) {
         //发起节点
         if (StrUtil.isBlank(processInstanceId)) {
-            NodeFormatUserVo nodeFormatUserVo = buildUser(StpUtil.getLoginIdAsString());
+            NodeFormatUserVo nodeFormatUserVo = buildUser(UserUtil.getCurrentUserId());
 
             nodeFormatUserVoList.addAll(CollUtil.newArrayList(nodeFormatUserVo));
 

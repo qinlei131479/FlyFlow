@@ -2,7 +2,7 @@ package cc.flyflow.core.node.impl;
 
 import cc.flyflow.core.node.AssignUserStrategy;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.utils.JsonUtil;
@@ -47,7 +47,7 @@ public class AssignUserSelfSelectStrategyImpl implements InitializingBean, Assig
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.SELF_SELECT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.SELF_SELECT);
 
     }
 }

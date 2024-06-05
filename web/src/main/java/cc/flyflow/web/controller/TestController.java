@@ -57,7 +57,7 @@ public class TestController {
 
         {
 
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
             SealFont font = new SealFont();
             font.setFontSize(120).setBold(true).setFontText(user.getName());
 

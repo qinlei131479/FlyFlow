@@ -1,17 +1,17 @@
 package cc.flyflow.core.node.impl;
 
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -67,13 +67,16 @@ public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUser
             deptIdList.addAll(deptIdSet);
 
 
-            R<List<String>> r = BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
+            List<UserPropertyDto> userPropertyDtoList = BizHttpUtil.queryUserPropertyListByDeptIdList(deptIdList, tenantId).getData();
 
-            List<String> data = r.getData();
-            if (CollUtil.isNotEmpty(data)) {
-                for (String datum : data) {
-                    if (!userIdList.contains(datum)) {
-                        userIdList.add(datum);
+            if (CollUtil.isNotEmpty(userPropertyDtoList)) {
+                for (String deptId : deptIdList) {
+                    List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptId)).collect(Collectors.toList());
+                    for (UserPropertyDto userPropertyDto : dtoList) {
+                        String userId = userPropertyDto.getUserId();
+                        if (!userIdList.contains((userId))) {
+                            userIdList.add((userId));
+                        }
                     }
                 }
             }
@@ -83,7 +86,7 @@ public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUser
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.USER);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.USER);
 
     }
 }

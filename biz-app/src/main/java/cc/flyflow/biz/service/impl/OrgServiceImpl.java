@@ -1,21 +1,16 @@
 package cc.flyflow.biz.service.impl;
 
 
+import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.entity.Process;
-import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.service.*;
-import cc.flyflow.biz.utils.CoreHttpUtil;
+import cc.flyflow.biz.service.IOrgService;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.OrgDataVo;
 import cc.flyflow.biz.vo.OrgSelectShowVo;
 import cc.flyflow.biz.vo.UserDetailVO;
 import cc.flyflow.biz.vo.UserFieldDataVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.TaskDto;
-import cc.flyflow.common.dto.TaskQueryParamDto;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.*;
 import cn.hutool.core.bean.BeanUtil;
@@ -25,39 +20,18 @@ import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class OrgServiceImpl implements IOrgService {
 
 
-    @Resource
-    private IUserService userService;
-    @Resource
-    private IDeptUserService deptUserService;
 
-    @Resource
-    private IDeptLeaderService deptLeaderService;
-    @Resource
-    private IDeptService deptService;
-
-    @Resource
-    private IUserRoleService userRoleService;
-
-
-    @Resource
-    private IUserFieldDataService userFieldDataService;
-    @Resource
-    private IUserPostService userPostService;
-
-    @Resource
-    private IProcessService processService;
 
     /**
      * 查询组织架构树
@@ -70,7 +44,8 @@ public class OrgServiceImpl implements IOrgService {
     @Override
     public R<OrgSelectShowVo> getOrgTreeData(String deptId, String type, Boolean showLeave) {
 
-        String rootId = SpringUtil.getProperty("dept.rootId");
+        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
+
         if (StrUtil.isBlank(deptId)) {
             deptId = rootId;
         }
@@ -259,7 +234,8 @@ public class OrgServiceImpl implements IOrgService {
 
         }
 
-        String rootId = SpringUtil.getProperty("dept.rootId");
+        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
+
 
         // 0表示最顶层的id是0
         List<Tree<String>> treeList = TreeUtil.build(nodeList, rootId);
@@ -297,32 +273,6 @@ public class OrgServiceImpl implements IOrgService {
     }
 
 
-    /**
-     * 删除部门
-     *
-     * @param dept
-     * @return
-     */
-    @Override
-    public R delete(Dept dept) {
-        long id = dept.getId();
-
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> deptList = DeptUtil.selectChildrenByDept(String.valueOf(id), allDept);
-
-
-        Set<String> depIdSet = deptList.stream().map(DeptDto::getId).collect(Collectors.toSet());
-
-        Long count = deptUserService.lambdaQuery().in(DeptUser::getDeptId, depIdSet).count();
-
-
-        if (count > 0) {
-            return R.fail("当前部门下有用户，不能删除");
-        }
-
-        deptService.removeById(id);
-        return R.success();
-    }
 
     /**
      * 获取用户信息
@@ -334,7 +284,8 @@ public class OrgServiceImpl implements IOrgService {
     public R getUserDetail(String userId) {
 
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        ApiStrategy apiStrategy = ApiStrategyFactory.getStrategy();
+        UserDto user = apiStrategy.getUser(userId, null);
 
 
         UserDetailVO userDetailVO = BeanUtil.copyProperties(user, UserDetailVO.class);
@@ -347,7 +298,7 @@ public class OrgServiceImpl implements IOrgService {
         // userDetailVO.setDeptName(dept.getName());
 
         if (user.getParentId() != null) {
-            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(String.valueOf(user.getParentId()));
+            UserDto userDto = apiStrategy.getUser(String.valueOf(user.getParentId()), null);
             NodeUser nodeUser = new NodeUser();
             nodeUser.setId(userDto.getId());
             nodeUser.setName(userDto.getName());
@@ -364,8 +315,8 @@ public class OrgServiceImpl implements IOrgService {
             userDetailVO.setDeptIdList(deptIdList);
 
         }
-        Map<String, String> userFieldData = ApiStrategyFactory.getStrategy().queryUserFieldData(userId);
-        List<UserFieldDto> userFieldList = ApiStrategyFactory.getStrategy().queryUserFieldList();
+        Map<String, String> userFieldData = apiStrategy.queryUserFieldData(userId);
+        List<UserFieldDto> userFieldList = apiStrategy.queryUserFieldList();
         //添加扩展字段
         //判断有没有新的扩展字段
         List<UserFieldDataVo> userFieldDataVos = BeanUtil.copyToList(userFieldList, UserFieldDataVo.class);
@@ -378,74 +329,18 @@ public class OrgServiceImpl implements IOrgService {
 
         userDetailVO.setUserFieldDataList(userFieldDataVos);
 
-        List<String> roleIdList = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
+        List<String> roleIdList = apiStrategy.loadRoleIdListByUserId(userId);
 
         userDetailVO.setRoleIds(roleIdList);
 
-        List<String> postIdList = ApiStrategyFactory.getStrategy().loadPostIdListByUserId(userId);
+        List<String> postIdList = apiStrategy.loadPostIdListByUserId(userId);
         userDetailVO.setPostIds(postIdList);
+
+        //处理标签
+        userDetailVO.setLabelIds(apiStrategy.loadLabelIdListByUserId(userId));
 
         return R.success(userDetailVO);
     }
 
-    /**
-     * 用户离职
-     *
-     * @param user
-     * @return
-     */
-    @Transactional
-    @Override
-    public R delete(User user) {
 
-        //判断是否有待办任务
-        {
-            TaskQueryParamDto taskQueryParamDto = new TaskQueryParamDto();
-            taskQueryParamDto.setPageNum(1);
-            taskQueryParamDto.setPageSize(1);
-            taskQueryParamDto.setAssign(String.valueOf(user.getId()));
-
-            R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(taskQueryParamDto);
-
-
-            PageResultDto<TaskDto> pageResultDto = r.getData();
-
-            Long total = pageResultDto.getTotal();
-            if (total > 0) {
-                return R.fail("当前用户仍有待办任务，不能离职");
-            }
-
-        }
-        //判断是否是流程管理员
-        {
-            List<Process> processList = processService.lambdaQuery().eq(Process::getAdminId, user.getId()).list();
-            if (!processList.isEmpty()) {
-                return R.fail(StrUtil.format("当前用户是流程[{}]的管理员，请先修改流程管理员之后才能离职", processList.stream().map(w -> w.getName()).collect(Collectors.joining(","))));
-            }
-        }
-        //判断是否是部门负责人
-        {
-            List<String> deptIdList = deptLeaderService.queryDeptIdList(String.valueOf(user.getId()));
-
-            if (!deptIdList.isEmpty()) {
-                List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId, deptIdList).list();
-                if (!deptList.isEmpty()) {
-                    return R.fail(StrUtil.format("当前用户是部门[{}]的负责人，请先修改部门负责人之后才能离职", deptList.stream().map(w -> w.getName()).collect(Collectors.joining(","))));
-                }
-            }
-
-        }
-
-
-        userService.removeById(user.getId());
-
-        //删除用户和部门的关系
-        deptUserService.lambdaUpdate().eq(DeptUser::getUserId, user.getId()).remove();
-        userRoleService.lambdaUpdate().eq(UserRole::getUserId, user.getId()).remove();
-        userPostService.lambdaUpdate().eq(UserPost::getUserId, user.getId()).remove();
-        userFieldDataService.lambdaUpdate().eq(UserFieldData::getUserId, user.getId()).remove();
-
-
-        return R.success();
-    }
 }

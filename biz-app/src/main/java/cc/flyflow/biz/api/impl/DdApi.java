@@ -16,6 +16,17 @@ import java.util.*;
 @Slf4j
 public class DdApi implements ApiStrategy, InitializingBean {
 
+    /**
+     * 获取部门的根节点id
+     *
+     * @return
+     */
+    @Override
+    public String getDeptRootId() {
+        String post = DdHttpUtil.get("/dept/getRootId");
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<String>>() {
+        }).getData();
+    }
 
     /**
      * 账号密码登录
@@ -36,9 +47,9 @@ public class DdApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> queryUserIdList(UserQueryDto userQueryDto) {
-        String post = DdHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
+    public List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto) {
+        String post = DdHttpUtil.post(userQueryDto, "/user/loadUserPropertyList");
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserPropertyDto>>>() {
         }).getData();
     }
 
@@ -81,6 +92,17 @@ public class DdApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 获取用户的标签id集合
+     *
+     * @param userId 用户id
+     * @return 第一个值是标签组id  第二个是标签id
+     */
+    @Override
+    public List<List<String>> loadLabelIdListByUserId(String userId) {
+        return Collections.emptyList();
+    }
+
+    /**
      * 获取所有的角色
      *
      * @return
@@ -99,6 +121,16 @@ public class DdApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<PostDto> loadAllPost() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * 加载所有的标签组
+     *
+     * @return
+     */
+    @Override
+    public List<LabelGroupDto> loadAllLabelGroup() {
         return Collections.emptyList();
     }
 
@@ -145,10 +177,11 @@ public class DdApi implements ApiStrategy, InitializingBean {
      * 根据用户id获取用户
      *
      * @param userId
+     * @param tenantId
      * @return
      */
     @Override
-    public UserDto getUser(String userId) {
+    public UserDto getUser(String userId, String tenantId) {
         String post = DdHttpUtil.get("/user/getUser?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<UserDto>>() {
         }).getData();
@@ -165,6 +198,17 @@ public class DdApi implements ApiStrategy, InitializingBean {
         String post = DdHttpUtil.get("/user/getChildUserIdList?userId=" + userId);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
         }).getData();
+    }
+
+    /**
+     * 根据手机号查询租户id列表
+     *
+     * @param phone
+     * @return
+     */
+    @Override
+    public List<String> queryTenantIdListByPhone(String phone) {
+        return Collections.emptyList();
     }
 
     /**

@@ -2,7 +2,7 @@ package cc.flyflow.core.listeners;
 
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.TaskService;
 import org.flowable.task.service.delegate.DelegateTask;
@@ -34,7 +34,7 @@ public class SignContractCreateListener implements TaskListener {
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
         //设置流程唯一id
-        taskService.setVariableLocal(taskEntity.getId(), ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
+        taskService.setVariableLocal(taskEntity.getId(), FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
                 FlowableUtils.getFlowUniqueId(nodeId,flowId,processInstanceId, tenantId));
 
 

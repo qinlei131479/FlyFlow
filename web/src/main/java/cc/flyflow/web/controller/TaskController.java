@@ -8,6 +8,7 @@ import cc.flyflow.common.dto.AdminHandOverDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.SignContractInfoDto;
 import cc.flyflow.common.dto.TaskParamDto;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.SneakyThrows;
@@ -264,6 +265,7 @@ public class TaskController {
 
 
 
+    @SaCheckPermission({"admin:data:handover"})
     @Operation(summary = "管理员设置执行人--转交", description = "管理员设置执行人--转交")
     @PostMapping("setAssigneeByAdmin")
     public R setAssigneeByAdmin(@RequestBody AdminHandOverDto adminHandOverDto) {

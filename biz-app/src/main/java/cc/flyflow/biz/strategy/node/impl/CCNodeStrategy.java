@@ -43,7 +43,8 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
         Integer assignedType = superUserNode.getAssignedType();
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
             nodeFormatUserVoList.clear();
-            List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getExecutionId(), tenantId);
+            List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getExecutionId(),
+                    tenantId,nodeId);
 
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
 
@@ -54,17 +55,19 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
                 List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, nodeVo, paramMap);
-                List<NodeFormatUserVo> nodeFormatUserVos = buildUser(nodeUserList);
+                List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, false);
                 nodeFormatUserVoList.addAll(nodeFormatUserVos);
             }
         }
 
     }
 
-    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String executionId, String tenantId) {
+    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String executionId, String tenantId,
+                                                String nodeId) {
         List<ProcessInstanceCopy> list = processInstanceCopyService.lambdaQuery()
                 .eq(ProcessInstanceCopy::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceCopy::getExecutionId, executionId)
+                .eq(ProcessInstanceCopy::getNodeId, nodeId)
                 .eq(ProcessInstanceCopy::getTenantId, tenantId)
                 .list();
 
@@ -76,7 +79,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
                         NodeUser.builder().id(processInstanceCopy.getUserId()).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
                 nodeUserList.add(nodeUser);
             }
-            return buildUser(nodeUserList);
+            return buildBatchUser(nodeUserList, true);
         }
         return new ArrayList<>();
     }

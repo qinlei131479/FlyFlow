@@ -3,7 +3,7 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -32,7 +32,7 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FIXED_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.FIXED_DEPT);
     }
 
     /**
@@ -72,9 +72,8 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         deptIdList.clear();
         deptIdList.addAll(deptIdSet);
 
-        String deptUserType = superUserNode.getDeptUserType();
 
-       return handleDeptInfo(deptUserType,deptIdList,superUserNode.getRoleList(),superUserNode.getPostList());
+       return handleDeptInfo(deptIdList,superUserNode);
 
     }
 }

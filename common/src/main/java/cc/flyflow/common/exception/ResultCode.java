@@ -14,7 +14,10 @@ public enum ResultCode {
 
     LOGIN_USER_FAIL(401, "用户名或密码错误"),
     WEB_VERSION_LOW(403, "前端版本较低，请刷新浏览器缓存"),
-    TOKEN_EXPIRED(402, "登录失效");
+    TOKEN_EXPIRED(402, "登录失效"),
+    TENANT_FORBIDDEN(410, "当前租户已被禁止"),
+    NOT_PERMISSION(411, "没有权限"),
+    ;
 
     @Getter
     private Integer code;

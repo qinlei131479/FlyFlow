@@ -37,7 +37,7 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.NODE_TYPE;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_TYPE;
 
 /**
  * @author Huijun Zhao

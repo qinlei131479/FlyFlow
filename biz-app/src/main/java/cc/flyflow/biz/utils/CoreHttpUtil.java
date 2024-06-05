@@ -138,6 +138,21 @@ public class CoreHttpUtil {
     }
 
     /**
+     * 修改流程变量
+     * @param taskParamDto
+     * @return
+     */
+    public static R editFormValue(TaskParamDto taskParamDto) {
+
+
+        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+
+        return service.editFormValue(taskParamDto);
+
+
+    }
+
+    /**
      * 创建流程
      *
      * @param node

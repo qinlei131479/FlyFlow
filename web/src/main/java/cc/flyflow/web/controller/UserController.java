@@ -1,12 +1,14 @@
 package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.entity.User;
+import cc.flyflow.biz.local.service.ILocalOrgService;
+import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.IOrgService;
 import cc.flyflow.biz.service.IUserBizService;
-import cc.flyflow.biz.service.IUserService;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.common.dto.R;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.SneakyThrows;
@@ -24,11 +26,15 @@ import javax.annotation.Resource;
 public class UserController {
 
     @Resource
-    private IUserService userService;
+    private ILocalUserService localUserService;
+
     @Resource
     private IUserBizService userBizService;
     @Resource
     private IOrgService orgService;
+
+    @Resource
+    private ILocalOrgService localOrgService;
 
 
     /**
@@ -40,10 +46,11 @@ public class UserController {
 
 
 
+    @SaCheckPermission({"sys:user:add"})
     @Operation(summary = "创建用户", description = "创建用户")
     @PostMapping("create")
     public R create(@RequestBody UserBizVO user){
-        return userService.createUser(user);
+        return localUserService.createUser(user);
     }
     /**
      * 修改用户
@@ -53,11 +60,11 @@ public class UserController {
 
 
 
-
+    @SaCheckPermission({"sys:user:edit"})
     @Operation(summary = "修改用户", description = "修改用户")
     @PutMapping("edit")
     public R editUser(@RequestBody UserBizVO user){
-        return userService.editUser(user);
+        return localUserService.editUser(user);
     }
 
 
@@ -67,28 +74,21 @@ public class UserController {
      * @param user
      * @return
      */
-
-
-
-
+    @SaCheckPermission({"sys:user:reset_pwd"})
     @Operation(summary = "修改密码", description = "修改密码")
     @PostMapping("password")
     public R password(@RequestBody User user){
-        return userService.password(user);
+        return localUserService.password(user);
     }
     /**
      * 修改状态
      * @param user
      * @return
      */
-
-
-
-
+    @SaCheckPermission({"sys:user:editstatus"})
     @Operation(summary = "修改状态", description = "修改状态")
-    @PostMapping("status")
     public R status(@RequestBody User user){
-        return userService.status(user);
+        return localUserService.status(user);
     }
 
     /**
@@ -141,11 +141,13 @@ public class UserController {
      */
 
 
-
-
+    /**
+     * 不能删除用户  因为流程中都使用了
+     * @param userListQueryVO
+     * @return
+     */
     @Operation(summary = "删除用户", description = "删除用户")
-    @DeleteMapping("delete")
     public R delete(@RequestBody User userListQueryVO){
-        return orgService.delete(userListQueryVO);
+        return localOrgService.delete(userListQueryVO);
     }
 }

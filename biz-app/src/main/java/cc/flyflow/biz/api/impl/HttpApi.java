@@ -23,7 +23,18 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     private Boolean captcha;
 
     /**
-     * 账号密码登录
+     * 获取部门的根节点id
+     *
+     * @return
+     */
+    @Override
+    public String getDeptRootId() {
+        String post = ApiHttpUtil.post(Dict.create(), "getDeptRootId");
+        return post;
+    }
+
+    /**
+     * 账号密码登录（若自动登录，就不用对接该接口）
      *
      * @param password 密码
      * @param account  账号
@@ -42,9 +53,9 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> queryUserIdList(UserQueryDto userQueryDto) {
+    public List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto) {
         String post = ApiHttpUtil.post(userQueryDto, "userIdListByRoleIdListAndDeptIdList");
-        return JsonUtil.parseArray(post, String.class);
+        return JsonUtil.parseArray(post, UserPropertyDto.class);
     }
 
     /**
@@ -80,7 +91,20 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> loadPostIdListByUserId(String userId) {
-        return Collections.emptyList();
+        String post = ApiHttpUtil.post(Dict.create().set("userId", userId), "postIdListByUserId");
+        return JsonUtil.parseArray(post, String.class);
+    }
+
+    /**
+     * 获取用户的标签id集合
+     *
+     * @param userId 用户id
+     * @return 第一个值是标签组id  第二个是标签id
+     */
+    @Override
+    public List<List<String>> loadLabelIdListByUserId(String userId) {
+        String post = ApiHttpUtil.post(Dict.create().set("userId", userId), "labelIdListByUserId");
+        return JsonUtil.parseObject(post,new JsonUtil.TypeReference<List<List<String>>>(){});
     }
 
     /**
@@ -103,6 +127,16 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     public List<PostDto> loadAllPost() {
         String post = ApiHttpUtil.post(Dict.create(), "postAll");
         return JsonUtil.parseArray(post, PostDto.class);
+    }
+
+    /**
+     * 加载所有的标签组
+     *
+     * @return
+     */
+    @Override
+    public List<LabelGroupDto> loadAllLabelGroup() {
+        return Collections.emptyList();
     }
 
     /**
@@ -132,10 +166,11 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      * 根据用户id获取用户
      *
      * @param userId
+     * @param tenantId
      * @return
      */
     @Override
-    public UserDto getUser(String userId) {
+    public UserDto getUser(String userId, String tenantId) {
         String post = ApiHttpUtil.post(Dict.create().set("userId", userId), "userById");
         return JsonUtil.parseObject(post, UserDto.class);
     }
@@ -161,6 +196,17 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
         String post = ApiHttpUtil.post(Dict.create().set("userIdList", userIdList), "userByIdList");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<Map<String,UserDto>>());
+    }
+
+    /**
+     * 根据手机号查询租户id列表
+     *
+     * @param phone
+     * @return
+     */
+    @Override
+    public List<String> queryTenantIdListByPhone(String phone) {
+        return Collections.emptyList();
     }
 
     /**
@@ -252,7 +298,8 @@ public class HttpApi implements ApiStrategy, InitializingBean {
 
     /**
      * 根据token获取用户id
-     * 处理登录接口请求的
+     * 处理自动登录接口请求的
+     * 若账号密码登录，不需要对接该接口
      *
      * @param token
      * @return

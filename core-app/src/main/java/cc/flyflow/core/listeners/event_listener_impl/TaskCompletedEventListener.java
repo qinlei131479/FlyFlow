@@ -1,6 +1,6 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Listener;
@@ -81,7 +81,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
                 processInstanceId, tenantId));
 
-        String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
+        String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
 
 
@@ -91,15 +91,15 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         //审批结果
         //true同意  false拒绝
         Object approveResult = runtimeService.getVariableLocal(task.getExecutionId(),
-                ProcessInstanceConstant.VariableKey.APPROVE_RESULT);
+                FlyFlowConstant.VariableKey.APPROVE_RESULT);
 
         //判断下 如果是自动完成的 不处理
         Object autoCompleteObj = runtimeService.getVariableLocal(task.getExecutionId(),
-                ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK);
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK);
         processInstanceAssignUserRecordParamDto.setAuto(Convert.toBool(autoCompleteObj, false));
 
 
-        BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
+        BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto, tenantId);
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 

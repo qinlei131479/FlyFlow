@@ -16,7 +16,7 @@ public class BaseEntity {
      */
 
     @Schema(description = "租户id")
-    @TableField("`tenant_id`")
+    @TableField("tenant_id")
     private String tenantId;
 
     /**

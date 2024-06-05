@@ -2,10 +2,9 @@
 package cc.flyflow.common.service.biz;
 
 import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.ProcessInstanceParamDto;
+import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.dto.third.MessageDto;
-import cc.flyflow.common.dto.third.UserFieldDto;
-import cc.flyflow.common.dto.third.UserQueryDto;
 
 import java.util.List;
 import java.util.Map;
@@ -41,21 +40,22 @@ public interface IRemoteService {
      * @param roleIdList
      * @return
      */
-    R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList);
+    R<List<UserPropertyDto>> queryUserPropertyListByRoleIdList(List<String> roleIdList);
     /**
      * 根据岗位id集合查询用户id集合
      *
      * @param postIdList
      * @return
      */
-    R<List<String>> queryUserIdListByPostIdList(List<String>postIdList);
+    R<List<UserPropertyDto>> queryUserPropertyListByPostIdList(List<String>postIdList);
 
     /**
      * 根据用户id查询上级部门列表
+     *
      * @param userQueryDto
      * @return
      */
-    R<List<String>> queryUserIdList(UserQueryDto userQueryDto);
+    R<List<UserPropertyDto>> queryUserPropertyList(UserQueryDto userQueryDto);
 
     /**
      * 保存抄送
@@ -79,7 +79,7 @@ public interface IRemoteService {
      * @param deptIdList
      * @return
      */
-    R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList);
+    R<List<UserPropertyDto>> queryUserPropertyListByDeptIdList(List<String> deptIdList);
 
     /**
      * 检查是否是所有的子级
@@ -135,12 +135,36 @@ public interface IRemoteService {
     R<String> queryParentLeaderIdAtFixLevel(String userId, int level);
 
     /**
+     * 根据标签id集合查询用户id集合
+     *
+     * @param labelIdList
+     * @return
+     */
+    R<List<UserPropertyDto>> queryUserPropertyListByLabelIdList(List<List<String>> labelIdList);
+
+    /**
+     *查询到指定层级的所有直属领导
+     * @param userId
+     * @param level
+     * @return
+     */
+    R<List<String>> queryParentLeaderIdUntilFixLevel(String userId, int level);
+
+    /**
      * 查询指定子级人员
      * @param userId
      * @param level
      * @return
      */
     R<List<String>> queryChildIdListAtFixLevel(String userId,int level);
+
+    /**
+     * 查询子级人员 直到指定层级
+     * @param userId
+     * @param level
+     * @return
+     */
+    R<List<String>> queryChildIdListUntilFixLevel(String userId,int level);
 
     /**
      * 查询上级部门  直到level
@@ -151,12 +175,28 @@ public interface IRemoteService {
     R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId,int level);
 
     /**
+     * 从指定部门id到根节点的指定层级的部门id集合
+     * @param deptId
+     * @param level
+     * @return
+     */
+    R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel(String deptId,int level);
+
+    /**
      * 从当前部门id到指定的上级部门id的所以部门id集合
      * @param deptId
      * @param targetDeptId
      * @return
      */
     R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId,String targetDeptId);
+
+    /**
+     * 从指定部门向上找到根部门倒数的层级
+     * @param deptId
+     * @param level
+     * @return
+     */
+    R<DeptDto> queryParentDeptListAtRootDescFixLevel(String deptId, int level);
 
     /**
      * 查询指定部门的下级部门id
@@ -188,7 +228,12 @@ public interface IRemoteService {
      */
     R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel( int level);
 
-
+    /**
+     * 批量获取用户信息
+     * @param userIdList
+     * @return
+     */
+    R<Map<String, UserDto>> batchQueryUserList(List<String> userIdList);
 
 
     /**

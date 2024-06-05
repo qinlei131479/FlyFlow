@@ -1,13 +1,10 @@
 package cc.flyflow.common.utils;
 
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.node.ApproveNode;
-import cc.flyflow.common.dto.flow.node.EndNode;
-import cc.flyflow.common.dto.flow.node.GatewayNode;
-import cc.flyflow.common.dto.flow.node.SubProcessNode;
+import cc.flyflow.common.dto.flow.node.*;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
@@ -556,7 +553,7 @@ public class NodeUtil {
             addEndNode(children);
         } else {
             Node end = new EndNode();
-            end.setId(ProcessInstanceConstant.VariableKey.END);
+            end.setId(FlyFlowConstant.VariableKey.END_NODE_ID);
             end.setType(NodeTypeEnum.END.getValue());
             end.setNodeName("结束节点");
             end.setParentId(node.getId());
@@ -623,7 +620,7 @@ public class NodeUtil {
         //不是被标记的 （是root节点 或者节点id完全一致）
         if (!(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false)) && (
                 (StrUtil.contains(parentId, rootNode.getId()) &&
-                        StrUtil.startWith(parentId, ProcessInstanceConstant.VariableKey.START_NODE)
+                        StrUtil.startWith(parentId, FlyFlowConstant.VariableKey.START_NODE)
                 )
                         ||
                         (StrUtil.equals(parentId, rootNode.getId()))) && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
@@ -734,16 +731,30 @@ public class NodeUtil {
         Integer type = node.getType();
 
 
-        if (type == NodeTypeEnum.APPROVAL.getValue().intValue()) {
+        if (type == NodeTypeEnum.APPROVAL.getValue().intValue()||type == NodeTypeEnum.CLAIM.getValue().intValue()) {
+            List<Node> fromOtherNodeList=null;
+            Integer assignedType=null;
+            if(node instanceof ApproveNode){
+                ApproveNode approveNode = (ApproveNode) node;
+
+                 fromOtherNodeList = approveNode.getFromOtherNodeList();
+                  assignedType = approveNode.getAssignedType();
+            }
+
+            if(node instanceof ClaimNode){
+                ClaimNode claimNode = (ClaimNode) node;
+
+                fromOtherNodeList = claimNode.getFromOtherNodeList();
+                assignedType = claimNode.getAssignedType();
+            }
 
 
-            ApproveNode approveNode = (ApproveNode) node;
-            Integer assignedType = approveNode.getAssignedType();
+
+
 
             boolean selfSelect =
-                    assignedType == ProcessInstanceConstant.AssignedTypeClass.OTHER_NODE_SELECT;
+                    assignedType == FlyFlowConstant.AssignedTypeClass.OTHER_NODE_SELECT;
             if (selfSelect) {
-                List<Node> fromOtherNodeList = approveNode.getFromOtherNodeList();
                 for (Node s : fromOtherNodeList) {
                     List<String> list = map.get(s.getId());
                     if (list == null) {

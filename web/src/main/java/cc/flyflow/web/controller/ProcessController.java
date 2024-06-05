@@ -4,9 +4,9 @@ import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.R;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.validation.annotation.Validated;
@@ -36,6 +36,7 @@ public class ProcessController {
 
 
 
+    @SaCheckPermission({"flowmain:manage"})
     @Parameter(name = "uniqueId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "根据流程唯一标识查询流程列表", description = "根据流程唯一标识查询流程列表")
     @GetMapping("/getListByUniqueId/{uniqueId}")
@@ -81,6 +82,7 @@ public class ProcessController {
 
 
 
+    @SaCheckPermission({"flow:edit"})
     @Operation(summary = "创建流程", description = "创建流程")
     @PostMapping("create")
     public R create(@Validated(value= ValidGroup.Crud.Create.class) @RequestBody ProcessVO processVO) {
@@ -103,17 +105,28 @@ public class ProcessController {
 
 
 
-    @Parameters({
-            @Parameter(name = "flowId", description = "摸板ID", in = ParameterIn.PATH, required = true),
-            @Parameter(name = "type", description = "类型 stop using delete", in = ParameterIn.QUERY, required = true),
-            @Parameter(name = "groupId", description = "流程组id", in = ParameterIn.QUERY)
-    })
-    @Operation(summary = "编辑表单", description = "编辑表单")
-    @PutMapping("update/{flowId}")
-   public R update(@PathVariable String flowId,
-                 @RequestParam String type,
-                 @RequestParam(required = false) Long groupId){
-        return processService.update(flowId, type, groupId);
+
+    /**
+     * 停用流程
+     * @param flowId
+     * @return
+     */
+    @SaCheckPermission({"flow:stop"})
+    @PutMapping("stop")
+   public R stop(@PathVariable String flowId){
+        return processService.update(flowId, "stop", null);
+    }
+
+
+    /**
+     * 启用流程
+     * @param flowId
+     * @return
+     */
+    @SaCheckPermission({"flow:restart"})
+    @PutMapping("restart")
+   public R restart(@PathVariable String flowId){
+        return processService.update(flowId, "using", null);
     }
 
 

@@ -1,9 +1,6 @@
 package cc.flyflow.core.node;
 
-import cc.flyflow.common.constants.ApproveResultEnum;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
@@ -19,6 +16,7 @@ import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
@@ -42,7 +40,7 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 多实例任务处理
@@ -105,8 +103,22 @@ public class MultiInstanceHandler {
 
             Integer assignedType = superUserNode.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
+            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
+
+            List<String> userIdList = new ArrayList<>();
+
+            if (CollUtil.isNotEmpty(userIdTempList)) {
+                //删除掉被禁用的
+                Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
+                for (String s : userIdTempList) {
+                    UserDto userDto = userDtoMap.get(s);
+                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
+                        continue;
+                    }
+                    userIdList.add(s);
+                }
+            }
 
             //处理发起人和审批人一致的问题
 
@@ -118,9 +130,9 @@ public class MultiInstanceHandler {
                 SameAsStarter sameAsStarter = approveNode.getSameAsStarter();
                 if (sameAsStarter != null && userIdList.contains(rootUserId)) {
                     String handler = sameAsStarter.getHandler();
-                    if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_PASS, handler)) {
+                    if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_PASS, handler)) {
                         userIdList.remove(rootUserId);
-                    } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
+                    } else if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
                         R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
                         String adminId = longR.getData();
                         int index = userIdList.indexOf(rootUserId);
@@ -129,7 +141,7 @@ public class MultiInstanceHandler {
                             userIdList.add(index, adminId);
 
                         }
-                    } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_DEPT_LEADER, handler)) {
+                    } else if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_DEPT_LEADER, handler)) {
                         int index = userIdList.indexOf(rootUserId);
                         userIdList.remove(rootUserId);
 
@@ -159,7 +171,7 @@ public class MultiInstanceHandler {
                             }
 
                         }
-                    } else if (StrUtil.equals(ProcessInstanceConstant.UserTaskSameAsStarterHandler.TO_PARENT, handler)) {
+                    } else if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_PARENT, handler)) {
                         //直属领导处理
                         int index = userIdList.indexOf(rootUserId);
                         userIdList.remove(rootUserId);
@@ -192,10 +204,10 @@ public class MultiInstanceHandler {
 
                     if (!taskDtos.isEmpty()) {
                         //存在已经审批过的了
-                        if (distinct.getValue().intValue() == ProcessInstanceConstant.ProcessSettingDistinctValueClass.ALL) {
+                        if (distinct.getValue().intValue() == FlyFlowConstant.ProcessSettingDistinctValueClass.ALL) {
                             existUserIdList.add(userId);
                         }
-                        if (distinct.getValue().intValue() == ProcessInstanceConstant.ProcessSettingDistinctValueClass.CONTINUED) {
+                        if (distinct.getValue().intValue() == FlyFlowConstant.ProcessSettingDistinctValueClass.CONTINUED) {
                             //判断上一个节点是否是审批节点 并且 也是同一个人
 
                             Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId,
@@ -290,7 +302,7 @@ public class MultiInstanceHandler {
 
         //数字表单
 
-        if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_NUMBER == multipleMode.intValue()) {
+        if (FlyFlowConstant.SubProcessMultipleMode.FORM_NUMBER == multipleMode.intValue()) {
             Object variable = execution.getVariable(subProcessNode.getMultipleModeValue().toString());
             if (variable == null) {
                 return new ArrayList<>();
@@ -305,7 +317,7 @@ public class MultiInstanceHandler {
             return list;
         }
         //多表单
-        if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()) {
+        if (FlyFlowConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()) {
 
             Object variable = execution.getVariable(subProcessNode.getMultipleModeValue().toString());
             if (variable == null) {
@@ -317,27 +329,36 @@ public class MultiInstanceHandler {
             return list;
         }
         //角色
-        if (ProcessInstanceConstant.SubProcessMultipleMode.ROLE == multipleMode.intValue()) {
+        if (FlyFlowConstant.SubProcessMultipleMode.ROLE == multipleMode.intValue()) {
 
             Object multipleModeValue = subProcessNode.getMultipleModeValue();
             List<NodeUser> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(multipleModeValue), NodeUser.class);
             List<String> roleIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
-            List<String> data = BizHttpUtil.queryUserIdListByRoleIdList(roleIdList, execution.getTenantId()).getData();
+            List<UserPropertyDto> userPropertyDtoList = BizHttpUtil.queryUserPropertyListByRoleIdList(roleIdList,
+                    execution.getTenantId()).getData();
 
-            List list = new ArrayList<>();
-            for (String datum : data) {
+            List<NodeUser> nodeUserRoleList = new ArrayList<>();
 
-                Map<String, Object> map = BizHttpUtil.queryUserInfo(datum, execution.getTenantId()).getData();
+            for (String roleId : roleIdList) {
+                List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> StrUtil.equals(w.getRoleId(), roleId)).collect(Collectors.toList());
+                for (UserPropertyDto userPropertyDto : dtoList) {
+                    String userId = userPropertyDto.getUserId();
+                    boolean anyMatch = nodeUserRoleList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));
+                    if(anyMatch){
+                        continue;
+                    }
 
-                UserDto userDto = BeanUtil.mapToBean(map, UserDto.class, CopyOptions.create());
-
-                NodeUser nodeUser =
-                        NodeUser.builder().id(datum).name(userDto.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
-                list.add(BeanUtil.beanToMap(nodeUser));
+                    NodeUser nodeUser =
+                            NodeUser.builder().id(userId).name(userPropertyDto.getUserName()).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                    nodeUserRoleList.add(nodeUser);
+                }
             }
 
-
+            List list=new ArrayList();
+            for (NodeUser nodeUser : nodeUserRoleList) {
+                list.add(BeanUtil.beanToMap(nodeUser));
+            }
             return list;
         }
         return new ArrayList();
@@ -397,8 +418,21 @@ public class MultiInstanceHandler {
 
         Integer assignedType = claimNode.getAssignedType();
 
-        List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
+        List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                 variables, tenantId);
+        List<String> userIdList = new ArrayList<>();
+
+        if (CollUtil.isNotEmpty(userIdTempList)) {
+            //删除掉被禁用的
+            Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
+            for (String s : userIdTempList) {
+                UserDto userDto = userDtoMap.get(s);
+                if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
+                    continue;
+                }
+                userIdList.add(s);
+            }
+        }
 
         if (CollUtil.isEmpty(userIdList)) {
             //抢单人没有 直接指派
@@ -408,9 +442,9 @@ public class MultiInstanceHandler {
 
                 return nobodyUserIdList;
 
-            } else if(StrUtil.equals(claimNode.getNobody().getHandler(),
-                    ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
-              return new ArrayList<>();
+            } else if (StrUtil.equals(claimNode.getNobody().getHandler(),
+                    FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
+                return new ArrayList<>();
             }
         }
 
@@ -481,7 +515,7 @@ public class MultiInstanceHandler {
 
 
         if (
-                multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ONE
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE
         ) {
             //或签
             if (okNum > 0) {
@@ -500,7 +534,7 @@ public class MultiInstanceHandler {
             return false;
         }
         if (
-                multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SORT
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT
         ) {
             //顺签
             if (failNum > 0) {
@@ -521,7 +555,7 @@ public class MultiInstanceHandler {
 
 
         if (
-                multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME
 
         ) {
 
@@ -562,6 +596,7 @@ public class MultiInstanceHandler {
 
     /**
      * 发起人节点
+     *
      * @param execution
      * @return
      */
@@ -605,7 +640,7 @@ public class MultiInstanceHandler {
 
 
         if (
-                multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ONE
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE
         ) {
             //或签
 
@@ -614,7 +649,7 @@ public class MultiInstanceHandler {
 
         }
         if (
-                multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SORT
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT
         ) {
             //顺签
 
@@ -629,7 +664,7 @@ public class MultiInstanceHandler {
 
 
         if (
-                multipleMode.intValue() == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME
 
         ) {
 

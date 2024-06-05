@@ -7,10 +7,12 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
@@ -28,7 +30,6 @@ import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -127,16 +128,16 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         processInstanceParamDto.setFlowId(process.getFlowId());
 
 
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
 
         processInstanceParamDto.setStartUserId(String.valueOf(userId));
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
         NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
-        paramMap.put(ProcessInstanceConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
+        paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
 
 
         processInstanceParamDto.setBizKey(process.getUniqueId());
@@ -184,7 +185,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
         ProcessQueryParamDto processQueryParamDto = BeanUtil.copyProperties(pageVO, ProcessQueryParamDto.class);
-        processQueryParamDto.setAssign(StpUtil.getLoginIdAsString());
+        processQueryParamDto.setAssign(UserUtil.getCurrentUserId());
         processQueryParamDto.setFlowIdList(flowIdList);
         processQueryParamDto.setStatusList(pageVO.getStatusList());
         R<cc.flyflow.common.dto.third.PageResultDto<String>> r = CoreHttpUtil.queryCompletedProcessInstance(processQueryParamDto);
@@ -449,7 +450,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //流程配置
 
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), null);
 
 
         record.setFormData(null);
@@ -626,7 +627,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         List records = new ArrayList();
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId());
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), null);
         //DeptDto dept = ApiStrategyFactory.getStrategy().getDept(user.getDeptId());
         List<DeptDto> deptList =
                 ApiStrategyFactory.getStrategy().getDeptList(CollUtil.newArrayList(processInstanceRecord.getMainDeptId()));
@@ -874,8 +875,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     public R stopProcessInstance(String processInstanceId) {
 
 
-        String userId = StpUtil.getLoginIdAsString();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        String userId = UserUtil.getCurrentUserId();
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
 
         ProcessInstanceParamDto processInstanceParamDto = new ProcessInstanceParamDto();
@@ -951,8 +952,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             return R.fail("暂无待审批任务需要催办");
         }
 
-        String loginIdAsString = StpUtil.getLoginIdAsString();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString);
+        String loginIdAsString = UserUtil.getCurrentUserId();
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString, null);
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, taskParamDto.getProcessInstanceId())
@@ -1015,5 +1016,48 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         return listR;
     }
 
+    /**
+     * 查询流程实例变量
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Override
+    public R<List<FormItemVO>> queryFormValue(String processInstanceId) {
 
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
+                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                .one();
+        String flowId = processInstanceRecord.getFlowId();
+        Process process = processService.getByFlowId(flowId);
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+        Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+        for (FormItemVO formItemVO : formItemVOS) {
+            formItemVO.setPerm(FlyFlowConstant.FormPermClass.EDIT);
+
+            FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+            //处理选项
+            strategy.handleSelectOptions(formItemVO,paramMap,flowId,processInstanceId);
+            //处理表单值
+            strategy.handFormValue(formItemVO,paramMap);
+
+            //处理表单空值显示
+            strategy.handleFormBlankValue(formItemVO,paramMap);
+        }
+
+        return R.success(formItemVOS);
+    }
+
+    /**
+     * 修改流程变量
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R editFormValue(TaskParamDto taskParamDto) {
+        R r = CoreHttpUtil.editFormValue(taskParamDto);
+        return r;
+    }
 }

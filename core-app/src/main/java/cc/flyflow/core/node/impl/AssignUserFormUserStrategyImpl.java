@@ -3,7 +3,7 @@ package cc.flyflow.core.node.impl;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.utils.JsonUtil;
@@ -51,7 +51,7 @@ public class AssignUserFormUserStrategyImpl implements InitializingBean, AssignU
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FORM_USER);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.FORM_USER);
 
     }
 }

@@ -25,5 +25,6 @@ public class RoleDto {
     @NotNull(groups = {ValidGroup.Crud.Create.class},message = "角色状态不能为空")
     private Integer status;
 
+    private String tenantId;
 
 }

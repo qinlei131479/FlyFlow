@@ -1,13 +1,15 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.entity.Menu;
+import cc.flyflow.biz.entity.MenuTemplate;
 import cc.flyflow.common.dto.third.UserDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class DataUtil {
@@ -76,16 +78,16 @@ public class DataUtil {
      * @param allMenuList
      * @return 返回包括自己在内的所有子级菜单
      */
-    public static List<Menu> selectChildrenByMenu(long menuId, List<Menu> allMenuList) {
-        List<Menu> list = new ArrayList<>();
+    public static List<MenuTemplate> selectChildrenByMenu(long menuId, List<MenuTemplate> allMenuList) {
+        List<MenuTemplate> list = new ArrayList<>();
         list.add(allMenuList.stream().filter(w -> w.getId().longValue() == menuId).findFirst().get());
 
-        List<Menu> collect = allMenuList.stream().filter(w -> w.getParentId().longValue() == menuId).collect(Collectors.toList());
+        List<MenuTemplate> collect = allMenuList.stream().filter(w -> w.getParentId().longValue() == menuId).collect(Collectors.toList());
         if (CollUtil.isEmpty(collect)) {
             return list;
         }
-        for (Menu dept : collect) {
-            List<Menu> depts = selectChildrenByMenu(dept.getId(), allMenuList);
+        for (MenuTemplate dept : collect) {
+            List<MenuTemplate> depts = selectChildrenByMenu(dept.getId(), allMenuList);
             list.addAll(depts);
         }
         return list;
@@ -101,7 +103,7 @@ public class DataUtil {
      */
     public static String getUserParentLeaderIdAtFixLevel(String userId, int level, int circleNum) {
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
         if (user == null) {
             return null;
         }
@@ -115,17 +117,43 @@ public class DataUtil {
 
     }
 
+    public static Set<String> getUserParentLeaderIdUntilFixLevel(String userId, int level, int circleNum) {
+
+        Set<String> list = new LinkedHashSet<>();
+
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
+        if (user == null) {
+            return list;
+        }
+        String parentId = user.getParentId();
+        if (StrUtil.isBlank(parentId)) {
+            return list;
+        }
+        list.add(parentId);
+        if (level == circleNum) {
+
+
+            return list;
+        }
+
+        Set<String> childList = getUserParentLeaderIdUntilFixLevel(parentId, level, circleNum + 1);
+        list.addAll(childList);
+        return list;
+
+    }
+
     /**
      * 或许指定层级的下级人员
+     *
      * @param userId
-     * @param level 层级
+     * @param level     层级
      * @param circleNum
      * @return
      */
     public static List<String> getUserChildIdAtFixLevel(String userId, int level, int circleNum) {
 
         List<String> childUserList = ApiStrategyFactory.getStrategy().getChildUserIdList(userId);
-        if(CollUtil.isEmpty(childUserList)){
+        if (CollUtil.isEmpty(childUserList)) {
             return new ArrayList<>();
         }
 
@@ -134,7 +162,7 @@ public class DataUtil {
             return childUserList;
         }
 
-        List<String> list=new ArrayList<>();
+        List<String> list = new ArrayList<>();
 
         for (String s : childUserList) {
             List<String> userChildIdAtFixLevel = getUserChildIdAtFixLevel(s, level, circleNum + 1);
@@ -142,6 +170,30 @@ public class DataUtil {
         }
 
         return list;
+
+    }
+    public static Set<String> getUserChildIdUntilFixLevel(String userId, int level, int circleNum) {
+
+        Set<String> set=new LinkedHashSet<>();
+
+        List<String> childUserList = ApiStrategyFactory.getStrategy().getChildUserIdList(userId);
+        if (CollUtil.isEmpty(childUserList)) {
+            return set;
+        }
+
+
+        set.addAll(childUserList);
+        if (level == circleNum) {
+            return set;
+        }
+
+
+        for (String s : childUserList) {
+            Set<String> userChildIdAtFixLevel = getUserChildIdUntilFixLevel(s, level, circleNum + 1);
+            set.addAll(userChildIdAtFixLevel);
+        }
+
+        return set;
 
     }
 

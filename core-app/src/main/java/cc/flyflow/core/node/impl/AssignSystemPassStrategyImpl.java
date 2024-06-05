@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.core.node.AssignUserStrategy;
 import org.springframework.beans.factory.InitializingBean;
@@ -22,7 +22,7 @@ public class AssignSystemPassStrategyImpl implements InitializingBean, AssignUse
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.SYSTEM_PASS);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.SYSTEM_PASS);
 
     }
 }

@@ -19,7 +19,7 @@ import org.springframework.data.redis.core.ZSetOperations;
 
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 节点单个条件处理器
@@ -97,7 +97,7 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setNodeName(activityName);
         processInstanceNodeRecordParamDto.setExecutionId(executionId);
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
-        BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto);
+        BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
         //保存执行信息
         ProcessInstanceExecutionDto processInstanceExecutionDto = new ProcessInstanceExecutionDto();
@@ -107,7 +107,7 @@ public interface EventListenerStrategy {
         processInstanceExecutionDto.setNodeId(activityId);
         processInstanceExecutionDto.setTenantId(tenantId);
         processInstanceExecutionDto.setFlowId(flowId);
-        BizHttpUtil.saveExecution(processInstanceExecutionDto);
+        BizHttpUtil.saveExecution(processInstanceExecutionDto, tenantId);
         StaticLog.info("节点开始了： {} {}  {} ",flowId,executionId,activityName);
 
         //设置到流程执行本地变量里

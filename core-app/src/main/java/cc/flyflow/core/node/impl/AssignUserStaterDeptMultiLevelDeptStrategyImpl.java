@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -42,7 +42,7 @@ public class AssignUserStaterDeptMultiLevelDeptStrategyImpl implements Initializ
         Boolean querySortAsc = superUserNode.getQuerySortAsc();
         List<DeptDto> deptDtoList = null;
         String deptId = MapUtil.getStr(variables,
-                ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (querySortAsc) {
 
             R<List<DeptDto>> r =
@@ -64,8 +64,8 @@ public class AssignUserStaterDeptMultiLevelDeptStrategyImpl implements Initializ
         if (CollUtil.isNotEmpty(deptDtoList)) {
             List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
 
-            Set<String> strings = handleDeptInfo(tenantId, superUserNode.getDeptUserType(), deptIdList, superUserNode.getRoleList(),
-                    superUserNode.getPostList());
+            Set<String> strings = handleDeptInfo(tenantId, deptIdList,
+                    superUserNode);
             userIdList.addAll(strings);
         }
 
@@ -75,7 +75,7 @@ public class AssignUserStaterDeptMultiLevelDeptStrategyImpl implements Initializ
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.STARTER_DEPT_MULTI_LEVEL_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.STARTER_DEPT_MULTI_LEVEL_DEPT);
 
     }
 }

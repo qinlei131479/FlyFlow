@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.core.node.AssignUserStrategy;
@@ -48,7 +48,7 @@ public class AssignParentStrategyImpl implements InitializingBean, AssignUserStr
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.PARENT_LEADER);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.PARENT_LEADER);
 
     }
 }

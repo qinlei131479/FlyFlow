@@ -1,24 +1,32 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.entity.Tenant;
+import cc.flyflow.biz.service.IMenuService;
+import cc.flyflow.biz.service.ITenantService;
+import cc.flyflow.biz.service.IUserBizService;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.biz.vo.third.UserDtoExtension;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
-import cn.dev33.satoken.stp.StpUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -31,9 +39,6 @@ import java.util.stream.Collectors;
 @Service
 public class UserBizServiceImpl  implements IUserBizService {
 
-    @Lazy
-    @Resource
-    private IRoleService roleService;
 
     @Resource
     private IMenuService menuService;
@@ -43,10 +48,37 @@ public class UserBizServiceImpl  implements IUserBizService {
     private Boolean allPermission;
 
 
+    /**
+     * 根据手机号查询租户列表
+     *
+     * @param phone
+     * @return
+     */
+    @Override
+    public R<List<TenantDto>> queryTenantListByPhone(String phone) {
+        ITenantService tenantService = SpringUtil.getBean(ITenantService.class);
+
+        List<Tenant> list = tenantService.lambdaQuery()
+                .eq(Tenant::getStatus, StatusEnum.ENABLE.getValue())
+
+                .list();
+        List<TenantDto> tenantDtoList=new ArrayList<>();
+
+        for (Tenant tenant : list) {
+            TenantUtil.put(tenant.getTenantId());
+            List<String> tenantIdList = ApiStrategyFactory.getStrategy().queryTenantIdListByPhone(phone);
+            if(!tenantIdList.isEmpty()){
+                TenantDto tenantDto=new TenantDto();
+                tenantDto.setTenantId(tenant.getTenantId());
+                tenantDto.setName(tenant.getName());
+                tenantDtoList.add(tenantDto);
+            }
+        }
 
 
 
-
+        return R.success(tenantDtoList);
+    }
 
     /**
      * 获取当前用户详细信息
@@ -55,18 +87,20 @@ public class UserBizServiceImpl  implements IUserBizService {
      */
     @Override
     public R getCurrentUserDetail() {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
 
         UserDtoExtension userDtoExtension = BeanUtil.copyProperties(user, UserDtoExtension.class);
 
         Set<String> roleKeySet = null;
         if (allPermission) {
-            roleKeySet = roleService.list().stream().map(w -> w.getKey()).collect(Collectors.toSet());
+//            List<RoleDto> roleDtos = ApiStrategyFactory.getStrategy().loadAllRole();
+            roleKeySet = CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE);
         } else {
-            roleKeySet = roleService.queryRoleKeyByUserId(userId).getData();
+            List<String> strings = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
+            roleKeySet = CollUtil.newHashSet(strings);
         }
 
 

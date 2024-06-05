@@ -23,7 +23,13 @@ public interface ApiStrategy {
     }
 
     /**
-     * 账号密码登录
+     * 获取部门的根节点id
+     * @return
+     */
+    String getDeptRootId();
+
+    /**
+     * 账号密码登录（若自动登录，就不用对接该接口）
      *
      * @param password 密码
      * @param account  账号
@@ -37,7 +43,7 @@ public interface ApiStrategy {
      * @param userQueryDto 查询参数
      * @return
      */
-    List<String> queryUserIdList(UserQueryDto userQueryDto);
+    List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto);
     /**
      * 查询用户列表
      *
@@ -62,6 +68,13 @@ public interface ApiStrategy {
      */
     List<String> loadPostIdListByUserId(String userId);
 
+    /**
+     * 获取用户的标签id集合
+     * @param userId 用户id
+     * @return 第一个值是标签组id  第二个是标签id
+     */
+    List<List<String>> loadLabelIdListByUserId(String userId);
+
 
     /**
      * 获取所有的角色
@@ -75,6 +88,12 @@ public interface ApiStrategy {
      * @return
      */
     List<PostDto> loadAllPost();
+
+    /**
+     * 加载所有的标签组
+     * @return
+     */
+    List<LabelGroupDto> loadAllLabelGroup();
 
 
 
@@ -99,9 +118,10 @@ public interface ApiStrategy {
      * 根据用户id获取用户
      *
      * @param userId
+     * @param tenantId
      * @return
      */
-    UserDto getUser(String userId);
+    UserDto getUser(String userId,String tenantId);
 
     /**
      * 查询子级的用户id
@@ -117,6 +137,12 @@ public interface ApiStrategy {
      */
     Map<String,UserDto> batchGetUser(Set<String> userIdList);
 
+    /**
+     * 根据手机号查询租户id列表
+     * @param phone
+     * @return
+     */
+    List<String> queryTenantIdListByPhone(String phone);
 
     /**
      * 批量获取部门集合
@@ -138,7 +164,8 @@ public interface ApiStrategy {
 
     /**
      * 根据token获取用户id
-     * 处理登录接口请求的
+     * 处理自动登录接口请求的
+     * 若账号密码登录，不需要对接该接口
      *
      * @param token
      * @return

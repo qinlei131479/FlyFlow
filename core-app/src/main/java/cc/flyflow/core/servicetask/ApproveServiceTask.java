@@ -1,7 +1,7 @@
 package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.constants.ApproveResultEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.Refuse;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
@@ -27,7 +27,7 @@ import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import java.util.HashMap;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 审批任务处理器--java服务任务
@@ -88,7 +88,7 @@ public class ApproveServiceTask implements JavaDelegate {
             }
             if (result == ApproveResultEnum.REFUSE.getValue().intValue()) {
                 //跳转
-                String targetKey = ProcessInstanceConstant.VariableKey.END;
+                String targetKey = FlyFlowConstant.VariableKey.END_NODE_ID;
 
                 Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
                 if (node instanceof ApproveNode) {
@@ -98,18 +98,18 @@ public class ApproveServiceTask implements JavaDelegate {
                     Refuse refuse = approveNode.getRefuse();
                     if (refuse != null) {
                         String handler = refuse.getHandler();
-                        if (StrUtil.equals(handler, ProcessInstanceConstant.UserTaskRefuseHandler.TO_NODE)) {
+                        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskRefuseHandler.TO_NODE)) {
                             targetKey = refuse.getNodeId();
                         }
                     }
                     if (StrUtil.equals(targetKey, START_NODE)) {
                         targetKey = StrUtil.format("{}_user_task", targetKey);
                         runtimeService.setVariable(execution.getId(),
-                                ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
+                                FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
                     }
 //                runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
 
-                    if (!StrUtil.equals(END, targetKey)) {
+                    if (!StrUtil.equals(END_NODE_ID, targetKey)) {
                         //不是结束节点的时候 再添加变量
                         runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
                         //设置自动跳回节点

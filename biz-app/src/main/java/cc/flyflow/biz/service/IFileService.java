@@ -27,4 +27,11 @@ public interface IFileService {
      * @return
      */
     R<List<String>> pdfToImgList(String url,Integer page,Integer count);
+
+    /**
+     * 生成名字头像 返回url地址
+     * @param name 名字
+     * @return
+     */
+    R<String> generateUserNameAvatar(String name);
 }

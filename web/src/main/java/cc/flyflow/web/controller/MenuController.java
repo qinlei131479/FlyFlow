@@ -1,9 +1,10 @@
 package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.service.IMenuService;
-import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.common.dto.R;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 
@@ -16,7 +17,7 @@ import javax.annotation.Resource;
  * @since 2023-06-10
  */
 @RestController
-@RequestMapping(value = {"menu","api/menu"})
+@RequestMapping(value = {"menu"})
 public class MenuController {
 
     @Resource
@@ -41,31 +42,5 @@ public class MenuController {
     public R treeAll(String keywords,Integer status) {
         return menuService.treeAll(keywords, status);
     }
-    /**
-     * 创建菜单
-     * @param menuVO
-     * @return
-     */
-    @PostMapping("create")
-    public R create(@RequestBody MenuVO menuVO){
-        return menuService.create(menuVO);
-    }
-    /**
-     * 编辑菜单
-     * @param menuVO
-     * @return
-     */
-    @PutMapping("edit")
-    public R edit(@RequestBody MenuVO menuVO){
-        return menuService.edit(menuVO);
-    }
-    /**
-     * 删除菜单
-     * @param menuVO
-     * @return
-     */
-    @DeleteMapping("delete")
-    public R delete(@RequestBody MenuVO menuVO){
-        return menuService.delete(menuVO);
-    }
+
 }

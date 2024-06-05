@@ -84,6 +84,10 @@ public class UserDetailVO extends UserDto {
      */
     @Schema(description = "岗位id集合")
     private List<String> postIds;
+    /**
+     *  标签id集合
+     */
+    private List<List<String>> labelIds;
 
 
 }

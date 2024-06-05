@@ -1,12 +1,12 @@
 package cc.flyflow.biz.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.collection.CollUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.SignatureRecord;
 import cc.flyflow.biz.mapper.SignatureRecordMapper;
 import cc.flyflow.biz.service.ISignatureRecordService;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.dto.R;
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +28,7 @@ public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMappe
      */
     @Override
     public R create(SignatureRecord signatureRecord) {
-        signatureRecord.setUserId(StpUtil.getLoginIdAsString());
+        signatureRecord.setUserId(UserUtil.getCurrentUserId());
         save(signatureRecord);
         return R.success();
     }
@@ -40,7 +40,7 @@ public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMappe
      */
     @Override
     public R<String> getUserLastUrl() {
-        List<SignatureRecord> signatureRecordList = this.lambdaQuery().eq(SignatureRecord::getUserId, StpUtil.getLoginIdAsString())
+        List<SignatureRecord> signatureRecordList = this.lambdaQuery().eq(SignatureRecord::getUserId, UserUtil.getCurrentUserId())
                 .orderByDesc(SignatureRecord::getCreateTime)
                 .list();
         if (CollUtil.isNotEmpty(signatureRecordList)) {

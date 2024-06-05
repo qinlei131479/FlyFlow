@@ -48,7 +48,7 @@ public class VariableUpdatedEventListener implements EventListenerStrategy, Init
         processInstanceVariableDto.setVariableName(variableName);
         processInstanceVariableDto.setVariableValue(variableValue);
 
-        BizHttpUtil.variableUpdatedEvent(processInstanceVariableDto);
+        BizHttpUtil.variableUpdatedEvent(processInstanceVariableDto,tenantId );
 
     }
 

@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -38,7 +38,7 @@ public class AssignUserLeaderStrategyImpl implements InitializingBean, AssignUse
         //去获取主管
 
         R<List<DeptDto>> r =
-                BizHttpUtil.queryParentDeptList(MapUtil.getStr(variables,ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),
+                BizHttpUtil.queryParentDeptList(MapUtil.getStr(variables, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),
                         tenantId);
 
         List<DeptDto> deptDtoList = r.getData();
@@ -61,7 +61,7 @@ public class AssignUserLeaderStrategyImpl implements InitializingBean, AssignUse
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.LEADER);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.LEADER);
 
     }
 }

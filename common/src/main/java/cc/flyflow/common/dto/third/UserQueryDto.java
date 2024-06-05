@@ -45,4 +45,8 @@ public class UserQueryDto extends PageDto {
      * 岗位key集合
      */
     private List<String> postIdList;
+    /**
+     * 标签id集合
+     */
+    private List<List<String>> labelIdList;
 }

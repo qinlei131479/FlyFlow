@@ -26,7 +26,6 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
 import org.anyline.service.AnylineService;
@@ -112,7 +111,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
         String userId = processInstanceRecord.getUserId();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         if (StrUtil.equals(MessageTypeEnum.TODO_TASK.getType(), messageDto.getType())) {
 
@@ -152,15 +151,15 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList) {
+    public R<List<UserPropertyDto>> queryUserPropertyListByRoleIdList(List<String> roleIdList) {
 
         UserQueryDto userQueryDto = UserQueryDto.builder().roleIdList(roleIdList).build();
 
-        List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
+
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
 
 
-        return R.success(userIdList);
+        return R.success(userPropertyDtos);
     }
 
     /**
@@ -170,14 +169,14 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByPostIdList(List<String> postIdList) {
+    public R<List<UserPropertyDto>> queryUserPropertyListByPostIdList(List<String> postIdList) {
         UserQueryDto userQueryDto = UserQueryDto.builder().postIdList(postIdList).build();
 
-        List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
+
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
 
 
-        return R.success(userIdList);
+        return R.success(userPropertyDtos);
     }
 
     /**
@@ -187,10 +186,10 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdList(UserQueryDto userQueryDto) {
+    public R<List<UserPropertyDto>> queryUserPropertyList(UserQueryDto userQueryDto) {
 
-        List<String> list = ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
-        return R.success(list);
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
+        return R.success(userPropertyDtos);
     }
 
     /**
@@ -279,14 +278,14 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList) {
+    public R<List<UserPropertyDto>> queryUserPropertyListByDeptIdList(List<String> deptIdList) {
 
         UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
 
-        List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
 
-        return R.success(userIdList);
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
+
+        return R.success(userPropertyDtos);
     }
 
     /**
@@ -321,7 +320,7 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<Map<String, Object>> queryUserAllInfo(String userId) {
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId));
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId), null);
 
 
         Map<String, Object> map = BeanUtil.beanToMap(user, "id", "name", "deptId", "parentId"
@@ -410,6 +409,33 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
     /**
+     * 根据标签id集合查询用户id集合
+     *
+     * @param labelIdList
+     * @return
+     */
+    @Override
+    public R<List<UserPropertyDto>> queryUserPropertyListByLabelIdList(List<List<String>> labelIdList) {
+        UserQueryDto userQueryDto = new UserQueryDto();
+        userQueryDto.setLabelIdList(labelIdList);
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
+        return R.success(userPropertyDtos);
+    }
+
+    /**
+     * 查询到指定层级的所有直属领导
+     *
+     * @param userId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<String>> queryParentLeaderIdUntilFixLevel(String userId, int level) {
+        Set<String> list = DataUtil.getUserParentLeaderIdUntilFixLevel(userId, level, 1);
+        return R.success(CollUtil.newArrayList(list));
+    }
+
+    /**
      * 查询指定子级人员
      *
      * @param userId
@@ -420,6 +446,19 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<String>> queryChildIdListAtFixLevel(String userId, int level) {
         List<String> userChildIdAtFixLevel = DataUtil.getUserChildIdAtFixLevel(userId, level, 1);
         return R.success(userChildIdAtFixLevel);
+    }
+
+    /**
+     * 查询子级人员 直到指定层级
+     *
+     * @param userId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<String>> queryChildIdListUntilFixLevel(String userId, int level) {
+        Set<String> userChildIdUntilFixLevel = DataUtil.getUserChildIdUntilFixLevel(userId, level, 1);
+        return R.success(CollUtil.newArrayList(userChildIdUntilFixLevel));
     }
 
     /**
@@ -449,6 +488,29 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
     /**
+     * 从指定部门id到根节点的指定层级的部门id集合
+     *
+     * @param deptId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel(String deptId, int level) {
+        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+            //查询上级所有的部门
+        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+
+        if(deptDtoList.size()<level){
+            return R.success(new ArrayList<>());
+        }
+
+        List<DeptDto> sub = CollUtil.sub(deptDtoList, 0, deptDtoList.size() - level + 1);
+//        CollUtil.reverse(sub);
+
+        return R.success(sub);
+    }
+
+    /**
      * 从当前部门id到指定的上级部门id的所以部门id集合
      *
      * @param deptId
@@ -472,6 +534,27 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
         return R.success(deptIdList);
+    }
+
+    /**
+     * 从指定部门向上找到根部门倒数的层级
+     *
+     * @param deptId
+     * @param level
+     * @return
+     */
+    @Override
+    public R<DeptDto> queryParentDeptListAtRootDescFixLevel(String deptId, int level) {
+        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+
+        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+
+        if(deptDtoList.size()>=level) {
+            DeptDto deptDto = deptDtoList.get(deptDtoList.size() - level);
+            return R.success(deptDto);
+        }
+
+        return R.success(null);
     }
 
     /**
@@ -507,7 +590,8 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryRootDeptChildDeptListAtFixLevel(int level) {
-        String rootId = SpringUtil.getProperty("dept.rootId");
+        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
+
 
         return queryChildDeptListAtFixLevel(rootId,level);
     }
@@ -545,9 +629,24 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel(int level) {
-        String rootId = SpringUtil.getProperty("dept.rootId");
+        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
         return queryChildDeptListAtUntilLevel(rootId,level);
+    }
+
+    /**
+     * 批量获取用户信息
+     *
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public R<Map<String, UserDto>> batchQueryUserList(List<String> userIdList) {
+        if(CollUtil.isEmpty(userIdList)){
+            return R.success(new HashMap<>());
+        }
+        Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
+        return R.success(stringUserDtoMap);
     }
 
     /**
@@ -600,6 +699,7 @@ public class RemoteServiceImpl implements IRemoteService {
         String processInstanceId = processInstanceRecordParamDto.getProcessInstanceId();
 
         ProcessGroup processGroup = processGroupService.getById(process.getGroupId());
+
 
         entity.setName(process.getName());
         entity.setLogo(process.getLogo());

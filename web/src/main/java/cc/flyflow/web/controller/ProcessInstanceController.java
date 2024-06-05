@@ -7,6 +7,8 @@ import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.flow.FormItemVO;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,7 +26,7 @@ import java.util.List;
 
 @Tag(name = "流程实例接口", description = "流程实例接口")
 @RestController
-@RequestMapping( "process-instance")
+@RequestMapping("process-instance")
 public class ProcessInstanceController {
 
     @Resource
@@ -41,8 +43,6 @@ public class ProcessInstanceController {
      */
 
 
-
-
     @Operation(summary = "消息通知事件", description = "消息通知事件")
     @PostMapping("notifyMsgEvent")
     public R notifyMsgEvent(@RequestBody ProcessNotifyMessageDto messageDto) {
@@ -57,8 +57,6 @@ public class ProcessInstanceController {
      */
 
 
-
-
     @Operation(summary = "启动流程", description = "启动流程")
     @SneakyThrows
     @PostMapping("startProcessInstance")
@@ -69,15 +67,12 @@ public class ProcessInstanceController {
     }
 
 
-
     /**
      * 查询当前登录用户已办任务的流程实例
      *
      * @param pageDto
      * @return
      */
-
-
 
 
     @Operation(summary = "查询当前登录用户已办任务的流程实例", description = "查询当前登录用户已办任务的流程实例")
@@ -96,8 +91,6 @@ public class ProcessInstanceController {
      * @param pageDto
      * @return
      */
-
-
 
 
     @Operation(summary = "发起的流程列表", description = "发起的流程列表")
@@ -120,15 +113,12 @@ public class ProcessInstanceController {
     }
 
 
-
     /**
      * 查询抄送我的流程实例
      *
      * @param pageDto
      * @return
      */
-
-
 
 
     @Operation(summary = "查询抄送我的流程实例", description = "查询抄送我的流程实例")
@@ -161,16 +151,12 @@ public class ProcessInstanceController {
     }
 
 
-
-
     /**
      * 导出流程详情
      *
      * @param processInstanceId 流程实例id
      * @return 文件url
      */
-
-
 
 
     @Parameter(name = "processInstanceId", description = "流程实例id", in = ParameterIn.PATH, required = true)
@@ -182,11 +168,10 @@ public class ProcessInstanceController {
 
     /**
      * 批量导出
+     *
      * @param processInstanceParamDto
      * @return
      */
-
-
 
 
     @Operation(summary = "批量导出", description = "批量导出")
@@ -203,8 +188,6 @@ public class ProcessInstanceController {
      */
 
 
-
-
     @Parameter(name = "processInstanceId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "结束流程", description = "结束流程")
     @SneakyThrows
@@ -214,14 +197,13 @@ public class ProcessInstanceController {
         return processInstanceService.stopProcessInstance(processInstanceId);
 
     }
+
     /**
      * 催办
      *
      * @param completeParamDto
      * @return
      */
-
-
 
 
     @Operation(summary = "催办", description = "催办")
@@ -242,8 +224,6 @@ public class ProcessInstanceController {
      */
 
 
-
-
     @Parameter(name = "processInstanceId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "查询进行中的任务", description = "查询进行中的任务")
     @SneakyThrows
@@ -255,5 +235,27 @@ public class ProcessInstanceController {
     }
 
 
+    /**
+     * 查询流程实例变量
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @SaCheckPermission({"admin:data:editform"})
+    @GetMapping("queryFormValue")
+    public R<List<FormItemVO>> queryFormValue(String processInstanceId) {
+        return processInstanceService.queryFormValue(processInstanceId);
+    }
 
+    /**
+     * 修改流程变量
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @SaCheckPermission({"admin:data:editform"})
+    @PostMapping("editFormValue")
+    public R editFormValue(@RequestBody TaskParamDto taskParamDto) {
+        return processInstanceService.editFormValue(taskParamDto);
+    }
 }

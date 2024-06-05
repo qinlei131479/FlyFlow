@@ -8,7 +8,6 @@ import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.biz.mapper.MenuMapper;
 import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.service.IRoleMenuService;
-import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.biz.vo.RouteVO;
 import cc.flyflow.common.constants.StatusEnum;
@@ -16,15 +15,14 @@ import cc.flyflow.common.dto.R;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +42,28 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
     @Resource
     private IRoleMenuService roleMenuService;
 
+    @PostConstruct
+    public void init() {
+
+//        IMenuTemplateService service = SpringUtil.getBean(IMenuTemplateService.class);
+//        List<MenuTemplate> list = service.lambdaQuery().list();
+//        for (MenuTemplate menuTemplate : list) {
+//            Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
+//            menu.setTenantId("1");
+//            this.save(menu);
+//
+//            RoleMenu entity = new RoleMenu();
+//            entity.setRoleId("ADMIN");
+//            entity.setMenuId(menu.getId());
+//            entity.setTenantId("1");
+//
+//
+//            roleMenuService.save(entity);
+//        }
+
+
+    }
+
     /**
      * 路由列表
      *
@@ -55,6 +75,7 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
         MPJLambdaWrapper<Menu> lambdaQueryWrapper=new MPJLambdaWrapper<Menu>()
                 .select(
                         Menu::getId,
+                        Menu::getUniqueId,
                         Menu::getName,
                         Menu::getParentId,
                         Menu::getPath,
@@ -65,7 +86,7 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
                         Menu::getType
                         )
                 .select(RoleMenu::getRoleId)
-                .leftJoin(RoleMenu.class,RoleMenu::getMenuId,Menu::getId)
+                .innerJoin(RoleMenu.class,RoleMenu::getMenuId,Menu::getUniqueId)
                 .ne(Menu::getType, MenuTypeEnum.BUTTON.getValue())
                 .orderByAsc(Menu::getSort)
                 ;
@@ -101,7 +122,7 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
                 .select(
                         Menu::getPerm
                 )
-                .leftJoin(RoleMenu.class,RoleMenu::getMenuId,Menu::getId)
+                .leftJoin(RoleMenu.class,RoleMenu::getMenuId,Menu::getUniqueId)
                 .eq(Menu::getType, MenuTypeEnum.BUTTON.getValue())
                 .isNotNull(Menu::getPerm)
                 .in(RoleMenu::getRoleId,roleKeySet)
@@ -140,160 +161,6 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
         return R.success(list);
     }
 
-    /**
-     * 创建菜单
-     *
-     * @param menuVO
-     * @return
-     */
-    @Override
-    public R create(MenuVO menuVO) {
-
-        //权限标识
-        if(StrUtil.isNotBlank(menuVO.getPerm())){
-            Long count = this.lambdaQuery().eq(Menu::getPerm, menuVO.getPerm()).count();
-            if(count>0){
-                return R.fail("权限标识已存在");
-
-            }
-        }
-
-        //路由路径
-        if(StrUtil.isNotBlank(menuVO.getPath())){
-            Long count = this.lambdaQuery().eq(Menu::getPath, menuVO.getPath()).count();
-            if(count>0){
-                return R.fail("路由路径已存在");
-
-            }
-        }
-
-        //组件路径
-        if(StrUtil.isNotBlank(menuVO.getComponent())){
-            Long count = this.lambdaQuery().ne(Menu::getType,MenuTypeEnum.CATALOG.getValue()).eq(Menu::getComponent, menuVO.getComponent()).count();
-            if(count>0){
-                return R.fail("组件路径已存在");
-
-            }
-        }
-
-        Menu menu = BeanUtil.copyProperties(menuVO, Menu.class, "type");
-        menu.setType(menuVO.getType().getValue());
-        if(menu.getType()==MenuTypeEnum.CATALOG.getValue().intValue()){
-            if (NumberUtil.equals(menu.getParentId(), 0) && !menu.getPath().startsWith("/")) {
-                menu.setPath("/" + menu.getPath()); // 一级目录需以 / 开头
-            }
-            menu.setComponent("Layout");
-        }
-        if(menu.getType()==MenuTypeEnum.EXTLINK.getValue().intValue()){
-            menu.setComponent(null);
-
-        }
-
-
-        String treePath = generateMenuTreePath(menu.getParentId());
-        menu.setTreePath(treePath);
-        this.save(menu);
-        return R.success();
-    }
-    /**
-     * 部门路径生成
-     *
-     * @param parentId 父ID
-     * @return 父节点路径以英文逗号(, )分割，eg: 1,2,3
-     */
-    private String generateMenuTreePath(Long parentId) {
-        String treePath = null;
-        if (SystemConstants.ROOT_NODE_ID.equals(parentId)) {
-            treePath = String.valueOf(parentId);
-        } else {
-            Menu parent = this.getById(parentId);
-            if (parent != null) {
-                treePath = parent.getTreePath() + "," + parent.getId();
-            }
-        }
-        return treePath;
-    }
-    /**
-     * 编辑菜单
-     *
-     * @param menuVO
-     * @return
-     */
-    @Override
-    public R edit(MenuVO menuVO) {
-
-        if(menuVO.getId().longValue()==menuVO.getParentId()){
-            return R.fail("不能修改上级为自己");
-        }
-
-        List<Menu> menuList = DataUtil.selectChildrenByMenu(menuVO.getId(), this.list());
-
-
-        boolean match = menuList.stream().anyMatch(w -> w.getId().longValue() == menuVO.getParentId());
-        if(match){
-            return R.fail("上级菜单不能为自己的子级菜单");
-
-        }
-        //权限标识
-        if(StrUtil.isNotBlank(menuVO.getPerm())){
-            Long count = this.lambdaQuery().eq(Menu::getPerm, menuVO.getPerm()).ne(Menu::getId, menuVO.getId()).count();
-            if(count>0){
-                return R.fail("权限标识已存在");
-
-            }
-        }
-
-        //路由路径
-        if(StrUtil.isNotBlank(menuVO.getPath())){
-            Long count = this.lambdaQuery().eq(Menu::getPath, menuVO.getPath()).ne(Menu::getId, menuVO.getId()).count();
-            if(count>0){
-                return R.fail("路由路径已存在");
-
-            }
-        }
-
-        //组件路径
-        if(StrUtil.isNotBlank(menuVO.getComponent())){
-            Long count = this.lambdaQuery().ne(Menu::getType,MenuTypeEnum.CATALOG.getValue())
-                    .eq(Menu::getComponent, menuVO.getComponent())
-                    .ne(Menu::getId, menuVO.getId()).count();
-            if(count>0){
-                return R.fail("组件路径已存在");
-
-            }
-        }
-
-
-        Menu menu = BeanUtil.copyProperties(menuVO, Menu.class, "type");
-        menu.setType(menuVO.getType().getValue());
-        String treePath = generateMenuTreePath(menu.getParentId());
-        menu.setTreePath(treePath);
-        this.updateById(menu);
-        return R.success();
-    }
-
-    /**
-     * 删除菜单
-     *
-     * @param menuVO
-     * @return
-     */
-    @Transactional
-    @Override
-    public R delete(MenuVO menuVO) {
-
-        List<Menu> menuList = DataUtil.selectChildrenByMenu(menuVO.getId(), this.list());
-
-
-        Set<Long> menuIdSet = menuList.stream().map(w -> w.getId()).collect(Collectors.toSet());
-        this.removeBatchByIds(menuIdSet);
-
-        LambdaQueryWrapper<RoleMenu> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.in(RoleMenu::getMenuId,menuIdSet);
-        roleMenuService.remove(queryWrapper);
-
-        return R.success();
-    }
 
     /**
      * 递归生成菜单列表

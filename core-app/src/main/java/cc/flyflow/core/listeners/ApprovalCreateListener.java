@@ -4,7 +4,7 @@ import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Listener;
 import cc.flyflow.common.dto.flow.Node;
@@ -45,7 +45,7 @@ public class ApprovalCreateListener implements TaskListener {
 
         //设置流程唯一id
         String taskId = taskEntity.getId();
-        taskService.setVariableLocal(taskId, ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID,
+        taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
                 FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
         );
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
