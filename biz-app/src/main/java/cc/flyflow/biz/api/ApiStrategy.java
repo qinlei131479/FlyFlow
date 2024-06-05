@@ -43,7 +43,7 @@ public interface ApiStrategy {
      * @param userQueryDto 查询参数
      * @return
      */
-    List<String> queryUserIdList(UserQueryDto userQueryDto);
+    List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto);
     /**
      * 查询用户列表
      *

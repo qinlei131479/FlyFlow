@@ -1,6 +1,6 @@
 package cc.flyflow.core.servicetask;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.ProcessInstanceCopyDto;
 import cc.flyflow.common.dto.flow.Node;
@@ -71,7 +71,7 @@ public class CopyServiceTask implements JavaDelegate {
             log.info("抄送人数量：{}",userIdList.size());
             if (CollUtil.isNotEmpty(userIdList)) {
                 //存储到本地变量
-                execution.setVariableLocal(ProcessInstanceConstant.VariableKey.COPY_USER_ID_LIST, userIdList);
+                execution.setVariableLocal(FlyFlowConstant.VariableKey.COPY_USER_ID_LIST, userIdList);
 
                 //发送抄送任务
                 ProcessInstanceCopyDto processInstanceCopyDto = new ProcessInstanceCopyDto();

@@ -1,7 +1,7 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.common.constants.MessageTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.ProcessInstanceExecutionDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
@@ -85,7 +85,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                 processInstanceId, task.getTenantId()));
 
 
-        String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
+        String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
 
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
         processInstanceAssignUserRecordParamDto.setExecutionId(executionId);

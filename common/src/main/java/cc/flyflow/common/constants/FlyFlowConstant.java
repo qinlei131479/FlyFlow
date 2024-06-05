@@ -2,7 +2,7 @@ package cc.flyflow.common.constants;
 
 import lombok.Data;
 
-public class ProcessInstanceConstant {
+public class FlyFlowConstant {
     /**
      * 分页最大查询数量
      */
@@ -149,13 +149,19 @@ public class ProcessInstanceConstant {
         public static final String LABEL = "label";
     }
 
+    public static class Organization {
+
+        public static final String ROOT_ROLE="ROOT";
+        //默认租户id
+        public static final String DEFAULT_TENANT_ID="-1";
+
+    }
     /**
      * 变量key
      */
     public static class VariableKey {
 
-        //默认租户id
-        public static final String DEFAULT_TENANT_ID="-1";
+
         //flowuniqueid的redis key
         public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID="flow_unique_id_{}";
 
@@ -173,7 +179,7 @@ public class ProcessInstanceConstant {
         //流程编号
         public static final String PROCESS_INSTANCE_CODE = "processInstanceCode";
         //结束
-        public static final String END = "end";
+        public static final String END_NODE_ID = "end";
         //是否撤回
         public static final String CANCEL = "cancel";
         //是否是被驳回到发起人节点

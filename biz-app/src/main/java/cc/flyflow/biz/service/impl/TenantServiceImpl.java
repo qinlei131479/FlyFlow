@@ -10,6 +10,7 @@ import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.service.ITenantService;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.UserBizVO;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
@@ -88,7 +89,7 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
 
         List<Tenant> list = this.lambdaQuery().list();
         for (Tenant tenant : list) {
-            menuTemplateService.copyNewTenantMenu("ROOT",tenant.getTenantId());
+            menuTemplateService.copyNewTenantMenu(FlyFlowConstant.Organization.ROOT_ROLE,tenant.getTenantId());
         }
 
 
@@ -115,7 +116,7 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
         //创建角色
 
         RoleDto roleDto = new RoleDto();
-        roleDto.setId("ROOT");
+        roleDto.setId(FlyFlowConstant.Organization.ROOT_ROLE);
         roleDto.setName("超级管理员");
         roleDto.setStatus(StatusEnum.ENABLE.getValue());
         roleDto.setTenantId(tenantId);

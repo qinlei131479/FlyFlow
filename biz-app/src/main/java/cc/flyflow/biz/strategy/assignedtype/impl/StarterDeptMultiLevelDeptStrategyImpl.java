@@ -2,7 +2,7 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public class StarterDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.STARTER_DEPT_MULTI_LEVEL_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.STARTER_DEPT_MULTI_LEVEL_DEPT);
     }
 
     /**
@@ -58,7 +58,7 @@ public class StarterDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssign
         IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
         List<DeptDto> deptDtoList=null;
         String deptId = MapUtil.getStr(paramMap,
-                ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if(querySortAsc){
 
             R<List<DeptDto>> r = remoteService.queryParentDeptListAtUntilLevel(deptId,level);

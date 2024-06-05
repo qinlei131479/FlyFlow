@@ -21,7 +21,7 @@ import java.util.Date;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.PAGE_MAX_COUNT;
+import static cc.flyflow.common.constants.FlyFlowConstant.PAGE_MAX_COUNT;
 
 /**
  * @author zhj

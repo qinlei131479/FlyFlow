@@ -50,9 +50,9 @@ public class QwApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> queryUserIdList(UserQueryDto userQueryDto) {
-        String post = QwHttpUtil.post(userQueryDto, "/user/loadUserIdListByRoleIdListAndDeptIdList");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
+    public List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto) {
+        String post = QwHttpUtil.post(userQueryDto, "/user/loadUserPropertyList");
+        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserPropertyDto>>>() {
         }).getData();
     }
     /**

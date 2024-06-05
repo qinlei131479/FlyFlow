@@ -3,11 +3,12 @@ package cc.flyflow.biz.strategy.assignedtype;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cn.hutool.core.util.StrUtil;
@@ -60,24 +61,27 @@ public interface ApprovalNodeAssignedTypeStrategy {
         List<NodeUser> dataList = new ArrayList<>();
 
         //部门下的人员
-        if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
+        if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
 
             UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
 
-            List<String> userIdList =
-                    ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
 
+            List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
 
-            for (String aLong : userIdList) {
-                long count = dataList.stream()
-                        .filter(w -> StrUtil.equals(aLong, w.getId())).count();
-                if (count > 0) {
-                    continue;
+            for (String deptId : deptIdList) {
+                List<UserPropertyDto> dtoList = userPropertyDtos.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptId)).collect(Collectors.toList());
+                for (UserPropertyDto userPropertyDto : dtoList) {
+                    String userId = userPropertyDto.getUserId();
+                    long count = dataList.stream()
+                            .filter(w -> StrUtil.equals(userId, w.getId())).count();
+                    if (count > 0) {
+                        continue;
+                    }
+                    NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                    dataList.add(nodeUser);
                 }
-                NodeUser nodeUser = NodeUser.builder().id(aLong).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-                dataList.add(nodeUser);
             }
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
+        } else if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
             //部门主管
             List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
             for (String deptId : deptIdList) {
@@ -99,7 +103,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
                 }
             }
 
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
+        } else if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
             //部门下的某些角色
 
             List<String> roleIdList =
@@ -107,16 +111,32 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
             //部门下角色
 
-            List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
+            List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(UserQueryDto.builder().deptIdList(deptIdList).roleIdList(roleIdList).build());
 
-            for (String s : userIdList) {
+            for (String deptId : deptIdList) {
 
-                NodeUser nodeUser =
-                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-                dataList.add(nodeUser);
+                for (String roleId : roleIdList) {
+                    List<UserPropertyDto> dtoList = userPropertyDtos.stream()
+                            .filter(w -> StrUtil.equals(w.getDeptId(), deptId))
+                            .filter(w -> StrUtil.equals(w.getRoleId(), roleId))
+                            .collect(Collectors.toList());
+                    for (UserPropertyDto userPropertyDto : dtoList) {
+                        String userId = userPropertyDto.getUserId();
+                        long count = dataList.stream()
+                                .filter(w -> StrUtil.equals(userId, w.getId())).count();
+                        if (count > 0) {
+                            continue;
+                        }
+                        NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        dataList.add(nodeUser);
+                    }
+                }
+
 
             }
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
+
+
+        } else if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
             //部门下的某些岗位
 
             List<String> postIdList =
@@ -124,30 +144,60 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
             //部门下角色
 
-            List<String> userIdList =
-                    ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).postIdList(postIdList).build());
 
-            for (String s : userIdList) {
+            List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(UserQueryDto.builder().deptIdList(deptIdList).postIdList(postIdList).build());
 
-                NodeUser nodeUser =
-                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-                dataList.add(nodeUser);
+            for (String deptId : deptIdList) {
+
+                for (String postId : postIdList) {
+                    List<UserPropertyDto> dtoList = userPropertyDtos.stream()
+                            .filter(w -> StrUtil.equals(w.getDeptId(), deptId))
+                            .filter(w -> StrUtil.equals(w.getPostId(), postId))
+                            .collect(Collectors.toList());
+                    for (UserPropertyDto userPropertyDto : dtoList) {
+                        String userId = userPropertyDto.getUserId();
+                        long count = dataList.stream()
+                                .filter(w -> StrUtil.equals(userId, w.getId())).count();
+                        if (count > 0) {
+                            continue;
+                        }
+                        NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        dataList.add(nodeUser);
+                    }
+                }
+
 
             }
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LABEL.equals(deptUserType)) {
+        } else if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.LABEL.equals(deptUserType)) {
             //部门下的某些标签
 
 
             //部门下标签
 
-            List<String> userIdList =
-                    ApiStrategyFactory.getStrategy().queryUserIdList(UserQueryDto.builder().deptIdList(deptIdList).labelIdList(labelIdList).build());
 
-            for (String s : userIdList) {
+            List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(UserQueryDto.builder().deptIdList(deptIdList).labelIdList(labelIdList).build());
 
-                NodeUser nodeUser =
-                        NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-                dataList.add(nodeUser);
+            for (String deptId : deptIdList) {
+                for (List<String> labels : labelIdList) {
+
+
+                    List<UserPropertyDto> dtoList = userPropertyDtos.stream()
+                            .filter(w -> StrUtil.equals(w.getDeptId(), deptId))
+                            .filter(w -> StrUtil.equals(w.getLabelGroupId(), labels.get(0)))
+                            .filter(w -> StrUtil.equals(w.getLabelId(), labels.get(1)))
+                            .collect(Collectors.toList());
+                    for (UserPropertyDto userPropertyDto : dtoList) {
+                        String userId = userPropertyDto.getUserId();
+                        long count = dataList.stream()
+                                .filter(w -> StrUtil.equals(userId, w.getId())).count();
+                        if (count > 0) {
+                            continue;
+                        }
+                        NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        dataList.add(nodeUser);
+                    }
+                }
+
 
             }
         }

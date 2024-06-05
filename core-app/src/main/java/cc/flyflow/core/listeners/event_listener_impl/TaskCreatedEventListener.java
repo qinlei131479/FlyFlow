@@ -1,6 +1,6 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ClaimNode;
@@ -69,7 +69,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         if(node!=null){
-            taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.NODE_TYPE, node.getType());
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
         }
 
         //发起人

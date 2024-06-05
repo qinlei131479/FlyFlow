@@ -13,7 +13,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.DEFAULT_TENANT_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.Organization.DEFAULT_TENANT_ID;
 
 public class BizHttpUtil {
 
@@ -210,11 +210,11 @@ public class BizHttpUtil {
      * @param roleIdList
      * @param tenantId
      */
-    public static R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList, String tenantId) {
+    public static R<List<UserPropertyDto>> queryUserPropertyListByRoleIdList(List<String> roleIdList, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            return remoteService.queryUserIdListByRoleIdList(roleIdList);
+            return remoteService.queryUserPropertyListByRoleIdList(roleIdList);
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -229,11 +229,11 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static R<List<String>> queryUserIdListByPostIdList(List<String> postIdList, String tenantId) {
+    public static R<List<UserPropertyDto>> queryUserPropertyListByPostIdList(List<String> postIdList, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            return remoteService.queryUserIdListByPostIdList(postIdList);
+            return remoteService.queryUserPropertyListByPostIdList(postIdList);
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -250,11 +250,11 @@ public class BizHttpUtil {
      * @param labelIdList
      * @param tenantId
      */
-    public static R<List<String>> queryUserIdList(List<String> roleIdList,
-                                                  List<String> deptIdList,
-                                                  List<String> postIdList,
-                                                  List<List<String>> labelIdList,
-                                                  String tenantId) {
+    public static R<List<UserPropertyDto>> queryUserPropertyList(List<String> roleIdList,
+                                                        List<String> deptIdList,
+                                                        List<String> postIdList,
+                                                        List<List<String>> labelIdList,
+                                                        String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             UserQueryDto userQueryDto = new UserQueryDto();
@@ -265,7 +265,7 @@ public class BizHttpUtil {
 
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-            return remoteService.queryUserIdList(userQueryDto);
+            return remoteService.queryUserPropertyList(userQueryDto);
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -299,11 +299,11 @@ public class BizHttpUtil {
      * @param deptIdList
      * @param tenantId
      */
-    public static R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList, String tenantId) {
+    public static R<List<UserPropertyDto>> queryUserPropertyListByDeptIdList(List<String> deptIdList, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            return remoteService.queryUserIdListByDepIdList(deptIdList);
+            return remoteService.queryUserPropertyListByDeptIdList(deptIdList);
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -318,11 +318,11 @@ public class BizHttpUtil {
      * @param labelIdList
      * @param tenantId
      */
-    public static R<List<String>> queryUserIdListByLabelIdList(List<List<String>> labelIdList, String tenantId) {
+    public static R<List<UserPropertyDto>> queryUserPropertyListByLabelIdList(List<List<String>> labelIdList, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            return remoteService.queryUserIdListByLabelIdList(labelIdList);
+            return remoteService.queryUserPropertyListByLabelIdList(labelIdList);
         } finally {
             if (b) {
                 TenantUtil.clear();

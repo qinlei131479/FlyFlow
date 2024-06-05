@@ -3,12 +3,12 @@ package cc.flyflow.biz.form.impl;
 import cc.flyflow.biz.entity.SignatureRecord;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.service.ISignatureRecordService;
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
@@ -170,7 +170,7 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
 
             ISignatureRecordService bean = SpringUtil.getBean(ISignatureRecordService.class);
 
-            List<SignatureRecord> signatureRecordList = bean.lambdaQuery().eq(SignatureRecord::getUserId, StpUtil.getLoginIdAsString())
+            List<SignatureRecord> signatureRecordList = bean.lambdaQuery().eq(SignatureRecord::getUserId, UserUtil.getCurrentUserId())
                     .orderByDesc(SignatureRecord::getCreateTime)
                     .list();
             if (CollUtil.isNotEmpty(signatureRecordList)) {

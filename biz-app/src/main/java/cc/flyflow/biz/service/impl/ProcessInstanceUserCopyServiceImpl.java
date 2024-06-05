@@ -8,12 +8,12 @@ import cc.flyflow.biz.service.IClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.service.IProcessInstanceUserCopyService;
 import cc.flyflow.biz.service.IProcessService;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.base.MPJBaseServiceImpl;
@@ -54,7 +54,7 @@ public class ProcessInstanceUserCopyServiceImpl extends MPJBaseServiceImpl<Proce
         }
 
 
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
         MPJLambdaWrapper<ProcessInstanceUserCopy> lambdaQueryWrapper = new MPJLambdaWrapper<ProcessInstanceUserCopy>()
                 .selectAll(ProcessInstanceUserCopy.class)

@@ -2,7 +2,7 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public class RootDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.ROOT_DEPT_MULTI_LEVEL_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.ROOT_DEPT_MULTI_LEVEL_DEPT);
     }
 
     /**
@@ -61,7 +61,7 @@ public class RootDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssignedT
         List<DeptDto> deptDtoList = null;
         if (querySortAsc) {
             String deptId = MapUtil.getStr(paramMap,
-                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                    FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
             R<List<DeptDto>> listR = remoteService.queryParentDeptListFromDeptIdToRootLevel(deptId, level);
 
             deptDtoList = listR.getData();

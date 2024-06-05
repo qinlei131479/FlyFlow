@@ -6,7 +6,7 @@ import com.alibaba.ttl.TransmittableThreadLocal;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.DEFAULT_TENANT_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.Organization.DEFAULT_TENANT_ID;
 
 /**
  * 租户工具

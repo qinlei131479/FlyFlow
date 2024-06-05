@@ -1,6 +1,6 @@
 package cc.flyflow.common.dto.flow.node;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.FormMappingData;
 import cc.flyflow.common.dto.flow.Node;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -57,7 +57,7 @@ public class SubProcessNode extends Node {
     @Schema(description = "子流程名称")
     private String subFlowName;
     /**
-     * 子流程中发起人来源{@link ProcessInstanceConstant.SubProcessStarterMode}
+     * 子流程中发起人来源{@link FlyFlowConstant.SubProcessStarterMode}
      */
 
     @Schema(description = "子流程中发起人来源{@link ProcessInstanceConstant.SubProcessStarterMode}")

@@ -1,15 +1,15 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.FlowUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +28,7 @@ import java.util.Map;
 public class ParentLeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.PARENT_LEADER);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.PARENT_LEADER);
     }
 
     /**
@@ -50,7 +50,7 @@ public class ParentLeaderStrategyImpl implements ApprovalNodeAssignedTypeStrateg
         //发起人
         String startUserId = FlowUtil.getStartUserId(paramMap);
         if(StrUtil.isBlank(startUserId)){
-            startUserId= StpUtil.getLoginIdAsString();
+            startUserId= UserUtil.getCurrentUserId();
         }
         IRemoteService bean = SpringUtil.getBean(IRemoteService.class);
         List<String> userIdList = new ArrayList<>();

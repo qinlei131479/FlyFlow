@@ -42,7 +42,7 @@ import java.io.FileOutputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.PAGE_MAX_COUNT;
+import static cc.flyflow.common.constants.FlyFlowConstant.PAGE_MAX_COUNT;
 
 @Slf4j
 @Service

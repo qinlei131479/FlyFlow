@@ -4,7 +4,7 @@ import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
@@ -279,7 +279,7 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
         for (List<FormItemVO> formItemVOS : list) {
             for (FormItemVO itemVO : formItemVOS) {
                 String perm1 = MapUtil.getStr(formPerms, itemVO.getId(),
-                        ProcessInstanceConstant.FormPermClass.EDIT);
+                        FlyFlowConstant.FormPermClass.EDIT);
                 itemVO.setPerm(perm1);
                 FormStrategyFactory.getStrategy(itemVO.getType()).handleStartNodeForm(formItemVO, processParamMap, flowId, processInstanceId, formPerms);
             }
@@ -299,7 +299,7 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
     public void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced) {
 
 
-        formItemVO.setPerm(ProcessInstanceConstant.FormPermClass.READ);
+        formItemVO.setPerm(FlyFlowConstant.FormPermClass.READ);
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
 
         Object oriForm = formItemVOProps.getOriForm();

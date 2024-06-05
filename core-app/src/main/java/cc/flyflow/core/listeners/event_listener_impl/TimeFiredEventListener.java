@@ -3,7 +3,7 @@ package cc.flyflow.core.listeners.event_listener_impl;
 import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.constants.NodeExpireSettingTypeEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
@@ -102,9 +102,9 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                         //自动通过
                         for (Task task : taskList) {
                             runtimeService.setVariableLocal(task.getExecutionId(),
-                                    ProcessInstanceConstant.VariableKey.APPROVE_RESULT, true);
+                                    FlyFlowConstant.VariableKey.APPROVE_RESULT, true);
                             runtimeService.setVariableLocal(task.getExecutionId(),
-                                    ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
+                                    FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, true);
                             taskService.complete(task.getId());
                         }
 
@@ -113,9 +113,9 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                         //自动拒绝
                         for (Task task : taskList) {
                             runtimeService.setVariableLocal(task.getExecutionId(),
-                                    ProcessInstanceConstant.VariableKey.APPROVE_RESULT, false);
+                                    FlyFlowConstant.VariableKey.APPROVE_RESULT, false);
                             runtimeService.setVariableLocal(task.getExecutionId(),
-                                    ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, true);
+                                    FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, true);
                             taskService.complete(task.getId());
                         }
 

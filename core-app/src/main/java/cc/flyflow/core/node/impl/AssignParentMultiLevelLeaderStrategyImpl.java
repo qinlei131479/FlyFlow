@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.core.node.AssignUserStrategy;
@@ -46,7 +46,7 @@ public class AssignParentMultiLevelLeaderStrategyImpl implements InitializingBea
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.PARENT_MULTI_LEVEL_LEADER);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.PARENT_MULTI_LEVEL_LEADER);
 
     }
 }

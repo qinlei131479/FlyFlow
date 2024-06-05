@@ -1,11 +1,5 @@
 package cc.flyflow.biz.utils;
 
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.codec.Base64;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.http.HttpUtil;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.vo.pdfbox.PdfboxSignManager;
 import cc.flyflow.biz.vo.pdfbox.SignatureAlgorithm;
@@ -13,6 +7,11 @@ import cc.flyflow.biz.vo.pdfbox.SignatureAppearance;
 import cc.flyflow.biz.vo.pdfbox.SignatureInfo;
 import cc.flyflow.common.dto.TaskParamDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cn.hutool.core.codec.Base64;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -227,7 +226,7 @@ public class PdfUtil {
     private static SignatureAppearance createSigAppearance() {
         SignatureAppearance sigApp = new SignatureAppearance();
 
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
         //TODO 自行修改

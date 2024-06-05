@@ -53,9 +53,9 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> queryUserIdList(UserQueryDto userQueryDto) {
+    public List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto) {
         String post = ApiHttpUtil.post(userQueryDto, "userIdListByRoleIdListAndDeptIdList");
-        return JsonUtil.parseArray(post, String.class);
+        return JsonUtil.parseArray(post, UserPropertyDto.class);
     }
 
     /**

@@ -2,7 +2,7 @@ package cc.flyflow.web.config.interceptor;
 
 import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.biz.service.ITenantService;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.exception.ResultCode;
@@ -40,7 +40,7 @@ public class TenantInterceptor implements WebMvcConfigurer {
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
                         //获取请求头的租户id
-                        String tenantId = request.getHeader(ProcessInstanceConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY);
+                        String tenantId = request.getHeader(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY);
                         if (StrUtil.isNotBlank(tenantId)) {
                             TenantUtil.put(tenantId);
                             //判断租户是否存在

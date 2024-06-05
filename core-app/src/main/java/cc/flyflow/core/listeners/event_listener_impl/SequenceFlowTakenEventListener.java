@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.NODE_JUMP_KEY;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY;
 
 /**
  * 分支执行

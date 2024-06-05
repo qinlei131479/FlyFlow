@@ -2,7 +2,7 @@ package cc.flyflow.core.service.impl;
 
 import cc.flyflow.common.constants.ApproveAttachmentTypeEnum;
 import cc.flyflow.common.constants.ApproveDescTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.TaskTypeEnum;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -43,9 +43,9 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.MERGE_GATEWAY_FLAG;
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID;
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.NODE_JUMP_KEY;
+import static cc.flyflow.common.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY;
 
 /**
  * @author Huijun Zhao
@@ -89,18 +89,18 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         boolean approveResult = taskParamDto.getApproveResult();
-        runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.APPROVE_RESULT,
+        runtimeService.setVariableLocal(task.getExecutionId(), FlyFlowConstant.VariableKey.APPROVE_RESULT,
                 approveResult);
 
         //非自动完成
         runtimeService.setVariableLocal(task.getExecutionId(),
-                ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
         //保存任务类型
-        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 approveResult ? TaskTypeEnum.PASS.getValue() : TaskTypeEnum.REFUSE.getValue());
         //保存变量
         if (approveResult) {
-            taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_VARIABLES,
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_VARIABLES,
                     taskParamDto.getParamMap());
         }
 
@@ -182,16 +182,16 @@ public class TaskServiceImpl implements ITaskService {
 
 
         boolean approveResult = taskParamDto.getApproveResult();
-        runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT,
+        runtimeService.setVariableLocal(task.getExecutionId(), FlyFlowConstant.VariableKey.SIGN_CONTRACT_RESULT,
                 approveResult);
 
         //非自动完成
         runtimeService.setVariableLocal(task.getExecutionId(),
-                ProcessInstanceConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
         //保存任务类型
 
 
-        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.COMPLETE_SIGN_CONTRACT.getValue());
 
         if (approveResult) {
@@ -228,7 +228,7 @@ public class TaskServiceImpl implements ITaskService {
                 Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(s).singleResult();
                 if (task != null) {
                     result = runtimeService.getVariableLocal(task.getExecutionId(),
-                            ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT);
+                            FlyFlowConstant.VariableKey.SIGN_CONTRACT_RESULT);
 
                 } else {
                     HistoricTaskInstance historicTaskInstance =
@@ -236,7 +236,7 @@ public class TaskServiceImpl implements ITaskService {
 
                     HistoricVariableInstance historicVariableInstance = historyService.createHistoricVariableInstanceQuery()
                             .executionId(historicTaskInstance.getExecutionId())
-                            .variableName(ProcessInstanceConstant.VariableKey.SIGN_CONTRACT_RESULT).singleResult();
+                            .variableName(FlyFlowConstant.VariableKey.SIGN_CONTRACT_RESULT).singleResult();
 
 
                     if (historicVariableInstance != null) {
@@ -313,7 +313,7 @@ public class TaskServiceImpl implements ITaskService {
         saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
 
-        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.FRONT_JOIN.getValue()
         );
 
@@ -357,7 +357,7 @@ public class TaskServiceImpl implements ITaskService {
         saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
 
-        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.RESOLVE.getValue()
         );
         //不能搞 因为涉及多实例
@@ -394,7 +394,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.BACK_JOIN.getValue()
         );
         String commentId = null;
@@ -460,7 +460,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.DEL_ASSIGNEE.getValue()
         );
         String userId = taskParamDto.getUserId();
@@ -531,7 +531,7 @@ public class TaskServiceImpl implements ITaskService {
 
 //        taskService.setVariables(task.getId(), taskParamDto.getParamMap());
 
-        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.ADD_ASSIGNEE.getValue()
         );
         String userId = taskParamDto.getUserId();
@@ -615,16 +615,16 @@ public class TaskServiceImpl implements ITaskService {
         // 当前任务 task
         String targetKey = taskParamDto.getTargetNodeId();
 
-        if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.START_NODE)) {
+        if (StrUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
             targetKey = StrUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(executionId,
-                    ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
+                    FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
         runtimeService.setVariable(executionId, StrUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
-        runtimeService.setVariableLocal(executionId, ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        runtimeService.setVariableLocal(executionId, FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.REJECT.getValue());
 
-        taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.REJECT.getValue()
         );
 
@@ -688,17 +688,17 @@ public class TaskServiceImpl implements ITaskService {
 
         // 当前任务 task
 
-        if (StrUtil.equals(targetKey, ProcessInstanceConstant.VariableKey.START_NODE)) {
+        if (StrUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
             targetKey = StrUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(processInstanceId,
-                    ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
+                    FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
 
         for (Task task : taskList) {
-            runtimeService.setVariableLocal(task.getExecutionId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+            runtimeService.setVariableLocal(task.getExecutionId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                     TaskTypeEnum.REVOKE.getValue());
 
-            taskService.setVariableLocal(task.getId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                     TaskTypeEnum.REVOKE.getValue()
             );
 
@@ -938,7 +938,7 @@ public class TaskServiceImpl implements ITaskService {
         taskResultDto.setDelegate(Convert.toBool(delegateVariable, false));
         taskResultDto.setVariableAll(variableAll);
         taskResultDto.setProcessInstanceId(processInstanceId);
-        taskResultDto.setFrontJoinTask(delegationState == null ? false : StrUtil.equals(delegationState.toString(), ProcessInstanceConstant.VariableKey.PENDING));
+        taskResultDto.setFrontJoinTask(delegationState == null ? false : StrUtil.equals(delegationState.toString(), FlyFlowConstant.VariableKey.PENDING));
         taskResultDto.setFlowUniqueId(flowUniqueId);
 
         return R.success(taskResultDto);
@@ -1212,7 +1212,7 @@ public class TaskServiceImpl implements ITaskService {
                     .filter(w -> StrUtil.equals(w.getAssignee(), user.getId()))
                     .filter(w -> StrUtil.equals(w.getTaskDefinitionKey(), nodeId)).findAny().orElse(null);
             if (task != null) {
-                taskService.setVariableLocal(taskDto.getTaskId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+                taskService.setVariableLocal(taskDto.getTaskId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                         TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
                 );
                 {
@@ -1230,7 +1230,7 @@ public class TaskServiceImpl implements ITaskService {
                 runtimeService.deleteMultiInstanceExecution(taskDto.getExecutionId(), false);
             } else {
 
-                taskService.setVariableLocal(taskDto.getTaskId(), ProcessInstanceConstant.VariableKey.TASK_TYPE,
+                taskService.setVariableLocal(taskDto.getTaskId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                         TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
                 );
                 {

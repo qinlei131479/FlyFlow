@@ -3,11 +3,13 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.common.service.biz.IRemoteService;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -26,7 +28,7 @@ import java.util.stream.Collectors;
 public class PostStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.POST);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.POST);
     }
 
     /**
@@ -52,14 +54,24 @@ public class PostStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
         IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-        List<String> userIdList = remoteService.queryUserIdListByPostIdList(postIdList).getData();
+        List<UserPropertyDto> data = remoteService.queryUserPropertyListByPostIdList(postIdList).getData();
+        for (String postId : postIdList) {
+            List<UserPropertyDto> dtoList =
+                    data.stream().filter(w -> StrUtil.equals(w.getPostId(), postId)).collect(Collectors.toList());
+            for (UserPropertyDto userPropertyDto : dtoList) {
+                String userId = userPropertyDto.getUserId();
+                boolean anyMatch = dataList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));
+                if(anyMatch){
+                    continue;
+                }
 
-
-        for (String s : userIdList) {
-            NodeUser nodeUser =
-                    NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
-            dataList.add(nodeUser);
+                NodeUser nodeUser =
+                        NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                dataList.add(nodeUser);
+            }
         }
+
+
 
         return dataList;
 

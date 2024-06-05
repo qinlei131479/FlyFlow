@@ -2,7 +2,7 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public class RootDeptFixLevelDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.ROOT_DEPT_FIX_LEVEL_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.ROOT_DEPT_FIX_LEVEL_DEPT);
     }
 
     /**
@@ -60,7 +60,7 @@ public class RootDeptFixLevelDeptStrategyImpl implements ApprovalNodeAssignedTyp
         IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
         if (querySortAsc) {
             String deptId = MapUtil.getStr(paramMap,
-                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                    FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
             //从发起人部门向上找
             DeptDto data = remoteService.queryParentDeptListAtRootDescFixLevel(deptId, level).getData();
             if (data != null) {

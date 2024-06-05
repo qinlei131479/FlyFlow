@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessNodeData;
 import cc.flyflow.biz.mapper.ProcessNodeDataMapper;
 import cc.flyflow.biz.service.IProcessNodeDataService;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessNodeDataDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
@@ -58,8 +58,8 @@ public class ProcessNodeDataServiceImpl extends ServiceImpl<ProcessNodeDataMappe
     @Override
     public R<String> getNodeData(String flowId, String nodeId) {
         //发起人用户任务
-        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
-            nodeId = ProcessInstanceConstant.VariableKey.START_NODE;
+        if (StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+            nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
 
         String tenantId = TenantUtil.get();

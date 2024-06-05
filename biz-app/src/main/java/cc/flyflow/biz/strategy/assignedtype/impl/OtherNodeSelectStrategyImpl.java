@@ -3,7 +3,7 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.utils.JsonUtil;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 public class OtherNodeSelectStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.OTHER_NODE_SELECT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.OTHER_NODE_SELECT);
     }
 
     /**

@@ -19,7 +19,7 @@ import org.springframework.data.redis.core.ZSetOperations;
 
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 节点单个条件处理器

@@ -3,12 +3,12 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +32,7 @@ public class SelfStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.SELF);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.SELF);
     }
 
     /**
@@ -62,7 +62,7 @@ public class SelfStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         }else{
 
             NodeUser nodeUser =
-                    NodeUser.builder().id(StpUtil.getLoginIdAsString()).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                    NodeUser.builder().id(UserUtil.getCurrentUserId()).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
             dataList.add(nodeUser);
         }
 

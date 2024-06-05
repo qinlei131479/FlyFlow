@@ -10,9 +10,10 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.NodeFormatUtil;
 import cc.flyflow.biz.utils.PrintUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.HttpSetting;
@@ -26,7 +27,6 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -107,7 +107,7 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R<IndexPageStatistics> index() {
 
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
         String tenantId = TenantUtil.get();
 
@@ -206,7 +206,7 @@ public class BaseServiceImpl implements IBaseService {
 
             //流程发起了 设置主部门id
             if(StrUtil.isNotBlank(processInstanceRecord.getMainDeptId())){
-                paramMap.put(ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY,
+                paramMap.put(FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY,
                         processInstanceRecord.getMainDeptId());
             }
 
@@ -244,7 +244,7 @@ public class BaseServiceImpl implements IBaseService {
             //有任务的
 
 
-            R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), StpUtil.getLoginIdAsString());
+            R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), UserUtil.getCurrentUserId());
 
 
             TaskResultDto taskResultDto = r.getData();
@@ -275,16 +275,16 @@ public class BaseServiceImpl implements IBaseService {
                 String nodeId = taskResultDto.getNodeId();
                 //判断是不是子流程的发起人任务
                 Object subProcessStarterNode =
-                        paramMap.get(ProcessInstanceConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
-                Object rejectStarterNode = paramMap.get(ProcessInstanceConstant.VariableKey.REJECT_TO_STARTER_NODE);
+                        paramMap.get(FlyFlowConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
+                Object rejectStarterNode = paramMap.get(FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE);
                 disableSelectUser =
-                        (!StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) //不是发起人节点
+                        (!StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) //不是发起人节点
                                 ||
                                 (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));//!
 
                 List<String> list = selectUserNodeIdMap.get(nodeId);
-                if (CollUtil.isEmpty(list) && StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
-                    list = selectUserNodeIdMap.get(ProcessInstanceConstant.VariableKey.START_NODE);
+                if (CollUtil.isEmpty(list) && StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+                    list = selectUserNodeIdMap.get(FlyFlowConstant.VariableKey.START_NODE);
                 }
                 if (CollUtil.isNotEmpty(list)) {
 
@@ -314,7 +314,7 @@ public class BaseServiceImpl implements IBaseService {
         } else {
             //发起节点
 
-            List<String> list = selectUserNodeIdMap.get(ProcessInstanceConstant.VariableKey.START_NODE);
+            List<String> list = selectUserNodeIdMap.get(FlyFlowConstant.VariableKey.START_NODE);
             if (CollUtil.isNotEmpty(list)) {
                 disableSelectUser = list.isEmpty();
                 selectUserNodeIdList.addAll(list);
@@ -400,7 +400,7 @@ public class BaseServiceImpl implements IBaseService {
      */
     @Override
     public R<TaskOperDataResultVO> queryTaskOperData(String taskId) {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
 
         R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
@@ -430,8 +430,8 @@ public class BaseServiceImpl implements IBaseService {
         }
         //当前节点数据
         String nodeId = taskResultDto.getNodeId();
-        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
-            nodeId = ProcessInstanceConstant.VariableKey.START_NODE;
+        if (StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+            nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
         String nodeDataJson =
                 processNodeDataService.getNodeData(flowId, nodeId).getData();
@@ -578,7 +578,7 @@ public class BaseServiceImpl implements IBaseService {
             if (enable) {
                 printDataResultVO.setPrintTemplateEnable(true);
                 printDataResultVO.setPrintTemplateContent(PrintUtil.fillContent(printTemplate.getContent(),
-                        StpUtil.getLoginIdAsString(), processInstanceRecord, process, approveList, TenantUtil.get()));
+                        UserUtil.getCurrentUserId(), processInstanceRecord, process, approveList, TenantUtil.get()));
             }
         }
 
@@ -592,7 +592,7 @@ public class BaseServiceImpl implements IBaseService {
      */
     @Override
     public R getUserSignContractUrl(String taskId) {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
 
         TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId).getData();

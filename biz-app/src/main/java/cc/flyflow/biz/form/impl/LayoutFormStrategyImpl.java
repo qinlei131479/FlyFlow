@@ -3,7 +3,7 @@ package cc.flyflow.biz.form.impl;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -248,7 +248,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         Object oriForm = formItemVOProps.getOriForm();
         List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
         for (FormItemVO itemVO : subList) {
-            String perm1 = MapUtil.getStr(formPerms, itemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
+            String perm1 = MapUtil.getStr(formPerms, itemVO.getId(), FlyFlowConstant.FormPermClass.EDIT);
             itemVO.setPerm(perm1);
 
             FormStrategyFactory.getStrategy(itemVO.getType()).handleStartNodeForm(itemVO, processParamMap, flowId,
@@ -320,7 +320,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             String perm = formPerms.get(formItemVO.getId());
             formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
             if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
-                    ProcessInstanceConstant.FormPermClass.EDIT)) {
+                    FlyFlowConstant.FormPermClass.EDIT)) {
                 formItemVO.setPerm(editPermReplaced);
             }
         }

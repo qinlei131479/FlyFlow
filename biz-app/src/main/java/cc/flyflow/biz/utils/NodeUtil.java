@@ -7,7 +7,7 @@ import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
@@ -24,8 +24,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_PASS;
-import static cc.flyflow.common.constants.ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_REFUSE;
+import static cc.flyflow.common.constants.FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_PASS;
+import static cc.flyflow.common.constants.FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_REFUSE;
 
 /**
  * 节点格式化显示工具
@@ -47,7 +47,7 @@ public class NodeUtil {
         }
 
         if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) && (((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId,
-                ProcessInstanceConstant.VariableKey.START_NODE)) ||
+                FlyFlowConstant.VariableKey.START_NODE)) ||
                 (StrUtil.equals(nodeId, node.getId()))) && StrUtil.isBlank(node.getExecutionId()))) {
             node.setExecutionId(executionId);
             return;
@@ -80,9 +80,9 @@ public class NodeUtil {
      * @return
      */
     public static List<String> getFinalNodeIdList(String nodeId) {
-        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
-            return CollUtil.newArrayList(ProcessInstanceConstant.VariableKey.START_NODE, StrUtil.format("{}_user_task",
-                    ProcessInstanceConstant.VariableKey.START_NODE));
+        if (StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+            return CollUtil.newArrayList(FlyFlowConstant.VariableKey.START_NODE, StrUtil.format("{}_user_task",
+                    FlyFlowConstant.VariableKey.START_NODE));
 
         }
         return CollUtil.newArrayList(nodeId);
@@ -98,7 +98,7 @@ public class NodeUtil {
 
 
         Map<String, String> formPerms = node.getFormPerms();
-        handlerPerm(formItemVOList, formPerms, ProcessInstanceConstant.FormPermClass.EDIT);
+        handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.EDIT);
     }
 
     private static void handlerPerm(List<FormItemVO> formItemVOList, Map<String,
@@ -137,7 +137,7 @@ public class NodeUtil {
 
             Map<String, String> formPerms = approveNode.getFormPerms();
 
-            handlerPerm(formItemVOList, formPerms, ProcessInstanceConstant.FormPermClass.READ);
+            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
 
         }
 
@@ -175,7 +175,7 @@ public class NodeUtil {
             //当前节点的权限
             CopyNode copyNode = (CopyNode) node;
             Map<String, String> formPerms = copyNode.getFormPerms();
-            handlerPerm(formItemVOList, formPerms, ProcessInstanceConstant.FormPermClass.READ);
+            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
 
         }
 
@@ -280,7 +280,7 @@ public class NodeUtil {
 
             ClaimNode approveNode = (ClaimNode) node;
             //如果是系统自动拒绝 则审批人为空选项置为自动拒绝
-            if (approveNode.getAssignedType() == ProcessInstanceConstant.AssignedTypeClass.SYSTEM_PASS) {
+            if (approveNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_PASS) {
                 Nobody nobody = new Nobody();
                 nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_PASS);
                 approveNode.setNobody(nobody);
@@ -320,11 +320,11 @@ public class NodeUtil {
 
             ApproveNode approveNode = (ApproveNode) node;
             //如果是系统自动拒绝 则审批人为空选项置为自动拒绝
-            if (approveNode.getAssignedType() == ProcessInstanceConstant.AssignedTypeClass.SYSTEM_REFUSE) {
+            if (approveNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_REFUSE) {
                 Nobody nobody = new Nobody();
                 nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_REFUSE);
                 approveNode.setNobody(nobody);
-            } else if (approveNode.getAssignedType() == ProcessInstanceConstant.AssignedTypeClass.SYSTEM_PASS) {
+            } else if (approveNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_PASS) {
                 Nobody nobody = new Nobody();
                 nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_PASS);
                 approveNode.setNobody(nobody);

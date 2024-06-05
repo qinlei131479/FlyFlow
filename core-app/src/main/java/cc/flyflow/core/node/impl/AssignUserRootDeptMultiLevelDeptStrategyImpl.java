@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -42,7 +42,7 @@ public class AssignUserRootDeptMultiLevelDeptStrategyImpl implements Initializin
         List<DeptDto> deptDtoList =null;
         if(querySortAsc){
             String deptId = MapUtil.getStr(variables,
-                    ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                    FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
             R<List<DeptDto>> r =
                     BizHttpUtil.queryParentDeptListFromDeptIdToRootLevel(deptId,tenantId, level);
 
@@ -74,7 +74,7 @@ public class AssignUserRootDeptMultiLevelDeptStrategyImpl implements Initializin
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.ROOT_DEPT_MULTI_LEVEL_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.ROOT_DEPT_MULTI_LEVEL_DEPT);
 
     }
 }

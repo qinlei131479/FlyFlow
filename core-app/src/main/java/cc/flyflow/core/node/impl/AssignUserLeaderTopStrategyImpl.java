@@ -6,7 +6,7 @@ import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.third.DeptDto;
@@ -40,7 +40,7 @@ public class AssignUserLeaderTopStrategyImpl implements InitializingBean, Assign
 
 
         R<List<DeptDto>> r =
-                BizHttpUtil.queryParentDeptList(MapUtil.getStr(variables,ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),
+                BizHttpUtil.queryParentDeptList(MapUtil.getStr(variables, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY),
                         tenantId);
 
         List<DeptDto> deptDtoList = r.getData();
@@ -76,7 +76,7 @@ public class AssignUserLeaderTopStrategyImpl implements InitializingBean, Assign
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.LEADER_TOP);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.LEADER_TOP);
 
     }
 }

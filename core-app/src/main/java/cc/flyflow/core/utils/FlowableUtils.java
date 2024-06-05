@@ -1,7 +1,7 @@
 package cc.flyflow.core.utils;
 
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.TaskTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
@@ -34,8 +34,8 @@ import org.springframework.data.redis.core.ZSetOperations;
 
 import java.util.*;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.REDIS_KEY_OF_FLOW_UNIQUE_ID;
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.STARTER_USER;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.REDIS_KEY_OF_FLOW_UNIQUE_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.STARTER_USER;
 
 @Slf4j
 public class FlowableUtils {
@@ -77,16 +77,16 @@ public class FlowableUtils {
 
             String taskId = historicActivityInstance.getTaskId();
             if (taskService.createTaskQuery().taskId(taskId).count() > 0) {
-                taskTypeObj = taskService.getVariableLocal(taskId, ProcessInstanceConstant.VariableKey.TASK_TYPE);
-                flowUniqueIdObj = taskService.getVariableLocal(taskId, ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID);
+                taskTypeObj = taskService.getVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE);
+                flowUniqueIdObj = taskService.getVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID);
 
             } else {
                 {
-                    HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(ProcessInstanceConstant.VariableKey.TASK_TYPE).singleResult();
+                    HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(FlyFlowConstant.VariableKey.TASK_TYPE).singleResult();
                     taskTypeObj = historicVariableInstance.getValue();
                 }
                 {
-                    HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(ProcessInstanceConstant.VariableKey.FLOW_UNIQUE_ID).singleResult();
+                    HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID).singleResult();
                     flowUniqueIdObj = historicVariableInstance.getValue();
                 }
             }
@@ -112,7 +112,7 @@ public class FlowableUtils {
     public static Map<String, List<ExtensionElement>> generateFlowNodeIdExtensionMap(String nodeId) {
         Map<String, List<ExtensionElement>> extensionElements = new HashMap<>();
         ExtensionElement extensionElement = generateFlowNodeIdExtension(nodeId);
-        extensionElements.put(ProcessInstanceConstant.VariableKey.SYS_CODE, CollUtil.newArrayList(extensionElement));
+        extensionElements.put(FlyFlowConstant.VariableKey.SYS_CODE, CollUtil.newArrayList(extensionElement));
         return extensionElements;
     }
 
@@ -237,7 +237,7 @@ public class FlowableUtils {
         for (ZSetOperations.TypedTuple<String> t : set) {
             Double score = t.getScore();
             String value = t.getValue();
-            if (StrUtil.startWith(value, nodeId) || StrUtil.startWith(value, ProcessInstanceConstant.VariableKey.START_NODE)) {
+            if (StrUtil.startWith(value, nodeId) || StrUtil.startWith(value, FlyFlowConstant.VariableKey.START_NODE)) {
 
                 SortFlowUniqueId sortFlowUniqueId = new SortFlowUniqueId(nodeId, StrUtil.subAfter(value, "||||", true),
                         score);
@@ -249,7 +249,7 @@ public class FlowableUtils {
 
 
         Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId,
-                ProcessInstanceConstant.VariableKey.START_NODE, tenantId);
+                FlyFlowConstant.VariableKey.START_NODE, tenantId);
         List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
         for (Node n : parentNodeUntilRoot) {
             for (ZSetOperations.TypedTuple<String> t : set) {
@@ -290,7 +290,7 @@ public class FlowableUtils {
 
         String handler = nobody.getHandler();
 
-        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+        if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
             //指派给管理员
 
             R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
@@ -301,7 +301,7 @@ public class FlowableUtils {
             return CollUtil.newArrayList(adminId);
         }
 
-        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+        if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
             //指定用户
 
             NodeUser nodeUser = nobody.getAssignedUser().get(0);

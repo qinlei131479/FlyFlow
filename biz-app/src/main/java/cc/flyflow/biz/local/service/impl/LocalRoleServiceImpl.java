@@ -4,12 +4,12 @@ import cc.flyflow.biz.entity.Role;
 import cc.flyflow.biz.entity.UserRole;
 import cc.flyflow.biz.local.mapper.RoleMapper;
 import cc.flyflow.biz.local.service.ILocalRoleService;
-import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.local.service.ILocalUserRoleService;
+import cc.flyflow.biz.service.IRoleMenuService;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.RoleDto;
 import cc.flyflow.common.utils.TenantUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -66,7 +66,7 @@ public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implemen
         role.setKey(key);
         role.setStatus(roleDto.getStatus());
         role.setTenantId(tenantId);
-        role.setUserId(Long.valueOf(StpUtil.getLoginIdAsString()));
+        role.setUserId(Long.valueOf(UserUtil.getCurrentUserId()));
         this.save(role);
         return R.success();
     }
@@ -98,7 +98,7 @@ public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implemen
         this.lambdaUpdate()
                 .set(Role::getName, roleDto.getName())
                 .set(Role::getStatus, roleDto.getStatus())
-                .set(Role::getUserId, StpUtil.getLoginIdAsLong())
+                .set(Role::getUserId, UserUtil.getCurrentUserId())
                 .eq(Role::getKey, key)
                 .update(new Role());
 

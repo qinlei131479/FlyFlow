@@ -40,21 +40,22 @@ public interface IRemoteService {
      * @param roleIdList
      * @return
      */
-    R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList);
+    R<List<UserPropertyDto>> queryUserPropertyListByRoleIdList(List<String> roleIdList);
     /**
      * 根据岗位id集合查询用户id集合
      *
      * @param postIdList
      * @return
      */
-    R<List<String>> queryUserIdListByPostIdList(List<String>postIdList);
+    R<List<UserPropertyDto>> queryUserPropertyListByPostIdList(List<String>postIdList);
 
     /**
      * 根据用户id查询上级部门列表
+     *
      * @param userQueryDto
      * @return
      */
-    R<List<String>> queryUserIdList(UserQueryDto userQueryDto);
+    R<List<UserPropertyDto>> queryUserPropertyList(UserQueryDto userQueryDto);
 
     /**
      * 保存抄送
@@ -78,7 +79,7 @@ public interface IRemoteService {
      * @param deptIdList
      * @return
      */
-    R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList);
+    R<List<UserPropertyDto>> queryUserPropertyListByDeptIdList(List<String> deptIdList);
 
     /**
      * 检查是否是所有的子级
@@ -135,10 +136,11 @@ public interface IRemoteService {
 
     /**
      * 根据标签id集合查询用户id集合
+     *
      * @param labelIdList
      * @return
      */
-    R<List<String>> queryUserIdListByLabelIdList(List<List<String>> labelIdList);
+    R<List<UserPropertyDto>> queryUserPropertyListByLabelIdList(List<List<String>> labelIdList);
 
     /**
      *查询到指定层级的所有直属领导

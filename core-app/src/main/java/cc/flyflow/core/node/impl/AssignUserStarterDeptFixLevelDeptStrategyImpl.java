@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -43,7 +43,7 @@ public class AssignUserStarterDeptFixLevelDeptStrategyImpl implements Initializi
         //去获取主管
         List<DeptDto> deptDtoList = null;
         String deptId = MapUtil.getStr(variables,
-                ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (querySortAsc) {
             R<List<DeptDto>> r =
                     BizHttpUtil.queryParentDeptListAtFixLevel(deptId,
@@ -71,7 +71,7 @@ public class AssignUserStarterDeptFixLevelDeptStrategyImpl implements Initializi
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.STARTER_DEPT_FIX_LEVEL_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.STARTER_DEPT_FIX_LEVEL_DEPT);
 
     }
 }

@@ -1,12 +1,13 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
+import cn.hutool.core.util.StrUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -34,21 +35,27 @@ public class AssignUserRoleStrategyImpl implements InitializingBean, AssignUserS
 
         List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
 
-        List<String> roleIdList = nodeUserList.stream().map(w -> w.getId()).collect(Collectors.toList());
+        List<String> roleIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
 
-        R<List<String>> r = BizHttpUtil.queryUserIdListByRoleIdList(roleIdList,tenantId );
+        List<UserPropertyDto> userPropertyDtoList = BizHttpUtil.queryUserPropertyListByRoleIdList(roleIdList, tenantId).getData();
+        for (String roleId : roleIdList) {
+            List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> StrUtil.equals(w.getRoleId(), roleId)).collect(Collectors.toList());
+            for (UserPropertyDto userPropertyDto : dtoList) {
+                String userId = userPropertyDto.getUserId();
+                if(assignList.contains(userId)){
+                    continue;
+                }
+                assignList.add(userId);
+            }
+        }
 
-        List<String> data = r.getData();
-
-
-        assignList.addAll(data);
         return assignList;
     }
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.ROLE);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.ROLE);
 
     }
 }

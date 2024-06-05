@@ -5,8 +5,10 @@ import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.service.ITenantService;
 import cc.flyflow.biz.service.IUserBizService;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.biz.vo.third.UserDtoExtension;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
@@ -14,7 +16,6 @@ import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.TenantUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -86,7 +87,7 @@ public class UserBizServiceImpl  implements IUserBizService {
      */
     @Override
     public R getCurrentUserDetail() {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
@@ -96,7 +97,7 @@ public class UserBizServiceImpl  implements IUserBizService {
         Set<String> roleKeySet = null;
         if (allPermission) {
 //            List<RoleDto> roleDtos = ApiStrategyFactory.getStrategy().loadAllRole();
-            roleKeySet = CollUtil.newHashSet("ROOT");
+            roleKeySet = CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE);
         } else {
             List<String> strings = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
             roleKeySet = CollUtil.newHashSet(strings);

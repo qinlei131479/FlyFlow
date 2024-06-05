@@ -10,13 +10,14 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CertUtil;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.PdfUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.ContractImgVo;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
 import cc.flyflow.biz.vo.cert.GenerateCertificateInfo;
 import cc.flyflow.common.constants.ApproveDescTypeEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.OperTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
@@ -29,7 +30,6 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
@@ -96,10 +96,10 @@ public class TaskServiceImpl implements ITaskService {
         SimpleApproveDescDto simpleApproveDescDto = new SimpleApproveDescDto();
         simpleApproveDescDto.setDate(new Date());
 
-        Dict set = Dict.create().set("content", taskParamDto.getApproveDesc()).set("title", "添加了评论").set("userId", StpUtil.getLoginIdAsString()).set("sys", false);
+        Dict set = Dict.create().set("content", taskParamDto.getApproveDesc()).set("title", "添加了评论").set("userId", UserUtil.getCurrentUserId()).set("sys", false);
         simpleApproveDescDto.setMessage(JsonUtil.toJSONString(set));
         simpleApproveDescDto.setMsgId(IdUtil.fastUUID());
-        simpleApproveDescDto.setUserId(StpUtil.getLoginIdAsString());
+        simpleApproveDescDto.setUserId(UserUtil.getCurrentUserId());
         simpleApproveDescDto.setType(ApproveDescTypeEnum.COMMENT.getType());
         simpleApproveDescDto.setSys(false);
         List<UploadValue> approveFileList = taskParamDto.getApproveFileList();
@@ -108,7 +108,7 @@ public class TaskServiceImpl implements ITaskService {
         List<UploadValue> approveImageList = taskParamDto.getApproveImageList();
         simpleApproveDescDto.setApproveImageList(approveImageList);
 
-        cc.flyflow.biz.utils.NodeUtil.addCommentNode(node, StpUtil.getLoginIdAsString(), simpleApproveDescDto);
+        cc.flyflow.biz.utils.NodeUtil.addCommentNode(node, UserUtil.getCurrentUserId(), simpleApproveDescDto);
         processInstanceRecord.setProcess(JsonUtil.toJSONString(node));
         processInstanceRecordService.updateById(processInstanceRecord);
 
@@ -124,7 +124,7 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R completeTask(TaskParamDto taskParamDto) {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
         taskParamDto.setUserId(String.valueOf(userId));
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
         taskParamDto.setUserName(userDto.getName());
@@ -196,7 +196,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
-        String mainDeptId = MapUtil.getStr(paramMap, ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+        String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (StrUtil.isNotBlank(mainDeptId)) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(taskResultDto.getProcessInstanceId());
             String mainDeptIdDb = processInstanceRecord.getMainDeptId();
@@ -228,7 +228,7 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R claimTask(TaskParamDto taskParamDto) {
-        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        taskParamDto.setUserId(UserUtil.getCurrentUserId());
         return CoreHttpUtil.claimTask(taskParamDto);
     }
 
@@ -243,7 +243,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R completeSignContractTask(TaskParamDto taskParamDto) {
         //判断签署顺序
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
 
         TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId).getData();
@@ -353,7 +353,7 @@ public class TaskServiceImpl implements ITaskService {
     @SneakyThrows
     @Override
     public R querySignContractInfo(String taskId) {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
         R<TaskResultDto> taskResultDtoR = CoreHttpUtil.queryTask(taskId, userId);
         if (!taskResultDtoR.isOk()) {
             return taskResultDtoR;
@@ -402,7 +402,7 @@ public class TaskServiceImpl implements ITaskService {
         String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId, flowUniqueId);
 
         Set range = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey, 0, Long.MAX_VALUE);
-        if (signContractNode.getSignType().intValue() == ProcessInstanceConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
+        if (signContractNode.getSignType().intValue() == FlyFlowConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
             //每个人不同文件
 
             SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
@@ -471,7 +471,7 @@ public class TaskServiceImpl implements ITaskService {
     public R delegateTask(TaskParamDto taskParamDto) {
 
 
-        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        taskParamDto.setUserId(UserUtil.getCurrentUserId());
         UserDto user = ApiStrategyFactory.getStrategy().getUser(taskParamDto.getTargetUserId(), null);
         taskParamDto.setTargetUserName(user.getName());
 
@@ -482,7 +482,7 @@ public class TaskServiceImpl implements ITaskService {
         }
         //成功了 处理节点
 
-        processInstanceOperRecordService.saveRecord(StpUtil.getLoginIdAsString(), taskParamDto,
+        processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
                 OperTypeEnum.FRONT_JOIN.getValue(), "委派任务");
 
 
@@ -498,14 +498,14 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R resolveTask(TaskParamDto taskParamDto) {
-        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        taskParamDto.setUserId(UserUtil.getCurrentUserId());
         R r = CoreHttpUtil.resolveTask(taskParamDto);
 
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
 
-        processInstanceOperRecordService.saveRecord(StpUtil.getLoginIdAsString(), taskParamDto,
+        processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
                 OperTypeEnum.RESOLVE.getValue(), "完成任务");
 
 
@@ -521,7 +521,7 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R setAssignee(TaskParamDto taskParamDto) {
-        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        taskParamDto.setUserId(UserUtil.getCurrentUserId());
         UserDto user = ApiStrategyFactory.getStrategy().getUser(taskParamDto.getTargetUserId(), null);
         taskParamDto.setTargetUserName(user.getName());
         R r = CoreHttpUtil.setAssignee(taskParamDto);
@@ -530,7 +530,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        processInstanceOperRecordService.saveRecord(StpUtil.getLoginIdAsString(), taskParamDto,
+        processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
                 OperTypeEnum.BACK_JOIN.getValue(), "转办任务");
         return R.success();
     }
@@ -544,7 +544,7 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R addAssignee(TaskParamDto taskParamDto) {
-        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        taskParamDto.setUserId(UserUtil.getCurrentUserId());
 
         List<String> targetUserIdList = taskParamDto.getTargetUserIdList();
         //判断当前用户是否已经存在了
@@ -553,7 +553,7 @@ public class TaskServiceImpl implements ITaskService {
         {
             ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processNodeRecordAssignUserService.lambdaQuery()
                     .eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
-                    .eq(ProcessInstanceAssignUserRecord::getUserId, StpUtil.getLoginIdAsString())
+                    .eq(ProcessInstanceAssignUserRecord::getUserId, UserUtil.getCurrentUserId())
                     .orderByDesc(ProcessInstanceAssignUserRecord::getCreateTime).list().get(0);
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
@@ -600,7 +600,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        processInstanceOperRecordService.saveRecord(StpUtil.getLoginIdAsString(), taskParamDto,
+        processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
                 OperTypeEnum.ADD_ASSIGNEE.getValue(), "添加审批人");
         return R.success();
     }
@@ -614,10 +614,10 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R delAssignee(TaskParamDto taskParamDto) {
-        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        taskParamDto.setUserId(UserUtil.getCurrentUserId());
 
         List<String> targetUserIdList = taskParamDto.getTargetUserIdList();
-        if (targetUserIdList.contains(StpUtil.getLoginIdAsString())) {
+        if (targetUserIdList.contains(UserUtil.getCurrentUserId())) {
             return R.fail("不能删除当前用户");
         }
         //判断当前用户是否已经存在了
@@ -627,7 +627,7 @@ public class TaskServiceImpl implements ITaskService {
         {
             ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processNodeRecordAssignUserService.lambdaQuery()
                     .eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
-                    .eq(ProcessInstanceAssignUserRecord::getUserId, StpUtil.getLoginIdAsString())
+                    .eq(ProcessInstanceAssignUserRecord::getUserId, UserUtil.getCurrentUserId())
                     .orderByDesc(ProcessInstanceAssignUserRecord::getCreateTime).list().get(0);
 
             //查询未执行的人员--待办人员
@@ -682,7 +682,7 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail(r.getMsg());
         }
 
-        processInstanceOperRecordService.saveRecord(StpUtil.getLoginIdAsString(), taskParamDto,
+        processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
                 OperTypeEnum.DEL_ASSIGNEE.getValue(), "减少审批人");
 
         return R.success();
@@ -698,7 +698,7 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R reject(TaskParamDto taskParamDto) {
-        taskParamDto.setUserId(StpUtil.getLoginIdAsString());
+        taskParamDto.setUserId(UserUtil.getCurrentUserId());
         R r = CoreHttpUtil.reject(taskParamDto);
 
         if (!r.isOk()) {
@@ -706,7 +706,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        processInstanceOperRecordService.saveRecord(StpUtil.getLoginIdAsString(), taskParamDto,
+        processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
                 OperTypeEnum.REJECT.getValue(), "驳回任务");
         return R.success();
     }
@@ -722,7 +722,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R revoke(TaskParamDto taskParamDto) {
         //当前的任务id
-        String currentUserId = StpUtil.getLoginIdAsString();
+        String currentUserId = UserUtil.getCurrentUserId();
 
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
 
@@ -829,7 +829,7 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R setAssigneeByAdmin(AdminHandOverDto adminHandOverDto) {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
         UserDto u = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
@@ -862,7 +862,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Override
     public R getTask(String taskId) {
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
         R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
         if (!r.isOk()) {
             return R.fail(r.getMsg());

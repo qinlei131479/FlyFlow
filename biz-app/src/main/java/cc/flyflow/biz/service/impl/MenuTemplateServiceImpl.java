@@ -11,7 +11,7 @@ import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.vo.MenuVO;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -125,7 +125,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
             List<Menu> menuList = menuService.lambdaQuery().list();
 
             List<MenuTemplate> list = this.lambdaQuery()
-                    .eq(!StrUtil.equals(tenantId, ProcessInstanceConstant.VariableKey.DEFAULT_TENANT_ID) ,
+                    .eq(!StrUtil.equals(tenantId, FlyFlowConstant.Organization.DEFAULT_TENANT_ID) ,
                             MenuTemplate::getTenant, true)
                     .list();
 

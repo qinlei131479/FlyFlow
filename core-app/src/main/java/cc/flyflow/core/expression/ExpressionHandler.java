@@ -23,7 +23,7 @@ import cn.hutool.json.JSONUtil;
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
 import cc.flyflow.common.utils.AreaUtil;
@@ -34,7 +34,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.*;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 表达式解析
@@ -67,12 +67,12 @@ public class ExpressionHandler {
         log.debug("表单值：key={} value={}", key, JsonUtil.toJSONString(value));
         log.debug("条件 标识:{} 参数：{} 格式：{}", symbol, JsonUtil.toJSONString(param), format);
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EMPTY)) {
 
             return value == null || StrUtil.isBlankIfStr(value);
 
         }
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EMPTY)) {
 
             return value != null && !StrUtil.isBlankIfStr(value);
 
@@ -129,12 +129,12 @@ public class ExpressionHandler {
 
         log.debug("表单值：key={} value={}", key, JsonUtil.toJSONString(value));
         log.debug("条件 标识:{} 参数：{}", symbol, JsonUtil.toJSONString(param));
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EMPTY)) {
 
             return value == null || StrUtil.isBlankIfStr(value) || Convert.toMap(Object.class, Object.class, value).size() == 0;
 
         }
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EMPTY)) {
 
             return value != null && !StrUtil.isBlankIfStr(value) && Convert.toMap(Object.class, Object.class, value).size() > 0;
 
@@ -151,32 +151,32 @@ public class ExpressionHandler {
         AreaFormValue areaFormValueValue = BeanUtil.copyProperties(value, AreaFormValue.class);
         String valueCode = areaFormValueValue.getCode();
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.EQUAL, symbol)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.EQUAL, symbol)) {
             return StrUtil.equals(paramCode, valueCode);
         }
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.NOT_EQUAL, symbol)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.NOT_EQUAL, symbol)) {
             return !StrUtil.equals(paramCode, valueCode);
         }
 
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.IN, symbol)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.IN, symbol)) {
             return AreaUtil.contain(paramCode, valueCode);
         }
 
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.NOT_IN, symbol)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.NOT_IN, symbol)) {
             return !AreaUtil.contain(paramCode, valueCode);
 
         }
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.CONTAIN, symbol)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.CONTAIN, symbol)) {
             return AreaUtil.contain(valueCode, paramCode);
 
         }
 
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.NOT_CONTAIN, symbol)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.NOT_CONTAIN, symbol)) {
             return !AreaUtil.contain(valueCode, paramCode);
 
         }
@@ -191,12 +191,12 @@ public class ExpressionHandler {
 
         log.debug("表单值：key={} value={}", key, JsonUtil.toJSONString(value));
         log.debug("条件 标识:{} 参数：{}", symbol, JsonUtil.toJSONString(param));
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EMPTY)) {
 
             return value == null || StrUtil.isBlankIfStr(value) || Convert.toMap(Object.class, Object.class, value).size() == 0;
 
         }
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EMPTY)) {
 
             return value != null && !StrUtil.isBlankIfStr(value) && Convert.toMap(Object.class, Object.class, value).size() > 0;
 
@@ -215,11 +215,11 @@ public class ExpressionHandler {
         CascadeFormValue areaFormValueValue = BeanUtil.copyProperties(value, CascadeFormValue.class);
         String valueCode = areaFormValueValue.getKey();
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.EQUAL, symbol)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.EQUAL, symbol)) {
             return StrUtil.equals(paramCode, valueCode);
         }
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.NOT_EQUAL, symbol)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.NOT_EQUAL, symbol)) {
             return !StrUtil.equals(paramCode, valueCode);
         }
 
@@ -251,12 +251,12 @@ public class ExpressionHandler {
         log.debug("表单值：key={} value={}", key, JsonUtil.toJSONString(value));
         log.debug("条件 标识:{} 参数：{}", symbol, JsonUtil.toJSONString(param));
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EMPTY)) {
 
             return value == null || StrUtil.isBlankIfStr(value);
 
         }
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EMPTY)) {
 
             return value != null && !StrUtil.isBlankIfStr(value);
 
@@ -294,12 +294,12 @@ public class ExpressionHandler {
         Object value = execution.get(key);
 
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EMPTY)) {
 
             return value == null || StrUtil.isBlankIfStr(value) || JsonUtil.toList(value).size() == 0;
 
         }
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EMPTY)) {
 
             return value != null && !StrUtil.isBlankIfStr(value) && JsonUtil.toList(value).size() > 0;
 
@@ -318,12 +318,12 @@ public class ExpressionHandler {
         log.debug("表单值：value={}  symbol={}", JsonUtil.toJSONString(value), symbol);
         log.debug("条件  参数：{}", JsonUtil.toJSONString(paramList));
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EMPTY)) {
 
             return value == null || StrUtil.isBlankIfStr(value) || JsonUtil.toList(value).size() == 0;
 
         }
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EMPTY)) {
 
             return value != null && !StrUtil.isBlankIfStr(value) && JsonUtil.toList(value).size() > 0;
 
@@ -335,7 +335,7 @@ public class ExpressionHandler {
 
         List<String> valueList = JsonUtil.toList(String.class, value);
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EQUAL)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EQUAL)) {
             //等于
             if (valueList.size() != paramList.size()) {
                 return false;
@@ -346,7 +346,7 @@ public class ExpressionHandler {
 
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EQUAL)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EQUAL)) {
             //不等于
             if (valueList.size() != paramList.size()) {
                 return true;
@@ -355,7 +355,7 @@ public class ExpressionHandler {
             return !paramList.isEmpty();
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.IN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.IN)) {
             //属于
             if (valueList.size() > paramList.size()) {
                 return false;
@@ -367,7 +367,7 @@ public class ExpressionHandler {
             return valueList.isEmpty();
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_IN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_IN)) {
             //不属于
 
             int size = valueList.size();
@@ -377,7 +377,7 @@ public class ExpressionHandler {
             return !valueList.isEmpty();
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.CONTAIN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.CONTAIN)) {
             //包含
 
             paramList.removeAll(valueList);
@@ -386,14 +386,14 @@ public class ExpressionHandler {
         }
 
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_CONTAIN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_CONTAIN)) {
             //不包含
             int size = paramList.size();
             paramList.removeAll(valueList);
 
             return paramList.size() == size;
         }
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.INTERSECTION)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.INTERSECTION)) {
             int size = paramList.size();
             paramList.removeAll(valueList);
             return paramList.size() < size;
@@ -549,12 +549,12 @@ public class ExpressionHandler {
         log.debug("表单值：key={} value={}", key, JsonUtil.toJSONString(value));
         log.debug("条件  参数：{}", JsonUtil.toJSONString(param));
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EMPTY)) {
 
             return value == null || StrUtil.isBlankIfStr(value);
 
         }
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EMPTY)) {
 
             return value != null && !StrUtil.isBlankIfStr(value);
 
@@ -563,26 +563,26 @@ public class ExpressionHandler {
             return false;
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EQUAL)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EQUAL)) {
 
             return StrUtil.equals(value.toString(), param);
 
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EQUAL)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EQUAL)) {
 
             return !StrUtil.equals(value.toString(), param);
 
         }
 
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.CONTAIN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.CONTAIN)) {
 
             return StrUtil.contains(value.toString(), param);
 
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_CONTAIN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_CONTAIN)) {
 
             return !StrUtil.contains(value.toString(), param);
 
@@ -606,12 +606,12 @@ public class ExpressionHandler {
         log.debug("表单值：  value={} symbol={}", jsonString, symbol);
         log.debug("条件  参数：{}", param);
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.EMPTY)) {
 
             return value == null || StrUtil.isBlankIfStr(value) || JsonUtil.toList(value).size() == 0;
 
         }
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_EMPTY)) {
 
             return value != null && !StrUtil.isBlankIfStr(value) && JsonUtil.toList(value).size() > 0;
 
@@ -633,7 +633,7 @@ public class ExpressionHandler {
         List<String> deptIdList = paramDeptList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
 //        String deptId = nodeUserDto.getId();
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.IN_CHILD)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.IN_CHILD)) {
             //属于同级及子级
 
             Set<String> queryDeptIdList=new HashSet<>();
@@ -651,7 +651,7 @@ public class ExpressionHandler {
 
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_IN_CHILD)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_IN_CHILD)) {
             //notin_child
 
             Set<String> queryDeptIdList=new HashSet<>();
@@ -672,7 +672,7 @@ public class ExpressionHandler {
 
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.IN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.IN)) {
             //属于
 
             List<String> collect = nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
@@ -681,7 +681,7 @@ public class ExpressionHandler {
 
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_IN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_IN)) {
             //不属于
             List<String> collect = nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
@@ -691,7 +691,7 @@ public class ExpressionHandler {
         }
 
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.CONTAIN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.CONTAIN)) {
             //包含
             Set<String> queryDeptIdSet=new HashSet<>();
 
@@ -707,7 +707,7 @@ public class ExpressionHandler {
             return deptIdList.isEmpty();
         }
 
-        if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_CONTAIN)) {
+        if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_CONTAIN)) {
             //不包含
             Set<String> queryDeptIdSet=new HashSet<>();
 
@@ -757,12 +757,12 @@ public class ExpressionHandler {
         log.debug("条件  参数：{}", o);
 
 
-        if (StrUtil.equals(userKey, ProcessInstanceConstant.ConditionSymbol.EMPTY)) {
+        if (StrUtil.equals(userKey, FlyFlowConstant.ConditionSymbol.EMPTY)) {
 
             return value == null || StrUtil.isBlankIfStr(value) || JsonUtil.toList(value).size() == 0;
 
         }
-        if (StrUtil.equals(userKey, ProcessInstanceConstant.ConditionSymbol.NOT_EMPTY)) {
+        if (StrUtil.equals(userKey, FlyFlowConstant.ConditionSymbol.NOT_EMPTY)) {
 
             return value != null && !StrUtil.isBlankIfStr(value) && JsonUtil.toList(value).size() > 0;
 
@@ -784,7 +784,7 @@ public class ExpressionHandler {
         //获取用户值
 
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.RANGE_USER, userKey)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.RANGE_USER, userKey)) {
             //参数
             List<NodeUser> paramDeptList = JsonUtil.parseArray(JsonUtil.toJSONString(o), NodeUser.class);
 
@@ -792,7 +792,7 @@ public class ExpressionHandler {
                     NodeUserTypeEnum.USER.getKey())).map(w -> (w.getId())).collect(Collectors.toList());
 
 
-            if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.IN)) {
+            if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.IN)) {
                 //属于
 
                 if (userIdList.contains(nodeUserDto.getId())) {
@@ -804,7 +804,7 @@ public class ExpressionHandler {
             }
 
 
-            if (StrUtil.equals(symbol, ProcessInstanceConstant.ConditionSymbol.NOT_IN)) {
+            if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_IN)) {
                 //不属于
 
                 if (userIdList.contains(nodeUserDto.getId())) {
@@ -819,7 +819,7 @@ public class ExpressionHandler {
         //获取用户值
 
 
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.RANGE_DEPT, userKey)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.RANGE_DEPT, userKey)) {
             //参数
 
             Map<String, Object> map = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
@@ -840,7 +840,7 @@ public class ExpressionHandler {
             return deptCompare(Convert.toStr(o), symbol, nodeUserList, tenantId);
 
         }
-        if (StrUtil.equals(ProcessInstanceConstant.ConditionSymbol.ROLE, userKey)) {
+        if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.ROLE, userKey)) {
             // 角色
 
             //参数

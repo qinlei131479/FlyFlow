@@ -151,15 +151,15 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByRoleIdList(List<String> roleIdList) {
+    public R<List<UserPropertyDto>> queryUserPropertyListByRoleIdList(List<String> roleIdList) {
 
         UserQueryDto userQueryDto = UserQueryDto.builder().roleIdList(roleIdList).build();
 
-        List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
+
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
 
 
-        return R.success(userIdList);
+        return R.success(userPropertyDtos);
     }
 
     /**
@@ -169,14 +169,14 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByPostIdList(List<String> postIdList) {
+    public R<List<UserPropertyDto>> queryUserPropertyListByPostIdList(List<String> postIdList) {
         UserQueryDto userQueryDto = UserQueryDto.builder().postIdList(postIdList).build();
 
-        List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
+
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
 
 
-        return R.success(userIdList);
+        return R.success(userPropertyDtos);
     }
 
     /**
@@ -186,10 +186,10 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdList(UserQueryDto userQueryDto) {
+    public R<List<UserPropertyDto>> queryUserPropertyList(UserQueryDto userQueryDto) {
 
-        List<String> list = ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
-        return R.success(list);
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
+        return R.success(userPropertyDtos);
     }
 
     /**
@@ -278,14 +278,14 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByDepIdList(List<String> deptIdList) {
+    public R<List<UserPropertyDto>> queryUserPropertyListByDeptIdList(List<String> deptIdList) {
 
         UserQueryDto userQueryDto = UserQueryDto.builder().deptIdList(deptIdList).build();
 
-        List<String> userIdList =
-                ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
 
-        return R.success(userIdList);
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
+
+        return R.success(userPropertyDtos);
     }
 
     /**
@@ -415,11 +415,11 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<List<String>> queryUserIdListByLabelIdList(List<List<String>> labelIdList) {
+    public R<List<UserPropertyDto>> queryUserPropertyListByLabelIdList(List<List<String>> labelIdList) {
         UserQueryDto userQueryDto = new UserQueryDto();
         userQueryDto.setLabelIdList(labelIdList);
-        List<String> userIdList = ApiStrategyFactory.getStrategy().queryUserIdList(userQueryDto);
-        return R.success(userIdList);
+        List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
+        return R.success(userPropertyDtos);
     }
 
     /**

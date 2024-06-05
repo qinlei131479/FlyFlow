@@ -4,7 +4,7 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.SelectFormOptionsDataFromEnum;
 import cc.flyflow.common.dto.CheckConditionMatchDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
@@ -14,7 +14,6 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -59,7 +58,7 @@ public class FormUtil {
     public static void handSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
                                          String processInstanceId) {
 
-        if (!StrUtil.equals(formItemVO.getPerm(), ProcessInstanceConstant.FormPermClass.EDIT)) {
+        if (!StrUtil.equals(formItemVO.getPerm(), FlyFlowConstant.FormPermClass.EDIT)) {
             return;
         }
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
@@ -201,10 +200,10 @@ public class FormUtil {
                 Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
                 p.putAll(data);
             } else {
-                String userId = StpUtil.getLoginIdAsString();
+                String userId = UserUtil.getCurrentUserId();
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
                 NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
-                paramMap.put(ProcessInstanceConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
+                paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
 
             }
             //再存储实时变量

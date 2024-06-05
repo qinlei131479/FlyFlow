@@ -8,6 +8,7 @@ import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.flow.node.ClaimNode;
+import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
@@ -140,7 +141,7 @@ public interface NodeStrategy {
                     if (nobody != null) {
                         String handler = nobody.getHandler();
 
-                        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+                        if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
                             //指派给管理员
 
 
@@ -152,7 +153,7 @@ public interface NodeStrategy {
                             nodeUserList.add(nodeUser);
                         }
 
-                        if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+                        if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
                             //指定用户
 
                             NodeUser nodeUser = nobody.getAssignedUser().get(0);
@@ -220,13 +221,18 @@ public interface NodeStrategy {
 
 
             //查询用户id
-            List<String> data =
-                    iRemoteService.queryUserIdListByDepIdList(deptIdList.stream().map(String::valueOf).collect(Collectors.toList())).getData();
 
-            if (CollUtil.isNotEmpty(data)) {
-                for (String datum : data) {
-                    if (!userIdList.contains((datum))) {
-                        userIdList.add((datum));
+            List<UserPropertyDto> userPropertyDtoList =
+                    iRemoteService.queryUserPropertyListByDeptIdList(deptIdList).getData();
+
+            if (CollUtil.isNotEmpty(userPropertyDtoList)) {
+                for (String deptId : deptIdList) {
+                    List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptId)).collect(Collectors.toList());
+                    for (UserPropertyDto userPropertyDto : dtoList) {
+                        String userId = userPropertyDto.getUserId();
+                        if (!userIdList.contains((userId))) {
+                            userIdList.add((userId));
+                        }
                     }
                 }
             }
@@ -383,7 +389,7 @@ public interface NodeStrategy {
         List<String> userIdSet = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getUserId).collect(Collectors.toList());
 
 
-        if (CollUtil.isEmpty(userIdSet) && node.getId().equals(ProcessInstanceConstant.VariableKey.START_NODE)) {
+        if (CollUtil.isEmpty(userIdSet) && node.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
 
             IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();

@@ -1,11 +1,12 @@
 package cc.flyflow.web.config.interceptor;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.exception.ResultCode;
+import cc.flyflow.common.utils.JsonUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;
@@ -35,8 +36,9 @@ public class LoginInterceptor implements WebMvcConfigurer {
         registry.addInterceptor(new HandlerInterceptor() {
                     @Override
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+
                         boolean login = StpUtil.isLogin();
-                        if (!login) {
+                        if(!login){
                             log.debug("未登录地址:{}", request.getServletPath());
                             R fail = R.fail(ResultCode.TOKEN_EXPIRED.getMsg());
                             fail.setCode(ResultCode.TOKEN_EXPIRED.getCode());
@@ -45,8 +47,9 @@ public class LoginInterceptor implements WebMvcConfigurer {
                             writer.append(JsonUtil.toJSONString(fail));
                             return false;
                         }
-                        String userId = StpUtil.getLoginIdAsString();
-                        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
+                        String currentUserId = UserUtil.getCurrentUserId();
+
+                        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
                         if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
                             log.info("已登录 未查询到用户 地址:{}", request.getServletPath());
                             //退出登录

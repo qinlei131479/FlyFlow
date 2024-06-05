@@ -1,7 +1,7 @@
 package cc.flyflow.common.utils;
 
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.*;
@@ -553,7 +553,7 @@ public class NodeUtil {
             addEndNode(children);
         } else {
             Node end = new EndNode();
-            end.setId(ProcessInstanceConstant.VariableKey.END);
+            end.setId(FlyFlowConstant.VariableKey.END_NODE_ID);
             end.setType(NodeTypeEnum.END.getValue());
             end.setNodeName("结束节点");
             end.setParentId(node.getId());
@@ -620,7 +620,7 @@ public class NodeUtil {
         //不是被标记的 （是root节点 或者节点id完全一致）
         if (!(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false)) && (
                 (StrUtil.contains(parentId, rootNode.getId()) &&
-                        StrUtil.startWith(parentId, ProcessInstanceConstant.VariableKey.START_NODE)
+                        StrUtil.startWith(parentId, FlyFlowConstant.VariableKey.START_NODE)
                 )
                         ||
                         (StrUtil.equals(parentId, rootNode.getId()))) && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
@@ -753,7 +753,7 @@ public class NodeUtil {
 
 
             boolean selfSelect =
-                    assignedType == ProcessInstanceConstant.AssignedTypeClass.OTHER_NODE_SELECT;
+                    assignedType == FlyFlowConstant.AssignedTypeClass.OTHER_NODE_SELECT;
             if (selfSelect) {
                 for (Node s : fromOtherNodeList) {
                     List<String> list = map.get(s.getId());

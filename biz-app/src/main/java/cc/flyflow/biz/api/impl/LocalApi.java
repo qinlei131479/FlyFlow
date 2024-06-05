@@ -2,14 +2,14 @@ package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.local.mapper.UserMapper;
-import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.local.service.*;
+import cc.flyflow.biz.service.ICombinationGroupService;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -126,8 +126,8 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> queryUserIdList(UserQueryDto userQueryDto) {
-        R<List<String>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDeptIdList(),
+    public List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto) {
+        R<List<UserPropertyDto>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDeptIdList(),
                 userQueryDto.getRoleIdList(), userQueryDto.getPostIdList(),userQueryDto.getLabelIdList() );
         return listR.getData();
     }
@@ -411,7 +411,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getUserIdByToken(String token) {
-        Object loginIdByToken = StpUtil.getLoginIdByToken(token);
+        Object loginIdByToken = UserUtil.getUserIdByToken(token);
         return loginIdByToken == null ? null : loginIdByToken.toString();
     }
 

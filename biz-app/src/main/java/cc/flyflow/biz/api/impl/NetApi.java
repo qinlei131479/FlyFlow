@@ -46,7 +46,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
      * @return
      */
     @Override
-    public List<String> queryUserIdList(UserQueryDto userQueryDto) {
+    public List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto) {
         return null;
     }
 

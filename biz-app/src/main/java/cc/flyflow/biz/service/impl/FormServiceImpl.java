@@ -10,9 +10,10 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskResultDto;
@@ -27,7 +28,6 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
@@ -152,7 +152,7 @@ public class FormServiceImpl implements IFormService {
 
         TaskResultDto taskResultDto = null;
         if (StrUtil.isNotBlank(taskId)) {
-            taskResultDto = CoreHttpUtil.queryTask(taskId, StpUtil.getLoginIdAsString()).getData();
+            taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId()).getData();
 
         }
 
@@ -237,7 +237,7 @@ public class FormServiceImpl implements IFormService {
                 .set("startUserDeptList", new ArrayList<>());
         //如果是发起表单 选择当前发起流程的部门
         if (StrUtil.equals("start", taskDto.getFrom())) {
-            String loginIdAsString = StpUtil.getLoginIdAsString();
+            String loginIdAsString = UserUtil.getCurrentUserId();
             UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString, null);
             List<String> deptIdList = userDto.getDeptIdList();
 
@@ -268,7 +268,7 @@ public class FormServiceImpl implements IFormService {
             if (StrUtil.isBlank(mainDeptId)) {
                 set.put("selectStartDept", true);
 
-                String loginIdAsString = StpUtil.getLoginIdAsString();
+                String loginIdAsString = UserUtil.getCurrentUserId();
                 UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString, null);
                 List<String> deptIdList = userDto.getDeptIdList();
 
@@ -293,7 +293,7 @@ public class FormServiceImpl implements IFormService {
         String processInstanceId = queryFormListParamVo.getProcessInstanceId();
         String taskId = queryFormListParamVo.getTaskId();
         Long ccId = queryFormListParamVo.getCcId();
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
         if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
@@ -385,7 +385,7 @@ public class FormServiceImpl implements IFormService {
 
 
         if (StrUtil.isNotBlank(taskId)) {
-            String userId = StpUtil.getLoginIdAsString();
+            String userId = UserUtil.getCurrentUserId();
 
 
             R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
@@ -472,8 +472,8 @@ public class FormServiceImpl implements IFormService {
 
 
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
-            strategy.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.HIDE,
-                    ProcessInstanceConstant.FormPermClass.READ);
+            strategy.handFormPerm(formItemVO, formPerms, FlyFlowConstant.FormPermClass.HIDE,
+                    FlyFlowConstant.FormPermClass.READ);
 
             //处理选项
             strategy.handleSelectOptions(formItemVO,variableMap,flowId,
@@ -538,7 +538,7 @@ public class FormServiceImpl implements IFormService {
         for (FormItemVO formItemVO : formItemVOList) {
 
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
-            strategy.handFormPerm(formItemVO, formPerms1, ProcessInstanceConstant.FormPermClass.READ, ProcessInstanceConstant.FormPermClass.READ);
+            strategy.handFormPerm(formItemVO, formPerms1, FlyFlowConstant.FormPermClass.READ, FlyFlowConstant.FormPermClass.READ);
 
             //处理选项 主要是 单选多选
             strategy.handleSelectOptions(formItemVO,variableMap,flowId,processInstanceId);
@@ -565,7 +565,7 @@ public class FormServiceImpl implements IFormService {
     private List<FormItemVO> getTaskFormList(String taskId) {
 
 
-        String userId = StpUtil.getLoginIdAsString();
+        String userId = UserUtil.getCurrentUserId();
 
 
         R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
@@ -590,8 +590,8 @@ public class FormServiceImpl implements IFormService {
 
         //当前节点数据
         String nodeId = taskResultDto.getNodeId();
-        if (StrUtil.startWith(nodeId, ProcessInstanceConstant.VariableKey.START_NODE)) {
-            nodeId = ProcessInstanceConstant.VariableKey.START_NODE;
+        if (StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+            nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
 
         Node node = nodeDataService.getNode(flowId, nodeId).getData();
@@ -619,9 +619,9 @@ public class FormServiceImpl implements IFormService {
 
             //处理表单权限
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
-            strategy.handFormPerm(formItemVO, formPerms, ProcessInstanceConstant.FormPermClass.READ,
+            strategy.handFormPerm(formItemVO, formPerms, FlyFlowConstant.FormPermClass.READ,
                     (!currentTask) ?
-                            ProcessInstanceConstant.FormPermClass.READ :
+                            FlyFlowConstant.FormPermClass.READ :
                             null
             );
 
@@ -689,7 +689,7 @@ public class FormServiceImpl implements IFormService {
         }
 
         for (FormItemVO formItemVO : t) {
-            String perm = MapUtil.getStr(formPerms, formItemVO.getId(), ProcessInstanceConstant.FormPermClass.EDIT);
+            String perm = MapUtil.getStr(formPerms, formItemVO.getId(), FlyFlowConstant.FormPermClass.EDIT);
             formItemVO.setPerm(perm);
 
             FormStrategyFactory.getStrategy(formItemVO.getType()).handleStartNodeForm(formItemVO,processParamMap,

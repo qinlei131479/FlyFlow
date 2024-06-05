@@ -1,7 +1,7 @@
 package cc.flyflow.core.utils;
 
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessDto;
 import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.FormMappingData;
@@ -31,8 +31,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.MERGE_GATEWAY_FLAG;
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.SUB_PROCESS_AUTO_SKIP_ROOT_NODE;
+import static cc.flyflow.common.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.SUB_PROCESS_AUTO_SKIP_ROOT_NODE;
 
 /**
  * 模型工具类 处理模型构建相关的
@@ -596,16 +596,16 @@ public class ModelUtil {
 
             Integer multipleMode = approveNode.getMultipleMode();
             //多人
-            if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME)) {
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME)) {
                 //并行会签
                 isSequential = false;
             }
-            if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SORT)) {
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT)) {
 
                 //串行会签
                 isSequential = true;
             }
-            if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ONE)) {
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ONE)) {
 
                 //或签
                 isSequential = false;
@@ -743,16 +743,16 @@ public class ModelUtil {
 
             Integer multipleMode = signContractNode.getMultipleMode();
             //多人
-            if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SAME)) {
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME)) {
                 //并行会签
                 isSequential = false;
             }
-            if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ALL_SORT)) {
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT)) {
 
                 //串行会签
                 isSequential = true;
             }
-            if ((multipleMode == ProcessInstanceConstant.MULTIPLE_MODE_ONE)) {
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ONE)) {
 
                 //或签
                 isSequential = false;
@@ -1163,7 +1163,7 @@ public class ModelUtil {
             MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
             loopCharacteristics.setSequential(subProcessNode.getSequential());
 
-            if (ProcessInstanceConstant.SubProcessMultipleMode.FIX == multipleMode.intValue()) {
+            if (FlyFlowConstant.SubProcessMultipleMode.FIX == multipleMode.intValue()) {
                 loopCharacteristics.setLoopCardinality(subProcessNode.getMultipleModeValue().toString());
             } else {
                 String inputDataItem = StrUtil.format("${multiInstanceHandler.resolveCallActivity(execution,\"{}\")}", node.getId());
@@ -1201,22 +1201,22 @@ public class ModelUtil {
                 {
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("target");
-                    e1.setValue(ProcessInstanceConstant.VariableKey.STARTER_USER);
+                    e1.setValue(FlyFlowConstant.VariableKey.STARTER_USER);
                     value1.add(e1);
                 }
 
 
                 //同主流程
-                if (subProcessNode.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.MAIN) {
+                if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.MAIN) {
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("source");
-                    e1.setValue(ProcessInstanceConstant.VariableKey.STARTER_USER);
+                    e1.setValue(FlyFlowConstant.VariableKey.STARTER_USER);
                     value1.add(e1);
                 }
 
 
                 //来自表单
-                if (subProcessNode.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.FORM) {
+                if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.FORM) {
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("source");
                     e1.setValue(subProcessNode.getStarterValue());
@@ -1224,7 +1224,7 @@ public class ModelUtil {
                 }
 
                 //来自多实例表单
-                if (subProcessNode.getStarterMode() == ProcessInstanceConstant.SubProcessStarterMode.MULTIPLE_FORM_SINGLE) {
+                if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.MULTIPLE_FORM_SINGLE) {
 
 
                     ExtensionAttribute e1 = new ExtensionAttribute();
@@ -1344,7 +1344,7 @@ public class ModelUtil {
 
 
                     Integer multipleMode = subProcessNode.getMultipleMode();
-                    if (ProcessInstanceConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue() || ProcessInstanceConstant.SubProcessMultipleMode.ROLE == multipleMode.intValue()) {
+                    if (FlyFlowConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue() || FlyFlowConstant.SubProcessMultipleMode.ROLE == multipleMode.intValue()) {
                         if (StrUtil.isNotBlank(subProcessNode.getMultipleSubFormId())) {
 
 

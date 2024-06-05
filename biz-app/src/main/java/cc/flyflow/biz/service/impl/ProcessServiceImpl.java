@@ -7,6 +7,7 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.DbUtil;
 import cc.flyflow.biz.utils.FormUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
@@ -16,7 +17,6 @@ import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -285,7 +285,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         FormUtil.handMarkFormIndex(formItemVOList, formItemVOPcList);
 
 
-        R<String> r = CoreHttpUtil.createFlow(node, StpUtil.getLoginIdAsString(), processVO.getName(), tenantId);
+        R<String> r = CoreHttpUtil.createFlow(node, UserUtil.getCurrentUserId(), processVO.getName(), tenantId);
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }

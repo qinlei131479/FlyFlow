@@ -1,7 +1,7 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.common.constants.ApproveResultEnum;
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Nobody;
@@ -30,7 +30,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.ProcessInstanceConstant.VariableKey.APPROVE_NODE_RESULT;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_NODE_RESULT;
 
 /**
  * 实体删除
@@ -99,13 +99,13 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
                             String handler = nobody.getHandler();
 
-                            if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
+                            if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
                                 //直接通过
                                 e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                                         ApproveResultEnum.PASS.getValue());
 
                             }
-                            if (StrUtil.equals(handler, ProcessInstanceConstant.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
+                            if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
                                 //自动拒绝
                                 e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                                         ApproveResultEnum.REFUSE.getValue());
@@ -162,7 +162,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
             processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
                     processInstanceId, tenantId));
-            String taskType = task.getVariableLocal(ProcessInstanceConstant.VariableKey.TASK_TYPE, String.class);
+            String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
             //RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
             processInstanceAssignUserRecordParamDto.setTaskType(taskType);
 

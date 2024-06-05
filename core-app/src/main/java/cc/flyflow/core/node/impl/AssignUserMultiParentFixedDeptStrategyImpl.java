@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -38,7 +38,7 @@ public class AssignUserMultiParentFixedDeptStrategyImpl implements InitializingB
         //是否包含子级部门
 
         String deptId = MapUtil.getStr(variables,
-                ProcessInstanceConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         {
 
 
@@ -70,7 +70,7 @@ public class AssignUserMultiParentFixedDeptStrategyImpl implements InitializingB
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(ProcessInstanceConstant.AssignedTypeClass.FIXED_MULTI_PARENT_DEPT);
+        afterPropertiesSet(FlyFlowConstant.AssignedTypeClass.FIXED_MULTI_PARENT_DEPT);
 
     }
 }

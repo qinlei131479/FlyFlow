@@ -5,10 +5,10 @@ import cc.flyflow.biz.entity.UserPost;
 import cc.flyflow.biz.local.mapper.PostMapper;
 import cc.flyflow.biz.local.service.ILocalPostService;
 import cc.flyflow.biz.local.service.ILocalUserPostService;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PostDto;
 import cc.flyflow.common.utils.TenantUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
@@ -60,7 +60,7 @@ public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implemen
         post.setName(name);
         post.setKey(key);
         post.setStatus(postDto.getStatus());
-        post.setUserId(Long.valueOf(StpUtil.getLoginIdAsString()));
+        post.setUserId(Long.valueOf(UserUtil.getCurrentUserId()));
         this.save(post);
         return R.success();
     }
@@ -92,7 +92,7 @@ public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implemen
         this.lambdaUpdate()
                 .set(Post::getName, postDto.getName())
                 .set(Post::getStatus, postDto.getStatus())
-                .set(Post::getUserId, StpUtil.getLoginIdAsLong())
+                .set(Post::getUserId, UserUtil.getCurrentUserId())
                 .eq(Post::getKey, key)
                 .update(new Post());
 

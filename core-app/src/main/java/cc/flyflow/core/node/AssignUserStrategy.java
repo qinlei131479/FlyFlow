@@ -1,16 +1,19 @@
 package cc.flyflow.core.node;
 
-import cc.flyflow.common.constants.ProcessInstanceConstant;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 
-import java.util.*;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -52,55 +55,114 @@ public interface AssignUserStrategy {
         List<NodeUser> postList = superUserNode.getPostList();
         List<List<String>> labelIdList = superUserNode.getLabelIdList();
         Set<String> assignList = new LinkedHashSet<>();
-        if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
+        if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.ALL_USER.equals(deptUserType)) {
             //人员
-            R<List<String>> r = BizHttpUtil.queryUserIdListByDepIdList(deptIdList, tenantId);
+            List<UserPropertyDto> userPropertyDtoList = BizHttpUtil.queryUserPropertyListByDeptIdList(deptIdList, tenantId).getData();
 
-            List<String> data = r.getData();
-            if (CollUtil.isNotEmpty(data)) {
-                assignList.addAll(data);
+            if (CollUtil.isNotEmpty(userPropertyDtoList)) {
+                for (String deptId : deptIdList) {
+                    List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptId)).collect(Collectors.toList());
+                    for (UserPropertyDto userPropertyDto : dtoList) {
+                        String userId = userPropertyDto.getUserId();
+                        if (!assignList.contains((userId))) {
+                            assignList.add((userId));
+                        }
+                    }
+                }
             }
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
+        } else if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
             //主管
             List<DeptDto> deptDtoList = BizHttpUtil.queryDeptList(deptIdList, tenantId);
             for (String deptId : deptIdList) {
                 DeptDto deptDto = deptDtoList.stream().filter(w -> StrUtil.equals(w.getId(), deptId)).findFirst().orElse(null);
                 assignList.addAll(deptDto.getLeaderUserIdList());
             }
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
+        } else if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.ROLE.equals(deptUserType)) {
             //部门下的角色
 
             List<String> roleIdList =
                     roleList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
-            R<List<String>> r = BizHttpUtil.queryUserIdList(roleIdList, deptIdList, null, null, tenantId);
+            List<UserPropertyDto> userPropertyDtos = BizHttpUtil.queryUserPropertyList(roleIdList, deptIdList, null, null, tenantId).getData();
 
-            List<String> userIdList = r.getData();
+            for (String deptId : deptIdList) {
 
-            assignList.addAll(userIdList);
+                for (String roleId : roleIdList) {
+                    List<UserPropertyDto> dtoList = userPropertyDtos.stream()
+                            .filter(w -> StrUtil.equals(w.getDeptId(), deptId))
+                            .filter(w -> StrUtil.equals(w.getRoleId(), roleId))
+                            .collect(Collectors.toList());
+                    for (UserPropertyDto userPropertyDto : dtoList) {
+                        String userId = userPropertyDto.getUserId();
 
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
+                        if (assignList.contains(userId)) {
+                            continue;
+                        }
+                        assignList.add(userId);
+                    }
+                }
+
+
+            }
+
+
+        } else if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.POST.equals(deptUserType)) {
             //部门下的岗位
 
             List<String> postIdList =
                     postList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
-            R<List<String>> r = BizHttpUtil.queryUserIdList(null, deptIdList, postIdList, null, tenantId);
+            List<UserPropertyDto> userPropertyDtos = BizHttpUtil.queryUserPropertyList(null, deptIdList, postIdList, null, tenantId).getData();
 
-            List<String> userIdList = r.getData();
 
-            assignList.addAll(userIdList);
+            for (String deptId : deptIdList) {
 
-        } else if (ProcessInstanceConstant.AssignedTypeFormDeptUserTypeClass.LABEL.equals(deptUserType)) {
+                for (String postId : postIdList) {
+                    List<UserPropertyDto> dtoList = userPropertyDtos.stream()
+                            .filter(w -> StrUtil.equals(w.getDeptId(), deptId))
+                            .filter(w -> StrUtil.equals(w.getPostId(), postId))
+                            .collect(Collectors.toList());
+                    for (UserPropertyDto userPropertyDto : dtoList) {
+                        String userId = userPropertyDto.getUserId();
+
+                        if (assignList.contains(userId)) {
+                            continue;
+                        }
+                        assignList.add(userId);
+                    }
+                }
+
+
+            }
+
+        } else if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.LABEL.equals(deptUserType)) {
             //部门下的标签
 
 
+            List<UserPropertyDto> userPropertyDtos = BizHttpUtil.queryUserPropertyList(null, deptIdList, null, labelIdList, tenantId).getData();
 
-            R<List<String>> r = BizHttpUtil.queryUserIdList(null, deptIdList, null, labelIdList, tenantId);
+            for (String deptId : deptIdList) {
 
-            List<String> userIdList = r.getData();
+                for (List<String> l : labelIdList) {
 
-            assignList.addAll(userIdList);
+
+                    List<UserPropertyDto> dtoList = userPropertyDtos.stream()
+                            .filter(w -> StrUtil.equals(w.getDeptId(), deptId))
+                            .filter(w -> StrUtil.equals(w.getLabelGroupId(), l.get(0)))
+                            .filter(w -> StrUtil.equals(w.getLabelId(), l.get(1)))
+                            .collect(Collectors.toList());
+                    for (UserPropertyDto userPropertyDto : dtoList) {
+                        String userId = userPropertyDto.getUserId();
+
+                        if (assignList.contains(userId)) {
+                            continue;
+                        }
+                        assignList.add(userId);
+                    }
+                }
+
+
+            }
 
         }
         return assignList;
