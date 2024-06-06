@@ -36,22 +36,7 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor(){
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        //添加分页插件
-        PaginationInnerInterceptor innerInterceptor = new PaginationInnerInterceptor(DbType.MYSQL);
-        innerInterceptor.setMaxLimit(Long.valueOf(PAGE_MAX_COUNT));
-        interceptor.addInnerInterceptor(innerInterceptor);
 
-        DynamicTableNameInnerInterceptor dynamicTableNameInnerInterceptor = new DynamicTableNameInnerInterceptor();
-        dynamicTableNameInnerInterceptor.setTableNameHandler((sql, tableName) -> {
-
-            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
-            if(StrUtil.startWith(tableName,tablePrefix)){
-                return tableName;
-            }
-
-            return StrUtil.format("{}{}",tablePrefix,tableName);
-        });
-        interceptor.addInnerInterceptor(dynamicTableNameInnerInterceptor);
 
 
         //多租户
@@ -89,6 +74,23 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
             }
         });
         interceptor.addInnerInterceptor(tenantInterceptor);
+
+        DynamicTableNameInnerInterceptor dynamicTableNameInnerInterceptor = new DynamicTableNameInnerInterceptor();
+        dynamicTableNameInnerInterceptor.setTableNameHandler((sql, tableName) -> {
+
+            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+            if(StrUtil.startWith(tableName,tablePrefix)){
+                return tableName;
+            }
+
+            return StrUtil.format("{}{}",tablePrefix,tableName);
+        });
+        interceptor.addInnerInterceptor(dynamicTableNameInnerInterceptor);
+        //添加分页插件
+        PaginationInnerInterceptor innerInterceptor = new PaginationInnerInterceptor(DbType.MYSQL);
+        innerInterceptor.setMaxLimit(Long.valueOf(PAGE_MAX_COUNT));
+        interceptor.addInnerInterceptor(innerInterceptor);
+
 
         return interceptor;
     }
