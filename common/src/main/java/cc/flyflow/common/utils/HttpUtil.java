@@ -129,11 +129,14 @@ public class HttpUtil {
      * @param cancel
      * @param extraMap
      * @param tenantId
+     * @param nodeId
+     * @param nodeType
      * @return
      */
     public static String flowExtenstionHttpRequest(HttpSetting httpSetting, Map<String, Object> paramMap, String flowId,
                                                    String processInstanceId, String messageNotifyId, Boolean cancel,
-                                                   Map<String, Object> extraMap,String tenantId) {
+                                                   Map<String, Object> extraMap,String tenantId,String nodeId,
+                                                   Integer nodeType) {
         Map<String, String> headerParamMap = new HashMap<>();
         {
             List<HttpSettingData> headerSetting = httpSetting.getHeader();
@@ -157,6 +160,8 @@ public class HttpUtil {
             bodyMap.put("flowId", flowId);
             bodyMap.put("processInstanceId", processInstanceId);
             bodyMap.put("messageNotifyId", messageNotifyId);
+            bodyMap.put("nodeId", nodeId);
+            bodyMap.put("nodeType", nodeType);
             bodyMap.put("isCancel", cancel);
             if (extraMap != null) {
                 bodyMap.putAll(extraMap);

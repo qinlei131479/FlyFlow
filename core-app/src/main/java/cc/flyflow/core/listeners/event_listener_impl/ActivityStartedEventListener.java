@@ -1,8 +1,10 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.bpmn.model.FlowNode;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -48,6 +50,12 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         if (parent != null && parent.isMultiInstanceRoot()) {
             //上级是多实例
         } else {
+
+            FlowNode flowNode = FlowableUtils.getFlowNode(execution.getProcessInstanceId(), activityId);
+            String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY);
+            log.info("普通节点：{} {} 是否是开始节点：{}",activityId,activityName,isStartNode);
+
+
             saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
                     execution.getParentId());
         }

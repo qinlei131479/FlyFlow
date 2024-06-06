@@ -438,6 +438,13 @@ public class ModelUtil {
         startEvent.setId(node.getId());
         startEvent.setName(node.getNodeName());
 
+        startEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+               CollUtil.newArrayList(
+                       FlowableUtils.generateFlowNodeIdExtension(node.getId())
+               )
+        ));
+
+
         flowElementList.add(startEvent);
 
         String userTaskId = StrUtil.format("{}_user_task", node.getId());
@@ -452,7 +459,13 @@ public class ModelUtil {
             serviceTask.setAsynchronous(false);
 
 
-            serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(userTaskId));
+            serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(userTaskId),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true")
+                    )
+            ));
+
 
             flowElementList.add(serviceTask);
         }
@@ -497,6 +510,12 @@ public class ModelUtil {
                 String format = StrUtil.format("${{}_assignee_temp}", userTaskId);
                 userTask.setAssignee(format);
             }
+            userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                    )
+            ));
 
             flowElementList.add(userTask);
 
@@ -567,7 +586,12 @@ public class ModelUtil {
             flowElementList.add(boundaryEvent);
 
         }
-        flowElementList.add(userTask);
+        userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
 
 
         ServiceTask serviceTask = new ServiceTask();
@@ -578,7 +602,12 @@ public class ModelUtil {
         serviceTask.setAsynchronous(false);
 
 
-        serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(node.getId()));
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true")
+                )
+        ));
 
         flowElementList.add(serviceTask);
 
@@ -624,6 +653,8 @@ public class ModelUtil {
             userTask.setAssignee(format);
 
         }
+        flowElementList.add(userTask);
+
         return flowElementList;
     }
 
@@ -643,6 +674,12 @@ public class ModelUtil {
 
 
         UserTask userTask = buildUserTask(node, node.getId(), null);
+        userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
 
 
         {
@@ -676,9 +713,13 @@ public class ModelUtil {
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(ApproveServiceTask.class.getCanonicalName());
         serviceTask.setAsynchronous(false);
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true")
+                )
+        ));
 
-
-        serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(node.getId()));
 
         flowElementList.add(serviceTask);
 
@@ -712,6 +753,13 @@ public class ModelUtil {
 
 
         UserTask userTask = buildUserTask(node, node.getId(), createListener);
+        userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
+
         //1分钟过期
 //        userTask.setDueDate(DateUtil);
         flowElementList.add(userTask);
@@ -724,8 +772,12 @@ public class ModelUtil {
         serviceTask.setImplementation(SignContractServiceTask.class.getCanonicalName());
         serviceTask.setAsynchronous(false);
 
-
-        serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(node.getId()));
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true")
+                )
+        ));
 
         flowElementList.add(serviceTask);
 
@@ -806,10 +858,15 @@ public class ModelUtil {
         catchEvent.setId(delayNode.getId());
         catchEvent.setName(delayNode.getNodeName());
         catchEvent.addEventDefinition(timerEventDefinition);
-        ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
-        catchEvent.addExtensionElement(extensionElement);
 
 
+        catchEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
         return catchEvent;
     }
 
@@ -859,12 +916,24 @@ public class ModelUtil {
         ParallelGateway inclusiveGateway = new ParallelGateway();
         inclusiveGateway.setId(node.getId());
         inclusiveGateway.setName(node.getNodeName());
+        inclusiveGateway.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
         flowElementList.add(inclusiveGateway);
 
         //合并网关
         ParallelGateway parallelGateway = new ParallelGateway();
         parallelGateway.setId(StrUtil.format("{}{}", node.getId(), MERGE_GATEWAY_FLAG));
         parallelGateway.setName(StrUtil.format("{}_合并网关", node.getNodeName()));
+        parallelGateway.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true")
+                )
+        ));
         flowElementList.add(parallelGateway);
 
         return flowElementList;
@@ -885,6 +954,12 @@ public class ModelUtil {
         InclusiveGateway inclusiveGateway = new InclusiveGateway();
         inclusiveGateway.setId(node.getId());
         inclusiveGateway.setName(node.getNodeName());
+        inclusiveGateway.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
 
         flowElementList.add(inclusiveGateway);
 
@@ -893,6 +968,12 @@ public class ModelUtil {
         gateway.setId(StrUtil.format("{}{}", node.getId(), MERGE_GATEWAY_FLAG));
         gateway.setName(StrUtil.format("{}_合并网关", node.getNodeName()));
 
+        gateway.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true")
+                )
+        ));
         flowElementList.add(gateway);
 
         return flowElementList;
@@ -968,6 +1049,14 @@ public class ModelUtil {
         serviceTask.setAsynchronous(false);
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(CopyServiceTask.class.getCanonicalName());
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
+
         return serviceTask;
     }
 
@@ -996,6 +1085,14 @@ public class ModelUtil {
         }
         serviceTask.addExtensionElement(e);
 
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
+
         return serviceTask;
     }
 
@@ -1013,7 +1110,13 @@ public class ModelUtil {
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(EditDataServiceTask.class.getCanonicalName());
         serviceTask.setAsynchronous(false);
-
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
 
         return serviceTask;
     }
@@ -1032,7 +1135,13 @@ public class ModelUtil {
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(DelDataServiceTask.class.getCanonicalName());
         serviceTask.setAsynchronous(false);
-
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
 
         return serviceTask;
     }
@@ -1064,7 +1173,6 @@ public class ModelUtil {
             serviceTask.setImplementationType("class");
             serviceTask.setImplementation(AsynTriggerServiceTask.class.getCanonicalName());
             serviceTask.setAsynchronous(false);
-            serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(node.getId()));
 
             ExtensionElement e = new ExtensionElement();
             {
@@ -1076,6 +1184,13 @@ public class ModelUtil {
 
             }
             serviceTask.addExtensionElement(e);
+
+            serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                    )
+            ));
 
             flowElementList.add(serviceTask);
 
@@ -1104,6 +1219,13 @@ public class ModelUtil {
 
             }
             intermediateCatchEvent.addExtensionElement(e);
+            intermediateCatchEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true")
+                    )
+            ));
+
             flowElementList.add(intermediateCatchEvent);
         }
 
@@ -1126,8 +1248,13 @@ public class ModelUtil {
         serviceTask.setName(node.getNodeName());
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(RouteServiceTask.class.getCanonicalName());
-        serviceTask.setExtensionElements(FlowableUtils.generateFlowNodeIdExtensionMap(node.getId()));
-
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
         flowElementList.add(serviceTask);
         return flowElementList;
 
@@ -1152,6 +1279,13 @@ public class ModelUtil {
         callActivity.setCalledElement(subProcessNode.getSubFlowId());
         ProcessDto processDto = BizHttpUtil.queryProcess(subProcessNode.getSubFlowId(), TenantUtil.get()).getData();
         callActivity.setBusinessKey(processDto.getUniqueId());
+        callActivity.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
         if (subProcessNode.getMultiple()) {
 
 

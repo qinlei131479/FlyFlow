@@ -69,7 +69,7 @@ public class ApprovalCreateListener implements TaskListener {
                             .set("taskId", taskId);
                     HttpUtil.flowExtenstionHttpRequest(create, variables, flowId, processInstanceId, null, null,
                             set,
-                            tenantId);
+                            tenantId, null, null);
                 }
             }
         }

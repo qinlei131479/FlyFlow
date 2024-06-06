@@ -149,6 +149,9 @@ public class FlyFlowConstant {
         public static final String LABEL = "label";
     }
 
+    /**
+     * 组织架构
+     */
     public static class Organization {
 
         public static final String ROOT_ROLE="ROOT";
@@ -160,6 +163,11 @@ public class FlyFlowConstant {
      * 变量key
      */
     public static class VariableKey {
+
+        //是否是节点开始
+        public static final String IS_NODE_START_KEY="isNodeStart";
+        //是否是节点结束
+        public static final String IS_NODE_END_KEY="isNodeEnd";
 
 
         //flowuniqueid的redis key

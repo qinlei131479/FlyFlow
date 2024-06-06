@@ -113,7 +113,7 @@ public class MultiInstanceHandler {
                 Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
                 for (String s : userIdTempList) {
                     UserDto userDto = userDtoMap.get(s);
-                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
+                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
                         continue;
                     }
                     userIdList.add(s);
@@ -132,6 +132,9 @@ public class MultiInstanceHandler {
                     String handler = sameAsStarter.getHandler();
                     if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_PASS, handler)) {
                         userIdList.remove(rootUserId);
+
+
+
                     } else if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
                         R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
                         String adminId = longR.getData();

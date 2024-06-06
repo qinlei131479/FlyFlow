@@ -152,7 +152,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                                 .set("taskId", taskId);
                         HttpUtil.flowExtenstionHttpRequest(assign, variables, flowId, processInstanceId, null, null,
                                 set,
-                                tenantId);
+                                tenantId, null, null);
                     }
                 }
             }

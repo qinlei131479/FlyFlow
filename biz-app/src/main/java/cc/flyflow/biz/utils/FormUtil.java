@@ -66,8 +66,8 @@ public class FormUtil {
         if (dataFrom != null && dataFrom == SelectFormOptionsDataFromEnum.REMOTE.getValue().intValue()) {
             //处理默认值
             String s = HttpUtil.flowExtenstionHttpRequest(formItemVOProps.getRemoteConfig(), processParamMap, flowId, processInstanceId,
-                    null, null, null, TenantUtil.get()
-            );
+                    null, null, null, TenantUtil.get(),
+                    null, null);
             List<SelectValue> selectValueList = JsonUtil.parseArray(s, SelectValue.class);
 
 
