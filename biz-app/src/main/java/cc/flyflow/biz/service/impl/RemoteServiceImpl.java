@@ -836,6 +836,18 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
     /**
+     * 添加一个取消的任务--主要场景是节点审批人和发起人一致 不处理 但是要显示
+     *
+     * @param processInstanceAssignUserRecordParamDto
+     * @return
+     */
+    @Override
+    public R addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+        return processNodeRecordAssignUserService.addCanceledTask(processInstanceAssignUserRecordParamDto);
+
+    }
+
+    /**
      * 任务结束事件
      *
      * @param processInstanceAssignUserRecordParamDto

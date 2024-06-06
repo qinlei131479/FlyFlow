@@ -2,6 +2,7 @@ package cc.flyflow.core.node;
 
 import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.FlowSettingDto;
+import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
 import cc.flyflow.common.dto.flow.Nobody;
@@ -97,6 +98,8 @@ public class MultiInstanceHandler {
         Node node = nodeDataStoreHandler.getNode(flowId, nodeId, tenantId);
         if (node != null) {
 
+            String flowUniqueId = FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
+
             SuperUserNode superUserNode = (SuperUserNode) node;
 
             Map<String, Object> variables = execution.getVariables();
@@ -133,6 +136,24 @@ public class MultiInstanceHandler {
                     if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_PASS, handler)) {
                         userIdList.remove(rootUserId);
 
+                        //删除了发起人 ---保存一条已失效的记录
+                        ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
+                        processInstanceAssignUserRecordParamDto.setFlowId(flowId);
+                        processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
+//                        processInstanceAssignUserRecordParamDto.setData();
+//                        processInstanceAssignUserRecordParamDto.setLocalData();
+                        processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+                        processInstanceAssignUserRecordParamDto.setUserId(rootUserId);
+                        processInstanceAssignUserRecordParamDto.setExecutionId(null);
+                        processInstanceAssignUserRecordParamDto.setParentExecutionId(executionId);
+                        processInstanceAssignUserRecordParamDto.setTaskId(null);
+                        processInstanceAssignUserRecordParamDto.setNodeName(approveNode.getNodeName());
+                        processInstanceAssignUserRecordParamDto.setFlowUniqueId(flowUniqueId);
+//                        processInstanceAssignUserRecordParamDto.setTaskType();
+                        processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
+                        processInstanceAssignUserRecordParamDto.setAuto(true);
+
+                        BizHttpUtil.addCanceledTask(processInstanceAssignUserRecordParamDto,tenantId);
 
 
                     } else if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
@@ -192,7 +213,6 @@ public class MultiInstanceHandler {
                 }
             }
             //处理是否去重的问题
-            String flowUniqueId = FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
 
             FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, entity.getTenantId()).getData();
             FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
@@ -238,6 +258,29 @@ public class MultiInstanceHandler {
                         }
                     }
 
+                }
+                //不处理了 但是要添加到已失效的任务里
+                if (CollUtil.isNotEmpty(existUserIdList)) {
+                    for (String s : existUserIdList) {
+                        //删除了发起人 ---保存一条已失效的记录
+                        ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
+                        processInstanceAssignUserRecordParamDto.setFlowId(flowId);
+                        processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
+//                        processInstanceAssignUserRecordParamDto.setData();
+//                        processInstanceAssignUserRecordParamDto.setLocalData();
+                        processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+                        processInstanceAssignUserRecordParamDto.setUserId(s);
+                        processInstanceAssignUserRecordParamDto.setExecutionId(null);
+                        processInstanceAssignUserRecordParamDto.setParentExecutionId(executionId);
+                        processInstanceAssignUserRecordParamDto.setTaskId(null);
+                        processInstanceAssignUserRecordParamDto.setNodeName(node.getNodeName());
+                        processInstanceAssignUserRecordParamDto.setFlowUniqueId(flowUniqueId);
+//                        processInstanceAssignUserRecordParamDto.setTaskType();
+                        processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
+                        processInstanceAssignUserRecordParamDto.setAuto(true);
+
+                        BizHttpUtil.addCanceledTask(processInstanceAssignUserRecordParamDto,tenantId);
+                    }
                 }
                 userIdList.removeAll(existUserIdList);
             }
