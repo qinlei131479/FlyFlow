@@ -1,8 +1,10 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowNode;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 多实例节点开始了
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-10-10 10:12
@@ -31,7 +34,6 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
     public void handle(FlowableEvent event) {
 
 
-
         org.flowable.engine.delegate.event.impl.FlowableMultiInstanceActivityEventImpl flowableActivityEvent = (FlowableMultiInstanceActivityEventImpl) event;
         DelegateExecution execution = flowableActivityEvent.getExecution();
         String tenantId = execution.getTenantId();
@@ -44,13 +46,18 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
 
+        //查询实际的节点id
+        FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        String currentNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, currentNodeId, tenantId);
+        if (node != null) {
+            //每个节点设置本地变量的节点类型
+            execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
+        }
 
-        FlowNode flowNode = FlowableUtils.getFlowNode(execution.getProcessInstanceId(), activityId);
-        String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY);
-        log.info("多实例节点：{} {} 是否是开始节点：{}",activityId,activityName,isStartNode);
 
-        saveStartEventContent(flowId, processInstanceId, activityId, activityName,
-                flowableActivityEvent.getExecutionId(), tenantId, execution.getParentId());
+        saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName,
+                flowableActivityEvent.getExecutionId(), tenantId, execution.getParentId(), node == null ? null : node.getType());
 
     }
 

@@ -3,7 +3,6 @@ package cc.flyflow.core.listeners.event_listener_impl;
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
-import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
@@ -113,18 +112,15 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
                         }
 
                     }
+
                     //通知节点结束了
+
+
                     RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
                     Map<String, Object> variables = runtimeService.getVariables(executionId);
-                    ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
-                    processInstanceNodeRecordParamDto.setFlowId(flowId);
-                    processInstanceNodeRecordParamDto.setExecutionId(executionId);
-                    processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
-                    processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(variables));
-                    processInstanceNodeRecordParamDto.setNodeId(activityId);
-                    processInstanceNodeRecordParamDto.setNodeName(activityName);
-                    processInstanceNodeRecordParamDto.setTenantId(tenantId);
-                    BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
+                    saveNodeEndEventContent(flowId,processInstanceId,activityId,activityName,executionId,tenantId,
+                            variables);
+
                 }
             }
         }
