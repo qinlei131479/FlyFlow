@@ -4,7 +4,6 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.mapper.UserMapper;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.IFileService;
-import cc.flyflow.biz.service.ITenantService;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.FormTypeEnum;
@@ -69,7 +68,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
 
         //设置默认头像和密码
 
-        ITenantService tenantService = SpringUtil.getBean(ITenantService.class);
+        ILocalTenantService tenantService = SpringUtil.getBean(ILocalTenantService.class);
         List<Tenant> tenantList = tenantService.lambdaQuery().list();
         for (Tenant tenant : tenantList) {
             TenantUtil.put(tenant.getTenantId());

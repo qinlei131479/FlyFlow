@@ -8,8 +8,10 @@ import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
+import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -18,6 +20,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -71,6 +74,8 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
     @Resource
     private ILocalLabelService labelService;
+    @Autowired
+    private ILocalTenantService localTenantService;
 
     /**
      * 获取部门的根节点id
@@ -128,7 +133,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto) {
         R<List<UserPropertyDto>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDeptIdList(),
-                userQueryDto.getRoleIdList(), userQueryDto.getPostIdList(),userQueryDto.getLabelIdList() );
+                userQueryDto.getRoleIdList(), userQueryDto.getPostIdList(), userQueryDto.getLabelIdList());
         return listR.getData();
     }
 
@@ -167,9 +172,9 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public List<List<String>> loadLabelIdListByUserId(String userId) {
         List<UserLabel> userLabelList = userLabelService.lambdaQuery().eq(UserLabel::getUserId, userId).list();
-        List<List<String>> list=new ArrayList<>();
+        List<List<String>> list = new ArrayList<>();
         for (UserLabel userLabel : userLabelList) {
-          list.add(CollUtil.newArrayList(userLabel.getLabelGroupKey(),userLabel.getLabelKey()));
+            list.add(CollUtil.newArrayList(userLabel.getLabelGroupKey(), userLabel.getLabelKey()));
         }
         return list;
     }
@@ -236,7 +241,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
             List<Label> labels = labelList.stream().filter(w -> StrUtil.equals(w.getLabelGroupKey(), labelGroup.getKey())).collect(Collectors.toList());
 
-            List<LabelDto> labelDtoList=new ArrayList<>();
+            List<LabelDto> labelDtoList = new ArrayList<>();
             for (Label label : labels) {
                 LabelDto labelDto = LabelDto.builder().id(String.valueOf(label.getKey())).name(label.getName()).build();
                 labelDtoList.add(labelDto);
@@ -305,7 +310,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public UserDto getUser(String userId, String tenantId) {
-        User user = localUserService.lambdaQuery().eq(User::getId,userId).eq(StrUtil.isNotBlank(tenantId),User::getTenantId,
+        User user = localUserService.lambdaQuery().eq(User::getId, userId).eq(StrUtil.isNotBlank(tenantId), User::getTenantId,
                 tenantId).one();
         if (user == null) {
             return null;
@@ -324,7 +329,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public List<String> getChildUserIdList(String userId) {
         List<User> list = localUserService.lambdaQuery().eq(User::getParentId, userId).list();
-        return list.stream().map(w->String.valueOf(w.getId())).collect(Collectors.toList());
+        return list.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
     }
 
     /**
@@ -335,7 +340,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
-        if(CollUtil.isEmpty(userIdList)){
+        if (CollUtil.isEmpty(userIdList)) {
             return new HashMap<>();
         }
 
@@ -344,27 +349,16 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
         List<User> list = localUserService.lambdaQuery().in(User::getId, userIdList).list();
 
-        Map<String, UserDto> map=new HashMap<>();
+        Map<String, UserDto> map = new HashMap<>();
 
         for (User user : list) {
             UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
             userDto.setDeptIdList(m.get(user.getId()));
-            map.put(String.valueOf(user.getId()),userDto);
+            map.put(String.valueOf(user.getId()), userDto);
         }
         return map;
     }
 
-    /**
-     * 根据手机号查询租户id列表
-     *
-     * @param phone
-     * @return
-     */
-    @Override
-    public List<String> queryTenantIdListByPhone(String phone) {
-
-        return userMapper.queryTenantListByPhone(phone);
-    }
 
     /**
      * 批量获取部门集合
@@ -475,6 +469,71 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void sendMsg(MessageDto messageDto) {
+    }
+
+    /**
+     * 获取租户信息
+     *
+     * @param tenantId
+     * @return
+     */
+    @Override
+    public TenantDto getTenant(String tenantId) {
+        Tenant tenant = localTenantService.lambdaQuery().eq(Tenant::getTenantId, tenantId).one();
+        if (tenant == null) {
+            return null;
+        }
+        TenantDto tenantDto = new TenantDto();
+        tenantDto.setTenantId(tenant.getTenantId());
+        tenantDto.setName(tenant.getName());
+        tenantDto.setStatus(tenant.getStatus());
+
+        return tenantDto;
+    }
+
+    /**
+     * 根据手机号查询用户所在的租户
+     *
+     * @param phone
+     * @return
+     */
+    @Override
+    public List<TenantDto> queryUserTenantListByPhone(String phone) {
+
+        List<TenantDto> tenantDtoList = new ArrayList<>();
+
+        List<Tenant> tenantList = localTenantService.lambdaQuery().eq(Tenant::getStatus, StatusEnum.ENABLE.getValue()).list();
+        for (Tenant tenant : tenantList) {
+            TenantUtil.put(tenant.getTenantId());
+
+            Long count = localUserService.lambdaQuery()
+                    .eq(User::getPhone, phone)
+                    .eq(User::getStatus, StatusEnum.ENABLE.getValue())
+                    .count();
+            if (count > 0) {
+                TenantDto tenantDto = new TenantDto();
+                tenantDto.setTenantId(tenant.getTenantId());
+                tenantDto.setName(tenant.getName());
+                tenantDto.setStatus(tenant.getStatus());
+
+
+                tenantDtoList.add(tenantDto);
+            }
+
+        }
+
+        return tenantDtoList;
+    }
+
+    /**
+     * 分页查询租户列表
+     *
+     * @param pageDto
+     * @return
+     */
+    @Override
+    public PageResultDto<TenantDto> queryTenantList(PageDto pageDto) {
+        return localTenantService.queryTenantList(pageDto);
     }
 
     @Override

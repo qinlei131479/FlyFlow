@@ -1,10 +1,10 @@
 package cc.flyflow.web.config.interceptor;
 
-import cc.flyflow.biz.entity.Tenant;
-import cc.flyflow.biz.service.ITenantService;
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.TenantDto;
 import cc.flyflow.common.exception.ResultCode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -17,7 +17,6 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.PrintWriter;
@@ -30,8 +29,6 @@ import java.io.PrintWriter;
 @Order(100)
 public class TenantInterceptor implements WebMvcConfigurer {
 
-    @Resource
-    private ITenantService tenantService;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
@@ -44,11 +41,9 @@ public class TenantInterceptor implements WebMvcConfigurer {
                         if (StrUtil.isNotBlank(tenantId)) {
                             TenantUtil.put(tenantId);
                             //判断租户是否存在
-                            Long count = tenantService.lambdaQuery()
-                                    .eq(Tenant::getTenantId, tenantId)
-                                    .eq(Tenant::getStatus, StatusEnum.ENABLE.getValue())
-                                    .count();
-                            if (count <= 0) {
+                            TenantDto tenant = ApiStrategyFactory.getStrategy().getTenant(tenantId);
+
+                            if (tenant == null || tenant.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
 
                                 R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getMsg());
                                 fail.setCode(ResultCode.TENANT_FORBIDDEN.getCode());

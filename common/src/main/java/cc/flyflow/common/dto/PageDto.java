@@ -1,13 +1,17 @@
 package cc.flyflow.common.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * 分页对象
  */
 @Schema(description = "分页对象")
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class PageDto {
 
     /**

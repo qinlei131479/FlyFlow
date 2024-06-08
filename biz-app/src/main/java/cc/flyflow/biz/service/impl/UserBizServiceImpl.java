@@ -1,24 +1,19 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.biz.service.IMenuService;
-import cc.flyflow.biz.service.ITenantService;
 import cc.flyflow.biz.service.IUserBizService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.biz.vo.third.UserDtoExtension;
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
-import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -37,7 +32,7 @@ import java.util.Set;
  * @since 2023-05-05
  */
 @Service
-public class UserBizServiceImpl  implements IUserBizService {
+public class UserBizServiceImpl implements IUserBizService {
 
 
     @Resource
@@ -56,25 +51,19 @@ public class UserBizServiceImpl  implements IUserBizService {
      */
     @Override
     public R<List<TenantDto>> queryTenantListByPhone(String phone) {
-        ITenantService tenantService = SpringUtil.getBean(ITenantService.class);
 
-        List<Tenant> list = tenantService.lambdaQuery()
-                .eq(Tenant::getStatus, StatusEnum.ENABLE.getValue())
+        List<cc.flyflow.common.dto.third.TenantDto> list =
+                ApiStrategyFactory.getStrategy().queryUserTenantListByPhone(phone);
 
-                .list();
-        List<TenantDto> tenantDtoList=new ArrayList<>();
+        List<TenantDto> tenantDtoList = new ArrayList<>();
 
-        for (Tenant tenant : list) {
-            TenantUtil.put(tenant.getTenantId());
-            List<String> tenantIdList = ApiStrategyFactory.getStrategy().queryTenantIdListByPhone(phone);
-            if(!tenantIdList.isEmpty()){
-                TenantDto tenantDto=new TenantDto();
-                tenantDto.setTenantId(tenant.getTenantId());
-                tenantDto.setName(tenant.getName());
-                tenantDtoList.add(tenantDto);
-            }
+        for (cc.flyflow.common.dto.third.TenantDto tenant : list) {
+            TenantDto tenantDto = new TenantDto();
+            tenantDto.setTenantId(tenant.getTenantId());
+            tenantDto.setName(tenant.getName());
+            tenantDtoList.add(tenantDto);
+
         }
-
 
 
         return R.success(tenantDtoList);
