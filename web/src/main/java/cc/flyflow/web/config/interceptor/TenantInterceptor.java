@@ -68,7 +68,7 @@ public class TenantInterceptor implements WebMvcConfigurer {
                                     "/koTime/*",
                                     "/swagger-resources"
                             )) {
-                                log.warn("http请求头未找到租户id:{}", servletPath);
+                                log.debug("http请求头未找到租户id:{}", servletPath);
                             }
                         }
 

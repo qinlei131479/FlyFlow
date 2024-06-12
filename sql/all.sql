@@ -11,7 +11,7 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 02/06/2024 09:57:47
+ Date: 12/06/2024 21:29:32
 */
 
 SET NAMES utf8mb4;
@@ -952,12 +952,16 @@ INSERT INTO `flyflow_menu_template` VALUES (1797077705950625793, 179492852301393
 INSERT INTO `flyflow_menu_template` VALUES (1797077775882256385, 1794928523013935106, '修改标签', 4, '', NULL, 'sys:label:edit', '27ebe61d4de24ec5959da5e14b32dc6b', 1, 1, '', NULL, '2024-06-02 09:28:25', '2024-06-02 09:28:25', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (1797077853422354433, 1794928523013935106, ' 删除标签', 4, '', NULL, 'sys:label:delete', '37e7a21cbf414c8c89216e88788e64f0', 1, 1, '', NULL, '2024-06-02 09:28:43', '2024-06-02 09:28:43', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES (1797078779839311874, 1791032860534558721, '查询列表', 4, '', NULL, 'sys:post:list', '8cb10a88b8ea4997999ffc3067edc9be', 1, 1, '', NULL, '2024-06-02 09:32:24', '2024-06-02 09:32:38', 1, NULL, 1);
-INSERT INTO `flyflow_menu_template` VALUES (1797079063969853442, 1795991276805861378, '新增租户', 4, '', NULL,
-                                            'sys:tenant:add', '619d60464c704e12aeeb3bbeb7fed52b', 1, 1, '', NULL, '2024-06-02 09:33:32', '2024-06-02 09:33:32', 0, NULL, 0);
-INSERT INTO `flyflow_menu_template` VALUES (1797079135214301185, 1795991276805861378, '编辑租户', 4, '', NULL,
-                                            'sys:tenant:edit', 'c73ff23edccc40e08d5b83c6bd88720f', 1, 1, '', NULL, '2024-06-02 09:33:49', '2024-06-02 09:33:49', 0, NULL, 0);
-INSERT INTO `flyflow_menu_template` VALUES (1797079212246888449, 1795991276805861378, '同步菜单到租户', 4, '', NULL,
-                                            'sys:tenant:syncmenu', '9f5e1e6f9a8a43b9a9888894aa0b1f99', 1, 1, '', NULL, '2024-06-02 09:34:07', '2024-06-02 09:34:07', 0, NULL, 0);
+INSERT INTO `flyflow_menu_template` VALUES (1797079063969853442, 1795991276805861378, '新增租户', 4, '', NULL, 'sys:tenant:add', '619d60464c704e12aeeb3bbeb7fed52b', 1, 1, '', NULL, '2024-06-02 09:33:32', '2024-06-02 09:33:32', 0, NULL, 0);
+INSERT INTO `flyflow_menu_template` VALUES (1797079135214301185, 1795991276805861378, '编辑租户', 4, '', NULL, 'sys:tenant:edit', 'c73ff23edccc40e08d5b83c6bd88720f', 1, 1, '', NULL, '2024-06-02 09:33:49', '2024-06-02 09:33:49', 0, NULL, 0);
+INSERT INTO `flyflow_menu_template` VALUES (1797079212246888449, 1795991276805861378, '同步菜单到租户', 4, '', NULL, 'sys:tenant:syncmenu', '9f5e1e6f9a8a43b9a9888894aa0b1f99', 1, 1, '', NULL, '2024-06-02 09:34:07', '2024-06-02 09:34:07', 0, NULL, 0);
+INSERT INTO `flyflow_menu_template` VALUES (1800814900041699329, 1, '字典管理', 1, 'dict', 'flyflow/views/system/dict/index', NULL, 'c6c64d94f6b441f48268db1bec946ecf', 1, 1, 'dict', NULL, '2024-06-12 16:58:24', '2024-06-12 16:58:24', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES (1800815084578492417, 1800814900041699329, '字典类型新增', 4, '', NULL, 'sys:dict_type:add', '63ff96be35f64f0bbfa78af3ed1dcc7c', 1, 1, '', NULL, '2024-06-12 16:59:08', '2024-06-12 16:59:08', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES (1800815180401561602, 1800814900041699329, '字典类型编辑', 4, '', NULL, 'sys:dict_type:edit', '4a3a8d4feec841e2b41a2cd21040bd7e', 1, 1, '', NULL, '2024-06-12 16:59:31', '2024-06-12 16:59:31', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES (1800815284697124865, 1800814900041699329, '字典类型删除', 4, '', NULL, 'sys:dict_type:delete', 'c70425a044994d5e9aee94ba4f2ff52e', 1, 1, '', NULL, '2024-06-12 16:59:56', '2024-06-12 17:00:27', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES (1800815374417481729, 1800814900041699329, '字典数据新增', 4, '', NULL, 'sys:dict:add', 'ecaef2b6b483491faffa8f9d6481612d', 1, 1, '', NULL, '2024-06-12 17:00:17', '2024-06-12 17:00:17', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES (1800815503383941121, 1800814900041699329, '字典数据编辑', 4, '', NULL, 'sys:dict:edit', '21ecea19099e4e349482335b502cf581', 1, 1, '', NULL, '2024-06-12 17:00:48', '2024-06-12 17:00:48', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES (1800815578562646018, 1800814900041699329, '字典数据删除', 4, '', NULL, 'sys:dict:delete', '4c68ec4ee5b94e2f862c4ec588a31b72', 1, 1, '', NULL, '2024-06-12 17:01:06', '2024-06-12 17:01:06', 0, NULL, 1);
 
 -- ----------------------------
 -- Table structure for flyflow_menu
@@ -1095,6 +1099,52 @@ CREATE TABLE `flyflow_label`  (
 -- ----------------------------
 
 -- ----------------------------
+-- Table structure for flyflow_dict_type
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_dict_type`;
+CREATE TABLE `flyflow_dict_type`  (
+                                      `id` bigint NOT NULL COMMENT 'id',
+                                      `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                      `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+                                      `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+                                      `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '名字',
+                                      `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
+                                      `code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+                                      `status` int NULL DEFAULT 1,
+                                      `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                                      PRIMARY KEY (`id`) USING BTREE,
+                                      INDEX `idx_id`(`id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '字典类型' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_dict_type
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for flyflow_dict
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_dict`;
+CREATE TABLE `flyflow_dict`  (
+                                 `id` bigint NOT NULL COMMENT 'id',
+                                 `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                 `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+                                 `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+                                 `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '名字',
+                                 `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
+                                 `status` int NULL DEFAULT 1 COMMENT '状态',
+                                 `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                                 `type_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '字典类型编码',
+                                 `value` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '字典值',
+                                 `sort` int NULL DEFAULT 1 COMMENT '排序',
+                                 PRIMARY KEY (`id`) USING BTREE,
+                                 INDEX `idx_id`(`id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '字典数据' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_dict
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for flyflow_dept_user
 -- ----------------------------
 DROP TABLE IF EXISTS `flyflow_dept_user`;
@@ -1186,4 +1236,3 @@ INSERT INTO `flyflow_dept` VALUES (7, '阿斯蒂芬', 5, 1, '2023-06-10 23:13:14
 INSERT INTO `flyflow_dept` VALUES (8, '发发发', 5, 0, '2023-07-07 00:01:54', '2024-06-01 03:31:28', 1, 3, '-1');
 
 SET FOREIGN_KEY_CHECKS = 1;
-
