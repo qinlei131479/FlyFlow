@@ -164,3 +164,8 @@ knife4j:
   enable: true
   setting:
     language: zh_cn
+## 远程controoler运行访问的ip列表
+remote-controller:
+  ip-list:
+    - 127.0.0.1
+    - localhost

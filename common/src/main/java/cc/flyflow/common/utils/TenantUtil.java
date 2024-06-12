@@ -10,25 +10,24 @@ import static cc.flyflow.common.constants.FlyFlowConstant.Organization.DEFAULT_T
  */
 public class TenantUtil {
 
-    private static final TransmittableThreadLocal<String> THREAD_LOCAL=new TransmittableThreadLocal<>();
+    private static final TransmittableThreadLocal<String> THREAD_LOCAL = new TransmittableThreadLocal<>();
 
 
-
-    public static synchronized void put(String id){
+    public static void put(String id) {
 
 
         THREAD_LOCAL.set(id);
     }
 
-    public static synchronized String get(){
+    public static String get() {
         String s = THREAD_LOCAL.get();
-        if(StrUtil.isBlank(s)){
+        if (StrUtil.isBlank(s)) {
             return DEFAULT_TENANT_ID;
         }
         return s;
     }
 
-    public static synchronized void clear(){
+    public static void clear() {
 
 
         THREAD_LOCAL.remove();

@@ -1,5 +1,6 @@
 package cc.flyflow.web.controller;
 
+import cc.flyflow.biz.service.ITenantBizService;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
@@ -26,6 +27,9 @@ public class RemoteController {
     @Resource
     private IRemoteService remoteService;
 
+    @Resource
+    private ITenantBizService tenantBizService;
+
 
     /**
      * 根据用户id查询角色id集合
@@ -48,8 +52,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "根据部门id获取部门列表", description = "根据部门id获取部门列表")
     @PostMapping("queryDeptList")
     public R<List<DeptDto>> queryDeptList(@RequestBody List<String> deptIdList) {
@@ -62,8 +64,6 @@ public class RemoteController {
      * @param messageDto
      * @return
      */
-
-
 
 
     @Operation(summary = "保存待办任务", description = "保存待办任务")
@@ -80,8 +80,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "根据角色id集合查询用户id集合", description = "根据角色id集合查询用户id集合")
     @PostMapping("queryUserIdListByRoleIdList")
     public R queryUserIdListByRoleIdList(@RequestBody List<String> roleIdList) {
@@ -94,8 +92,6 @@ public class RemoteController {
      * @param userQueryDto 查询对象  只关注roleIdList和deptIdList即可
      * @return
      */
-
-
 
 
     @Operation(summary = "根据角色id集合和部门id集合查询人员id集合", description = "根据角色id集合和部门id集合查询人员id集合")
@@ -112,8 +108,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "保存抄送", description = "保存抄送")
     @PostMapping("saveCC")
     public R saveCC(@RequestBody ProcessInstanceCopyDto copyDto) {
@@ -126,8 +120,6 @@ public class RemoteController {
      * @param checkParentDto
      * @return
      */
-
-
 
 
     @Operation(summary = "检查是否是所有的父级", description = "检查是否是所有的父级")
@@ -145,8 +137,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "根据部门id集合查询用户id集合", description = "根据部门id集合查询用户id集合")
     @PostMapping("queryUserIdListByDepIdList")
     public R queryUserIdListByDepIdList(@RequestBody List<String> deptIdList) {
@@ -159,8 +149,6 @@ public class RemoteController {
      * @param checkChildDto
      * @return
      */
-
-
 
 
     @Operation(summary = "检查是否是所有的子级", description = "检查是否是所有的子级")
@@ -181,16 +169,19 @@ public class RemoteController {
     public R<Map<String, Object>> queryUserAllInfo(String userId) {
         return remoteService.queryUserAllInfo(userId);
     }
+
     /**
      * 根据子流程节点的执行id查询对应的子流程流程实例id
+     *
      * @param executionId 子流程的节点执行id
      * @return
      */
     @Operation(summary = "根据子流程节点的执行id查询对应的子流程流程实例id", description = "根据子流程节点的执行id查询对应的子流程流程实例id")
     @GetMapping("querySubProcessInstanceIdByExecutionId")
-    public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId){
+    public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId) {
         return remoteService.querySubProcessInstanceIdByExecutionId(executionId);
     }
+
     /**
      * 查询用户属性配置
      *
@@ -228,8 +219,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "批量获取部门的下级部门", description = "批量获取部门的下级部门")
     @PostMapping("batchQueryChildDeptList")
     public R<Map<String, List<DeptDto>>> batchQueryChildDeptList(@RequestBody List<String> deptIdList) {
@@ -242,8 +231,6 @@ public class RemoteController {
      * @param recordParamDto
      * @return
      */
-
-
 
 
     @Operation(summary = "开始节点事件", description = "开始节点事件")
@@ -261,8 +248,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "流程创建了", description = "流程创建了")
     @PostMapping("processStartEvent")
     public R processStartEvent(@RequestBody ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
@@ -275,8 +260,6 @@ public class RemoteController {
      * @param recordParamDto
      * @return
      */
-
-
 
 
     @Operation(summary = "结束节点事件", description = "结束节点事件")
@@ -293,8 +276,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "取消节点事件", description = "取消节点事件")
     @PostMapping("cancelNodeEvent")
     public R cancelNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
@@ -307,8 +288,6 @@ public class RemoteController {
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-
-
 
 
     @Operation(summary = "开始设置执行人", description = "开始设置执行人")
@@ -325,8 +304,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "任务结束事件", description = "任务结束事件")
     @PostMapping("taskCompletedEvent")
     public R taskCompletedEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
@@ -339,8 +316,6 @@ public class RemoteController {
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-
-
 
 
     @Operation(summary = "任务结束", description = "任务结束")
@@ -358,8 +333,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "实例结束", description = "实例结束")
     @PostMapping("processEndEvent")
     public R processEndEvent(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
@@ -372,8 +345,6 @@ public class RemoteController {
      * @param processInstanceVariableDto 流程实例变量对象
      * @return
      */
-
-
 
 
     @Operation(summary = "变量修改了事件", description = "变量修改了事件")
@@ -429,8 +400,6 @@ public class RemoteController {
      */
 
 
-
-
     @Operation(summary = "保存节点数据", description = "保存节点数据")
     @PostMapping("saveNodeData")
     public R saveNodeData(@RequestBody ProcessNodeDataDto processNodeDataDto) {
@@ -439,11 +408,10 @@ public class RemoteController {
 
     /**
      * 保存执行数据
+     *
      * @param processInstanceExecutionDto
      * @return
      */
-
-
 
 
     @Operation(summary = "保存执行数据", description = "保存执行数据")
@@ -464,5 +432,25 @@ public class RemoteController {
     @GetMapping("getNodeData")
     public R<String> getNodeData(String flowId, String nodeId) {
         return remoteService.getNodeData(flowId, nodeId);
+    }
+
+    /**
+     * 同步菜单到指定租户
+     *
+     * @return
+     */
+    @PostMapping("syncMenuToTenant")
+    public R syncMenuToTenant() {
+        return tenantBizService.syncMenuToTenant();
+    }
+
+    /**
+     * 删除指定租户的菜单
+     *
+     * @return
+     */
+    @PostMapping("delTenantMenu")
+    public R delTenantMenu() {
+        return tenantBizService.delMenu();
     }
 }

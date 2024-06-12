@@ -24,6 +24,17 @@ public interface ITenantBizService {
     R syncMenuToAllTenant();
 
 
+    /**
+     * 同步菜单到指定租户
+     *
+     * @return
+     */
+    R syncMenuToTenant();
 
+    /**
+     * 删除指定租户的菜单
+     * @return
+     */
+    R delMenu();
 
 }

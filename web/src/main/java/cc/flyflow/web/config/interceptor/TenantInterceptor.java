@@ -35,27 +35,30 @@ public class TenantInterceptor implements WebMvcConfigurer {
         registry.addInterceptor(new HandlerInterceptor() {
                     @Override
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                        String servletPath = request.getServletPath();
 
                         //获取请求头的租户id
                         String tenantId = request.getHeader(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY);
-                        if (StrUtil.isNotBlank(tenantId)) {
+                        if (StrUtil.isNotBlank(tenantId)&&!StrUtil.equals(tenantId,
+                                FlyFlowConstant.Organization.DEFAULT_TENANT_ID)) {
                             TenantUtil.put(tenantId);
-                            //判断租户是否存在
-                            TenantDto tenant = ApiStrategyFactory.getStrategy().getTenant(tenantId);
+                            if(!StrUtil.containsAny(servletPath,"/remote")) {
+                                //判断租户是否存在
+                                TenantDto tenant = ApiStrategyFactory.getStrategy().getTenant(tenantId);
 
-                            if (tenant == null || tenant.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
+                                if (tenant == null || tenant.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
 
-                                R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getMsg());
-                                fail.setCode(ResultCode.TENANT_FORBIDDEN.getCode());
-                                fail.setTraceId(TLogContext.getTraceId());
-                                PrintWriter writer = response.getWriter();
-                                writer.append(JsonUtil.toJSONString(fail));
-                                return false;
+                                    R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getMsg());
+                                    fail.setCode(ResultCode.TENANT_FORBIDDEN.getCode());
+                                    fail.setTraceId(TLogContext.getTraceId());
+                                    PrintWriter writer = response.getWriter();
+                                    writer.append(JsonUtil.toJSONString(fail));
+                                    return false;
+                                }
+
                             }
 
-
                         } else {
-                            String servletPath = request.getServletPath();
                             if (!StrUtil.containsAny(servletPath,
                                     "/file/show",
                                     "/login/getLoginUrl",
@@ -80,9 +83,10 @@ public class TenantInterceptor implements WebMvcConfigurer {
 
                     }
                 }).addPathPatterns("/**")
-                .excludePathPatterns("/login/getLoginUrl",
-                        "/login/queryTenantListByPhone",
+                .excludePathPatterns(
+
                         "/login/logout",
+
                         "/login/captcha", "**.js",
                         "**.css")
         ;

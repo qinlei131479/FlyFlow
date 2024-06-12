@@ -1,15 +1,19 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.service.IMenuTemplateService;
+import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.service.ITenantBizService;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,9 +29,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class TenantBizServiceImpl  implements ITenantBizService {
-
-
+public class TenantBizServiceImpl implements ITenantBizService {
 
 
     @Resource
@@ -66,20 +68,49 @@ public class TenantBizServiceImpl  implements ITenantBizService {
     @Transactional
     @Override
     public R syncMenuToAllTenant() {
-        int page=1;
-        int count=50;
-        while (true){
+        int page = 1;
+        int count = 50;
+        while (true) {
             List<cc.flyflow.common.dto.third.TenantDto> list =
                     ApiStrategyFactory.getStrategy().queryTenantList(new PageDto(page, count)).getRecords();
-            if(list.isEmpty()){
+            if (list.isEmpty()) {
                 break;
             }
             for (cc.flyflow.common.dto.third.TenantDto tenantDto : list) {
-                menuTemplateService.copyNewTenantMenu(FlyFlowConstant.Organization.ROOT_ROLE,tenantDto.getTenantId());
+                menuTemplateService.copyNewTenantMenu(FlyFlowConstant.Organization.ROOT_ROLE, tenantDto.getTenantId());
             }
 
             page++;
         }
+        return R.success();
+    }
+
+    /**
+     * 同步菜单到指定租户
+     *
+     * @param rootRoleId
+     * @return
+     */
+    @Override
+    public R syncMenuToTenant() {
+
+
+        menuTemplateService.copyNewTenantMenu(FlyFlowConstant.Organization.ROOT_ROLE, TenantUtil.get());
+
+        return R.success();
+    }
+
+    /**
+     * 删除指定租户的菜单
+     *
+     * @return
+     */
+    @Override
+    public R delMenu() {
+        IMenuService menuService = SpringUtil.getBean(IMenuService.class);
+        IRoleMenuService roleMenuService = SpringUtil.getBean(IRoleMenuService.class);
+        menuService.lambdaUpdate().remove();
+        roleMenuService.lambdaUpdate().remove();
         return R.success();
     }
 }
