@@ -1,6 +1,5 @@
 package cc.flyflow.biz.local.service;
 
-import cc.flyflow.biz.entity.Dict;
 import cc.flyflow.biz.entity.DictType;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.dto.R;
@@ -54,15 +53,7 @@ public interface ILocalDictTypeService extends IService<DictType> {
      * @param idsStr 字典类型ID，多个以英文逗号(,)分割
      * @return
      */
-    R deleteDictTypes(String idsStr);
+    R deleteDictTypes(List<String> idsStr);
 
-
-    /**
-     * 获取字典类型的数据项
-     *
-     * @param typeCode
-     * @return
-     */
-    R<List<Dict>> listDictItemsByTypeCode(String typeCode);
 
 }

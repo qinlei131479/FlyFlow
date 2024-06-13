@@ -169,3 +169,10 @@ remote-controller:
   ip-list:
     - 127.0.0.1
     - localhost
+## 认证方式
+auth:
+  type: login
+#  type=header以下两项有效
+  key: 123456
+  ipList:
+    - 127.0.0.1

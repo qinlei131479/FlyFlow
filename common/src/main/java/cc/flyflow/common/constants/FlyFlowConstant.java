@@ -6,7 +6,7 @@ public class FlyFlowConstant {
     /**
      * 分页最大查询数量
      */
-    public static final int PAGE_MAX_COUNT=50;
+    public static final int PAGE_MAX_COUNT = 50;
 
     /**
      * 空执行人
@@ -63,10 +63,11 @@ public class FlyFlowConstant {
      */
     public static class SignContractSignTypeClass {
         //同一份文件签署
-        public static final int SAME_FILE=1;
+        public static final int SAME_FILE = 1;
         //每人一份文件
-        public static final int DIFFERENT_FILE=2;
+        public static final int DIFFERENT_FILE = 2;
     }
+
     /**
      * 审批人员类型
      */
@@ -150,34 +151,45 @@ public class FlyFlowConstant {
     }
 
     /**
+     * y用户认证方式
+     */
+    public static class UserAuthType {
+        public static final String LOGIN = "login";
+        public static final String HEADER = "header";
+        //header认证方式  存在于头部的key
+        public static final String HEADER_KEY = "authcode";
+    }
+
+    /**
      * 组织架构
      */
     public static class Organization {
 
-        public static final String ROOT_ROLE="ROOT";
+        public static final String ROOT_ROLE = "ROOT";
         //默认租户id
-        public static final String DEFAULT_TENANT_ID="-1";
+        public static final String DEFAULT_TENANT_ID = "-1";
 
     }
+
     /**
      * 变量key
      */
     public static class VariableKey {
 
         //是否是节点开始
-        public static final String IS_NODE_START_KEY="isNodeStart";
+        public static final String IS_NODE_START_KEY = "isNodeStart";
         //是否是节点结束
-        public static final String IS_NODE_END_KEY="isNodeEnd";
+        public static final String IS_NODE_END_KEY = "isNodeEnd";
 
 
         //flowuniqueid的redis key
-        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID="flow_unique_id_{}";
+        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id_{}";
 
         //http租户id的key
-        public static final String HTTP_HEADER_TENANT_ID_KEY="Flyflow-Tenant-Id";
+        public static final String HTTP_HEADER_TENANT_ID_KEY = "Flyflow-Tenant-Id";
 
         //发起人主部门id的key
-        public static final String START_USER_MAIN_DEPTID_KEY="startUserMainDeptId";
+        public static final String START_USER_MAIN_DEPTID_KEY = "startUserMainDeptId";
         //系统编码
         public static final String SYS_CODE = "flyflow";
         //发起人
@@ -214,7 +226,7 @@ public class FlyFlowConstant {
         public static final String APPROVE_NODE_RESULT = "approveNodeResult";
 
         //节点类型
-        public static final String NODE_TYPE="nodeType";
+        public static final String NODE_TYPE = "nodeType";
 
         //流程唯一id
         public static final String FLOW_UNIQUE_ID = "flowUniqueId";
@@ -232,7 +244,6 @@ public class FlyFlowConstant {
         public static final String COPY_USER_ID_LIST = "copyUserIdList";
 
     }
-
 
 
     /**

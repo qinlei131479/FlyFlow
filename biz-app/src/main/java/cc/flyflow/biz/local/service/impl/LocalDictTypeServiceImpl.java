@@ -8,6 +8,7 @@ import cc.flyflow.biz.local.service.ILocalDictTypeService;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
@@ -19,7 +20,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -54,7 +54,7 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
                         DictType::getRemark
                 ).page(new Page<>(pageNum, pageSize));
 
-        PageResultDto<DictType> pageResultDto=new PageResultDto<>(page.getTotal(),page.getRecords());
+        PageResultDto<DictType> pageResultDto = new PageResultDto<>(page.getTotal(), page.getRecords());
 
         return R.success(pageResultDto);
     }
@@ -94,6 +94,17 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
     public R saveDictType(DictType dictTypeForm) {
         // 实体对象转换 form->entity
 
+        String name = dictTypeForm.getName();
+        String code = dictTypeForm.getCode();
+        Long count = this.lambdaQuery().eq(DictType::getCode, code).count();
+        if (count > 0) {
+            return R.fail("编码已存在");
+        }
+        count = this.lambdaQuery().eq(DictType::getName, name).count();
+        if (count > 0) {
+            return R.fail("名称已存在");
+        }
+
         // 持久化
         boolean result = this.save(dictTypeForm);
         return R.success();
@@ -106,9 +117,29 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
      * @param dictTypeForm 字典类型表单
      * @return
      */
+    @Transactional
     @Override
     public R updateDictType(DictType dictTypeForm) {
         Long id = dictTypeForm.getId();
+
+        String name = dictTypeForm.getName();
+        String code = dictTypeForm.getCode();
+        Long count = this.lambdaQuery()
+                .eq(DictType::getCode, code)
+                .ne(DictType::getId, id)
+                .count();
+        if (count > 0) {
+            return R.fail("编码已存在");
+        }
+        count = this.lambdaQuery()
+                .eq(DictType::getName, name)
+                .ne(DictType::getId, id)
+                .count();
+        if (count > 0) {
+            return R.fail("名称已存在");
+        }
+
+
         // 获取字典类型
         DictType sysDictType = this.getById(id);
         Assert.isTrue(sysDictType != null, "字典类型不存在");
@@ -136,17 +167,14 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
      */
     @Override
     @Transactional
-    public R deleteDictTypes(String idsStr) {
+    public R deleteDictTypes(List<String> idsStr) {
 
-        Assert.isTrue(StrUtil.isNotBlank(idsStr), "删除数据为空");
+        Assert.isTrue(CollUtil.isNotEmpty(idsStr), "删除数据为空");
 
-        List ids = Arrays.asList(idsStr.split(","))
-                .stream()
-                .collect(Collectors.toList());
 
         // 删除字典数据项
         List<String> dictTypeCodes = this.list(new LambdaQueryWrapper<DictType>()
-                        .in(DictType::getId, ids)
+                        .in(DictType::getId, idsStr)
                         .select(DictType::getCode))
                 .stream()
                 .map(dictType -> dictType.getCode())
@@ -157,26 +185,11 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
                     .in(Dict::getTypeCode, dictTypeCodes));
         }
         // 删除字典类型
-        boolean result = this.removeByIds(ids);
+        boolean result = this.removeByIds(idsStr);
         return R.success();
     }
 
-    /**
-     * 获取字典类型的数据项
-     *
-     * @param typeCode
-     * @return
-     */
-    @Override
-    public R<List<Dict>> listDictItemsByTypeCode(String typeCode) {
-        // 数据字典项
-        List<Dict> dictItems = dictItemService.list(new LambdaQueryWrapper<Dict>()
-                .eq(Dict::getTypeCode, typeCode)
-                .select(Dict::getValue, Dict::getName)
-        );
 
-        return R.success(dictItems);
-    }
 
 
 }

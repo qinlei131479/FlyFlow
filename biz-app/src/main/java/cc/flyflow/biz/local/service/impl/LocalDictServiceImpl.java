@@ -6,6 +6,7 @@ import cc.flyflow.biz.local.service.ILocalDictService;
 import cc.flyflow.biz.vo.DictQueryVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -13,9 +14,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -80,8 +79,21 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
      */
     @Override
     public R saveDict(Dict dictForm) {
-        // 实体对象转换 form->entity
-
+        String name = dictForm.getName();
+        String value = dictForm.getValue();
+        Long count = this.lambdaQuery()
+                .eq(Dict::getValue, value)
+                .eq(Dict::getTypeCode, dictForm.getTypeCode())
+                .count();
+        if (count > 0) {
+            return R.fail("值已存在");
+        }
+        count = this.lambdaQuery().eq(Dict::getName, name)
+                .eq(Dict::getTypeCode, dictForm.getTypeCode())
+                .count();
+        if (count > 0) {
+            return R.fail("名称已存在");
+        }
         // 持久化
         boolean result = this.save(dictForm);
         return R.success();
@@ -95,6 +107,25 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
      */
     @Override
     public R updateDict(Dict dictForm) {
+
+        String name = dictForm.getName();
+        String value = dictForm.getValue();
+        Long count = this.lambdaQuery()
+                .eq(Dict::getValue, value)
+                .eq(Dict::getTypeCode, dictForm.getTypeCode())
+                .ne(Dict::getId, dictForm.getId())
+                .count();
+        if (count > 0) {
+            return R.fail("值已存在");
+        }
+        count = this.lambdaQuery().eq(Dict::getName, name)
+                .eq(Dict::getTypeCode, dictForm.getTypeCode())
+                .ne(Dict::getId, dictForm.getId())
+                .count();
+        if (count > 0) {
+            return R.fail("名称已存在");
+        }
+
         this.updateById(dictForm);
         return R.success();
     }
@@ -106,16 +137,12 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
      * @return
      */
     @Override
-    public R deleteDict(String idsStr) {
-        Assert.isTrue(StrUtil.isNotBlank(idsStr), "删除数据为空");
-        //
-        List<Long> ids = Arrays.asList(idsStr.split(","))
-                .stream()
-                .map(id -> Long.parseLong(id))
-                .collect(Collectors.toList());
+    public R deleteDict(List<String> idsStr) {
+        Assert.isTrue(CollUtil.isNotEmpty(idsStr), "删除数据为空");
+
 
         // 删除字典数据项
-        boolean result = this.removeByIds(ids);
+        boolean result = this.removeByIds(idsStr);
         return R.success();
     }
 
@@ -130,7 +157,6 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
         // 数据字典项
         List<Dict> dictList = this.list(new LambdaQueryWrapper<Dict>()
                 .eq(Dict::getTypeCode, typeCode)
-                .select(Dict::getValue, Dict::getName)
         );
         return R.success(dictList);
     }
