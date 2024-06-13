@@ -1,10 +1,11 @@
 package cc.flyflow.web.controller;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.DictType;
 import cc.flyflow.biz.local.service.ILocalDictTypeService;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.common.dto.third.DictTypeDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,8 +28,8 @@ public class DictTypeController {
      * @return
      */
     @PostMapping("pageList")
-    public R<PageResultDto<DictType>> getDictTypePage(@RequestBody DictTypeQueryVO queryParams) {
-        return localDictTypeService.getDictTypePage(queryParams);
+    public R<List<DictTypeDto>> getDictTypePage(@RequestBody DictTypeQueryVO queryParams) {
+        return R.success(ApiStrategyFactory.getStrategy().queryDictTypeList(queryParams.getKeywords()));
     }
 
 
@@ -44,17 +45,6 @@ public class DictTypeController {
         return localDictTypeService.saveDictType(dictTypeForm);
     }
 
-    /**
-     * 修改字典类型
-     *
-     * @param dictTypeForm 字典类型表单
-     * @return
-     */
-    @SaCheckPermission({"sys:dict_type:edit"})
-    @PutMapping("update")
-    public R update(@RequestBody DictType dictTypeForm) {
-        return localDictTypeService.updateDictType(dictTypeForm);
-    }
 
     /**
      * 删除字典类型

@@ -310,6 +310,29 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 查询字典类型
+     *
+     * @param keywords 关键字
+     * @return
+     */
+    @Override
+    public List<DictTypeDto> queryDictTypeList(String keywords) {
+        return Collections.emptyList();
+    }
+
+    /**
+     * 查询字典
+     *
+     * @param keywords 关键字
+     * @param typeCode 字典类型编码
+     * @return
+     */
+    @Override
+    public List<DictDto> queryDictList(String keywords, String typeCode) {
+        return Collections.emptyList();
+    }
+
+    /**
      * 分页查询租户列表
      *
      * @param pageDto

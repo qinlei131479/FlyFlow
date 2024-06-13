@@ -1,11 +1,10 @@
 package cc.flyflow.web.controller;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Dict;
 import cc.flyflow.biz.local.service.ILocalDictService;
-import cc.flyflow.biz.local.service.ILocalDictTypeService;
-import cc.flyflow.biz.vo.DictQueryVO;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.common.dto.third.DictDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,24 +16,11 @@ import java.util.List;
 @RequestMapping(value = {"dict"})
 public class DictController {
 
-    @Resource
-    private ILocalDictTypeService localDictTypeService;
-
 
     @Resource
     private ILocalDictService localDictService;
 
 
-    /**
-     * 字典类型分页列表
-     *
-     * @param queryParams 分页查询对象
-     * @return
-     */
-    @PostMapping("pageList")
-    public R<PageResultDto<Dict>> getDictTypePage(@RequestBody DictQueryVO queryParams) {
-        return localDictService.getDictPage(queryParams);
-    }
 
 
     /**
@@ -49,17 +35,7 @@ public class DictController {
         return localDictService.saveDict(dictTypeForm);
     }
 
-    /**
-     * 修改字典类型
-     *
-     * @param dictTypeForm 字典类型表单
-     * @return
-     */
-    @SaCheckPermission({"sys:dict:edit"})
-    @PutMapping("update")
-    public R update(@RequestBody Dict dictTypeForm) {
-        return localDictService.updateDict(dictTypeForm);
-    }
+
 
     /**
      * 删除字典类型
@@ -89,7 +65,7 @@ public class DictController {
      * @return
      */
     @GetMapping("listOptions")
-    public R<List<Dict>> listDictOptions(String typeCode) {
-        return localDictService.listDictOptions(typeCode);
+    public R<List<DictDto>> listDictOptions(String typeCode, String keywords) {
+        return R.success(ApiStrategyFactory.getStrategy().queryDictList(keywords,typeCode));
     }
 }

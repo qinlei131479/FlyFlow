@@ -1,0 +1,50 @@
+package cc.flyflow.common.dto.third;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+/**
+ * 字典
+ */
+@Data
+public class DictDto {
+    /**
+     * 字典类型编码
+     */
+    @Schema(description = "字典类型编码")
+    private String typeCode;
+
+    /**
+     * 字典项名称
+     */
+    @Schema(description = "字典项名称")
+    private String name;
+
+
+    /**
+     * 字典项值
+     */
+    @Schema(description = "字典项值")
+    private String value;
+
+    /**
+     * 排序
+     */
+    @Schema(description = "排序")
+    private Integer sort;
+
+    /**
+     * 状态(1:正常;0:禁用)
+     */
+    @Schema(description = "状态(1:正常;0:禁用)")
+    private Integer status;
+
+
+
+    /**
+     * 备注
+     */
+    @Schema(description = "备注")
+    private String remark;
+
+}

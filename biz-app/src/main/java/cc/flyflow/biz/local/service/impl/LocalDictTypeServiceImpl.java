@@ -7,14 +7,12 @@ import cc.flyflow.biz.local.service.ILocalDictService;
 import cc.flyflow.biz.local.service.ILocalDictTypeService;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.PageResultDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,13 +35,11 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
      * @return
      */
     @Override
-    public R<PageResultDto<DictType>> getDictTypePage(DictTypeQueryVO queryParams) {
+    public R<List<DictType>> getDictTypePage(DictTypeQueryVO queryParams) {
         // 查询参数
-        int pageNum = queryParams.getPageNum();
-        int pageSize = queryParams.getPageSize();
         String keywords = queryParams.getKeywords();
 
-        Page<DictType> page = this.lambdaQuery().like(StrUtil.isNotBlank(keywords), DictType::getName, keywords)
+        List<DictType> list = this.lambdaQuery().like(StrUtil.isNotBlank(keywords), DictType::getName, keywords)
                 .or()
                 .like(StrUtil.isNotBlank(keywords), DictType::getCode, keywords)
                 .select(
@@ -52,11 +48,10 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
                         DictType::getCode,
                         DictType::getStatus,
                         DictType::getRemark
-                ).page(new Page<>(pageNum, pageSize));
+                ).list();
 
-        PageResultDto<DictType> pageResultDto = new PageResultDto<>(page.getTotal(), page.getRecords());
 
-        return R.success(pageResultDto);
+        return R.success(list);
     }
 
     /**
@@ -111,53 +106,6 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
     }
 
 
-    /**
-     * 修改字典类型
-     *
-     * @param dictTypeForm 字典类型表单
-     * @return
-     */
-    @Transactional
-    @Override
-    public R updateDictType(DictType dictTypeForm) {
-        Long id = dictTypeForm.getId();
-
-        String name = dictTypeForm.getName();
-        String code = dictTypeForm.getCode();
-        Long count = this.lambdaQuery()
-                .eq(DictType::getCode, code)
-                .ne(DictType::getId, id)
-                .count();
-        if (count > 0) {
-            return R.fail("编码已存在");
-        }
-        count = this.lambdaQuery()
-                .eq(DictType::getName, name)
-                .ne(DictType::getId, id)
-                .count();
-        if (count > 0) {
-            return R.fail("名称已存在");
-        }
-
-
-        // 获取字典类型
-        DictType sysDictType = this.getById(id);
-        Assert.isTrue(sysDictType != null, "字典类型不存在");
-        dictTypeForm.setId(id);
-        boolean result = this.updateById(dictTypeForm);
-        if (result) {
-            // 字典类型code变化，同步修改字典项的类型code
-            String oldCode = sysDictType.getCode();
-            String newCode = dictTypeForm.getCode();
-            if (!StrUtil.equals(oldCode, newCode)) {
-                dictItemService.update(new LambdaUpdateWrapper<Dict>()
-                        .eq(Dict::getTypeCode, oldCode)
-                        .set(Dict::getTypeCode, newCode)
-                );
-            }
-        }
-        return R.success();
-    }
 
     /**
      * 删除字典类型

@@ -222,6 +222,21 @@ public interface ApiStrategy {
     List<TenantDto> queryUserTenantListByPhone(String phone);
 
     /**
+     * 查询字典类型
+     * @param keywords 关键字
+     * @return
+     */
+    List<DictTypeDto> queryDictTypeList(String keywords);
+
+    /**
+     * 查询字典
+     * @param keywords 关键字
+     * @param typeCode 字典类型编码
+     * @return
+     */
+    List<DictDto> queryDictList(String keywords,String typeCode);
+
+    /**
      * 分页查询租户列表
      * @param pageDto
      * @return

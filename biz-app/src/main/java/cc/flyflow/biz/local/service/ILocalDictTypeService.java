@@ -3,7 +3,6 @@ package cc.flyflow.biz.local.service;
 import cc.flyflow.biz.entity.DictType;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.PageResultDto;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
@@ -18,7 +17,7 @@ public interface ILocalDictTypeService extends IService<DictType> {
      * @param queryParams 分页查询对象
      * @return
      */
-    R<PageResultDto<DictType>> getDictTypePage(DictTypeQueryVO queryParams);
+    R<List<DictType>> getDictTypePage(DictTypeQueryVO queryParams);
 
 
     /**
@@ -39,13 +38,6 @@ public interface ILocalDictTypeService extends IService<DictType> {
     R saveDictType(DictType dictTypeForm);
 
 
-    /**
-     * 修改字典类型
-     *
-     * @param dictTypeForm 字典类型表单
-     * @return
-     */
-    R updateDictType( DictType dictTypeForm);
 
     /**
      * 删除字典类型
