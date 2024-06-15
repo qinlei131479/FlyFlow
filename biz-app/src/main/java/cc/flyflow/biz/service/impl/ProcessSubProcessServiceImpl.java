@@ -2,7 +2,7 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.entity.ProcessSubProcess;
 import cc.flyflow.biz.mapper.ProcessSubProcessMapper;
-import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessSubProcessService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import java.util.List;
  * @since 2023-07-11
  */
 @Service
-public class ProcessSubProcessServiceImpl extends ServiceImpl<ProcessSubProcessMapper, ProcessSubProcess> implements IProcessSubProcessService , IClearService {
+public class ProcessSubProcessServiceImpl extends ServiceImpl<ProcessSubProcessMapper, ProcessSubProcess> implements IProcessSubProcessService , IProcessClearService {
 
     /**
      * 清理数据
@@ -29,7 +29,7 @@ public class ProcessSubProcessServiceImpl extends ServiceImpl<ProcessSubProcessM
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
 
 
         this.lambdaUpdate()

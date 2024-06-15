@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> implements IProcessService, IClearService {
+public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> implements IProcessService, IProcessClearService {
     @Resource
     private IProcessStarterService processStarterService;
     @Resource
@@ -451,7 +451,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * @return 操作结果
      */
     @Override
-    public R update(String flowId, String type, Long groupId) {
+    public R update(String flowId, String type, String groupId) {
         Process process = new Process();
         process.setFlowId(flowId);
         process.setStop("stop".equals(type));
@@ -515,7 +515,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
 
         this.lambdaUpdate()
                 .eq(Process::getUniqueId, uniqueId)

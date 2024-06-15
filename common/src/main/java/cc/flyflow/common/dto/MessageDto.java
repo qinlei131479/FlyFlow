@@ -23,6 +23,6 @@ public class MessageDto extends PageDto{
      */
 
     @Schema(description = "id")
-    private Long id;
+    private String id;
 
 }

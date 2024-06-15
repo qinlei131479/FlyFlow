@@ -29,13 +29,7 @@ public class Post extends BaseEntity {
     @TableField("`name`")
     private String name;
 
-    /**
-     * 创建人
-     */
 
-    @Schema(description = "创建人")
-    @TableField("`user_id`")
-    private Long userId;
     /**
      * 唯一编码
      */

@@ -74,7 +74,7 @@ public class RoleController {
      */
     @SaCheckPermission({"sys:role:perm"})
     @GetMapping("getRoleMenuIds")
-   public R<List<Long>> getRoleMenuIds(String roleId){
+   public R<List<String>> getRoleMenuIds(String roleId){
         return roleMenuService.getRoleMenuIds(roleId);
     }
 
@@ -99,7 +99,7 @@ public class RoleController {
      * @return
      */
     @GetMapping("getDetail")
-    public Object getDetail(long id){
+    public Object getDetail(String id){
         return localRoleService.getById(id);
     }
 

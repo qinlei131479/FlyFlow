@@ -26,7 +26,7 @@ public class UserDtoExtension extends UserDto {
 
     private String verifyCodeKey;
 
-    private List<Long> roleIds;
+    private List<String> roleIds;
 
 
 }

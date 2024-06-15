@@ -36,7 +36,7 @@ public class User  extends BaseEntity {
      * 直属领导id
      */
     @TableField("`parent_id`")
-    private Long parentId;
+    private String parentId;
 
     /**
      * 拼音, 首字母缩写

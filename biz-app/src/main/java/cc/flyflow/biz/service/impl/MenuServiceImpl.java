@@ -7,7 +7,7 @@ import cc.flyflow.biz.entity.Menu;
 import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.biz.mapper.MenuMapper;
 import cc.flyflow.biz.service.IMenuService;
-import cc.flyflow.biz.service.IRoleMenuService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.biz.vo.RouteVO;
 import cc.flyflow.common.constants.StatusEnum;
@@ -23,7 +23,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -38,10 +37,14 @@ import java.util.stream.Collectors;
  * @since 2023-06-10
  */
 @Service
-public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implements IMenuService {
-    @Resource
-    private IRoleMenuService roleMenuService;
-
+public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implements IMenuService, ITenantClearService {
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
     @PostConstruct
     public void init() {
 
@@ -93,11 +96,11 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
 
         List<RouteBO> tempMenuList = this.selectJoinList(RouteBO.class,lambdaQueryWrapper);
 
-        List<Long> collect = tempMenuList.stream().map(RouteBO::getId).distinct().collect(Collectors.toList());
+        List<String> collect = tempMenuList.stream().map(RouteBO::getId).distinct().collect(Collectors.toList());
 
         List<RouteBO> menuList=new ArrayList<>();
-        for (Long aLong : collect) {
-            List<RouteBO> collect1 = tempMenuList.stream().filter(w -> w.getId().longValue() == aLong).collect(Collectors.toList());
+        for (String aLong : collect) {
+            List<RouteBO> collect1 = tempMenuList.stream().filter(w -> w.getId().equals(aLong)).collect(Collectors.toList());
             RouteBO routeBO = collect1.get(0);
             List<String> collect2 = collect1.stream().map(RouteBO::getRoleId).collect(Collectors.toList());
             routeBO.setRoles(collect2);
@@ -144,18 +147,18 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
                 .orderByAsc(Menu::getSort)
         );
 
-        Set<Long> parentIds = menus.stream()
+        Set<String> parentIds = menus.stream()
                 .map(Menu::getParentId)
                 .collect(Collectors.toSet());
 
-        Set<Long> menuIds = menus.stream()
+        Set<String> menuIds = menus.stream()
                 .map(Menu::getId)
                 .collect(Collectors.toSet());
 
-        List<Long> rootIds = CollectionUtil.subtractToList(parentIds, menuIds); // 求差集，得到 parentIds 中 menuIds 没有的元素
+        List<String> rootIds = CollectionUtil.subtractToList(parentIds, menuIds); // 求差集，得到 parentIds 中 menuIds 没有的元素
 
         List<MenuVO> list = new ArrayList<>();
-        for (Long rootId : rootIds) {
+        for (String rootId : rootIds) {
             list.addAll(recurMenus(rootId, menus)); // 递归
         }
         return R.success(list);
@@ -169,7 +172,7 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
      * @param menuList 菜单列表
      * @return
      */
-    private List<MenuVO> recurMenus(Long parentId, List<Menu> menuList) {
+    private List<MenuVO> recurMenus(String parentId, List<Menu> menuList) {
         return CollectionUtil.emptyIfNull(menuList)
                 .stream()
                 .filter(menu -> menu.getParentId().equals(parentId))
@@ -187,7 +190,7 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
      * @param menuList 菜单列表
      * @return
      */
-    private List<RouteVO> recurRoutes(Long parentId, List<RouteBO> menuList) {
+    private List<RouteVO> recurRoutes(String parentId, List<RouteBO> menuList) {
         return CollectionUtil.emptyIfNull(menuList).stream()
                 .filter(menu -> menu.getParentId().equals(parentId))
                 .map(menu -> {

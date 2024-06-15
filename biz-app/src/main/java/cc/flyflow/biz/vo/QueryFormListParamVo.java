@@ -53,7 +53,7 @@ public class QueryFormListParamVo {
      */
 
     @Schema(description = "抄送id")
-    private Long ccId;
+    private String ccId;
     /**
      * 表单唯一id
      */

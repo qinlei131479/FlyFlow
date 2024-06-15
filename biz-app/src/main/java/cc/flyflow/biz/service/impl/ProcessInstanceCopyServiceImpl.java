@@ -3,7 +3,7 @@ package cc.flyflow.biz.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessInstanceCopy;
 import cc.flyflow.biz.mapper.ProcessInstanceCopyMapper;
-import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceCopyService;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +18,7 @@ import java.util.List;
  * @since 2023-05-20
  */
 @Service
-public class ProcessInstanceCopyServiceImpl extends ServiceImpl<ProcessInstanceCopyMapper, ProcessInstanceCopy> implements IProcessInstanceCopyService, IClearService {
+public class ProcessInstanceCopyServiceImpl extends ServiceImpl<ProcessInstanceCopyMapper, ProcessInstanceCopy> implements IProcessInstanceCopyService, IProcessClearService {
 
 
     /**
@@ -30,7 +30,7 @@ public class ProcessInstanceCopyServiceImpl extends ServiceImpl<ProcessInstanceC
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
 
         this.lambdaUpdate()
                 .in(ProcessInstanceCopy::getFlowId, flowIdList)

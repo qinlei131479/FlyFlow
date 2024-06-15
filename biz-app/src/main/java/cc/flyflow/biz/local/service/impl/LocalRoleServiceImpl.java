@@ -5,8 +5,7 @@ import cc.flyflow.biz.entity.UserRole;
 import cc.flyflow.biz.local.mapper.RoleMapper;
 import cc.flyflow.biz.local.service.ILocalRoleService;
 import cc.flyflow.biz.local.service.ILocalUserRoleService;
-import cc.flyflow.biz.service.IRoleMenuService;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.RoleDto;
 import cc.flyflow.common.utils.TenantUtil;
@@ -27,14 +26,17 @@ import javax.annotation.Resource;
  * @since 2023-06-08
  */
 @Service
-public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements ILocalRoleService {
+public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements ILocalRoleService, ITenantClearService {
     @Resource
     private ILocalUserRoleService userRoleService;
 
-    @Resource
-    private IRoleMenuService roleMenuService;
-
-
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
 
 
 
@@ -66,7 +68,7 @@ public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implemen
         role.setKey(key);
         role.setStatus(roleDto.getStatus());
         role.setTenantId(tenantId);
-        role.setUserId(Long.valueOf(UserUtil.getCurrentUserId()));
+//        role.setUserId((UserUtil.getCurrentUserId()));
         this.save(role);
         return R.success();
     }
@@ -98,7 +100,7 @@ public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implemen
         this.lambdaUpdate()
                 .set(Role::getName, roleDto.getName())
                 .set(Role::getStatus, roleDto.getStatus())
-                .set(Role::getUserId, UserUtil.getCurrentUserId())
+//                .set(Role::getUserId, UserUtil.getCurrentUserId())
                 .eq(Role::getKey, key)
                 .update(new Role());
 

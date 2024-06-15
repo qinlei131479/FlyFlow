@@ -9,9 +9,9 @@ import java.util.List;
 @Data
 public class MenuVO {
 
-    private Long id;
+    private String id;
 
-    private Long parentId;
+    private String parentId;
 
     private String name;
     private String uniqueId;

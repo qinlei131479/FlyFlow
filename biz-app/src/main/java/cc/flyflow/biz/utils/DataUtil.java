@@ -78,11 +78,11 @@ public class DataUtil {
      * @param allMenuList
      * @return 返回包括自己在内的所有子级菜单
      */
-    public static List<MenuTemplate> selectChildrenByMenu(long menuId, List<MenuTemplate> allMenuList) {
+    public static List<MenuTemplate> selectChildrenByMenu(String menuId, List<MenuTemplate> allMenuList) {
         List<MenuTemplate> list = new ArrayList<>();
-        list.add(allMenuList.stream().filter(w -> w.getId().longValue() == menuId).findFirst().get());
+        list.add(allMenuList.stream().filter(w -> w.getId().equals(menuId)).findFirst().get());
 
-        List<MenuTemplate> collect = allMenuList.stream().filter(w -> w.getParentId().longValue() == menuId).collect(Collectors.toList());
+        List<MenuTemplate> collect = allMenuList.stream().filter(w -> w.getParentId().equals(menuId)).collect(Collectors.toList());
         if (CollUtil.isEmpty(collect)) {
             return list;
         }

@@ -36,7 +36,7 @@ import static cc.flyflow.common.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
 @Slf4j
 @Service
 public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessInstanceNodeRecordMapper, ProcessInstanceNodeRecord>
-        implements IProcessInstanceNodeRecordService, IClearService {
+        implements IProcessInstanceNodeRecordService, IProcessClearService {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -241,7 +241,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
 
         this.lambdaUpdate()
                 .in(ProcessInstanceNodeRecord::getFlowId, flowIdList)

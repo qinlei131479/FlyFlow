@@ -100,7 +100,7 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
         Date date = new Date();
         this.strictInsertFill(metaObject, "createTime", Date.class, date);
         this.strictInsertFill(metaObject, "updateTime", Date.class, date);
-        this.strictInsertFill(metaObject, "delFlag", Boolean.class, false);
+        this.strictInsertFill(metaObject, "delFlag", Integer.class, 0);
 
     }
 

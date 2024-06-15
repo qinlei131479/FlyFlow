@@ -4,6 +4,7 @@ import cc.flyflow.biz.entity.Dept;
 import cc.flyflow.biz.entity.DeptUser;
 import cc.flyflow.biz.local.mapper.DeptUserMapper;
 import cc.flyflow.biz.local.service.ILocalDeptUserService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.third.DeptDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -23,7 +24,15 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class LocalDeptUserServiceImpl extends MPJBaseServiceImpl<DeptUserMapper, DeptUser> implements ILocalDeptUserService {
+public class LocalDeptUserServiceImpl extends MPJBaseServiceImpl<DeptUserMapper, DeptUser> implements ILocalDeptUserService, ITenantClearService {
+
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
     /**
      * 查询所有的用户id
      *

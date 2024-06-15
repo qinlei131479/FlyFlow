@@ -2,7 +2,7 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.entity.ProcessInstanceExecution;
 import cc.flyflow.biz.mapper.ProcessInstanceExecutionMapper;
-import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceExecutionService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +19,7 @@ import java.util.List;
 @Service
 @Slf4j
 public class ProcessInstanceExecutionServiceImpl extends ServiceImpl<ProcessInstanceExecutionMapper,
-        ProcessInstanceExecution> implements IProcessInstanceExecutionService, IClearService {
+        ProcessInstanceExecution> implements IProcessInstanceExecutionService, IProcessClearService {
     /**
      * 清理流程数据
      *
@@ -29,7 +29,7 @@ public class ProcessInstanceExecutionServiceImpl extends ServiceImpl<ProcessInst
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
             this.lambdaUpdate().in(ProcessInstanceExecution::getFlowId,flowIdList).remove();
     }
 }

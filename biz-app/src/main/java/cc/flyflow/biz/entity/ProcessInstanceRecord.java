@@ -104,7 +104,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
 
     @Schema(description = "组id")
     @TableField("`group_id`")
-    private Long groupId;
+    private String groupId;
 
     /**
      * 组名称

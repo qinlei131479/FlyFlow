@@ -3,7 +3,7 @@ package cc.flyflow.biz.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessMain;
 import cc.flyflow.biz.mapper.ProcessMainMapper;
-import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessMainService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -12,7 +12,7 @@ import java.util.List;
 
 @Service
 @Slf4j
-public class ProcessMainServiceImpl extends ServiceImpl<ProcessMainMapper, ProcessMain> implements IProcessMainService , IClearService {
+public class ProcessMainServiceImpl extends ServiceImpl<ProcessMainMapper, ProcessMain> implements IProcessMainService , IProcessClearService {
     /**
      * 清理数据
      *
@@ -22,7 +22,7 @@ public class ProcessMainServiceImpl extends ServiceImpl<ProcessMainMapper, Proce
      * @param tenantId
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
         this.lambdaUpdate()
                 .eq(ProcessMain::getUniqueId, uniqueId)
                 .eq(ProcessMain::getTenantId, tenantId)

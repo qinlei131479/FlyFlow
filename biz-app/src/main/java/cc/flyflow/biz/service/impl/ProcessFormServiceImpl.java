@@ -3,7 +3,7 @@ package cc.flyflow.biz.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessForm;
 import cc.flyflow.biz.mapper.ProcessFormMapper;
-import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessFormService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ import java.util.List;
 @Service
 @Slf4j
 public class ProcessFormServiceImpl extends ServiceImpl<ProcessFormMapper,ProcessForm> implements IProcessFormService
-        , IClearService {
+        , IProcessClearService {
 
 
     /**
@@ -25,7 +25,7 @@ public class ProcessFormServiceImpl extends ServiceImpl<ProcessFormMapper,Proces
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
         this.lambdaUpdate()
                 .eq(ProcessForm::getUniqueId, uniqueId)
                 .eq(ProcessForm::getTenantId, tenantId)

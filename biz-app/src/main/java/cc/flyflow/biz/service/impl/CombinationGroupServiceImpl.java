@@ -358,15 +358,15 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .eq(Process::getStop, false)
                     .orderByAsc(Process::getSort).list();
 
-            Map<Long, Boolean> existMap = new HashMap<>();
+            Map<String, Boolean> existMap = new HashMap<>();
 
             if (!processList.isEmpty()) {
-                List<Long> idList = processList.stream().map(w -> w.getId()).collect(Collectors.toList());
+                List<String> idList = processList.stream().map(BaseEntity::getId).collect(Collectors.toList());
                 //查询发起人集合
                 List<ProcessStarter> processStarterList = processStarterService.lambdaQuery()
                         .eq(ProcessStarter::getTenantId, TenantUtil.get())
                         .in(ProcessStarter::getProcessId, idList).list();
-                Map<Long, List<ProcessStarter>> groupmap = processStarterList.stream().collect(Collectors.groupingBy(ProcessStarter::getProcessId));
+                Map<String, List<ProcessStarter>> groupmap = processStarterList.stream().collect(Collectors.groupingBy(ProcessStarter::getProcessId));
 
                 for (Process process : processList) {
                     List<ProcessStarter> processStarters = groupmap.get(process.getId());
@@ -506,11 +506,11 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             return R.fail(StrUtil.format("当前流程是流程【{}】的子流程，删除之后流程【{}】无法正常运行，请先修改",byFlowId.getName(),byFlowId.getName()));
         }
 
-        List<Long> processIdList = processList.stream().map(BaseEntity::getId).collect(Collectors.toList());
+        List<String> processIdList = processList.stream().map(Process::getId).collect(Collectors.toList());
 
 
-        Map<String, IClearService> serviceMap = SpringUtil.getBeansOfType(IClearService.class);
-        for (Map.Entry<String, IClearService> entry : serviceMap.entrySet()) {
+        Map<String, IProcessClearService> serviceMap = SpringUtil.getBeansOfType(IProcessClearService.class);
+        for (Map.Entry<String, IProcessClearService> entry : serviceMap.entrySet()) {
             entry.getValue().clearProcess(uniqueId, flowIdList, processIdList, tenantId);
         }
 

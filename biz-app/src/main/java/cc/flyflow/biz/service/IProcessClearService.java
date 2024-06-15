@@ -2,7 +2,7 @@ package cc.flyflow.biz.service;
 
 import java.util.List;
 
-public interface IClearService {
+public interface IProcessClearService {
     /**
      * 清理流程数据
      *
@@ -11,6 +11,6 @@ public interface IClearService {
      * @param processIdList process表的注解id集合
      * @param tenantId 租户id
      */
-    void clearProcess(String uniqueId, List<String>flowIdList, List<Long> processIdList, String tenantId);
+    void clearProcess(String uniqueId, List<String>flowIdList, List<String> processIdList, String tenantId);
 
 }

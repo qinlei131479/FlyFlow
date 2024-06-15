@@ -152,7 +152,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      * @return
      */
     @Override
-    public R delete(long id) {
+    public R delete(String id) {
         this.removeById(id);
         return R.success();
     }

@@ -91,10 +91,11 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
     public R save(TenantDto tenantDto) {
         String tenantId = IdUtil.fastSimpleUUID();
 
+
         //创建部门
         DeptVO deptVO = new DeptVO();
         deptVO.setName(tenantDto.getName());
-        deptVO.setParentId(Long.valueOf(ApiStrategyFactory.getStrategy().getDeptRootId()));
+        deptVO.setParentId(ApiStrategyFactory.getStrategy().getDeptRootId());
         deptVO.setStatus(StatusEnum.ENABLE.getValue());
         deptVO.setTenantId(tenantId);
         deptService.create(deptVO);

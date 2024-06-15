@@ -21,7 +21,7 @@ public interface IRoleMenuService extends MPJBaseService<RoleMenu> {
      * @param roleId 角色ID
      * @return 菜单ID集合(包括按钮权限ID)
      */
-    R<List<Long>> getRoleMenuIds(String roleId);
+    R<List<String>> getRoleMenuIds(String roleId);
 
     /**
      * 修改角色的资源权限

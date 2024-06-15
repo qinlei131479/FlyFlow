@@ -5,6 +5,7 @@ import cc.flyflow.biz.entity.UserPost;
 import cc.flyflow.biz.local.mapper.PostMapper;
 import cc.flyflow.biz.local.service.ILocalPostService;
 import cc.flyflow.biz.local.service.ILocalUserPostService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PostDto;
@@ -25,14 +26,20 @@ import javax.annotation.Resource;
  * @since 2023-06-08
  */
 @Service
-public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implements ILocalPostService {
+public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implements ILocalPostService, ITenantClearService {
     @Resource
     private ILocalUserPostService userPostService;
 
 
 
 
-
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
 
 
 
@@ -60,7 +67,6 @@ public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implemen
         post.setName(name);
         post.setKey(key);
         post.setStatus(postDto.getStatus());
-        post.setUserId(Long.valueOf(UserUtil.getCurrentUserId()));
         this.save(post);
         return R.success();
     }
@@ -92,7 +98,6 @@ public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implemen
         this.lambdaUpdate()
                 .set(Post::getName, postDto.getName())
                 .set(Post::getStatus, postDto.getStatus())
-                .set(Post::getUserId, UserUtil.getCurrentUserId())
                 .eq(Post::getKey, key)
                 .update(new Post());
 

@@ -24,7 +24,7 @@ public class FormGroupVo {
      */
 
     @Schema(description = "id")
-    private Long id;
+    private String id;
     /**
      * 名字
      */

@@ -109,11 +109,11 @@ public class FormServiceImpl implements IFormService {
         String processInstanceId = taskDto.getProcessInstanceId();
         String flowId = taskDto.getFlowId();
         String taskId = taskDto.getTaskId();
-        Long ccId = taskDto.getCcId();
+        String ccId = taskDto.getCcId();
 
         List<FormItemVO> formItemVOList = new ArrayList<>();
 
-        if (ccId != null) {
+        if (StrUtil.isNotBlank(ccId)) {
             formItemVOList.addAll(getCCFormList(ccId));
 
         } else if (StrUtil.isAllBlank(processInstanceId, taskId) || StrUtil.equals(taskDto.getFrom(), "start")) {
@@ -148,7 +148,7 @@ public class FormServiceImpl implements IFormService {
         String flowId = taskDto.getFlowId();
         String taskId = taskDto.getTaskId();
         String processInstanceId = taskDto.getProcessInstanceId();
-        Long ccId = taskDto.getCcId();
+        String ccId = taskDto.getCcId();
 
         TaskResultDto taskResultDto = null;
         if (StrUtil.isNotBlank(taskId)) {
@@ -157,7 +157,7 @@ public class FormServiceImpl implements IFormService {
         }
 
         if (StrUtil.isBlank(flowId)) {
-            if (null != (ccId)) {
+            if (StrUtil.isNotBlank(ccId)) {
                 ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
                 flowId = processCopy.getFlowId();
                 processInstanceId = processCopy.getProcessInstanceId();
@@ -292,7 +292,7 @@ public class FormServiceImpl implements IFormService {
         String flowId = queryFormListParamVo.getFlowId();
         String processInstanceId = queryFormListParamVo.getProcessInstanceId();
         String taskId = queryFormListParamVo.getTaskId();
-        Long ccId = queryFormListParamVo.getCcId();
+        String ccId = queryFormListParamVo.getCcId();
         String userId = UserUtil.getCurrentUserId();
 
         if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
@@ -306,7 +306,7 @@ public class FormServiceImpl implements IFormService {
             return R.fail("流程不存在");
         }
         List<FormItemVO> formItemVOList = queryFormListParamVo.getFormItemVOList();
-        if (ccId != null || (StrUtil.isBlank(taskId) && StrUtil.isNotBlank(processInstanceId))) {
+        if (StrUtil.isNotBlank(ccId) || (StrUtil.isBlank(taskId) && StrUtil.isNotBlank(processInstanceId))) {
             //抄送页面 或者不是任务页面
             return R.success(Dict.create().set("afterFormIndex", -1).set("formList", formItemVOList));
 
@@ -440,7 +440,7 @@ public class FormServiceImpl implements IFormService {
 
     }
 
-    private List<FormItemVO> getCCFormList(long ccId) {
+    private List<FormItemVO> getCCFormList(String ccId) {
 
         ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
         String processInstanceId = processCopy.getProcessInstanceId();

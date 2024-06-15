@@ -28,7 +28,7 @@ public class Dept  extends BaseEntity {
      * 上级部门id
      */
     @TableField("`parent_id`")
-    private Long parentId;
+    private String parentId;
 
 
 

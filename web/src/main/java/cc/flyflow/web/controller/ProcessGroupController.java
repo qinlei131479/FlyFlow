@@ -114,7 +114,7 @@ public class ProcessGroupController {
     @Parameter(name = "id", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "删除分组", description = "删除分组")
     @DeleteMapping("delete/{id}")
-    public R delete(@PathVariable long id){
+    public R delete(@PathVariable String id){
         return processGroupService.delete(id);
     }
 }

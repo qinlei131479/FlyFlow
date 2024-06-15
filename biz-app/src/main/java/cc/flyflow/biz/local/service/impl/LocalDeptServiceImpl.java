@@ -6,6 +6,7 @@ import cc.flyflow.biz.entity.DeptLeader;
 import cc.flyflow.biz.local.mapper.DeptMapper;
 import cc.flyflow.biz.local.service.ILocalDeptLeaderService;
 import cc.flyflow.biz.local.service.ILocalDeptService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.dto.R;
@@ -27,11 +28,17 @@ import java.util.List;
  * @since 2023-05-05
  */
 @Service
-public class LocalDeptServiceImpl extends MPJBaseServiceImpl<DeptMapper, Dept> implements ILocalDeptService {
+public class LocalDeptServiceImpl extends MPJBaseServiceImpl<DeptMapper, Dept> implements ILocalDeptService , ITenantClearService {
 
     @Resource
     private ILocalDeptLeaderService deptLeaderService;
-
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
     /**
      * 创建部门
      *
@@ -40,7 +47,7 @@ public class LocalDeptServiceImpl extends MPJBaseServiceImpl<DeptMapper, Dept> i
      */
     @Transactional
     @Override
-    public R<Long> create(DeptVO deptVO) {
+    public R<String> create(DeptVO deptVO) {
 
         this.save(deptVO);
         List<NodeUser> leaderUser = deptVO.getLeaderUser();

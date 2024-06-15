@@ -1,7 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.constants.MenuTypeEnum;
-import cc.flyflow.biz.entity.BaseEntity;
 import cc.flyflow.biz.entity.Menu;
 import cc.flyflow.biz.entity.MenuTemplate;
 import cc.flyflow.biz.entity.RoleMenu;
@@ -17,7 +16,6 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -70,18 +68,18 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                 .orderByAsc(MenuTemplate::getCreateTime)
         );
 
-        Set<Long> parentIds = menus.stream()
+        Set<String> parentIds = menus.stream()
                 .map(MenuTemplate::getParentId)
                 .collect(Collectors.toSet());
 
-        Set<Long> menuIds = menus.stream()
+        Set<String> menuIds = menus.stream()
                 .map(MenuTemplate::getId)
                 .collect(Collectors.toSet());
 
-        List<Long> rootIds = CollectionUtil.subtractToList(parentIds, menuIds); // 求差集，得到 parentIds 中 menuIds 没有的元素
+        List<String> rootIds = CollectionUtil.subtractToList(parentIds, menuIds); // 求差集，得到 parentIds 中 menuIds 没有的元素
 
         List<MenuVO> list = new ArrayList<>();
-        for (Long rootId : rootIds) {
+        for (String rootId : rootIds) {
             list.addAll(recurMenus(rootId, menus)); // 递归
         }
         return R.success(list);
@@ -93,7 +91,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
      * @param menuList 菜单列表
      * @return
      */
-    private List<MenuVO> recurMenus(Long parentId, List<MenuTemplate> menuList) {
+    private List<MenuVO> recurMenus(String parentId, List<MenuTemplate> menuList) {
         return CollectionUtil.emptyIfNull(menuList)
                 .stream()
                 .filter(menu -> menu.getParentId().equals(parentId))
@@ -129,7 +127,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                             MenuTemplate::getTenant, true)
                     .list();
 
-            Map<Long,Long> menuIdMapping=new HashMap<>();
+            Map<String,String> menuIdMapping=new HashMap<>();
             for (MenuTemplate menuTemplate : list) {
 
                 Menu menu =
@@ -143,7 +141,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
 
                 Long id = DefaultIdentifierGenerator.getInstance().nextId(new Menu());
 
-                menuIdMapping.put(menuTemplate.getId(),id);
+                menuIdMapping.put(menuTemplate.getId(), String.valueOf(id));
 
 
             }
@@ -157,7 +155,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
 
                     menu.setTenantId(tenantId);
                     menu.setId(menuIdMapping.get(menuTemplate.getId()));
-                    if(menu.getParentId()!=0) {
+                    if(!menu.getParentId().equals("0")) {
                         menu.setParentId(menuIdMapping.get(menu.getParentId()));
                     }
                     menu.setId(oriMenu.getId());
@@ -169,7 +167,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                 Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
                 menu.setTenantId(tenantId);
                 menu.setId(menuIdMapping.get(menuTemplate.getId()));
-                if(menu.getParentId()!=0) {
+                if(!menu.getParentId().equals("0")) {
                     menu.setParentId(menuIdMapping.get(menu.getParentId()));
                 }
 
@@ -230,7 +228,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
         MenuTemplate menu = BeanUtil.copyProperties(menuVO, MenuTemplate.class, "type");
         menu.setType(menuVO.getType().getValue());
         if(menu.getType()==MenuTypeEnum.CATALOG.getValue().intValue()){
-            if (NumberUtil.equals(menu.getParentId(), 0) && !menu.getPath().startsWith("/")) {
+            if (StrUtil.equals(menu.getParentId(), "0") && !menu.getPath().startsWith("/")) {
                 menu.setPath("/" + menu.getPath()); // 一级目录需以 / 开头
             }
             menu.setComponent("Layout");
@@ -254,14 +252,14 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
     @Override
     public R edit(MenuVO menuVO) {
 
-        if(menuVO.getId().longValue()==menuVO.getParentId()){
+        if(menuVO.getId().equals(menuVO.getParentId())){
             return R.fail("不能修改上级为自己");
         }
 
         List<MenuTemplate> menuList = DataUtil.selectChildrenByMenu(menuVO.getId(), this.list());
 
 
-        boolean match = menuList.stream().anyMatch(w -> w.getId().longValue() == menuVO.getParentId());
+        boolean match = menuList.stream().anyMatch(w -> w.getId().equals( menuVO.getParentId()));
         if(match){
             return R.fail("上级菜单不能为自己的子级菜单");
 
@@ -315,7 +313,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
         List<MenuTemplate> menuList = DataUtil.selectChildrenByMenu(menuVO.getId(), this.list());
 
 
-        Set<Long> menuIdSet = menuList.stream().map(BaseEntity::getId).collect(Collectors.toSet());
+        Set<String> menuIdSet = menuList.stream().map(MenuTemplate::getId).collect(Collectors.toSet());
         this.removeBatchByIds(menuIdSet);
 
 //        LambdaQueryWrapper<RoleMenu> queryWrapper = new LambdaQueryWrapper<>();

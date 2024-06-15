@@ -66,7 +66,7 @@ public class ProcessInstanceCopy extends BaseEntity {
      * 分组id
      */
     @TableField("`group_id`")
-    private Long groupId;
+    private String groupId;
 
     /**
      * 分组名称

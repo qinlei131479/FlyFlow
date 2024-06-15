@@ -4,7 +4,7 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.entity.ProcessInstanceUserCopy;
 import cc.flyflow.biz.mapper.ProcessInstanceUserCopyMapper;
-import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.service.IProcessInstanceUserCopyService;
 import cc.flyflow.biz.service.IProcessService;
@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class ProcessInstanceUserCopyServiceImpl extends MPJBaseServiceImpl<ProcessInstanceUserCopyMapper,
-        ProcessInstanceUserCopy> implements IProcessInstanceUserCopyService, IClearService {
+        ProcessInstanceUserCopy> implements IProcessInstanceUserCopyService, IProcessClearService {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -119,7 +119,7 @@ public class ProcessInstanceUserCopyServiceImpl extends MPJBaseServiceImpl<Proce
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
 
 
         this.lambdaUpdate()

@@ -4,6 +4,7 @@ import cc.flyflow.biz.entity.Menu;
 import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.biz.mapper.RoleMenuMapper;
 import cc.flyflow.biz.service.IRoleMenuService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -23,9 +24,15 @@ import java.util.stream.Collectors;
  * @since 2023-06-10
  */
 @Service
-public class RoleMenuServiceImpl extends MPJBaseServiceImpl<RoleMenuMapper, RoleMenu> implements IRoleMenuService {
+public class RoleMenuServiceImpl extends MPJBaseServiceImpl<RoleMenuMapper, RoleMenu> implements IRoleMenuService, ITenantClearService {
 
-
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
     /**
      * 获取角色的菜单ID集合
      *
@@ -33,13 +40,13 @@ public class RoleMenuServiceImpl extends MPJBaseServiceImpl<RoleMenuMapper, Role
      * @return 菜单ID集合(包括按钮权限ID)
      */
     @Override
-    public R<List<Long>> getRoleMenuIds(String roleId) {
+    public R<List<String>> getRoleMenuIds(String roleId) {
 
         MPJLambdaWrapper<RoleMenu> lambdaWrapper = new MPJLambdaWrapper<>();
         lambdaWrapper.select(Menu::getId)
                 .innerJoin(Menu.class, Menu::getUniqueId, RoleMenu::getMenuId)
                 .eq(RoleMenu::getRoleId, roleId);
-        List<Long> longList = this.selectJoinList(Long.class, lambdaWrapper);
+        List<String> longList = this.selectJoinList(String.class, lambdaWrapper);
 
         return R.success(longList);
     }

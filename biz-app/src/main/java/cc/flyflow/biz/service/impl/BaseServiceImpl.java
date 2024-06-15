@@ -352,10 +352,10 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R<TaskHeaderShowResultVO> queryHeaderShow(QueryFormListParamVo nodeFormatParamVo) {
         String taskId = nodeFormatParamVo.getTaskId();
-        Long ccId = nodeFormatParamVo.getCcId();
+        String ccId = nodeFormatParamVo.getCcId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
 
-        if (ccId != null) {
+        if (StrUtil.isNotBlank(ccId)) {
 
             ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
             processInstanceId = processCopy.getProcessInstanceId();

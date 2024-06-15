@@ -8,7 +8,7 @@ import org.springframework.cache.annotation.EnableCaching;
 
 @Slf4j
 @MapperScan(basePackages = {"cc.flyflow.biz.mapper","cc.flyflow.biz.local.mapper"})
-@SpringBootApplication(scanBasePackages = {"cc.flyflow"})
+@SpringBootApplication(scanBasePackages = {"cc.flyflow.biz","cc.flyflow.core","cc.flyflow.web"})
 @EnableCaching
 public class WebApp {
     public static void main(String[] args) {

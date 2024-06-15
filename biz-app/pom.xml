@@ -23,6 +23,11 @@
     <dependencies>
 
 
+        <dependency>
+            <groupId>cc.flyflow</groupId>
+            <artifactId>flyflow-dingtalk-starter</artifactId>
+            <version>1.0.12</version>
+        </dependency>
 <!--为了支持jdk17 如果使用jdk17 请引入-->
 <!--        <dependency>-->
 <!--            <groupId>org.openjdk.nashorn</groupId>-->

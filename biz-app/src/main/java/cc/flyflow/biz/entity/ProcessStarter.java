@@ -35,7 +35,7 @@ public class ProcessStarter  extends BaseEntity {
      * 流程表id
      */
     @TableField("`process_id`")
-    private Long processId;
+    private String processId;
 
     /**
      * 流程id

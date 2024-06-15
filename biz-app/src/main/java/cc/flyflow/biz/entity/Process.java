@@ -69,7 +69,7 @@ public class Process  extends BaseEntity {
     @Schema(description = "分组ID", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(groups = {ValidGroup.Crud.Create.class},message = "请设置分组")
     @TableField("`group_id`")
-    private Long groupId;
+    private String groupId;
 
     /**
      * 表单设置内容

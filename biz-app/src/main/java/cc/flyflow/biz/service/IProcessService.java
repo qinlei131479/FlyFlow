@@ -74,7 +74,7 @@ public interface IProcessService extends IService<Process> {
      * @param type       类型 stop using delete
      * @return 操作结果
      */
-    R update(String flowId, String type, Long groupId);
+    R update(String flowId, String type, String groupId);
 
 
 

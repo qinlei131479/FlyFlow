@@ -434,7 +434,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public Map<String, String> queryUserFieldData(String userId) {
         List<UserFieldData> userFieldDataList = userFieldDataService.lambdaQuery().eq(UserFieldData::getUserId, userId).list();
-        Map<String, String> collect = userFieldDataList.stream().collect(Collectors.toMap(w -> w.getKey(), w -> w.getData()));
+        Map<String, String> collect = userFieldDataList.stream().collect(Collectors.toMap(UserFieldData::getKey, UserFieldData::getData));
         return collect;
     }
 

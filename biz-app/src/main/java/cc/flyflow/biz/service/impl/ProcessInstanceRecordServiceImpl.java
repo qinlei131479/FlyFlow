@@ -2,7 +2,7 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceRecordMapper;
-import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import java.util.List;
  * @since 2023-05-07
  */
 @Service
-public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService, IClearService {
+public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService, IProcessClearService {
     /**
      * 根据流程实例id查询流程记录
      *
@@ -39,7 +39,7 @@ public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<Process
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
 
 
 

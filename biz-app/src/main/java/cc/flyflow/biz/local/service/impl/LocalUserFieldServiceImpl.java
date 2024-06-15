@@ -1,19 +1,20 @@
 package cc.flyflow.biz.local.service.impl;
 
-import cc.flyflow.common.dto.R;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.UserField;
 import cc.flyflow.biz.entity.UserFieldData;
 import cc.flyflow.biz.local.mapper.UserFieldMapper;
 import cc.flyflow.biz.local.service.ILocalUserFieldDataService;
 import cc.flyflow.biz.local.service.ILocalUserFieldService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.vo.UserFieldParamVO;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.UserFieldDto;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -28,11 +29,17 @@ import java.util.List;
  * @since 2023-05-17
  */
 @Service
-public class LocalUserFieldServiceImpl extends ServiceImpl<UserFieldMapper, UserField> implements ILocalUserFieldService {
+public class LocalUserFieldServiceImpl extends ServiceImpl<UserFieldMapper, UserField> implements ILocalUserFieldService , ITenantClearService {
 
     @Resource
     private ILocalUserFieldDataService userFieldDataService;
-
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
     /**
      * 保存变量
      *

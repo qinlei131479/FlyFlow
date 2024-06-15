@@ -5,7 +5,7 @@ public interface SystemConstants {
     /**
      * 根节点ID
      */
-    Long ROOT_NODE_ID = 0L;
+    String ROOT_NODE_ID ="0";
 
     /**
      * 系统版本号 redis key

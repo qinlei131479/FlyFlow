@@ -7,7 +7,7 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceOperRecordMapper;
-import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceOperRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.utils.CoreHttpUtil;
@@ -34,7 +34,7 @@ import java.util.List;
 @Service
 @Slf4j
 public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessInstanceOperRecordMapper, ProcessInstanceOperRecord>
-        implements IProcessInstanceOperRecordService , IClearService {
+        implements IProcessInstanceOperRecordService , IProcessClearService {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -169,7 +169,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
 
         this.lambdaUpdate()
                 .in(ProcessInstanceOperRecord::getFlowId, flowIdList)

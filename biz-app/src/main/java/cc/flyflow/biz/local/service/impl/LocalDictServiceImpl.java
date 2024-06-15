@@ -3,6 +3,7 @@ package cc.flyflow.biz.local.service.impl;
 import cc.flyflow.biz.entity.Dict;
 import cc.flyflow.biz.local.mapper.DictMapper;
 import cc.flyflow.biz.local.service.ILocalDictService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
@@ -15,9 +16,16 @@ import java.util.List;
 
 
 @Service
-public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ILocalDictService {
+public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ILocalDictService ,
+        ITenantClearService {
 
-
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
     /**
      * 字典数据项表单
      *

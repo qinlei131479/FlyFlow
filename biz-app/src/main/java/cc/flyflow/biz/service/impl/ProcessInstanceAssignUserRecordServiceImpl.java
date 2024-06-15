@@ -5,7 +5,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceAssignUserRecordMapper;
-import cc.flyflow.biz.service.IClearService;
+import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.R;
@@ -26,7 +26,7 @@ import java.util.List;
 @Slf4j
 @Service
 public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<ProcessInstanceAssignUserRecordMapper, ProcessInstanceAssignUserRecord>
-        implements IProcessInstanceAssignUserRecordService, IClearService {
+        implements IProcessInstanceAssignUserRecordService, IProcessClearService {
 
     /**
      * 设置执行人
@@ -146,7 +146,7 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
         this.lambdaUpdate()
                 .in(ProcessInstanceAssignUserRecord::getFlowId, flowIdList)
                 .eq(ProcessInstanceAssignUserRecord::getTenantId, tenantId)

@@ -7,6 +7,7 @@ import cc.flyflow.biz.local.mapper.LabelGroupMapper;
 import cc.flyflow.biz.local.service.ILocalLabelGroupService;
 import cc.flyflow.biz.local.service.ILocalLabelService;
 import cc.flyflow.biz.local.service.ILocalUserLabelService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.LabelDto;
 import cc.flyflow.common.dto.third.LabelGroupDto;
@@ -33,7 +34,7 @@ import java.util.stream.Collectors;
  * @since 2023-06-08
  */
 @Service
-public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, LabelGroup> implements ILocalLabelGroupService {
+public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, LabelGroup> implements ILocalLabelGroupService, ITenantClearService {
     @Resource
     private ILocalUserLabelService userLabelService;
     @Resource
@@ -42,7 +43,13 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
 
 
 
-
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
 
 
     /**

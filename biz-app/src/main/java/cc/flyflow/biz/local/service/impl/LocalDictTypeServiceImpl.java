@@ -5,6 +5,7 @@ import cc.flyflow.biz.entity.DictType;
 import cc.flyflow.biz.local.mapper.DictTypeMapper;
 import cc.flyflow.biz.local.service.ILocalDictService;
 import cc.flyflow.biz.local.service.ILocalDictTypeService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollUtil;
@@ -23,10 +24,16 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> implements ILocalDictTypeService {
+public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> implements ILocalDictTypeService , ITenantClearService {
 
     private final ILocalDictService dictItemService;
-
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
     /**
      * 字典分页列表
      *

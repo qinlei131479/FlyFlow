@@ -61,7 +61,7 @@ public class LocalOrgServiceImpl implements ILocalOrgService {
      */
     @Override
     public R delete(Dept dept) {
-        long id = dept.getId();
+        String id = dept.getId();
 
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
         List<DeptDto> deptList = DeptUtil.selectChildrenByDept(String.valueOf(id), allDept);

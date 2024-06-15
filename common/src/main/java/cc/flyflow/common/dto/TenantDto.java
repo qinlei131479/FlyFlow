@@ -17,7 +17,7 @@ public class TenantDto {
 
 
     @Schema(hidden = true)
-    private Long id;
+    private String id;
     /**
      * 租户id
      */

@@ -24,8 +24,8 @@ public class BaseEntity {
      */
 
     @Schema(description = "用户id")
-    @TableId(value = "id", type = IdType.ASSIGN_ID)
-    private Long id;
+    @TableId(value = "id", type = IdType.ASSIGN_UUID)
+    private String id;
 
     /**
      * 逻辑删除字段
@@ -34,7 +34,7 @@ public class BaseEntity {
     @Schema(description = "逻辑删除字段")
     @TableLogic
     @TableField(fill = FieldFill.INSERT)
-    private Boolean delFlag;
+    private Integer delFlag;
     /**
      * 创建时间
      */

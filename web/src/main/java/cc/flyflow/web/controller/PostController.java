@@ -69,7 +69,7 @@ public class PostController {
      * @return
      */
     @GetMapping("getDetail")
-    public Object getDetail(long id){
+    public Object getDetail(String id){
         return postService.getById(id);
     }
 

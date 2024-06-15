@@ -4,6 +4,7 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.mapper.UserMapper;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.IFileService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.FormTypeEnum;
@@ -43,7 +44,7 @@ import java.util.stream.Collectors;
  * @since 2023-05-05
  */
 @Service
-public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implements ILocalUserService {
+public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implements ILocalUserService , ITenantClearService {
     @Resource
     private ILocalUserFieldDataService userFieldDataService;
     @Resource
@@ -62,7 +63,13 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
     @Resource
     private ILocalUserLabelService userLabelService;
 
-
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
     @PostConstruct
     public void init() {
 
@@ -264,9 +271,9 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
     @Override
     public R editUser(UserBizVO userBizVO) {
 
-        Long userId = userBizVO.getId();
+        String userId = userBizVO.getId();
         if (userBizVO.getParentId() != null) {
-            if (userBizVO.getParentId().longValue() == userId.longValue()) {
+            if (userBizVO.getParentId().equals(userId)) {
                 return R.fail("直属领导不能是用户自己");
             }
         }

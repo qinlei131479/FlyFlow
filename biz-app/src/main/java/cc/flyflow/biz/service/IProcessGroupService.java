@@ -55,5 +55,5 @@ public interface IProcessGroupService extends IService<ProcessGroup> {
      * @param id
      * @return
      */
-    R delete(long id);
+    R delete(String id);
 }

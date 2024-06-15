@@ -2,18 +2,21 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.entity.Message;
 import cc.flyflow.biz.mapper.MessageMapper;
-import cc.flyflow.biz.service.IClearService;
 import cc.flyflow.biz.service.IMessageService;
+import cc.flyflow.biz.service.IProcessClearService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -25,7 +28,15 @@ import java.util.List;
  * @since 2023-07-25
  */
 @Service
-public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements IMessageService, IClearService {
+public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements IMessageService,
+        IProcessClearService, ITenantClearService {
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
+    }
 
     /**
      * 查询未读数量
@@ -33,26 +44,34 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R queryUnreadNum(Long lastId) {
-        if(lastId==null){
-            lastId=0L;
-        }
+    public R queryUnreadNum(String lastId) {
+
         String userId = UserUtil.getCurrentUserId();
+
+        Date lastCreateTime = null;
+
+        if (StrUtil.isNotBlank(lastId)) {
+            Message message = this.getById(lastId);
+            if (message != null) {
+                lastCreateTime = message.getCreateTime();
+            }
+        }
+
         Long num = this.lambdaQuery()
-                .eq(Message::getReaded,false)
-                .eq(Message::getTenantId,TenantUtil.get())
+                .eq(Message::getReaded, false)
+                .eq(Message::getTenantId, TenantUtil.get())
                 .eq(Message::getUserId, userId).count();
 
         Message message = this.lambdaQuery().eq(Message::getTenantId, TenantUtil.get())
-                .gt(Message::getId,lastId)
-                .eq(Message::getUserId, userId).orderByDesc(Message::getCreateTime)
+                .gt(lastCreateTime != null, Message::getCreateTime, lastCreateTime)
+                .eq(Message::getUserId, userId)
+                .orderByDesc(Message::getCreateTime)
                 .last("limit 1").one();
 
         Dict set = Dict.create().set("num", num)
                 .set("maxId", message == null ? null : message.getId())
-                .set("title",message==null?null:message.getTitle())
-                .set("content",message==null?null:message.getContent())
-                ;
+                .set("title", message == null ? null : message.getTitle())
+                .set("content", message == null ? null : message.getContent());
 
         return R.success(set);
     }
@@ -80,8 +99,8 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public R<Page<Message>> queryList(cc.flyflow.common.dto.MessageDto pageDto) {
         Page<Message> messagePage = this.lambdaQuery()
                 .eq(Message::getUserId, UserUtil.getCurrentUserId())
-                .eq(Message::getTenantId,TenantUtil.get())
-                .eq(pageDto.getReaded()!=null,Message::getReaded,pageDto.getReaded())
+                .eq(Message::getTenantId, TenantUtil.get())
+                .eq(pageDto.getReaded() != null, Message::getReaded, pageDto.getReaded())
                 .orderByDesc(Message::getCreateTime)
                 .page(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()));
         return R.success(messagePage);
@@ -109,11 +128,11 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public R read(cc.flyflow.common.dto.MessageDto messageDto) {
         String userId = UserUtil.getCurrentUserId();
         this.lambdaUpdate()
-                .set(Message::getReaded,true)
-                .eq(Message::getUserId,userId)
-                .eq(Message::getId,messageDto.getId())
-                .eq(Message::getReaded,false)
-                .eq(Message::getTenantId,TenantUtil.get())
+                .set(Message::getReaded, true)
+                .eq(Message::getUserId, userId)
+                .eq(Message::getId, messageDto.getId())
+                .eq(Message::getReaded, false)
+                .eq(Message::getTenantId, TenantUtil.get())
                 .update(new Message());
         return R.success();
     }
@@ -127,11 +146,11 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public R readAll() {
         String userId = UserUtil.getCurrentUserId();
 
-        this.lambdaUpdate().set(Message::getReaded,true)
-                .eq(Message::getUserId,userId)
+        this.lambdaUpdate().set(Message::getReaded, true)
+                .eq(Message::getUserId, userId)
 
-                .eq(Message::getReaded,false)
-                .eq(Message::getTenantId,TenantUtil.get())
+                .eq(Message::getReaded, false)
+                .eq(Message::getTenantId, TenantUtil.get())
                 .update(new Message());
         return R.success();
     }
@@ -145,7 +164,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @param tenantId      租户id
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<Long> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
 
 
         this.lambdaUpdate()
