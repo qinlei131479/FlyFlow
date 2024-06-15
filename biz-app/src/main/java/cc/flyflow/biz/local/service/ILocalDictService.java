@@ -14,10 +14,10 @@ public interface ILocalDictService extends IService<Dict> {
     /**
      * 字典数据项表单
      *
-     * @param id 字典数据项ID
+     * @param value 字典数据项ID
      * @return
      */
-    R<Dict> getDictForm(Long id);
+    R<Dict> getDictForm(String value);
 
     /**
      * 新增字典数据项
@@ -28,6 +28,13 @@ public interface ILocalDictService extends IService<Dict> {
     R saveDict(Dict dictForm);
 
 
+    /**
+     * 修改字典数据项
+     *
+     * @param dictForm 字典数据项表单
+     * @return
+     */
+    R updateDict(Dict dictForm);
     /**
      * 删除字典数据项
      *

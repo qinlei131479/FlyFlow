@@ -32,6 +32,17 @@ public class DictTypeController {
         return R.success(ApiStrategyFactory.getStrategy().queryDictTypeList(queryParams.getKeywords()));
     }
 
+    /**
+     * 修改字典类型
+     *
+     * @param dictTypeForm 字典类型表单
+     * @return
+     */
+    @SaCheckPermission({"sys:dict_type:edit"})
+    @PutMapping("update")
+    public R update(@RequestBody DictType dictTypeForm) {
+        return localDictTypeService.updateDictType(dictTypeForm);
+    }
 
     /**
      * 新增字典类型
@@ -64,7 +75,7 @@ public class DictTypeController {
      * @return
      */
     @GetMapping("detail")
-    public R<DictType> getDictTypeForm(Long id) {
-        return localDictTypeService.getDictTypeForm(id);
+    public R<DictType> getDictTypeForm(String code) {
+        return localDictTypeService.getDictTypeForm(code);
     }
 }

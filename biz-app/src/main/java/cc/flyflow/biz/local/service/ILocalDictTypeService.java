@@ -23,10 +23,18 @@ public interface ILocalDictTypeService extends IService<DictType> {
     /**
      * 获取字典类型表单详情
      *
-     * @param id 字典类型ID
+     * @param code 字典类型ID
      * @return
      */
-    R<DictType> getDictTypeForm(Long id);
+    R<DictType> getDictTypeForm(String code);
+
+    /**
+     * 修改字典类型
+     *
+     * @param dictTypeForm 字典类型表单
+     * @return
+     */
+    R updateDictType( DictType dictTypeForm);
 
 
     /**

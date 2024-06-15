@@ -18,18 +18,17 @@ import java.util.List;
 public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ILocalDictService {
 
 
-
     /**
      * 字典数据项表单
      *
-     * @param id 字典数据项ID
+     * @param value 字典数据项ID
      * @return
      */
     @Override
-    public R<Dict> getDictForm(Long id) {
+    public R<Dict> getDictForm(String value) {
         // 获取entity
         Dict entity = this.getOne(new LambdaQueryWrapper<Dict>()
-                .eq(Dict::getId, id)
+                .eq(Dict::getValue, value)
                 .select(
                         Dict::getId,
                         Dict::getTypeCode,
@@ -39,8 +38,9 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
                         Dict::getSort,
                         Dict::getRemark
                 ));
-        Assert.isTrue(entity != null, "字典数据项不存在");
-
+        if (entity == null) {
+            return R.fail("字典数据项不存在");
+        }
         return R.success(entity);
     }
 
@@ -73,6 +73,38 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     }
 
     /**
+     * 修改字典数据项
+     *
+     * @param dictForm 字典数据项表单
+     * @return
+     */
+    @Override
+    public R updateDict(Dict dictForm) {
+        String name = dictForm.getName();
+        String value = dictForm.getValue();
+
+
+        long count = this.lambdaQuery().eq(Dict::getName, name)
+                .eq(Dict::getTypeCode, dictForm.getTypeCode())
+                .ne(Dict::getValue, value)
+                .count();
+        if (count > 0) {
+            return R.fail("名称已存在");
+        }
+
+        Dict one = this.lambdaQuery()
+                .eq(Dict::getValue, value)
+                .eq(Dict::getTypeCode, dictForm.getTypeCode())
+                .one();
+        if (one == null) {
+            return R.fail("字典不存在");
+        }
+        dictForm.setId(one.getId());
+        this.updateById(dictForm);
+        return R.success();
+    }
+
+    /**
      * 删除字典数据项
      *
      * @param idsStr 字典数据项ID，多个以英文逗号(,)分割
@@ -98,7 +130,6 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     @Override
     public R<List<Dict>> listDictOptions(String typeCode, String keywords) {
         // 数据字典项
-
 
 
         List<Dict> dictList = this.list(new LambdaQueryWrapper<Dict>()

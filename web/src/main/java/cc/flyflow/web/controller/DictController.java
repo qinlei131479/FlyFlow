@@ -38,6 +38,18 @@ public class DictController {
 
 
     /**
+     * 修改字典类型
+     *
+     * @param dictTypeForm 字典类型表单
+     * @return
+     */
+    @SaCheckPermission({"sys:dict:edit"})
+    @PutMapping("update")
+    public R update(@RequestBody Dict dictTypeForm) {
+        return localDictService.updateDict(dictTypeForm);
+    }
+
+    /**
      * 删除字典类型
      *
      * @param idsStr 字典类型ID，多个以英文逗号(,)分割
@@ -55,8 +67,8 @@ public class DictController {
      * @return
      */
     @GetMapping("detail")
-    public R<Dict> getDictTypeForm(Long id) {
-        return localDictService.getDictForm(id);
+    public R<Dict> getDictTypeForm(String value) {
+        return localDictService.getDictForm(value);
     }
     /**
      * 获取字典类型表单详情

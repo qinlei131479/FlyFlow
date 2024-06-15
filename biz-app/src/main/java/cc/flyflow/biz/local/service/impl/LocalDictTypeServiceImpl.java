@@ -12,7 +12,6 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -57,14 +56,14 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
     /**
      * 获取字典类型表单详情
      *
-     * @param id 字典类型ID
+     * @param code 字典类型ID
      * @return
      */
     @Override
-    public R<DictType> getDictTypeForm(Long id) {
+    public R<DictType> getDictTypeForm(String code) {
         // 获取entity
         DictType entity = this.getOne(new LambdaQueryWrapper<DictType>()
-                .eq(DictType::getId, id)
+                .eq(DictType::getCode, code)
                 .select(
                         DictType::getId,
                         DictType::getName,
@@ -72,11 +71,48 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
                         DictType::getStatus,
                         DictType::getRemark
                 ));
-        Assert.isTrue(entity != null, "字典类型不存在");
+        if (entity == null) {
+            return R.fail("字典类型不存在");
+        }
 
         // 实体转换
 
         return R.success(entity);
+    }
+
+
+    /**
+     * 修改字典类型
+     *
+     * @param dictTypeForm 字典类型表单
+     * @return
+     */
+    @Transactional
+    @Override
+    public R updateDictType(DictType dictTypeForm) {
+
+
+        String name = dictTypeForm.getName();
+        String code = dictTypeForm.getCode();
+
+        long count = this.lambdaQuery()
+                .eq(DictType::getName, name)
+                .ne(DictType::getCode, code)
+                .count();
+        if (count > 0) {
+            return R.fail("名称已存在");
+        }
+
+
+        // 获取字典类型
+        DictType sysDictType = this.lambdaQuery().eq(DictType::getCode, code).one();
+        if (sysDictType == null) {
+            return R.fail("字典类型不存在");
+        }
+        dictTypeForm.setId(sysDictType.getId());
+        this.updateById(dictTypeForm);
+
+        return R.success();
     }
 
     /**
@@ -104,7 +140,6 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
         boolean result = this.save(dictTypeForm);
         return R.success();
     }
-
 
 
     /**
@@ -136,8 +171,6 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
         boolean result = this.removeByIds(idsStr);
         return R.success();
     }
-
-
 
 
 }
