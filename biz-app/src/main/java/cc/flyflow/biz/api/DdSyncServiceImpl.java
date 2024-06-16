@@ -27,6 +27,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +46,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "api.ori", havingValue = "ddsass", matchIfMissing = false)
 public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
 
 

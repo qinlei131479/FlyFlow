@@ -11,14 +11,12 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.dingtalk.DdProperties;
 import cc.flyflow.dingtalk.request.MessageRequestService;
-import cc.flyflow.dingtalk.util.DdConfigSign;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.net.URLEncodeUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -77,7 +75,6 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
 
     @Resource
     private ICombinationGroupService combinationGroupService;
-
 
 
     @Resource
@@ -446,8 +443,6 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
 
     }
 
-    @Resource
-    private DdProperties ddProperties;
 
     /**
      * 获取登录参数
@@ -463,26 +458,9 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
         }
         String type = MapUtil.getStr(paramMap, "type");
 
-        if (StrUtil.equals(type, "ddconfig")) {
-            //钉钉内部应用 需要配置授权
-            String url = MapUtil.getStr(paramMap, "url");
-            String nonceStr = IdUtil.fastSimpleUUID();
 
-            Object obj = SpringUtil.getBean("userRequestService");
-            Object jsApiTicketObj = ReflectUtil.invoke(obj, "getJsApiTicket");
-            String jsApiTicket=Convert.toStr(jsApiTicketObj);
+        DdProperties ddProperties = SpringUtil.getBean(DdProperties.class);
 
-            long timeStamp = System.currentTimeMillis();
-            String sign = DdConfigSign.sign(jsApiTicket, nonceStr, timeStamp, url);
-
-            cn.hutool.core.lang.Dict set = cn.hutool.core.lang.Dict.create()
-                    .set("appId", "appId")
-                    .set("corpId", ddProperties.getAppCorpId())
-                    .set("timeStamp", timeStamp)
-                    .set("nonceStr", nonceStr)
-                    .set("signature", sign);
-            return (set);
-        }
 
         cn.hutool.core.lang.Dict set = Dict.create()
                 .set("redirect_uri", URLEncodeUtil.encode(ddProperties.getVisitWebUrl()))
@@ -564,9 +542,6 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
         return null;
     }
 
-    @Resource
-    private MessageRequestService messageRequestService;
-
     /**
      * 发送消息
      *
@@ -574,12 +549,10 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void sendMsg(MessageDto messageDto) {
-        try {
-            messageRequestService.send(messageDto, null, null);
-        } catch (Exception e) {
-            log.error("Error", e);
-            throw new RuntimeException(e);
-        }
+
+        MessageRequestService messageRequestService = SpringUtil.getBean(MessageRequestService.class);
+        messageRequestService.send(messageDto, null, null);
+
 
     }
 
@@ -606,7 +579,7 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
 
         Object getUserid = ReflectUtil.invoke(getUserInfo, "getUserid");
 
-        log.info("获取用户id:{} {}",token,getUserid);
+        log.info("获取用户id:{} {}", token, getUserid);
         String str = Convert.toStr(getUserid);
 
         if (getUserid != null) {
