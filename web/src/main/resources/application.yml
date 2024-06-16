@@ -108,6 +108,19 @@ dept:
 ##钉钉模块访问路径
 dd:
   url: http://127.0.0.1:26860
+  config:
+    visit-web-url: http://ddsass.flyflow.cc/
+    app-corp-id: dingccfae2429aed4f92ee0f45d8e4f7c288
+    app-key: suite2rpp7k699v4kripz
+    app-secret: -HbwdqvT69BdJsktXS4hRn8Tvlw6N4H60yPTphrHKLzDUJxSo5Bq14vt0z7Wgytp
+    message:
+      template-id: 1980bd77f34f4abfb1e90bb9e37d0b22
+    mq:
+      topic: dd-sass
+      url: folkmq:ws://127.0.0.1:18602
+      name-as: ${spring.application.name}
+      ak: flyflow
+      sk: hhflyflow
 ##企微模块访问路径
 qw:
   url: http://127.0.0.1:26861
