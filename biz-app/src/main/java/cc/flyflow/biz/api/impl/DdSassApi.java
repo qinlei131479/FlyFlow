@@ -9,8 +9,7 @@ import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
-import cc.flyflow.dingtalk.DdProperties;
-import cc.flyflow.dingtalk.request.MessageRequestService;
+import cc.flyflow.common.sync.api.third.MessageApi;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -459,12 +458,15 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
         String type = MapUtil.getStr(paramMap, "type");
 
 
-        DdProperties ddProperties = SpringUtil.getBean(DdProperties.class);
+//        DdProperties ddProperties = SpringUtil.getBean(DdProperties.class);
+
+        String visitWebUrl = SpringUtil.getProperty("dd.config.visit-web-url");
+        String appKey = SpringUtil.getProperty("dd.config.app-key");
 
 
         cn.hutool.core.lang.Dict set = Dict.create()
-                .set("redirect_uri", URLEncodeUtil.encode(ddProperties.getVisitWebUrl()))
-                .set("client_id", ddProperties.getAppKey())
+                .set("redirect_uri", URLEncodeUtil.encode(visitWebUrl))
+                .set("client_id",appKey)
                 .set("scope", "openid")
                 .set("response_type", "code")
                 .set("prompt", "consent");
@@ -542,6 +544,9 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
         return null;
     }
 
+    @Resource
+    private MessageApi messageApi;
+
     /**
      * 发送消息
      *
@@ -550,8 +555,10 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
     @Override
     public void sendMsg(MessageDto messageDto) {
 
-        MessageRequestService messageRequestService = SpringUtil.getBean(MessageRequestService.class);
-        messageRequestService.send(messageDto, null, null);
+//        MessageRequestService messageRequestService = SpringUtil.getBean(MessageRequestService.class);
+//        messageRequestService.send(messageDto, null, null);
+
+        messageApi.sendMsg(messageDto);
 
 
     }

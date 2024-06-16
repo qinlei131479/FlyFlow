@@ -6,7 +6,7 @@
     <parent>
         <groupId>cc.flyflow</groupId>
         <artifactId>simple-flow</artifactId>
-        <version>V2.1.2</version>
+        <version>V2.1.3</version>
     </parent>
 
     <artifactId>common</artifactId>

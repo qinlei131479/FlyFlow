@@ -198,7 +198,7 @@ public class FlowServiceImpl implements IFlowService {
                 .processInstanceTenantId(tenantId)
                 .list();
         if (CollUtil.isNotEmpty(processInstanceList)) {
-            Set<String> processInstanceIdSet = processInstanceList.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
+            Set<String> processInstanceIdSet = processInstanceList.stream().map(Execution::getProcessInstanceId).collect(Collectors.toSet());
             runtimeService.bulkDeleteProcessInstances(processInstanceIdSet, StrUtil.format("[{}]({})清理流程",userName,
                     userId));
         }

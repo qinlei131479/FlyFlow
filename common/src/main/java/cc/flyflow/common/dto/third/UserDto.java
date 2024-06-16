@@ -37,7 +37,6 @@ public class UserDto {
      * 用户状态 0禁用 1启用
      */
     private Integer status;
-    private String token;
 
     /**
      * 手机号

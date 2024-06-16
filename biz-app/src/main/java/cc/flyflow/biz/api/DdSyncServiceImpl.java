@@ -1,5 +1,6 @@
 package cc.flyflow.biz.api;
 
+
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.*;
@@ -8,19 +9,16 @@ import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.RoleDto;
+import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.sync.api.biz.DeptSyncEventApi;
+import cc.flyflow.common.sync.api.biz.RoleSyncEventApi;
+import cc.flyflow.common.sync.api.biz.TenantSyncEventApi;
+import cc.flyflow.common.sync.api.biz.UserSyncEventApi;
+import cc.flyflow.common.sync.api.third.DeptApi;
+import cc.flyflow.common.sync.api.third.RoleApi;
+import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.AvatarUtil;
-import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cc.flyflow.dingtalk.api.DeptSyncEventApi;
-import cc.flyflow.dingtalk.api.RoleSyncEventApi;
-import cc.flyflow.dingtalk.api.TenantSyncEventApi;
-import cc.flyflow.dingtalk.api.UserSyncEventApi;
-import cc.flyflow.dingtalk.dto.*;
-import cc.flyflow.dingtalk.request.DeptRequestService;
-import cc.flyflow.dingtalk.request.RoleRequestService;
-import cc.flyflow.dingtalk.request.UserRequestService;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
@@ -36,7 +34,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -52,24 +49,20 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
 
     @Transactional
     @Override
-    public R auth(OrgSuiteAuthDto orgSuiteAuthDto) {
+    public R auth(String tenantId,String tenantName,String adminId,Object params) {
 
-        String tenantId = TenantUtil.get();
         TenantUtil.put(tenantId);
-        log.info("钉钉授权信息:{} 租户id:{}", JsonUtil.toJSONString(orgSuiteAuthDto), tenantId);
         try {
-            OrgSuiteAuthDto.AuthCorpInfoDTO authCorpInfo = orgSuiteAuthDto.getAuthCorpInfo();
-            OrgSuiteAuthDto.AuthUserInfoDTO authUserInfo = orgSuiteAuthDto.getAuthUserInfo();
-            OrgSuiteAuthDto.AuthScopeDTO authScope = orgSuiteAuthDto.getAuthScope();
-            OrgSuiteAuthDto.AuthInfoDTO authInfo = orgSuiteAuthDto.getAuthInfo();
-
+//            OrgSuiteAuthDto.AuthCorpInfoDTO authCorpInfo = orgSuiteAuthDto.getAuthCorpInfo();
+//            OrgSuiteAuthDto.AuthUserInfoDTO authUserInfo = orgSuiteAuthDto.getAuthUserInfo();
+//
 
             //先删除旧的数据
             cancelAuth(tenantId);
             //创建租户
             Tenant tenant = new Tenant();
-            tenant.setName(authCorpInfo.getCorpName());
-            tenant.setAdminId(authUserInfo.getUserId());
+            tenant.setName(tenantName);
+            tenant.setAdminId(adminId);
             tenant.setAdminName("");
             tenant.setStatus(StatusEnum.ENABLE.getValue());
             tenant.setAdminPhone("");
@@ -78,13 +71,15 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
 
             localTenantService.save(tenant);
 
+
+
             //创建部门
 
             {
 
                 List<DeptDto> temp = new ArrayList<>();
 
-                List<DeptDto> deptDtoList = deptRequestService.queryDeptList(null, tenantId);
+                List<DeptDto> deptDtoList = deptApi.queryDeptList(null);
                 for (DeptDto deptDto : deptDtoList) {
                     deptDto.setStatus(StatusEnum.ENABLE.getValue());
                 }
@@ -92,16 +87,17 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
 
 
                 for (DeptDto deptDto : deptDtoList) {
-                    List<DeptDto> list = list(Long.parseLong(deptDto.getId()), tenantId);
+                    List<DeptDto> list = list((deptDto.getId()), tenantId);
                     temp.addAll(list);
                 }
 
                 String deptRootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
                 String pid = deptDtoList.get(0).getParentId();
-                QueryDeptDetailDto queryDeptDetailDto = deptRequestService.queryDetail(Long.parseLong(pid),
-                        tenantId);
-                DeptDto dto = DeptDto.builder().id(String.valueOf(queryDeptDetailDto.getDeptId()))
+                DeptDto queryDeptDetailDto = deptApi.queryDetail(pid);
+//                QueryDeptDetailDto queryDeptDetailDto = deptRequestService.queryDetail(Long.parseLong(pid),
+//                        tenantId);
+                DeptDto dto = DeptDto.builder().id(String.valueOf(queryDeptDetailDto.getId()))
                         .name(queryDeptDetailDto.getName()).parentId(deptRootId).status(StatusEnum.ENABLE.getValue()).build();
                 temp.add(dto);
 
@@ -126,7 +122,10 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
                     localDeptService.create(deptVO);
 
                     //获取部门主管
-                    QueryDeptDetailDto queryDetail = deptRequestService.queryDetail(Long.parseLong(deptDto.getId()), tenantId);
+
+                    DeptDto queryDetail = deptApi.queryDetail(deptDto.getId());
+
+//                    QueryDeptDetailDto queryDetail = deptRequestService.queryDetail(Long.parseLong(deptDto.getId()), tenantId);
                     if (queryDetail != null) {
                         List<String> leaderUserIdList = queryDetail.getLeaderUserIdList();
                         if (CollUtil.isNotEmpty(leaderUserIdList)) {
@@ -153,7 +152,7 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
             syncRole();
 
             //超管角色
-            initRootUser(authUserInfo.getUserId());
+            initRootUser(adminId);
             //菜单
             tenantBizService.syncMenuToTenant();
 
@@ -185,37 +184,13 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
         localUserRoleService.save(entity);
     }
 
+    @Resource
+    private RoleApi roleApi;
+
     private void syncRole() {
 
-        List<RoleDto> roleDtoList = new ArrayList<>();
 
-        long pageIndex = 0L;
-        long count = 100L;
-
-        while (true) {
-            QueryRoleDto queryRoleDto = roleRequestService.queryList(pageIndex, count, TenantUtil.get());
-
-            List<QueryRoleDto.ListDTO> groupList = queryRoleDto.getList();
-            for (QueryRoleDto.ListDTO listDTO : groupList) {
-                List<QueryRoleDto.ListDTO.RolesDTO> roles = listDTO.getRoles();
-                for (QueryRoleDto.ListDTO.RolesDTO role : roles) {
-                    RoleDto build =
-                            RoleDto.builder().id(String.valueOf(role.getId()))
-                                    .name(role.getName())
-                                    .status(StatusEnum.ENABLE.getValue()).build();
-                    roleDtoList.add(build);
-                }
-            }
-
-
-            Boolean hasMore = queryRoleDto.getHasMore();
-            if (!hasMore) {
-                break;
-            }
-            pageIndex = pageIndex + count;
-
-        }
-
+        List<RoleDto> roleDtoList = roleApi.queryAllRole();
 
         for (RoleDto roleDto : roleDtoList) {
             cc.flyflow.biz.entity.Role r = new cc.flyflow.biz.entity.Role();
@@ -226,7 +201,9 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
 
 
             //查询角色下的用户
-            List<String> userIdList = loadUserIdListByRoleId(r.getId(), TenantUtil.get());
+
+            List<String> userIdList = roleApi.queryUserIdListByRoleId(r.getKey());
+
             for (String s : userIdList) {
                 UserRole entity = new UserRole();
                 entity.setRoleId(r.getId());
@@ -237,27 +214,9 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
         }
     }
 
-    private List<String> loadUserIdListByRoleId(String roleId, String tenantId) {
-        List<String> userIdList = new ArrayList<>();
 
-
-        long pageIndex = 0;
-        long count = 100;
-
-        while (true) {
-            QueryUserIdByRoleDto queryUserIdByRoleDto =
-                    userRequestService.queryUserIdListByRole(Long.parseLong(roleId), pageIndex, count, tenantId);
-            List<String> collect = queryUserIdByRoleDto.getList().stream().map(cc.flyflow.dingtalk.dto.UserDto::getUserid).collect(Collectors.toList());
-            userIdList.addAll(collect);
-            Boolean hasMore = queryUserIdByRoleDto.getHasMore();
-            if (!hasMore) {
-                break;
-            }
-            pageIndex = pageIndex + count;
-        }
-        return userIdList;
-
-    }
+    @Resource
+    private UserApi userApi;
 
     /**
      * 根据部门id同步搜易的用户
@@ -265,23 +224,11 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
      * @param deptId
      */
     private void syncUserByDeptId(long deptId) {
-        List<cc.flyflow.dingtalk.dto.UserDto> tempList = new ArrayList<>();
+        List<UserDto> tempList = userApi.queryUserListByDept(String.valueOf(deptId));
 
-        long pageIndex = 0;
-        while (true) {
-            QueryUserDto queryUserDto = userRequestService.queryUserList(deptId, pageIndex, TenantUtil.get());
-            List<cc.flyflow.dingtalk.dto.UserDto> list = queryUserDto.getList();
-            tempList.addAll(list);
-            if (queryUserDto.getHasMore()) {
-                pageIndex = queryUserDto.getNextCursor();
-            } else {
-                break;
-            }
+        for (UserDto userDto : tempList) {
 
-        }
-        for (cc.flyflow.dingtalk.dto.UserDto userDto : tempList) {
-
-            String userid = userDto.getUserid();
+            String userid = userDto.getId();
 
             //保存用户部门关系
 
@@ -302,14 +249,16 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
                 continue;
             }
 
-            cc.flyflow.dingtalk.dto.UserDto u = userRequestService.queryUserDetail(userid, TenantUtil.get());
+            UserDto u = userApi.queryDetail(userid);
+
+//            cc.flyflow.dingtalk.dto.UserDto u = userRequestService.queryUserDetail(userid, TenantUtil.get());
 
 
 //处理扩展字段
             // userFieldDataService.handle(u, tenantId);
 
 
-            String avatar = userDto.getAvatar();
+            String avatar = userDto.getAvatarUrl();
             if (StrUtil.isBlank(avatar)) {
                 File file = AvatarUtil.generateImg(userDto.getName());
                 avatar = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
@@ -317,13 +266,13 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
             }
 
 
-            saveUserToDb(userDto.getActive(), userDto.getName(), userid, u.getMobile(), u.getManagerUserId(), avatar);
+            saveUserToDb(u.getStatus(), userDto.getName(), userid, u.getPhone(), u.getParentId(), avatar);
 
 
         }
     }
 
-    private void saveUserToDb(Boolean active, String userDtoName, String userid, String mobile, String parentUserId,
+    private void saveUserToDb(Integer status, String userDtoName, String userid, String mobile, String parentUserId,
                               String avatar) {
 
 
@@ -339,7 +288,8 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
         entity.setAvatarUrl(avatar);
         entity.setPassword(IdUtil.fastSimpleUUID());
         entity.setPhone(mobile);
-        entity.setStatus(active ? StatusEnum.ENABLE.getValue() : StatusEnum.DISABLE.getValue());
+        entity.setStatus(status);
+//        entity.setStatus(active ? StatusEnum.ENABLE.getValue() : StatusEnum.DISABLE.getValue());
 
 
         localUserService.save(entity);
@@ -359,10 +309,10 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
         }
 
         //删除流程
-        List<ProcessMain> processMainList = processMainService.lambdaQuery().list();
-        for (ProcessMain processMain : processMainList) {
-            combinationGroupService.clear(processMain.getUniqueId());
-        }
+//        List<ProcessMain> processMainList = processMainService.lambdaQuery().list();
+//        for (ProcessMain processMain : processMainList) {
+//            combinationGroupService.clear(processMain.getUniqueId());
+//        }
         return R.success();
 
     }
@@ -372,8 +322,6 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
     @Resource
     private ITenantBizService tenantBizService;
 
-    @Resource
-    private RoleRequestService roleRequestService;
 
     @Resource
     private IProcessMainService processMainService;
@@ -390,10 +338,6 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
     private ICombinationGroupService combinationGroupService;
 
 
-    @Resource
-    private DeptRequestService deptRequestService;
-    @Resource
-    private UserRequestService userRequestService;
 
     @Resource
     private ILocalDeptService localDeptService;
@@ -410,22 +354,26 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
     @Resource
     private IFileService fileService;
 
+    @Resource
+    private DeptApi deptApi;
+
     /**
      * 循环查询子级
      *
      * @param deptId
      * @return
      */
-    private List<DeptDto> list(long deptId, String tenantId) {
+    private List<DeptDto> list(String deptId, String tenantId) {
         List<DeptDto> temp = new ArrayList<>();
 
-        List<DeptDto> deptDtoList = deptRequestService.queryDeptList(deptId, tenantId);
+//        List<DeptDto> deptDtoList = deptRequestService.queryDeptList(deptId, tenantId);
+        List<DeptDto> deptDtoList = deptApi.queryDeptList(deptId);
         for (DeptDto deptDto : deptDtoList) {
             deptDto.setStatus(StatusEnum.ENABLE.getValue());
         }
         temp.addAll(deptDtoList);
         for (DeptDto deptDto : deptDtoList) {
-            List<DeptDto> list = list(Long.parseLong(deptDto.getId()), tenantId);
+            List<DeptDto> list = list((deptDto.getId()), tenantId);
             temp.addAll(list);
         }
         return temp;
@@ -528,30 +476,32 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
         }
 
         String tenantId = TenantUtil.get();
-        UserDto userDto = userRequestService.queryUserDetail(userId, tenantId);
+//        UserDto userDto = userRequestService.queryUserDetail(userId, tenantId);
+        UserDto userDto = userApi.queryDetail(userId);
         log.info("新增用户信息：{}", userDto);
 
 
         //处理扩展字段
 //        userFieldDataService.handle(userDto, corpId);
 
-        List<Long> deptIdList = userDto.getDeptIdList();
+        List<String> deptIdList = userDto.getDeptIdList();
 
 
-        String avatar = userDto.getAvatar();
+        String avatar = userDto.getAvatarUrl();
         if (StrUtil.isBlank(avatar)) {
             File file = AvatarUtil.generateImg(userDto.getName());
             avatar = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
             file.delete();
         }
 
+        saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), avatar);
 
-        saveUserToDb(userDto.getActive(), userDto.getName(), userId, userDto.getMobile(), userDto.getManagerUserId(), avatar);
+//        saveUserToDb(userDto.getActive(), userDto.getName(), userId, userDto.getMobile(), userDto.getManagerUserId(), avatar);
 
 
         //保存部门用户
 
-        for (Long deptId : deptIdList) {
+        for (String deptId : deptIdList) {
             DeptUser entity = new DeptUser();
             entity.setUserId(userId);
             entity.setDeptId(String.valueOf(deptId));
@@ -578,21 +528,22 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
 
         String corpId = TenantUtil.get();
 
-        UserDto userDto = userRequestService.queryUserDetail(userId, corpId);
+//        UserDto userDto = userRequestService.queryUserDetail(userId, corpId);
+        UserDetailDto userDto = userApi.queryDetail(userId);
 
 
 //处理扩展字段
 //        userFieldDataService.handle(userDto, corpId);
 
-        String managerUserId = userDto.getManagerUserId();
+        String managerUserId = userDto.getParentId();
 
-        List<Long> deptIdList = userDto.getDeptIdList();
+        List<String> deptIdList = userDto.getDeptIdList();
 
         localUserService.lambdaUpdate()
                 .set(User::getName, userDto.getName())
                 .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
                 .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
-                .set(User::getPhone, userDto.getMobile())
+                .set(User::getPhone, userDto.getPhone())
                 .set(User::getParentId, managerUserId)
                 .eq(User::getId, userId)
                 .update(new User());
@@ -609,7 +560,7 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
 
 
         if (CollUtil.isNotEmpty(deptIdList)) {
-            for (Long l : deptIdList) {
+            for (String l : deptIdList) {
                 DeptUser deptUser = new DeptUser();
                 deptUser.setUserId(userId);
                 deptUser.setDeptId(String.valueOf(l));
@@ -622,16 +573,13 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
 
 
         }
-        List<QueryDeptDetailDto> deptLeaderList = userDto.getDeptLeaderList();
-        for (QueryDeptDetailDto queryDeptDetailDto : deptLeaderList) {
+        List<String> isLeaderDeptIdList = userDto.getIsLeaderDeptIdList();
 
-            if (!queryDeptDetailDto.getLeader()) {
-                continue;
-            }
+        for (String s : isLeaderDeptIdList) {
 
             DeptLeader deptLeader = new DeptLeader();
             deptLeader.setUserId(userId);
-            deptLeader.setDeptId(String.valueOf(queryDeptDetailDto.getDeptId()));
+            deptLeader.setDeptId(s);
             deptLeader.setTenantId(corpId);
             deptLeaderService.save(deptLeader);
 
@@ -642,12 +590,16 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
         localUserRoleService.lambdaUpdate()
                 .eq(UserRole::getUserId, userId)
                 .remove();
-        List<QueryRoleDto.ListDTO.RolesDTO> roleList = userDto.getRoleList();
-        if (CollUtil.isNotEmpty(roleList)) {
-            for (QueryRoleDto.ListDTO.RolesDTO rolesDTO : roleList) {
+//        List<QueryRoleDto.ListDTO.RolesDTO> roleList = userDto.getRoleList();
+        List<String> roleIdList = userDto.getRoleIdList();
+        if (CollUtil.isNotEmpty(roleIdList)) {
+            for (String s : roleIdList) {
+
+//            }
+//            for (QueryRoleDto.ListDTO.RolesDTO rolesDTO : roleList) {
                 UserRole roleUser = new UserRole();
                 roleUser.setUserId(userId);
-                roleUser.setRoleId(String.valueOf(rolesDTO.getId()));
+                roleUser.setRoleId(s);
                 roleUser.setTenantId(corpId);
                 localUserRoleService.save(roleUser);
             }
