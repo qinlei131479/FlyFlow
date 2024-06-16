@@ -1,5 +1,6 @@
 package cc.flyflow.common.dto;
 
+import cn.hutool.core.util.StrUtil;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -52,6 +53,13 @@ public class R<T> implements Serializable {
         R<?> r = new R<>();
         r.setOk(false);
         r.setMsg(msg);
+        return r;
+    }
+
+    public static R fail(String msg,Object ...params) {
+        R<?> r = new R<>();
+        r.setOk(false);
+        r.setMsg(StrUtil.format(msg,params));
         return r;
     }
 

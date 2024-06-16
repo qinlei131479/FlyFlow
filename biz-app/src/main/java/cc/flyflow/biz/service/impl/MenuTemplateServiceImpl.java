@@ -44,7 +44,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
 
 
     @PostConstruct
-    public void init(){
+    public void init() {
         List<MenuTemplate> list = this.lambdaQuery().isNull(MenuTemplate::getUniqueId).list();
         for (MenuTemplate menuTemplate : list) {
             menuTemplate.setUniqueId(IdUtil.fastSimpleUUID());
@@ -63,7 +63,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
     @Override
     public R treeAll(String keywords, Integer status) {
         List<MenuTemplate> menus = this.list(new LambdaQueryWrapper<MenuTemplate>()
-                .like(StrUtil.isNotBlank(keywords), MenuTemplate::getName,keywords)
+                .like(StrUtil.isNotBlank(keywords), MenuTemplate::getName, keywords)
                 .orderByAsc(MenuTemplate::getSort)
                 .orderByAsc(MenuTemplate::getCreateTime)
         );
@@ -84,6 +84,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
         }
         return R.success(list);
     }
+
     /**
      * 递归生成菜单列表
      *
@@ -102,6 +103,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                     return menuVO;
                 }).collect(Collectors.toList());
     }
+
     /**
      * 复制新租户的菜单
      *
@@ -123,17 +125,17 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
             List<Menu> menuList = menuService.lambdaQuery().list();
 
             List<MenuTemplate> list = this.lambdaQuery()
-                    .eq(!StrUtil.equals(tenantId, FlyFlowConstant.Organization.DEFAULT_TENANT_ID) ,
+                    .eq(!StrUtil.equals(tenantId, FlyFlowConstant.Organization.DEFAULT_TENANT_ID),
                             MenuTemplate::getTenant, true)
                     .list();
 
-            Map<String,String> menuIdMapping=new HashMap<>();
+            Map<String, String> menuIdMapping = new HashMap<>();
             for (MenuTemplate menuTemplate : list) {
 
                 Menu menu =
                         menuList.stream().filter(w -> menuTemplate.getUniqueId().equals(w.getUniqueId())).findFirst().orElse(null);
-                if(menu!=null){
-                    menuIdMapping.put(menuTemplate.getId(),menu.getId());
+                if (menu != null) {
+                    menuIdMapping.put(menuTemplate.getId(), menu.getId());
 
                     continue;
 
@@ -148,14 +150,14 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
             for (MenuTemplate menuTemplate : list) {
 
                 Menu oriMenu = menuList.stream().filter(w -> menuTemplate.getUniqueId().equals(w.getUniqueId())).findFirst().orElse(null);
-                if(oriMenu!=null){
+                if (oriMenu != null) {
                     //修改
 
                     Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
 
                     menu.setTenantId(tenantId);
                     menu.setId(menuIdMapping.get(menuTemplate.getId()));
-                    if(!menu.getParentId().equals("0")) {
+                    if (!menu.getParentId().equals("0")) {
                         menu.setParentId(menuIdMapping.get(menu.getParentId()));
                     }
                     menu.setId(oriMenu.getId());
@@ -167,7 +169,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                 Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
                 menu.setTenantId(tenantId);
                 menu.setId(menuIdMapping.get(menuTemplate.getId()));
-                if(!menu.getParentId().equals("0")) {
+                if (!menu.getParentId().equals("0")) {
                     menu.setParentId(menuIdMapping.get(menu.getParentId()));
                 }
 
@@ -199,41 +201,48 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
     public R create(MenuVO menuVO) {
 
         //权限标识
-        if(StrUtil.isNotBlank(menuVO.getPerm())){
+        if (StrUtil.isNotBlank(menuVO.getPerm())) {
             Long count = this.lambdaQuery().eq(MenuTemplate::getPerm, menuVO.getPerm()).count();
-            if(count>0){
+            if (count > 0) {
                 return R.fail("权限标识已存在");
 
             }
         }
 
         //路由路径
-        if(StrUtil.isNotBlank(menuVO.getPath())){
+        if (StrUtil.isNotBlank(menuVO.getPath())) {
             Long count = this.lambdaQuery().eq(MenuTemplate::getPath, menuVO.getPath()).count();
-            if(count>0){
+            if (count > 0) {
                 return R.fail("路由路径已存在");
 
             }
         }
 
         //组件路径
-        if(StrUtil.isNotBlank(menuVO.getComponent())){
+        if (StrUtil.isNotBlank(menuVO.getComponent())) {
             Long count = this.lambdaQuery().ne(MenuTemplate::getType, MenuTypeEnum.CATALOG.getValue()).eq(MenuTemplate::getComponent, menuVO.getComponent()).count();
-            if(count>0){
+            if (count > 0) {
                 return R.fail("组件路径已存在");
 
             }
         }
 
         MenuTemplate menu = BeanUtil.copyProperties(menuVO, MenuTemplate.class, "type");
+
         menu.setType(menuVO.getType().getValue());
-        if(menu.getType()==MenuTypeEnum.CATALOG.getValue().intValue()){
+        if (menu.getType() == MenuTypeEnum.MENU.getValue().intValue()) {
+            if (!StrUtil.startWith(menu.getPath(), "/")) {
+                return R.fail("路由路径[{}]非[/]开头", menu.getPath());
+            }
+        }
+
+        if (menu.getType() == MenuTypeEnum.CATALOG.getValue().intValue()) {
             if (StrUtil.equals(menu.getParentId(), "0") && !menu.getPath().startsWith("/")) {
                 menu.setPath("/" + menu.getPath()); // 一级目录需以 / 开头
             }
             menu.setComponent("Layout");
         }
-        if(menu.getType()==MenuTypeEnum.EXTLINK.getValue().intValue()){
+        if (menu.getType() == MenuTypeEnum.EXTLINK.getValue().intValue()) {
             menu.setComponent(null);
         }
 
@@ -252,42 +261,42 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
     @Override
     public R edit(MenuVO menuVO) {
 
-        if(menuVO.getId().equals(menuVO.getParentId())){
+        if (menuVO.getId().equals(menuVO.getParentId())) {
             return R.fail("不能修改上级为自己");
         }
 
         List<MenuTemplate> menuList = DataUtil.selectChildrenByMenu(menuVO.getId(), this.list());
 
 
-        boolean match = menuList.stream().anyMatch(w -> w.getId().equals( menuVO.getParentId()));
-        if(match){
+        boolean match = menuList.stream().anyMatch(w -> w.getId().equals(menuVO.getParentId()));
+        if (match) {
             return R.fail("上级菜单不能为自己的子级菜单");
 
         }
         //权限标识
-        if(StrUtil.isNotBlank(menuVO.getPerm())){
+        if (StrUtil.isNotBlank(menuVO.getPerm())) {
             Long count = this.lambdaQuery().eq(MenuTemplate::getPerm, menuVO.getPerm()).ne(MenuTemplate::getId, menuVO.getId()).count();
-            if(count>0){
+            if (count > 0) {
                 return R.fail("权限标识已存在");
 
             }
         }
 
         //路由路径
-        if(StrUtil.isNotBlank(menuVO.getPath())){
+        if (StrUtil.isNotBlank(menuVO.getPath())) {
             Long count = this.lambdaQuery().eq(MenuTemplate::getPath, menuVO.getPath()).ne(MenuTemplate::getId, menuVO.getId()).count();
-            if(count>0){
+            if (count > 0) {
                 return R.fail("路由路径已存在");
 
             }
         }
 
         //组件路径
-        if(StrUtil.isNotBlank(menuVO.getComponent())){
-            Long count = this.lambdaQuery().ne(MenuTemplate::getType,MenuTypeEnum.CATALOG.getValue())
+        if (StrUtil.isNotBlank(menuVO.getComponent())) {
+            Long count = this.lambdaQuery().ne(MenuTemplate::getType, MenuTypeEnum.CATALOG.getValue())
                     .eq(MenuTemplate::getComponent, menuVO.getComponent())
                     .ne(MenuTemplate::getId, menuVO.getId()).count();
-            if(count>0){
+            if (count > 0) {
                 return R.fail("组件路径已存在");
 
             }
@@ -296,6 +305,13 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
 
         MenuTemplate menu = BeanUtil.copyProperties(menuVO, MenuTemplate.class, "type");
         menu.setType(menuVO.getType().getValue());
+
+        if (menu.getType() == MenuTypeEnum.MENU.getValue().intValue()) {
+            if (!StrUtil.startWith(menu.getPath(), "/")) {
+                return R.fail("路由路径[{}]非[/]开头", menu.getPath());
+            }
+        }
+
         this.updateById(menu);
         return R.success();
     }
