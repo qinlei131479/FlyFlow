@@ -32,6 +32,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
      */
     @Override
     public void handle(FlowableEvent event) {
+
         //节点开始执行
         FlowableActivityEventImpl flowableActivityEvent = (FlowableActivityEventImpl) event;
         String activityId = flowableActivityEvent.getActivityId();

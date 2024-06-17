@@ -54,7 +54,8 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
                         DictType::getCode,
                         DictType::getStatus,
                         DictType::getRemark
-                ).list();
+                )
+                .list();
 
 
         return R.success(list);

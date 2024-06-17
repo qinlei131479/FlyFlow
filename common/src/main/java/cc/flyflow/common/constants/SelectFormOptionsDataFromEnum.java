@@ -9,7 +9,8 @@ import lombok.Getter;
 public enum SelectFormOptionsDataFromEnum implements IBaseEnum<Integer> {
 
     MANUAL(1, "手动"),
-    REMOTE (2, "远程");
+    REMOTE (2, "远程"),
+    DICT (3, "字典");
 
     @Getter
     private Integer value;
