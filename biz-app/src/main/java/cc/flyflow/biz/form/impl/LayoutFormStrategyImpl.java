@@ -6,6 +6,7 @@ import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
@@ -256,6 +257,9 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
 
         }
+
+        //保存原始表单
+        formItemVOProps.setOriForm(BeanUtil.copyToList(subList, FormItemVO.class));
 
         List list = new ArrayList();
         list.add(subList);
