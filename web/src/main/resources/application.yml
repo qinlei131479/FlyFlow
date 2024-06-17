@@ -68,7 +68,7 @@ mybatis-plus:
 
 file:
   ##静态文件在磁盘位置，此处与nginx配置要一直
-  dir: /tmp/flyflow
+  dir: /flyflow/files
   ##静态文件访问路径
   showUrl: http://127.0.0.1:${server.port}/file/show
 
@@ -123,11 +123,11 @@ api:
 
 
 
-ko-time:
-  pointcut: execution(public * cc.flyflow.web.controller.*.*(..))
-  log-enable: false
-  saver: redis
-  data-prefix: kotime
+#ko-time:
+#  pointcut: execution(public * cc.flyflow.web.controller.*.*(..))
+#  log-enable: false
+#  saver: redis
+#  data-prefix: kotime
 
 
 
