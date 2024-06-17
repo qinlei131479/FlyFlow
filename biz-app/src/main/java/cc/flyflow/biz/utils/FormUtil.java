@@ -57,9 +57,9 @@ public class FormUtil {
     public static void handSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
                                          String processInstanceId) {
 
-        if (!StrUtil.equals(formItemVO.getPerm(), FlyFlowConstant.FormPermClass.EDIT)) {
-            return;
-        }
+//        if (!StrUtil.equals(formItemVO.getPerm(), FlyFlowConstant.FormPermClass.EDIT)) {
+//            return;
+//        }
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
         Integer dataFrom = formItemVOProps.getDataFrom();
         if (dataFrom != null && dataFrom == SelectFormOptionsDataFromEnum.REMOTE.getValue().intValue()) {
