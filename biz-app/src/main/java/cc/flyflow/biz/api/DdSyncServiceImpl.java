@@ -450,6 +450,16 @@ public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, 
     }
 
     @Override
+    public R createRole(String roleId, String roleName, String userId) {
+        return null;
+    }
+
+    @Override
+    public R deleteRole(String roleId, String userId) {
+        return null;
+    }
+
+    @Override
     public R modifyRole(String s, String s1) {
 
         localRoleService.lambdaUpdate().set(Role::getName, s1).eq(Role::getKey, s).update(new Role());

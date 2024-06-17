@@ -1,5 +1,6 @@
 package cc.flyflow.common.sync.api.third;
 
+import cc.flyflow.common.dto.third.PageResultSyncDto;
 import cc.flyflow.common.dto.third.UserDetailDto;
 import cc.flyflow.common.dto.third.UserDto;
 
@@ -16,10 +17,19 @@ public interface UserApi {
 
     /**
      * 根据部门查询用户列表
+     * 钉钉sass用了这种方式
      * @param deptId
      * @return
      */
     List<UserDto> queryUserListByDept(String deptId);
+
+    /**
+     * 根据游标查询用户id和部门列表
+     * 企微用了
+     * @param cursor
+     * @return key是用户id value是部门id
+     */
+    PageResultSyncDto<UserDto> queryUserList(String cursor);
 
     /**
      * 获取用户详情

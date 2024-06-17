@@ -12,17 +12,11 @@ import java.util.List;
  */
 @Data
 @Builder
-public class PageResultDto<T>{
+public class PageResultDto<T> {
 
     public PageResultDto(Long total, List<T> records) {
         this.total = total;
         this.records = records;
-    }
-
-    public PageResultDto(Long total, List<T> records, Boolean hasMore) {
-        this.total = total;
-        this.records = records;
-        this.hasMore = hasMore;
     }
 
     public PageResultDto() {
@@ -31,9 +25,6 @@ public class PageResultDto<T>{
     private Long total;
 
     private List<T> records;
-    /**
-     * 是否还有更多
-     */
-    private Boolean hasMore;
+
 
 }

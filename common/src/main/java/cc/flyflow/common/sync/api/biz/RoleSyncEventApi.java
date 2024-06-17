@@ -17,6 +17,7 @@ public interface RoleSyncEventApi {
      * @return
      */
     R createRole(String roleId, String roleName);
+    R createRole(String roleId, String roleName,String userId);
 
     /**
      * 修改角色
@@ -33,5 +34,6 @@ public interface RoleSyncEventApi {
      * @return
      */
     R deleteRole(String roleId);
+    R deleteRole(String roleId,String userId);
 
 }
