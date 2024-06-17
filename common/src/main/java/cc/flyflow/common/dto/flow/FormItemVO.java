@@ -377,7 +377,7 @@ public class FormItemVO {
         /**
          * 字典
          */
-        private Object dictType;
+        private String dictType;
     }
 
 }

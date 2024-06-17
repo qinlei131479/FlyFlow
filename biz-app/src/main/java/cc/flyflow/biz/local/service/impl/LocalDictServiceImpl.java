@@ -135,6 +135,7 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
         List<Dict> dictList = this.list(new LambdaQueryWrapper<Dict>()
                 .like(StrUtil.isNotBlank(keywords), Dict::getName, keywords)
                 .eq(Dict::getTypeCode, typeCode)
+                .orderByAsc(Dict::getSort)
         );
         return R.success(dictList);
     }
