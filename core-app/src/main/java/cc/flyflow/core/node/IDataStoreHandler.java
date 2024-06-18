@@ -2,7 +2,6 @@ package cc.flyflow.core.node;
 
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.JsonUtil;
-import cn.hutool.log.StaticLog;
 
 /**
  * 数据处理接口
@@ -43,7 +42,6 @@ public interface IDataStoreHandler {
     default Node getNode(String flowId, String nodeId,String tenantId){
         try {
             String text = this.get(flowId, nodeId, tenantId);
-            StaticLog.info("获取节点数据：{}",text);
             return JsonUtil.parseObject(text,Node.class);
         } catch (Exception e) {
             throw new RuntimeException(e);

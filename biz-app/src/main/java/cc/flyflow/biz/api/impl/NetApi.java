@@ -3,6 +3,7 @@ package cc.flyflow.biz.api.impl;
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.common.dto.LoginUrlDto;
+import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -183,16 +184,7 @@ public class NetApi implements ApiStrategy, InitializingBean {
         return Collections.emptyMap();
     }
 
-    /**
-     * 根据手机号查询租户id列表
-     *
-     * @param phone
-     * @return
-     */
-    @Override
-    public List<String> queryTenantIdListByPhone(String phone) {
-        return Collections.emptyList();
-    }
+
 
     /**
      * 批量获取部门集合
@@ -262,6 +254,62 @@ public class NetApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Object getLoginParam(Map<String, Object> paramMap) {
+        return null;
+    }
+
+    /**
+     * 获取租户信息
+     *
+     * @param tenantId
+     * @return
+     */
+    @Override
+    public TenantDto getTenant(String tenantId) {
+        return null;
+    }
+
+    /**
+     * 根据手机号查询用户所在的租户
+     *
+     * @param phone
+     * @return
+     */
+    @Override
+    public List<TenantDto> queryUserTenantListByPhone(String phone) {
+        return Collections.emptyList();
+    }
+
+    /**
+     * 查询字典类型
+     *
+     * @param keywords 关键字
+     * @return
+     */
+    @Override
+    public List<DictTypeDto> queryDictTypeList(String keywords) {
+        return Collections.emptyList();
+    }
+
+    /**
+     * 查询字典
+     *
+     * @param keywords 关键字
+     * @param typeCode 字典类型编码
+     * @return
+     */
+    @Override
+    public List<DictDto> queryDictList(String keywords, String typeCode) {
+        return Collections.emptyList();
+    }
+
+    /**
+     * 分页查询租户列表
+     *
+     * @param pageDto
+     * @return
+     */
+    @Override
+    public PageResultDto<TenantDto> queryTenantList(PageDto pageDto) {
         return null;
     }
 

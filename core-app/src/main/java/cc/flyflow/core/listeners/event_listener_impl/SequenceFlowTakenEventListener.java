@@ -84,16 +84,11 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
         }
         {
 
-            ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
-            processInstanceNodeRecordParamDto.setFlowId(flowId);
-            processInstanceNodeRecordParamDto.setExecutionId(executionId);
-            processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
-            processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(processVariables));
-            processInstanceNodeRecordParamDto.setNodeId(activityId);
-//            processNodeRecordParamDto.setNodeType(nodeDto.getType());
-            processInstanceNodeRecordParamDto.setNodeName(node.getNodeName());
-            processInstanceNodeRecordParamDto.setTenantId(tenantId);
-            BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
+
+            //通知节点结束了
+
+            saveNodeEndEventContent(flowId,processInstanceId,activityId,node.getNodeName(),executionId,tenantId,
+                    processVariables);
         }
     }
 

@@ -21,7 +21,7 @@ public class DdHttpUtil {
         String baseUrl = getBaseUrl();
 
 
-        return HttpUtil.post(object, url, baseUrl, null);
+        return HttpUtil.post(object, url, baseUrl, TenantUtil.get());
     }
 
     public static String get(String url) {

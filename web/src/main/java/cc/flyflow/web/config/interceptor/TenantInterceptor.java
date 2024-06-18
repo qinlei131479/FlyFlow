@@ -1,10 +1,10 @@
 package cc.flyflow.web.config.interceptor;
 
-import cc.flyflow.biz.entity.Tenant;
-import cc.flyflow.biz.service.ITenantService;
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.TenantDto;
 import cc.flyflow.common.exception.ResultCode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -17,7 +17,6 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.PrintWriter;
@@ -30,37 +29,36 @@ import java.io.PrintWriter;
 @Order(100)
 public class TenantInterceptor implements WebMvcConfigurer {
 
-    @Resource
-    private ITenantService tenantService;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new HandlerInterceptor() {
                     @Override
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                        String servletPath = request.getServletPath();
 
                         //获取请求头的租户id
                         String tenantId = request.getHeader(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY);
-                        if (StrUtil.isNotBlank(tenantId)) {
+                        if (StrUtil.isNotBlank(tenantId)&&!StrUtil.equals(tenantId,
+                                FlyFlowConstant.Organization.DEFAULT_TENANT_ID)) {
                             TenantUtil.put(tenantId);
-                            //判断租户是否存在
-                            Long count = tenantService.lambdaQuery()
-                                    .eq(Tenant::getTenantId, tenantId)
-                                    .eq(Tenant::getStatus, StatusEnum.ENABLE.getValue())
-                                    .count();
-                            if (count <= 0) {
+                            if(!StrUtil.containsAny(servletPath,"/remote")) {
+                                //判断租户是否存在
+                                TenantDto tenant = ApiStrategyFactory.getStrategy().getTenant(tenantId);
 
-                                R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getMsg());
-                                fail.setCode(ResultCode.TENANT_FORBIDDEN.getCode());
-                                fail.setTraceId(TLogContext.getTraceId());
-                                PrintWriter writer = response.getWriter();
-                                writer.append(JsonUtil.toJSONString(fail));
-                                return false;
+                                if (tenant == null || tenant.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
+
+                                    R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getMsg());
+                                    fail.setCode(ResultCode.TENANT_FORBIDDEN.getCode());
+                                    fail.setTraceId(TLogContext.getTraceId());
+                                    PrintWriter writer = response.getWriter();
+                                    writer.append(JsonUtil.toJSONString(fail));
+                                    return false;
+                                }
+
                             }
 
-
                         } else {
-                            String servletPath = request.getServletPath();
                             if (!StrUtil.containsAny(servletPath,
                                     "/file/show",
                                     "/login/getLoginUrl",
@@ -70,7 +68,7 @@ public class TenantInterceptor implements WebMvcConfigurer {
                                     "/koTime/*",
                                     "/swagger-resources"
                             )) {
-                                log.warn("http请求头未找到租户id:{}", servletPath);
+                                log.debug("http请求头未找到租户id:{}", servletPath);
                             }
                         }
 
@@ -85,9 +83,10 @@ public class TenantInterceptor implements WebMvcConfigurer {
 
                     }
                 }).addPathPatterns("/**")
-                .excludePathPatterns("/login/getLoginUrl",
-                        "/login/queryTenantListByPhone",
+                .excludePathPatterns(
+
                         "/login/logout",
+
                         "/login/captcha", "**.js",
                         "**.css")
         ;

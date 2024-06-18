@@ -1,6 +1,7 @@
 package cc.flyflow.biz.api;
 
 import cc.flyflow.common.dto.LoginUrlDto;
+import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.third.*;
 
 import java.util.List;
@@ -138,13 +139,6 @@ public interface ApiStrategy {
     Map<String,UserDto> batchGetUser(Set<String> userIdList);
 
     /**
-     * 根据手机号查询租户id列表
-     * @param phone
-     * @return
-     */
-    List<String> queryTenantIdListByPhone(String phone);
-
-    /**
      * 批量获取部门集合
      *
      * @param deptIdList 部门id集合
@@ -212,6 +206,42 @@ public interface ApiStrategy {
      * @return
      */
     Object getLoginParam(Map<String, Object> paramMap);
+
+    /**
+     * 获取租户信息
+     * @param tenantId
+     * @return
+     */
+    TenantDto getTenant(String tenantId);
+
+    /**
+     * 根据手机号查询用户所在的租户
+     * @param phone
+     * @return
+     */
+    List<TenantDto> queryUserTenantListByPhone(String phone);
+
+    /**
+     * 查询字典类型
+     * @param keywords 关键字
+     * @return
+     */
+    List<DictTypeDto> queryDictTypeList(String keywords);
+
+    /**
+     * 查询字典
+     * @param keywords 关键字
+     * @param typeCode 字典类型编码
+     * @return
+     */
+    List<DictDto> queryDictList(String keywords,String typeCode);
+
+    /**
+     * 分页查询租户列表
+     * @param pageDto
+     * @return
+     */
+    PageResultDto<TenantDto> queryTenantList(PageDto pageDto);
 
     /**
      * 发送消息

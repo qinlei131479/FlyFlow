@@ -16,6 +16,19 @@ import lombok.NoArgsConstructor;
 public class FlowSettingDto {
 
     /**
+     * 节点前置通知
+     */
+
+    @Schema(description = "节点前置通知")
+    private HttpSetting frontNodeNotify;
+    /**
+     * 节点后置通知
+     */
+
+    @Schema(description = "节点后置通知")
+    private HttpSetting backNodeNotify;
+
+    /**
      * 前置通知
      */
 
@@ -158,7 +171,7 @@ public class FlowSettingDto {
      * {@link FlyFlowConstant.ProcessSettingDistinctValueClass}
      */
 
-    @Schema(description = "是否去重 {@link ProcessInstanceConstant.ProcessSettingDistinctValueClass}")
+    @Schema(description = "是否去重 {@link FlyFlowConstant.ProcessSettingDistinctValueClass}")
     @Data
     public static class Distinct {
         /**
@@ -171,7 +184,7 @@ public class FlowSettingDto {
          * 去重类型 {@link FlyFlowConstant.ProcessSettingDistinctValueClass}
          */
 
-        @Schema(description = "去重类型 {@link ProcessInstanceConstant.ProcessSettingDistinctValueClass}")
+        @Schema(description = "去重类型 {@link FlyFlowConstant.ProcessSettingDistinctValueClass}")
         private Integer value;
     }
 

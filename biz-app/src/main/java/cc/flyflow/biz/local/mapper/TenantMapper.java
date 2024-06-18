@@ -1,4 +1,4 @@
-package cc.flyflow.biz.mapper;
+package cc.flyflow.biz.local.mapper;
 
 import cc.flyflow.biz.entity.Tenant;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;

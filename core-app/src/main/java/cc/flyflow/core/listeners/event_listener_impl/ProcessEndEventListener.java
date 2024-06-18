@@ -81,7 +81,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
 
                         String result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId,
                                 processInstanceId, null, processInstanceParamDto.getCancel(), Dict.create().set(
-                                        APPROVE_RESULT,finalResult), tenantId);
+                                        APPROVE_RESULT,finalResult), tenantId, null, null);
 
 
 

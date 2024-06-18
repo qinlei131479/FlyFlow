@@ -1,11 +1,10 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.FormMappingData;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.SubProcessNode;
-import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
@@ -13,8 +12,8 @@ import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cn.hutool.log.StaticLog;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.bpmn.model.FlowNode;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.HistoryService;
@@ -68,21 +67,20 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
-        ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
-        processInstanceNodeRecordParamDto.setFlowId(flowId);
-        processInstanceNodeRecordParamDto.setExecutionId(executionId);
-        processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
-        processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(variables));
-        processInstanceNodeRecordParamDto.setNodeId(activityId);
-//            processNodeRecordParamDto.setNodeType(nodeDto.getType());
-        processInstanceNodeRecordParamDto.setNodeName(activityName);
-        processInstanceNodeRecordParamDto.setTenantId(tenantId);
-        BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
-        StaticLog.info("节点结束了： {} {}  {}", flowId, executionId, activityName);
+
+        saveNodeEndEventContent(flowId,processInstanceId,activityId,activityName,executionId,tenantId,
+                variables);
+
+
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+
+        //节点结束通知
+        FlowNode flowNode = FlowableUtils.getFlowNode(execution.getProcessInstanceId(), activityId);
+        String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY);
+        log.info("多实例节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
 
         //判断下 如果是子流程  处理多实例子流程 子主参数传递
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
         if (node.getType() == NodeTypeEnum.SUB_PROCESS.getValue()) {
             SubProcessNode subProcessNode = (SubProcessNode) node;
             if (subProcessNode.getMultiple()) {

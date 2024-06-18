@@ -1,6 +1,7 @@
 package cc.flyflow.web.controller;
 
-import cc.flyflow.biz.service.ITenantService;
+import cc.flyflow.biz.local.service.ILocalTenantService;
+import cc.flyflow.biz.service.ITenantBizService;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
@@ -23,7 +24,10 @@ import javax.annotation.Resource;
 public class TenantController {
 
     @Resource
-    private ITenantService tenantService;
+    private ILocalTenantService tenantService;
+
+    @Resource
+    private ITenantBizService tenantBizService;
 
 
     /**
@@ -35,7 +39,7 @@ public class TenantController {
     @Operation(summary = "查询列表", description = "查询列表")
     @PostMapping("queryList")
     public R<PageResultDto<TenantDto>> queryList(@RequestBody PageDto pageDto) {
-        return tenantService.queryList(pageDto);
+        return tenantBizService.queryList(pageDto);
     }
 
     /**
@@ -45,7 +49,7 @@ public class TenantController {
     @SaCheckPermission({"sys:tenant:syncmenu"})
     @PostMapping("syncMenuToAllTenant")
     public R syncMenuToAllTenant() {
-        return tenantService.syncMenuToAllTenant();
+        return tenantBizService.syncMenuToAllTenant();
     }
 
     /**

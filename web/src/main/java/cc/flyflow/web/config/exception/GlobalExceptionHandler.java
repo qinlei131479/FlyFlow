@@ -4,6 +4,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.exception.LoginExpiredException;
 import cc.flyflow.common.exception.ResultCode;
+import cc.flyflow.common.exception.WebVersionLowException;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -21,6 +22,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public R businessExceptionHandler(BusinessException e){
         log.error("BusinessException：",e);
+        R fail = R.fail(e.getMessage());
+        fail.setTraceId(TLogContext.getTraceId());
+
+        return fail;
+    }
+    @ExceptionHandler(WebVersionLowException.class)
+    public R webVersionLowExceptionHandler(WebVersionLowException e){
         R fail = R.fail(e.getMessage());
         fail.setTraceId(TLogContext.getTraceId());
 

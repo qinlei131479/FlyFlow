@@ -374,6 +374,10 @@ public class FormItemVO {
          * 下面的距离 表单表单用到了
          */
         private Integer marginBottom;
+        /**
+         * 字典
+         */
+        private String dictType;
     }
 
 }

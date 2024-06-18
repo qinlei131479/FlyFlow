@@ -2,6 +2,7 @@ package cc.flyflow.core.node;
 
 import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.FlowSettingDto;
+import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
 import cc.flyflow.common.dto.flow.Nobody;
@@ -57,7 +58,7 @@ public class MultiInstanceHandler {
      * 处理执行人
      *
      * @param execution
-     * @return
+     * @return  审批人的id列表 记得去重
      */
     public List<String> resolveAssignee(DelegateExecution execution) {
         String executionId = execution.getId();
@@ -85,17 +86,16 @@ public class MultiInstanceHandler {
         //执行人集合
         Set<String> assignSet = new LinkedHashSet<>();
 
-        IDataStoreHandler nodeDataStoreHandler = NodeDataStoreFactory.getInstance();
-
-
         String tenantId = execution.getTenantId();
 
         //发起人
         String rootUserId = FlowableUtils.getStartUserId(execution);
 
         //节点数据
-        Node node = nodeDataStoreHandler.getNode(flowId, nodeId, tenantId);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         if (node != null) {
+
+            String flowUniqueId = FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
 
             SuperUserNode superUserNode = (SuperUserNode) node;
 
@@ -103,6 +103,7 @@ public class MultiInstanceHandler {
 
             Integer assignedType = superUserNode.getAssignedType();
 
+            //通过策略实现查询用户id的功能
             List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
                     variables, tenantId);
 
@@ -113,7 +114,7 @@ public class MultiInstanceHandler {
                 Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
                 for (String s : userIdTempList) {
                     UserDto userDto = userDtoMap.get(s);
-                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
+                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
                         continue;
                     }
                     userIdList.add(s);
@@ -132,6 +133,11 @@ public class MultiInstanceHandler {
                     String handler = sameAsStarter.getHandler();
                     if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_PASS, handler)) {
                         userIdList.remove(rootUserId);
+
+                        //删除了发起人 ---保存一条已失效的记录
+                        saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, executionId, approveNode, flowUniqueId, tenantId);
+
+
                     } else if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
                         R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
                         String adminId = longR.getData();
@@ -189,7 +195,6 @@ public class MultiInstanceHandler {
                 }
             }
             //处理是否去重的问题
-            String flowUniqueId = FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
 
             FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, entity.getTenantId()).getData();
             FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
@@ -236,6 +241,13 @@ public class MultiInstanceHandler {
                     }
 
                 }
+                //不处理了 但是要添加到已失效的任务里
+                if (CollUtil.isNotEmpty(existUserIdList)) {
+                    for (String s : existUserIdList) {
+                        //删除了发起人 ---保存一条已失效的记录
+                        saveRemovedUserToBiz(s, flowId, processInstanceId, nodeId, executionId, node, flowUniqueId, tenantId);
+                    }
+                }
                 userIdList.removeAll(existUserIdList);
             }
 
@@ -263,6 +275,38 @@ public class MultiInstanceHandler {
 
         return new ArrayList<>(assignSet);
 
+    }
+
+    /**
+     * 保存被移除的用户到业务系统重--为了展示用
+     * @param userId
+     * @param flowId
+     * @param processInstanceId
+     * @param nodeId
+     * @param executionId
+     * @param node
+     * @param flowUniqueId
+     * @param tenantId
+     */
+    private static void saveRemovedUserToBiz(String userId, String flowId, String processInstanceId, String nodeId, String executionId,
+                                             Node node, String flowUniqueId, String tenantId) {
+        ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
+        processInstanceAssignUserRecordParamDto.setFlowId(flowId);
+        processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
+//                        processInstanceAssignUserRecordParamDto.setData();
+//                        processInstanceAssignUserRecordParamDto.setLocalData();
+        processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+        processInstanceAssignUserRecordParamDto.setUserId(userId);
+        processInstanceAssignUserRecordParamDto.setExecutionId(null);
+        processInstanceAssignUserRecordParamDto.setParentExecutionId(executionId);
+        processInstanceAssignUserRecordParamDto.setTaskId(null);
+        processInstanceAssignUserRecordParamDto.setNodeName(node.getNodeName());
+        processInstanceAssignUserRecordParamDto.setFlowUniqueId(flowUniqueId);
+//                        processInstanceAssignUserRecordParamDto.setTaskType();
+        processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
+        processInstanceAssignUserRecordParamDto.setAuto(true);
+
+        BizHttpUtil.addCanceledTask(processInstanceAssignUserRecordParamDto, tenantId);
     }
 
     private List<String> handleEmptyAssign(Node node, String flowId, String tenantId) {

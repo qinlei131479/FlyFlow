@@ -18,7 +18,12 @@ public class AllEventListener implements FlowableEventListener {
         log.debug("监听器类型：{} {}",event.getType(),event.getClass().getCanonicalName());
         EventListenerStrategy strategy = EventListenerStrategyFactory.getStrategy(event.getType().name());
         if (strategy != null) {
-            strategy.handle(event);
+            try {
+                strategy.handle(event);
+            } catch (Exception e) {
+                log.error("工作流事件异常:",e);
+                throw new RuntimeException(e);
+            }
         }
     }
 
@@ -29,7 +34,7 @@ public class AllEventListener implements FlowableEventListener {
     @Override
     public boolean isFailOnException() {
         //监听器异常 是否失败
-        return false;
+        return true;
     }
 
     /**

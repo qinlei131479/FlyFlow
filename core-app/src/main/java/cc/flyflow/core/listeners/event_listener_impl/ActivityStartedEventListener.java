@@ -1,8 +1,12 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.bpmn.model.FlowNode;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -28,6 +32,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
      */
     @Override
     public void handle(FlowableEvent event) {
+
         //节点开始执行
         FlowableActivityEventImpl flowableActivityEvent = (FlowableActivityEventImpl) event;
         String activityId = flowableActivityEvent.getActivityId();
@@ -44,12 +49,21 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
+        //查询实际的节点id
+        FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        String currentNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, currentNodeId, tenantId);
+        if (node != null) {
+            //每个节点设置本地变量的节点类型
+            execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
+        }
+
         DelegateExecution parent = execution.getParent();
         if (parent != null && parent.isMultiInstanceRoot()) {
             //上级是多实例
         } else {
-            saveStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
-                    execution.getParentId());
+            saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
+                    execution.getParentId(),node==null?null:node.getType() );
         }
 
 

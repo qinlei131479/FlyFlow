@@ -45,7 +45,7 @@ public class TriggerServiceTask implements JavaDelegate {
         try {
 
             result =  HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId, processInstanceId, null, null
-                    , null, tenantId);
+                    , null, tenantId, null, null);
 
             log.info(" 返回值:{}", result);
         } catch (Exception e) {

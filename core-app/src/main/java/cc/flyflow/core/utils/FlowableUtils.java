@@ -110,28 +110,47 @@ public class FlowableUtils {
     }
 
     public static Map<String, List<ExtensionElement>> generateFlowNodeIdExtensionMap(String nodeId) {
-        Map<String, List<ExtensionElement>> extensionElements = new HashMap<>();
         ExtensionElement extensionElement = generateFlowNodeIdExtension(nodeId);
-        extensionElements.put(FlyFlowConstant.VariableKey.SYS_CODE, CollUtil.newArrayList(extensionElement));
+        return generateFlowExtensionMap( CollUtil.newArrayList(extensionElement));
+    }
+
+    public static Map<String, List<ExtensionElement>> generateFlowExtensionMap(List<ExtensionElement> elementList) {
+        Map<String, List<ExtensionElement>> extensionElements = new HashMap<>();
+        extensionElements.put(FlyFlowConstant.VariableKey.SYS_CODE, elementList);
         return extensionElements;
     }
 
 
     public static ExtensionElement generateFlowNodeIdExtension(String nodeId) {
+        return generateFlowExtension("nodeId",nodeId);
+    }
+
+
+
+    public static ExtensionElement generateFlowExtension(String key,String value) {
         ExtensionElement extensionElement = new ExtensionElement();
-        extensionElement.setElementText(nodeId);
-        extensionElement.setName("nodeId");
+        extensionElement.setElementText(value);
+        extensionElement.setName(key);
         extensionElement.setNamespacePrefix("flowable");
-        extensionElement.setNamespace("nodeId");
+        extensionElement.setNamespace(key);
         return extensionElement;
     }
 
 
     public static String getNodeIdFromExtension(FlowElement flowElement) {
 
-        Map<String, List<ExtensionElement>> extensionElements = flowElement.getExtensionElements();
+        return getValueFromExtension(flowElement,"nodeId");
+    }
 
-        return extensionElements.get("nodeId").get(0).getElementText();
+    public static String getValueFromExtension(FlowElement flowElement,String key) {
+
+        Map<String, List<ExtensionElement>> listMap = flowElement.getExtensionElements();
+
+        List<ExtensionElement> elementList = listMap.get(key);
+        if(CollUtil.isEmpty(elementList)){
+            return null;
+        }
+        return elementList.get(0).getElementText();
     }
 
 

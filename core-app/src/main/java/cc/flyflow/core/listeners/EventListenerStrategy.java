@@ -1,22 +1,31 @@
 package cc.flyflow.core.listeners;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceExecutionDto;
+import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
+import cc.flyflow.common.dto.flow.HttpSetting;
+import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.NodeDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
-import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.utils.JsonUtil;
+import org.flowable.bpmn.model.FlowNode;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
@@ -44,19 +53,113 @@ public interface EventListenerStrategy {
      */
     void handle(FlowableEvent event);
 
+    /**
+     * 保存流程结束事件
+     *
+     * @param flowId
+     * @param processInstanceId
+     * @param activityId
+     * @param activityName
+     * @param executionId
+     * @param tenantId
+     * @param variables
+     */
+    default void saveNodeEndEventContent(String flowId, String processInstanceId,
+                                         String activityId, String activityName, String executionId, String tenantId,
+                                         Map<String, Object> variables) {
+        ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
+        processInstanceNodeRecordParamDto.setFlowId(flowId);
+        processInstanceNodeRecordParamDto.setExecutionId(executionId);
+        processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
+        processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(variables));
+        processInstanceNodeRecordParamDto.setNodeId(activityId);
+        processInstanceNodeRecordParamDto.setNodeName(activityName);
+        processInstanceNodeRecordParamDto.setTenantId(tenantId);
+        BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
-    default void saveStartEventContent(String flowId, String processInstanceId,
-                                       String activityId, String activityName, String executionId,String tenantId,
-                                       String parentExecutionId) {
+        StaticLog.info("节点结束了： {} {}  {}", flowId, executionId, activityName);
+        FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY);
+        StaticLog.info("节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
+        if (Convert.toBool(isEndNode, false)) {
+
+            RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+
+            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, tenantId).getData();
+            HttpSetting backNodeNotify = flowSettingDto.getBackNodeNotify();
+            if (backNodeNotify != null && backNodeNotify.getEnable()) {
 
 
+                //原始的节点id
+                String oriNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+                HashMap<String, Object> extraMap = MapUtil.newHashMap();
+                extraMap.put("oriNodeId", oriNodeId);
+                String result = HttpUtil.flowExtenstionHttpRequest(backNodeNotify, variables, flowId, processInstanceId, null, null, extraMap,
+                        tenantId, activityId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE));
+
+                if (StrUtil.isNotBlank(result)) {
+                    Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
+                    });
+                    List<HttpSettingData> resultSetting = backNodeNotify.getResult();
+                    for (HttpSettingData httpSettingData : resultSetting) {
+                        runtimeService.setVariable(processInstanceId, httpSettingData.getValue(),
+                                resultMap.get(httpSettingData.getField()));
+                    }
+                }
+
+            }
+        }
+    }
+
+    /**
+     * 保存流程节点开始事件
+     *
+     * @param flowId
+     * @param processInstanceId
+     * @param activityId
+     * @param activityName
+     * @param executionId
+     * @param tenantId
+     * @param parentExecutionId
+     * @param nodeType
+     */
+    default void saveNodeStartEventContent(String flowId, String processInstanceId,
+                                           String activityId, String activityName, String executionId, String tenantId,
+                                           String parentExecutionId, Integer nodeType) {
+
+        FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY);
+        StaticLog.info("节点：{} {} 是否是开始节点：{}", activityId, activityName, isStartNode);
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-
-
-
         Map<String, Object> processVariables = runtimeService.getVariables(executionId);
+        if (Convert.toBool(isStartNode, false)) {
 
+            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, tenantId).getData();
+            HttpSetting frontNodeNotify = flowSettingDto.getFrontNodeNotify();
+            if (frontNodeNotify != null && frontNodeNotify.getEnable()) {
+
+
+                String oriNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+                HashMap<String, Object> extraMap = MapUtil.newHashMap();
+                extraMap.put("oriNodeId", oriNodeId);
+
+                String result = HttpUtil.flowExtenstionHttpRequest(frontNodeNotify, processVariables, flowId, processInstanceId, null,
+                        null, extraMap,
+                        tenantId, activityId, nodeType);
+
+                if (StrUtil.isNotBlank(result)) {
+                    Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
+                    });
+                    List<HttpSettingData> resultSetting = frontNodeNotify.getResult();
+                    for (HttpSettingData httpSettingData : resultSetting) {
+                        runtimeService.setVariable(processInstanceId, httpSettingData.getValue(),
+                                resultMap.get(httpSettingData.getField()));
+                    }
+                }
+
+            }
+        }
 
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
@@ -66,13 +169,13 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setNodeId(activityId);
         String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
-        RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate",RedisTemplate.class);
+        RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate", RedisTemplate.class);
         if (StrUtil.isNotBlank(parentNodeId)) {
             //跳转过来的
             String s = IdUtil.fastSimpleUUID();
             ZSetOperations zSetOperations = redisTemplate.opsForZSet();
-            zSetOperations.add(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID,processInstanceId),StrUtil.format(
-                    "{}||||{}",activityId,s),
+            zSetOperations.add(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId), StrUtil.format(
+                            "{}||||{}", activityId, s),
                     System.currentTimeMillis());
             processInstanceNodeRecordParamDto.setFlowUniqueId(s);
         } else {
@@ -108,10 +211,10 @@ public interface EventListenerStrategy {
         processInstanceExecutionDto.setTenantId(tenantId);
         processInstanceExecutionDto.setFlowId(flowId);
         BizHttpUtil.saveExecution(processInstanceExecutionDto, tenantId);
-        StaticLog.info("节点开始了： {} {}  {} ",flowId,executionId,activityName);
+        StaticLog.info("节点开始了： {} {}  {} ", flowId, executionId, activityName);
 
         //设置到流程执行本地变量里
-        if(StrUtil.isNotBlank(autoJumpBackNodeId)) {
+        if (StrUtil.isNotBlank(autoJumpBackNodeId)) {
             runtimeService.setVariableLocal(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, activityId), autoJumpBackNodeId);
         }
 

@@ -1,12 +1,8 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.extra.spring.SpringUtil;
-import cn.hutool.log.StaticLog;
-import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.core.listeners.EventListenerStrategy;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -44,7 +40,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
 
         String activityId = flowableActivityEvent.getActivityId();
         String activityName = flowableActivityEvent.getActivityName();
-        log.info("实例完成2 节点id：{} 名字:{}", activityId, activityName);
+        log.info("普通节点完成 节点id：{} 名字:{}", activityId, activityName);
         String executionId = flowableActivityEvent.getExecutionId();
         Map<String, Object> variables = runtimeService.getVariables(executionId);
 
@@ -54,18 +50,19 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         String tenantId = execution.getTenantId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
-        ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
-        processInstanceNodeRecordParamDto.setFlowId(flowId);
-        processInstanceNodeRecordParamDto.setExecutionId(executionId);
-        processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
-        processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(variables));
-        processInstanceNodeRecordParamDto.setNodeId(activityId);
-//            processNodeRecordParamDto.setNodeType(nodeDto.getType());
-        processInstanceNodeRecordParamDto.setNodeName(activityName);
-        processInstanceNodeRecordParamDto.setTenantId(tenantId);
-        BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
+        DelegateExecution parent = execution.getParent();
+        if (parent != null && parent.isMultiInstanceRoot()) {
+            //上级是多实例
+        } else {
 
-        StaticLog.info("节点结束了： {} {}  {}",flowId,executionId,activityName);
+            saveNodeEndEventContent(flowId,processInstanceId,activityId,activityName,executionId,tenantId,
+                    variables);
+
+
+        }
+
+
+
 
     }
 

@@ -1,8 +1,8 @@
 package cc.flyflow.web.config.interceptor;
 
 import cc.flyflow.biz.constants.SystemConstants;
-import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.exception.ResultCode;
+import cc.flyflow.common.exception.WebVersionLowException;
 import cn.hutool.cache.CacheUtil;
 import cn.hutool.cache.impl.TimedCache;
 import cn.hutool.core.comparator.VersionComparator;
@@ -68,7 +68,7 @@ public class VersionInterceptor implements WebMvcConfigurer {
                 // 1
                 int compare = VersionComparator.INSTANCE.compare(flyflowVersion, version);
                 if (compare < 0) {
-                    throw new BusinessException(ResultCode.WEB_VERSION_LOW);
+                    throw new WebVersionLowException(ResultCode.WEB_VERSION_LOW);
                 }
                 return true;
             }

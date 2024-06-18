@@ -149,8 +149,19 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
             }
             for (MenuTemplate menuTemplate : list) {
 
-                Long count = menuList.stream().filter(w -> menuTemplate.getUniqueId().equals(w.getUniqueId())).count();
-                if(count>0){
+                Menu oriMenu = menuList.stream().filter(w -> menuTemplate.getUniqueId().equals(w.getUniqueId())).findFirst().orElse(null);
+                if(oriMenu!=null){
+                    //修改
+
+                    Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
+
+                    menu.setTenantId(tenantId);
+                    menu.setId(menuIdMapping.get(menuTemplate.getId()));
+                    if(menu.getParentId()!=0) {
+                        menu.setParentId(menuIdMapping.get(menu.getParentId()));
+                    }
+                    menu.setId(oriMenu.getId());
+                    menuService.updateById(menu);
                     continue;
                 }
 

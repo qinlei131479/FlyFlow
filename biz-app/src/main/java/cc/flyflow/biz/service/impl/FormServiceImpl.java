@@ -76,7 +76,7 @@ public class FormServiceImpl implements IFormService {
                 HttpUtil.flowExtenstionHttpRequest(formRemoteSelectOptionParamVo.getHttpSetting(),
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, null,
-                        TenantUtil.get());
+                        TenantUtil.get(), null, null);
 
         List<SelectValue> selectValueList = JsonUtil.parseArray(s, SelectValue.class);
 
@@ -404,7 +404,7 @@ public class FormServiceImpl implements IFormService {
         String result = HttpUtil.flowExtenstionHttpRequest(dynamicFormConfig,
                 paramMap,
                 flowId,
-                processInstanceId, null, null, null, TenantUtil.get());
+                processInstanceId, null, null, null, TenantUtil.get(), null, null);
         if (StrUtil.isBlank(result)) {
             throw new BusinessException("网络请求异常");
         }

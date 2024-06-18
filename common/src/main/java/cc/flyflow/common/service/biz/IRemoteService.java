@@ -282,6 +282,13 @@ public interface IRemoteService {
     R createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
 
     /**
+     * 添加一个取消的任务--主要场景是节点审批人和发起人一致 不处理 但是要显示
+     * @param processInstanceAssignUserRecordParamDto
+     * @return
+     */
+    R addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
+
+    /**
      * 任务结束事件
      * @param processInstanceAssignUserRecordParamDto
      * @return

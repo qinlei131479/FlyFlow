@@ -796,6 +796,24 @@ public class BizHttpUtil {
                 TenantUtil.clear();
             }
         }
+    } /**
+     * 添加一个取消的任务--主要场景是节点审批人和发起人一致 不处理 但是要显示
+     *
+     * @param processInstanceAssignUserRecordParamDto
+     * @param tenantId
+     * @return
+     */
+    public static void addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto,String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.addCanceledTask(processInstanceAssignUserRecordParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
 

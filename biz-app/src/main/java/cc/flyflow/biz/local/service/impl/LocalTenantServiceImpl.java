@@ -1,13 +1,13 @@
-package cc.flyflow.biz.service.impl;
+package cc.flyflow.biz.local.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Tenant;
+import cc.flyflow.biz.local.mapper.TenantMapper;
 import cc.flyflow.biz.local.service.ILocalDeptService;
 import cc.flyflow.biz.local.service.ILocalRoleService;
+import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.local.service.ILocalUserService;
-import cc.flyflow.biz.mapper.TenantMapper;
 import cc.flyflow.biz.service.IMenuTemplateService;
-import cc.flyflow.biz.service.ITenantService;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
@@ -38,7 +38,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> implements ITenantService {
+public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> implements ILocalTenantService {
 
 
     @Resource
@@ -52,13 +52,15 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
     private IMenuTemplateService menuTemplateService;
 
     /**
-     * 查询列表
+     * 查询租户列表
      *
      * @param pageDto
      * @return
      */
     @Override
-    public R<PageResultDto<TenantDto>> queryList(PageDto pageDto) {
+    public PageResultDto<cc.flyflow.common.dto.third.TenantDto> queryTenantList(PageDto pageDto) {
+
+
         Page<Tenant> page = this.lambdaQuery()
 
                 .orderByDesc(Tenant::getCreateTime)
@@ -66,35 +68,18 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
         List<Tenant> records = page.getRecords();
 
 
-        List<TenantDto> tenantDtoList = new ArrayList<>();
+        List<cc.flyflow.common.dto.third.TenantDto> tenantDtoList = new ArrayList<>();
         if (CollUtil.isNotEmpty(records)) {
 
             records.forEach(item -> {
-                TenantDto tenantDto = BeanUtil.copyProperties(item, TenantDto.class);
+                cc.flyflow.common.dto.third.TenantDto tenantDto = BeanUtil.copyProperties(item, cc.flyflow.common.dto.third.TenantDto.class);
                 tenantDtoList.add(tenantDto);
             });
         }
-        PageResultDto<TenantDto> pageResultDto = new PageResultDto<>(page.getTotal(), tenantDtoList);
-        return R.success(pageResultDto);
+        PageResultDto<cc.flyflow.common.dto.third.TenantDto> pageResultDto = new PageResultDto<>(page.getTotal(), tenantDtoList);
+        return (pageResultDto);
     }
 
-    /**
-     * 将所有的最新菜单同步到所有的租户
-     *
-     * @return
-     */
-    @Transactional
-    @Override
-    public R syncMenuToAllTenant() {
-
-        List<Tenant> list = this.lambdaQuery().list();
-        for (Tenant tenant : list) {
-            menuTemplateService.copyNewTenantMenu(FlyFlowConstant.Organization.ROOT_ROLE,tenant.getTenantId());
-        }
-
-
-        return R.success();
-    }
     /**
      * 创建租户
      *
@@ -161,7 +146,7 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
     @Override
     public R edit(TenantDto tenantDto) {
         this.lambdaUpdate()
-                .eq(Tenant::getId,tenantDto.getId())
+                .eq(Tenant::getTenantId,tenantDto.getTenantId())
                 .set(Tenant::getStatus,tenantDto.getStatus())
                 .update(new Tenant());
         return R.success();

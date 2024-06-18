@@ -1,17 +1,15 @@
 package cc.flyflow.biz.service;
 
-import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
-import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * 租户管理
  * @author Vincent
  * @since 2023-06-10
  */
-public interface ITenantService extends IService<Tenant> {
+public interface ITenantBizService {
     /**
      * 查询列表
      *
@@ -25,19 +23,18 @@ public interface ITenantService extends IService<Tenant> {
      */
     R syncMenuToAllTenant();
 
-    /**
-     * 创建租户
-     * @param tenantDto
-     * @return
-     */
-    R save(TenantDto tenantDto);
 
     /**
-     * 修改租户
-     * @param tenantDto
+     * 同步菜单到指定租户
+     *
      * @return
      */
-    R edit(TenantDto tenantDto);
+    R syncMenuToTenant();
 
+    /**
+     * 删除指定租户的菜单
+     * @return
+     */
+    R delMenu();
 
 }

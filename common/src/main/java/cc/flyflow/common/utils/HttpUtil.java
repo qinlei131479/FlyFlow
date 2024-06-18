@@ -45,7 +45,8 @@ public class HttpUtil {
 
 
     public static String post(String url, Map<String, String> headerParamMap, Object bodyMap,String tenantId) {
-        log.info("请求地址：{}  请求头：{} 请求体：{}", url, JsonUtil.toJSONString(headerParamMap), JsonUtil.toJSONString(bodyMap));
+        log.info("请求地址：{}  请求头：{} 请求体：{} 租户id:{}", url, JsonUtil.toJSONString(headerParamMap),
+                JsonUtil.toJSONString(bodyMap),tenantId);
         if (headerParamMap == null) {
             headerParamMap = new HashMap<>();
         }
@@ -62,8 +63,8 @@ public class HttpUtil {
                     .header(Header.USER_AGENT,
                             ThreadLocalUtil.getUserAgentStr()+" "+ FlyFlowConstant.VariableKey.SYS_CODE)
                     //设置租户id
-                    .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                     .headerMap(headerParamMap, true)
+                    .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                     .body(JsonUtil.toJSONString(bodyMap))
                     //超时，毫秒
                     .timeout(TIME_OUT)
@@ -86,7 +87,7 @@ public class HttpUtil {
 
     public static String get(String url, String baseUrl,String tenantId) {
 
-        log.info("get请求地址：{} {}", url, baseUrl);
+        log.info("get请求地址：{} {} 租户id:{}", url, baseUrl,tenantId);
 
         String value = TenantUtil.get();
         if(StrUtil.isNotBlank(tenantId)){
@@ -129,11 +130,14 @@ public class HttpUtil {
      * @param cancel
      * @param extraMap
      * @param tenantId
+     * @param nodeId
+     * @param nodeType
      * @return
      */
     public static String flowExtenstionHttpRequest(HttpSetting httpSetting, Map<String, Object> paramMap, String flowId,
                                                    String processInstanceId, String messageNotifyId, Boolean cancel,
-                                                   Map<String, Object> extraMap,String tenantId) {
+                                                   Map<String, Object> extraMap,String tenantId,String nodeId,
+                                                   Integer nodeType) {
         Map<String, String> headerParamMap = new HashMap<>();
         {
             List<HttpSettingData> headerSetting = httpSetting.getHeader();
@@ -157,6 +161,8 @@ public class HttpUtil {
             bodyMap.put("flowId", flowId);
             bodyMap.put("processInstanceId", processInstanceId);
             bodyMap.put("messageNotifyId", messageNotifyId);
+            bodyMap.put("nodeId", nodeId);
+            bodyMap.put("nodeType", nodeType);
             bodyMap.put("isCancel", cancel);
             if (extraMap != null) {
                 bodyMap.putAll(extraMap);

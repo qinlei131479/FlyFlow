@@ -63,6 +63,25 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
     }
 
     /**
+     * 添加一个取消的任务--主要场景是节点审批人和发起人一致 不处理 但是要显示
+     *
+     * @param processInstanceAssignUserRecordParamDto
+     * @return
+     */
+    @Override
+    public R addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = BeanUtil.copyProperties(processInstanceAssignUserRecordParamDto, ProcessInstanceAssignUserRecord.class);
+        processInstanceAssignUserRecord.setStartTime(new Date());
+        processInstanceAssignUserRecord.setEndTime(new Date());
+        processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode());
+        processInstanceAssignUserRecord.setTaskType("");
+        this.save(processInstanceAssignUserRecord);
+
+
+        return R.success();
+    }
+
+    /**
      * 任务完成通知
      *
      * @param processInstanceAssignUserRecordParamDto

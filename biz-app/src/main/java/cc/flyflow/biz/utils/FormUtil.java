@@ -2,14 +2,12 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.SelectFormOptionsDataFromEnum;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.CheckConditionMatchDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SelectValue;
+import cc.flyflow.common.dto.third.DictDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -20,6 +18,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,19 +57,38 @@ public class FormUtil {
     public static void handSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
                                          String processInstanceId) {
 
-        if (!StrUtil.equals(formItemVO.getPerm(), FlyFlowConstant.FormPermClass.EDIT)) {
-            return;
-        }
+//        if (!StrUtil.equals(formItemVO.getPerm(), FlyFlowConstant.FormPermClass.EDIT)) {
+//            return;
+//        }
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
         Integer dataFrom = formItemVOProps.getDataFrom();
         if (dataFrom != null && dataFrom == SelectFormOptionsDataFromEnum.REMOTE.getValue().intValue()) {
             //处理默认值
             String s = HttpUtil.flowExtenstionHttpRequest(formItemVOProps.getRemoteConfig(), processParamMap, flowId, processInstanceId,
-                    null, null, null, TenantUtil.get()
-            );
+                    null, null, null, TenantUtil.get(),
+                    null, null);
             List<SelectValue> selectValueList = JsonUtil.parseArray(s, SelectValue.class);
 
 
+            formItemVOProps.setOptions(selectValueList);
+        }
+        if (dataFrom != null && dataFrom == SelectFormOptionsDataFromEnum.DICT.getValue().intValue()) {
+            //字典类型
+            String dictType = formItemVOProps.getDictType();
+
+            List<DictDto> dictDtos = ApiStrategyFactory.getStrategy().queryDictList(null, dictType);
+            List<SelectValue> selectValueList =new ArrayList<>();
+            for (DictDto dictDto : dictDtos) {
+                if(dictDto.getStatus()!= StatusEnum.ENABLE.getValue().intValue()){
+                    continue;
+                }
+                SelectValue selectValue = new SelectValue();
+                selectValue.setKey(dictDto.getValue());
+                selectValue.setValue(dictDto.getName());
+
+
+                selectValueList.add(selectValue);
+            }
             formItemVOProps.setOptions(selectValueList);
         }
     }
