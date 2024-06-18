@@ -70,7 +70,7 @@ public class ParentLeaderStrategyImpl implements ApprovalNodeAssignedTypeStrateg
 
         for (String s : userIdList) {
             NodeUser nodeUser =
-                    NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                    NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
             dataList.add(nodeUser);
         }
 

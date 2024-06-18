@@ -13,6 +13,7 @@ import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.HttpSetting;
@@ -501,7 +502,8 @@ public class BaseServiceImpl implements IBaseService {
         printDataResultVO.setProcessInstanceId(processInstanceRecord.getProcessInstanceId());
         printDataResultVO.setProcessInstanceBizKey(processInstanceRecord.getProcessInstanceBizKey());
         printDataResultVO.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
-        printDataResultVO.setProcessStatusShow(ProcessInstanceRecordStatusEnum.get(processInstanceRecord.getStatus()).getName());
+        printDataResultVO.setProcessStatusShow(IBaseEnum.getLabelByValue(processInstanceRecord.getStatus(),
+                ProcessInstanceRecordStatusEnum.class));
         printDataResultVO.setStarterName(starterUser.getName());
         printDataResultVO.setStarterDeptName(deptName);
         printDataResultVO.setProcessName(processInstanceRecord.getName());
@@ -510,7 +512,7 @@ public class BaseServiceImpl implements IBaseService {
 
         //查询所有的变量
         Map<String, Object> paramMap = null;
-        if (processInstanceRecord.getStatus().intValue() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
+        if (processInstanceRecord.getStatus().intValue() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
 
             paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
 

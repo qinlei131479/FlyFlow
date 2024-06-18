@@ -10,7 +10,7 @@ public class BusinessException extends RuntimeException {
 
     public BusinessException(String message) {
         super(message);
-        this.code = ResultCode.EXCEPTION.getCode();
+        this.code = ResultCode.EXCEPTION.getValue();
     }
 
     public BusinessException(String message, int code) {
@@ -18,8 +18,8 @@ public class BusinessException extends RuntimeException {
         this.code = code;
     }
     public BusinessException(ResultCode resultCode) {
-        super(resultCode.getMsg());
-        this.code = resultCode.getCode();
+        super(resultCode.getLabel());
+        this.code = resultCode.getValue();
     }
 }
 

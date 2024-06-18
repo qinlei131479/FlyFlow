@@ -23,7 +23,7 @@ import java.util.Map;
 public class ArrangementFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.ARRANGEMENT.getType());
+        afterPropertiesSet(FormTypeEnum.ARRANGEMENT.getValue());
     }
 
     /**
@@ -244,7 +244,7 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
                 });
         for (List<FormItemVO> formItemVOS : formItemVoList) {
             for (FormItemVO itemVO : formItemVOS) {
-                if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getType())) {
+                if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
                     continue;
                 }
 

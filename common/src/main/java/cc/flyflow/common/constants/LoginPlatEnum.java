@@ -8,7 +8,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum LoginPlatEnum {
+public enum LoginPlatEnum implements IBaseEnum<String>{
 
     ADMIN("admin","管理员后台"),
     H5("h5","H5"),
@@ -26,9 +26,9 @@ public enum LoginPlatEnum {
 
 
 
-    private String type;
+    private String value;
 
-    private String name;
+    private String label;
 
 
 }

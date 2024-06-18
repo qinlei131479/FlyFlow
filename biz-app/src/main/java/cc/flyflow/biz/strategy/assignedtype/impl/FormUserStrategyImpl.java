@@ -57,7 +57,7 @@ public class FormUserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                         nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
                 for (String uid : userIdList) {
                     NodeUser nodeUser =
-                            NodeUser.builder().id(uid).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                            NodeUser.builder().id(uid).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                     dataList.add(nodeUser);
                 }
             }

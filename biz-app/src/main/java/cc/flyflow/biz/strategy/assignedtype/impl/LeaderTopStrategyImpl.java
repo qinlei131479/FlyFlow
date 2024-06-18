@@ -81,7 +81,7 @@ public class LeaderTopStrategyImpl implements ApprovalNodeAssignedTypeStrategy, 
                         continue;
                     }
                     NodeUser nodeUser =
-                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                     dataList.add(nodeUser);
                 }
 

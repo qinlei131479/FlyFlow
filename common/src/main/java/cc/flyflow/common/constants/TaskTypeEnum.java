@@ -2,13 +2,11 @@ package cc.flyflow.common.constants;
 
 import lombok.Getter;
 
-import java.util.Arrays;
-
 /**
  * 任务类型
  */
 @Getter
-public enum TaskTypeEnum {
+public enum TaskTypeEnum  implements IBaseEnum<String>{
 
     PASS( "同意","pass"),
     RESOLVE( "同意","resolve"),
@@ -24,17 +22,13 @@ public enum TaskTypeEnum {
     COMPLETE_SIGN_CONTRACT( "签署合同","CompleteSignContract"),
     ;
 
-    public static TaskTypeEnum getByValue(String value){
-        return Arrays.stream(TaskTypeEnum.values()).filter(w->w.getValue().equals(value)).findAny().orElse(null);
-    }
 
-
-    TaskTypeEnum(String name, String value) {
-        this.name = name;
+    TaskTypeEnum(String label, String value) {
+        this.label = label;
         this.value = value;
     }
 
-    private String name;
+    private String label;
     private String value;
 
 

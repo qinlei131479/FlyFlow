@@ -19,7 +19,7 @@ import java.util.Map;
 public class NumberFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.NUMBER.getType());
+        afterPropertiesSet(FormTypeEnum.NUMBER.getValue());
     }
 
     /**

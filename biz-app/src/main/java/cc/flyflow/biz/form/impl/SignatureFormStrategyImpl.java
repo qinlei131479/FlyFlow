@@ -22,7 +22,7 @@ import java.util.Map;
 public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SIGNATURE.getType());
+        afterPropertiesSet(FormTypeEnum.SIGNATURE.getValue());
 
     }
 

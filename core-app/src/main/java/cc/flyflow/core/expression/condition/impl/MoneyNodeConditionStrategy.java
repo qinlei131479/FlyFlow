@@ -55,6 +55,6 @@ public class MoneyNodeConditionStrategy implements NodeConditionStrategy, Initia
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.MONEY.getType());
+        afterPropertiesSet(FormTypeEnum.MONEY.getValue());
     }
 }

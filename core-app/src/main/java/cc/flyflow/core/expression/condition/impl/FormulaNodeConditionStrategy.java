@@ -54,6 +54,6 @@ public class FormulaNodeConditionStrategy implements NodeConditionStrategy, Init
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.FORMULA.getType());
+        afterPropertiesSet(FormTypeEnum.FORMULA.getValue());
     }
 }

@@ -2,6 +2,7 @@ package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.utils.DdHttpUtil;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
@@ -9,12 +10,14 @@ import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 
 @Service
 @Slf4j
+@ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.DD, matchIfMissing = false)
 public class DdApi implements ApiStrategy, InitializingBean {
 
     /**
@@ -370,6 +373,6 @@ public class DdApi implements ApiStrategy, InitializingBean {
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet("dd");
+        afterPropertiesSet(FlyFlowConstant.AppPlatformClass.DD);
     }
 }

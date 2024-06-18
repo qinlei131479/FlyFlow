@@ -7,6 +7,7 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.vo.PrintDataResultVO;
 import cc.flyflow.common.constants.ApproveResultEnum;
+import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
@@ -122,10 +123,10 @@ public class PrintUtil {
             return DateUtil.formatDateTime(new Date());
         }
         if(StrUtil.equals("processStatus",field)){
-            return ProcessInstanceRecordStatusEnum.get(processInstanceRecord.getStatus()).getName();
+            return IBaseEnum.getLabelByValue(processInstanceRecord.getStatus(),ProcessInstanceRecordStatusEnum.class);
         }
         if(StrUtil.equals("processResult",field)&&processInstanceRecord.getResult()!=null){
-            return ApproveResultEnum.get(processInstanceRecord.getResult()).getLabel();
+            return IBaseEnum.getLabelByValue(processInstanceRecord.getResult(),ApproveResultEnum.class);
         }
 
         String formItems = process.getFormItems();
@@ -136,7 +137,7 @@ public class PrintUtil {
         }
         Map<Object, Object> paramMap=new HashMap<>();
         //表单数据
-        if(processInstanceRecord.getStatus()!= ProcessInstanceRecordStatusEnum.JXZ.getCode()){
+        if(processInstanceRecord.getStatus()!= ProcessInstanceRecordStatusEnum.JXZ.getValue()){
             //不是进行中的
             String formData = processInstanceRecord.getFormData();
             Map<Object, Object> jsonObject = JsonUtil.parseObject(formData);

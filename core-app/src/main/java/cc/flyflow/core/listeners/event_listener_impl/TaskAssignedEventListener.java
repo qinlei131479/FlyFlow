@@ -124,7 +124,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                 .tenantId(tenantId)
                 .param(JsonUtil.toJSONString(variables))
 
-                .type(MessageTypeEnum.TODO_TASK.getType())
+                .type(MessageTypeEnum.TODO_TASK.getValue())
                 .readed(false).build();
         BizHttpUtil.saveMessage(messageDto, tenantId);
 

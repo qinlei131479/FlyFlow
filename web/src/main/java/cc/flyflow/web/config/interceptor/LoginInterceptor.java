@@ -132,8 +132,8 @@ public class LoginInterceptor implements WebMvcConfigurer {
     }
 
     private static void loginError(HttpServletResponse response,String msg) throws IOException {
-        R fail = R.fail(StrUtil.isNotBlank(msg)?msg:ResultCode.TOKEN_EXPIRED.getMsg());
-        fail.setCode(ResultCode.TOKEN_EXPIRED.getCode());
+        R fail = R.fail(StrUtil.isNotBlank(msg)?msg:ResultCode.TOKEN_EXPIRED.getLabel());
+        fail.setCode(ResultCode.TOKEN_EXPIRED.getValue());
         fail.setTraceId(TLogContext.getTraceId());
         PrintWriter writer = response.getWriter();
         writer.append(JsonUtil.toJSONString(fail));

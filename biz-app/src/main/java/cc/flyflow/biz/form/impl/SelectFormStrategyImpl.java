@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SINGLE_SELECT.getType());
+        afterPropertiesSet(FormTypeEnum.SINGLE_SELECT.getValue());
     }
 
     /**

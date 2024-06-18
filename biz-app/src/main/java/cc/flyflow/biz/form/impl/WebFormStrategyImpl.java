@@ -18,7 +18,7 @@ import java.util.Map;
 public class WebFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.WEB.getType());
+        afterPropertiesSet(FormTypeEnum.WEB.getValue());
 
     }
 

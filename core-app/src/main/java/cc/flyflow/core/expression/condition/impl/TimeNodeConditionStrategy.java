@@ -58,6 +58,6 @@ public class TimeNodeConditionStrategy implements NodeConditionStrategy, Initial
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.TIME.getType());
+        afterPropertiesSet(FormTypeEnum.TIME.getValue());
     }
 }

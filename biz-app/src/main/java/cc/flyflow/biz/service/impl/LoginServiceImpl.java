@@ -91,7 +91,7 @@ public class LoginServiceImpl implements ILoginService {
         if (StrUtil.isBlank(userId)) {
             return R.fail("账号或者密码错误");
         }
-        StpUtil.login(userId, platform.getType());
+        StpUtil.login(userId, platform.getValue());
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
@@ -114,15 +114,15 @@ public class LoginServiceImpl implements ILoginService {
         String userAgentStr = ThreadLocalUtil.getUserAgentStr();
         UserAgent userAgent = ThreadLocalUtil.getUserAgent();
         if (PlatformUtil.isDingTalk(userAgentStr)) {
-            StpUtil.login(userId, LoginPlatEnum.DING_TALK.getType());
+            StpUtil.login(userId, LoginPlatEnum.DING_TALK.getValue());
         } else if (PlatformUtil.isFeiShu(userAgentStr)) {
-            StpUtil.login(userId, LoginPlatEnum.FEI_SHU.getType());
+            StpUtil.login(userId, LoginPlatEnum.FEI_SHU.getValue());
         } else if (PlatformUtil.isWxWork(userAgentStr)) {
-            StpUtil.login(userId, LoginPlatEnum.WX_WORK.getType());
+            StpUtil.login(userId, LoginPlatEnum.WX_WORK.getValue());
         } else if (userAgent.isMobile()) {
-            StpUtil.login(userId, LoginPlatEnum.H5.getType());
+            StpUtil.login(userId, LoginPlatEnum.H5.getValue());
         } else {
-            StpUtil.login(userId, LoginPlatEnum.ADMIN.getType());
+            StpUtil.login(userId, LoginPlatEnum.ADMIN.getValue());
         }
 
 
@@ -160,7 +160,7 @@ public class LoginServiceImpl implements ILoginService {
 //        String userId = DdHttpUtil.getUserIdByCodeAtMiniApp(authCode).getData();
 
 
-        StpUtil.login(userId, LoginPlatEnum.DING_TALK.getType());
+        StpUtil.login(userId, LoginPlatEnum.DING_TALK.getValue());
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 

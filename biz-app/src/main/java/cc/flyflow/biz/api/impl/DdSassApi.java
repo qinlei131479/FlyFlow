@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 
 @Service
 @Slf4j
-@ConditionalOnProperty(name = "api.ori", havingValue = "ddsass", matchIfMissing = false)
+@ConditionalOnProperty(name = "api.ori", havingValue =FlyFlowConstant.AppPlatformClass.DD_SASS, matchIfMissing = false)
 public class DdSassApi implements ApiStrategy, InitializingBean {
     @Resource
     private ILocalUserFieldService userFieldService;
@@ -603,7 +603,7 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet("ddsass");
+        afterPropertiesSet(FlyFlowConstant.AppPlatformClass.DD_SASS);
     }
 
 

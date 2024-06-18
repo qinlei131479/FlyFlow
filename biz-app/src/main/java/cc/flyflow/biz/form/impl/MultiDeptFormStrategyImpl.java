@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SELECT_MULTI_DEPT.getType());
+        afterPropertiesSet(FormTypeEnum.SELECT_MULTI_DEPT.getValue());
     }
 
     /**
@@ -254,7 +254,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
                 NodeUser nodeUserDto = new NodeUser();
                 nodeUserDto.setId(String.valueOf(deptDto.getId()));
                 nodeUserDto.setName(deptDto.getName());
-                nodeUserDto.setType(NodeUserTypeEnum.DEPT.getKey());
+                nodeUserDto.setType(NodeUserTypeEnum.DEPT.getValue());
                 nodeUserDto.setSelected(true);
 
                 nodeUserList.add(nodeUserDto);

@@ -67,7 +67,7 @@ public class RoleStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
                 }
 
                 NodeUser nodeUser =
-                        NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                 dataList.add(nodeUser);
             }
         }

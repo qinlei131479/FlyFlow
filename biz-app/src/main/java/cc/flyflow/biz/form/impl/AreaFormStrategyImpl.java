@@ -20,7 +20,7 @@ import java.util.Map;
 public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.AREA.getType());
+        afterPropertiesSet(FormTypeEnum.AREA.getValue());
     }
 
     /**

@@ -149,7 +149,7 @@ public interface NodeStrategy {
                             String adminId = remoteService.queryProcessAdmin(flowId).getData();
 
                             NodeUser nodeUser =
-                                    NodeUser.builder().id(adminId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                                    NodeUser.builder().id(adminId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                             nodeUserList.add(nodeUser);
                         }
 
@@ -188,10 +188,10 @@ public interface NodeStrategy {
         }
         //用户id
         List<String> userIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
-                NodeUserTypeEnum.USER.getKey())).map(NodeUser::getId).collect(Collectors.toList());
+                NodeUserTypeEnum.USER.getValue())).map(NodeUser::getId).collect(Collectors.toList());
         //部门id
         List<String> deptIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
-                NodeUserTypeEnum.DEPT.getKey())).map(NodeUser::getId).collect(Collectors.toList());
+                NodeUserTypeEnum.DEPT.getValue())).map(NodeUser::getId).collect(Collectors.toList());
 
         IRemoteService iRemoteService = SpringUtil.getBean(IRemoteService.class);
 
@@ -203,7 +203,7 @@ public interface NodeStrategy {
 
             for (NodeUser nodeUser : nodeUserList) {
                 //找出来包含子级的
-                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getKey()) && nodeUser.getContainChildrenDept()) {
+                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getValue()) && nodeUser.getContainChildrenDept()) {
                     queryChildrenDeptIdList.add(nodeUser.getId());
                 }
             }
@@ -299,7 +299,7 @@ public interface NodeStrategy {
                     if (nodeFormatUserVo != null) {
                         nodeFormatUserVo.setSignUrl(signContractInfoDto.getUrl());
                         nodeFormatUserVo.setShowTimeStr(DateUtil.dateShow(signContractInfoDto.getFinishTime()));
-                        if (nodeFormatUserVo.getStatus() != null && nodeFormatUserVo.getStatus().intValue() == NodeFormatUserVoStatusEnum.YJS.getCode()) {
+                        if (nodeFormatUserVo.getStatus() != null && nodeFormatUserVo.getStatus().intValue() == NodeFormatUserVoStatusEnum.YJS.getValue()) {
                             if (signContractInfoDto.getResult() != null) {
                                 nodeFormatUserVo.setSignContractResult(signContractInfoDto.getResult());
                             }
@@ -358,7 +358,7 @@ public interface NodeStrategy {
                             .desc(simpleApproveDescDto.getMessage())
                             .descType(simpleApproveDescDto.getType())
                             .sys(simpleApproveDescDto.getSys())
-                            .descTypeStr(ApproveDescTypeEnum.get(simpleApproveDescDto.getType()).getName())
+                            .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), ApproveDescTypeEnum.class))
                             .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
                             .date(simpleApproveDescDto.getDate())
                             .approveImageList(simpleApproveDescDto.getApproveImageList())
@@ -399,7 +399,7 @@ public interface NodeStrategy {
             NodeFormatUserVo nodeFormatUserVo = buildUser((userId));
             nodeFormatUserVo.setShowTime(processInstanceRecord.getCreateTime());
             nodeFormatUserVo.setShowTimeStr(DateUtil.dateShow(processInstanceRecord.getCreateTime()));
-            nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getCode());
+            nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getValue());
 //            userVo.setOperType(w.getTaskType());
 
             nodeFormatUserVoList.add(nodeFormatUserVo);

@@ -20,7 +20,7 @@ import java.util.Map;
 public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.CASCADE.getType());
+        afterPropertiesSet(FormTypeEnum.CASCADE.getValue());
     }
 
     /**

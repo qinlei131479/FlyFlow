@@ -2,13 +2,11 @@ package cc.flyflow.common.constants;
 
 import lombok.Getter;
 
-import java.util.Arrays;
-
 /**
  * 操作类型
  */
 @Getter
-public enum OperTypeEnum {
+public enum OperTypeEnum  implements IBaseEnum<String>{
 
     START( "开始","start"),
 
@@ -28,17 +26,14 @@ public enum OperTypeEnum {
 
     ;
 
-    public static OperTypeEnum getByValue(String value){
-        return Arrays.stream(OperTypeEnum.values()).filter(w->w.getValue().equals(value)).findAny().orElse(null);
-    }
 
 
-    OperTypeEnum(String name, String value) {
-        this.name = name;
+    OperTypeEnum(String label, String value) {
+        this.label = label;
         this.value = value;
     }
 
-    private String name;
+    private String label;
     private String value;
 
 

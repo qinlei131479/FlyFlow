@@ -7,6 +7,7 @@ import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.PageDto;
@@ -23,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -31,6 +33,7 @@ import java.util.stream.Collectors;
 
 @Service
 @Slf4j
+@ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.LOCAL, matchIfMissing = false)
 public class LocalApi implements ApiStrategy, InitializingBean {
 
     @Resource
@@ -572,6 +575,6 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet("local");
+        afterPropertiesSet(FlyFlowConstant.AppPlatformClass.LOCAL);
     }
 }

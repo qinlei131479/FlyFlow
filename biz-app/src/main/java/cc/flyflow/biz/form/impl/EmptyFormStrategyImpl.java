@@ -18,7 +18,7 @@ import java.util.Map;
 public class EmptyFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.EMPTY.getType());
+        afterPropertiesSet(FormTypeEnum.EMPTY.getValue());
 
     }
 

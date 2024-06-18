@@ -18,7 +18,7 @@ import java.util.Map;
 public class InputFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.INPUT.getType());
+        afterPropertiesSet(FormTypeEnum.INPUT.getValue());
 
     }
 

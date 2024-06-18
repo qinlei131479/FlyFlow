@@ -1,5 +1,6 @@
 package cc.flyflow.common.exception;
 
+import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.utils.JsonUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,7 +8,7 @@ import lombok.Getter;
 
 
 @AllArgsConstructor
-public enum ResultCode {
+public enum ResultCode implements IBaseEnum<Integer> {
 
     EXCEPTION(500, "系统异常"),
     LOGIN_USER_NOTFOUND(400, "用户不存在"),
@@ -20,10 +21,10 @@ public enum ResultCode {
     ;
 
     @Getter
-    private Integer code;
+    private Integer value;
 
     @Getter
-    private String msg;
+    private String label;
 
     @Override
     public String toString() {

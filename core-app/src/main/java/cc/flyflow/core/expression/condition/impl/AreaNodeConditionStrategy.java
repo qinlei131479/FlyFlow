@@ -57,6 +57,6 @@ public class AreaNodeConditionStrategy implements NodeConditionStrategy, Initial
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.AREA.getType());
+        afterPropertiesSet(FormTypeEnum.AREA.getValue());
     }
 }

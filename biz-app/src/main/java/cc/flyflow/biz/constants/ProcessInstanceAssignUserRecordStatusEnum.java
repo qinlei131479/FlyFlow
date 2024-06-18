@@ -1,16 +1,15 @@
 package cc.flyflow.biz.constants;
 
+import cc.flyflow.common.constants.IBaseEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.util.Arrays;
 
 /**
  * 任务执行人状态
  */
 @Getter
 @AllArgsConstructor
-public enum ProcessInstanceAssignUserRecordStatusEnum {
+public enum ProcessInstanceAssignUserRecordStatusEnum  implements IBaseEnum<Integer> {
 
 
     JXZ(1,"进行中"),
@@ -18,13 +17,10 @@ public enum ProcessInstanceAssignUserRecordStatusEnum {
     WCL(3,"未处理"),
     ;
 
-    private int code;
+    private Integer value;
 
-    private String name;
+    private String label;
 
 
-    public static ProcessInstanceAssignUserRecordStatusEnum get(int code){
-       return Arrays.stream(ProcessInstanceAssignUserRecordStatusEnum.values()).filter(w->w.getCode()==code).findAny().get();
-    }
 
 }

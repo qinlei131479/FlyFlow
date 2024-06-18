@@ -19,7 +19,7 @@ import java.util.Map;
 public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.RICHTEXT.getType());
+        afterPropertiesSet(FormTypeEnum.RICHTEXT.getValue());
 
     }
 

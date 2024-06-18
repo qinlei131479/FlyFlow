@@ -91,9 +91,9 @@ public class NodeImageUtil {
         List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .in(ProcessInstanceNodeRecord::getStatus,
-                        CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getCode(),
-                                ProcessInstanceNodeRecordStatusEnum.YJS.getCode(),
-                                ProcessInstanceNodeRecordStatusEnum.YCX.getCode()
+                        CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue(),
+                                ProcessInstanceNodeRecordStatusEnum.YJS.getValue(),
+                                ProcessInstanceNodeRecordStatusEnum.YCX.getValue()
                         ))
                 .list();
 
@@ -385,7 +385,7 @@ public class NodeImageUtil {
                         return l1 > l2 ? 1 : -1;
                     }
                 }).collect(Collectors.toList());
-        int status = ProcessInstanceNodeRecordStatusEnum.WKS.getCode();
+        int status = ProcessInstanceNodeRecordStatusEnum.WKS.getValue();
         if (!runNodeList.isEmpty()) {
             status = runNodeList.get(0).getStatus();
         }

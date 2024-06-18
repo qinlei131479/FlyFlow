@@ -24,7 +24,7 @@ import java.util.Map;
 public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.LAYOUT.getType());
+        afterPropertiesSet(FormTypeEnum.LAYOUT.getValue());
     }
 
     /**

@@ -37,7 +37,7 @@ public class AssignUserFixedDeptLeaderStrategyImpl implements InitializingBean, 
         List<NodeUser> userDtoList = superUserNode.getNodeUserList();
         //部门id
         List<String> deptIdList = userDtoList.stream()
-                .filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getKey()))
+                .filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getValue()))
                 .map(w -> Convert.toStr(w.getId())).collect(Collectors.toList());
 
         //去获取主管

@@ -35,7 +35,7 @@ public class FormUtil {
         StringBuilder sb = new StringBuilder();
 
         for (FormItemVO formItemVO : formItemVOList) {
-            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
+            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
                 Object oriForm = formItemVO.getProps().getOriForm();
                 List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
                 for (FormItemVO itemVO : subItemList) {
@@ -109,7 +109,7 @@ public class FormUtil {
             index++;
         }
         for (FormItemVO formItemVO : formItemVOPcList) {
-            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
+            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
                 Object oriForm = formItemVO.getProps().getOriForm();
                 List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                         new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
@@ -138,7 +138,7 @@ public class FormUtil {
     public static Integer getDiffFormValueIndex(List<FormItemVO> formItemVOList, Map<String, Object> paramMap,
                                                 Map<String, Object> oldparamMap) {
         for (FormItemVO formItemVO : formItemVOList) {
-            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
+            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
                 Object value = formItemVO.getProps().getValue();
                 List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
                 });
@@ -150,7 +150,7 @@ public class FormUtil {
                         }
                     }
                 }
-            } else if (!formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
+            } else if (!formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
                 boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(paramMap.get(formItemVO.getId()), oldparamMap.get(formItemVO.getId()));
                 if (!sameValue) {
                     return formItemVO.getFormIndex();
@@ -164,7 +164,7 @@ public class FormUtil {
                                                Map<String, Object> paramMap, int afterFormIndex) {
 
 
-        if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getType())) {
+        if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
             Object value = formItemVO.getProps().getValue();
             List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
             });
@@ -189,7 +189,7 @@ public class FormUtil {
 
         handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1);
 
-        if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
+        if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
             //
             Object value = formItemVO.getProps().getValue();
             List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
@@ -220,7 +220,7 @@ public class FormUtil {
             } else {
                 String userId = UserUtil.getCurrentUserId();
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
-                NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
+                NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
                 paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
 
             }

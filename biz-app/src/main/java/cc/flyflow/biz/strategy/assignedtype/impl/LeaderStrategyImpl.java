@@ -71,7 +71,7 @@ public class LeaderStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Ini
                 List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                 for (String s : leaderUserIdList) {
                     NodeUser nodeUser =
-                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                     dataList.add(nodeUser);
                 }
 

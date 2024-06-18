@@ -18,7 +18,7 @@ import java.util.List;
 public class ScoreFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SCORE.getType());
+        afterPropertiesSet(FormTypeEnum.SCORE.getValue());
     }
 
     /**

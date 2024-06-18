@@ -19,8 +19,8 @@ public class LoginExpiredException extends RuntimeException {
         this.description=description;
     }
     public LoginExpiredException(ResultCode resultCode, String description) {
-        super(resultCode.getMsg());
-        this.code = resultCode.getCode();
+        super(resultCode.getLabel());
+        this.code = resultCode.getValue();
         this.description = description;
     }
 }

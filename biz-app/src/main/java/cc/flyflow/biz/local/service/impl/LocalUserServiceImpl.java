@@ -197,7 +197,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
                     continue;
                 }
 
-                if (StrUtil.equals(userField.getType(), FormTypeEnum.MULTI_SELECT.getType())) {
+                if (StrUtil.equals(userField.getType(), FormTypeEnum.MULTI_SELECT.getValue())) {
                     List list = MapUtil.get(fieldData, key, List.class);
                     str = JsonUtil.toJSONString(list);
                 }
@@ -316,7 +316,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
                 continue;
             }
 
-            if (StrUtil.equals(userField.getType(), FormTypeEnum.MULTI_SELECT.getType())) {
+            if (StrUtil.equals(userField.getType(), FormTypeEnum.MULTI_SELECT.getValue())) {
                 List list = MapUtil.get(fieldData, key, List.class);
                 str = JsonUtil.toJSONString(list);
             }

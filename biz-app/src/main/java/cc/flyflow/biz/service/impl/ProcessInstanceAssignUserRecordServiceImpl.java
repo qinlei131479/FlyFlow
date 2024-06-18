@@ -42,9 +42,9 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
             this.lambdaUpdate()
                     .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                     .eq(ProcessInstanceAssignUserRecord::getExecutionId, processInstanceAssignUserRecordParamDto.getExecutionId())
-                    .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
+                    .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
                     .set(ProcessInstanceAssignUserRecord::getStatus,
-                            ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode())
+                            ProcessInstanceAssignUserRecordStatusEnum.YJS.getValue())
                     .set(ProcessInstanceAssignUserRecord::getTaskType,
                             processInstanceAssignUserRecordParamDto.getTaskType())
                     .set(ProcessInstanceAssignUserRecord::getEndTime,new Date())
@@ -54,7 +54,7 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
         //新增一条数据
         ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = BeanUtil.copyProperties(processInstanceAssignUserRecordParamDto, ProcessInstanceAssignUserRecord.class);
         processInstanceAssignUserRecord.setStartTime(new Date());
-        processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode());
+        processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue());
         processInstanceAssignUserRecord.setTaskType("");
         this.save(processInstanceAssignUserRecord);
 
@@ -73,7 +73,7 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
         ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = BeanUtil.copyProperties(processInstanceAssignUserRecordParamDto, ProcessInstanceAssignUserRecord.class);
         processInstanceAssignUserRecord.setStartTime(new Date());
         processInstanceAssignUserRecord.setEndTime(new Date());
-        processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode());
+        processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue());
         processInstanceAssignUserRecord.setTaskType("");
         this.save(processInstanceAssignUserRecord);
 
@@ -93,12 +93,12 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                 .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
 
                 .set(!processInstanceAssignUserRecordParamDto.getAuto(), ProcessInstanceAssignUserRecord::getStatus,
-                        ProcessInstanceAssignUserRecordStatusEnum.YJS.getCode())
+                        ProcessInstanceAssignUserRecordStatusEnum.YJS.getValue())
                 .set(processInstanceAssignUserRecordParamDto.getAuto(), ProcessInstanceAssignUserRecord::getStatus,
-                        ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode())
+                        ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue())
                 .set(ProcessInstanceAssignUserRecord::getEndTime, new Date())
                 .set(ProcessInstanceAssignUserRecord::getData, processInstanceAssignUserRecordParamDto.getData())
                 .set(ProcessInstanceAssignUserRecord::getLocalData, processInstanceAssignUserRecordParamDto.getLocalData())
@@ -122,10 +122,10 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                 .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
                 .one();
         if (processInstanceAssignUserRecord != null) {
-            processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getCode());
+            processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue());
             processInstanceAssignUserRecord.setEndTime(new Date());
             processInstanceAssignUserRecord.setData(processInstanceAssignUserRecordParamDto.getData());
             processInstanceAssignUserRecord.setLocalData(processInstanceAssignUserRecordParamDto.getLocalData());

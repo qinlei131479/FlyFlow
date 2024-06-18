@@ -49,7 +49,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
 
             for (NodeFormatUserVo nodeFormatUserVo : nodeFormatUserVoList) {
-                nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getCode());
+                nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getValue());
             }
         }else {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
@@ -76,7 +76,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
             List<NodeUser> nodeUserList = new ArrayList<>();
             for (ProcessInstanceCopy processInstanceCopy : list) {
                 NodeUser nodeUser =
-                        NodeUser.builder().id(processInstanceCopy.getUserId()).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        NodeUser.builder().id(processInstanceCopy.getUserId()).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                 nodeUserList.add(nodeUser);
             }
             return buildBatchUser(nodeUserList, true);

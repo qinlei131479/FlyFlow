@@ -57,6 +57,6 @@ public class SingleSelectNodeConditionStrategy implements NodeConditionStrategy,
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SINGLE_SELECT.getType());
+        afterPropertiesSet(FormTypeEnum.SINGLE_SELECT.getValue());
     }
 }

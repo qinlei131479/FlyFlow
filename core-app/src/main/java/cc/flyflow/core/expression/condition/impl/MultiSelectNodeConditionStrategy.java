@@ -58,6 +58,6 @@ public class MultiSelectNodeConditionStrategy implements NodeConditionStrategy, 
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.MULTI_SELECT.getType());
+        afterPropertiesSet(FormTypeEnum.MULTI_SELECT.getValue());
     }
 }

@@ -77,7 +77,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
                     if (count > 0) {
                         continue;
                     }
-                    NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                    NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                     dataList.add(nodeUser);
                 }
             }
@@ -98,7 +98,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
                         continue;
                     }
                     NodeUser nodeUser =
-                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                            NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                     dataList.add(nodeUser);
                 }
             }
@@ -127,7 +127,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
                         if (count > 0) {
                             continue;
                         }
-                        NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                         dataList.add(nodeUser);
                     }
                 }
@@ -161,7 +161,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
                         if (count > 0) {
                             continue;
                         }
-                        NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                         dataList.add(nodeUser);
                     }
                 }
@@ -193,7 +193,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
                         if (count > 0) {
                             continue;
                         }
-                        NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                        NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                         dataList.add(nodeUser);
                     }
                 }

@@ -58,6 +58,6 @@ public class DateNodeConditionStrategy implements NodeConditionStrategy, Initial
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.DATE.getType());
+        afterPropertiesSet(FormTypeEnum.DATE.getValue());
     }
 }

@@ -64,6 +64,6 @@ public class InputNodeConditionStrategy implements NodeConditionStrategy, Initia
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.INPUT.getType());
+        afterPropertiesSet(FormTypeEnum.INPUT.getValue());
     }
 }

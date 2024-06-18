@@ -375,7 +375,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         continue;
                     }
                     boolean match =
-                            processStarters.stream().anyMatch(w -> w.getTypeId().equals(userId) && w.getType().equals(NodeUserTypeEnum.USER.getKey()));
+                            processStarters.stream().anyMatch(w -> w.getTypeId().equals(userId) && w.getType().equals(NodeUserTypeEnum.USER.getValue()));
                     if (match) {
                         existMap.put(process.getId(), true);
                         continue;
@@ -385,7 +385,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     //需要查询包含子级的部门id
                     List<String> queryChildrenDeptIdList = new ArrayList<>();
                     for (ProcessStarter processStarter : processStarters) {
-                        if (processStarter.getType().equals(NodeUserTypeEnum.DEPT.getKey())) {
+                        if (processStarter.getType().equals(NodeUserTypeEnum.DEPT.getValue())) {
                             deptIdSet.add(processStarter.getTypeId());
                             //包含下级
                             if (processStarter.getContainChildrenDept()) {
@@ -709,7 +709,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
 
-                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
+                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
 
                     //进行中  查询谁在处理
                     List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
@@ -820,7 +820,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     paramMap);
             record.setFormValueShowList(formValueShowList);
 
-            if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
+            if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
                 if (flowSettingDto != null) {
                     FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
                     if (cancel != null && cancel.getEnable()) {
@@ -936,7 +936,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 record.setProcessInstanceResult(processInstanceRecord.getResult());
                 record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
-                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
+                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
 
 
                     //进行中  查询谁在处理
@@ -1029,7 +1029,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             String type = formItemVO.getType();
 
             if (StrUtil.equalsAny(type,
-                    FormTypeEnum.LAYOUT.getType()
+                    FormTypeEnum.LAYOUT.getValue()
             )) {
                 Object formItemListSub = formItemVO.getProps().getValue();
 

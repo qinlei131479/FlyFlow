@@ -54,6 +54,6 @@ public class ScoreNodeConditionStrategy implements NodeConditionStrategy, Initia
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SCORE.getType());
+        afterPropertiesSet(FormTypeEnum.SCORE.getValue());
     }
 }

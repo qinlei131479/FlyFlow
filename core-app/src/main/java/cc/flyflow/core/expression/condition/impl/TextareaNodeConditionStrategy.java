@@ -49,6 +49,6 @@ public class TextareaNodeConditionStrategy implements NodeConditionStrategy, Ini
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.TEXTAREA.getType());
+        afterPropertiesSet(FormTypeEnum.TEXTAREA.getValue());
     }
 }

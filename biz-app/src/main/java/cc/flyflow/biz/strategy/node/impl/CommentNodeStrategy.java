@@ -1,6 +1,7 @@
 package cc.flyflow.biz.strategy.node.impl;
 
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
+import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.dto.flow.node.CommentNode;
 import cc.flyflow.common.utils.DateUtil;
 import cn.hutool.core.convert.Convert;
@@ -34,7 +35,7 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
 
         //评论节点
 
-        nodeVo.setStatus(ProcessInstanceNodeRecordStatusEnum.YJS.getCode());
+        nodeVo.setStatus(ProcessInstanceNodeRecordStatusEnum.YJS.getValue());
         buildCommentDesc(node, nodeVo);
     }
 
@@ -59,7 +60,7 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
                         .desc(simpleApproveDescDto.getMessage())
                         .descType(simpleApproveDescDto.getType())
                         .sys(simpleApproveDescDto.getSys())
-                        .descTypeStr(ApproveDescTypeEnum.get(simpleApproveDescDto.getType()).getName())
+                        .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(),ApproveDescTypeEnum.class))
                         .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
                         .date(simpleApproveDescDto.getDate())
                         .approveImageList(simpleApproveDescDto.getApproveImageList())

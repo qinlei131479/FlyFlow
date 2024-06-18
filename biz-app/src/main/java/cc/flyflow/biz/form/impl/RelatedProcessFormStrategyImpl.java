@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.RELATED_PROCESS.getType());
+        afterPropertiesSet(FormTypeEnum.RELATED_PROCESS.getValue());
     }
 
     /**

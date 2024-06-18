@@ -406,7 +406,7 @@ public class MultiInstanceHandler {
                     }
 
                     NodeUser nodeUser =
-                            NodeUser.builder().id(userId).name(userPropertyDto.getUserName()).type(NodeUserTypeEnum.USER.getKey()).containChildrenDept(false).build();
+                            NodeUser.builder().id(userId).name(userPropertyDto.getUserName()).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                     nodeUserRoleList.add(nodeUser);
                 }
             }

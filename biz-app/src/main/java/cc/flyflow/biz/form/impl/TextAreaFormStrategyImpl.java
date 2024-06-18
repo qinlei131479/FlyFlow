@@ -18,7 +18,7 @@ import java.util.Map;
 public class TextAreaFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.TEXTAREA.getType());
+        afterPropertiesSet(FormTypeEnum.TEXTAREA.getValue());
 
     }
 

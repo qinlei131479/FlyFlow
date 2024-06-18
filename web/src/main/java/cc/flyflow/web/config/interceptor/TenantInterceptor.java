@@ -48,8 +48,8 @@ public class TenantInterceptor implements WebMvcConfigurer {
 
                                 if (tenant == null || tenant.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
 
-                                    R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getMsg());
-                                    fail.setCode(ResultCode.TENANT_FORBIDDEN.getCode());
+                                    R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getLabel());
+                                    fail.setCode(ResultCode.TENANT_FORBIDDEN.getValue());
                                     fail.setTraceId(TLogContext.getTraceId());
                                     PrintWriter writer = response.getWriter();
                                     writer.append(JsonUtil.toJSONString(fail));

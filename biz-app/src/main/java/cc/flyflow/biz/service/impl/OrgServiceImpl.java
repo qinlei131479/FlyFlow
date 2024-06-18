@@ -50,7 +50,7 @@ public class OrgServiceImpl implements IOrgService {
             deptId = rootId;
         }
 
-        if (StrUtil.equals(type, NodeUserTypeEnum.ROLE.getKey())) {
+        if (StrUtil.equals(type, NodeUserTypeEnum.ROLE.getValue())) {
             //角色
 
             List<RoleDto> roleList = ApiStrategyFactory.getStrategy().loadAllRole();
@@ -62,7 +62,7 @@ public class OrgServiceImpl implements IOrgService {
                 orgTreeDataVo.setId(role.getId());
                 orgTreeDataVo.setName(role.getName());
                 orgTreeDataVo.setStatus(role.getStatus());
-                orgTreeDataVo.setType(NodeUserTypeEnum.ROLE.getKey());
+                orgTreeDataVo.setType(NodeUserTypeEnum.ROLE.getValue());
                 orgTreeDataVo.setSelected(false);
                 orgs.add(orgTreeDataVo);
             }
@@ -73,7 +73,7 @@ public class OrgServiceImpl implements IOrgService {
 
         }
 
-        if (StrUtil.equals(type, NodeUserTypeEnum.POST.getKey())) {
+        if (StrUtil.equals(type, NodeUserTypeEnum.POST.getValue())) {
             //岗位
 
             List<PostDto> roleList = ApiStrategyFactory.getStrategy().loadAllPost();
@@ -85,7 +85,7 @@ public class OrgServiceImpl implements IOrgService {
                 orgTreeDataVo.setId(role.getId());
                 orgTreeDataVo.setName(role.getName());
                 orgTreeDataVo.setStatus(role.getStatus());
-                orgTreeDataVo.setType(NodeUserTypeEnum.POST.getKey());
+                orgTreeDataVo.setType(NodeUserTypeEnum.POST.getValue());
                 orgTreeDataVo.setSelected(false);
                 orgs.add(orgTreeDataVo);
             }
@@ -109,14 +109,14 @@ public class OrgServiceImpl implements IOrgService {
                 OrgDataVo orgTreeDataVo = new OrgDataVo();
                 orgTreeDataVo.setId(dept.getId());
                 orgTreeDataVo.setName(dept.getName());
-                orgTreeDataVo.setType(NodeUserTypeEnum.DEPT.getKey());
+                orgTreeDataVo.setType(NodeUserTypeEnum.DEPT.getValue());
                 orgTreeDataVo.setSelected(false);
                 orgTreeDataVo.setStatus(dept.getStatus());
                 deptVoList.add(orgTreeDataVo);
             }
             orgSelectShowVo.setChildDepartments(deptVoList);
         }
-        if (!StrUtil.equals(type, NodeUserTypeEnum.DEPT.getKey())) {
+        if (!StrUtil.equals(type, NodeUserTypeEnum.DEPT.getValue())) {
 
             List<OrgDataVo> userVoList = new ArrayList();
 
@@ -127,7 +127,7 @@ public class OrgServiceImpl implements IOrgService {
                 OrgDataVo orgTreeDataVo = new OrgDataVo();
                 orgTreeDataVo.setId(user.getId());
                 orgTreeDataVo.setName(user.getName());
-                orgTreeDataVo.setType(NodeUserTypeEnum.USER.getKey());
+                orgTreeDataVo.setType(NodeUserTypeEnum.USER.getValue());
                 orgTreeDataVo.setSelected(false);
                 orgTreeDataVo.setStatus(user.getStatus());
                 orgTreeDataVo.setAvatar(user.getAvatarUrl());
@@ -173,7 +173,7 @@ public class OrgServiceImpl implements IOrgService {
                     NodeUser nodeUser = new NodeUser();
                     nodeUser.setId(s);
                     nodeUser.setName(user.getName());
-                    nodeUser.setType(NodeUserTypeEnum.USER.getKey());
+                    nodeUser.setType(NodeUserTypeEnum.USER.getValue());
                     nodeUser.setSelected(true);
                     nodeUser.setAvatar(user.getAvatarUrl());
                     leaderUserList.add(nodeUser);
@@ -215,7 +215,7 @@ public class OrgServiceImpl implements IOrgService {
                 NodeUser nodeUser = new NodeUser();
                 nodeUser.setId(s);
                 nodeUser.setName(user.getName());
-                nodeUser.setType(NodeUserTypeEnum.USER.getKey());
+                nodeUser.setType(NodeUserTypeEnum.USER.getValue());
                 nodeUser.setSelected(true);
                 nodeUser.setAvatar(user.getAvatarUrl());
                 leaderUserList.add(nodeUser);
@@ -261,7 +261,7 @@ public class OrgServiceImpl implements IOrgService {
             OrgDataVo orgTreeDataVo = new OrgDataVo();
             orgTreeDataVo.setId(user.getId());
             orgTreeDataVo.setName(user.getName());
-            orgTreeDataVo.setType(NodeUserTypeEnum.USER.getKey());
+            orgTreeDataVo.setType(NodeUserTypeEnum.USER.getValue());
             orgTreeDataVo.setAvatar(user.getAvatarUrl());
 
             orgTreeDataVo.setStatus(user.getStatus());
@@ -302,7 +302,7 @@ public class OrgServiceImpl implements IOrgService {
             NodeUser nodeUser = new NodeUser();
             nodeUser.setId(userDto.getId());
             nodeUser.setName(userDto.getName());
-            nodeUser.setType(NodeUserTypeEnum.USER.getKey());
+            nodeUser.setType(NodeUserTypeEnum.USER.getValue());
             nodeUser.setSelected(true);
             nodeUser.setAvatar(userDto.getAvatarUrl());
             userDetailVO.setParentShow(CollUtil.newArrayList(nodeUser));

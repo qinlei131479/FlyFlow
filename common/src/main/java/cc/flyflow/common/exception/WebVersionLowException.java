@@ -10,7 +10,7 @@ public class WebVersionLowException extends RuntimeException {
 
     public WebVersionLowException(String message) {
         super(message);
-        this.code = ResultCode.EXCEPTION.getCode();
+        this.code = ResultCode.EXCEPTION.getValue();
     }
 
     public WebVersionLowException(String message, int code) {
@@ -18,8 +18,8 @@ public class WebVersionLowException extends RuntimeException {
         this.code = code;
     }
     public WebVersionLowException(ResultCode resultCode) {
-        super(resultCode.getMsg());
-        this.code = resultCode.getCode();
+        super(resultCode.getLabel());
+        this.code = resultCode.getValue();
     }
 }
 

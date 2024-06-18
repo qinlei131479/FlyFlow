@@ -23,7 +23,7 @@ import java.util.Map;
 public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.TIME.getType());
+        afterPropertiesSet(FormTypeEnum.TIME.getValue());
     }
 
     /**

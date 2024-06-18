@@ -59,6 +59,6 @@ public class DateTimeNodeConditionStrategy implements NodeConditionStrategy, Ini
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.DATE_TIME.getType());
+        afterPropertiesSet(FormTypeEnum.DATE_TIME.getValue());
     }
 }

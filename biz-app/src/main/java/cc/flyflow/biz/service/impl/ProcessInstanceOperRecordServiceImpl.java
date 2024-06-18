@@ -1,5 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.common.constants.IBaseEnum;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -79,7 +80,9 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {} ", user.getName(),
                 userId,
                 taskResultDto.getNodeName(), DateUtil.formatDateTime(new Date()), desc,
-                OperTypeEnum.getByValue(operType).getName(), StrUtil.blankToDefault(taskParamDto.getApproveDesc(),"")
+                IBaseEnum.getLabelByValue(operType,OperTypeEnum.class),
+                StrUtil.blankToDefault(taskParamDto.getApproveDesc()
+                        ,"")
 
         ));
 
@@ -117,7 +120,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {}", user.getName(),
                 userId,
                 "", DateUtil.formatDateTime(new Date()), "撤销流程",
-                OperTypeEnum.CANCEL.getName(), ""
+                OperTypeEnum.CANCEL.getLabel(), ""
 
         ));
 
@@ -151,7 +154,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {}", user.getName(),
                 userId,
                 "开始节点", DateUtil.formatDateTime(new Date()), "发起流程",
-                OperTypeEnum.START.getName(), ""
+                OperTypeEnum.START.getLabel(), ""
 
         ));
 

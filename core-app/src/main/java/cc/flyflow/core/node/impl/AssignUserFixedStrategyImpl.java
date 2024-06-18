@@ -35,9 +35,9 @@ public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUser
         //指定人员
         List<NodeUser> userDtoList = superUserNode.getNodeUserList();
         //用户id
-        List<String> userIdList = userDtoList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getKey())).map(w -> Convert.toStr(w.getId())).collect(Collectors.toList());
+        List<String> userIdList = userDtoList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue())).map(w -> Convert.toStr(w.getId())).collect(Collectors.toList());
         //部门id
-        List<String> deptIdList = userDtoList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getKey())).map(w -> Convert.toStr(w.getId())).collect(Collectors.toList());
+        List<String> deptIdList = userDtoList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getValue())).map(w -> Convert.toStr(w.getId())).collect(Collectors.toList());
 
         if (CollUtil.isNotEmpty(deptIdList)) {
 
@@ -49,7 +49,7 @@ public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUser
 
             for (NodeUser nodeUser : userDtoList) {
                 //找出来包含子级的
-                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getKey()) && nodeUser.getContainChildrenDept()) {
+                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getValue()) && nodeUser.getContainChildrenDept()) {
                     queryChildrenDeptIdList.add(nodeUser.getId());
                 }
             }

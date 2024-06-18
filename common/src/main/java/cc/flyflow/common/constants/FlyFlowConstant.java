@@ -47,6 +47,26 @@ public class FlyFlowConstant {
      */
     public static final String MERGE_GATEWAY_FLAG = "_merge_gateway";
 
+
+    /**
+     *  app 平台
+     */
+    @Data
+    public static class AppPlatformClass {
+        //本地应用
+        public static final String LOCAL="local";
+//        企微
+        public static final String QW="qw";
+//        钉钉
+        public static final String DD="dd";
+//        飞书
+        public static final String FS="fs";
+//        钉钉sass
+        public static final String DD_SASS="ddsass";
+        //普通http请求
+        public static final String HTTP="http";
+    }
+
     /**
      * redis key
      */

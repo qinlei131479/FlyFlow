@@ -3,9 +3,7 @@ package cc.flyflow.biz.api;
 
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
-import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.service.IFileService;
-import cc.flyflow.biz.service.IProcessMainService;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
@@ -40,7 +38,7 @@ import java.util.List;
  */
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "api.ori", havingValue = "qw", matchIfMissing = false)
+@ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.QW, matchIfMissing = false)
 public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
 
 
@@ -159,114 +157,17 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     }
 
 
-    /**
-     * 初始化超管角色
-     *
-     * @param userId
-     */
-    private void initRootUser(String userId) {
-        //创建超管角色
-        Role r = new Role();
-        r.setKey(FlyFlowConstant.Organization.ROOT_ROLE);
-        r.setStatus(StatusEnum.ENABLE.getValue());
-        r.setName("超级管理员");
-        localRoleService.save(r);
-
-
-        //保存超管角色的用户
-        UserRole entity = new UserRole();
-        entity.setRoleId(r.getKey());
-        entity.setUserId(userId);
-        localUserRoleService.save(entity);
-    }
 
     @Resource
     private RoleApi roleApi;
 
-    private void syncRole() {
 
-
-        List<RoleDto> roleDtoList = roleApi.queryAllRole();
-
-        for (RoleDto roleDto : roleDtoList) {
-            Role r = new Role();
-            r.setStatus(StatusEnum.ENABLE.getValue());
-            r.setName(roleDto.getName());
-            r.setKey(roleDto.getId());
-            localRoleService.save(r);
-
-
-            //查询角色下的用户
-
-            List<String> userIdList = roleApi.queryUserIdListByRoleId(r.getKey());
-
-            for (String s : userIdList) {
-                UserRole entity = new UserRole();
-                entity.setRoleId(r.getId());
-                entity.setUserId(s);
-                localUserRoleService.save(entity);
-            }
-
-        }
-    }
 
 
     @Resource
     private UserApi userApi;
 
-    /**
-     * 根据部门id同步搜易的用户
-     *
-     * @param deptId
-     */
-    private void syncUserByDeptId(long deptId) {
-        List<UserDto> tempList = userApi.queryUserListByDept(String.valueOf(deptId));
 
-        for (UserDto userDto : tempList) {
-
-            String userid = userDto.getId();
-
-            //保存用户部门关系
-
-            {
-
-                DeptUser entity = new DeptUser();
-                entity.setUserId(userid);
-                entity.setDeptId(String.valueOf(deptId));
-
-
-                localDeptUserService.save(entity);
-
-            }
-
-
-            User dbUser = localUserService.getById(userid);
-            if (dbUser != null) {
-                continue;
-            }
-
-            UserDto u = userApi.queryDetail(userid);
-
-//            cc.flyflow.dingtalk.dto.UserDto u = userRequestService.queryUserDetail(userid, TenantUtil.get());
-
-
-//处理扩展字段
-            // userFieldDataService.handle(u, tenantId);
-
-
-            String avatar = userDto.getAvatarUrl();
-            if (StrUtil.isBlank(avatar)) {
-                File file = AvatarUtil.generateImg(userDto.getName());
-                avatar = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
-                file.delete();
-            }
-
-
-            saveUserToDb(u.getStatus(), userDto.getName(), userid, u.getPhone(), u.getParentId(), avatar);
-
-
-        }
-    }
 
     private void saveUserToDb(Integer status, String userDtoName, String userid, String mobile, String parentUserId,
                               String avatar) {
@@ -295,8 +196,6 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
 
 
-    @Resource
-    private IProcessMainService processMainService;
 
     @Resource
     private ILocalRoleService localRoleService;
@@ -304,11 +203,6 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
     @Resource
     private ILocalUserRoleService localUserRoleService;
-
-
-    @Resource
-    private ICombinationGroupService combinationGroupService;
-
 
 
     @Resource
@@ -403,12 +297,22 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
     @Override
     public R createRole(String roleId, String roleName, String userId) {
-        return null;
+        UserRole entity = new UserRole();
+        entity.setUserId(userId);
+        entity.setRoleId(roleId);
+
+
+        localUserRoleService.save(entity);
+        return R.success();
     }
 
     @Override
     public R deleteRole(String roleId, String userId) {
-        return null;
+        localUserRoleService.lambdaUpdate()
+                .eq(UserRole::getUserId, userId)
+                .eq(UserRole::getRoleId, roleId)
+                .remove();
+        return R.success();
     }
 
     @Override

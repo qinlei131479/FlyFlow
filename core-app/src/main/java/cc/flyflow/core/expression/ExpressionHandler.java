@@ -789,7 +789,7 @@ public class ExpressionHandler {
             List<NodeUser> paramDeptList = JsonUtil.parseArray(JsonUtil.toJSONString(o), NodeUser.class);
 
             List<String> userIdList = paramDeptList.stream().filter(w -> StrUtil.equals(w.getType(),
-                    NodeUserTypeEnum.USER.getKey())).map(w -> (w.getId())).collect(Collectors.toList());
+                    NodeUserTypeEnum.USER.getValue())).map(w -> (w.getId())).collect(Collectors.toList());
 
 
             if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.IN)) {
@@ -862,32 +862,32 @@ public class ExpressionHandler {
         List<UserFieldDto> userFieldDtoList = BizHttpUtil.queryUseField(tenantId).getData();
         UserFieldDto userFieldDto = userFieldDtoList.stream().filter(w -> StrUtil.equals(w.getKey(), userKey)).findFirst().get();
         Object userValue = userInfo.get(userKey);
-        if (StrUtil.equalsAny(userFieldDto.getType(), FormTypeEnum.INPUT.getType(), FormTypeEnum.TEXTAREA.getType())) {
+        if (StrUtil.equalsAny(userFieldDto.getType(), FormTypeEnum.INPUT.getValue(), FormTypeEnum.TEXTAREA.getValue())) {
             return stringHandler(userKey, Convert.toStr(o), userValue, symbol);
         }
-        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.NUMBER.getType())) {
+        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.NUMBER.getValue())) {
             return numberHandler(userKey, symbol, Convert.toStr(o), userValue);
         }
-        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.FORMULA.getType())) {
+        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.FORMULA.getValue())) {
             return numberHandler(userKey, symbol, Convert.toStr(o), userValue);
         }
 
-        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.DATE.getType())) {
+        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.DATE.getValue())) {
             return dateTimeHandler(userKey, symbol, Convert.toStr(o), userValue, "yyyy-MM-dd");
         }
 
 
-        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.DATE_TIME.getType())) {
+        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.DATE_TIME.getValue())) {
             return dateTimeHandler(userKey, symbol, Convert.toStr(o), userValue, "yyyy-MM-dd HH:mm:ss");
         }
 
 
-        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.TIME.getType())) {
+        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.TIME.getValue())) {
             return dateTimeHandler(userKey, symbol, Convert.toStr(o), userValue, "HH-mm-ss");
         }
 
         //单选
-        if (StrUtil.equalsAny(userFieldDto.getType(), FormTypeEnum.SINGLE_SELECT.getType())) {
+        if (StrUtil.equalsAny(userFieldDto.getType(), FormTypeEnum.SINGLE_SELECT.getValue())) {
             List<SelectValue> selectValueList = BeanUtil.copyToList(JsonUtil.toList(o), SelectValue.class);
 
             return selectHandler((userValue == null || StrUtil.isBlankIfStr(userValue)) ? new ArrayList<>() :
@@ -898,7 +898,7 @@ public class ExpressionHandler {
 
         //多选
         if (StrUtil.equalsAny(userFieldDto.getType(),
-                FormTypeEnum.MULTI_SELECT.getType())) {
+                FormTypeEnum.MULTI_SELECT.getValue())) {
             List<SelectValue> selectValueList = BeanUtil.copyToList(JsonUtil.toList(o), SelectValue.class);
 
             return selectHandler((userValue == null || StrUtil.isBlankIfStr(userValue)) ? new ArrayList<>() :

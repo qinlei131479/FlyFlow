@@ -138,7 +138,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                                     .tenantId(tenantId)
                                     .param(JsonUtil.toJSONString(processVariables))
 
-                                    .type(MessageTypeEnum.EXPIRED_TASK.getType())
+                                    .type(MessageTypeEnum.EXPIRED_TASK.getValue())
                                     .readed(false).build();
 
                             BizHttpUtil.saveMessage(messageDto, tenantId);

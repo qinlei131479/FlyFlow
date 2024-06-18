@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 public class SelectUserFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SELECT_USER.getType());
+        afterPropertiesSet(FormTypeEnum.SELECT_USER.getValue());
     }
 
 
@@ -264,7 +264,7 @@ public class SelectUserFormStrategyImpl implements InitializingBean, FormStrateg
             NodeUser nodeUserDto = new NodeUser();
             nodeUserDto.setId(String.valueOf(user.getId()));
             nodeUserDto.setName(user.getName());
-            nodeUserDto.setType(NodeUserTypeEnum.USER.getKey());
+            nodeUserDto.setType(NodeUserTypeEnum.USER.getValue());
             nodeUserDto.setSelected(true);
             nodeUserDto.setAvatar(user.getAvatarUrl());
 

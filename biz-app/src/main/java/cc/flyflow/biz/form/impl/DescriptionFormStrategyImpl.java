@@ -17,7 +17,7 @@ import java.util.Map;
 public class DescriptionFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.DESCRIPTION.getType());
+        afterPropertiesSet(FormTypeEnum.DESCRIPTION.getValue());
 
     }
 

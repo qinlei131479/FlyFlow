@@ -2,13 +2,11 @@ package cc.flyflow.common.constants;
 
 import lombok.Getter;
 
-import java.util.Arrays;
-
 /**
  * 节点枚举
  */
 @Getter
-public enum NodeTypeEnum {
+public enum NodeTypeEnum implements IBaseEnum<Integer> {
 
     ROOT( "根节点",0,false),
     END( "结束节点",-1,false),
@@ -35,17 +33,17 @@ public enum NodeTypeEnum {
 
 
     public static NodeTypeEnum getByValue(int value){
-        return Arrays.stream(NodeTypeEnum.values()).filter(w->w.getValue()==value).findAny().orElse(null);
+        return IBaseEnum.getEnumByValue(value,NodeTypeEnum.class);
     }
 
 
-    NodeTypeEnum(String name, Integer value, Boolean branch) {
-        this.name = name;
+    NodeTypeEnum(String label, Integer value, Boolean branch) {
+        this.label = label;
         this.value = value;
         this.branch = branch;
     }
 
-    private String name;
+    private String label;
     private Integer value;
     private Boolean branch;
 

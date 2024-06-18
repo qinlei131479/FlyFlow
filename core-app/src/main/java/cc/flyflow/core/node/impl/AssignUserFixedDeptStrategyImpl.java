@@ -52,7 +52,7 @@ public class AssignUserFixedDeptStrategyImpl implements InitializingBean, Assign
 
             for (NodeUser nodeUser : nodeUserDtoList) {
                 //找出来包含子级的
-                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getKey()) && nodeUser.getContainChildrenDept()) {
+                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getValue()) && nodeUser.getContainChildrenDept()) {
                     queryChildrenDeptIdList.add(nodeUser.getId());
                 }
             }

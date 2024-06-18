@@ -106,7 +106,7 @@ public class SignContractServiceTask implements JavaDelegate {
 
                             if (CollUtil.isNotEmpty(attachmentList)) {
                                 Attachment attachment = attachmentList.stream().filter(w -> StrUtil.equals(w.getType(),
-                                        ApproveAttachmentTypeEnum.CONTRACT.getType())).findAny().orElse(null);
+                                        ApproveAttachmentTypeEnum.CONTRACT.getValue())).findAny().orElse(null);
                                 if (attachment != null) {
                                     contractInfo.setUrl(attachment.getUrl());
                                 }
@@ -144,7 +144,7 @@ public class SignContractServiceTask implements JavaDelegate {
                                 List<Attachment> attachmentList = taskService.getTaskAttachments(taskId);
                                 if (CollUtil.isNotEmpty(attachmentList)) {
                                     Attachment attachment = attachmentList.stream().filter(w -> StrUtil.equals(w.getType(),
-                                            ApproveAttachmentTypeEnum.CONTRACT.getType())).findAny().orElse(null);
+                                            ApproveAttachmentTypeEnum.CONTRACT.getValue())).findAny().orElse(null);
                                     if (attachment != null) {
                                         contractInfo.setUrl(attachment.getUrl());
                                     }

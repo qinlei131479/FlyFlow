@@ -8,7 +8,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum MessageTypeEnum {
+public enum MessageTypeEnum implements IBaseEnum<String>{
 
     TODO_TASK("TodoTask","待办任务"),
     URGE_TASK("UrgeTask","催办任务"),
@@ -19,9 +19,9 @@ public enum MessageTypeEnum {
 
 
 
-    private String type;
+    private String value;
 
-    private String name;
+    private String label;
 
 
 }

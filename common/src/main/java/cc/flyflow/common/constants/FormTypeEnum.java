@@ -1,11 +1,9 @@
 package cc.flyflow.common.constants;
 
-import cn.hutool.core.util.StrUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 
 /**
@@ -13,7 +11,7 @@ import java.util.HashMap;
  */
 @Getter
 @AllArgsConstructor
-public enum FormTypeEnum {
+public enum FormTypeEnum implements IBaseEnum<String>{
 
     EMPTY("Empty","空",""),
 
@@ -52,13 +50,11 @@ public enum FormTypeEnum {
 
 
 
-    private String type;
+    private String value;
 
-    private String name;
+    private String label;
     private Object defaultValue;
 
 
-    public static FormTypeEnum getByType(String type){
-        return Arrays.stream(FormTypeEnum.values()).filter(w->StrUtil.equals(w.getType(),type)).findFirst().get();
-    }
+
 }

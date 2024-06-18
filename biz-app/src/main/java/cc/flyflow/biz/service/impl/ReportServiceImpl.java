@@ -10,6 +10,7 @@ import cc.flyflow.biz.service.IReportService;
 import cc.flyflow.biz.vo.ExcelPicVo;
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -104,7 +105,7 @@ public class ReportServiceImpl implements IReportService {
 
             for (FormItemVO formItemVO : formItemVOList) {
                 dict.set(formItemVO.getId(), row.get(formItemVO.getId()));
-                if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getType())) {
+                if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
                     //明细
                     Object oriForm = formItemVO.getProps().getOriForm();
                     List<FormItemVO> subFormItemVoList = JsonUtil.toList(FormItemVO.class, oriForm);
@@ -213,7 +214,7 @@ public class ReportServiceImpl implements IReportService {
                 if (formItemVO == null) {
                     continue;
                 }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType()
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getValue()
                 )) {
                     //多选
                     List<String> nodeUserList = JsonUtil.toList(String.class, o);
@@ -224,8 +225,8 @@ public class ReportServiceImpl implements IReportService {
 
                     }
                 }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getType(),
-                        FormTypeEnum.SELECT_DEPT.getType()
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getValue(),
+                        FormTypeEnum.SELECT_DEPT.getValue()
                 )) {
 
                     List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, o);
@@ -236,7 +237,7 @@ public class ReportServiceImpl implements IReportService {
 
                     }
                 }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType(), FormTypeEnum.DATE_TIME.getType()
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getValue(), FormTypeEnum.DATE_TIME.getValue()
                 )) {
                     List<String> list = JsonUtil.toList(String.class, o);
 
@@ -247,7 +248,7 @@ public class ReportServiceImpl implements IReportService {
 
                     }
                 }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getType()
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getValue()
                 )) {
                     List<String> list = JsonUtil.toList(String.class, o);
 
@@ -362,7 +363,7 @@ public class ReportServiceImpl implements IReportService {
 
                 formItemVO.setId("user_id");
                 formItemVO.setName("发起人");
-                formItemVO.setType(FormTypeEnum.SELECT_MULTI_USER.getType());
+                formItemVO.setType(FormTypeEnum.SELECT_MULTI_USER.getValue());
 
 
                 conditionList.add(formItemVO);
@@ -374,7 +375,7 @@ public class ReportServiceImpl implements IReportService {
 
                 formItemVO.setId("create_time");
                 formItemVO.setName("发起时间");
-                formItemVO.setType(FormTypeEnum.DATE_TIME.getType());
+                formItemVO.setType(FormTypeEnum.DATE_TIME.getValue());
 
                 conditionList.add(formItemVO);
             }
@@ -385,7 +386,7 @@ public class ReportServiceImpl implements IReportService {
 
                 formItemVO.setId("finish_time");
                 formItemVO.setName("结束时间");
-                formItemVO.setType(FormTypeEnum.DATE_TIME.getType());
+                formItemVO.setType(FormTypeEnum.DATE_TIME.getValue());
 
                 conditionList.add(formItemVO);
             }
@@ -395,15 +396,15 @@ public class ReportServiceImpl implements IReportService {
                 List<SelectValue> options = new ArrayList();
                 for (ProcessInstanceRecordStatusEnum value : ProcessInstanceRecordStatusEnum.values()) {
                     SelectValue selectValue = new SelectValue();
-                    selectValue.setKey(String.valueOf(value.getCode()));
-                    selectValue.setValue(value.getName());
+                    selectValue.setKey(String.valueOf(value.getValue()));
+                    selectValue.setValue(value.getLabel());
                     options.add(selectValue);
                 }
                 FormItemVO formItemVO = new FormItemVO();
 
                 formItemVO.setId("status");
                 formItemVO.setName("状态");
-                formItemVO.setType(FormTypeEnum.MULTI_SELECT.getType());
+                formItemVO.setType(FormTypeEnum.MULTI_SELECT.getValue());
                 FormItemVO.Props props = new FormItemVO.Props();
                 props.setOptions(options);
                 formItemVO.setProps(props);
@@ -425,7 +426,7 @@ public class ReportServiceImpl implements IReportService {
 
                 formItemVO.setId("result");
                 formItemVO.setName("审批结果");
-                formItemVO.setType(FormTypeEnum.MULTI_SELECT.getType());
+                formItemVO.setType(FormTypeEnum.MULTI_SELECT.getValue());
                 FormItemVO.Props props = new FormItemVO.Props();
                 props.setOptions(options);
                 formItemVO.setProps(props);
@@ -434,7 +435,7 @@ public class ReportServiceImpl implements IReportService {
 
             }
             for (FormItemVO formItemVO : formItemVOList) {
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getType()
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getValue()
                 )) {
                     //单选多选
 
@@ -452,14 +453,14 @@ public class ReportServiceImpl implements IReportService {
 
                     formItemVOTemp.setId(formItemVO.getId());
                     formItemVOTemp.setName(formItemVO.getName());
-                    formItemVOTemp.setType(FormTypeEnum.MULTI_SELECT.getType());
+                    formItemVOTemp.setType(FormTypeEnum.MULTI_SELECT.getValue());
                     FormItemVO.Props props = new FormItemVO.Props();
                     props.setOptions(options);
                     formItemVOTemp.setProps(props);
                     conditionList.add(formItemVOTemp);
 
                 }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getType()
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getValue()
                 )) {
                     //人员
 
@@ -468,12 +469,12 @@ public class ReportServiceImpl implements IReportService {
 
                     formItemVOTemp.setId(formItemVO.getId());
                     formItemVOTemp.setName(formItemVO.getName());
-                    formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_USER.getType());
+                    formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_USER.getValue());
 
                     conditionList.add(formItemVOTemp);
 
                 }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getType()
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getValue()
                 )) {
                     //部门
 
@@ -482,12 +483,12 @@ public class ReportServiceImpl implements IReportService {
 
                     formItemVOTemp.setId(formItemVO.getId());
                     formItemVOTemp.setName(formItemVO.getName());
-                    formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_DEPT.getType());
+                    formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_DEPT.getValue());
 
                     conditionList.add(formItemVOTemp);
 
                 }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getType(), FormTypeEnum.DATE_TIME.getType()
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getValue(), FormTypeEnum.DATE_TIME.getValue()
 
                 )) {
                     //日期
@@ -633,8 +634,9 @@ public class ReportServiceImpl implements IReportService {
                     dict.set("序号", indexNo);
                     dict.set("发起人", user.getName());
                     dict.set("发起时间", DateUtil.formatDateTime(createTime));
-                    dict.set("状态", ProcessInstanceRecordStatusEnum.get(status).getName());
-                    dict.set("审批结果", result == null ? "" : ApproveResultEnum.get(result).getLabel());
+                    dict.set("状态", IBaseEnum.getLabelByValue(status,ProcessInstanceRecordStatusEnum.class));
+                    dict.set("审批结果", result == null ? "" :
+                            IBaseEnum.getLabelByValue(result,ApproveResultEnum.class));
 
 
                     int tempIndex = 5;
@@ -659,7 +661,7 @@ public class ReportServiceImpl implements IReportService {
                             //计算出当前应该是第几条数据
                             int i2 = (i) / i1;
                             String excelShow = FormStrategyFactory.getStrategy(formItemVO.getType()).getExcelDataShow(s, i2);
-                            if (formItemVO.getType().equals(FormTypeEnum.UPLOAD_IMAGE.getType())) {
+                            if (formItemVO.getType().equals(FormTypeEnum.UPLOAD_IMAGE.getValue())) {
                                 int tempF = tempIndex;
                                 int startIndexF = startIndex + 1 + i2 * i1;
                                 //签名是图片
@@ -689,7 +691,7 @@ public class ReportServiceImpl implements IReportService {
                                 int tempF = tempIndex;
                                 int startIndexF = startIndex + 1;
 
-                                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getType(), FormTypeEnum.SIGNATURE.getType())) {
+                                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue(), FormTypeEnum.SIGNATURE.getValue())) {
 
                                     //签名是图片
                                     long c = excelPicVoList.stream().filter(w -> w.getCol() == tempF && w.getRow() == (startIndexF)).count();

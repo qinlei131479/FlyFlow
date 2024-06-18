@@ -45,7 +45,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(cn.dev33.satoken.exception.NotPermissionException.class)
     public R notPermissionExceptionHandler(cn.dev33.satoken.exception.NotPermissionException e){
         R fail = R.fail(e.getMessage());
-        fail.setCode(ResultCode.NOT_PERMISSION.getCode());
+        fail.setCode(ResultCode.NOT_PERMISSION.getValue());
         fail.setTraceId(TLogContext.getTraceId());
         return fail;
 

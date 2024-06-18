@@ -2,6 +2,7 @@ package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.utils.ApiHttpUtil;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.third.*;
@@ -10,6 +11,7 @@ import cn.hutool.core.lang.Dict;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -19,6 +21,7 @@ import java.util.*;
  */
 @Service
 @Slf4j
+@ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.HTTP, matchIfMissing = false)
 public class HttpApi implements ApiStrategy, InitializingBean {
     @Value("${login.captcha}")
     private Boolean captcha;
@@ -360,6 +363,6 @@ public class HttpApi implements ApiStrategy, InitializingBean {
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet("http");
+        afterPropertiesSet(FlyFlowConstant.AppPlatformClass.HTTP);
     }
 }

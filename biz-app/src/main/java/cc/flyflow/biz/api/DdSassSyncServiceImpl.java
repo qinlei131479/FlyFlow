@@ -43,8 +43,8 @@ import java.util.Map;
  */
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "api.ori", havingValue = "ddsass", matchIfMissing = false)
-public class DdSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
+@ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.DD_SASS, matchIfMissing = false)
+public class DdSassSyncServiceImpl implements TenantSyncEventApi, DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
 
 
     @Transactional

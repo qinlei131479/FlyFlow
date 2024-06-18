@@ -104,7 +104,7 @@ public class NodeUtil {
     private static void handlerPerm(List<FormItemVO> formItemVOList, Map<String,
             String> formPerms, String defaultPerm) {
         for (FormItemVO formItemVO : formItemVOList) {
-            if (StrUtil.equals(FormTypeEnum.LAYOUT.getType(), formItemVO.getType())) {
+            if (StrUtil.equals(FormTypeEnum.LAYOUT.getValue(), formItemVO.getType())) {
                 //如果是明细表单 循环挨个设置
                 Object oriForm = formItemVO.getProps().getOriForm();
                 List<FormItemVO> subFormItemVoList = JsonUtil.toList(FormItemVO.class, oriForm);

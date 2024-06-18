@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum ApproveAttachmentTypeEnum {
+public enum ApproveAttachmentTypeEnum implements IBaseEnum<String> {
 
 
     IMAGE("image","图片"),
@@ -20,9 +20,9 @@ public enum ApproveAttachmentTypeEnum {
 
 
 
-    private String type;
+    private String value;
 
-    private String name;
+    private String label;
 
 
 }

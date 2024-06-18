@@ -58,6 +58,6 @@ public class SelectDeptNodeConditionStrategy implements NodeConditionStrategy, I
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SELECT_DEPT.getType());
+        afterPropertiesSet(FormTypeEnum.SELECT_DEPT.getValue());
     }
 }

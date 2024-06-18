@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 public class UploadImageFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.UPLOAD_IMAGE.getType());
+        afterPropertiesSet(FormTypeEnum.UPLOAD_IMAGE.getValue());
     }
 
     /**

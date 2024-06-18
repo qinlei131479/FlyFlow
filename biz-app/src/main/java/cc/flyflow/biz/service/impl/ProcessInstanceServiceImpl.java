@@ -132,7 +132,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         processInstanceParamDto.setStartUserId(String.valueOf(userId));
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
-        NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getKey()).build();
+        NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
         paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
 
 
@@ -258,13 +258,13 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         processInstanceRecordService.lambdaUpdate()
                 .set(ProcessInstanceRecord::getEndTime, new Date())
                 .set(!processInstanceParamDto.getCancel(), ProcessInstanceRecord::getStatus,
-                        ProcessInstanceRecordStatusEnum.YJS.getCode())
-                .set(processInstanceParamDto.getCancel(), ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.YCX.getCode())
+                        ProcessInstanceRecordStatusEnum.YJS.getValue())
+                .set(processInstanceParamDto.getCancel(), ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.YCX.getValue())
                 .set(processInstanceParamDto.getCancel(), ProcessInstanceRecord::getResult, ApproveResultEnum.CANCEL.getValue())
                 .set(!processInstanceParamDto.getCancel(), ProcessInstanceRecord::getResult, processInstanceParamDto.getResult())
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceRecord::getTenantId, processInstanceParamDto.getTenantId())
-                .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getValue())
                 .update(new ProcessInstanceRecord());
 
 
@@ -455,7 +455,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         record.setRootUserName(userDto.getName());
         record.setCancelEnable(false);
 
-        if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
+        if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
 
 
             String settings = process.getSettings();
@@ -528,9 +528,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, procInsId)
                 .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
-                .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getCode(),
-                        ProcessInstanceNodeRecordStatusEnum.YJS.getCode(),
-                        ProcessInstanceNodeRecordStatusEnum.YCX.getCode()
+                .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue(),
+                        ProcessInstanceNodeRecordStatusEnum.YJS.getValue(),
+                        ProcessInstanceNodeRecordStatusEnum.YCX.getValue()
                 ))
                 .list();
 
@@ -542,9 +542,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             if (s == null) {
                 nodeStatuMap.put(nodeId, status);
             } else {
-                if (status.intValue() == ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()) {
+                if (status.intValue() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
                     nodeStatuMap.put(nodeId, status);
-                } else if (s.intValue() != ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()) {
+                } else if (s.intValue() != ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
                     nodeStatuMap.put(nodeId, status);
                 }
             }
@@ -637,7 +637,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Set<Integer> brColList = new LinkedHashSet<>();
 
         //找出明细
-        List<FormItemVO> layoutFormList = formItemVOList.stream().filter(w -> StrUtil.equals(w.getType(), FormTypeEnum.LAYOUT.getType())).collect(Collectors.toList());
+        List<FormItemVO> layoutFormList = formItemVOList.stream().filter(w -> StrUtil.equals(w.getType(), FormTypeEnum.LAYOUT.getValue())).collect(Collectors.toList());
         if (layoutFormList.isEmpty()) {
             Dict set = createExcelCommonContent(processInstanceRecord, user, deptList, operDesc);
             int colIndex = 0;
@@ -645,7 +645,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 Object o = paramMap.get(formItemVO.getId());
                 set.set(formItemVO.getName(), o == null ? "" :
                         FormStrategyFactory.getStrategy(formItemVO.getType()).getProcessInstanceExcelShow(JsonUtil.toJSONString(o)));
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getType())) {
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue())) {
                     brColList.add(colIndex);
                 }
                 colIndex++;
@@ -670,7 +670,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                     Dict set = createExcelCommonContent(processInstanceRecord, user, deptList, operDesc);
                     for (FormItemVO formItemVO : formItemVOList) {
 
-                        if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getType())) {
+                        if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getValue())) {
                             if (formItemVO.getId().equals(layoutFormItem.getId())) {
                                 set.put(formItemVO.getName(), StrUtil.format("{}{}", formItemVO.getName(), index));
                                 colIndex++;
@@ -685,7 +685,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                     set.put(name, v);
 
 
-                                    if (StrUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getType())) {
+                                    if (StrUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue())) {
 
                                         if (StrUtil.isNotBlank(v)) {
                                             set.put(name, new XSSFRichTextString(v));
@@ -707,7 +707,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                     String name = StrUtil.format("[{}]{}", formItemVO.getName(), itemVO.getName());
                                     set.put(name, "");
 
-                                    if (StrUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getType())) {
+                                    if (StrUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue())) {
                                         brColList.add(colIndex);
                                     }
                                     colIndex++;
@@ -721,7 +721,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                     FormStrategyFactory.getStrategy(formItemVO.getType()).getProcessInstanceExcelShow(JsonUtil.toJSONString(value));
                             set.put(formItemVO.getName(), v);
 
-                            if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getType())) {
+                            if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue())) {
                                 if (StrUtil.isNotBlank(v)) {
                                     set.put(formItemVO.getName(), new XSSFRichTextString(v));
 
@@ -831,7 +831,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Dict set = Dict.create()
                 .set("标题", processInstanceRecord.getName())
                 .set("编号", processInstanceRecord.getProcessInstanceBizCode())
-                .set("审批状态", ProcessInstanceRecordStatusEnum.get(processInstanceRecord.getStatus()).getName())
+                .set("审批状态", IBaseEnum.getLabelByValue(processInstanceRecord.getStatus(),
+                        ProcessInstanceRecordStatusEnum.class))
                 .set("审批结果", result == null ? "" : (IBaseEnum.getLabelByValue(result, ApproveResultEnum.class)))
                 .set("发起时间", processInstanceRecord.getCreateTime())
                 .set("完成时间", endTime)
@@ -883,7 +884,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                     .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                     .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                     .one();
-            if (processInstanceRecord.getStatus() != ProcessInstanceRecordStatusEnum.JXZ.getCode()) {
+            if (processInstanceRecord.getStatus() != ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
                 return R.fail("流程已结束，不允许撤销");
             }
             String flowId = processInstanceRecord.getFlowId();
@@ -962,7 +963,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 continue;
             }
             MessageDto messageDto = new MessageDto();
-            messageDto.setType(MessageTypeEnum.URGE_TASK.getType());
+            messageDto.setType(MessageTypeEnum.URGE_TASK.getValue());
             messageDto.setReaded(false);
             messageDto.setUserId(taskDto.getAssign());
             messageDto.setBizUniqueId(taskDto.getTaskId());

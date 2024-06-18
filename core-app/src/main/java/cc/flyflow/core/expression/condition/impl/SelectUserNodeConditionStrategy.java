@@ -67,6 +67,6 @@ public class SelectUserNodeConditionStrategy implements NodeConditionStrategy, I
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SELECT_USER.getType());
+        afterPropertiesSet(FormTypeEnum.SELECT_USER.getValue());
     }
 }

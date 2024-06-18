@@ -81,7 +81,7 @@ public class DelDataServiceTask implements JavaDelegate {
 
                     FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equalsAny(w.getId(), config.getFormId())).findFirst().get();
                     String type = formItemVO.getType();
-                    Object defaultValue = Arrays.stream(FormTypeEnum.values()).filter(w -> StrUtil.equalsAny(w.getType(), type)).findFirst().get().getDefaultValue();
+                    Object defaultValue = Arrays.stream(FormTypeEnum.values()).filter(w -> StrUtil.equalsAny(w.getValue(), type)).findFirst().get().getDefaultValue();
 
                     valueMap.put(config.getFormId(), defaultValue);
 

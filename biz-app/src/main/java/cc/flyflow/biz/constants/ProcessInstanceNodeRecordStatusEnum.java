@@ -1,13 +1,12 @@
 package cc.flyflow.biz.constants;
 
+import cc.flyflow.common.constants.IBaseEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.Arrays;
-
 @Getter
 @AllArgsConstructor
-public enum ProcessInstanceNodeRecordStatusEnum {
+public enum ProcessInstanceNodeRecordStatusEnum implements IBaseEnum<Integer> {
 
     WKS(0,"未开始"),
     JXZ(1,"进行中"),
@@ -15,13 +14,11 @@ public enum ProcessInstanceNodeRecordStatusEnum {
     YCX(3,"已撤销"),
     ;
 
-    private int code;
+    private Integer value;
 
-    private String name;
+    private String label;
 
 
-    public static ProcessInstanceNodeRecordStatusEnum get(int code){
-       return Arrays.stream(ProcessInstanceNodeRecordStatusEnum.values()).filter(w->w.getCode()==code).findAny().get();
-    }
+
 
 }

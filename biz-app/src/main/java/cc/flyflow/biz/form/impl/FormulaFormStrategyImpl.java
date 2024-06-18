@@ -19,7 +19,7 @@ import java.util.Map;
 public class FormulaFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.FORMULA.getType());
+        afterPropertiesSet(FormTypeEnum.FORMULA.getValue());
     }
 
     /**

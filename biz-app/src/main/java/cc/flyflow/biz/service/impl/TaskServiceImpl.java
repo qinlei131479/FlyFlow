@@ -100,7 +100,7 @@ public class TaskServiceImpl implements ITaskService {
         simpleApproveDescDto.setMessage(JsonUtil.toJSONString(set));
         simpleApproveDescDto.setMsgId(IdUtil.fastUUID());
         simpleApproveDescDto.setUserId(UserUtil.getCurrentUserId());
-        simpleApproveDescDto.setType(ApproveDescTypeEnum.COMMENT.getType());
+        simpleApproveDescDto.setType(ApproveDescTypeEnum.COMMENT.getValue());
         simpleApproveDescDto.setSys(false);
         List<UploadValue> approveFileList = taskParamDto.getApproveFileList();
         simpleApproveDescDto.setApproveFileList(approveFileList);
@@ -736,7 +736,7 @@ public class TaskServiceImpl implements ITaskService {
         //判断流程是否进行中
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getCode())
+                .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getValue())
                 .one();
         if (processInstanceRecord == null) {
             return R.fail("流程已结束，不能撤回了");
@@ -755,7 +755,7 @@ public class TaskServiceImpl implements ITaskService {
                 .eq(ProcessInstanceNodeRecord::getExecutionId, processInstanceAssignUserRecord.getParentExecutionId())
                 .one();
         //如果节点还是在进行中 则应该是从当前节点把任务撤销 不是撤回节点
-        if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()) {
+        if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
 
             R r = CoreHttpUtil.revokeAtCurrentNode(taskParamDto);
 
@@ -779,7 +779,7 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail("下级节点非审批节点，不能撤回");
             }
             //判断是否进行中
-            if (instanceNodeRecord.getStatus() != ProcessInstanceNodeRecordStatusEnum.JXZ.getCode()) {
+            if (instanceNodeRecord.getStatus() != ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
                 return R.fail("审批节点已完成，不能撤回");
             }
         }

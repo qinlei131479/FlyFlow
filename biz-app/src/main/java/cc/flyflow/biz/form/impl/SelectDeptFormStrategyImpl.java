@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.SELECT_DEPT.getType());
+        afterPropertiesSet(FormTypeEnum.SELECT_DEPT.getValue());
     }
 
     /**
@@ -293,7 +293,7 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
                 NodeUser nodeUserDto = new NodeUser();
                 nodeUserDto.setId(String.valueOf(deptDto.getId()));
                 nodeUserDto.setName(deptDto.getName());
-                nodeUserDto.setType(NodeUserTypeEnum.DEPT.getKey());
+                nodeUserDto.setType(NodeUserTypeEnum.DEPT.getValue());
                 nodeUserDto.setSelected(true);
 
                 nodeUserList.add(nodeUserDto);

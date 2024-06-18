@@ -57,6 +57,6 @@ public class CascadeNodeConditionStrategy implements NodeConditionStrategy, Init
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.CASCADE.getType());
+        afterPropertiesSet(FormTypeEnum.CASCADE.getValue());
     }
 }

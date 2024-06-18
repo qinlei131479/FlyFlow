@@ -19,7 +19,7 @@ import java.util.Map;
 public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.MONEY.getType());
+        afterPropertiesSet(FormTypeEnum.MONEY.getValue());
     }
 
     /**
