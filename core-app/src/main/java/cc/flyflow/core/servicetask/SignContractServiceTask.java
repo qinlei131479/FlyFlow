@@ -10,7 +10,7 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.HttpUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.ServiceTask;
@@ -56,7 +56,7 @@ public class SignContractServiceTask implements JavaDelegate {
 
         //合同签署完了 通知业务
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         if (node != null) {
 
             SignContractNode signContractNode= (SignContractNode) node;

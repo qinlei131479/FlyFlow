@@ -9,7 +9,7 @@ import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Listener;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.HttpUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.TaskService;
 import org.flowable.task.service.delegate.DelegateTask;
@@ -48,7 +48,7 @@ public class ApprovalCreateListener implements TaskListener {
         taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
                 FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
         );
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
         ApproveNode approveNode= (ApproveNode) node;
 

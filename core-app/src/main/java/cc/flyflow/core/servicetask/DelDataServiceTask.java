@@ -8,7 +8,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.DelDataNode;
 import cc.flyflow.common.service.core.IBaseService;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -37,7 +37,7 @@ public class DelDataServiceTask implements JavaDelegate {
         String processInstanceId = entity.getProcessInstanceId();
 
         String tenantId = entity.getTenantId();
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         DelDataNode delDataNode = (DelDataNode) node;
 
 

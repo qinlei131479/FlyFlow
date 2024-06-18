@@ -5,6 +5,7 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
@@ -578,8 +579,10 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
     @Override
     public String getUserIdByToken(String token) {
 
+        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DD_SASS_LOGIN_TOKEN, token);
+
         ValueOperations<String, String> opsForValue = redisTemplate.opsForValue();
-        String o = opsForValue.get(token);
+        String o = opsForValue.get(redisKey);
         if (o != null) {
             return o;
         }
@@ -592,7 +595,7 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
         String str = Convert.toStr(getUserid);
 
         if (getUserid != null) {
-            opsForValue.set(token, str, Duration.ofDays(1));
+            opsForValue.set(redisKey, str, Duration.ofDays(1));
         }
 
         return str;

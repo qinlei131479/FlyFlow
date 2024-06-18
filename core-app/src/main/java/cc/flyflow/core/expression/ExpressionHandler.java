@@ -4,7 +4,7 @@ import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionResultStrategyFactory;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.DataUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -409,7 +409,7 @@ public class ExpressionHandler {
      * @return
      */
     public boolean handle(DelegateExecution execution, String uniqueId) {
-        String s = NodeDataStoreFactory.getInstance().get(uniqueId, uniqueId, execution.getTenantId());
+        String s = ParamDataStoreFactory.getInstance().get(uniqueId, uniqueId, execution.getTenantId());
         Condition condition = JsonUtil.parseObject(s, Condition.class);
         Map<String, Object> variables = execution.getVariables();
         return NodeExpressionResultStrategyFactory.handleSingleConditionResult(condition, variables, execution.getTenantId());

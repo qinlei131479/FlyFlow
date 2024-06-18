@@ -7,7 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.HttpUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -35,7 +35,7 @@ public class AsynTriggerServiceTask implements JavaDelegate {
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
         TriggerNode triggerNode= (TriggerNode) node;
 
@@ -47,8 +47,8 @@ public class AsynTriggerServiceTask implements JavaDelegate {
         Map<String, Object> variables = execution.getVariables();
 
         String s = IdUtil.fastSimpleUUID();
-        NodeDataStoreFactory.getInstance().saveAll("msgId",s,messageId, tenantId);
-        NodeDataStoreFactory.getInstance().saveAll("nodeId",s,node.getId(), tenantId);
+        ParamDataStoreFactory.getInstance().saveAll("msgId",s,messageId, tenantId);
+        ParamDataStoreFactory.getInstance().saveAll("nodeId",s,node.getId(), tenantId);
 
 
         //判断后置事件

@@ -1,6 +1,6 @@
 package cc.flyflow.biz.mapper;
 
-import cc.flyflow.biz.entity.ProcessNodeData;
+import cc.flyflow.biz.entity.ParamData;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**
@@ -11,6 +11,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  * @author Vincent
  * @since 2023-05-07
  */
-public interface ProcessNodeDataMapper extends BaseMapper<ProcessNodeData> {
+public interface ParamDataMapper extends BaseMapper<ParamData> {
 
 }

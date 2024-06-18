@@ -9,7 +9,7 @@ import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.util.StrUtil;
@@ -81,7 +81,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
                     log.info("节点删除了 没有执行人:{}", e.getId());
 
-                    Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+                    Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
                     if (node != null) {
                         Nobody nobody = null;
                         if (node instanceof ApproveNode) {

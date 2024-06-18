@@ -76,7 +76,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
     @Resource
-    private IProcessNodeDataService processNodeDataService;
+    private IParamDataService processNodeDataService;
     @Resource
     private IProcessInstanceCopyService processCopyService;
 

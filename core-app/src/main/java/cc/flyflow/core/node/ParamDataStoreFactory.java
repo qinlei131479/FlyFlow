@@ -3,7 +3,7 @@ package cc.flyflow.core.node;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;
 
-public class NodeDataStoreFactory {
+public class ParamDataStoreFactory {
 
     public static IDataStoreHandler getInstance() {
         Environment environment = SpringUtil.getBean(Environment.class);

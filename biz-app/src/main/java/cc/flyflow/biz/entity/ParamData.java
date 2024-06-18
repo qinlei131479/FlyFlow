@@ -6,32 +6,31 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 /**
- * <p>
- * 流程节点数据
- * </p>
- *
+ *参数数据
  * @author Vincent
  * @since 2023-07-06
  */
 @Getter
 @Setter
 @Accessors(chain = true)
-public class ProcessNodeData  extends BaseEntity {
+public class ParamData extends BaseEntity {
 
 
     /**
-     * 流程id
+     * 参数组id
      */
-    @TableField("`flow_id`")
-    private String flowId;
+    @TableField("`param_group_key`")
+    private String paramGroupKey;
 
     /**
      * 表单数据
      */
     @TableField("`data`")
     private String data;
-    @TableField("`node_id`")
-    private String nodeId;
+
+
+    @TableField("`param_key`")
+    private String paramKey;
 
 
 

@@ -12,7 +12,7 @@ import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
@@ -128,7 +128,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                 .readed(false).build();
         BizHttpUtil.saveMessage(messageDto, tenantId);
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
 
         //非审批节点

@@ -8,7 +8,7 @@ import cc.flyflow.common.dto.flow.node.CopyNode;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
@@ -35,7 +35,7 @@ public class CopyServiceTask implements JavaDelegate {
         String flowId = entity.getProcessDefinitionKey();
 
         String tenantId = execution.getTenantId();
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
 
         log.info("CopyServiceTask抄送节点执行id：{}",execution.getId());

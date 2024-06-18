@@ -34,7 +34,8 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -50,13 +51,13 @@ public class FormServiceImpl implements IFormService {
     private IProcessService processService;
 
     @Resource
-    private IProcessNodeDataService nodeDataService;
+    private IParamDataService nodeDataService;
 
     @Resource
     private IProcessInstanceFormValueChangeRecordService processInstanceFormValueChangeRecordService;
 
-    @Resource
-    private RedisTemplate redisTemplate;
+    @Autowired
+    private StringRedisTemplate redisTemplate;
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -321,14 +322,14 @@ public class FormServiceImpl implements IFormService {
             }
         }
         Map<String, Object> paramMap = queryFormListParamVo.getParamMap();
-        String rediskey = StrUtil.format("dynamic-form-key-{}-{}", flowId, queryFormListParamVo.getRandomId());
+        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, queryFormListParamVo.getRandomId());
 
-        Object o = redisTemplate.opsForValue().get(rediskey);
+        String redisValue = redisTemplate.opsForValue().get(rediskey);
         Map<String, Object> oldParamMap = new HashMap<>();
         Integer afterFormIndex = -1;
-        log.info("动态表单索引:{} redis值是否空:{} redisKey:{}", afterFormIndex, o == null, rediskey);
-        if (o != null) {
-            Map<String, Object> map = JsonUtil.parseObject(JsonUtil.toJSONString(o), new JsonUtil.TypeReference<Map<String, Object>>() {
+        log.info("动态表单索引:{} redis值是否空:{} redisKey:{}", afterFormIndex, redisValue == null, rediskey);
+        if (StrUtil.isNotBlank(redisValue)) {
+            Map<String, Object> map = JsonUtil.parseObject(redisValue, new JsonUtil.TypeReference<Map<String, Object>>() {
             });
             oldParamMap.putAll(map);
 
@@ -454,7 +455,7 @@ public class FormServiceImpl implements IFormService {
         String nodeId = processCopy.getNodeId();
 
 
-        String data = nodeDataService.getNodeData(flowId, nodeId).getData();
+        String data = nodeDataService.getParamValue(flowId, nodeId).getData();
         Node node = JsonUtil.parseObject(data, Node.class);
 
         CopyNode copyNode = (CopyNode) node;

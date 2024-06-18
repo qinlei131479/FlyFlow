@@ -1,10 +1,10 @@
 package cc.flyflow.biz.security.captcha;
 
-import cc.flyflow.biz.constants.SecurityConstants;
-import cn.hutool.core.util.IdUtil;
 import cc.flyflow.biz.config.CaptchaConfig;
 import cc.flyflow.biz.vo.CaptchaResult;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
+import cn.hutool.core.util.IdUtil;
 import com.wf.captcha.base.Captcha;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -41,7 +41,7 @@ public class EasyCaptchaService {
 
         // 验证码文本缓存至Redis，用于登录校验
         String verifyCodeKey = IdUtil.fastSimpleUUID();
-        redisTemplate.opsForValue().set(SecurityConstants.VERIFY_CODE_CACHE_PREFIX + verifyCodeKey, captchaText,
+        redisTemplate.opsForValue().set(FlyFlowConstant.RedisKeyClass.VERIFY_CODE_CACHE_PREFIX + verifyCodeKey, captchaText,
                 captchaConfig.getTtl(), TimeUnit.SECONDS);
 
         CaptchaResult build = CaptchaResult.builder()

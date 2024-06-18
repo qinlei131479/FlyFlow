@@ -6,19 +6,19 @@ import lombok.Data;
 
 @Schema
 @Data
-public class ProcessNodeDataDto {
+public class ParamDataDto {
     /**
      * 流程id
      */
 
     @Schema(description = "流程id")
-    private String flowId;
+    private String paramGroupKey;
     /**
      * 节点id
      */
 
     @Schema(description = "节点id")
-    private String nodeId;
+    private String paramKey;
     /**
      * 数据
      */

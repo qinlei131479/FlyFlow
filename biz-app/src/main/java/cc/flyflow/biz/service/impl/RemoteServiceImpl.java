@@ -10,6 +10,7 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.constants.TaskTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
@@ -63,7 +64,7 @@ public class RemoteServiceImpl implements IRemoteService {
     @Resource
     private RedisTemplate redisTemplate;
     @Resource
-    private IProcessNodeDataService processNodeDataService;
+    private IParamDataService processNodeDataService;
     @Resource
     private IMessageService messageService;
 
@@ -747,7 +748,7 @@ public class RemoteServiceImpl implements IRemoteService {
         log.info("节点结束了：{}", JsonUtil.toJSONString(recordParamDto));
 
         //删除合同
-        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", recordParamDto.getProcessInstanceId(),
+        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.SIGN_CONTRACT_KEY, recordParamDto.getProcessInstanceId(),
                 recordParamDto.getNodeId(), recordParamDto.getFlowUniqueId());
         redisTemplate.delete(redisKey);
         //处理任务
@@ -937,23 +938,23 @@ public class RemoteServiceImpl implements IRemoteService {
     /**
      * 保存流程节点数据
      *
-     * @param processNodeDataDto
+     * @param paramDataDto
      * @return
      */
     @Override
-    public R saveNodeData(ProcessNodeDataDto processNodeDataDto) {
-        return processNodeDataService.saveNodeData(processNodeDataDto);
+    public R saveParamData(ParamDataDto paramDataDto) {
+        return processNodeDataService.saveParamData(paramDataDto);
     }
 
     /***
      * 获取节点数据
-     * @param flowId
-     * @param nodeId
+     * @param paramGroupKey
+     * @param paramKey
      * @return
      */
     @Override
-    public R<String> getNodeData(String flowId, String nodeId) {
-        return processNodeDataService.getNodeData(flowId, nodeId);
+    public R<String> getParamValue(String paramGroupKey, String paramKey) {
+        return processNodeDataService.getParamValue(paramGroupKey, paramKey);
     }
 
     /**

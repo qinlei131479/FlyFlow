@@ -70,15 +70,11 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
 
-    @Resource
-    private IProcessNodeDataService processNodeDataService;
 
     @Resource
     private IProcessService processService;
     @Resource
     private IProcessInstanceNodeRecordService processNodeRecordService;
-    @Resource
-    private IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService;
     @Resource
     private RedisTemplate redisTemplate;
 
@@ -320,7 +316,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 StrUtil.format("tenant_id:{}", processInstanceVariableDto.getTenantId())
         );
 
-        String redisKey = StrUtil.format("flow_variable_{}", flowId);
+        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.FLOW_VARIABLE_EVENT_KEY, flowId);
 
         //先从redis中获取 如果不存在  就直接返回true
         HashOperations hashOperations = redisTemplate.opsForHash();

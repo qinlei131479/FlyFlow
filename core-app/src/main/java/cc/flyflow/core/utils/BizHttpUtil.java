@@ -630,18 +630,18 @@ public class BizHttpUtil {
     /**
      * 查询节点数据
      *
-     * @param flowId
-     * @param nodeId
+     * @param paramGroupKey
+     * @param paramKey
      * @param tenantId
      * @return
      */
-    public static R<String> queryNodeOriData(String flowId, String nodeId, String tenantId) {
+    public static R<String> queryParamValue(String paramGroupKey, String paramKey, String tenantId) {
 
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-            return remoteService.getNodeData(flowId, nodeId);
+            return remoteService.getParamValue(paramGroupKey, paramKey);
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -883,17 +883,17 @@ public class BizHttpUtil {
     }
 
     /**
-     * 保存节点原始数据
+     * 保存临时数据
      *
-     * @param processNodeDataDto
+     * @param paramDataDto
      * @param tenantId
      * @return
      */
-    public static void saveNodeOriData(ProcessNodeDataDto processNodeDataDto,String tenantId) {
+    public static void saveParamData(ParamDataDto paramDataDto, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R r = remoteService.saveNodeData(processNodeDataDto);
+            R r = remoteService.saveParamData(paramDataDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {

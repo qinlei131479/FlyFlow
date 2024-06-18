@@ -9,7 +9,7 @@ import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -54,7 +54,7 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
         if (node == null) {
             return;
         }

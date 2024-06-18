@@ -2,7 +2,6 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.constants.SystemConstants;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
@@ -35,7 +34,8 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -55,7 +55,7 @@ public class BaseServiceImpl implements IBaseService {
     private IProcessInstanceRecordService processInstanceRecordService;
 
     @Resource
-    private IProcessNodeDataService processNodeDataService;
+    private IParamDataService processNodeDataService;
 
     @Resource
     private IProcessService processService;
@@ -66,12 +66,9 @@ public class BaseServiceImpl implements IBaseService {
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
 
-    @Resource
-    private RedisTemplate redisTemplate;
-    @Resource
-    private IFileService fileService;
-    @Resource
-    private ISignatureRecordService signatureRecordService;
+    @Autowired
+    private StringRedisTemplate redisTemplate;
+
 
     /**
      * 修改前端版本号
@@ -82,7 +79,7 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R setWebVersion(WebVersionVO webVersionVO) {
 
-        redisTemplate.opsForValue().set(SystemConstants.VERSION_REDIS_KEY, webVersionVO.getVersionNo());
+        redisTemplate.opsForValue().set(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY, webVersionVO.getVersionNo());
 
         return R.success();
     }
@@ -94,9 +91,9 @@ public class BaseServiceImpl implements IBaseService {
      */
     @Override
     public R getWebVersion() {
-        Object o = redisTemplate.opsForValue().get(SystemConstants.VERSION_REDIS_KEY);
+        String version = redisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY);
 
-        return R.success(o);
+        return R.success(version);
     }
 
     /**
@@ -434,7 +431,7 @@ public class BaseServiceImpl implements IBaseService {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
         String nodeDataJson =
-                processNodeDataService.getNodeData(flowId, nodeId).getData();
+                processNodeDataService.getParamValue(flowId, nodeId).getData();
         Node node = JsonUtil.parseObject(nodeDataJson, Node.class);
 
 

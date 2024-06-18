@@ -9,7 +9,7 @@ import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.convert.Convert;
@@ -161,7 +161,7 @@ public interface EventListenerStrategy {
             }
         }
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -174,10 +174,17 @@ public interface EventListenerStrategy {
             //跳转过来的
             String s = IdUtil.fastSimpleUUID();
             ZSetOperations zSetOperations = redisTemplate.opsForZSet();
-            zSetOperations.add(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId), StrUtil.format(
-                            "{}||||{}", activityId, s),
-                    System.currentTimeMillis());
+            String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
+            String value = StrUtil.format(
+                    "{}||||{}", activityId, s);
+            long score = System.currentTimeMillis();
+            zSetOperations.add(redisKey, value,
+                    score);
             processInstanceNodeRecordParamDto.setFlowUniqueId(s);
+
+            //存入db
+            ParamDataStoreFactory.getInstance().saveAll(redisKey,value,score,tenantId);
+
         } else {
 
             String flowUniqueId = FlowableUtils.getFlowUniqueId(activityId, flowId,

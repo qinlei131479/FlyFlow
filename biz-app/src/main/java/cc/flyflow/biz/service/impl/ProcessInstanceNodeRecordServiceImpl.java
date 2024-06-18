@@ -41,7 +41,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
     @Resource
-    private IProcessNodeDataService processNodeDataService;
+    private IParamDataService processNodeDataService;
     @Resource
     private IProcessService processService;
 

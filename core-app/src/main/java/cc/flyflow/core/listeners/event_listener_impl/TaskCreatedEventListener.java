@@ -8,7 +8,7 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
@@ -67,7 +67,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         if(node!=null){
             taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
         }

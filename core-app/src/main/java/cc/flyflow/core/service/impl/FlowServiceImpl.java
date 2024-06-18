@@ -7,7 +7,7 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.mapper.CustomMapper;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.core.utils.ModelUtil;
@@ -163,8 +163,8 @@ public class FlowServiceImpl implements IFlowService {
     @Transactional
     @Override
     public R notifyMsg(ProcessNotifyMessageDto messageDto) {
-        String msgId = NodeDataStoreFactory.getInstance().get("msgId", messageDto.getMessageNotifyId(), TenantUtil.get());
-        String nodeId = NodeDataStoreFactory.getInstance().get("nodeId", messageDto.getMessageNotifyId(),
+        String msgId = ParamDataStoreFactory.getInstance().get("msgId", messageDto.getMessageNotifyId(), TenantUtil.get());
+        String nodeId = ParamDataStoreFactory.getInstance().get("nodeId", messageDto.getMessageNotifyId(),
                 TenantUtil.get());
 
 

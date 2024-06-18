@@ -41,6 +41,7 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.APPROVE_ASSIGNEE;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
@@ -58,11 +59,13 @@ public class MultiInstanceHandler {
      * 处理执行人
      *
      * @param execution
-     * @return  审批人的id列表 记得去重
+     * @return 审批人的id列表 记得去重
      */
     public List<String> resolveAssignee(DelegateExecution execution) {
         String executionId = execution.getId();
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
+
+        String tenantId = execution.getTenantId();
 
 
         String flowId = entity.getProcessDefinitionKey();
@@ -71,12 +74,21 @@ public class MultiInstanceHandler {
 
         ExecutionEntityImpl parent = entity.getParent();
 
-        String redisKey = StrUtil.format("resolveAssignee_{}", execution.getProcessInstanceId());
+        String redisKey = StrUtil.format(APPROVE_ASSIGNEE, execution.getProcessInstanceId());
         if (parent.isMultiInstanceRoot()) {
             //判断在redis中缓存
             HashOperations hashOperations = redisTemplate.opsForHash();
             Object o = hashOperations.get(redisKey, parent.getId());
             log.info("上级id：{} redis存储的执行人：{}", parent.getId(), o);
+            if (o == null) {
+                String s = ParamDataStoreFactory.getInstance().get(redisKey, parent.getId(), tenantId);
+                if (StrUtil.isNotBlank(s)) {
+                    o = JsonUtil.parseArray(s, String.class);
+                    //再存入redis
+                    hashOperations.put(redisKey, parent.getId(), s);
+                }
+
+            }
             if (o != null) {
                 return JsonUtil.toList(String.class, o);
             }
@@ -86,13 +98,12 @@ public class MultiInstanceHandler {
         //执行人集合
         Set<String> assignSet = new LinkedHashSet<>();
 
-        String tenantId = execution.getTenantId();
 
         //发起人
         String rootUserId = FlowableUtils.getStartUserId(execution);
 
         //节点数据
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         if (node != null) {
 
             String flowUniqueId = FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
@@ -215,7 +226,7 @@ public class MultiInstanceHandler {
                         if (distinct.getValue().intValue() == FlyFlowConstant.ProcessSettingDistinctValueClass.CONTINUED) {
                             //判断上一个节点是否是审批节点 并且 也是同一个人
 
-                            Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId,
+                            Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId,
                                     START_NODE, tenantId);
 
                             List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
@@ -262,15 +273,15 @@ public class MultiInstanceHandler {
             log.info("没有找到执行人 开始设置默认执行人");
             List<String> list = handleEmptyAssign(node, flowId, tenantId);
             log.info("设置默认执行人：{}", JsonUtil.toJSONString(list));
-            if (CollUtil.isEmpty(list)) {
-//                assignSet.add(ProcessInstanceConstant.DEFAULT_EMPTY_ASSIGN);
-            }
         }
 
         log.info("设置执行人 assignSet={}", assignSet);
         if (entity.isMultiInstanceRoot()) {
             HashOperations hashOperations = redisTemplate.opsForHash();
             hashOperations.put(redisKey, executionId, JsonUtil.toJSONString(assignSet));
+
+            //存储到db
+            ParamDataStoreFactory.getInstance().saveAll(redisKey, executionId, JsonUtil.toJSONString(assignSet), tenantId);
         }
 
         return new ArrayList<>(assignSet);
@@ -279,6 +290,7 @@ public class MultiInstanceHandler {
 
     /**
      * 保存被移除的用户到业务系统重--为了展示用
+     *
      * @param userId
      * @param flowId
      * @param processInstanceId
@@ -337,7 +349,7 @@ public class MultiInstanceHandler {
 
         String flowId = entity.getProcessDefinitionKey();
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
 
         SubProcessNode subProcessNode = (SubProcessNode) node;
 
@@ -389,7 +401,7 @@ public class MultiInstanceHandler {
                 for (UserPropertyDto userPropertyDto : dtoList) {
                     String userId = userPropertyDto.getUserId();
                     boolean anyMatch = nodeUserRoleList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));
-                    if(anyMatch){
+                    if (anyMatch) {
                         continue;
                     }
 
@@ -399,7 +411,7 @@ public class MultiInstanceHandler {
                 }
             }
 
-            List list=new ArrayList();
+            List list = new ArrayList();
             for (NodeUser nodeUser : nodeUserRoleList) {
                 list.add(BeanUtil.beanToMap(nodeUser));
             }
@@ -452,7 +464,7 @@ public class MultiInstanceHandler {
         String processDefinitionId = execution.getProcessDefinitionId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, currentActivityId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, currentActivityId, tenantId);
         ClaimNode claimNode = (ClaimNode) node;
         Map<String, Object> variables = execution.getVariables();
 
@@ -520,7 +532,7 @@ public class MultiInstanceHandler {
         String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
         SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
         Integer multipleMode = superUserRootNode.getMultipleMode();
         BigDecimal completeRate = superUserRootNode.getCompleteRate();
@@ -663,7 +675,7 @@ public class MultiInstanceHandler {
         String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
 
         SignContractNode signContractNode = (SignContractNode) node;
 

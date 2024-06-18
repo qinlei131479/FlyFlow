@@ -3,7 +3,7 @@ package cc.flyflow.core.listeners.event_listener_impl;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.core.listeners.EventListenerStrategy;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowNode;
@@ -52,7 +52,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         //查询实际的节点id
         FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String currentNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, currentNodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, currentNodeId, tenantId);
         if (node != null) {
             //每个节点设置本地变量的节点类型
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());

@@ -10,7 +10,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
@@ -34,7 +34,7 @@ import org.springframework.data.redis.core.ZSetOperations;
 
 import java.util.*;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.REDIS_KEY_OF_FLOW_UNIQUE_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.STARTER_USER;
 
 @Slf4j
@@ -244,6 +244,8 @@ public class FlowableUtils {
 
         String redisKey = StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
 
+
+
         RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate", RedisTemplate.class);
 
         Set<ZSetOperations.TypedTuple<String>> set = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey,
@@ -267,7 +269,7 @@ public class FlowableUtils {
         }
 
 
-        Node rootNode = NodeDataStoreFactory.getInstance().getNode(flowId,
+        Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId,
                 FlyFlowConstant.VariableKey.START_NODE, tenantId);
         List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
         for (Node n : parentNodeUntilRoot) {

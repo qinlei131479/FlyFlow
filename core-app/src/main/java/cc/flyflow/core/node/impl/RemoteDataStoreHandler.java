@@ -1,6 +1,6 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.dto.ProcessNodeDataDto;
+import cc.flyflow.common.dto.ParamDataDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.JsonUtil;
@@ -21,19 +21,19 @@ public class RemoteDataStoreHandler implements IDataStoreHandler {
     /**
      * 节点数据存储
      *
-     * @param flowId   流程id
-     * @param nodeId   节点id
+     * @param paramGroupKey   流程id
+     * @param paramKey   节点id
      * @param data     数据
      * @param tenantId
      */
     @Override
-    public void saveAll(String flowId, String nodeId, Object data, String tenantId) {
-        ProcessNodeDataDto processNodeDataDto = new ProcessNodeDataDto();
-        processNodeDataDto.setFlowId(flowId);
-        processNodeDataDto.setNodeId(nodeId);
-        processNodeDataDto.setTenantId(tenantId);
-        processNodeDataDto.setData(JsonUtil.toJSONString(data));
-        BizHttpUtil.saveNodeOriData(processNodeDataDto, tenantId);
+    public void saveAll(String paramGroupKey, String paramKey, Object data, String tenantId) {
+        ParamDataDto paramDataDto = new ParamDataDto();
+        paramDataDto.setParamGroupKey(paramGroupKey);
+        paramDataDto.setParamKey(paramKey);
+        paramDataDto.setTenantId(tenantId);
+        paramDataDto.setData(JsonUtil.toJSONString(data));
+        BizHttpUtil.saveParamData(paramDataDto, tenantId);
     }
 
     /**
@@ -54,21 +54,21 @@ public class RemoteDataStoreHandler implements IDataStoreHandler {
     /**
      * 获取节点数据
      *
-     * @param flowId   流程id
-     * @param nodeId   节点id
+     * @param paramGroupKey   流程id
+     * @param paramKey   节点id
      * @param tenantId
      * @return
      */
     @Override
-    public String get(String flowId, String nodeId, String tenantId) {
+    public String get(String paramGroupKey, String paramKey, String tenantId) {
 
 
 
 
-            R<String> r = BizHttpUtil.queryNodeOriData(flowId, nodeId,tenantId );
+            R<String> r = BizHttpUtil.queryParamValue(paramGroupKey, paramKey,tenantId );
 
 
-            log.debug("flowId={} nodeId={} data={} tenantId={}", flowId, nodeId, JsonUtil.toJSONString(r),tenantId);
+            log.debug("flowId={} nodeId={} data={} tenantId={}", paramGroupKey, paramKey, JsonUtil.toJSONString(r),tenantId);
 
 
             String data = r.getData();

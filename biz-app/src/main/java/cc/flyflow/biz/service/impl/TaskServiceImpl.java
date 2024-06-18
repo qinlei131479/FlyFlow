@@ -62,7 +62,7 @@ public class TaskServiceImpl implements ITaskService {
     @Resource
     private IProcessInstanceNodeRecordService processInstanceNodeRecordService;
     @Resource
-    private IProcessNodeDataService nodeDataService;
+    private IParamDataService nodeDataService;
     @Resource
     private IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService;
     @Resource
@@ -250,7 +250,7 @@ public class TaskServiceImpl implements ITaskService {
         String processInstanceId = taskResultDto.getProcessInstanceId();
         String nodeId = taskResultDto.getNodeId();
 
-        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId, taskResultDto.getFlowUniqueId());
+        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.SIGN_CONTRACT_KEY, processInstanceId, nodeId, taskResultDto.getFlowUniqueId());
         String signUrl = "";
         if (taskParamDto.getApproveResult()) {
             {
@@ -399,7 +399,7 @@ public class TaskServiceImpl implements ITaskService {
 
         String processInstanceId = taskResultDto.getProcessInstanceId();
 
-        String redisKey = StrUtil.format("sign_contract_key_{}_{}_{}", processInstanceId, nodeId, flowUniqueId);
+        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.SIGN_CONTRACT_KEY, processInstanceId, nodeId, flowUniqueId);
 
         Set range = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey, 0, Long.MAX_VALUE);
         if (signContractNode.getSignType().intValue() == FlyFlowConstant.SignContractSignTypeClass.DIFFERENT_FILE) {

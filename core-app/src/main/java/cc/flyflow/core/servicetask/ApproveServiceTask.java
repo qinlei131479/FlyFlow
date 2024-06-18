@@ -6,7 +6,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.Refuse;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
@@ -90,7 +90,7 @@ public class ApproveServiceTask implements JavaDelegate {
                 //跳转
                 String targetKey = FlyFlowConstant.VariableKey.END_NODE_ID;
 
-                Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+                Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
                 if (node instanceof ApproveNode) {
 
                     ApproveNode approveNode = (ApproveNode) node;

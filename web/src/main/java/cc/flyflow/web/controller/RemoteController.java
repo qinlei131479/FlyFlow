@@ -395,15 +395,15 @@ public class RemoteController {
     /**
      * 保存节点数据
      *
-     * @param processNodeDataDto
+     * @param paramDataDto
      * @return
      */
 
 
     @Operation(summary = "保存节点数据", description = "保存节点数据")
     @PostMapping("saveNodeData")
-    public R saveNodeData(@RequestBody ProcessNodeDataDto processNodeDataDto) {
-        return remoteService.saveNodeData(processNodeDataDto);
+    public R saveNodeData(@RequestBody ParamDataDto paramDataDto) {
+        return remoteService.saveParamData(paramDataDto);
     }
 
     /**
@@ -431,7 +431,7 @@ public class RemoteController {
     @Operation(summary = "获取节点数据", description = "获取节点数据")
     @GetMapping("getNodeData")
     public R<String> getNodeData(String flowId, String nodeId) {
-        return remoteService.getNodeData(flowId, nodeId);
+        return remoteService.getParamValue(flowId, nodeId);
     }
 
     /**

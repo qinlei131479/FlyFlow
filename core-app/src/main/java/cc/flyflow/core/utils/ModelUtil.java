@@ -13,7 +13,7 @@ import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionStrategyFactory;
 import cc.flyflow.core.listeners.*;
 import cc.flyflow.core.node.IDataStoreHandler;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.servicetask.*;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
@@ -215,7 +215,7 @@ public class ModelUtil {
                 EmptyNode emptyNode = (EmptyNode) branch;
 
                 //保存分支数据
-                IDataStoreHandler nodeDataStoreHandler = NodeDataStoreFactory.getInstance();
+                IDataStoreHandler nodeDataStoreHandler = ParamDataStoreFactory.getInstance();
                 nodeDataStoreHandler.save(process.getId(), branch.getId(), tenantId, branch);
 
 
@@ -320,7 +320,7 @@ public class ModelUtil {
 //        node.setNodeName(StrUtil.format("{}[{}]", node.getNodeName(), RandomUtil.randomNumbers(5)));
 
         //存储节点数据
-        IDataStoreHandler nodeDataStoreHandler = NodeDataStoreFactory.getInstance();
+        IDataStoreHandler nodeDataStoreHandler = ParamDataStoreFactory.getInstance();
         nodeDataStoreHandler.save(flowId, node.getId(), tenantId, node);
 
         //开始

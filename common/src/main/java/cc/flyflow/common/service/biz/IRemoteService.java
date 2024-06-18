@@ -344,10 +344,10 @@ public interface IRemoteService {
 
     /**
      * 保存流程节点数据
-     * @param processNodeDataDto
+     * @param paramDataDto
      * @return
      */
-    R saveNodeData(ProcessNodeDataDto processNodeDataDto);
+    R saveParamData(ParamDataDto paramDataDto);
 
     /***
      * 获取节点数据
@@ -355,7 +355,7 @@ public interface IRemoteService {
      * @param nodeId
      * @return
      */
-    R<String> getNodeData(String flowId,String nodeId);
+    R<String> getParamValue(String flowId, String nodeId);
 
     /**
      * 保存执行数据

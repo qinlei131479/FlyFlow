@@ -1,5 +1,6 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
@@ -7,6 +8,7 @@ import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
@@ -26,9 +28,9 @@ import org.flowable.engine.delegate.event.impl.FlowableProcessStartedEventImpl;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.time.Duration;
 import java.util.Date;
 import java.util.List;
@@ -46,6 +48,10 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 @Slf4j
 @Component
 public class ProcessStartedEventListener implements EventListenerStrategy, InitializingBean {
+
+    @Resource
+    private RedisTemplate redisTemplate;
+
     /**
      * 处理数据
      *
@@ -61,22 +67,26 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
         ExecutionEntityImpl entity = (ExecutionEntityImpl) flowableProcessStartedEvent.getEntity();
         DelegateExecution execution = flowableProcessStartedEvent.getExecution();
         String flowId = entity.getProcessDefinitionKey();
+        String tenantId = entity.getTenantId();
+
         //上级实例id 主要是涉及到子流程的
         String nestedProcessInstanceId = flowableProcessStartedEvent.getNestedProcessInstanceId();
         {
             //设置唯一id
 
             String s = IdUtil.fastSimpleUUID();
-            RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate", RedisTemplate.class);
 
 
-            redisTemplate.opsForZSet().add(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, entity.getProcessInstanceId()), StrUtil.format(
-                            "{}||||{}", START_NODE, s),
-                    System.currentTimeMillis());
+            String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, entity.getProcessInstanceId());
+            String value = StrUtil.format("{}||||{}", START_NODE, s);
+            long score = System.currentTimeMillis();
+            redisTemplate.opsForZSet().add(redisKey, value, score);
 
+            //存入db
+            ParamDataStoreFactory.getInstance().saveAll(redisKey, value, score, tenantId);
 
             //支持自动跳过
-            execution.setVariable(ENABLE_SKIP_EXPRESSION,true);
+            execution.setVariable(ENABLE_SKIP_EXPRESSION, true);
             if (StrUtil.isNotBlank(nestedProcessInstanceId)) {
                 //子流程发起人处理表单
                 execution.setVariable(SUB_PROCESS_STARTER_NODE, true);
@@ -88,10 +98,9 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
         String processInstanceId = flowableProcessStartedEvent.getProcessInstanceId();
 
         String startUserId = FlowableUtils.getStartUserId(execution);
-        log.info("发起人id：{}",startUserId);
+        log.info("发起人id：{}", startUserId);
         Map<String, Object> variables = execution.getVariables();
         FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, execution.getTenantId()).getData();
-        String tenantId = entity.getTenantId();
         {
 
 
@@ -114,10 +123,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                     middleS = DateUtil.format(new Date(), "yyyyMMdd");
                 }
 
-                StringRedisTemplate redisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
-
-                String redisKey = StrUtil.format("rediskey-{}-{}",
-                        prefix, middleS);
+                String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.BIZ_CODE, prefix, middleS);
                 Long increment = redisTemplate.opsForValue().increment(redisKey);
 
                 processInstanceBizCode = StrUtil.format("{}{}{}", prefix, middleS, StrUtil.fillBefore(String.valueOf(increment), '0', serino));
@@ -143,7 +149,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             processInstanceRecordParamDto.setProcessInstanceBizCode(processInstanceBizCode);
             processInstanceRecordParamDto.setFormData(JsonUtil.toJSONString(variables));
             //判断是子流程启动
-            if(StrUtil.isNotBlank(nestedProcessInstanceId)){
+            if (StrUtil.isNotBlank(nestedProcessInstanceId)) {
                 String superExecutionId = execution.getParent().getSuperExecutionId();
                 String parentExecutionId = ExecutionUtil.getParentExecutionId(superExecutionId);
                 processInstanceRecordParamDto.setParentProcessNodeExecutionId(parentExecutionId);

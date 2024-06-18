@@ -2,7 +2,7 @@ package cc.flyflow.core.expression.condition;
 
 import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
@@ -29,7 +29,7 @@ public class NodeExpressionStrategyFactory {
      */
     public static String handleSingleConditionExpression(Condition nodeConditionDto) {
         String s = IdUtil.fastSimpleUUID();
-        NodeDataStoreFactory.getInstance().saveAll(s, s, nodeConditionDto, null);
+        ParamDataStoreFactory.getInstance().saveAll(s, s, nodeConditionDto, null);
 
         return StrUtil.format("(expressionHandler.handle(execution,\"{}\"))", s);
 

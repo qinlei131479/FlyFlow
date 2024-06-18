@@ -1,0 +1,88 @@
+package cc.flyflow.biz.service.impl;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import cc.flyflow.biz.entity.ParamData;
+import cc.flyflow.biz.mapper.ParamDataMapper;
+import cc.flyflow.biz.service.IParamDataService;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.dto.ParamDataDto;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+
+/**
+ * <p>
+ * 流程节点数据 服务实现类
+ * </p>
+ *
+ * @author Vincent
+ * @since 2023-05-07
+ */
+@Slf4j
+@Service
+public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData> implements IParamDataService {
+
+
+
+    /**
+     * 保存流程节点数据
+     *
+     * @param paramDataDto
+     * @return
+     */
+    @Override
+    public R saveParamData(ParamDataDto paramDataDto) {
+
+        ParamData paramData = BeanUtil.copyProperties(paramDataDto, ParamData.class);
+        paramData.setTenantId(TenantUtil.get());
+        this.save(paramData);
+
+
+        return R.success();
+    }
+
+    /***
+     * 获取节点数据
+     * 5s内超过5次调用 升级为热点数据
+     * @param paramGroupKey
+     * @param paramKey
+     * @return
+     */
+    @Cacheable(key = "#paramGroupKey+'_'+#paramKey",cacheNames = {"temp_data_cache"})
+    @Override
+    public R<String> getParamValue(String paramGroupKey, String paramKey) {
+        //发起人用户任务
+        if (StrUtil.startWith(paramKey, FlyFlowConstant.VariableKey.START_NODE)) {
+            paramKey = FlyFlowConstant.VariableKey.START_NODE;
+        }
+
+        ParamData paramData = this.lambdaQuery()
+                .eq(ParamData::getParamGroupKey, paramGroupKey)
+                .eq(ParamData::getParamKey, paramKey).one();
+
+
+        if (paramData == null) {
+            return R.fail("数据不存在");
+        }
+
+        return R.success(paramData == null ? null : paramData.getData());
+    }
+
+    /**
+     * 返回节点数据
+     * @param paramGroupKey
+     * @param paramKey
+     * @return
+     */
+    @Override
+    public R<Node> getNode(String paramGroupKey, String paramKey) {
+        String data = getParamValue(paramGroupKey, paramKey).getData();
+        return R.success(JsonUtil.parseObject(data, Node.class));
+    }
+}

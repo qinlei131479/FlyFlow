@@ -12,6 +12,7 @@ import java.io.Serializable;
  */
 @Data
 public class FormChangeRecordDto implements Serializable {
+
     /**
      * 表单id
      */

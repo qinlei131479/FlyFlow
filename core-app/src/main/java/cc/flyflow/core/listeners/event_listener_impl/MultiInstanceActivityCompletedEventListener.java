@@ -6,7 +6,7 @@ import cc.flyflow.common.dto.flow.FormMappingData;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.core.listeners.EventListenerStrategy;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
@@ -73,7 +73,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                 variables);
 
 
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
 
         //节点结束通知
         FlowNode flowNode = FlowableUtils.getFlowNode(execution.getProcessInstanceId(), activityId);

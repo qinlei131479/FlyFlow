@@ -1,9 +1,9 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.constants.SecurityConstants;
 import cc.flyflow.biz.service.ILoginService;
 import cc.flyflow.biz.vo.UserBizVO;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.LoginPlatEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.utils.PlatformUtil;
@@ -68,7 +68,7 @@ public class LoginServiceImpl implements ILoginService {
         if (captcha) {
             //是否开启了验证码
             Object cacheVerifyCode =
-                    redisTemplate.opsForValue().get(SecurityConstants.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());
+                    redisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());
             if (cacheVerifyCode == null) {
                 return R.fail("验证码错误");
             } else {

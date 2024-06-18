@@ -48,6 +48,40 @@ public class FlyFlowConstant {
     public static final String MERGE_GATEWAY_FLAG = "_merge_gateway";
 
     /**
+     * redis key
+     */
+    @Data
+    public static class RedisKeyClass {
+
+        //签署合同的key
+        public static final String SIGN_CONTRACT_KEY = "sign_contract_key_{}_{}_{}";
+        //流程变量更新key
+        public static final String FLOW_VARIABLE_EVENT_KEY = "flow_variable_{}";
+
+        /**
+         * 系统版本号 redis key
+         */
+        public static final String VERSION_REDIS_KEY = "version_key";
+
+        //flowuniqueid的redis key
+        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id_{}";
+        //审批执行人
+        public static final String APPROVE_ASSIGNEE = "resolveAssignee_{}";
+        //动态表单
+        public static final String DYNAMIC_FORM_KEY = "dynamic-form-key-{}-{}";
+        //sass版本钉钉登录token
+        public static final String DD_SASS_LOGIN_TOKEN = "dd:sass:logintoken:{}";
+        //流程编码
+        public static final String BIZ_CODE = "FLOW:BIZ:CODE:{}:{}";
+
+        /**
+         * 验证码缓存前缀
+         */
+        public static final String VERIFY_CODE_CACHE_PREFIX = "AUTH:VERIFY_CODE:";
+
+    }
+
+    /**
      * 流程设置 去重的value
      */
     @Data
@@ -168,6 +202,8 @@ public class FlyFlowConstant {
         public static final String ROOT_ROLE = "ROOT";
         //默认租户id
         public static final String DEFAULT_TENANT_ID = "-1";
+        //菜单根据节点id
+        public static final String MENU_ROOT_ID = "0";
 
     }
 
@@ -181,9 +217,6 @@ public class FlyFlowConstant {
         //是否是节点结束
         public static final String IS_NODE_END_KEY = "isNodeEnd";
 
-
-        //flowuniqueid的redis key
-        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id_{}";
 
         //http租户id的key
         public static final String HTTP_HEADER_TENANT_ID_KEY = "Flyflow-Tenant-Id";

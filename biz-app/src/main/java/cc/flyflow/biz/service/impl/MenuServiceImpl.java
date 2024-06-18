@@ -2,7 +2,6 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.bo.RouteBO;
 import cc.flyflow.biz.constants.MenuTypeEnum;
-import cc.flyflow.biz.constants.SystemConstants;
 import cc.flyflow.biz.entity.Menu;
 import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.biz.mapper.MenuMapper;
@@ -10,6 +9,7 @@ import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.biz.vo.RouteVO;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.bean.BeanUtil;
@@ -107,7 +107,7 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
             menuList.add(routeBO);
         }
 
-        List<RouteVO> routeVOS = recurRoutes(SystemConstants.ROOT_NODE_ID, menuList);
+        List<RouteVO> routeVOS = recurRoutes(FlyFlowConstant.Organization.MENU_ROOT_ID, menuList);
         return R.success(routeVOS);
     }
 

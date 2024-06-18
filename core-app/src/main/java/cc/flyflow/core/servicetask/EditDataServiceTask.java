@@ -6,7 +6,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.EditDataNode;
 import cc.flyflow.common.service.core.IBaseService;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.core.node.NodeDataStoreFactory;
+import cc.flyflow.core.node.ParamDataStoreFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +32,7 @@ public class EditDataServiceTask implements JavaDelegate {
         String processInstanceId = entity.getProcessInstanceId();
 
         String tenantId = entity.getTenantId();
-        Node node = NodeDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         EditDataNode editDataNode = (EditDataNode) node;
 
 
