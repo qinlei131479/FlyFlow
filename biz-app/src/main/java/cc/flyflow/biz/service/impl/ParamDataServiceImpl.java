@@ -54,7 +54,7 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
      * @param paramKey
      * @return
      */
-    @Cacheable(key = "#paramGroupKey+'_'+#paramKey",cacheNames = {"temp_data_cache"})
+    @Cacheable(key = "#paramGroupKey+':'+#paramKey",cacheNames = {"param_data_cache"})
     @Override
     public R<String> getParamValue(String paramGroupKey, String paramKey) {
         //发起人用户任务
