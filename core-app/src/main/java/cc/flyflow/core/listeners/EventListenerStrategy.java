@@ -18,7 +18,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
-import org.flowable.bpmn.model.FlowNode;
+import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -78,7 +78,7 @@ public interface EventListenerStrategy {
         BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
         StaticLog.info("节点结束了： {} {}  {}", flowId, executionId, activityName);
-        FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY);
         StaticLog.info("节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
         if (Convert.toBool(isEndNode, false)) {
@@ -127,7 +127,7 @@ public interface EventListenerStrategy {
                                            String activityId, String activityName, String executionId, String tenantId,
                                            String parentExecutionId, Integer nodeType) {
 
-        FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY);
         StaticLog.info("节点：{} {} 是否是开始节点：{}", activityId, activityName, isStartNode);
 

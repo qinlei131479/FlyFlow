@@ -13,7 +13,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.FlowNode;
+import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.HistoryService;
@@ -76,7 +76,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         Node node = NodeDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
 
         //节点结束通知
-        FlowNode flowNode = FlowableUtils.getFlowNode(execution.getProcessInstanceId(), activityId);
+        FlowElement flowNode = FlowableUtils.getFlowNode(execution.getProcessInstanceId(), activityId);
         String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY);
         log.info("多实例节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
 
