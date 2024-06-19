@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-@ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.QW, matchIfMissing = false)
+@ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.QW)
 public class QwApi implements ApiStrategy, InitializingBean {
     @Resource
     private ICombinationGroupService combinationGroupService;

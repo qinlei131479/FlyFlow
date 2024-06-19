@@ -1,6 +1,4 @@
 spring:
-  main:
-    allow-circular-references: true
   redis:
     host: myserver
     port: 6379
@@ -49,4 +47,4 @@ qw:
     app-secret: U64FTYES4WyPSJkGr-kswIBPUUJBFFM2Dumu7uaqreg
     app-corp-id: wwbb02340a1a819c67
     visit-web-url: http://qw.flyflow.cc/
-    manual-auth: true
+    manual-auth: false
