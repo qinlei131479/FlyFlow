@@ -17,16 +17,14 @@ import java.util.List;
 @ConfigurationProperties(prefix = "auth")
 public class AuthConfiguration {
     /**
-     * 默认login 就是登录认证
-     * 也可以是header  就是从header取值 jwt认证
+     * 默认web 就是登录认证
+     * 也可以是custom  用户id从header取值
+     * {@link cc.flyflow.common.constants.FlyFlowConstant.UserAuthType}
      */
     private String type;
+
     /**
-     * jwt加密key type==header有效
-     */
-    private String key;
-    /**
-     * 限制的ip地址  可以为空   type==header有效
+     * 限制的ip地址   空   type==custom有效
      */
     private List<String> ipList;
 
