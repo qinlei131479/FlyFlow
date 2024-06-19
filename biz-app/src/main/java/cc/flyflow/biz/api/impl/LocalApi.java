@@ -2,7 +2,6 @@ package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.local.mapper.UserMapper;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.utils.UserUtil;
@@ -64,8 +63,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private ILocalDeptService localDeptService;
     @Resource
     private ILocalUserService localUserService;
-    @Resource
-    private UserMapper userMapper;
+
     @Resource
     private ILocalDeptUserService deptUserService;
 

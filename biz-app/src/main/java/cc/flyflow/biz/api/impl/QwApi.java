@@ -1,19 +1,39 @@
 package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
-import cc.flyflow.biz.utils.QwHttpUtil;
+import cc.flyflow.biz.api.QwSyncServiceImpl;
+import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.local.service.*;
+import cc.flyflow.biz.service.ICombinationGroupService;
+import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.PageDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.sync.api.third.MessageApi;
+import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.SecureUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
+import java.time.Duration;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 企业微信对接api
@@ -22,6 +42,53 @@ import java.util.*;
 @Slf4j
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.QW, matchIfMissing = false)
 public class QwApi implements ApiStrategy, InitializingBean {
+    @Resource
+    private ICombinationGroupService combinationGroupService;
+
+    @Resource
+    private ILocalUserRoleService userRoleService;
+
+    @Resource
+    private ILocalUserPostService userPostService;
+
+    @Resource
+    private ILocalUserLabelService userLabelService;
+
+    @Resource
+    private ILocalUserFieldService userFieldService;
+    @Resource
+    private ILocalUserFieldDataService userFieldDataService;
+
+    @Resource
+    private ILocalDeptLeaderService deptLeaderService;
+
+    @Resource
+    private ILocalRoleService localRoleService;
+    @Resource
+    private ILocalPostService localPostService;
+    @Resource
+    private ILocalDeptService localDeptService;
+    @Resource
+    private ILocalUserService localUserService;
+
+    @Resource
+    private ILocalDeptUserService deptUserService;
+
+
+    @Resource
+    private ILocalLabelGroupService labelGroupService;
+
+    @Resource
+    private ILocalLabelService labelService;
+    @Autowired
+    private ILocalTenantService localTenantService;
+    @Autowired
+    private ILocalDictTypeService localDictTypeService;
+    @Autowired
+    private ILocalDictService localDictService;
+
+    @Autowired
+    private StringRedisTemplate redisTemplate;
 
     /**
      * 获取部门的根节点id
@@ -30,9 +97,9 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getDeptRootId() {
-        String post = QwHttpUtil.get("/dept/getRootId");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<String>>() {
-        }).getData();
+        String rootId = SpringUtil.getProperty("dept.rootId");
+
+        return rootId;
     }
 
     /**
@@ -44,6 +111,18 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String loginWeb(String password, String account) {
+        String pwd = SecureUtil.md5(password);
+
+        User u = localUserService.lambdaQuery()
+                .eq(User::getPhone, account)
+                .eq(User::getPassword, pwd)
+                .eq(User::getStatus, StatusEnum.ENABLE.getValue())
+
+                .one();
+        if (u != null) {
+            return String.valueOf(u.getId());
+        }
+
         return null;
     }
 
@@ -55,10 +134,11 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto) {
-        String post = QwHttpUtil.post(userQueryDto, "/user/loadUserPropertyList");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserPropertyDto>>>() {
-        }).getData();
+        R<List<UserPropertyDto>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDeptIdList(),
+                userQueryDto.getRoleIdList(), userQueryDto.getPostIdList(), userQueryDto.getLabelIdList());
+        return listR.getData();
     }
+
     /**
      * 查询用户列表
      *
@@ -67,10 +147,8 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
-        String post = QwHttpUtil.post(userQueryDto, "/user/queryUserList");
-        PageResultDto<UserDto> data = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<UserDto>>>() {
-        }).getData();
-        return data;
+        return localUserService.queryLocalList(userQueryDto);
+
     }
 
     /**
@@ -81,9 +159,9 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> loadRoleIdListByUserId(String userId) {
-        String post = QwHttpUtil.get( "/user/loadRoleIdListByUserId?userId="+userId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
-        }).getData();
+        List<UserRole> userRoleList = userRoleService.lambdaQuery().eq(UserRole::getUserId, userId).list();
+        Set<String> roleIdSet = userRoleList.stream().map(UserRole::getRoleId).collect(Collectors.toSet());
+        return CollUtil.newArrayList(roleIdSet);
     }
 
     /**
@@ -94,7 +172,9 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> loadPostIdListByUserId(String userId) {
-        return Collections.emptyList();
+        List<UserPost> userPostList = userPostService.lambdaQuery().eq(UserPost::getUserId, userId).list();
+        Set<String> postIdSet = userPostList.stream().map(UserPost::getPostId).collect(Collectors.toSet());
+        return CollUtil.newArrayList(postIdSet);
     }
 
     /**
@@ -105,7 +185,12 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<List<String>> loadLabelIdListByUserId(String userId) {
-        return Collections.emptyList();
+        List<UserLabel> userLabelList = userLabelService.lambdaQuery().eq(UserLabel::getUserId, userId).list();
+        List<List<String>> list = new ArrayList<>();
+        for (UserLabel userLabel : userLabelList) {
+            list.add(CollUtil.newArrayList(userLabel.getLabelGroupKey(), userLabel.getLabelKey()));
+        }
+        return list;
     }
 
     /**
@@ -115,9 +200,20 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<RoleDto> loadAllRole() {
-        String post = QwHttpUtil.get("/role/all");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<RoleDto>>>() {
-        }).getData();
+        List<Role> roleList = localRoleService.lambdaQuery().list();
+
+
+        List<RoleDto> roleDtoList = new ArrayList<>();
+        for (Role role : roleList) {
+            RoleDto roleDto = RoleDto.builder().id(role.getKey())
+                    .name(role.getName())
+                    .status(role.getStatus())
+                    .build();
+            roleDtoList.add(roleDto);
+
+        }
+
+        return roleDtoList;
     }
 
     /**
@@ -127,7 +223,20 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<PostDto> loadAllPost() {
-        return Collections.emptyList();
+        List<Post> postList = localPostService.lambdaQuery().list();
+
+
+        List<PostDto> postDtoList = new ArrayList<>();
+        for (Post post : postList) {
+            PostDto roleDto = PostDto.builder().id(post.getKey())
+                    .name(post.getName())
+                    .status(post.getStatus())
+                    .build();
+            postDtoList.add(roleDto);
+
+        }
+
+        return postDtoList;
     }
 
     /**
@@ -137,7 +246,31 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<LabelGroupDto> loadAllLabelGroup() {
-        return Collections.emptyList();
+        List<LabelGroup> labelGroupList = labelGroupService.lambdaQuery().list();
+        List<Label> labelList = labelService.lambdaQuery().list();
+
+
+        List<LabelGroupDto> labelGroupDtoList = new ArrayList<>();
+        for (LabelGroup labelGroup : labelGroupList) {
+
+            List<Label> labels = labelList.stream().filter(w -> StrUtil.equals(w.getLabelGroupKey(), labelGroup.getKey())).collect(Collectors.toList());
+
+            List<LabelDto> labelDtoList = new ArrayList<>();
+            for (Label label : labels) {
+                LabelDto labelDto = LabelDto.builder().id(String.valueOf(label.getKey())).name(label.getName()).build();
+                labelDtoList.add(labelDto);
+            }
+
+            LabelGroupDto labelGroupDto = LabelGroupDto.builder().id(labelGroup.getKey())
+                    .name(labelGroup.getName())
+                    .status(labelGroup.getStatus())
+                    .labelList(labelDtoList)
+                    .build();
+            labelGroupDtoList.add(labelGroupDto);
+
+        }
+
+        return labelGroupDtoList;
     }
 
     /**
@@ -147,9 +280,17 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> loadAllDept(String parentDeptId) {
-        String post = QwHttpUtil.get("/dept/all?deptId=" + (parentDeptId == null ? "" : parentDeptId));
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
-        }).getData();
+        List<Dept> deptList = localDeptService.lambdaQuery()
+                .eq(parentDeptId != null, Dept::getParentId, parentDeptId)
+                .list();
+        List<DeptDto> deptDtoList = new ArrayList<>();
+        for (Dept dept : deptList) {
+            DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
+            deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId())));
+            deptDtoList.add(deptDto);
+        }
+
+        return deptDtoList;
     }
 
     /**
@@ -160,9 +301,16 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserDto> loadUserByDept(String deptId) {
-        String post = QwHttpUtil.get("/user/loadUserByDept?deptId=" + deptId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserDto>>>() {
-        }).getData();
+        MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
+                .selectAll(User.class)
+
+                .leftJoin(DeptUser.class, DeptUser::getUserId, User::getId)
+
+                .eq(DeptUser::getDeptId, deptId);
+        List<User> userList = localUserService.selectJoinList(User.class, lambdaQueryWrapper);
+
+
+        return BeanUtil.copyToList(userList, UserDto.class);
     }
 
 
@@ -174,9 +322,19 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> getDeptList(List<String> deptIdList) {
-        String post = QwHttpUtil.post(deptIdList,"/dept/batchGet" );
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
-        }).getData();
+        List<Dept> deptList = localDeptService.lambdaQuery().in(Dept::getId, deptIdList).list();
+
+        List<DeptDto> deptDtoList = BeanUtil.copyToList(deptList, DeptDto.class);
+
+        List<DeptLeader> deptLeaderList = deptLeaderService.lambdaQuery().in(DeptLeader::getDeptId, deptIdList).list();
+        for (DeptDto deptDto : deptDtoList) {
+            List<String> userIdList = deptLeaderList.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptDto.getId()))
+                    .map(DeptLeader::getUserId).collect(Collectors.toList());
+            deptDto.setLeaderUserIdList(userIdList);
+        }
+
+
+        return deptDtoList;
     }
 
     /**
@@ -188,9 +346,14 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public UserDto getUser(String userId, String tenantId) {
-        String post = QwHttpUtil.get("/user/one?userId=" + userId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<UserDto>>() {
-        }).getData();
+        User user = localUserService.lambdaQuery().eq(User::getId, userId).eq(StrUtil.isNotBlank(tenantId), User::getTenantId,
+                tenantId).one();
+        if (user == null) {
+            return null;
+        }
+        UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
+        userDto.setDeptIdList(deptUserService.queryDeptIdList(userId, tenantId));
+        return userDto;
     }
 
     /**
@@ -201,9 +364,8 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<String> getChildUserIdList(String userId) {
-        String post = QwHttpUtil.get("/user/getChildUserIdList?userId=" + userId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
-        }).getData();
+        List<User> list = localUserService.lambdaQuery().eq(User::getParentId, userId).list();
+        return list.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
     }
 
     /**
@@ -214,17 +376,35 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
-        String post = QwHttpUtil.post(userIdList,"/user/batchGetUser");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, UserDto>>>() {
-        }).getData();
+        if (CollUtil.isEmpty(userIdList)) {
+            return new HashMap<>();
+        }
+
+        //查询数据库  key是用户id
+        Map<String, List<String>> m = deptUserService.queryDeptIdList(CollUtil.newArrayList(userIdList));
+
+        List<User> list = localUserService.lambdaQuery().in(User::getId, userIdList).list();
+
+        Map<String, UserDto> map = new HashMap<>();
+
+        for (User user : list) {
+            UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
+            userDto.setDeptIdList(m.get(user.getId()));
+            map.put(String.valueOf(user.getId()), userDto);
+        }
+        return map;
     }
 
 
     @Override
     public List<UserDto> searchUser(String name) {
-        String post = QwHttpUtil.get("/user/searchUser?name=" + name);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserDto>>>() {
-        }).getData();
+        List<User> userList = localUserService.lambdaQuery().and(k ->
+                k.like(User::getPinyin, name)
+                        .or(w -> w.like(User::getPy, name))
+                        .or(w -> w.like(User::getName, name))
+        ).list();
+
+        return BeanUtil.copyToList(userList, UserDto.class);
     }
 
     /**
@@ -234,9 +414,8 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<UserFieldDto> queryUserFieldList() {
-        String post = QwHttpUtil.get("/userField/list");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserFieldDto>>>() {
-        }).getData();
+        List<UserField> list = userFieldService.lambdaQuery().list();
+        return BeanUtil.copyToList(list, UserFieldDto.class);
     }
 
     /**
@@ -247,18 +426,21 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Map<String, String> queryUserFieldData(String userId) {
-        String post = QwHttpUtil.get("/userField/data?userId=" + userId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, String>>>() {
-        }).getData();
+        List<UserFieldData> userFieldDataList = userFieldDataService.lambdaQuery().eq(UserFieldData::getUserId, userId).list();
+        Map<String, String> collect = userFieldDataList.stream().collect(Collectors.toMap(UserFieldData::getKey, UserFieldData::getData));
+        return collect;
     }
 
+    @Lazy
+    @Resource
+    private QwSyncServiceImpl qwSyncService;
 
     /**
      * 重新拉取数据
      */
     @Override
     public void loadRemoteData() {
-        QwHttpUtil.post(new HashMap<>(), "/base/loadRemoteData");
+      qwSyncService.syncAllData();
     }
 
     /**
@@ -268,11 +450,7 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public LoginUrlDto getLoginUrl() {
-        String s = QwHttpUtil.get("/base/getLoginUrl");
-        R<LoginUrlDto> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<LoginUrlDto>>() {
-        });
-        return r.getData();
-
+        return LoginUrlDto.builder().innerUrl(true).url("/wxcplogin").captcha(false).build();
     }
 
     /**
@@ -282,10 +460,15 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Object getLoginParam(Map<String, Object> paramMap) {
-        String s = QwHttpUtil.post(paramMap,"/base/getLoginParam");
-        R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
-        });
-        return r.getData();
+
+        Object userRequestService = SpringUtil.getBean("userRequestService");
+        Object authUrl = ReflectUtil.invoke(userRequestService, "getAppAuthUrl", paramMap);
+
+        return cn.hutool.core.lang.Dict.create().set("authUrl", authUrl);
+//        String s = QwHttpUtil.post(paramMap,"/base/getLoginParam");
+//        R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
+//        });
+//        return r.getData();
     }
 
     /**
@@ -296,7 +479,16 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public TenantDto getTenant(String tenantId) {
-        return null;
+        Tenant tenant = localTenantService.lambdaQuery().eq(Tenant::getTenantId, tenantId).one();
+        if (tenant == null) {
+            return null;
+        }
+        TenantDto tenantDto = new TenantDto();
+        tenantDto.setTenantId(tenant.getTenantId());
+        tenantDto.setName(tenant.getName());
+        tenantDto.setStatus(tenant.getStatus());
+
+        return tenantDto;
     }
 
     /**
@@ -307,7 +499,29 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<TenantDto> queryUserTenantListByPhone(String phone) {
-        return Collections.emptyList();
+        List<TenantDto> tenantDtoList = new ArrayList<>();
+
+        List<Tenant> tenantList = localTenantService.lambdaQuery().eq(Tenant::getStatus, StatusEnum.ENABLE.getValue()).list();
+        for (Tenant tenant : tenantList) {
+            TenantUtil.put(tenant.getTenantId());
+
+            Long count = localUserService.lambdaQuery()
+                    .eq(User::getPhone, phone)
+                    .eq(User::getStatus, StatusEnum.ENABLE.getValue())
+                    .count();
+            if (count > 0) {
+                TenantDto tenantDto = new TenantDto();
+                tenantDto.setTenantId(tenant.getTenantId());
+                tenantDto.setName(tenant.getName());
+                tenantDto.setStatus(tenant.getStatus());
+
+
+                tenantDtoList.add(tenantDto);
+            }
+
+        }
+
+        return tenantDtoList;
     }
 
     /**
@@ -318,7 +532,12 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DictTypeDto> queryDictTypeList(String keywords) {
-        return Collections.emptyList();
+        DictTypeQueryVO queryParams = new DictTypeQueryVO();
+        queryParams.setKeywords(keywords);
+
+
+        List<DictType> data = localDictTypeService.getDictTypePage(queryParams).getData();
+        return BeanUtil.copyToList(data, DictTypeDto.class);
     }
 
     /**
@@ -330,7 +549,8 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DictDto> queryDictList(String keywords, String typeCode) {
-        return Collections.emptyList();
+        List<Dict> data = localDictService.listDictOptions(typeCode, keywords).getData();
+        return BeanUtil.copyToList(data, DictDto.class);
     }
 
     /**
@@ -341,8 +561,10 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public PageResultDto<TenantDto> queryTenantList(PageDto pageDto) {
-        return null;
+        return localTenantService.queryTenantList(pageDto);
+
     }
+
 
     /**
      * 发送消息
@@ -351,8 +573,8 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void sendMsg(MessageDto messageDto) {
-
-        QwHttpUtil.post(messageDto,"/message/send");
+        MessageApi messageApi = SpringUtil.getBean(MessageApi.class);
+        messageApi.sendMsg(messageDto);
     }
 
     /**
@@ -364,12 +586,28 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getUserIdByToken(String token) {
+        ValueOperations<String, String> valueOperations = redisTemplate.opsForValue();
+        String o = valueOperations.get(token);
+        if (o != null) {
+            return o;
+        }
+        Object userRequestService = SpringUtil.getBean("userRequestService");
+        cc.flyflow.common.dto.third.UserDto obj = ReflectUtil.invoke(userRequestService, "getUserInfoByScanCode", token);
+        if (obj == null) {
+            return null;
+        }
+        //同时修改用户的手机号
+        if(StrUtil.isNotBlank(obj.getPhone())){
+            localUserService.lambdaUpdate()
+                    .set(User::getPhone,obj.getPhone())
+                    .eq(User::getId,obj.getId())
+                    .update(new User());
+        }
 
-        String s = QwHttpUtil.get("/user/getUserIdByCode?authCode=" + token);
-        R<String> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
-        });
+        valueOperations.set(token, obj.getId(), Duration.ofDays(1));
+        return obj.getId();
 
-        return r.getData();
+
     }
 
     @Override

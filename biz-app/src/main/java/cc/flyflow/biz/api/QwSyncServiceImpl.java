@@ -26,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.File;
 import java.util.List;
@@ -39,14 +40,24 @@ import java.util.List;
 @Slf4j
 @Component
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.QW, matchIfMissing = false)
-public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
+public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
 
+
+    @PostConstruct
+    public void init() {
+        long count = localUserService.count();
+        log.info("数据库用户数量：{}", count);
+        if (count <= 0) {
+            syncAllData();
+        }
+    }
 
     /**
      * 同步所有的数据
+     *
      * @return
      */
-    public R syncAllData(){
+    public R syncAllData() {
         //同步部门信息
 
         localDeptService.lambdaUpdate().remove();
@@ -63,10 +74,11 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
                 parentId = deptRootId;
             }
 
+            DeptDto d = deptApi.queryDetail(deptDto.getId());
 
             DeptVO deptVO = new DeptVO();
 
-            deptVO.setName(deptDto.getName());
+            deptVO.setName(d.getName());
             deptVO.setParentId(parentId);
             deptVO.setStatus(deptDto.getStatus());
             deptVO.setSort(1);
@@ -96,7 +108,7 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
             PageResultSyncDto<UserDto> pageResultSyncDto = userApi.queryUserList(cursor);
             cursor = pageResultSyncDto.getCursor();
             List<UserDto> records = pageResultSyncDto.getRecords();
-            if(CollUtil.isEmpty(records)){
+            if (CollUtil.isEmpty(records)) {
                 break;
             }
 
@@ -112,17 +124,17 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
                 }
 
                 User one = localUserService.lambdaQuery().eq(User::getId, id).one();
-                if(one!=null){
+                if (one != null) {
                     continue;
                 }
                 UserDetailDto userDetailDto = userApi.queryDetail(id);
-                saveUserToDb(userDetailDto.getStatus(),userDetailDto.getName(),id,
-                        userDetailDto.getPhone(),userDetailDto.getParentId(),userDetailDto.getAvatarUrl()
-                        );
+                saveUserToDb(userDetailDto.getStatus(), userDetailDto.getName(), id,
+                        userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
+                );
 
             }
 
-            if(StrUtil.isBlank(cursor)){
+            if (StrUtil.isBlank(cursor)) {
                 break;
             }
 
@@ -157,16 +169,12 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     }
 
 
-
     @Resource
     private RoleApi roleApi;
 
 
-
-
     @Resource
     private UserApi userApi;
-
 
 
     private void saveUserToDb(Integer status, String userDtoName, String userid, String mobile, String parentUserId,
@@ -182,19 +190,19 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         entity.setPinyin(PinYinUtil.getAllPinyin(userDtoName));
 
 
-        entity.setAvatarUrl(avatar);
         entity.setPassword(IdUtil.fastSimpleUUID());
         entity.setPhone(mobile);
         entity.setStatus(status);
+        if (StrUtil.isBlank(avatar)) {
+            avatar = fileService.generateUserNameAvatar(userDtoName).getData();
+        }
+        entity.setAvatarUrl(avatar);
+
 //        entity.setStatus(active ? StatusEnum.ENABLE.getValue() : StatusEnum.DISABLE.getValue());
 
 
         localUserService.save(entity);
     }
-
-
-
-
 
 
     @Resource
@@ -224,7 +232,43 @@ public class QwSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     private DeptApi deptApi;
 
 
-
+    /**
+     * 创建部门
+     * {
+     * "allFieldsMap": {
+     * "ParentId": "3",
+     * "ChangeType": "create_party",
+     * "CreateTime": "1718716657",
+     * "Event": "change_contact",
+     * "ToUserName": "wwbb02340a1a819c67",
+     * "FromUserName": "sys",
+     * "MsgType": "event",
+     * "Id": "7"
+     * },
+     * "toUserName": "wwbb02340a1a819c67",
+     * "fromUserName": "sys",
+     * "createTime": 1718716657,
+     * "msgType": "event",
+     * "event": "change_contact",
+     * "changeType": "create_party",
+     * "extAttrs": {
+     * "items": []
+     * },
+     * "id": "7",
+     * "parentId": "3",
+     * "scanCodeInfo": {},
+     * "sendPicsInfo": {
+     * "picList": []
+     * },
+     * "sendLocationInfo": {},
+     * "approvalInfo": {}
+     * }
+     *
+     * @param s  部门id
+     * @param s1 部门名称
+     * @param s2 上级部门id
+     * @return
+     */
     @Override
     public R createDept(String s, String s1, String s2) {
         Long count = localDeptService.lambdaQuery().eq(Dept::getId, s).count();

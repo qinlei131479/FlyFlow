@@ -1,4 +1,6 @@
 spring:
+  main:
+    allow-circular-references: true
   redis:
     host: myserver
     port: 6379
@@ -37,3 +39,14 @@ server:
 role:
   allPermission: true
 
+qw:
+  config:
+    token: RMFIVDXgDGq4U2KYPtaOei
+    aes-key: EnWLrtiScFvvvTFjT6kyFNgMLz9xVm1WkJGsphJvGWv
+    app-id: wx6f582e2a9fe367ca
+    user-secret: d-q7nvbEw9Sb4lbbAU-Q4lb0gnhF9osqGdgLcUQFq0s
+    agent-id: 1000002
+    app-secret: U64FTYES4WyPSJkGr-kswIBPUUJBFFM2Dumu7uaqreg
+    app-corp-id: wwbb02340a1a819c67
+    visit-web-url: http://qw.flyflow.cc/
+    manual-auth: true
