@@ -111,7 +111,7 @@ public class FlowableUtils {
 
     public static Map<String, List<ExtensionElement>> generateFlowNodeIdExtensionMap(String nodeId) {
         ExtensionElement extensionElement = generateFlowNodeIdExtension(nodeId);
-        return generateFlowExtensionMap( CollUtil.newArrayList(extensionElement));
+        return generateFlowExtensionMap(CollUtil.newArrayList(extensionElement));
     }
 
     public static Map<String, List<ExtensionElement>> generateFlowExtensionMap(List<ExtensionElement> elementList) {
@@ -142,7 +142,10 @@ public class FlowableUtils {
         return getValueFromExtension(flowElement,"nodeId");
     }
 
-    public static String getValueFromExtension(FlowElement flowElement,String key) {
+    public static String getValueFromExtension(FlowElement flowElement, String key) {
+        if (flowElement == null) {
+            return null;
+        }
 
         Map<String, List<ExtensionElement>> listMap = flowElement.getExtensionElements();
 
@@ -191,8 +194,7 @@ public class FlowableUtils {
         BpmnModel bpmnModel = repositoryService.getBpmnModel(definitionld);
         //传节点定义key获取当前节点
         FlowElement flowElement = bpmnModel.getFlowElement(nodeId);
-        FlowNode flowNode = (FlowNode) flowElement;
-        return flowNode;
+        return flowElement;
     }
 
     /**
