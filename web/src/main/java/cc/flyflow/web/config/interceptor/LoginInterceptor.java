@@ -12,14 +12,9 @@ import cc.flyflow.common.exception.ResultCode;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.servlet.ServletUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cn.hutool.jwt.JWT;
-import cn.hutool.jwt.JWTUtil;
-import cn.hutool.jwt.JWTValidator;
-import cn.hutool.jwt.signers.JWTSignerUtil;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
@@ -32,7 +27,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.Date;
+import java.util.List;
 
 /**
  * @author Huijun Zhao
@@ -51,36 +46,57 @@ public class LoginInterceptor implements WebMvcConfigurer {
                     @Override
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
                         AuthConfiguration authConfiguration = SpringUtil.getBean(AuthConfiguration.class);
-                        if (StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.HEADER)) {
-                            String jwtCode = request.getHeader(FlyFlowConstant.UserAuthType.HEADER_KEY);
-                            if (StrUtil.isBlank(jwtCode)) {
-                                loginError(response, null);
-                                return false;
-                            } else {
-                                //校验jwt
-                                JWTValidator.of(jwtCode).validateAlgorithm(JWTSignerUtil.hs256(authConfiguration.getKey().getBytes())).validateDate(new Date());
-                                //获取jwt中的值
-                                final JWT jwt = JWTUtil.parseToken(jwtCode);
-                                Object userId = jwt.getPayload("userId");
-                                if (StrUtil.isBlankIfStr(userId)) {
-                                    loginError(response, null);
-                                    return false;
-                                }
-                                if(CollUtil.isNotEmpty(authConfiguration.getIpList())){
-                                    String clientIP = ServletUtil.getClientIP(request);
-                                    if(!authConfiguration.getIpList().contains(clientIP)){
-                                        loginError(response, StrUtil.format("ip:[{}]不在允许范围内",clientIP));
-                                        return false;
-                                    }
-                                }
-                                ThreadLocalBizUtil.putUserId(Convert.toStr(userId));
-                            }
-                        } else {
+
+                        //已登录loginid
+                        boolean loginOk = false;
+                        if (!StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.CUSTOM)) {
+                            //不是自定义
+                            //  先判断satoken的
                             boolean login = StpUtil.isLogin();
-                            if (!login) {
+                            //未登录 还是web的
+                            if (!login && StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.WEB)) {
                                 log.debug("未登录地址:{}", request.getServletPath());
                                 loginError(response, null);
                                 return false;
+                            }
+                            if (login) {
+                                loginOk = true;
+                                ThreadLocalBizUtil.putUserId(StpUtil.getLoginIdAsString());
+
+                            }
+                        }
+                        if (!loginOk) {
+                            //未登录
+                            if (!StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.WEB)) {
+                                String authCode = request.getHeader(FlyFlowConstant.UserAuthType.HEADER_USER_ID_KEY);
+                                if (StrUtil.isBlank(authCode)) {
+                                    loginError(response, null);
+                                    return false;
+                                } else {
+                                    //校验jwt
+
+
+                                    List<String> ipList = authConfiguration.getIpList();
+                                    if (CollUtil.isEmpty(ipList)) {
+                                        loginError(response, "未配置ip白名单");
+                                        return false;
+                                    }
+
+                                    String clientIP = ServletUtil.getClientIP(request);
+                                    if (!ipList.contains(clientIP)) {
+                                        loginError(response, StrUtil.format("ip:[{}]不在允许范围内", clientIP));
+                                        return false;
+                                    }
+
+                                    ThreadLocalBizUtil.putUserId(authCode);
+                                }
+                            } else {
+                                boolean login = StpUtil.isLogin();
+                                if (!login) {
+                                    log.debug("未登录地址:{}", request.getServletPath());
+                                    loginError(response, null);
+                                    return false;
+                                }
                             }
                         }
                         String currentUserId = UserUtil.getCurrentUserId();
@@ -131,8 +147,8 @@ public class LoginInterceptor implements WebMvcConfigurer {
 
     }
 
-    private static void loginError(HttpServletResponse response,String msg) throws IOException {
-        R fail = R.fail(StrUtil.isNotBlank(msg)?msg:ResultCode.TOKEN_EXPIRED.getLabel());
+    private static void loginError(HttpServletResponse response, String msg) throws IOException {
+        R fail = R.fail(StrUtil.isNotBlank(msg) ? msg : ResultCode.TOKEN_EXPIRED.getLabel());
         fail.setCode(ResultCode.TOKEN_EXPIRED.getValue());
         fail.setTraceId(TLogContext.getTraceId());
         PrintWriter writer = response.getWriter();

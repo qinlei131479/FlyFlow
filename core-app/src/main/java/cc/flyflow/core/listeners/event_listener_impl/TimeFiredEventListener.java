@@ -1,9 +1,9 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.constants.NodeExpireSettingTypeEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
@@ -16,7 +16,7 @@ import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.FlowNode;
+import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
@@ -73,7 +73,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
         Map<Object, Object> jsonObject = JsonUtil.parseObject(jobHandlerConfiguration);
         String activityId = MapUtil.getStr(jsonObject,"activityId");
 
-        FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
 
         String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 

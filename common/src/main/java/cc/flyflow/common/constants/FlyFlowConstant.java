@@ -74,9 +74,9 @@ public class FlyFlowConstant {
     public static class RedisKeyClass {
 
         //签署合同的key
-        public static final String SIGN_CONTRACT_KEY = "sign_contract_key_{}_{}_{}";
+        public static final String SIGN_CONTRACT_KEY = "sign_contract_key:{}:{}:{}";
         //流程变量更新key
-        public static final String FLOW_VARIABLE_EVENT_KEY = "flow_variable_{}";
+        public static final String FLOW_VARIABLE_EVENT_KEY = "flow_variable:{}";
 
         /**
          * 系统版本号 redis key
@@ -84,11 +84,11 @@ public class FlyFlowConstant {
         public static final String VERSION_REDIS_KEY = "version_key";
 
         //flowuniqueid的redis key
-        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id_{}";
+        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id:{}";
         //审批执行人
-        public static final String APPROVE_ASSIGNEE = "resolveAssignee_{}";
+        public static final String APPROVE_ASSIGNEE = "resolveAssignee:{}";
         //动态表单
-        public static final String DYNAMIC_FORM_KEY = "dynamic-form-key-{}-{}";
+        public static final String DYNAMIC_FORM_KEY = "dynamic-form-key:{}:{}";
         //sass版本钉钉登录token
         public static final String DD_SASS_LOGIN_TOKEN = "dd:sass:logintoken:{}";
         //流程编码
@@ -208,10 +208,11 @@ public class FlyFlowConstant {
      * y用户认证方式
      */
     public static class UserAuthType {
-        public static final String LOGIN = "login";
-        public static final String HEADER = "header";
-        //header认证方式  存在于头部的key
-        public static final String HEADER_KEY = "authcode";
+        public static final String WEB = "web";
+        public static final String CUSTOM = "custom";
+        public static final String BOTH = "both";
+        //healder的userid
+        public static final String HEADER_USER_ID_KEY = "AuthUserId";
     }
 
     /**

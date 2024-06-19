@@ -6,7 +6,7 @@ import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.node.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.FlowNode;
+import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -47,7 +47,7 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
 
 
         //查询实际的节点id
-        FlowNode flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String currentNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, currentNodeId, tenantId);
         if (node != null) {

@@ -1,7 +1,6 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.vo.AuthConfiguration;
-import cc.flyflow.common.constants.FlyFlowConstant;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -17,8 +16,9 @@ public class UserUtil {
     public static String getCurrentUserId() {
 
         AuthConfiguration authConfiguration = SpringUtil.getBean(AuthConfiguration.class);
-        if (StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.HEADER)) {
-            return ThreadLocalBizUtil.getUserId();
+        String threadUserId = ThreadLocalBizUtil.getUserId();
+        if(StrUtil.isNotBlank(threadUserId)){
+            return threadUserId;
         }
         if (!StpUtil.isLogin()) {
             return null;
