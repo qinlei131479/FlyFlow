@@ -8,15 +8,17 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
+import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.MessageTypeEnum;
-import cc.flyflow.common.constants.TaskTypeEnum;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
@@ -972,5 +974,32 @@ public class RemoteServiceImpl implements IRemoteService {
         processInstanceExecutionService.save(entity);
 
         return R.success();
+    }
+
+    /**
+     * 查询执行人id --审批节点策略里用到了
+     *
+     * @param assignUserParamDto
+     * @return
+     */
+    @Override
+    public R<List<String>> queryAssignUserIdList(AssignUserParamDto assignUserParamDto) {
+
+
+        List<String> userIdList=new ArrayList<>();
+
+        ApprovalNodeAssignedTypeStrategy strategy =
+                ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignUserParamDto.getType());
+        if (strategy != null) {
+            List<NodeUser> nodeUserList = strategy.handle(assignUserParamDto.getNode(), assignUserParamDto.getProcessInstanceId(),
+                    null,
+                    assignUserParamDto.getParamMap());
+            List<String> list =
+                    NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUserIdList(nodeUserList);
+            userIdList.addAll(list);
+
+
+        }
+        return R.success(userIdList);
     }
 }

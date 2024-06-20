@@ -363,4 +363,11 @@ public interface IRemoteService {
      * @return
      */
     R saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto);
+
+    /**
+     * 查询执行人id --审批节点策略里用到了
+     * @param assignUserParamDto
+     * @return
+     */
+    R<List<String>> queryAssignUserIdList(AssignUserParamDto assignUserParamDto);
 }

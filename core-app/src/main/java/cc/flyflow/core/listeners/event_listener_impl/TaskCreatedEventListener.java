@@ -82,8 +82,8 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
             Integer assignedType = claimNode.getAssignedType();
 
-            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
-                    variables, tenantId);
+            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
+                    variables, tenantId,assignedType ,processInstanceId );
             List<String> userIdList = new ArrayList<>();
 
             if (CollUtil.isNotEmpty(userIdTempList)) {

@@ -115,8 +115,8 @@ public class MultiInstanceHandler {
             Integer assignedType = superUserNode.getAssignedType();
 
             //通过策略实现查询用户id的功能
-            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
-                    variables, tenantId);
+            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
+                    variables, tenantId,assignedType ,processInstanceId);
 
             List<String> userIdList = new ArrayList<>();
 
@@ -462,6 +462,7 @@ public class MultiInstanceHandler {
         String tenantId = execution.getTenantId();
         String currentActivityId = execution.getCurrentActivityId();
         String processDefinitionId = execution.getProcessDefinitionId();
+        String processInstanceId = execution.getProcessInstanceId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, currentActivityId, tenantId);
@@ -474,8 +475,8 @@ public class MultiInstanceHandler {
 
         Integer assignedType = claimNode.getAssignedType();
 
-        List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
-                variables, tenantId);
+        List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
+                variables, tenantId,assignedType ,processInstanceId);
         List<String> userIdList = new ArrayList<>();
 
         if (CollUtil.isNotEmpty(userIdTempList)) {

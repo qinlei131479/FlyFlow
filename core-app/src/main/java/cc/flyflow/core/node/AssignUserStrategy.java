@@ -41,6 +41,30 @@ public interface AssignUserStrategy {
     List<String> handle(Node node, String rootUserId, Map<String, Object> variables, String tenantId);
 
     /**
+     * 处理审批人的问题,获取审批人id
+     * @param node
+     * @param rootUserId
+     * @param variables
+     * @param tenantId
+     * @param type
+     * @param processInstanceId
+     * @return
+     */
+    default List<String> getUserIdList(Node node, String rootUserId, Map<String, Object> variables, String tenantId,
+                                       Integer type,String processInstanceId){
+        return this.handle(node, rootUserId, variables, tenantId);
+//
+//        AssignUserParamDto assignUserParamDto = new AssignUserParamDto();
+//        assignUserParamDto.setParamMap(variables);
+//        assignUserParamDto.setNode(node);
+//        assignUserParamDto.setType(type);
+//        assignUserParamDto.setProcessInstanceId(processInstanceId);
+//        assignUserParamDto.setRootUserId(rootUserId);
+//
+//        return BizHttpUtil.queryAssignUserIdList(assignUserParamDto,tenantId);
+    }
+
+    /**
      * 处理部门下的人员信息
      *
      * @param tenantId

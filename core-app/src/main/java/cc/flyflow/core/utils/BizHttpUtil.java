@@ -29,6 +29,26 @@ public class BizHttpUtil {
 
 
     /**
+     * 查询执行人id --审批节点策略里用到了
+     *
+     * @param assignUserParamDto
+     * @return
+     */
+    public static List<String> queryAssignUserIdList(AssignUserParamDto assignUserParamDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R<List<String>> r = remoteService.queryAssignUserIdList(assignUserParamDto);
+            HttpUtil.checkResult(r);
+            return r.getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+    }
+
+    /**
      * 节点开始事件
      *
      * @param nodeRecordParamDto
@@ -251,10 +271,10 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<List<UserPropertyDto>> queryUserPropertyList(List<String> roleIdList,
-                                                        List<String> deptIdList,
-                                                        List<String> postIdList,
-                                                        List<List<String>> labelIdList,
-                                                        String tenantId) {
+                                                                 List<String> deptIdList,
+                                                                 List<String> postIdList,
+                                                                 List<List<String>> labelIdList,
+                                                                 String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             UserQueryDto userQueryDto = new UserQueryDto();
@@ -427,18 +447,19 @@ public class BizHttpUtil {
             }
         }
     }
+
     /**
      * 从发起人向上查询一直到根部门倒数的层级部门
      *
      * @param tenantId
      */
-    public static R<DeptDto> queryParentDeptListAtRootDescFixLevel(String tenantId,String deptId,
-                                                                              int level) {
+    public static R<DeptDto> queryParentDeptListAtRootDescFixLevel(String tenantId, String deptId,
+                                                                   int level) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-            return remoteService.queryParentDeptListAtRootDescFixLevel(deptId,level);
+            return remoteService.queryParentDeptListAtRootDescFixLevel(deptId, level);
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -588,6 +609,7 @@ public class BizHttpUtil {
 
     /**
      * 批量获取用户信息
+     *
      * @param userIdList
      * @param tenantId
      * @return
@@ -785,7 +807,7 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static void createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto,String tenantId) {
+    public static void createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
@@ -796,14 +818,16 @@ public class BizHttpUtil {
                 TenantUtil.clear();
             }
         }
-    } /**
+    }
+
+    /**
      * 添加一个取消的任务--主要场景是节点审批人和发起人一致 不处理 但是要显示
      *
      * @param processInstanceAssignUserRecordParamDto
      * @param tenantId
      * @return
      */
-    public static void addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto,String tenantId) {
+    public static void addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
@@ -824,7 +848,7 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static void taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto,String tenantId) {
+    public static void taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto, String tenantId) {
 
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
@@ -868,7 +892,7 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static void saveCC(ProcessInstanceCopyDto processCopyDto,String tenantId) {
+    public static void saveCC(ProcessInstanceCopyDto processCopyDto, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
@@ -910,7 +934,7 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static void saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto,String tenantId) {
+    public static void saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);

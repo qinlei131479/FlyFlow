@@ -33,6 +33,7 @@ public class CopyServiceTask implements JavaDelegate {
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
         String nodeId = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
+        String processInstanceId = entity.getProcessInstanceId();
 
         String tenantId = execution.getTenantId();
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
@@ -51,8 +52,8 @@ public class CopyServiceTask implements JavaDelegate {
 
             Integer assignedType = copyNode.getAssignedType();
 
-            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).handle(node, rootUserId,
-                    variables, tenantId);
+            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
+                    variables, tenantId, assignedType,processInstanceId );
 
             List<String> userIdList = new ArrayList<>();
 

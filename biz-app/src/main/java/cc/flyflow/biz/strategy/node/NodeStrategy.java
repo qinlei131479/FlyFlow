@@ -175,16 +175,14 @@ public interface NodeStrategy {
     }
 
     /**
-     * 构建用户
-     *
-     * @param nodeUserList       选项值
-     * @param containDisableUser 是否包含禁用的用户
+     * 批量构建用户id
+     * @param nodeUserList
      * @return
      */
-    default List<NodeFormatUserVo> buildBatchUser(List<NodeUser> nodeUserList, boolean containDisableUser) {
-        List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
+    default List<String> buildBatchUserIdList(List<NodeUser> nodeUserList) {
+
         if (CollUtil.isEmpty(nodeUserList)) {
-            return nodeFormatUserVoList;
+            return new ArrayList<>();
         }
         //用户id
         List<String> userIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
@@ -237,11 +235,24 @@ public interface NodeStrategy {
                 }
             }
         }
+        return userIdList;
+    }
+
+
+    /**
+     * 构建用户
+     *
+     * @param nodeUserList       选项值
+     * @param containDisableUser 是否包含禁用的用户
+     * @return
+     */
+    default List<NodeFormatUserVo> buildBatchUser(List<NodeUser> nodeUserList, boolean containDisableUser) {
+
+        List<String> userIdList = buildBatchUserIdList(nodeUserList);
+        List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
+
         if (CollUtil.isNotEmpty(userIdList)) {
-
             Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
-
-
             for (String aLong : userIdList) {
                 UserDto userDto = batchedGetUser.get(aLong);
                 if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue())) {
