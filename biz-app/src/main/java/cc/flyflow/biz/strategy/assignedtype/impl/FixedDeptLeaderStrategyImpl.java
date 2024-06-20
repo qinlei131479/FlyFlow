@@ -7,7 +7,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.service.biz.IRemoteService;
-import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -37,11 +36,10 @@ public class FixedDeptLeaderStrategyImpl implements ApprovalNodeAssignedTypeStra
      *
      * @param node
      * @param processInstanceId
-     * @param nodeVo
      * @param paramMap
      */
     @Override
-    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+    public List<NodeUser> handle(Node node, String processInstanceId,
                                  Map<String, Object> paramMap ) {
 
         SuperUserNode superUserNode= (SuperUserNode) node;
@@ -50,7 +48,7 @@ public class FixedDeptLeaderStrategyImpl implements ApprovalNodeAssignedTypeStra
 
         List<NodeUser> nodeUserDtoList = superUserNode.getNodeUserList();
         List<String> deptIdList =
-                nodeUserDtoList.stream().map(w -> (w.getId())).collect(Collectors.toList());
+                nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
 
         //返回的数据

@@ -1,9 +1,8 @@
 package cc.flyflow.biz.strategy.assignedtype;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -38,10 +37,8 @@ public interface ApprovalNodeAssignedTypeStrategy {
      *
      * @param node
      * @param processInstanceId
-     * @param nodeVo
      */
-    List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
-                          Map<String, Object> paramMap);
+    List<NodeUser> handle(Node node, String processInstanceId, Map<String, Object> paramMap);
 
     /**
      * 涉及部门下的 人员 主管 角色 岗位处理
@@ -86,7 +83,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
             List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
             for (String deptId : deptIdList) {
                 DeptDto deptDto = deptDtoList.stream().filter(w -> StrUtil.equals(w.getId(), deptId)).findFirst().orElse(null);
-                if(deptDto==null){
+                if (deptDto == null) {
                     continue;
                 }
 

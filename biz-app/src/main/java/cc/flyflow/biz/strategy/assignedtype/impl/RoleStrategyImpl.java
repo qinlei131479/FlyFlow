@@ -3,7 +3,6 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
@@ -36,11 +35,10 @@ public class RoleStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
      *
      * @param node
      * @param processInstanceId
-     * @param nodeVo
      * @param paramMap
      */
     @Override
-    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+    public List<NodeUser> handle(Node node, String processInstanceId,
                                  Map<String, Object> paramMap ) {
         //返回的数据
         List<NodeUser> dataList = new ArrayList<>();

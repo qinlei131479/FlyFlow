@@ -1,7 +1,6 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
@@ -35,11 +34,10 @@ public class StarterDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssign
      *
      * @param node
      * @param processInstanceId
-     * @param nodeVo
      * @param paramMap
      */
     @Override
-    public List<NodeUser> handle(Node node, String processInstanceId, NodeShowVo nodeVo,
+    public List<NodeUser> handle(Node node, String processInstanceId,
                                  Map<String, Object> paramMap ) {
 
         SuperUserNode superUserNode= (SuperUserNode) node;

@@ -118,7 +118,7 @@ public interface NodeStrategy {
         } else {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
-                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, nodeShowVo, paramMap);
+                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap);
 
                 if (CollUtil.isEmpty(nodeUserList)) {
                     //没有处理人
