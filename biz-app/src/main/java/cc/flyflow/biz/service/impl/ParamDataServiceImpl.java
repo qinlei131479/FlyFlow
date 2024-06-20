@@ -16,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * <p>
  * 流程节点数据 服务实现类
@@ -84,5 +86,20 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
     public R<Node> getNode(String paramGroupKey, String paramKey) {
         String data = getParamValue(paramGroupKey, paramKey).getData();
         return R.success(JsonUtil.parseObject(data, Node.class));
+    }
+
+    /**
+     * 根据条件组key查询 所有内容
+     *
+     * @param paramGroupKey
+     * @return
+     */
+    @Override
+    public R<List<ParamDataDto>> queryByGroupKey(String paramGroupKey) {
+        List<ParamData> paramDataList = this.lambdaQuery()
+                .eq(ParamData::getParamGroupKey, paramGroupKey)
+                .orderByDesc(ParamData::getCreateTime).list();
+        List<ParamDataDto> paramDataDtos = BeanUtil.copyToList(paramDataList, ParamDataDto.class);
+        return R.success(paramDataDtos);
     }
 }

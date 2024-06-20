@@ -6,10 +6,6 @@ import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
-import cc.flyflow.common.constants.*;
-import cc.flyflow.common.dto.flow.node.ClaimNode;
-import cc.flyflow.common.dto.third.UserPropertyDto;
-import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
@@ -17,16 +13,20 @@ import cc.flyflow.biz.utils.NodeUtil;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.SignContractInfoDto;
 import cc.flyflow.common.dto.SimpleApproveDescDto;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.ClaimNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.dto.third.UserPropertyDto;
+import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.DateUtil;
 import cc.flyflow.common.utils.FlowCollUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -176,6 +176,7 @@ public interface NodeStrategy {
 
     /**
      * 批量构建用户id
+     *
      * @param nodeUserList
      * @return
      */
@@ -193,10 +194,15 @@ public interface NodeStrategy {
 
         IRemoteService iRemoteService = SpringUtil.getBean(IRemoteService.class);
 
+
+        //每个部门下的用户id集合
+        Map<String, List<String>> deptUserIdMap = new HashMap<>();
+
         if (CollUtil.isNotEmpty(deptIdList)) {
 
             Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
 
+            //要查询下级的部门
             List<String> queryChildrenDeptIdList = new ArrayList<>();
 
             for (NodeUser nodeUser : nodeUserList) {
@@ -206,6 +212,7 @@ public interface NodeStrategy {
                 }
             }
 
+
             Map<String, List<DeptDto>> childrenDeptMap =
                     iRemoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
             for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
@@ -214,28 +221,65 @@ public interface NodeStrategy {
             }
 
 
-            deptIdList.clear();
-            deptIdList.addAll(deptIdSet);
+            List<String> queryUserDeptIdList = new ArrayList<>(deptIdSet);
 
 
             //查询用户id
-
             List<UserPropertyDto> userPropertyDtoList =
-                    iRemoteService.queryUserPropertyListByDeptIdList(deptIdList).getData();
+                    iRemoteService.queryUserPropertyListByDeptIdList(queryUserDeptIdList).getData();
 
             if (CollUtil.isNotEmpty(userPropertyDtoList)) {
+
+
                 for (String deptId : deptIdList) {
-                    List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptId)).collect(Collectors.toList());
+
+                    List<String> uIdList = new ArrayList<>();
+
+                    List<String> matchDeptIdList = new ArrayList<>();
+                    matchDeptIdList.add(deptId);
+
+                    List<DeptDto> deptDtoList = childrenDeptMap.get(deptId);
+                    if (CollUtil.isNotEmpty(deptDtoList)) {
+                        List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+                        matchDeptIdList.addAll(collect);
+                    }
+
+                    List<UserPropertyDto> dtoList = userPropertyDtoList.stream()
+                            .filter(w -> matchDeptIdList.contains(w.getDeptId()))
+                            .collect(Collectors.toList());
                     for (UserPropertyDto userPropertyDto : dtoList) {
                         String userId = userPropertyDto.getUserId();
-                        if (!userIdList.contains((userId))) {
-                            userIdList.add((userId));
+                        if (!uIdList.contains((userId))) {
+                            uIdList.add((userId));
                         }
+                    }
+
+                    deptUserIdMap.put(deptId, uIdList);
+                }
+            }
+        }
+
+        List<String> uidList = new ArrayList<>();
+        for (NodeUser nodeUser : nodeUserList) {
+            if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.USER.getValue())) {
+                if (uidList.contains(nodeUser.getId())) {
+                    continue;
+                }
+                uidList.add(nodeUser.getId());
+            }
+            if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getValue())) {
+                List<String> list = deptUserIdMap.get(nodeUser.getId());
+                if(CollUtil.isNotEmpty(list)){
+                    for (String s : list) {
+                        if (uidList.contains(s)) {
+                            continue;
+                        }
+                        uidList.add(s);
                     }
                 }
             }
         }
-        return userIdList;
+        return uidList;
     }
 
 

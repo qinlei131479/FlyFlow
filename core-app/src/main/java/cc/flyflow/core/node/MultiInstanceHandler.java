@@ -81,6 +81,7 @@ public class MultiInstanceHandler {
             Object o = hashOperations.get(redisKey, parent.getId());
             log.info("上级id：{} redis存储的执行人：{}", parent.getId(), o);
             if (o == null) {
+                //从数据库查询
                 String s = ParamDataStoreFactory.getInstance().get(redisKey, parent.getId(), tenantId);
                 if (StrUtil.isNotBlank(s)) {
                     o = JsonUtil.parseArray(s, String.class);
@@ -115,22 +116,10 @@ public class MultiInstanceHandler {
             Integer assignedType = superUserNode.getAssignedType();
 
             //通过策略实现查询用户id的功能
-            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
+            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
                     variables, tenantId,assignedType ,processInstanceId);
 
-            List<String> userIdList = new ArrayList<>();
 
-            if (CollUtil.isNotEmpty(userIdTempList)) {
-                //删除掉被禁用的
-                Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
-                for (String s : userIdTempList) {
-                    UserDto userDto = userDtoMap.get(s);
-                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
-                        continue;
-                    }
-                    userIdList.add(s);
-                }
-            }
 
             //处理发起人和审批人一致的问题
 
@@ -284,7 +273,8 @@ public class MultiInstanceHandler {
             ParamDataStoreFactory.getInstance().saveAll(redisKey, executionId, JsonUtil.toJSONString(assignSet), tenantId);
         }
 
-        return new ArrayList<>(assignSet);
+        ArrayList<String> strings = new ArrayList<>(assignSet);
+        return strings;
 
     }
 
@@ -475,21 +465,8 @@ public class MultiInstanceHandler {
 
         Integer assignedType = claimNode.getAssignedType();
 
-        List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
+        List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
                 variables, tenantId,assignedType ,processInstanceId);
-        List<String> userIdList = new ArrayList<>();
-
-        if (CollUtil.isNotEmpty(userIdTempList)) {
-            //删除掉被禁用的
-            Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
-            for (String s : userIdTempList) {
-                UserDto userDto = userDtoMap.get(s);
-                if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
-                    continue;
-                }
-                userIdList.add(s);
-            }
-        }
 
         if (CollUtil.isEmpty(userIdList)) {
             //抢单人没有 直接指派

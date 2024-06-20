@@ -348,7 +348,12 @@ public interface IRemoteService {
      * @return
      */
     R saveParamData(ParamDataDto paramDataDto);
-
+    /**
+     * 根据条件组key查询 所有内容
+     * @param paramGroupKey
+     * @return
+     */
+    R<List<ParamDataDto>> queryParamListByGroupKey(String paramGroupKey);
     /***
      * 获取节点数据
      * @param flowId

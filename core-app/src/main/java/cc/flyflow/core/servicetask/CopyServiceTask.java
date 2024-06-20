@@ -1,11 +1,9 @@
 package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.ProcessInstanceCopyDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.CopyNode;
-import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.node.ParamDataStoreFactory;
@@ -17,7 +15,6 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -52,22 +49,10 @@ public class CopyServiceTask implements JavaDelegate {
 
             Integer assignedType = copyNode.getAssignedType();
 
-            List<String> userIdTempList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
+            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
                     variables, tenantId, assignedType,processInstanceId );
 
-            List<String> userIdList = new ArrayList<>();
 
-            if (CollUtil.isNotEmpty(userIdTempList)) {
-                //删除掉被禁用的
-                Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
-                for (String s : userIdTempList) {
-                    UserDto userDto = userDtoMap.get(s);
-                    if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
-                        continue;
-                    }
-                    userIdList.add(s);
-                }
-            }
 
             log.info("抄送人数量：{}",userIdList.size());
             if (CollUtil.isNotEmpty(userIdList)) {

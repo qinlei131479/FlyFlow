@@ -7,7 +7,6 @@ import cc.flyflow.common.service.core.IFlowService;
 import cc.flyflow.common.service.core.IProcessInstanceService;
 import cc.flyflow.common.service.core.ITaskService;
 import cc.flyflow.common.utils.HttpUtil;
-import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;
@@ -163,7 +162,7 @@ public class CoreHttpUtil {
     public static R<String> createFlow(Node node, String userId, String processName, String tenantId) {
         CreateFlowDto createFlowDto = new CreateFlowDto();
         createFlowDto.setUserId(userId);
-        createFlowDto.setNode(JsonUtil.parseObject(JsonUtil.toJSONString(node),Node.class));
+        createFlowDto.setNode(node);
         createFlowDto.setProcessName(processName);
 
         IFlowService service = SpringUtil.getBean(IFlowService.class);

@@ -128,6 +128,10 @@ public class JsonUtil {
         if (obj instanceof String) {
             return Convert.toStr(obj);
         }
+        //基础类型
+        if(DataUtil.isBaseType(obj)){
+            return Convert.toStr(obj);
+        }
         ObjectMapper objectMapper =buildObjectWrapper();
 
         return objectMapper.writeValueAsString(obj);

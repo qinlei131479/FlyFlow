@@ -3,11 +3,13 @@ package cc.flyflow.core.utils;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.TaskTypeEnum;
+import cc.flyflow.common.dto.ParamDataDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.core.node.ParamDataStoreFactory;
@@ -18,7 +20,10 @@ import cn.hutool.extra.spring.SpringUtil;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.*;
+import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.bpmn.model.ExtensionAttribute;
+import org.flowable.bpmn.model.ExtensionElement;
+import org.flowable.bpmn.model.FlowElement;
 import org.flowable.engine.HistoryService;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.RuntimeService;
@@ -122,12 +127,11 @@ public class FlowableUtils {
 
 
     public static ExtensionElement generateFlowNodeIdExtension(String nodeId) {
-        return generateFlowExtension("nodeId",nodeId);
+        return generateFlowExtension("nodeId", nodeId);
     }
 
 
-
-    public static ExtensionElement generateFlowExtension(String key,String value) {
+    public static ExtensionElement generateFlowExtension(String key, String value) {
         ExtensionElement extensionElement = new ExtensionElement();
         extensionElement.setElementText(value);
         extensionElement.setName(key);
@@ -139,7 +143,7 @@ public class FlowableUtils {
 
     public static String getNodeIdFromExtension(FlowElement flowElement) {
 
-        return getValueFromExtension(flowElement,"nodeId");
+        return getValueFromExtension(flowElement, "nodeId");
     }
 
     public static String getValueFromExtension(FlowElement flowElement, String key) {
@@ -150,7 +154,7 @@ public class FlowableUtils {
         Map<String, List<ExtensionElement>> listMap = flowElement.getExtensionElements();
 
         List<ExtensionElement> elementList = listMap.get(key);
-        if(CollUtil.isEmpty(elementList)){
+        if (CollUtil.isEmpty(elementList)) {
             return null;
         }
         return elementList.get(0).getElementText();
@@ -208,7 +212,12 @@ public class FlowableUtils {
         if (rootUserObj == null) {
             return null;
         }
-        NodeUser rootUser = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class).get(0);
+        log.info("发起人信息：{}", JsonUtil.toJSONString(rootUserObj));
+        List<NodeUser> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(rootUserObj), NodeUser.class);
+        if (CollUtil.isEmpty(nodeUserList)) {
+            throw new BusinessException("当前流程未设置发起人");
+        }
+        NodeUser rootUser = nodeUserList.get(0);
         return rootUser.getId();
     }
 
@@ -245,8 +254,88 @@ public class FlowableUtils {
      */
     public static String getFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId) {
 
+
+        String redisFlowUniqueId = getRedisFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
+
+        return redisFlowUniqueId;
+    }
+
+    /**
+     * 从数据库中获取flowuniqueid
+     * @param nodeId
+     * @param flowId
+     * @param processInstanceId
+     * @param tenantId
+     * @return
+     */
+    private static String getDbFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId) {
         String redisKey = StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
 
+
+
+        List<ParamDataDto> paramDataDtoList = BizHttpUtil.queryParamListByGroupKey(redisKey, tenantId);
+
+        List<SortFlowUniqueId> f = new ArrayList<>();
+
+
+        for (ParamDataDto paramDataDto : paramDataDtoList) {
+            String scoreS = paramDataDto.getData();
+
+
+            String value = paramDataDto.getParamKey();
+            if (StrUtil.startWith(value, nodeId) || StrUtil.startWith(value, FlyFlowConstant.VariableKey.START_NODE)) {
+
+                SortFlowUniqueId sortFlowUniqueId = new SortFlowUniqueId(nodeId, StrUtil.subAfter(value, "||||", true),
+                        Convert.toDouble(scoreS));
+                f.add(sortFlowUniqueId);
+
+            }
+        }
+
+
+
+
+        Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId, FlyFlowConstant.VariableKey.START_NODE, tenantId);
+        List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
+        for (Node n : parentNodeUntilRoot) {
+
+            for (ParamDataDto paramDataDto : paramDataDtoList) {
+                String scoreS = paramDataDto.getData();
+
+
+                String value = paramDataDto.getParamKey();
+
+                if (StrUtil.startWith(value, n.getId())) {
+                    SortFlowUniqueId sortFlowUniqueId = new SortFlowUniqueId(n.getId(), StrUtil.subAfter(value, "||||", true),
+
+                            Convert.toDouble(scoreS));
+                    f.add(sortFlowUniqueId);
+                    break;
+                }
+            }
+
+
+
+        }
+        CollUtil.sort(f, new Comparator<SortFlowUniqueId>() {
+            @Override
+            public int compare(SortFlowUniqueId o1, SortFlowUniqueId o2) {
+                return o2.getScore().compareTo(o1.getScore());
+            }
+        });
+        String flowUniqueId = f.get(0).getFlowUniqueId();
+        return flowUniqueId;
+    }
+    /**
+     * 从redis中获取FlowUniqueId
+     * @param nodeId
+     * @param flowId
+     * @param processInstanceId
+     * @param tenantId
+     * @return
+     */
+    private static String getRedisFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId){
+        String redisKey = StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
 
 
         RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate", RedisTemplate.class);
@@ -257,6 +346,9 @@ public class FlowableUtils {
 
 
         List<SortFlowUniqueId> f = new ArrayList<>();
+
+
+
 
         for (ZSetOperations.TypedTuple<String> t : set) {
             Double score = t.getScore();
@@ -272,10 +364,11 @@ public class FlowableUtils {
         }
 
 
-        Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId,
-                FlyFlowConstant.VariableKey.START_NODE, tenantId);
+        Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId, FlyFlowConstant.VariableKey.START_NODE, tenantId);
         List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
         for (Node n : parentNodeUntilRoot) {
+
+
             for (ZSetOperations.TypedTuple<String> t : set) {
                 Double score = t.getScore();
                 String value = t.getValue();

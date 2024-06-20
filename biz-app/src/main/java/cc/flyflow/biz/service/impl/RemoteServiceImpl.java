@@ -13,6 +13,7 @@ import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFact
 import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
+import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.*;
@@ -948,6 +949,17 @@ public class RemoteServiceImpl implements IRemoteService {
         return processNodeDataService.saveParamData(paramDataDto);
     }
 
+    /**
+     * 根据条件组key查询 所有内容
+     *
+     * @param paramGroupKey
+     * @return
+     */
+    @Override
+    public R<List<ParamDataDto>> queryParamListByGroupKey(String paramGroupKey) {
+        return processNodeDataService.queryByGroupKey(paramGroupKey);
+    }
+
     /***
      * 获取节点数据
      * @param paramGroupKey
@@ -994,9 +1006,11 @@ public class RemoteServiceImpl implements IRemoteService {
             List<NodeUser> nodeUserList = strategy.handle(assignUserParamDto.getNode(), assignUserParamDto.getProcessInstanceId(),
                     null,
                     assignUserParamDto.getParamMap());
-            List<String> list =
-                    NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUserIdList(nodeUserList);
-            userIdList.addAll(list);
+
+            List<NodeFormatUserVo> nodeFormatUserVos = NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUser(nodeUserList,
+                    false);
+            List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).collect(Collectors.toList());
+            userIdList.addAll(collect);
 
 
         }

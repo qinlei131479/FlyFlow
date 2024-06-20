@@ -1,19 +1,18 @@
 package cc.flyflow.core.node;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -52,8 +51,26 @@ public interface AssignUserStrategy {
      */
     default List<String> getUserIdList(Node node, String rootUserId, Map<String, Object> variables, String tenantId,
                                        Integer type,String processInstanceId){
-        return this.handle(node, rootUserId, variables, tenantId);
-//
+        List<String> userIdTempList = this.handle(node, rootUserId, variables, tenantId);
+
+
+        List<String> userIdList = new ArrayList<>();
+        //删除被禁用的
+        if (CollUtil.isNotEmpty(userIdTempList)) {
+            //删除掉被禁用的
+            Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(userIdTempList, tenantId).getData();
+            for (String s : userIdTempList) {
+                UserDto userDto = userDtoMap.get(s);
+                if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
+                    continue;
+                }
+                userIdList.add(s);
+            }
+        }
+
+
+        return userIdList;
+
 //        AssignUserParamDto assignUserParamDto = new AssignUserParamDto();
 //        assignUserParamDto.setParamMap(variables);
 //        assignUserParamDto.setNode(node);

@@ -76,7 +76,7 @@ public class FlyFlowConstant {
         //签署合同的key
         public static final String SIGN_CONTRACT_KEY = "sign_contract_key:{}:{}:{}";
         //流程变量更新key
-        public static final String FLOW_VARIABLE_EVENT_KEY = "flow_variable:{}";
+        public static final String FLOW_VARIABLE_EVENT_KEY = "flow_variable_{}";
 
         /**
          * 系统版本号 redis key
@@ -84,15 +84,15 @@ public class FlyFlowConstant {
         public static final String VERSION_REDIS_KEY = "version_key";
 
         //flowuniqueid的redis key
-        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id:{}";
+        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id_{}";
         //审批执行人
-        public static final String APPROVE_ASSIGNEE = "resolveAssignee:{}";
+        public static final String APPROVE_ASSIGNEE = "resolveAssignee_{}";
         //动态表单
-        public static final String DYNAMIC_FORM_KEY = "dynamic-form-key:{}:{}";
+        public static final String DYNAMIC_FORM_KEY = "dynamic-form-key-{}-{}";
         //sass版本钉钉登录token
         public static final String DD_SASS_LOGIN_TOKEN = "dd:sass:logintoken:{}";
         //流程编码
-        public static final String BIZ_CODE = "FLOW:BIZ:CODE:{}:{}";
+        public static final String BIZ_CODE = "rediskey-{}-{}";
 
         /**
          * 验证码缓存前缀

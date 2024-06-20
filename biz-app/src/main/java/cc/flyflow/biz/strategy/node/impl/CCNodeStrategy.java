@@ -69,6 +69,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
                 .eq(ProcessInstanceCopy::getExecutionId, executionId)
                 .eq(ProcessInstanceCopy::getNodeId, nodeId)
                 .eq(ProcessInstanceCopy::getTenantId, tenantId)
+                .orderByAsc(ProcessInstanceCopy::getCreateTime)
                 .list();
 
         if (CollUtil.isNotEmpty(list)) {

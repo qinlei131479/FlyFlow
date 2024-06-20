@@ -1,7 +1,7 @@
 package cc.flyflow.core.node.impl;
 
-import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -10,7 +10,6 @@ import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.core.node.AssignUserStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -35,9 +34,9 @@ public class AssignUserFixedStrategyImpl implements InitializingBean, AssignUser
         //指定人员
         List<NodeUser> userDtoList = superUserNode.getNodeUserList();
         //用户id
-        List<String> userIdList = userDtoList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue())).map(w -> Convert.toStr(w.getId())).collect(Collectors.toList());
+        List<String> userIdList = userDtoList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue())).map(NodeUser::getId).collect(Collectors.toList());
         //部门id
-        List<String> deptIdList = userDtoList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getValue())).map(w -> Convert.toStr(w.getId())).collect(Collectors.toList());
+        List<String> deptIdList = userDtoList.stream().filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getValue())).map(NodeUser::getId).collect(Collectors.toList());
 
         if (CollUtil.isNotEmpty(deptIdList)) {
 

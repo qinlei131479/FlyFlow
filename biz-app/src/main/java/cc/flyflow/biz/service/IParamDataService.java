@@ -1,10 +1,12 @@
 package cc.flyflow.biz.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
 import cc.flyflow.biz.entity.ParamData;
 import cc.flyflow.common.dto.ParamDataDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 /**
  * <p>
@@ -33,4 +35,10 @@ public interface IParamDataService extends IService<ParamData> {
 
     R<Node> getNode(String paramGroupKey, String paramKey);
 
+    /**
+     * 根据条件组key查询 所有内容
+     * @param paramGroupKey
+     * @return
+     */
+    R<List<ParamDataDto>> queryByGroupKey(String paramGroupKey);
 }
