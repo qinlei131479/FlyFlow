@@ -821,23 +821,22 @@ CREATE TABLE `flyflow_post`  (
 -- ----------------------------
 -- Table structure for flyflow_param_data
 -- ----------------------------
-DROP TABLE IF EXISTS `flyflow_param_data`;
-CREATE TABLE `flyflow_param_data`  (
-                                       `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                       `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                       `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                       `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
-                                       `param_group_key` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '参数组key',
-                                       `data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '数据',
-                                       `param_key` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '参数key',
-                                       `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                       PRIMARY KEY (`id`) USING BTREE,
-                                       INDEX `idx_id`(`id` ASC) USING BTREE,
-                                       INDEX `idx_tenant_id`(`tenant_id` ASC) USING BTREE,
-                                       INDEX `idx_param_group_key`(`param_group_key` ASC) USING BTREE,
-                                       INDEX `idx_param_key`(`param_key` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程节点数据' ROW_FORMAT = DYNAMIC;
-
+CREATE TABLE `flyflow_param_data` (
+                                      `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                      `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                      `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                      `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
+                                      `param_group_key` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '参数组key',
+                                      `data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '数据',
+                                      `param_key` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '参数key',
+                                      `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                      PRIMARY KEY (`id`) USING BTREE,
+                                      UNIQUE KEY `idx_uniqueid_key` (`param_group_key`,`param_key`) USING BTREE,
+                                      KEY `idx_id` (`id`) USING BTREE,
+                                      KEY `idx_tenant_id` (`tenant_id`) USING BTREE,
+                                      KEY `idx_param_group_key` (`param_group_key`) USING BTREE,
+                                      KEY `idx_param_key` (`param_key`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程节点数据';
 -- ----------------------------
 -- Records of flyflow_param_data
 -- ----------------------------

@@ -158,3 +158,5 @@ ALTER TABLE  `flyflow_param_data`
       MODIFY COLUMN `create_time` datetime(3) NOT  NULL    COMMENT '创建时间' ,
     MODIFY COLUMN `update_time` datetime(3) NULL    COMMENT '更新时间' ;
 
+ALTER TABLE  `flyflow_param_data`
+    ADD UNIQUE INDEX `idx_uniqueid_key`(`param_group_key`, `param_key`) USING BTREE;

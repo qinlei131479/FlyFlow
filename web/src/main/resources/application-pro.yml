@@ -17,7 +17,7 @@ logging:
 
 file:
   dir: /home/flyflow/static
-  showUrl: http://pro.flyflow.cc/api/file/show
+  showUrl: https://pro.flyflow.cc/api/file/show
 
 
 sa-token:
