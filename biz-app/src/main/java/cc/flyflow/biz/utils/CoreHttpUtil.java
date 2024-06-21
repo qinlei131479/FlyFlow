@@ -7,6 +7,7 @@ import cc.flyflow.common.service.core.IFlowService;
 import cc.flyflow.common.service.core.IProcessInstanceService;
 import cc.flyflow.common.service.core.ITaskService;
 import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;
@@ -162,7 +163,9 @@ public class CoreHttpUtil {
     public static R<String> createFlow(Node node, String userId, String processName, String tenantId) {
         CreateFlowDto createFlowDto = new CreateFlowDto();
         createFlowDto.setUserId(userId);
-        createFlowDto.setNode(node);
+        //这里要复制一个对象 是因为在core模块里会默认将node添加一个结束节点  这样会影响到保存的node对象 即流程process表里也会加上这个结束节点了
+        createFlowDto.setNode(JsonUtil.parseObject(JsonUtil.toJSONString(node),Node.class));
+
         createFlowDto.setProcessName(processName);
 
         IFlowService service = SpringUtil.getBean(IFlowService.class);

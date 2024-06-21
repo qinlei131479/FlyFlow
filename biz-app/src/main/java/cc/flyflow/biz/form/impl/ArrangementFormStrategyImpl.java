@@ -382,7 +382,8 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
 
         for (List<FormItemVO> formItemVOS : list) {
             for (FormItemVO itemVO : formItemVOS) {
-                FormStrategyFactory.getStrategy(itemVO.getType()).handFormValue(itemVO,processParamMap);
+                FormStrategy strategy = FormStrategyFactory.getStrategy(itemVO.getType());
+                strategy.handFormValue(itemVO,processParamMap);
             }
         }
         formItemVOProps.setValue(list);

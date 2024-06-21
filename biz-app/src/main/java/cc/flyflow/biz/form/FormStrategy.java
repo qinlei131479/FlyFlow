@@ -71,7 +71,11 @@ public interface FormStrategy {
         Object value = variableMap.get(formItemVO.getId());
         Object o = FormStrategyFactory.getStrategy(formItemVO.getType()).handleBlankValue(value);
 
-        formItemVO.getProps().setValue(o);
+        FormItemVO.Props props = formItemVO.getProps();
+        if (props != null) {
+            props.setValue(o);
+
+        }
     }
 
     /**
@@ -263,11 +267,15 @@ public interface FormStrategy {
      * @param formItemVO
      */
     default void markFormIsBlank(FormItemVO formItemVO){
-        Object value = formItemVO.getProps().getValue();
+        FormItemVO.Props props = formItemVO.getProps();
+        if (props != null) {
+            Object value = props.getValue();
 
-        boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO, null);
-        //非只读的 不处理
-        formItemVO.getProps().setIsBlank(blank);
+            boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO, null);
+            //非只读的 不处理
+            props.setIsBlank(blank);
+        }
+
     }
 
     /**
@@ -293,6 +301,9 @@ public interface FormStrategy {
      * @param processParamMap
      */
     default void handFormValue(FormItemVO formItemVO,Map<String, Object> processParamMap){
-        formItemVO.getProps().setValue(processParamMap.get(formItemVO.getId()));
+        FormItemVO.Props props = formItemVO.getProps();
+        if(props!=null) {
+            props.setValue(processParamMap.get(formItemVO.getId()));
+        }
     }
 }
