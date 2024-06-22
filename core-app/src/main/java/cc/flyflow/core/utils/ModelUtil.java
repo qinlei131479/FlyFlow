@@ -12,8 +12,8 @@ import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionStrategyFactory;
 import cc.flyflow.core.listeners.*;
-import cc.flyflow.core.node.IDataStoreHandler;
-import cc.flyflow.core.node.ParamDataStoreFactory;
+import cc.flyflow.core.param.IDataStoreHandler;
+import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.servicetask.*;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
@@ -216,7 +216,7 @@ public class ModelUtil {
 
                 //保存分支数据
                 IDataStoreHandler nodeDataStoreHandler = ParamDataStoreFactory.getInstance();
-                nodeDataStoreHandler.save(process.getId(), branch.getId(), tenantId, branch);
+                nodeDataStoreHandler.saveNode(process.getId(), branch.getId(), tenantId, branch);
 
 
                 buildAllNodeOuterSequence(process, branch.getChildNode(), nodeDto.getTailId(), tenantId);
@@ -321,7 +321,7 @@ public class ModelUtil {
 
         //存储节点数据
         IDataStoreHandler nodeDataStoreHandler = ParamDataStoreFactory.getInstance();
-        nodeDataStoreHandler.save(flowId, node.getId(), tenantId, node);
+        nodeDataStoreHandler.saveNode(flowId, node.getId(), tenantId, node);
 
         //开始
         if (node.getType() == NodeTypeEnum.ROOT.getValue().intValue()) {

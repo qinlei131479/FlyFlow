@@ -66,6 +66,7 @@ mybatis-plus:
     log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
 
 
+##  此处是存储在本地磁盘上，建议正式环境对接到oss等文件服务器上
 file:
   ##静态文件在磁盘位置，此处与nginx配置要一直
   dir: /flyflow/files
@@ -105,15 +106,6 @@ sa-token:
 dept:
   rootId: 0
 
-##钉钉模块访问路径
-dd:
-  url: http://127.0.0.1:26860
-##企微模块访问路径
-qw:
-  url: http://127.0.0.1:26861
-##飞书模块访问路径
-fs:
-  url: http://127.0.0.1:26862
 
 ##流程的数据api开关
 api:
@@ -141,12 +133,6 @@ login:
   captcha: true
 
 
-
-
-node:
-  data:
-    store: remoteDateStore
-
 # springdoc-openapi项目配置
 springdoc:
   swagger-ui:
@@ -172,3 +158,6 @@ auth:
 #  type=custom限制客户端访问的ip地址 必填
   ipList:
     - 127.0.0.1
+
+
+

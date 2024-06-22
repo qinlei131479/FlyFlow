@@ -12,7 +12,7 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
-import cc.flyflow.core.node.ParamDataStoreFactory;
+import cc.flyflow.core.param.ParamDataStoreFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
@@ -273,7 +273,7 @@ public class FlowableUtils {
 
 
 
-        List<ParamDataDto> paramDataDtoList = BizHttpUtil.queryParamListByGroupKey(redisKey, tenantId);
+        List<ParamDataDto> paramDataDtoList = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(redisKey, tenantId);
 
         List<SortFlowUniqueId> f = new ArrayList<>();
 

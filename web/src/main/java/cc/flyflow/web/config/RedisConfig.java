@@ -56,15 +56,14 @@ public class RedisConfig {
     public RedisCacheConfiguration redisCacheConfiguration() {
 
         RedisCacheConfiguration redisCacheConfiguration = RedisCacheConfiguration.defaultCacheConfig();
-        //设置60s过期
-//        redisCacheConfiguration.entryTtl(Duration.ofSeconds(60));
 
         // 基于 Jackson 的 RedisSerializer 实现：GenericJackson2JsonRedisSerializer
         GenericJackson2JsonRedisSerializer serializer = new GenericJackson2JsonRedisSerializer();
 
         // 设置 Value 的序列化方式
         return redisCacheConfiguration
-                .entryTtl(Duration.ofSeconds(60))
+                //緩存过期时间
+                .entryTtl(Duration.ofDays(7))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(serializer));
     }
 }
