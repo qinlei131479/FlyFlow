@@ -51,12 +51,11 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
 
     /***
      * 获取节点数据
-     * 5s内超过5次调用 升级为热点数据
      * @param paramGroupKey
      * @param paramKey
      * @return
      */
-    @Cacheable(key = "#paramGroupKey+':'+#paramKey",cacheNames = {"param_data_cache"})
+    @Cacheable(key = "#paramGroupKey+':'+#paramKey",cacheNames = {"PARAM_DATA_CACHE"})
     @Override
     public R<String> getParamValue(String paramGroupKey, String paramKey) {
         //发起人用户任务

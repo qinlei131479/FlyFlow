@@ -10,6 +10,8 @@ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSeriali
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.RedisSerializer;
 
+import java.time.Duration;
+
 /**
  * @author zhj
  * @version 1.0
@@ -54,13 +56,15 @@ public class RedisConfig {
     public RedisCacheConfiguration redisCacheConfiguration() {
 
         RedisCacheConfiguration redisCacheConfiguration = RedisCacheConfiguration.defaultCacheConfig();
-
+        //设置60s过期
+//        redisCacheConfiguration.entryTtl(Duration.ofSeconds(60));
 
         // 基于 Jackson 的 RedisSerializer 实现：GenericJackson2JsonRedisSerializer
         GenericJackson2JsonRedisSerializer serializer = new GenericJackson2JsonRedisSerializer();
 
         // 设置 Value 的序列化方式
         return redisCacheConfiguration
+                .entryTtl(Duration.ofSeconds(60))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(serializer));
     }
 }
