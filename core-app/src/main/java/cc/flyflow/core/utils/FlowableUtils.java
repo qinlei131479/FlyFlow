@@ -338,7 +338,7 @@ public class FlowableUtils {
         String redisKey = StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
 
 
-        RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate", RedisTemplate.class);
+        RedisTemplate redisTemplate = SpringUtil.getBean( RedisTemplate.class);
 
         Set<ZSetOperations.TypedTuple<String>> set = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey,
                 Long.MIN_VALUE,

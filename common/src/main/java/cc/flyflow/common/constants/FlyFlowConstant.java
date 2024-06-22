@@ -49,22 +49,22 @@ public class FlyFlowConstant {
 
 
     /**
-     *  app 平台
+     * app 平台
      */
     @Data
     public static class AppPlatformClass {
         //本地应用
-        public static final String LOCAL="local";
-//        企微
-        public static final String QW="qw";
-//        钉钉
-        public static final String DD="dd";
-//        飞书
-        public static final String FS="fs";
-//        钉钉sass
-        public static final String DD_SASS="ddsass";
+        public static final String LOCAL = "local";
+        //        企微
+        public static final String QW = "qw";
+        //        钉钉
+        public static final String DD = "dd";
+        //        飞书
+        public static final String FS = "fs";
+        //        钉钉sass
+        public static final String DD_SASS = "ddsass";
         //普通http请求
-        public static final String HTTP="http";
+        public static final String HTTP = "http";
     }
 
     /**
@@ -76,7 +76,7 @@ public class FlyFlowConstant {
         //签署合同的key
         public static final String SIGN_CONTRACT_KEY = "sign_contract_key:{}:{}:{}";
         //流程变量更新key
-        public static final String FLOW_VARIABLE_EVENT_KEY = "flow_variable_{}";
+        public static final String FLOW_VARIABLE_EVENT_KEY = "flow_variable:{}";
 
         /**
          * 系统版本号 redis key
@@ -84,15 +84,23 @@ public class FlyFlowConstant {
         public static final String VERSION_REDIS_KEY = "version_key";
 
         //flowuniqueid的redis key
-        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id_{}";
+//        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id_{}";
+        //TODO  若产品已上线 用上方的定义的key格式
+        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "FLOW_UNIQUE_ID:{}";
         //审批执行人
-        public static final String APPROVE_ASSIGNEE = "resolveAssignee_{}";
+//        public static final String APPROVE_ASSIGNEE = "resolveAssignee_{}";
+        //TODO  若产品已上线 用上方的定义的key格式
+        public static final String APPROVE_ASSIGNEE = "APPROVE:ASSIGNEE:{}";
         //动态表单
-        public static final String DYNAMIC_FORM_KEY = "dynamic-form-key-{}-{}";
+//        public static final String DYNAMIC_FORM_KEY = "dynamic-form-key-{}-{}";
+        //TODO  若产品已上线 用上方的定义的key格式
+        public static final String DYNAMIC_FORM_KEY = "DYNAMIC_FORM_KEY:{}:{}";
         //sass版本钉钉登录token
-        public static final String DD_SASS_LOGIN_TOKEN = "dd:sass:logintoken:{}";
+        public static final String DD_SASS_LOGIN_TOKEN = "DD:SASS:LOGINTOKEN:{}";
         //流程编码
-        public static final String BIZ_CODE = "rediskey-{}-{}";
+//        public static final String BIZ_CODE = "rediskey-{}-{}";
+        //TODO  若产品已上线 用上方的定义的key格式
+        public static final String BIZ_CODE = "PROCESS:BIZ_CODE:{}:{}";
 
         /**
          * 验证码缓存前缀

@@ -170,7 +170,7 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setNodeId(activityId);
         String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
-        RedisTemplate redisTemplate = SpringUtil.getBean("redisTemplate", RedisTemplate.class);
+        RedisTemplate redisTemplate = SpringUtil.getBean(RedisTemplate.class);
         if (StrUtil.isNotBlank(parentNodeId)) {
             //跳转过来的
             String s = IdUtil.fastSimpleUUID();
