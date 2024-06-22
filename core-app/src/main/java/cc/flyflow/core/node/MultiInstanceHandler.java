@@ -80,16 +80,16 @@ public class MultiInstanceHandler {
             HashOperations hashOperations = redisTemplate.opsForHash();
             Object o = hashOperations.get(redisKey, parent.getId());
             log.info("上级id：{} redis存储的执行人：{}", parent.getId(), o);
-            if (o == null) {
-                //从数据库查询
-                String s = ParamDataStoreFactory.getInstance().get(redisKey, parent.getId(), tenantId);
-                if (StrUtil.isNotBlank(s)) {
-                    o = JsonUtil.parseArray(s, String.class);
-                    //再存入redis
-                    hashOperations.put(redisKey, parent.getId(), s);
-                }
-
-            }
+//            if (o == null) {
+//                //从数据库查询
+//                String s = ParamDataStoreFactory.getInstance().get(redisKey, parent.getId(), tenantId);
+//                if (StrUtil.isNotBlank(s)) {
+//                    o = JsonUtil.parseArray(s, String.class);
+//                    //再存入redis
+//                    hashOperations.put(redisKey, parent.getId(), s);
+//                }
+//
+//            }
             if (o != null) {
                 return JsonUtil.toList(String.class, o);
             }
