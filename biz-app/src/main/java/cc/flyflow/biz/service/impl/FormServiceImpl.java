@@ -455,7 +455,7 @@ public class FormServiceImpl implements IFormService {
         String nodeId = processCopy.getNodeId();
 
 
-        String data = nodeDataService.getParamValue(flowId, nodeId).getData();
+        String data = nodeDataService.getParamValue(flowId, nodeId, TenantUtil.get()).getData();
         Node node = JsonUtil.parseObject(data, Node.class);
 
         CopyNode copyNode = (CopyNode) node;

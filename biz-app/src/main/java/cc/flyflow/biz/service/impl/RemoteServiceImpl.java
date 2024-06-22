@@ -968,7 +968,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<String> getParamValue(String paramGroupKey, String paramKey) {
-        return processNodeDataService.getParamValue(paramGroupKey, paramKey);
+        return processNodeDataService.getParamValue(paramGroupKey, paramKey, TenantUtil.get());
     }
 
     /**

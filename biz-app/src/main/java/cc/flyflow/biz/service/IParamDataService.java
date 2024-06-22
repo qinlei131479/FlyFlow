@@ -29,9 +29,10 @@ public interface IParamDataService extends IService<ParamData> {
      * 获取节点数据
      * @param paramGroupKey
      * @param paramKey
+     * @param tenantId
      * @return
      */
-    R<String> getParamValue(String paramGroupKey, String paramKey);
+    R<String> getParamValue(String paramGroupKey, String paramKey,String tenantId);
 
     R<Node> getNode(String paramGroupKey, String paramKey);
 

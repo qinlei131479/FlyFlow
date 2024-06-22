@@ -1,8 +1,5 @@
 package cc.flyflow.biz.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ParamData;
 import cc.flyflow.biz.mapper.ParamDataMapper;
 import cc.flyflow.biz.service.IParamDataService;
@@ -12,6 +9,9 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -51,13 +51,16 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
 
     /***
      * 获取节点数据
+     * 如果没有数据 不缓存
      * @param paramGroupKey
      * @param paramKey
+     * @param tenantId
      * @return
      */
-    @Cacheable(key = "#paramGroupKey+':'+#paramKey",cacheNames = {"PARAM_DATA_CACHE"})
+    @Cacheable(key = "#tenantId+':'+#paramGroupKey+':'+#paramKey",cacheNames = {"PARAM_DATA_CACHE"},unless = "#result" +
+            ".data == null")
     @Override
-    public R<String> getParamValue(String paramGroupKey, String paramKey) {
+    public R<String> getParamValue(String paramGroupKey, String paramKey, String tenantId) {
         //发起人用户任务
         if (StrUtil.startWith(paramKey, FlyFlowConstant.VariableKey.START_NODE)) {
             paramKey = FlyFlowConstant.VariableKey.START_NODE;
@@ -72,7 +75,7 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
             return R.fail("数据不存在");
         }
 
-        return R.success(paramData == null ? null : paramData.getData());
+        return R.success(paramData.getData());
     }
 
     /**
@@ -83,7 +86,7 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
      */
     @Override
     public R<Node> getNode(String paramGroupKey, String paramKey) {
-        String data = getParamValue(paramGroupKey, paramKey).getData();
+        String data = getParamValue(paramGroupKey, paramKey,TenantUtil.get() ).getData();
         return R.success(JsonUtil.parseObject(data, Node.class));
     }
 

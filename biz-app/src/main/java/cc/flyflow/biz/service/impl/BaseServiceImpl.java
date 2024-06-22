@@ -432,7 +432,7 @@ public class BaseServiceImpl implements IBaseService {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
         String nodeDataJson =
-                processNodeDataService.getParamValue(flowId, nodeId).getData();
+                processNodeDataService.getParamValue(flowId, nodeId,TenantUtil.get() ).getData();
         Node node = JsonUtil.parseObject(nodeDataJson, Node.class);
 
 
