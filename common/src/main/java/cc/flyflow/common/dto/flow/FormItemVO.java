@@ -386,6 +386,10 @@ public class FormItemVO {
          * 字典
          */
         private String dictType;
+        /**
+         * 位置  分割线用到了
+         */
+        private String position;
     }
 
 }
