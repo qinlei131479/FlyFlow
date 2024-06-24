@@ -13,6 +13,9 @@ spring:
 logging:
   config: classpath:logback-pro.xml
 
+##  是否允许跨域
+cors:
+  enable: true
 
 
 file:

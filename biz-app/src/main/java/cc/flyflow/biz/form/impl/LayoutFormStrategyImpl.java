@@ -260,9 +260,6 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         //保存原始表单
         formItemVOProps.setOriForm(BeanUtil.copyToList(subList, FormItemVO.class));
 
-        //保存原始表单
-        formItemVOProps.setOriForm(BeanUtil.copyToList(subList, FormItemVO.class));
-
         List list = new ArrayList();
         list.add(subList);
 

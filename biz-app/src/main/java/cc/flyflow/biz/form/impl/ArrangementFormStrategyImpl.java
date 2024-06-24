@@ -281,7 +281,8 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
                 String perm1 = MapUtil.getStr(formPerms, itemVO.getId(),
                         FlyFlowConstant.FormPermClass.EDIT);
                 itemVO.setPerm(perm1);
-                FormStrategyFactory.getStrategy(itemVO.getType()).handleStartNodeForm(formItemVO, processParamMap, flowId, processInstanceId, formPerms);
+                FormStrategyFactory.getStrategy(itemVO.getType()).handleStartNodeForm(itemVO, processParamMap, flowId,
+                        processInstanceId, formPerms);
             }
         }
         formItemVOProps.setValue(list);

@@ -33,6 +33,14 @@ public class FormItemVO {
     @Schema(description = "表单权限  R E H")
     private String perm;
     /**
+     * 是否显示表单标题
+     */
+    private Boolean showTitle=true;
+    /**
+     * 是否显示表单提示语表单
+     */
+    private Boolean showPlaceholder=true;
+    /**
      *  标题图标
      */
 

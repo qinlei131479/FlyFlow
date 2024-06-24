@@ -185,9 +185,7 @@ public interface NodeStrategy {
         if (CollUtil.isEmpty(nodeUserList)) {
             return new ArrayList<>();
         }
-        //用户id
-        List<String> userIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
-                NodeUserTypeEnum.USER.getValue())).map(NodeUser::getId).collect(Collectors.toList());
+
         //部门id
         List<String> deptIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
                 NodeUserTypeEnum.DEPT.getValue())).map(NodeUser::getId).collect(Collectors.toList());
@@ -247,12 +245,20 @@ public interface NodeStrategy {
                     List<UserPropertyDto> dtoList = userPropertyDtoList.stream()
                             .filter(w -> matchDeptIdList.contains(w.getDeptId()))
                             .collect(Collectors.toList());
-                    for (UserPropertyDto userPropertyDto : dtoList) {
-                        String userId = userPropertyDto.getUserId();
-                        if (!uIdList.contains((userId))) {
-                            uIdList.add((userId));
+
+                    for (String s : matchDeptIdList) {
+                        List<UserPropertyDto> uList =
+                                dtoList.stream().filter(w -> StrUtil.equals(w.getDeptId(), s)).collect(Collectors.toList());
+
+                        for (UserPropertyDto userPropertyDto : uList) {
+                            String userId = userPropertyDto.getUserId();
+                            if (!uIdList.contains((userId))) {
+                                uIdList.add((userId));
+                            }
                         }
                     }
+
+
 
                     deptUserIdMap.put(deptId, uIdList);
                 }

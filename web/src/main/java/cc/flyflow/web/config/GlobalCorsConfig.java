@@ -1,5 +1,6 @@
 package cc.flyflow.web.config;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -7,6 +8,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
 @Configuration
+@ConditionalOnProperty(prefix = "cors", name = "enable", havingValue = "true")
 public class GlobalCorsConfig {// extends WebMvcConfigurerAdapter {
 
     @Bean
