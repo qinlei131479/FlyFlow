@@ -388,6 +388,11 @@ public class FlowableUtils {
                 return o2.getScore().compareTo(o1.getScore());
             }
         });
+        if(f.isEmpty()){
+            log.info("获取流程唯一id异常： nodeId:{} flowId:{} processInstanceId:{} redisKey:{} redisValue:{}",nodeId,flowId,
+                    processInstanceId,redisKey,JsonUtil.toJSONString(set));
+            throw new BusinessException(StrUtil.format("获取流程唯一id异常"));
+        }
         return f.get(0).getFlowUniqueId();
     }
 

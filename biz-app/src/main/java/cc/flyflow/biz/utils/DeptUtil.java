@@ -86,10 +86,11 @@ public class DeptUtil {
     public static Map<String,Integer> markLevel( List<DeptDto> allDeptList,String pId,int level){
 
         Map<String,Integer> map=new HashMap<>();
+        map.put(pId,level);
 
         List<DeptDto> collect = allDeptList.stream().filter(w -> w.getParentId().equals(pId)).collect(Collectors.toList());
         for (DeptDto deptDto : collect) {
-            map.put(deptDto.getId(),level);
+//            map.put(deptDto.getId(),level);
             Map<String, Integer> m = markLevel(allDeptList, deptDto.getId(), level + 1);
             map.putAll(m);
 

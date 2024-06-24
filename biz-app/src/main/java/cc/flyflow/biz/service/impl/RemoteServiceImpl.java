@@ -478,7 +478,7 @@ public class RemoteServiceImpl implements IRemoteService {
         List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
         int index = 1;
-        List<DeptDto> deptIdList=new ArrayList<>();
+        List<DeptDto> deptIdList = new ArrayList<>();
         for (DeptDto deptDto : deptDtoList) {
             if (level < index) {
                 break;
@@ -501,10 +501,10 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel(String deptId, int level) {
         List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-            //查询上级所有的部门
+        //查询上级所有的部门
         List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
-        if(deptDtoList.size()<level){
+        if (deptDtoList.size() < level) {
             return R.success(new ArrayList<>());
         }
 
@@ -527,11 +527,11 @@ public class RemoteServiceImpl implements IRemoteService {
         List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
 
-        List<DeptDto> deptIdList=new ArrayList<>();
+        List<DeptDto> deptIdList = new ArrayList<>();
         for (DeptDto deptDto : deptDtoList) {
 
             deptIdList.add(deptDto);
-            if (StrUtil.equals(targetDeptId,deptDto.getId())) {
+            if (StrUtil.equals(targetDeptId, deptDto.getId())) {
                 break;
             }
         }
@@ -553,7 +553,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
         List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
-        if(deptDtoList.size()>=level) {
+        if (deptDtoList.size() >= level) {
             DeptDto deptDto = deptDtoList.get(deptDtoList.size() - level);
             return R.success(deptDto);
         }
@@ -574,12 +574,12 @@ public class RemoteServiceImpl implements IRemoteService {
 
         Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
 
-        List<DeptDto> deptDtoList=new ArrayList<>();
+        List<DeptDto> deptDtoList = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : map.entrySet()) {
-                if(entry.getValue()==level){
-                    DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
-                    deptDtoList.add(deptDto);
-                }
+            if (entry.getValue() == level) {
+                DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
+                deptDtoList.add(deptDto);
+            }
         }
 
 
@@ -597,7 +597,7 @@ public class RemoteServiceImpl implements IRemoteService {
         String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
 
-        return queryChildDeptListAtFixLevel(rootId,level);
+        return queryChildDeptListAtFixLevel(rootId, level);
     }
 
     /**
@@ -613,9 +613,9 @@ public class RemoteServiceImpl implements IRemoteService {
 
         Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
 
-        List<DeptDto> deptDtoList=new ArrayList<>();
+        List<DeptDto> deptDtoList = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : map.entrySet()) {
-            if(entry.getValue()<=level){
+            if (entry.getValue() <= level) {
                 DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
                 deptDtoList.add(deptDto);
             }
@@ -635,7 +635,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel(int level) {
         String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
-        return queryChildDeptListAtUntilLevel(rootId,level);
+        return queryChildDeptListAtUntilLevel(rootId, level);
     }
 
     /**
@@ -646,7 +646,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<Map<String, UserDto>> batchQueryUserList(List<String> userIdList) {
-        if(CollUtil.isEmpty(userIdList)){
+        if (CollUtil.isEmpty(userIdList)) {
             return R.success(new HashMap<>());
         }
         Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
@@ -998,7 +998,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<String>> queryAssignUserIdList(AssignUserParamDto assignUserParamDto) {
 
 
-        List<String> userIdList=new ArrayList<>();
+        List<String> userIdList = new ArrayList<>();
 
         ApprovalNodeAssignedTypeStrategy strategy =
                 ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignUserParamDto.getType());

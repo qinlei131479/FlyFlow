@@ -1256,3 +1256,4 @@ INSERT INTO `flyflow_dept` VALUES ('7', '阿斯蒂芬', '5', 1, '2023-06-10 23:1
 INSERT INTO `flyflow_dept` VALUES ('8', '发发发', '5', 0, '2023-07-07 00:01:54.000', '2024-06-01 03:31:28.000', 1, 3, '-1');
 
 SET FOREIGN_KEY_CHECKS = 1;
+update flyflow_user set avatar_url=null;
