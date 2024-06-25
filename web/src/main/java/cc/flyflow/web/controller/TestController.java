@@ -41,6 +41,12 @@ public class TestController {
     @Resource
     private ISignatureRecordService signatureRecordService;
 
+    @PostMapping("checkCondition")
+    public Boolean checkCondition(@RequestBody Map map){
+        log.info("参数值：{}",JsonUtil.toJSONString(map));
+        return true;
+    }
+
 
     /**
      * 签署合同返回签章列表

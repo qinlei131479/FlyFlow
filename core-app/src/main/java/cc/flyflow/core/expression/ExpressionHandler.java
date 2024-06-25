@@ -1,12 +1,15 @@
 package cc.flyflow.core.expression;
 
 import cc.flyflow.common.dto.flow.*;
+import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionResultStrategyFactory;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.DataUtil;
+import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.codec.Base64;
@@ -517,30 +520,31 @@ public class ExpressionHandler {
 
     /**
      * 是否跳过发起人节点
+     *
      * @param execution
      * @return
      */
-    public boolean skipRootNode(DelegateExecution execution){
+    public boolean skipRootNode(DelegateExecution execution) {
 
         Map<String, Object> variables = execution.getVariables(CollUtil.newArrayList(SUB_PROCESS_STARTER_NODE,
-                REJECT_TO_STARTER_NODE,SUB_PROCESS_AUTO_SKIP_ROOT_NODE));
+                REJECT_TO_STARTER_NODE, SUB_PROCESS_AUTO_SKIP_ROOT_NODE));
 
-        log.info("是否跳过发起人节点参数：{}  {}",execution.getProcessInstanceId(),JsonUtil.toJSONString(variables));
+        log.info("是否跳过发起人节点参数：{}  {}", execution.getProcessInstanceId(), JsonUtil.toJSONString(variables));
 
         //是否驳回的
-        Boolean reject = MapUtil.getBool(variables, REJECT_TO_STARTER_NODE,false);
-        if(reject){
+        Boolean reject = MapUtil.getBool(variables, REJECT_TO_STARTER_NODE, false);
+        if (reject) {
             //不跳过
             return false;
         }
         //发起人节点
-        Boolean subnode = MapUtil.getBool(variables, SUB_PROCESS_STARTER_NODE,false);
-        if(!subnode){
+        Boolean subnode = MapUtil.getBool(variables, SUB_PROCESS_STARTER_NODE, false);
+        if (!subnode) {
             //非子流程
             return true;
         }
 
-        return MapUtil.getBool(variables, SUB_PROCESS_AUTO_SKIP_ROOT_NODE,false);
+        return MapUtil.getBool(variables, SUB_PROCESS_AUTO_SKIP_ROOT_NODE, false);
     }
 
 
@@ -636,7 +640,7 @@ public class ExpressionHandler {
         if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.IN_CHILD)) {
             //属于同级及子级
 
-            Set<String> queryDeptIdList=new HashSet<>();
+            Set<String> queryDeptIdList = new HashSet<>();
 
             for (NodeUser nodeUser : nodeUserDtoList) {
                 String deptId = nodeUser.getId();
@@ -654,7 +658,7 @@ public class ExpressionHandler {
         if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_IN_CHILD)) {
             //notin_child
 
-            Set<String> queryDeptIdList=new HashSet<>();
+            Set<String> queryDeptIdList = new HashSet<>();
 
             for (NodeUser nodeUser : nodeUserDtoList) {
                 String deptId = nodeUser.getId();
@@ -663,7 +667,6 @@ public class ExpressionHandler {
 
                 queryDeptIdList.addAll(collect);
             }
-
 
 
             int oldSize = deptIdList.size();
@@ -677,7 +680,7 @@ public class ExpressionHandler {
 
             List<String> collect = nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
-           return !CollUtil.intersection(collect, deptIdList).isEmpty();
+            return !CollUtil.intersection(collect, deptIdList).isEmpty();
 
         }
 
@@ -693,7 +696,7 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.CONTAIN)) {
             //包含
-            Set<String> queryDeptIdSet=new HashSet<>();
+            Set<String> queryDeptIdSet = new HashSet<>();
 
             List<String> queryChildrenDeptIdList = nodeUserDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
             Map<String, List<DeptDto>> childrenDeptMap = BizHttpUtil.batchQueryChildDeptList(queryChildrenDeptIdList, tenantId).getData();
@@ -709,7 +712,7 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.NOT_CONTAIN)) {
             //不包含
-            Set<String> queryDeptIdSet=new HashSet<>();
+            Set<String> queryDeptIdSet = new HashSet<>();
 
 
             List<String> queryChildrenDeptIdList = nodeUserDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
@@ -845,8 +848,8 @@ public class ExpressionHandler {
 
             //参数
             List<NodeUser> paramList = JsonUtil.parseArray(JsonUtil.toJSONString(o), NodeUser.class);
-            if(paramList==null){
-                paramList=new ArrayList<>();
+            if (paramList == null) {
+                paramList = new ArrayList<>();
             }
             //当前用户
             String userId = nodeUserDto.getId();
@@ -913,6 +916,31 @@ public class ExpressionHandler {
     }
 
     /**
+     * http表达式
+     *
+     * @param s
+     * @return
+     */
+    public boolean httpHandler(DelegateExecution execution, String s) {
+
+        String tenantId = execution.getTenantId();
+        EmptyNode node = (EmptyNode) ParamDataStoreFactory.getInstance().getNode(s, s, tenantId);
+        log.info("http表达式解析之后的数据:{}", JsonUtil.toJSONString(node));
+
+        Map<String, Object> variables = execution.getVariables();
+        String result = HttpUtil.flowExtenstionHttpRequest(node.getRemote(), variables,
+                FlowableUtils.getFlowId(execution.getProcessDefinitionId(), tenantId),
+                execution.getTenantId(),
+                null, null,
+                null,
+                tenantId, execution.getCurrentActivityId(), MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE));
+
+
+        return Convert.toBool(result, false);
+
+    }
+
+    /**
      * 调用活动 处理变量输入
      *
      * @param key
@@ -920,8 +948,9 @@ public class ExpressionHandler {
      * @return
      */
     public Object callActivityVariables(String key, DelegateExecution execution, int flag) {
-       return  callActivityVariables(key,execution,flag,null);
+        return callActivityVariables(key, execution, flag, null);
     }
+
     /**
      * 调用活动 处理变量输入
      *
@@ -956,29 +985,28 @@ public class ExpressionHandler {
 
         if (flag == 7) {
             //是否自动跳过
-            return Convert.toBool(param1,false);
+            return Convert.toBool(param1, false);
 
         }
 
 
-
         Object variable = execution.getVariable(key);
-        log.info("调用活动 变量key:{} value:{} 子级映射关系:{}", key, variable,StrUtil.isBlankIfStr(param1)?null:
+        log.info("调用活动 变量key:{} value:{} 子级映射关系:{}", key, variable, StrUtil.isBlankIfStr(param1) ? null :
                 Base64.decodeStr(param1));
         if (variable == null) {
             return "";
         }
-        if(StrUtil.isNotBlank(param1)){
+        if (StrUtil.isNotBlank(param1)) {
             //有明细表单映射
 
-            List<Map> dataList=new ArrayList<>();
+            List<Map> dataList = new ArrayList<>();
 
             String s = Base64.decodeStr(param1);
             List<FormMappingData> formMappingData = JsonUtil.parseArray(s, FormMappingData.class);
 
             List<Map> mapList = Convert.toList(Map.class, variable);
-            for (Map<String,Object> map : mapList) {
-                Map<String,Object> data=new HashMap<>();
+            for (Map<String, Object> map : mapList) {
+                Map<String, Object> data = new HashMap<>();
                 Set<Map.Entry<String, Object>> entrySet = map.entrySet();
                 for (Map.Entry<String, Object> entry : entrySet) {
                     //找到是否做了映射了
@@ -987,7 +1015,7 @@ public class ExpressionHandler {
 
                     if (m != null) {
                         //找到映射关系
-                        data.put(m.getValue(),entry.getValue());
+                        data.put(m.getValue(), entry.getValue());
                     }
                 }
 

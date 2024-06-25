@@ -1,6 +1,7 @@
 package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.GroupCondition;
+import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -45,8 +46,14 @@ public class EmptyNode extends Node {
     @Schema(description = "优先级")
     private Integer priorityLevel;
 
-
-
+    /**
+     * 检查类型  false表示页面静态检查  true表示远程检查
+     */
+    private Boolean checkFrom=false;
+    /**
+     * 远程配置
+     */
+    private HttpSetting remote;
 
 
     @Schema(hidden = true)

@@ -52,15 +52,7 @@ public class InputNodeConditionStrategy implements NodeConditionStrategy, Initia
 
     }
 
-    /**
-     * 策略注册方法
-     *
-     * @param key
-     */
-    @Override
-    public void afterPropertiesSet(String key) {
-        NodeConditionStrategy.super.afterPropertiesSet(key);
-    }
+
 
     @Override
     public void afterPropertiesSet() throws Exception {

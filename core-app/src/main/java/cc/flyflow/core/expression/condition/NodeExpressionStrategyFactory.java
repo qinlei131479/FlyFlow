@@ -1,5 +1,8 @@
 package cc.flyflow.core.expression.condition;
 
+import cc.flyflow.common.dto.flow.Condition;
+import cc.flyflow.common.dto.flow.GroupCondition;
+import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
@@ -7,9 +10,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.common.dto.flow.Condition;
-import cc.flyflow.common.dto.flow.GroupCondition;
-import cc.flyflow.common.dto.flow.Node;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -71,6 +71,15 @@ public class NodeExpressionStrategyFactory {
      * @return
      */
     public static String handle(EmptyNode node) {
+
+
+        Boolean checkFrom = node.getCheckFrom();
+        if (checkFrom) {
+            String s = IdUtil.fastSimpleUUID();
+            ParamDataStoreFactory.getInstance().saveAll(s,s,node,null);
+            return StrUtil.format( "${expressionHandler.httpHandler(execution,\"{}\")}", s);
+        }
+
 
         List<String> exps = new ArrayList<>();
 
