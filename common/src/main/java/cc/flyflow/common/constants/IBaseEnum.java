@@ -3,10 +3,10 @@ package cc.flyflow.common.constants;
 
 import cn.hutool.core.util.ObjectUtil;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * 枚举通用接口
@@ -41,7 +41,11 @@ public interface IBaseEnum<T> {
     //查询所有的value
     static <E extends Enum<E> & IBaseEnum<T>, T> List<T> getAllValueList(Class<E> clazz) {
         EnumSet<E> allEnums = EnumSet.allOf(clazz); // 获取类型下的所有枚举
-        return allEnums.stream().map(IBaseEnum::getValue).collect(Collectors.toList());
+        List<T> collect = new ArrayList<>();
+        for (E allEnum : allEnums) {
+            collect.add(allEnum.getValue());
+        }
+        return collect;
     }
 
     /**
