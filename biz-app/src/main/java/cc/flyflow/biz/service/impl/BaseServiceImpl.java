@@ -80,7 +80,11 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R setWebVersion(WebVersionVO webVersionVO) {
 
-        redisTemplate.opsForValue().set(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY, webVersionVO.getVersionNo());
+        String versionNo = webVersionVO.getVersionNo();
+        if(StrUtil.isBlank(versionNo)){
+            return R.fail("请设置版本号");
+        }
+        redisTemplate.opsForValue().set(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY, versionNo);
 
         return R.success();
     }
