@@ -40,10 +40,12 @@ public class LeaderTopStrategyImpl implements ApprovalNodeAssignedTypeStrategy, 
      * @param node
      * @param processInstanceId
      * @param paramMap
+     * @param flowId
+     * @param tenantId
      */
     @Override
     public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap ) {
+                                 Map<String, Object> paramMap, String flowId, String tenantId) {
 
         SuperUserNode superUserNode= (SuperUserNode) node;
         //返回的数据

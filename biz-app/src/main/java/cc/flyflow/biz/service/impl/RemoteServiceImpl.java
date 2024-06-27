@@ -1004,7 +1004,7 @@ public class RemoteServiceImpl implements IRemoteService {
                 ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignUserParamDto.getType());
         if (strategy != null) {
             List<NodeUser> nodeUserList = strategy.handle(assignUserParamDto.getNode(), assignUserParamDto.getProcessInstanceId(),
-                    assignUserParamDto.getParamMap());
+                    assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get());
 
             List<NodeFormatUserVo> nodeFormatUserVos = NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUser(nodeUserList,
                     false);

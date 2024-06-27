@@ -117,8 +117,8 @@ public class MultiInstanceHandler {
             Integer assignedType = superUserNode.getAssignedType();
 
             //通过策略实现查询用户id的功能
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
-                    variables, tenantId,assignedType ,processInstanceId);
+            List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
+                    variables, tenantId,assignedType ,processInstanceId, flowId);
 
 
 
@@ -184,7 +184,7 @@ public class MultiInstanceHandler {
                         userIdList.remove(rootUserId);
                         //去获取直属领导
                         Map<String, Object> map = BizHttpUtil.queryUserInfo(rootUserId, tenantId).getData();
-                        UserDto userDto = BeanUtil.mapToBean(map, UserDto.class, CopyOptions.create());
+                        UserDto userDto = BeanUtil.toBean(map, UserDto.class, CopyOptions.create());
                         String parentId = userDto.getParentId();
                         if (StrUtil.isNotBlank(parentId) && !userIdList.contains(parentId)) {
                             userIdList.add(index, parentId);
@@ -466,8 +466,8 @@ public class MultiInstanceHandler {
 
         Integer assignedType = claimNode.getAssignedType();
 
-        List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
-                variables, tenantId,assignedType ,processInstanceId);
+        List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
+                variables, tenantId,assignedType ,processInstanceId,flowId );
 
         if (CollUtil.isEmpty(userIdList)) {
             //抢单人没有 直接指派

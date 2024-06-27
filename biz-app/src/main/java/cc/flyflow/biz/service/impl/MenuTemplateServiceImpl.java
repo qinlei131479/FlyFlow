@@ -157,7 +157,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
 
                     menu.setTenantId(tenantId);
                     menu.setId(menuIdMapping.get(menuTemplate.getId()));
-                    if (!menu.getParentId().equals("0")) {
+                    if (!menu.getParentId().equals(FlyFlowConstant.Organization.MENU_ROOT_ID)) {
                         menu.setParentId(menuIdMapping.get(menu.getParentId()));
                     }
                     menu.setId(oriMenu.getId());
@@ -169,7 +169,7 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                 Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
                 menu.setTenantId(tenantId);
                 menu.setId(menuIdMapping.get(menuTemplate.getId()));
-                if (!menu.getParentId().equals("0")) {
+                if (!menu.getParentId().equals(FlyFlowConstant.Organization.MENU_ROOT_ID)) {
                     menu.setParentId(menuIdMapping.get(menu.getParentId()));
                 }
 

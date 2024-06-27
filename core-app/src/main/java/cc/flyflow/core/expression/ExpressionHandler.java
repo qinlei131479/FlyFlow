@@ -827,7 +827,7 @@ public class ExpressionHandler {
 
             Map<String, Object> map = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
 
-            UserDto userDto = BeanUtil.mapToBean(map, UserDto.class, CopyOptions.create());
+            UserDto userDto = BeanUtil.toBean(map, UserDto.class, CopyOptions.create());
 
             List<String> deptIdList = userDto.getDeptIdList();
 

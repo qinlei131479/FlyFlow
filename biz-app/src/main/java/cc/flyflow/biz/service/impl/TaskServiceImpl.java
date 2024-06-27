@@ -370,7 +370,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         Node node = NodeUtil.getNode(rootNode, nodeId, true);
-        if (node.getType() != NodeTypeEnum.SIGN_CONTRACT.getValue()) {
+        if (node.getType() != NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
             return R.fail("非合同节点，不能查询");
         }
 
@@ -755,7 +755,7 @@ public class TaskServiceImpl implements ITaskService {
                 .eq(ProcessInstanceNodeRecord::getExecutionId, processInstanceAssignUserRecord.getParentExecutionId())
                 .one();
         //如果节点还是在进行中 则应该是从当前节点把任务撤销 不是撤回节点
-        if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
+        if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
             R r = CoreHttpUtil.revokeAtCurrentNode(taskParamDto);
 
@@ -779,7 +779,7 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail("下级节点非审批节点，不能撤回");
             }
             //判断是否进行中
-            if (instanceNodeRecord.getStatus() != ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
+            if (instanceNodeRecord.getStatus() != ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
                 return R.fail("审批节点已完成，不能撤回");
             }
         }

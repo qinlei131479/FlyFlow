@@ -568,10 +568,11 @@ public abstract class SealUtil {
             // 旋转
             AffineTransform affineTransform = new AffineTransform();
             affineTransform.scale(0.8, 1);
-            if (isTop)
+            if (isTop) {
                 affineTransform.rotate(Math.toRadians((fxang * 180.0 / Math.PI - 90)), 0, 0);
-            else
+            }else {
                 affineTransform.rotate(Math.toRadians((fxang * 180.0 / Math.PI + 180 - 90)), 0, 0);
+            }
             Font f2 = f.deriveFont(affineTransform);
             g2d.setFont(f2);
             g2d.drawString(c, x.intValue() + INIT_BEGIN, y.intValue() + INIT_BEGIN);

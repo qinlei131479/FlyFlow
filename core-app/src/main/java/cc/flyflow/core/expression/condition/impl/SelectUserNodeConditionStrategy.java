@@ -20,25 +20,7 @@ import java.util.Map;
  */
 @Component
 public class SelectUserNodeConditionStrategy implements NodeConditionStrategy, InitializingBean {
-    /**
-     * 抽象方法 处理表达式
-     */
-    @Override
-    public String handleExpression(Condition condition) {
 
-
-        String compare = condition.getExpression();
-        String id = condition.getKey();
-        Object value = condition.getValue();
-
-
-        ArrayList<Object> list = CollUtil.newArrayList(value);
-
-        return StrUtil.format("(expressionHandler.userCompare(\"{}\",\"{}\",\"{}\", execution,\"{}\"))", id,
-                EscapeUtil.escape(JsonUtil.toJSONString(list)),compare,condition.getUserKey());
-
-
-    }
 
     /**
      * 处理数据

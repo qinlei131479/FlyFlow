@@ -98,7 +98,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                 ExpireSetting expireSetting = approveNode.getExpireSetting();
                 if (expireSetting != null && expireSetting.getEnable()) {
                     //启用了
-                    if(expireSetting.getType()== NodeExpireSettingTypeEnum.PASS.getValue()){
+                    if(expireSetting.getType()== NodeExpireSettingTypeEnum.PASS.getValue().intValue()){
                         //自动通过
                         for (Task task : taskList) {
                             runtimeService.setVariableLocal(task.getExecutionId(),
@@ -109,7 +109,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                         }
 
                     }
-                    if(expireSetting.getType()== NodeExpireSettingTypeEnum.REFUSE.getValue()){
+                    if(expireSetting.getType()== NodeExpireSettingTypeEnum.REFUSE.getValue().intValue()){
                         //自动拒绝
                         for (Task task : taskList) {
                             runtimeService.setVariableLocal(task.getExecutionId(),
@@ -120,7 +120,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                         }
 
                     }
-                    if(expireSetting.getType()== NodeExpireSettingTypeEnum.NOTIFY.getValue()){
+                    if(expireSetting.getType()== NodeExpireSettingTypeEnum.NOTIFY.getValue().intValue()){
                         //发送消息
                         for (Task task : taskList) {
                             Map<String, Object> processVariables = runtimeService.getVariables(task.getExecutionId());

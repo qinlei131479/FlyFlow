@@ -43,16 +43,18 @@ public interface AssignUserStrategy {
 
     /**
      * 处理审批人的问题,获取审批人id
+     *
      * @param node
      * @param rootUserId
      * @param variables
      * @param tenantId
      * @param type
      * @param processInstanceId
+     * @param flowId
      * @return
      */
     default List<String> getUserIdList(Node node, String rootUserId, Map<String, Object> variables, String tenantId,
-                                       Integer type,String processInstanceId){
+                                       Integer type,String processInstanceId,String flowId){
 //        List<String> userIdTempList = this.handle(node, rootUserId, variables, tenantId);
 //
 //
@@ -79,6 +81,7 @@ public interface AssignUserStrategy {
         assignUserParamDto.setType(type);
         assignUserParamDto.setProcessInstanceId(processInstanceId);
         assignUserParamDto.setRootUserId(rootUserId);
+        assignUserParamDto.setFlowId(flowId);
 
         return BizHttpUtil.queryAssignUserIdList(assignUserParamDto,tenantId);
     }

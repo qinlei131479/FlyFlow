@@ -455,7 +455,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         record.setRootUserName(userDto.getName());
         record.setCancelEnable(false);
 
-        if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
+        if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
 
 
             String settings = process.getSettings();
@@ -483,6 +483,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      * @param procInsId 流程实例id
      * @return
      */
+    @Override
     public R<NodeImageVO> showLogicFlowImage(String procInsId) {
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, procInsId).one();
         String flowId = processInstanceRecord.getFlowId();
@@ -884,7 +885,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                     .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                     .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                     .one();
-            if (processInstanceRecord.getStatus() != ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
+            if (processInstanceRecord.getStatus() != ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
                 return R.fail("流程已结束，不允许撤销");
             }
             String flowId = processInstanceRecord.getFlowId();

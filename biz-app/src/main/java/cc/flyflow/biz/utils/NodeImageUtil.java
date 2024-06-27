@@ -151,7 +151,7 @@ public class NodeImageUtil {
                         sourceEdgePoint.setX(sourceNode.getX() + 35);
                     }
                     //网关
-                    if (sourceNode.getType().equals("flyflowDiamond")) {
+                    if (StrUtil.equals("flyflowDiamond", sourceNode.getType())) {
                         sourceEdgePoint.setX(sourceNode.getX() + 30);
                     }
 
@@ -165,7 +165,8 @@ public class NodeImageUtil {
                     targetEdgePoint.setY(targetNode.getY() - 25);
 
                     //网关
-                    if (targetNode.getType().equals("flyflowDiamond")) {
+                    if (StrUtil.equals("flyflowDiamond", targetNode.getType())) {
+
                         targetEdgePoint.setY(targetNode.getY() - 50);
                     }
                 }
@@ -200,7 +201,8 @@ public class NodeImageUtil {
                             sourceEdgePoint.setY(sourceNode.getY() + 25);
                         }
                         //网关
-                        if (sourceNode.getType().equals("flyflowDiamond")) {
+                        if (StrUtil.equals("flyflowDiamond", sourceNode.getType())) {
+
                             sourceEdgePoint.setY(sourceNode.getY() + 50);
                         }
 
@@ -213,7 +215,8 @@ public class NodeImageUtil {
                         targetEdgePoint.setY(targetNode.getY());
 
                         //网关
-                        if (targetNode.getType().equals("flyflowDiamond")) {
+                        if (StrUtil.equals("flyflowDiamond", targetNode.getType())) {
+
                             targetEdgePoint.setX(targetNode.getX() - 25);
                         }
                     }
@@ -247,7 +250,8 @@ public class NodeImageUtil {
                         sourceEdgePoint.setX(sourceNode.getX() + 35);
                     }
                     //网关
-                    if (sourceNode.getType().equals("flyflowDiamond")) {
+                    if (StrUtil.equals("flyflowDiamond", sourceNode.getType())) {
+
                         sourceEdgePoint.setX(sourceNode.getX() + 30);
                     }
 
@@ -261,7 +265,8 @@ public class NodeImageUtil {
                     targetEdgePoint.setY(targetNode.getY() + 25);
 
                     //网关
-                    if (targetNode.getType().equals("flyflowDiamond")) {
+                    if (StrUtil.equals("flyflowDiamond", targetNode.getType())) {
+
                         targetEdgePoint.setY(targetNode.getY() + 50);
                     }
                 }
@@ -275,13 +280,13 @@ public class NodeImageUtil {
 
 
                 //判断是否有交集
-                boolean crossNode3 = isCrossNode(nodeList, sourceEdgePoint.getX() + 1, sourceEdgePoint.getY() ,
+                boolean crossNode3 = isCrossNode(nodeList, sourceEdgePoint.getX() + 1, sourceEdgePoint.getY(),
                         centerEdgePoint.getX() - 1,
-                        centerEdgePoint.getY() );
+                        centerEdgePoint.getY());
                 log.info("是否有交集3：{}  {} {}", sourceNode.getText(), targetNode.getText(), crossNode3);
 
-                boolean crossNode4 = isCrossNode(nodeList, centerEdgePoint.getX() , centerEdgePoint.getY() - 1,
-                        targetEdgePoint.getX() ,
+                boolean crossNode4 = isCrossNode(nodeList, centerEdgePoint.getX(), centerEdgePoint.getY() - 1,
+                        targetEdgePoint.getX(),
                         targetEdgePoint.getY() + 1);
                 log.info("是否有交集4：{}  {} {}", sourceNode.getText(), targetNode.getText(), crossNode4);
 
@@ -296,7 +301,8 @@ public class NodeImageUtil {
                             sourceEdgePoint.setY(sourceNode.getY() - 25);
                         }
                         //网关
-                        if (sourceNode.getType().equals("flyflowDiamond")) {
+                        if (StrUtil.equals("flyflowDiamond", sourceNode.getType())) {
+
                             sourceEdgePoint.setY(sourceNode.getY() - 50);
                         }
 
@@ -309,7 +315,8 @@ public class NodeImageUtil {
                         targetEdgePoint.setY(targetNode.getY());
 
                         //网关
-                        if (targetNode.getType().equals("flyflowDiamond")) {
+                        if (StrUtil.equals("flyflowDiamond", targetNode.getType())) {
+
                             targetEdgePoint.setX(targetNode.getX() - 25);
                         }
                     }

@@ -118,7 +118,7 @@ public interface NodeStrategy {
         } else {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
-                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap);
+                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId);
 
                 if (CollUtil.isEmpty(nodeUserList)) {
                     //没有处理人
@@ -305,7 +305,7 @@ public interface NodeStrategy {
             Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
             for (String aLong : userIdList) {
                 UserDto userDto = batchedGetUser.get(aLong);
-                if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue())) {
+                if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
                     continue;
                 }
                 NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(aLong).name(userDto.getName())

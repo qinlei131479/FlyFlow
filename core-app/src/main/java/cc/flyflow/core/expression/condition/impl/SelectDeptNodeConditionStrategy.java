@@ -18,21 +18,7 @@ import java.util.Map;
  */
 @Component
 public class SelectDeptNodeConditionStrategy implements NodeConditionStrategy, InitializingBean {
-    /**
-     * 抽象方法 处理表达式
-     */
-    @Override
-    public String handleExpression(Condition condition) {
 
-
-        String compare = condition.getExpression();
-        String id = condition.getKey();
-        Object value = condition.getValue();
-
-        return StrUtil.format("(expressionHandler.deptCompare(\"{}\",\"{}\",\"{}\", execution))", id, EscapeUtil.escape(JsonUtil.toJSONString(value)),compare);
-
-
-    }
 
     /**
      * 处理数据

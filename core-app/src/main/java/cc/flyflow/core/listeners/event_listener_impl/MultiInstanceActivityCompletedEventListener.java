@@ -81,7 +81,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         log.info("多实例节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
 
         //判断下 如果是子流程  处理多实例子流程 子主参数传递
-        if (node.getType() == NodeTypeEnum.SUB_PROCESS.getValue()) {
+        if (node.getType() == NodeTypeEnum.SUB_PROCESS.getValue().intValue()) {
             SubProcessNode subProcessNode = (SubProcessNode) node;
             if (subProcessNode.getMultiple()) {
                 //处理多实例下参数传递

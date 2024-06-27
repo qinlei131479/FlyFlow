@@ -184,6 +184,8 @@ public class FlyFlowConstant {
         public static final int ROOT_DEPT_FIX_LEVEL_DEPT = 19;
         //根部门连续多层级部门信息
         public static final int ROOT_DEPT_MULTI_LEVEL_DEPT = 20;
+        //远程加载
+        public static final int REMOTE_LOAD = 24;
     }
 
     /**

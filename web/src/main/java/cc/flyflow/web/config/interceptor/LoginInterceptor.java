@@ -102,7 +102,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         String currentUserId = UserUtil.getCurrentUserId();
 
                         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
-                        if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue()) {
+                        if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
                             log.info("已登录 未查询到用户 地址:{}", request.getServletPath());
                             //退出登录
                             StpUtil.logout();

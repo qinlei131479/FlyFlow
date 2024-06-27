@@ -54,7 +54,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
         }else {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
-                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap);
+                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId);
                 List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, false);
                 nodeFormatUserVoList.addAll(nodeFormatUserVos);
             }

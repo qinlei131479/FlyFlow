@@ -49,8 +49,8 @@ public class CopyServiceTask implements JavaDelegate {
 
             Integer assignedType = copyNode.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getStrategy(assignedType).getUserIdList(node, rootUserId,
-                    variables, tenantId, assignedType,processInstanceId );
+            List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
+                    variables, tenantId, assignedType,processInstanceId,flowId );
 
 
 

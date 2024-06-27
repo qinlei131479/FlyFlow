@@ -1,6 +1,7 @@
 package cc.flyflow.common.dto.flow.node.parent;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.NodeUser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -18,6 +19,10 @@ import java.util.List;
 public class SuperUserNode extends SuperUserRootNode {
 
 
+    /**
+     * 远程加载人员配置
+     */
+    private HttpSetting remoteAssigneConfig;
 
     /**
      * 部门主管级别

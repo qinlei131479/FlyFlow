@@ -10,6 +10,7 @@ import cc.flyflow.biz.vo.seal.SealCircle;
 import cc.flyflow.biz.vo.seal.SealConfiguration;
 import cc.flyflow.biz.vo.seal.SealFont;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
@@ -40,6 +41,16 @@ public class TestController {
     private IFileService fileService;
     @Resource
     private ISignatureRecordService signatureRecordService;
+
+    @PostMapping("queryApproveUserList")
+    public List<NodeUser> queryApproveUserList(@RequestBody Map map){
+        log.info("参数值：{}",JsonUtil.toJSONString(map));
+
+        NodeUser nodeUser = NodeUser.builder().id("13").name("張三").build();
+
+        return CollUtil.newArrayList(nodeUser);
+    }
+
 
     @PostMapping("checkCondition")
     public Boolean checkCondition(@RequestBody Map map){

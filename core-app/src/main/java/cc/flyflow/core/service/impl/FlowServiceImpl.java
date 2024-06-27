@@ -307,7 +307,7 @@ public class FlowServiceImpl implements IFlowService {
             String activityName = instance.getName();
             String executionId = instance.getExecutionId();
             String taskId = instance.getId();
-            Date startTime = instance.getStartTime();
+            Date startTime = instance.getCreateTime();
             Date endTime = instance.getEndTime();
             Long durationInMillis = instance.getDurationInMillis();
             String processInstanceId = instance.getProcessInstanceId();

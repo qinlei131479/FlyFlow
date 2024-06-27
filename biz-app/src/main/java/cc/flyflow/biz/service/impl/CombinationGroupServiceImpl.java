@@ -709,7 +709,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
 
-                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
+                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
 
                     //进行中  查询谁在处理
                     List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
@@ -820,7 +820,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     paramMap);
             record.setFormValueShowList(formValueShowList);
 
-            if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
+            if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
                 if (flowSettingDto != null) {
                     FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
                     if (cancel != null && cancel.getEnable()) {
@@ -936,7 +936,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 record.setProcessInstanceResult(processInstanceRecord.getResult());
                 record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
-                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
+                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
 
 
                     //进行中  查询谁在处理

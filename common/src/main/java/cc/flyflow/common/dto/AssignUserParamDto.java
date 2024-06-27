@@ -26,4 +26,6 @@ public class AssignUserParamDto {
      */
     private Integer type;
 
+    private String flowId;
+
 }

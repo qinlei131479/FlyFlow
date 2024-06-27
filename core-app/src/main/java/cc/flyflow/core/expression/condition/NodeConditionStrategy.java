@@ -18,13 +18,6 @@ public interface NodeConditionStrategy {
         NodeExpressionResultStrategyFactory.register(key, this);
     }
 
-    /**
-     * 抽象方法 处理表达式
-     *
-     * @param condition
-     */
-    @Deprecated
-    String handleExpression(Condition condition);
 
     /**
      * 处理数据

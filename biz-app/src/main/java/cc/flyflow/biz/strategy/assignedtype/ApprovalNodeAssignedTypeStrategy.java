@@ -37,8 +37,11 @@ public interface ApprovalNodeAssignedTypeStrategy {
      *
      * @param node
      * @param processInstanceId
+     * @param flowId
+     * @param tenantId
      */
-    List<NodeUser> handle(Node node, String processInstanceId, Map<String, Object> paramMap);
+    List<NodeUser> handle(Node node, String processInstanceId, Map<String, Object> paramMap,String flowId,
+                          String tenantId);
 
     /**
      * 涉及部门下的 人员 主管 角色 岗位处理
