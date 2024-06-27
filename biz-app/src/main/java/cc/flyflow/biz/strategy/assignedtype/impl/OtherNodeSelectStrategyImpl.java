@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.OTHER_NODE_SELECT_KEY;
+
 @Component
 @Slf4j
 public class OtherNodeSelectStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
@@ -41,7 +43,7 @@ public class OtherNodeSelectStrategyImpl implements ApprovalNodeAssignedTypeStra
         List<NodeUser> dataList = new ArrayList<>();
 
         //发起人自选
-        Object variable = paramMap.get(StrUtil.format("{}_assignee_select", node.getId()));
+        Object variable = paramMap.get(StrUtil.format(OTHER_NODE_SELECT_KEY, node.getId()));
         if (variable == null) {
             variable = new ArrayList<>();
         }

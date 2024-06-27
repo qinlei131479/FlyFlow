@@ -14,10 +14,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -59,7 +56,7 @@ public class MultiParentFixedDeptStrategyImpl implements ApprovalNodeAssignedTyp
         String deptId = MapUtil.getStr(paramMap,
                 FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
 
-        Set<String> list=new HashSet<>();
+        Set<String> list=new LinkedHashSet<>();
         for (String s : deptIdList) {
             List<DeptDto> data = remoteService.queryParentDeptListAtUntilFixDeptId(deptId, s).getData();
             list.addAll(data.stream().map(DeptDto::getId).collect(Collectors.toList()));

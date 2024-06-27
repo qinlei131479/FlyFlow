@@ -158,18 +158,8 @@ public class FlyFlowConstant {
         public static final int FIXED_DEPT = 15;
         //指定连续上级部门
         public static final int FIXED_MULTI_PARENT_DEPT = 21;
-        //指定部门主管
-        @Deprecated
-        public static final int FIXED_DEPT_LEADER = 10;
-        //指定主管
-        @Deprecated
-        public static final int LEADER = 2;
-        //连续多级主管
-        @Deprecated
-        public static final int LEADER_TOP = 7;
-        //发起人自选
-        @Deprecated
-        public static final int SELF_SELECT = 4;
+
+
         //其他节点选择
         public static final int OTHER_NODE_SELECT = 14;
         //角色
@@ -242,6 +232,9 @@ public class FlyFlowConstant {
      * 变量key
      */
     public static class VariableKey {
+
+        //审批人由其他节点指定
+        public static final String OTHER_NODE_SELECT_KEY="{}_assignee_select";
 
         //是否是节点开始
         public static final String IS_NODE_START_KEY = "isNodeStart";
