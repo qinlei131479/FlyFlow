@@ -1,5 +1,6 @@
 package cc.flyflow.biz.service;
 
+import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
@@ -13,10 +14,10 @@ public interface ITenantBizService {
     /**
      * 查询列表
      *
-     * @param pageDto
+     * @param pageQueryDto
      * @return
      */
-    R<PageResultDto<TenantDto>> queryList(cc.flyflow.common.dto.PageDto pageDto);
+    R<PageResultDto<TenantDto>> queryList(PageQueryDto pageQueryDto);
     /**
      * 将所有的最新菜单同步到所有的租户
      * @return

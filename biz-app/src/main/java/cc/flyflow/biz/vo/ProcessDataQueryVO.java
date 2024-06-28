@@ -1,7 +1,7 @@
 package cc.flyflow.biz.vo;
 
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.flow.NodeUser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -14,7 +14,7 @@ import java.util.List;
 
 @Schema(description = "流程数据参数对象")
 @Data
-public class ProcessDataQueryVO extends PageDto {
+public class ProcessDataQueryVO extends PageQueryDto {
 
 
     /**

@@ -8,7 +8,7 @@ import lombok.Data;
  */
 @Schema(description = "用户任务查询参数")
 @Data
-public class TaskQueryParamDto extends PageDto{
+public class TaskQueryParamDto extends PageQueryDto {
     /**
      * 任务执行人
      */

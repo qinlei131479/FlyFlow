@@ -14,7 +14,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-public class HandleBizPerson extends BaseEntity {
+public class PeopleRelationDetail extends BaseEntity {
 
 
     /**
@@ -49,14 +49,14 @@ public class HandleBizPerson extends BaseEntity {
      * 业务关联编码
      */
     @Schema(description = "业务关联编码")
-    @TableField("biz_relation_code")
-    private String bizRelationCode;
+    @TableField("main_code")
+    private String mainCode;
 
     /**
      * 业务编码
      */
     @Schema(description = "业务编码")
-    @TableField("`bizCode`")
+    @TableField("`biz_code`")
     private String bizCode;
 
 

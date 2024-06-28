@@ -7,7 +7,7 @@ import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.sync.api.third.MessageApi;
@@ -539,11 +539,11 @@ public class DdSassApi implements ApiStrategy, InitializingBean {
     /**
      * 分页查询租户列表
      *
-     * @param pageDto
+     * @param pageQueryDto
      * @return
      */
     @Override
-    public PageResultDto<TenantDto> queryTenantList(PageDto pageDto) {
+    public PageResultDto<TenantDto> queryTenantList(PageQueryDto pageQueryDto) {
         return null;
     }
 

@@ -2,7 +2,7 @@ package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.service.ITenantBizService;
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
@@ -33,13 +33,13 @@ public class TenantController {
     /**
      * 查询列表
      *
-     * @param pageDto
+     * @param pageQueryDto
      * @return
      */
     @Operation(summary = "查询列表", description = "查询列表")
     @PostMapping("queryList")
-    public R<PageResultDto<TenantDto>> queryList(@RequestBody PageDto pageDto) {
-        return tenantBizService.queryList(pageDto);
+    public R<PageResultDto<TenantDto>> queryList(@RequestBody PageQueryDto pageQueryDto) {
+        return tenantBizService.queryList(pageQueryDto);
     }
 
     /**

@@ -7,31 +7,31 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 /**
- * 经办业务表
+ * 经办业务关联表
  */
 
-@Schema(description = "经办业务表")
+@Schema(description = "经办业务关联表")
 @Getter
 @Setter
 @Accessors(chain = true)
-public class HandleBiz extends BaseEntity {
+public class PeopleRelationMain extends BaseEntity {
 
 
     /**
-     * 名字
+     * 经办标题
      */
 
     @Schema(description = "名字")
-    @TableField("`name`")
-    private String name;
+    @TableField("`handle_title`")
+    private String handleTitle;
 
     /**
-     * 备注
+     * 参与标题
      */
 
     @Schema(description = "备注")
-    @TableField("`remark`")
-    private String remark;
+    @TableField("`join_title`")
+    private String joinTitle;
 
 
     /**
@@ -42,12 +42,12 @@ public class HandleBiz extends BaseEntity {
     @TableField("`code`")
     private String code;
     /**
-     * 状态 1正常2禁用
+     * 业务编码
      */
+    @Schema(description = "业务编码")
+    @TableField("`biz_code`")
+    private String bizCode;
 
-    @Schema(description = "状态 1正常2禁用")
-    @TableField("`status`")
-    private Integer status;
 
 
 }

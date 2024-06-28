@@ -1,7 +1,7 @@
 package cc.flyflow.biz.api;
 
 import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.third.*;
 
 import java.util.List;
@@ -238,10 +238,10 @@ public interface ApiStrategy {
 
     /**
      * 分页查询租户列表
-     * @param pageDto
+     * @param pageQueryDto
      * @return
      */
-    PageResultDto<TenantDto> queryTenantList(PageDto pageDto);
+    PageResultDto<TenantDto> queryTenantList(PageQueryDto pageQueryDto);
 
     /**
      * 发送消息

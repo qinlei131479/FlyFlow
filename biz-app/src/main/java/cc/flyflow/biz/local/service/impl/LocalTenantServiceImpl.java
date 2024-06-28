@@ -12,7 +12,7 @@ import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
@@ -54,17 +54,17 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
     /**
      * 查询租户列表
      *
-     * @param pageDto
+     * @param pageQueryDto
      * @return
      */
     @Override
-    public PageResultDto<cc.flyflow.common.dto.third.TenantDto> queryTenantList(PageDto pageDto) {
+    public PageResultDto<cc.flyflow.common.dto.third.TenantDto> queryTenantList(PageQueryDto pageQueryDto) {
 
 
         Page<Tenant> page = this.lambdaQuery()
 
                 .orderByDesc(Tenant::getCreateTime)
-                .page(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()));
+                .page(new Page<>(pageQueryDto.getPageNum(), pageQueryDto.getPageSize()));
         List<Tenant> records = page.getRecords();
 
 

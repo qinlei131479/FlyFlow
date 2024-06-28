@@ -542,7 +542,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @return
      */
     @Override
-    public R queryTodoTaskList(PageDto pageVO) {
+    public R queryTodoTaskList(PageQueryDto pageVO) {
 
         TaskQueryParamDto taskQueryParamDto = BeanUtil.copyProperties(pageVO, TaskQueryParamDto.class);
         taskQueryParamDto.setAssign(UserUtil.getCurrentUserId());

@@ -3,7 +3,7 @@ package cc.flyflow.web.controller;
 import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
@@ -122,7 +122,7 @@ public class CombinationGroupController {
      */
     @Operation(summary = "查询当前登录用户的待办任务", description = "查询当前登录用户的待办任务")
     @PostMapping("queryTodoTaskList")
-    public R queryTodoTaskList(@RequestBody PageDto pageVO) {
+    public R queryTodoTaskList(@RequestBody PageQueryDto pageVO) {
         return combinationGroupService.queryTodoTaskList(pageVO);
     }
 

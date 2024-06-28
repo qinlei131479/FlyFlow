@@ -6,7 +6,7 @@ import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.service.ITenantBizService;
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
@@ -38,13 +38,13 @@ public class TenantBizServiceImpl implements ITenantBizService {
     /**
      * 查询列表
      *
-     * @param pageDto
+     * @param pageQueryDto
      * @return
      */
     @Override
-    public R<PageResultDto<TenantDto>> queryList(PageDto pageDto) {
+    public R<PageResultDto<TenantDto>> queryList(PageQueryDto pageQueryDto) {
 
-        PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto = ApiStrategyFactory.getStrategy().queryTenantList(pageDto);
+        PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto = ApiStrategyFactory.getStrategy().queryTenantList(pageQueryDto);
 
         List<cc.flyflow.common.dto.third.TenantDto> records = tenantDtoPageResultDto.getRecords();
 
@@ -72,7 +72,7 @@ public class TenantBizServiceImpl implements ITenantBizService {
         int count = 50;
         while (true) {
             List<cc.flyflow.common.dto.third.TenantDto> list =
-                    ApiStrategyFactory.getStrategy().queryTenantList(new PageDto(page, count)).getRecords();
+                    ApiStrategyFactory.getStrategy().queryTenantList(new PageQueryDto(page, count)).getRecords();
             if (list.isEmpty()) {
                 break;
             }

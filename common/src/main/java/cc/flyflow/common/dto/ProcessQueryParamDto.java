@@ -11,7 +11,7 @@ import java.util.List;
 
 @Schema(description = "用户任务查询参数")
 @Data
-public class ProcessQueryParamDto extends PageDto{
+public class ProcessQueryParamDto extends PageQueryDto {
     /**
      * 任务执行人
      */

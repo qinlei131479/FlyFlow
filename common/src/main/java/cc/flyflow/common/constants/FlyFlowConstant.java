@@ -131,6 +131,18 @@ public class FlyFlowConstant {
     }
 
     /**
+     * 审批节点  指派人是业务关联  人员来源类型
+     */
+    public static class AssignedUserPeopleRelationUserFromTypeClass {
+        //发起人
+        public static final String ROOT_USER = "rootUser";
+        //人员表单
+        public static final String USER_FORM = "userForm";
+
+    }
+
+
+    /**
      * 审批人员类型
      */
     public static class AssignedTypeClass {
@@ -176,6 +188,10 @@ public class FlyFlowConstant {
         public static final int ROOT_DEPT_MULTI_LEVEL_DEPT = 20;
         //远程加载
         public static final int REMOTE_LOAD = 24;
+        //关联业务--根据人查询经办人
+        public static final int PEOPLE_RELATION_BIZ_QUERY_HANDLE_USER = 25;
+        //关联业务--根据人查询参与人
+        public static final int PEOPLE_RELATION_BIZ_QUERY_JOIN_USER = 26;
     }
 
     /**

@@ -1,10 +1,10 @@
 package cc.flyflow.biz.vo;
 
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import lombok.Data;
 
 @Data
-public class RoleQueryVO extends PageDto {
+public class RoleQueryVO extends PageQueryDto {
     /**
      * 用户状态 1在职 2离职
      */

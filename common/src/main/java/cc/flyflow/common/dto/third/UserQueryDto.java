@@ -1,6 +1,6 @@
 package cc.flyflow.common.dto.third;
 
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 @AllArgsConstructor
-public class UserQueryDto extends PageDto {
+public class UserQueryDto extends PageQueryDto {
     /**
      * 部门id
      */

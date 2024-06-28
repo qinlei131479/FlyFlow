@@ -74,6 +74,82 @@ public class RemoteServiceImpl implements IRemoteService {
     @Resource
     private IProcessInstanceExecutionService processInstanceExecutionService;
 
+    @Resource
+    private IPeopleRelationDetailService peopleRelationDetailService;
+
+    /**
+     * 查询业务关联表的经办人
+     *
+     * @param bizCode
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public R<List<String>> queryPeopleRelationBizHandleUserIdList(String bizCode, List<String> userIdList) {
+        List<PeopleRelationDetail> list = peopleRelationDetailService.lambdaQuery().eq(PeopleRelationDetail::getBizCode, bizCode).list();
+        if(list.isEmpty()){
+            return R.success(new ArrayList<>());
+        }
+        //查询部门id
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
+        Set<String> deptIdSet=new LinkedHashSet<>();
+        for (Map.Entry<String, UserDto> entry : userDtoMap.entrySet()) {
+            deptIdSet.addAll(entry.getValue().getDeptIdList());
+        }
+        //查询匹配的数据
+        List<String> mainCodeList = list.stream().filter(w -> StrUtil.equals(w.getBizType(), PeopleRelationDetailBizTypeEnum.JOIN.getValue()))
+                .filter(w -> ((StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue()) && CollUtil.contains(userIdList, w.getTypeId())) || (
+                        StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getValue()) && CollUtil.contains(deptIdSet,
+                                w.getTypeId())
+                ))).map(PeopleRelationDetail::getMainCode).collect(Collectors.toList());
+
+        Set<String> userIdSet = list.stream().filter(w -> StrUtil.equals(w.getBizType(), PeopleRelationDetailBizTypeEnum.HANDLE.getValue()))
+                .filter(w -> mainCodeList.contains(w.getMainCode())).map(PeopleRelationDetail::getTypeId).collect(Collectors.toSet());
+
+        return R.success(CollUtil.newArrayList(userIdSet));
+    }
+
+    /**
+     * 查询业务关联的参与人
+     *
+     * @param bizCode
+     * @param userIdList
+     * @return
+     */
+    @Override
+    public R<List<String>> queryPeopleRelationBizJoinUserIdList(String bizCode, List<String> userIdList) {
+        List<PeopleRelationDetail> list = peopleRelationDetailService.lambdaQuery().eq(PeopleRelationDetail::getBizCode, bizCode).list();
+        if(list.isEmpty()){
+            return R.success(new ArrayList<>());
+        }
+
+        //查询匹配的数据
+        List<String> mainCodeList = list.stream().filter(w -> StrUtil.equals(w.getBizType(),
+                        PeopleRelationDetailBizTypeEnum.HANDLE.getValue()))
+                .filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue()) && CollUtil.contains(userIdList, w.getTypeId())
+                ).map(PeopleRelationDetail::getMainCode).collect(Collectors.toList());
+
+        Set<String> userIdSet = list.stream().filter(w -> StrUtil.equals(w.getBizType(),
+                        PeopleRelationDetailBizTypeEnum.JOIN.getValue()))
+                .filter(w -> mainCodeList.contains(w.getMainCode()))
+                .filter(w ->StrUtil.equals(w.getType(),NodeUserTypeEnum.USER.getValue()))
+                .map(PeopleRelationDetail::getTypeId)
+                .collect(Collectors.toSet());
+        Set<String> deptIdSet = list.stream().filter(w -> StrUtil.equals(w.getBizType(),
+                        PeopleRelationDetailBizTypeEnum.JOIN.getValue()))
+                .filter(w -> mainCodeList.contains(w.getMainCode()))
+                .filter(w ->StrUtil.equals(w.getType(),NodeUserTypeEnum.DEPT.getValue()))
+                .map(PeopleRelationDetail::getTypeId)
+                .collect(Collectors.toSet());
+
+        if(CollUtil.isNotEmpty(deptIdSet)){
+            List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(UserQueryDto.builder().deptIdList(CollUtil.newArrayList(deptIdSet)).build());
+            userIdSet.addAll(userPropertyDtos.stream().map(UserPropertyDto::getUserId).collect(Collectors.toSet()));
+        }
+
+        return R.success(CollUtil.newArrayList(userIdSet));
+    }
+
     /**
      * 根据用户id查询角色id集合
      *

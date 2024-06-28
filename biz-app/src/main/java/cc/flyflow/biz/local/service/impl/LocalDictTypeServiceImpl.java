@@ -168,7 +168,7 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
                         .in(DictType::getId, idsStr)
                         .select(DictType::getCode))
                 .stream()
-                .map(dictType -> dictType.getCode())
+                .map(DictType::getCode)
                 .collect(Collectors.toList()
                 );
         if (CollectionUtil.isNotEmpty(dictTypeCodes)) {

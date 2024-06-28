@@ -1,12 +1,12 @@
 package cc.flyflow.biz.vo;
 
-import cc.flyflow.common.dto.PageDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import lombok.Data;
 
 import java.util.List;
 
 @Data
-public class UserListQueryVO extends PageDto {
+public class UserListQueryVO extends PageQueryDto {
     /**
      * 用户状态 1在职 2离职
      */

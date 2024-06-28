@@ -14,6 +14,22 @@ import java.util.Map;
  */
 public interface IRemoteService {
     /**
+     * 查询业务关联表的经办人
+     * @param bizCode
+     * @param userIdList
+     * @return
+     */
+    R<List<String>> queryPeopleRelationBizHandleUserIdList(String bizCode,List<String> userIdList);
+
+    /**
+     * 查询业务关联的参与人
+     * @param bizCode
+     * @param userIdList
+     * @return
+     */
+    R<List<String>> queryPeopleRelationBizJoinUserIdList(String bizCode,List<String> userIdList);
+
+    /**
      * 根据用户id查询角色id集合
      * @param userId
      * @return

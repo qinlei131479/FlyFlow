@@ -11,7 +11,7 @@ import lombok.Data;
 
 @Schema(description = "")
 @Data
-public class MessageDto extends PageDto{
+public class MessageDto extends PageQueryDto {
     /**
      * 是否已读
      */
