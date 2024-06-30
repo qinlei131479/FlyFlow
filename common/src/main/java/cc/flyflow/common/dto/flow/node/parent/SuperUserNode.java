@@ -18,7 +18,10 @@ import java.util.List;
 @Schema(description = ": TODO")
 @Data
 public class SuperUserNode extends SuperUserRootNode {
-
+    /**
+     * 人员来源
+     */
+    private String peopleFrom;
 
     /**
      * 远程加载人员配置

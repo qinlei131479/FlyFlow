@@ -15,9 +15,6 @@ public class PeopleRelation {
      */
     private String bizCode;
     private String bizName;
-    /**
-     * 人员来源
-     */
-    private String peopleFrom;
+
 
 }

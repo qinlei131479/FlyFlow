@@ -53,7 +53,7 @@ public class PeopleRelationQueryJoinUserStrategyImpl implements ApprovalNodeAssi
         String bizCode = peopleRelation.getBizCode();
 
         //人员来源
-        String peopleFrom = peopleRelation.getPeopleFrom();
+        String peopleFrom = superUserNode.getPeopleFrom();
 
         List<String> baseUserIdList=new ArrayList<>();
 
