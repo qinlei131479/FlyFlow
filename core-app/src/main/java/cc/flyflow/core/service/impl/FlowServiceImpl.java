@@ -16,7 +16,6 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
 import org.flowable.bpmn.model.BpmnModel;
@@ -248,7 +247,7 @@ public class FlowServiceImpl implements IFlowService {
                     processInstanceId, task.getExecutionId());
 
             Map<String, Object> taskServiceVariables = taskService.getVariables(task.getId());
-            log.debug("任务变量:{}", JSONUtil.toJsonStr(taskServiceVariables));
+            log.debug("任务变量:{}", JsonUtil.toJSONString(taskServiceVariables));
 
 
             //nodeid

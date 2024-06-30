@@ -21,7 +21,7 @@ public class PeopleRelationMain extends BaseEntity {
      * 经办标题
      */
 
-    @Schema(description = "名字")
+    @Schema(description = "经办标题")
     @TableField("`handle_title`")
     private String handleTitle;
 
@@ -29,7 +29,7 @@ public class PeopleRelationMain extends BaseEntity {
      * 参与标题
      */
 
-    @Schema(description = "备注")
+    @Schema(description = "参与标题")
     @TableField("`join_title`")
     private String joinTitle;
 

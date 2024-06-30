@@ -21,3 +21,50 @@ INSERT INTO `flyflow_role_menu` (`id`, `role_id`, `menu_id`, `del_flag`, `create
 INSERT INTO `flyflow_role_menu` (`id`, `role_id`, `menu_id`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('2800f7b7d99034ef395bd039a24c01fc', 'ROOT', '475c6f94703e4f0f8d898386a5304b64', 0, '2024-06-29 09:09:55.392', '2024-06-29 09:09:55.392', '-1');
 INSERT INTO `flyflow_role_menu` (`id`, `role_id`, `menu_id`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('3e5e60b89e9d7e7c2588661207b966ef', 'ROOT', '3b932d01226543fbbcc4d488470e6535', 0, '2024-06-29 09:09:55.362', '2024-06-29 09:09:55.362', '-1');
 INSERT INTO `flyflow_role_menu` (`id`, `role_id`, `menu_id`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('d026db7bee1762247187f19a82883b5d', 'ROOT', 'a5882605c8504ae4bb3d9f30bc1960e6', 0, '2024-06-29 09:09:55.307', '2024-06-29 09:09:55.307', '-1');
+
+CREATE TABLE `flyflow_people_relation_main` (
+                                                `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
+                                                `handle_title` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '经办标题',
+                                                `code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                `biz_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '1' COMMENT '业务编码',
+                                                `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                                `join_title` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '参与标题',
+                                                PRIMARY KEY (`id`) USING BTREE,
+                                                KEY `idx_id` (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='业务人员关联--人员主表';
+
+CREATE TABLE `flyflow_people_relation_detail` (
+                                                  `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                  `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                  `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                  `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
+                                                  `type_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id或者部门id',
+                                                  `contain_children_dept` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否包含下级部门',
+                                                  `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 类型 user dept',
+                                                  `biz_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '业务类型 参与人 join 经办人 handle',
+                                                  `main_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '业务关联编码',
+                                                  `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                                  `biz_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '业务编码',
+                                                  PRIMARY KEY (`id`) USING BTREE,
+                                                  KEY `idx_id` (`id`) USING BTREE,
+                                                  KEY `idx_flow_id` (`biz_code`) USING BTREE,
+                                                  KEY `idx_process_id` (`biz_type`) USING BTREE,
+                                                  KEY `idx_tenant_id` (`tenant_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='业务人员关联具体明细';
+
+CREATE TABLE `flyflow_people_relation_biz` (
+                                               `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                               `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                               `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                               `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
+                                               `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '名字',
+                                               `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
+                                               `code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+                                               `status` int DEFAULT '1',
+                                               `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                               PRIMARY KEY (`id`) USING BTREE,
+                                               KEY `idx_id` (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='业务人员关联业务表';

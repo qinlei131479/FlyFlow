@@ -54,6 +54,9 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_GROUP_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
+
 /**
  * 实例进程服务
  */
@@ -134,6 +137,13 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
         NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
         paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
+        //存入额外参数
+        {
+            //流程定义的唯一id
+            paramMap.put(PROCESS_DEFINE_UNIQUE_ID,process.getUniqueId());
+            //流程组id
+            paramMap.put(PROCESS_DEFINE_GROUP_ID,process.getGroupId());
+        }
 
 
         processInstanceParamDto.setBizKey(process.getUniqueId());

@@ -275,6 +275,10 @@ public class FlyFlowConstant {
         public static final String END_NODE_ID = "end";
         //是否撤回
         public static final String CANCEL = "cancel";
+        //流程定义的唯一id
+        public static final String PROCESS_DEFINE_UNIQUE_ID = "processDefineUniqueId";
+        //流程定义的组id
+        public static final String PROCESS_DEFINE_GROUP_ID = "processDefineGroupId";
         //是否是被驳回到发起人节点
         public static final String REJECT_TO_STARTER_NODE = "rootReject";
         //是否子流程发起人处理发起人数据

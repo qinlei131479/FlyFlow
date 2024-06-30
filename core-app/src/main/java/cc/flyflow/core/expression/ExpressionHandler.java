@@ -1,8 +1,15 @@
 package cc.flyflow.core.expression;
 
+import cc.flyflow.common.constants.ApproveResultEnum;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.EmptyNode;
+import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.dto.third.UserFieldDto;
+import cc.flyflow.common.utils.AreaUtil;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionResultStrategyFactory;
@@ -22,14 +29,6 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.EscapeUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
-import cc.flyflow.common.constants.ApproveResultEnum;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.UserFieldDto;
-import cc.flyflow.common.utils.AreaUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.stereotype.Component;
@@ -860,7 +859,7 @@ public class ExpressionHandler {
 
         }
         Map<String, Object> userInfo = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
-        log.debug("查询到的用户信息:{}", JSONUtil.toJsonStr(userInfo));
+        log.debug("查询到的用户信息:{}", JsonUtil.toJSONString(userInfo));
         //查询变量属性
         List<UserFieldDto> userFieldDtoList = BizHttpUtil.queryUseField(tenantId).getData();
         UserFieldDto userFieldDto = userFieldDtoList.stream().filter(w -> StrUtil.equals(w.getKey(), userKey)).findFirst().get();

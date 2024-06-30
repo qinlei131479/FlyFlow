@@ -23,7 +23,6 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -351,7 +350,7 @@ public class TestController {
 
 
     @PostMapping("test1")
-    public Object test1(@RequestBody JSONObject jsonObject){
+    public Object test1(@RequestBody Map jsonObject){
         Dict set = Dict.create().set("ok", true).set("data", Dict.create().set("a", 12));
         return set;
     }
