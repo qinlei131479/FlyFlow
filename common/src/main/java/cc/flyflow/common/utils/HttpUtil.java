@@ -13,6 +13,7 @@ import cn.hutool.http.HttpStatus;
 import com.yomahub.tlog.hutoolhttp.TLogHutoolhttpInterceptor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -141,6 +142,9 @@ public class HttpUtil {
         Map<String, String> headerParamMap = new HashMap<>();
         {
             List<HttpSettingData> headerSetting = httpSetting.getHeader();
+            if(headerSetting==null){
+                headerSetting=new ArrayList<>();
+            }
             for (HttpSettingData httpSettingData : headerSetting) {
                 String field = httpSettingData.getField();
                 if (StrUtil.isBlank(field)) {
@@ -168,6 +172,9 @@ public class HttpUtil {
                 bodyMap.putAll(extraMap);
             }
             List<HttpSettingData> bodySetting = httpSetting.getBody();
+            if(bodySetting==null){
+                bodySetting=new ArrayList<>();
+            }
             for (HttpSettingData httpSettingData : bodySetting) {
                 String field = httpSettingData.getField();
                 if (StrUtil.isBlank(field)) {

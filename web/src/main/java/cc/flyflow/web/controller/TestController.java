@@ -41,6 +41,26 @@ public class TestController {
     @Resource
     private ISignatureRecordService signatureRecordService;
 
+    @PostMapping("queryRemoteCascadeOptionsList")
+    public List queryRemoteCascadeOptionsList(@RequestBody Map map){
+        log.info("参数值：{}",JsonUtil.toJSONString(map));
+
+        String parentId = MapUtil.getStr(map, "parentId");
+
+        Dict c1 = Dict.create().set("key", "0101").set("label", "青岛市").set("leaf",true);
+        Dict c2 = Dict.create().set("key", "0102").set("label", "济南市").set("leaf",true);
+
+
+        Dict p1 = Dict.create().set("key", "01").set("label", "山东省").set("leaf", false);
+
+        if(StrUtil.isBlank(parentId)){
+            return CollUtil.newArrayList(p1);
+
+        }
+
+        return CollUtil.newArrayList(c1,c2);
+    }
+
     @PostMapping("queryApproveUserList")
     public List<NodeUser> queryApproveUserList(@RequestBody Map map){
         log.info("参数值：{}",JsonUtil.toJSONString(map));

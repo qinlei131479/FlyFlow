@@ -17,7 +17,10 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskResultDto;
-import cc.flyflow.common.dto.flow.*;
+import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.flow.HttpSetting;
+import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.CopyNode;
 import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
@@ -28,7 +31,6 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
@@ -40,7 +42,10 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.Duration;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -76,27 +81,27 @@ public class FormServiceImpl implements IFormService {
         String s =
                 HttpUtil.flowExtenstionHttpRequest(formRemoteSelectOptionParamVo.getHttpSetting(),
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
-                        formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, null,
+                        formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId",formRemoteSelectOptionParamVo.getParentId()),
                         TenantUtil.get(), null, null);
 
-        List<SelectValue> selectValueList = JsonUtil.parseArray(s, SelectValue.class);
+        List<Object> list = JsonUtil.parseArray(s, Object.class);
 
-        if (CollUtil.isEmpty(selectValueList)) {
-            return R.fail("选择配置格式错误");
-        }
+//        if (CollUtil.isEmpty(selectValueList)) {
+//            return R.fail("选择配置格式错误");
+//        }
+//
+//        Set<String> keySet = selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getKey())).map(w -> w.getKey()).collect(Collectors.toSet());
+//        if (keySet.size() < selectValueList.size()) {
+//            return R.fail("选项值格式错误");
+//        }
+//
+//        Set<String> valueSet =
+//                selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getValue())).map(w -> w.getValue()).collect(Collectors.toSet());
+//        if (valueSet.size() < selectValueList.size()) {
+//            return R.fail("选项名称格式错误");
+//        }
 
-        Set<String> keySet = selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getKey())).map(w -> w.getKey()).collect(Collectors.toSet());
-        if (keySet.size() < selectValueList.size()) {
-            return R.fail("选项值格式错误");
-        }
-
-        Set<String> valueSet =
-                selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getValue())).map(w -> w.getValue()).collect(Collectors.toSet());
-        if (valueSet.size() < selectValueList.size()) {
-            return R.fail("选项名称格式错误");
-        }
-
-        return R.success(selectValueList);
+        return R.success(list);
     }
 
     /**
