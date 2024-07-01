@@ -29,7 +29,7 @@ public class DictTypeController {
      */
     @PostMapping("pageList")
     public R<List<DictTypeDto>> getDictTypePage(@RequestBody DictTypeQueryVO queryParams) {
-        return R.success(ApiStrategyFactory.getStrategy().queryDictTypeList(queryParams.getKeywords()));
+        return R.success(ApiStrategyFactory.getStrategy().queryDictTypeList(queryParams.getKeywords(), queryParams.getDataType()));
     }
 
     /**

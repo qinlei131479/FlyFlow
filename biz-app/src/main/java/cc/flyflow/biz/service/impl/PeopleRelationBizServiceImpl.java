@@ -3,6 +3,7 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.entity.PeopleRelationBiz;
 import cc.flyflow.biz.mapper.PeopleRelationBizMapper;
 import cc.flyflow.biz.service.IPeopleRelationBizService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
@@ -23,7 +24,8 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizMapper, PeopleRelationBiz> implements IPeopleRelationBizService {
+public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizMapper, PeopleRelationBiz> implements IPeopleRelationBizService, ITenantClearService
+{
     /**
      * 列表
      *
@@ -131,5 +133,13 @@ public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizM
         this.removeByIds(idsStr);
 
         return R.success();
+    }
+
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
     }
 }

@@ -10,5 +10,6 @@ public class DictTypeQueryVO extends PageQueryDto {
     private String keywords;
 
 
+    private String dataType;
 
 }

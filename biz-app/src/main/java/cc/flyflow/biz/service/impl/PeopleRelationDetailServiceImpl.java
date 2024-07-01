@@ -6,6 +6,7 @@ import cc.flyflow.biz.entity.PeopleRelationMain;
 import cc.flyflow.biz.mapper.PeopleRelationDetailMapper;
 import cc.flyflow.biz.service.IPeopleRelationDetailService;
 import cc.flyflow.biz.service.IPeopleRelationMainService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.PeopleRelationDetailBizTypeEnum;
@@ -35,7 +36,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class PeopleRelationDetailServiceImpl extends ServiceImpl<PeopleRelationDetailMapper, PeopleRelationDetail> implements IPeopleRelationDetailService {
+public class PeopleRelationDetailServiceImpl extends ServiceImpl<PeopleRelationDetailMapper, PeopleRelationDetail> implements IPeopleRelationDetailService, ITenantClearService {
 
     @Resource
     private IPeopleRelationMainService mainService;
@@ -296,5 +297,13 @@ public class PeopleRelationDetailServiceImpl extends ServiceImpl<PeopleRelationD
                 .eq(PeopleRelationMain::getBizCode,bizCode)
                 .in(PeopleRelationMain::getCode,mainCodeList).remove();
         return R.success();
+    }
+
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
     }
 }

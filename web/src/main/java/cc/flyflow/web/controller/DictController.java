@@ -21,20 +21,29 @@ public class DictController {
     private ILocalDictService localDictService;
 
 
-
-
     /**
      * 新增字典类型
      *
-     * @param dictTypeForm 字典类型表单
+     * @param dict 字典类型表单
      * @return
      */
     @SaCheckPermission({"sys:dict:add"})
     @PostMapping("save")
-    public R saveDictType(@RequestBody Dict dictTypeForm) {
-        return localDictService.saveDict(dictTypeForm);
+    public R saveDict(@RequestBody Dict dict) {
+        return localDictService.saveDict(dict);
     }
 
+    /**
+     * 批量保存数据
+     *
+     * @param dictList
+     * @param typeCode
+     * @return
+     */
+    @PostMapping("batchSave")
+    public R batchSaveDict(@RequestBody List<Dict> dictList, String typeCode) {
+        return localDictService.batchSaveDict(dictList, typeCode);
+    }
 
 
     /**
@@ -57,9 +66,10 @@ public class DictController {
      */
     @SaCheckPermission({"sys:dict:delete"})
     @DeleteMapping("/delete")
-    public R deleteDictTypes(@RequestBody List<String> idsStr){
+    public R deleteDictTypes(@RequestBody List<String> idsStr) {
         return localDictService.deleteDict(idsStr);
     }
+
     /**
      * 获取字典类型表单详情
      *
@@ -70,6 +80,7 @@ public class DictController {
     public R<Dict> getDictTypeForm(String value) {
         return localDictService.getDictForm(value);
     }
+
     /**
      * 获取字典类型表单详情
      *
@@ -78,6 +89,6 @@ public class DictController {
      */
     @GetMapping("listOptions")
     public R<List<DictDto>> listDictOptions(String typeCode, String keywords) {
-        return R.success(ApiStrategyFactory.getStrategy().queryDictList(keywords,typeCode));
+        return R.success(ApiStrategyFactory.getStrategy().queryDictList(keywords, typeCode));
     }
 }

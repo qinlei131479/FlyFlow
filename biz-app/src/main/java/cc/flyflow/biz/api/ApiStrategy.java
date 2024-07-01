@@ -223,10 +223,12 @@ public interface ApiStrategy {
 
     /**
      * 查询字典类型
+     *
      * @param keywords 关键字
+     * @param dataType
      * @return
      */
-    List<DictTypeDto> queryDictTypeList(String keywords);
+    List<DictTypeDto> queryDictTypeList(String keywords,String dataType);
 
     /**
      * 查询字典

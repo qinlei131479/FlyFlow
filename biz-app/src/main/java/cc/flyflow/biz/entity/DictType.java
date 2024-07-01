@@ -37,5 +37,10 @@ public class DictType extends BaseEntity {
     @Schema(description = "备注")
     private String remark;
 
+    /**
+     * 数据类型 普通列表list  树形tree
+     */
+    @Schema(description = "数据类型 普通列表list  树形tree")
+    private String dataType;
 
 }

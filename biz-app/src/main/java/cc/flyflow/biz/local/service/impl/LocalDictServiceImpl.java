@@ -11,6 +11,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -77,6 +78,27 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
         }
         // 持久化
         boolean result = this.save(dictForm);
+        return R.success();
+    }
+
+    /**
+     * 批量保存数据
+     *
+     * @param dictList
+     * @param typeCode
+     * @return
+     */
+    @Transactional
+    @Override
+    public R batchSaveDict(List<Dict> dictList, String typeCode) {
+        this.lambdaUpdate().eq(Dict::getTypeCode,typeCode).remove();
+
+        for (Dict dict : dictList) {
+            dict.setTypeCode(typeCode);
+        }
+
+        this.saveBatch(dictList);
+
         return R.success();
     }
 

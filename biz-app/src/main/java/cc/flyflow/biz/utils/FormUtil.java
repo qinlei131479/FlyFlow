@@ -13,6 +13,10 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.tree.Tree;
+import cn.hutool.core.lang.tree.TreeNode;
+import cn.hutool.core.lang.tree.TreeNodeConfig;
+import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
@@ -57,39 +61,69 @@ public class FormUtil {
     public static void handSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
                                          String processInstanceId) {
 
-//        if (!StrUtil.equals(formItemVO.getPerm(), FlyFlowConstant.FormPermClass.EDIT)) {
-//            return;
-//        }
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
         Integer dataFrom = formItemVOProps.getDataFrom();
+        //远程加载的
         if (dataFrom != null && dataFrom == SelectFormOptionsDataFromEnum.REMOTE.getValue().intValue()) {
             //处理默认值
             String s = HttpUtil.flowExtenstionHttpRequest(formItemVOProps.getRemoteConfig(), processParamMap, flowId, processInstanceId,
                     null, null, null, TenantUtil.get(),
                     null, null);
-            List<SelectValue> selectValueList = JsonUtil.parseArray(s, SelectValue.class);
+            List<Object> list = JsonUtil.parseArray(s, Object.class);
 
 
-            formItemVOProps.setOptions(selectValueList);
+            formItemVOProps.setOptions(list);
         }
+        //字典类型的
         if (dataFrom != null && dataFrom == SelectFormOptionsDataFromEnum.DICT.getValue().intValue()) {
             //字典类型
             String dictType = formItemVOProps.getDictType();
 
             List<DictDto> dictDtos = ApiStrategyFactory.getStrategy().queryDictList(null, dictType);
-            List<SelectValue> selectValueList =new ArrayList<>();
-            for (DictDto dictDto : dictDtos) {
-                if(dictDto.getStatus()!= StatusEnum.ENABLE.getValue().intValue()){
-                    continue;
+
+            if(StrUtil.equals(formItemVO.getType(),FormTypeEnum.CASCADE.getValue())){
+                //级联
+
+                List<TreeNode<String>> nodeList = CollUtil.newArrayList();
+                for (DictDto dictDto : dictDtos) {
+                    nodeList.add(new TreeNode<>(dictDto.getValue(), dictDto.getParentValue(), dictDto.getName(),
+                            dictDto.getSort()));
                 }
-                SelectValue selectValue = new SelectValue();
-                selectValue.setKey(dictDto.getValue());
-                selectValue.setValue(dictDto.getName());
+                //配置
+                TreeNodeConfig treeNodeConfig = new TreeNodeConfig();
+// 自定义属性名 都要默认值的
+                treeNodeConfig.setWeightKey("sort");
+                treeNodeConfig.setIdKey("key");
+                treeNodeConfig.setNameKey("label");
+                treeNodeConfig.setChildrenKey("children");
+// 0表示最顶层的id是0
+                List<Tree<String>> treeList = TreeUtil.build(nodeList, FlyFlowConstant.Organization.DICT_TREE_ROOT_ID,treeNodeConfig,
+                        (treeNode,
+                                                                                                        tree)->{
+                    tree.setId(treeNode.getId());
+                    tree.setParentId(treeNode.getParentId());
+                    tree.setWeight(treeNode.getWeight());
+                    tree.setName(treeNode.getName());
+                });
+                formItemVOProps.setOptions(treeList);
+            }else{
+                //单选多选
+                List<SelectValue> selectValueList =new ArrayList<>();
+                for (DictDto dictDto : dictDtos) {
+                    if(dictDto.getStatus()!= StatusEnum.ENABLE.getValue().intValue()){
+                        continue;
+                    }
+                    SelectValue selectValue = new SelectValue();
+                    selectValue.setKey(dictDto.getValue());
+                    selectValue.setValue(dictDto.getName());
 
 
-                selectValueList.add(selectValue);
+                    selectValueList.add(selectValue);
+                }
+                formItemVOProps.setOptions(selectValueList);
             }
-            formItemVOProps.setOptions(selectValueList);
+
+
         }
     }
 

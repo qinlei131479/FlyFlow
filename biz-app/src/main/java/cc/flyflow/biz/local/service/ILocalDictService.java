@@ -27,6 +27,15 @@ public interface ILocalDictService extends IService<Dict> {
      */
     R saveDict(Dict dictForm);
 
+    /**
+     * 批量保存数据
+     *
+     * @param dictList
+     * @param typeCode
+     * @return
+     */
+    R batchSaveDict(List<Dict> dictList,String typeCode);
+
 
     /**
      * 修改字典数据项

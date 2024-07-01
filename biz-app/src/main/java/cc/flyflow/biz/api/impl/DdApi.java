@@ -313,10 +313,11 @@ public class DdApi implements ApiStrategy, InitializingBean {
      * 查询字典类型
      *
      * @param keywords 关键字
+     * @param dataType
      * @return
      */
     @Override
-    public List<DictTypeDto> queryDictTypeList(String keywords) {
+    public List<DictTypeDto> queryDictTypeList(String keywords, String dataType) {
         return Collections.emptyList();
     }
 

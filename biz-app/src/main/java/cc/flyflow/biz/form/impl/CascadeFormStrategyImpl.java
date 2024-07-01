@@ -1,5 +1,6 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.biz.utils.FormUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.form.FormStrategy;
@@ -213,5 +214,19 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
         }
         CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
         return CollUtil.isEmpty(areaFormValue.getValue());
+    }
+
+    /**
+     * 处理选项
+     *
+     * @param formItemVO
+     * @param processParamMap
+     * @param flowId
+     * @param processInstanceId
+     */
+    @Override
+    public void handleSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId, String processInstanceId) {
+        FormUtil.handSelectOptions(formItemVO, processParamMap, flowId, processInstanceId);
+
     }
 }

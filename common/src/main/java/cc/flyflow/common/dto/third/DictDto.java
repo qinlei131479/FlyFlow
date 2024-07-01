@@ -26,6 +26,11 @@ public class DictDto {
      */
     @Schema(description = "字典项值")
     private String value;
+    /**
+     * 上级字典
+     */
+    @Schema(description = "上级字典")
+    private String parentValue;
 
     /**
      * 排序

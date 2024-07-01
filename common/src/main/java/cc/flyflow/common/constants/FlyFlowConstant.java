@@ -241,6 +241,8 @@ public class FlyFlowConstant {
         public static final String DEFAULT_TENANT_ID = "-1";
         //菜单根据节点id
         public static final String MENU_ROOT_ID = "0";
+        //字典的树形跟节点id
+        public static final String DICT_TREE_ROOT_ID = "0";
 
     }
 

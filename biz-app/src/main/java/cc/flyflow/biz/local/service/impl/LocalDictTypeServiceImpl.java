@@ -45,16 +45,13 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
         // 查询参数
         String keywords = queryParams.getKeywords();
 
-        List<DictType> list = this.lambdaQuery().like(StrUtil.isNotBlank(keywords), DictType::getName, keywords)
-                .or()
-                .like(StrUtil.isNotBlank(keywords), DictType::getCode, keywords)
-                .select(
-                        DictType::getId,
-                        DictType::getName,
-                        DictType::getCode,
-                        DictType::getStatus,
-                        DictType::getRemark
-                )
+        List<DictType> list = this.lambdaQuery()
+                .eq(StrUtil.isNotBlank(queryParams.getDataType()),DictType::getDataType,queryParams.getDataType())
+                .and((StrUtil.isNotBlank(keywords)),w-> w.like(StrUtil.isNotBlank(keywords), DictType::getName, keywords)
+                        .or()
+                        .like(StrUtil.isNotBlank(keywords), DictType::getCode, keywords))
+
+
                 .list();
 
 
@@ -72,13 +69,7 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
         // 获取entity
         DictType entity = this.getOne(new LambdaQueryWrapper<DictType>()
                 .eq(DictType::getCode, code)
-                .select(
-                        DictType::getId,
-                        DictType::getName,
-                        DictType::getCode,
-                        DictType::getStatus,
-                        DictType::getRemark
-                ));
+              );
         if (entity == null) {
             return R.fail("字典类型不存在");
         }

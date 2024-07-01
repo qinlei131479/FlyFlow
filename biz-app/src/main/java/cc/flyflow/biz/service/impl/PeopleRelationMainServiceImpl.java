@@ -3,6 +3,7 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.entity.PeopleRelationMain;
 import cc.flyflow.biz.mapper.PeopleRelationMainMapper;
 import cc.flyflow.biz.service.IPeopleRelationMainService;
+import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.R;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +19,7 @@ import java.util.List;
  */
 @Service
 @Slf4j
-public class PeopleRelationMainServiceImpl extends ServiceImpl<PeopleRelationMainMapper, PeopleRelationMain> implements IPeopleRelationMainService {
+public class PeopleRelationMainServiceImpl extends ServiceImpl<PeopleRelationMainMapper, PeopleRelationMain> implements IPeopleRelationMainService, ITenantClearService {
     /**
      * 查询列表
      *
@@ -29,5 +30,13 @@ public class PeopleRelationMainServiceImpl extends ServiceImpl<PeopleRelationMai
     public R<List<PeopleRelationMain>> queryList(String bizCode) {
         List<PeopleRelationMain> list = this.lambdaQuery().eq(PeopleRelationMain::getBizCode, bizCode).list();
         return R.success(list);
+    }
+
+    /**
+     * 清理租户数据
+     */
+    @Override
+    public void clearTenant() {
+        this.lambdaUpdate().remove();
     }
 }
