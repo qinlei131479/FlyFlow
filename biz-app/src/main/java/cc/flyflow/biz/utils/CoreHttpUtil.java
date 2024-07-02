@@ -92,12 +92,17 @@ public class CoreHttpUtil {
      *
      * @param nodeId
      * @param processInstanceId
+     * @param executionId
+     * @param parentExecutionId
      * @return
      */
-    public static R<List<TaskDto>> queryTaskAssignee(String nodeId, String processInstanceId) {
+    public static R<List<TaskDto>> queryTaskAssignee(String nodeId, String processInstanceId,String executionId,
+                                                     String parentExecutionId) {
         TaskParamDto variableQueryParamDto = new TaskParamDto();
         variableQueryParamDto.setNodeId(nodeId);
         variableQueryParamDto.setProcessInstanceId(processInstanceId);
+        variableQueryParamDto.setExecutionId(executionId);
+        variableQueryParamDto.setParentExecutionId(parentExecutionId);
 
         ITaskService service = SpringUtil.getBean(ITaskService.class);
        return service.queryTaskAssignee(variableQueryParamDto);

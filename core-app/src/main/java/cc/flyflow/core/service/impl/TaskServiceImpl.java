@@ -157,8 +157,7 @@ public class TaskServiceImpl implements ITaskService {
 //        taskService.setDueDate(taskParamDto.getTaskId(),DateUtil.offsetMillisecond(new Date(),20));
 
 
-
-        taskService.claim(taskParamDto.getTaskId(),taskParamDto.getUserId());
+        taskService.claim(taskParamDto.getTaskId(), taskParamDto.getUserId());
 
         return R.success();
     }
@@ -756,7 +755,7 @@ public class TaskServiceImpl implements ITaskService {
                 .active()
                 .taskDefinitionKey(historicTaskInstance.getTaskDefinitionKey())
                 .count();
-        if(count<=0){
+        if (count <= 0) {
             return R.fail("当前节点下没有进行中的任务了，不能撤回");
         }
 
@@ -777,7 +776,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //删除评论
-        taskService.deleteComments(taskId,processInstanceId);
+        taskService.deleteComments(taskId, processInstanceId);
 
         return R.success();
     }
@@ -1262,12 +1261,31 @@ public class TaskServiceImpl implements ITaskService {
         if (StrUtil.isNotBlank(taskParamDto.getNodeId())) {
             taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getNodeId());
         }
-        List<Task> list =
-                taskQuery.processInstanceId(taskParamDto.getProcessInstanceId()).list();
+        if (StrUtil.isNotBlank(taskParamDto.getExecutionId())) {
+            taskQuery = taskQuery.executionId(taskParamDto.getExecutionId());
+        }
+        List<Task> list = taskQuery.processInstanceId(taskParamDto.getProcessInstanceId()).list();
 
+        String parentExecutionId = taskParamDto.getParentExecutionId();
+
+        List<String> executionIdList = null;
+        //查询下级的执行id集合
+        if (StrUtil.isNotBlank(parentExecutionId)) {
+            executionIdList = ExecutionUtil.getChildExecutionIdList(parentExecutionId);
+            if (CollUtil.isEmpty(executionIdList)) {
+                return R.success(new ArrayList<>());
+            }
+        }
 
         List<TaskDto> taskDtoList = new ArrayList<>();
         for (Task task : list) {
+
+            if(CollUtil.isNotEmpty(executionIdList)){
+                if(!executionIdList.contains(task.getExecutionId())){
+                    continue;
+                }
+            }
+
             TaskDto taskDto = new TaskDto();
             taskDto.setAssign(task.getAssignee());
             taskDto.setExecutionId(task.getExecutionId());

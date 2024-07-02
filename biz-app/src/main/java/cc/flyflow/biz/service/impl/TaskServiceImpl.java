@@ -557,7 +557,8 @@ public class TaskServiceImpl implements ITaskService {
                     .orderByDesc(ProcessInstanceAssignUserRecord::getCreateTime).list().get(0);
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
-                    processInstanceAssignUserRecord.getProcessInstanceId());
+                    processInstanceAssignUserRecord.getProcessInstanceId(), null,
+                    processInstanceAssignUserRecord.getParentExecutionId());
             if (!listR.isOk()) {
                 return R.fail(listR.getMsg());
             }
@@ -632,7 +633,7 @@ public class TaskServiceImpl implements ITaskService {
 
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
-                    processInstanceAssignUserRecord.getProcessInstanceId());
+                    processInstanceAssignUserRecord.getProcessInstanceId(), null, processInstanceAssignUserRecord.getParentExecutionId());
             if (!listR.isOk()) {
                 return R.fail(listR.getMsg());
             }
@@ -661,7 +662,7 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail(StrUtil.format("用户：{}的任务非进行中，不能减签", CollUtil.join(userNameList, ",")));
             }
 
-            List<String> executionIdList = collect.stream().map(w -> w.getExecutionId()).collect(Collectors.toList());
+            List<String> executionIdList = collect.stream().map(TaskDto::getExecutionId).collect(Collectors.toList());
 
             taskParamDto.setTargetExecutionIdList(executionIdList);
         }

@@ -854,7 +854,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set("审批记录(含处理人UserID)", operDesc);
 
         if (endTime == null) {
-            List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, processInstanceId).getData();
+            List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, processInstanceId, null, null).getData();
             Set<String> userIdSet = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
             List<String> userNameList = new ArrayList<>();
 
@@ -955,7 +955,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Transactional
     @Override
     public R urgeProcessInstance(TaskParamDto taskParamDto) {
-        List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskParamDto.getProcessInstanceId()).getData();
+        List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskParamDto.getProcessInstanceId(), null, null).getData();
         if (taskDtoList.isEmpty()) {
             return R.fail("暂无待审批任务需要催办");
         }
@@ -1007,7 +1007,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R queryTaskListInProgress(String processInstanceId) {
 
-        R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(null, processInstanceId);
+        R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(null, processInstanceId, null, null);
         if (!listR.isOk()) {
             return listR;
         }

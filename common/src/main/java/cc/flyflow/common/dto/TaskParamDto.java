@@ -157,6 +157,10 @@ public class TaskParamDto {
     @Schema(description = "执行id")
     private String executionId;
     /**
+     * 节点层面的执行id
+     */
+    private String parentExecutionId;
+    /**
      * 签名url
      */
 

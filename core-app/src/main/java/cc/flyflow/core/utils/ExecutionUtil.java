@@ -58,4 +58,21 @@ public class ExecutionUtil {
         return collect;
     }
 
+    /**
+     * 获取子级执行id集合
+     * @param executionId
+     * @return
+     */
+    public static List<String> getChildExecutionIdList(String executionId) {
+
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+
+
+        List<Execution> executionList = runtimeService.createExecutionQuery().parentId(executionId).list();
+
+        List<String> collect = executionList.stream().map(Execution::getId).collect(Collectors.toList());
+
+        return collect;
+    }
+
 }

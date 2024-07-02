@@ -609,7 +609,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
             //进行中  查询谁在处理
-            List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
+            List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId(), null, null).getData();
             if (!taskDtoList.isEmpty()) {
                 //正则处理人
                 Set<String> taskAssign =
@@ -712,7 +712,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
 
                     //进行中  查询谁在处理
-                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
+                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId(), null, null).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
                         Set<String> taskAssign =
@@ -833,7 +833,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
                 //进行中  查询谁在处理
-                List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
+                List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId(), null, null).getData();
                 if (!taskDtoList.isEmpty()) {
                     //正则处理人
                     Set<String> taskAssign =
@@ -940,7 +940,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
                     //进行中  查询谁在处理
-                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId()).getData();
+                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId(), null, null).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
                         Set<String> taskAssign = taskDtoList.stream().map(TaskDto::getAssign).collect(Collectors.toSet());
