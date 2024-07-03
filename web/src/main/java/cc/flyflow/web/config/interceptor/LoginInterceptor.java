@@ -114,7 +114,6 @@ public class LoginInterceptor implements WebMvcConfigurer {
                 }).addPathPatterns("/**")
                 .excludePathPatterns(
                         "/login/*",
-                        "/api/login/*",
                         "/remote/*",
                         "/test/*",
                         "/web/*",
@@ -126,10 +125,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         "/js/*",
                         "*.ico",
                         "/error",
-                        "/api/process-instance/notifyMsgEvent",
                         "/process-instance/notifyMsgEvent",
-                        "/api/file/show/*",
-                        "/api/file/show/*/*",
                         "/file/show/*/*",
                         "/file/show/*",
                         "/koTime",

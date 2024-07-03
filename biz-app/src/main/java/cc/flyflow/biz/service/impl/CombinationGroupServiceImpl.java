@@ -483,6 +483,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @param uniqueId 流程唯一id
      * @return
      */
+    @Transactional
     @Override
     public R clear(String uniqueId) {
 
@@ -509,10 +510,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         List<String> processIdList = processList.stream().map(Process::getId).collect(Collectors.toList());
 
 
-        Map<String, IProcessClearService> serviceMap = SpringUtil.getBeansOfType(IProcessClearService.class);
-        for (Map.Entry<String, IProcessClearService> entry : serviceMap.entrySet()) {
-            entry.getValue().clearProcess(uniqueId, flowIdList, processIdList, tenantId);
-        }
 
         String userId = UserUtil.getCurrentUserId();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
@@ -530,6 +527,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         R r = CoreHttpUtil.clearProcess(clearProcessParamDto);
         if (!r.isOk()) {
             throw new RuntimeException("清理流程失败");
+        }
+        Map<String, IProcessClearService> serviceMap = SpringUtil.getBeansOfType(IProcessClearService.class);
+        for (Map.Entry<String, IProcessClearService> entry : serviceMap.entrySet()) {
+            entry.getValue().clearProcess(uniqueId, flowIdList, processIdList, tenantId);
         }
 
         return R.success();
