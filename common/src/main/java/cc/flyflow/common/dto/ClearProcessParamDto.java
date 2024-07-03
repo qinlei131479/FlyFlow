@@ -20,6 +20,10 @@ public class ClearProcessParamDto {
     @Schema(description = "流程id集合")
     private List<String> flowIdList;
     /**
+     * 流程实例id集合
+     */
+    private List<String> processInstanceIdList;
+    /**
      * 用户id
      */
 

@@ -3,6 +3,7 @@ package cc.flyflow.core.service.impl;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.service.core.IProcessInstanceService;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.collection.CollUtil;
 import org.flowable.engine.HistoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
@@ -48,13 +49,19 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
         List<String> processInstanceIdList = processInstanceParamDto.getProcessInstanceIdList();
-        for (String processInstanceId : processInstanceIdList) {
-            if (runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count() > 0) {
-                runtimeService.deleteProcessInstance(processInstanceId, processInstanceParamDto.getReason());
-            }
+//        for (String processInstanceId : processInstanceIdList) {
+//            if (runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count() > 0) {
+//                runtimeService.deleteProcessInstance(processInstanceId, processInstanceParamDto.getReason());
+//            }
+//        }
+
+        //批量删除
+        if(CollUtil.isNotEmpty(processInstanceIdList)) {
+            //删除进行中的数据
+            runtimeService.bulkDeleteProcessInstances(processInstanceIdList, processInstanceParamDto.getReason());
+//            //删除历史数据
+//            historyService.bulkDeleteHistoricProcessInstances(processInstanceIdList);
         }
-
-
         return R.success();
     }
 

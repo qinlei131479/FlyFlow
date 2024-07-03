@@ -25,6 +25,7 @@ import org.flowable.engine.*;
 import org.flowable.engine.impl.cmd.AbstractCustomSqlExecution;
 import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
+import org.flowable.engine.runtime.ProcessInstanceQuery;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.task.api.history.HistoricTaskInstance;
@@ -188,28 +189,42 @@ public class FlowServiceImpl implements IFlowService {
     public R clearProcess(ClearProcessParamDto clearProcessParamDto) {
         String tenantId = TenantUtil.get();
         List<String> flowIdList = clearProcessParamDto.getFlowIdList();
+        List<String> processInstanceIdList = clearProcessParamDto.getProcessInstanceIdList();
+
+
         String userName = clearProcessParamDto.getUserName();
         String userId = clearProcessParamDto.getUserId();
 
+        Set<String> processInstanceIdSet =new HashSet<>();
+
+        if(CollUtil.isNotEmpty(processInstanceIdList)){
+            processInstanceIdSet.addAll(processInstanceIdList);
+        }
+        if(CollUtil.isNotEmpty(flowIdList)){
+            //查询所有的相关流程实例id
+            ProcessInstanceQuery processInstanceQuery = runtimeService.createProcessInstanceQuery();
+            List<ProcessInstance> processInstanceList = processInstanceQuery
+                    .processDefinitionKeys(CollUtil.newHashSet(flowIdList))
+                    .processInstanceTenantId(tenantId)
+                    .list();
+
+            Set<String> set =
+                    processInstanceList.stream().map(Execution::getProcessInstanceId).collect(Collectors.toSet());
+            processInstanceIdSet.addAll(set);
+        }
+
         //清理流程
-        List<ProcessInstance> processInstanceList = runtimeService.createProcessInstanceQuery()
-                .processDefinitionKeys(CollUtil.newHashSet(flowIdList))
-                .processInstanceTenantId(tenantId)
-                .list();
-        if (CollUtil.isNotEmpty(processInstanceList)) {
-            Set<String> processInstanceIdSet = processInstanceList.stream().map(Execution::getProcessInstanceId).collect(Collectors.toSet());
+
+        if (CollUtil.isNotEmpty(processInstanceIdSet)) {
+
+            //清理已存在流程
             runtimeService.bulkDeleteProcessInstances(processInstanceIdSet, StrUtil.format("[{}]({})清理流程",userName,
                     userId));
+            //清理历史流程
+            historyService.bulkDeleteHistoricProcessInstances(processInstanceIdSet);
+            //清理任务节点等
+            historyService.deleteTaskAndActivityDataOfRemovedHistoricProcessInstances();
         }
-        //清理历史流程
-        historyService.createHistoricProcessInstanceQuery()
-                .processDefinitionKeyIn(flowIdList)
-                .processInstanceTenantId(tenantId)
-                .list()
-                .forEach(w -> {
-                    historyService.deleteHistoricProcessInstance(w.getId());
-                });
-
 
         return R.success();
     }

@@ -10,6 +10,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -158,17 +159,19 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     /**
      * 清理数据
      *
-     * @param uniqueId      流程唯一id
-     * @param flowIdList    process表 流程id集合
-     * @param processIdList process表的注解id集合
-     * @param tenantId      租户id
+     * @param uniqueId              流程唯一id
+     * @param flowIdList            process表 流程id集合
+     * @param processIdList         process表的注解id集合
+     * @param tenantId              租户id
+     * @param processInstanceIdList
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
 
         this.lambdaUpdate()
-                .in(Message::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(flowIdList),Message::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(processInstanceIdList),Message::getProcessInstanceId, processInstanceIdList)
                 .eq(Message::getTenantId, tenantId)
                 .remove();
 

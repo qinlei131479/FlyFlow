@@ -4,6 +4,7 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceRecordMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
+import cn.hutool.core.collection.CollUtil;
 import com.github.yulichang.base.MPJBaseServiceImpl;
 import org.springframework.stereotype.Service;
 
@@ -33,19 +34,21 @@ public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<Process
     /**
      * 清理数据
      *
-     * @param uniqueId      流程唯一id
-     * @param flowIdList    process表 流程id集合
-     * @param processIdList process表的注解id集合
-     * @param tenantId      租户id
+     * @param uniqueId              流程唯一id
+     * @param flowIdList            process表 流程id集合
+     * @param processIdList         process表的注解id集合
+     * @param tenantId              租户id
+     * @param processInstanceIdList
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
 
 
 
         this.lambdaUpdate()
-                .in(ProcessInstanceRecord::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceRecord::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceRecord::getProcessInstanceId, processInstanceIdList)
                 .eq(ProcessInstanceRecord::getTenantId, tenantId)
                 .remove();
     }

@@ -23,13 +23,14 @@ public class ProcessSubProcessServiceImpl extends ServiceImpl<ProcessSubProcessM
     /**
      * 清理数据
      *
-     * @param uniqueId      流程唯一id
-     * @param flowIdList    process表 流程id集合
-     * @param processIdList process表的注解id集合
-     * @param tenantId      租户id
+     * @param uniqueId              流程唯一id
+     * @param flowIdList            process表 流程id集合
+     * @param processIdList         process表的注解id集合
+     * @param tenantId              租户id
+     * @param processInstanceIdList
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
 
         this.lambdaUpdate()

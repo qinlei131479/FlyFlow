@@ -13,6 +13,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -235,16 +236,18 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     /**
      * 清理数据
      *
-     * @param uniqueId      流程唯一id
-     * @param flowIdList    process表 流程id集合
-     * @param processIdList process表的注解id集合
-     * @param tenantId      租户id
+     * @param uniqueId              流程唯一id
+     * @param flowIdList            process表 流程id集合
+     * @param processIdList         process表的注解id集合
+     * @param tenantId              租户id
+     * @param processInstanceIdList
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
         this.lambdaUpdate()
-                .in(ProcessInstanceNodeRecord::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceNodeRecord::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceIdList)
                 .eq(ProcessInstanceNodeRecord::getTenantId, tenantId)
                 .remove();
     }

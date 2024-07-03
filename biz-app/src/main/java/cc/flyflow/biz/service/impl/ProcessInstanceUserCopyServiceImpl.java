@@ -113,17 +113,19 @@ public class ProcessInstanceUserCopyServiceImpl extends MPJBaseServiceImpl<Proce
     /**
      * 清理数据
      *
-     * @param uniqueId      流程唯一id
-     * @param flowIdList    process表 流程id集合
-     * @param processIdList process表的注解id集合
-     * @param tenantId      租户id
+     * @param uniqueId              流程唯一id
+     * @param flowIdList            process表 流程id集合
+     * @param processIdList         process表的注解id集合
+     * @param tenantId              租户id
+     * @param processInstanceIdList
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
 
         this.lambdaUpdate()
-                .in(ProcessInstanceUserCopy::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceUserCopy::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceUserCopy::getProcessInstanceId, processInstanceIdList)
                 .eq(ProcessInstanceUserCopy::getTenantId, tenantId)
                 .remove();
 

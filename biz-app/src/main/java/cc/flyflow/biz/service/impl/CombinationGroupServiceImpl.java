@@ -512,7 +512,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
         String userId = UserUtil.getCurrentUserId();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, tenantId);
         //删除报表
        // DbUtil.dropTable(uniqueId);
 
@@ -530,7 +530,44 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
         Map<String, IProcessClearService> serviceMap = SpringUtil.getBeansOfType(IProcessClearService.class);
         for (Map.Entry<String, IProcessClearService> entry : serviceMap.entrySet()) {
-            entry.getValue().clearProcess(uniqueId, flowIdList, processIdList, tenantId);
+            entry.getValue().clearProcess(uniqueId, flowIdList, processIdList, tenantId, null);
+        }
+
+        return R.success();
+    }
+
+    /**
+     * 删除流程实例
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Transactional
+    @Override
+    public R deleteProcessInstance(String processInstanceId) {
+        String tenantId = TenantUtil.get();
+
+
+
+        String userId = UserUtil.getCurrentUserId();
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, tenantId);
+
+
+        //清理flowable
+        ClearProcessParamDto clearProcessParamDto = new ClearProcessParamDto();
+        clearProcessParamDto.setFlowIdList(null);
+        clearProcessParamDto.setUserId(userId);
+        clearProcessParamDto.setUserName(userDto.getName());
+        clearProcessParamDto.setProcessInstanceIdList(CollUtil.newArrayList(processInstanceId));
+
+
+        R r = CoreHttpUtil.clearProcess(clearProcessParamDto);
+        if (!r.isOk()) {
+            throw new RuntimeException("清理流程失败");
+        }
+        Map<String, IProcessClearService> serviceMap = SpringUtil.getBeansOfType(IProcessClearService.class);
+        for (Map.Entry<String, IProcessClearService> entry : serviceMap.entrySet()) {
+            entry.getValue().clearProcess(null, null, null, tenantId, CollUtil.newArrayList(processInstanceId));
         }
 
         return R.success();
@@ -669,7 +706,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
 
 
-        Set<String> processInstanceIdSet = records.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
+        Set<String> processInstanceIdSet = records.stream().map(TaskDto::getProcessInstanceId).collect(Collectors.toSet());
 
         //流程实例记录
         List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.lambdaQuery().in(ProcessInstanceRecord::getProcessInstanceId,
@@ -677,7 +714,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         //发起人
         Set<String> startUserIdSet =
-                processInstanceRecordList.stream().map(w -> w.getUserId()).collect(Collectors.toSet());
+                processInstanceRecordList.stream().map(ProcessInstanceRecord::getUserId).collect(Collectors.toSet());
 
         List<UserDto> startUserList = new ArrayList<>();
         {
@@ -685,7 +722,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             startUserList.addAll(stringUserDtoMap.values());
         }
         //流程配置
-        Set<String> flowIdSet = processInstanceRecordList.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
+        Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
         List<Process> processList = processService.lambdaQuery().in(Process::getFlowId, flowIdSet).list();
 
         for (TaskDto record : records) {

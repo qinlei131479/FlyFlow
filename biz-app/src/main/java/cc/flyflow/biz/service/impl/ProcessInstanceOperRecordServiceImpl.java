@@ -1,6 +1,7 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.common.constants.IBaseEnum;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -166,16 +167,18 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
     /**
      * 清理数据
      *
-     * @param uniqueId      流程唯一id
-     * @param flowIdList    process表 流程id集合
-     * @param processIdList process表的注解id集合
-     * @param tenantId      租户id
+     * @param uniqueId              流程唯一id
+     * @param flowIdList            process表 流程id集合
+     * @param processIdList         process表的注解id集合
+     * @param tenantId              租户id
+     * @param processInstanceIdList
      */
     @Override
-    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId) {
+    public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
         this.lambdaUpdate()
-                .in(ProcessInstanceOperRecord::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceOperRecord::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceOperRecord::getProcessInstanceId, processInstanceIdList)
                 .eq(ProcessInstanceOperRecord::getTenantId, tenantId)
                 .remove();
     }

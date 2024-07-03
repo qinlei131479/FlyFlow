@@ -115,6 +115,17 @@ public class CombinationGroupController {
     }
 
     /**
+     * 删除流程实例
+     * @param processInstanceId
+     * @return
+     */
+    @SaCheckPermission({"flow:deleteProcessInstance"})
+    @DeleteMapping("deleteProcessInstance/{processInstanceId}")
+    public R deleteProcessInstance(@PathVariable String processInstanceId) {
+        return combinationGroupService.deleteProcessInstance(processInstanceId);
+    }
+
+    /**
      * 查询当前登录用户的待办任务
      *
      * @param pageVO

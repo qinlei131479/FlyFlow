@@ -74,6 +74,13 @@ public interface ICombinationGroupService {
     R clear(String uniqueId);
 
     /**
+     * 删除流程实例
+     * @param processInstanceId
+     * @return
+     */
+    R deleteProcessInstance(String processInstanceId);
+
+    /**
      * 查询当前登录用户的待办任务
      *
      * @param pageVO
