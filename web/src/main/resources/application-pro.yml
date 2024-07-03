@@ -33,3 +33,11 @@ api:
   ori: local
 
 
+
+## 是否每个用户都是所有的权限
+role:
+  allPermission: false
+#  被禁用的权限
+  disablePermission:
+    - sys:user:delete
+    - sys:user:reset_pwd

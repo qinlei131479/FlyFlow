@@ -4,6 +4,7 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.service.IUserBizService;
 import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.biz.vo.third.UserDtoExtension;
 import cc.flyflow.common.constants.FlyFlowConstant;
@@ -14,7 +15,6 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -39,8 +39,8 @@ public class UserBizServiceImpl implements IUserBizService {
     private IMenuService menuService;
 
 
-    @Value("${role.allPermission}")
-    private Boolean allPermission;
+    @Resource
+    private RolePermissionConfigVO rolePermissionConfigVO;
 
 
     /**
@@ -84,7 +84,7 @@ public class UserBizServiceImpl implements IUserBizService {
         UserDtoExtension userDtoExtension = BeanUtil.copyProperties(user, UserDtoExtension.class);
 
         Set<String> roleKeySet = null;
-        if (allPermission) {
+        if (rolePermissionConfigVO.getAllPermission()) {
 //            List<RoleDto> roleDtos = ApiStrategyFactory.getStrategy().loadAllRole();
             roleKeySet = CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE);
         } else {
@@ -95,7 +95,12 @@ public class UserBizServiceImpl implements IUserBizService {
 
         userDtoExtension.setRoles(roleKeySet);
         if (CollUtil.isNotEmpty(roleKeySet)) {
-            userDtoExtension.setPerms(menuService.listRolePerms(roleKeySet).getData());
+            Set<String> data = menuService.listRolePerms(roleKeySet).getData();
+            List<String> disablePermission = rolePermissionConfigVO.getDisablePermission();
+            if(CollUtil.isNotEmpty(disablePermission)){
+                data.removeAll(disablePermission);
+            }
+            userDtoExtension.setPerms(data);
 
         } else {
             userDtoExtension.setPerms(new HashSet<>());
