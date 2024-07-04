@@ -22,6 +22,7 @@ import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.common.engine.impl.cmd.CustomSqlExecution;
 import org.flowable.common.engine.impl.identity.Authentication;
 import org.flowable.engine.*;
+import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.impl.cmd.AbstractCustomSqlExecution;
 import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
@@ -187,32 +188,46 @@ public class FlowServiceImpl implements IFlowService {
     @Transactional
     @Override
     public R clearProcess(ClearProcessParamDto clearProcessParamDto) {
+
+        log.info("清理流程数据参数:{}",JsonUtil.toJSONString(clearProcessParamDto));
+
         String tenantId = TenantUtil.get();
         List<String> flowIdList = clearProcessParamDto.getFlowIdList();
-        List<String> processInstanceIdList = clearProcessParamDto.getProcessInstanceIdList();
 
 
         String userName = clearProcessParamDto.getUserName();
         String userId = clearProcessParamDto.getUserId();
 
         Set<String> processInstanceIdSet =new HashSet<>();
+        Set<String> hisProcessInstanceIdSet =new HashSet<>();
 
-        if(CollUtil.isNotEmpty(processInstanceIdList)){
-            processInstanceIdSet.addAll(processInstanceIdList);
-        }
+
         if(CollUtil.isNotEmpty(flowIdList)){
             //查询所有的相关流程实例id
-            ProcessInstanceQuery processInstanceQuery = runtimeService.createProcessInstanceQuery();
-            List<ProcessInstance> processInstanceList = processInstanceQuery
-                    .processDefinitionKeys(CollUtil.newHashSet(flowIdList))
-                    .processInstanceTenantId(tenantId)
-                    .list();
+            {
+                ProcessInstanceQuery processInstanceQuery = runtimeService.createProcessInstanceQuery();
+                List<ProcessInstance> processInstanceList = processInstanceQuery
+                        .processDefinitionKeys(CollUtil.newHashSet(flowIdList))
+                        .processInstanceTenantId(tenantId)
+                        .list();
 
-            Set<String> set =
-                    processInstanceList.stream().map(Execution::getProcessInstanceId).collect(Collectors.toSet());
-            processInstanceIdSet.addAll(set);
+                Set<String> set =
+                        processInstanceList.stream().map(Execution::getProcessInstanceId).collect(Collectors.toSet());
+                processInstanceIdSet.addAll(set);
+            }
+            {
+                //已结束的流程
+                List<HistoricProcessInstance> historicProcessInstanceList = historyService.createHistoricProcessInstanceQuery()
+                        .processInstanceTenantId(tenantId)
+                        .processDefinitionKeyIn(flowIdList)
+                        .list();
+                Set<String> set =
+                        historicProcessInstanceList.stream().map(HistoricProcessInstance::getId).collect(Collectors.toSet());
+                hisProcessInstanceIdSet.addAll(set);
+            }
         }
 
+        log.info("要删除的流程实例id集合：{}  {}",JsonUtil.toJSONString(processInstanceIdSet),JsonUtil.toJSONString(hisProcessInstanceIdSet));
         //清理流程
 
         if (CollUtil.isNotEmpty(processInstanceIdSet)) {
@@ -220,10 +235,17 @@ public class FlowServiceImpl implements IFlowService {
             //清理已存在流程
             runtimeService.bulkDeleteProcessInstances(processInstanceIdSet, StrUtil.format("[{}]({})清理流程",userName,
                     userId));
+        }
+        hisProcessInstanceIdSet.addAll(processInstanceIdSet);
+        if (CollUtil.isNotEmpty(hisProcessInstanceIdSet)) {
+
             //清理历史流程
-            historyService.bulkDeleteHistoricProcessInstances(processInstanceIdSet);
+            historyService.bulkDeleteHistoricProcessInstances(hisProcessInstanceIdSet);
             //清理任务节点等
             historyService.deleteTaskAndActivityDataOfRemovedHistoricProcessInstances();
+
+            historyService.deleteRelatedDataOfRemovedHistoricProcessInstances();
+
         }
 
         return R.success();

@@ -389,9 +389,15 @@ public class FlowableUtils {
             }
         });
         if(f.isEmpty()){
-            log.info("获取流程唯一id异常： nodeId:{} flowId:{} processInstanceId:{} redisKey:{} redisValue:{}",nodeId,flowId,
+            log.info("获取redis 流程唯一id异常： nodeId:{} flowId:{} processInstanceId:{} redisKey:{} redisValue:{}",nodeId,
+                    flowId,
                     processInstanceId,redisKey,JsonUtil.toJSONString(set));
-            throw new BusinessException(StrUtil.format("获取流程唯一id异常"));
+
+            String dbFlowUniqueId = getDbFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
+            if(StrUtil.isBlank(dbFlowUniqueId)){
+                throw new BusinessException(StrUtil.format("获取流程唯一id异常"));
+            }
+            return dbFlowUniqueId;
         }
         return f.get(0).getFlowUniqueId();
     }
