@@ -14,6 +14,7 @@ public enum NodeTypeEnum implements IBaseEnum<Integer> {
 
     APPROVAL( "审批节点",1,false),
     SIGN_CONTRACT( "签署合同",12,false),
+    ASYNC_SUB_PROCESS( "异步子流程",16,false),
     EDIT_DATA( "编辑数据",13,false),
     DEL_DATA( "删除数据",14,false),
     CLAIM( "抢单",15,false),

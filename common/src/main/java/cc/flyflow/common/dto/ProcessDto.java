@@ -20,11 +20,16 @@ public class ProcessDto {
 
     @Schema(description = "设置项")
     private String settings;
+    /**
+     * 流程组id
+     */
+    @Schema(description = "流程组id")
+    private String groupId;
 
     /**
      * 表单设置内容
      */
 
-    @Schema(description = "表单设置内容", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "表单设置内容")
     private String formItems;
 }

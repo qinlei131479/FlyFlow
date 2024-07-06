@@ -153,6 +153,10 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                 String superExecutionId = execution.getParent().getSuperExecutionId();
                 String parentExecutionId = ExecutionUtil.getParentExecutionId(superExecutionId);
                 processInstanceRecordParamDto.setParentProcessNodeExecutionId(parentExecutionId);
+            }else if(MapUtil.getBool(variables, IS_ASYNC_SUB_PROCESS,false)){
+                //异步子流程
+                processInstanceRecordParamDto.setParentProcessNodeExecutionId(MapUtil.getStr(variables,
+                        PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID));
             }
             BizHttpUtil.processStartEvent(processInstanceRecordParamDto, tenantId);
         }

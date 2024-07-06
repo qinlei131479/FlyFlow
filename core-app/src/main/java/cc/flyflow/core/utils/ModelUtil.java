@@ -359,6 +359,13 @@ public class ModelUtil {
 
             flowElementList.add(buildCCNode(node));
         }
+
+        //异步子流程
+        if (node.getType() == NodeTypeEnum.ASYNC_SUB_PROCESS.getValue().intValue()) {
+
+
+            flowElementList.add(buildAsyncSubProcess(node));
+        }
         //触发器
         if (node.getType() == NodeTypeEnum.TRIGGER.getValue().intValue()) {
 
@@ -1049,6 +1056,31 @@ public class ModelUtil {
         serviceTask.setAsynchronous(false);
         serviceTask.setImplementationType("class");
         serviceTask.setImplementation(CopyServiceTask.class.getCanonicalName());
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
+
+        return serviceTask;
+    }
+
+    /**
+     * 构建异步子流程
+     * @param node
+     * @return
+     */
+    private static FlowElement buildAsyncSubProcess(Node node) {
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(node.getId());
+        serviceTask.setName(node.getNodeName());
+        //是否异步执行 默认同步  同步的好处就是 后面错了 能回滚
+        serviceTask.setAsynchronous(false);
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(AsyncSubProcessServiceTask.class.getCanonicalName());
         serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                 CollUtil.newArrayList(
                         FlowableUtils.generateFlowNodeIdExtension(node.getId()),

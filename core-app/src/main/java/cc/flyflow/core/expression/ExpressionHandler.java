@@ -526,7 +526,7 @@ public class ExpressionHandler {
     public boolean skipRootNode(DelegateExecution execution) {
 
         Map<String, Object> variables = execution.getVariables(CollUtil.newArrayList(SUB_PROCESS_STARTER_NODE,
-                REJECT_TO_STARTER_NODE, SUB_PROCESS_AUTO_SKIP_ROOT_NODE));
+                REJECT_TO_STARTER_NODE, SUB_PROCESS_AUTO_SKIP_ROOT_NODE,IS_ASYNC_SUB_PROCESS));
 
         log.info("是否跳过发起人节点参数：{}  {}", execution.getProcessInstanceId(), JsonUtil.toJSONString(variables));
 
@@ -536,10 +536,14 @@ public class ExpressionHandler {
             //不跳过
             return false;
         }
-        //发起人节点
+
+        //是否是异步子流程
+        Boolean isAsyncSubProcess = MapUtil.getBool(variables, IS_ASYNC_SUB_PROCESS, false);
+
+        //是否是子流程节点
         Boolean subnode = MapUtil.getBool(variables, SUB_PROCESS_STARTER_NODE, false);
-        if (!subnode) {
-            //非子流程
+        if (!subnode && !isAsyncSubProcess) {
+            //非子流程也不是异步子流程
             return true;
         }
 

@@ -251,6 +251,13 @@ public class FlyFlowConstant {
      */
     public static class VariableKey {
 
+        //是否是异步子流程
+        public static final String IS_ASYNC_SUB_PROCESS="isAsyncSubProcess";
+        //上级流程实例id
+        public static final String PARENT_PROCESS_INSTANCE_ID="parentProcessInstanceId";
+        //上级流程实例执行id
+        public static final String PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID="parentProcessInstanceNodeExecutionId";
+
         //审批人由其他节点指定
         public static final String OTHER_NODE_SELECT_KEY="{}_assignee_select";
 

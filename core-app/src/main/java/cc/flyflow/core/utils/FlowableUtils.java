@@ -208,6 +208,20 @@ public class FlowableUtils {
      * @return
      */
     public static String getStartUserId(DelegateExecution execution) {
+
+        NodeUser rootUser = getStartUser(execution);
+        if (rootUser == null) {
+            return null;
+        }
+        return rootUser.getId();
+    }
+    /**
+     * 获取发起人用户
+     *
+     * @param execution 执行实例
+     * @return
+     */
+    public static NodeUser getStartUser(DelegateExecution execution) {
         Object rootUserObj = execution.getVariable(STARTER_USER);
         if (rootUserObj == null) {
             return null;
@@ -218,7 +232,7 @@ public class FlowableUtils {
             throw new BusinessException("当前流程未设置发起人");
         }
         NodeUser rootUser = nodeUserList.get(0);
-        return rootUser.getId();
+        return rootUser;
     }
 
 
