@@ -978,9 +978,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             messageDto.setReaded(false);
             messageDto.setUserId(taskDto.getAssign());
             messageDto.setBizUniqueId(taskDto.getTaskId());
-            messageDto.setContent(StrUtil.format("[{}]提醒您审批他的[{}]:{}", userDto.getName(), processInstanceRecord.getName(),
-                    taskParamDto.getApproveDesc()));
-            messageDto.setTitle("催办任务");
+//            messageDto.setContent(StrUtil.format("[{}]提醒您审批他的[{}]:{}", userDto.getName(), processInstanceRecord.getName(),
+//                    taskParamDto.getApproveDesc()));
+//            messageDto.setTitle("催办任务");
             messageDto.setFlowId(taskDto.getFlowId());
             messageDto.setTenantId(processInstanceRecord.getTenantId());
 
@@ -988,11 +988,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             messageDto.setStartUserName(userDto.getName());
             messageDto.setFlowName(processInstanceRecord.getName());
             messageDto.setGroupName(processInstanceRecord.getGroupName());
+            messageDto.setRemark(taskParamDto.getApproveDesc());
 
 
             messageDto.setProcessInstanceId(taskParamDto.getProcessInstanceId());
 
-            remoteService.saveMessage(messageDto);
+            remoteService.sendMessage(messageDto);
         }
 
         return R.success();

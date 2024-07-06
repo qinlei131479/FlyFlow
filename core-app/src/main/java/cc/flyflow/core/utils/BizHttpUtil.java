@@ -148,16 +148,16 @@ public class BizHttpUtil {
     }
 
     /**
-     * 保存消息
+     * 发送消息
      *
      * @param messageDto
      * @param tenantId
      */
-    public static void saveMessage(MessageDto messageDto, String tenantId) {
+    public static void sendMessage(MessageDto messageDto, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R r = remoteService.saveMessage(messageDto);
+            R r = remoteService.sendMessage(messageDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {

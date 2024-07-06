@@ -7,6 +7,7 @@ import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
+import cc.flyflow.biz.middle.AsyncHanler;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
@@ -36,6 +37,8 @@ import org.anyline.service.AnylineService;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -68,14 +71,15 @@ public class RemoteServiceImpl implements IRemoteService {
     private RedisTemplate redisTemplate;
     @Resource
     private IParamDataService processNodeDataService;
-    @Resource
-    private IMessageService messageService;
 
     @Resource
     private IProcessInstanceExecutionService processInstanceExecutionService;
 
     @Resource
     private IPeopleRelationDetailService peopleRelationDetailService;
+
+    @Resource
+    private AsyncHanler asyncHanler;
 
     /**
      * 查询业务关联表的经办人
@@ -177,50 +181,25 @@ public class RemoteServiceImpl implements IRemoteService {
 
     /**
      * 保存待办任务
-     *
      * @param messageDto
      * @return
      */
     @Override
-    public R saveMessage(MessageDto messageDto) {
+    public R sendMessage(MessageDto messageDto) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
-                .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
-                .eq(ProcessInstanceRecord::getTenantId, messageDto.getTenantId())
-                .one();
-
-
-        String userId = processInstanceRecord.getUserId();
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
-
-        if (StrUtil.equals(MessageTypeEnum.TODO_TASK.getValue(), messageDto.getType())) {
-
-            messageDto.setTitle(StrUtil.format("[{}]提交的“{}”待您处理", userDto.getName(), processInstanceRecord.getName()));
-            messageDto.setContent(StrUtil.format("[{}]提交的任务[{}]需要您来处理，请及时查看", userDto.getName(),
-                    processInstanceRecord.getName()));
-
-
-        }
-
-        if (StrUtil.equals(MessageTypeEnum.EXPIRED_TASK.getValue(), messageDto.getType())) {
-
-            messageDto.setTitle(StrUtil.format("任务超时提醒"));
-            messageDto.setContent(StrUtil.format("[{}]提交给您的的任务[{}]已超时，请及时处理",
-                    userDto.getName(),
-                    processInstanceRecord.getName()));
-
-
+        if(TransactionSynchronizationManager.isActualTransactionActive()){
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                   //事务提交了
+                    asyncHanler.sendMessage(messageDto);
+                }
+            });
+        }else {
+            asyncHanler.sendMessage(messageDto);
         }
 
 
-        messageDto.setStartUserId(userId);
-        messageDto.setStartUserName(userDto.getName());
-        messageDto.setFlowName(processInstanceRecord.getName());
-        messageDto.setGroupName(processInstanceRecord.getGroupName());
-        messageService.saveMessage(messageDto);
-
-
-        ApiStrategyFactory.getStrategy().sendMsg(messageDto);
         return R.success();
     }
 

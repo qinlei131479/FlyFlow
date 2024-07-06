@@ -126,7 +126,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
                 .type(MessageTypeEnum.TODO_TASK.getValue())
                 .readed(false).build();
-        BizHttpUtil.saveMessage(messageDto, tenantId);
+        BizHttpUtil.sendMessage(messageDto, tenantId);
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 

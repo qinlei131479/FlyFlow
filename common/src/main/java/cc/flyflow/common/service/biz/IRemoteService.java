@@ -48,7 +48,7 @@ public interface IRemoteService {
      * @param messageDto
      * @return
      */
-    R saveMessage(MessageDto messageDto);
+    R sendMessage(MessageDto messageDto);
 
     /**
      * 根据角色id集合查询用户id集合

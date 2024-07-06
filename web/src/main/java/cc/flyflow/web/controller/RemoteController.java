@@ -67,9 +67,9 @@ public class RemoteController {
 
 
     @Operation(summary = "保存待办任务", description = "保存待办任务")
-    @PostMapping("saveMessage")
-    public R saveMessage(@RequestBody MessageDto messageDto) {
-        return remoteService.saveMessage(messageDto);
+    @PostMapping("sendMessage")
+    public R sendMessage(@RequestBody MessageDto messageDto) {
+        return remoteService.sendMessage(messageDto);
     }
 
     /**

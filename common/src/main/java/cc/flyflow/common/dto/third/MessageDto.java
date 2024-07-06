@@ -111,5 +111,9 @@ public class MessageDto   implements Serializable {
      */
     @Schema(description = "流程名称")
     private String flowName;
+    /**
+     * 备注
+     */
+    private String remark;
 
 }
