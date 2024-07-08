@@ -780,7 +780,7 @@ public class RemoteServiceImpl implements IRemoteService {
             String formItems = process.getFormItems();
             List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
-            ReportStrategyFactory.getStrategy().saveDataToDb(formItemVOList,entity,process.getUniqueId(),
+            ReportStrategyFactory.saveDataToDb(formItemVOList,entity,process.getUniqueId(),
                     JsonUtil.parseObject(processInstanceRecordParamDto.getFormData(),
                             new JsonUtil.TypeReference<Map<String,Object>>(){})
                     );

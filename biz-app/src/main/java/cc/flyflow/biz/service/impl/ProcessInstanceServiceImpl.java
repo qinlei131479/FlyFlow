@@ -290,7 +290,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
 
-        ReportStrategyFactory.getStrategy().updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
+        ReportStrategyFactory.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
                 process.getUniqueId(),processInstanceParamDto.getParamMap(),processInstanceRecord.getStatus(),
                 processInstanceRecord.getResult(), new Date());
 
@@ -346,7 +346,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
 
-        ReportStrategyFactory.getStrategy().updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
+        ReportStrategyFactory.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
                 process.getUniqueId(),paramMap,processInstanceRecord.getStatus(),
                 processInstanceRecord.getResult(), new Date());
         return R.success();

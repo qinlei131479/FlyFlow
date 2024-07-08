@@ -433,10 +433,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //建立数据库表
         {
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
-                ReportStrategyFactory.getStrategy().updateDbTable(formItemVOS,p.getName(),p.getUniqueId());
+                ReportStrategyFactory.updateDbTable(formItemVOS,p.getName(),p.getUniqueId());
 
             } else {
-                ReportStrategyFactory.getStrategy().createDbTable(formItemVOS,p.getName(),p.getUniqueId());
+                ReportStrategyFactory.createDbTable(formItemVOS,p.getName(),p.getUniqueId());
             }
         }
         return R.success();

@@ -72,7 +72,7 @@ public class ReportServiceImpl implements IReportService {
         Integer pageNum = MapUtil.getInt(param, "pageNum");
         Integer pageSize = MapUtil.getInt(param, "pageSize");
 
-        return ReportStrategyFactory.getStrategy().queryDataList(param, process, pageNum, pageSize);
+        return ReportStrategyFactory.queryDataList(param, process, pageNum, pageSize);
     }
 
 
@@ -350,7 +350,7 @@ public class ReportServiceImpl implements IReportService {
 
         while (true) {
 
-            PageResultDto<Map<String, Object>> pageResultDto = ReportStrategyFactory.getStrategy().queryDataList(param, process,
+            PageResultDto<Map<String, Object>> pageResultDto = ReportStrategyFactory.queryDataList(param, process,
                     page, PAGE_MAX_COUNT).getData();
             List<Map<String, Object>> dataList = pageResultDto.getRecords();
 
