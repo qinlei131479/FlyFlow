@@ -6,7 +6,6 @@ import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.middle.AsyncHanler;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
@@ -32,8 +31,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.anyline.entity.DataRow;
-import org.anyline.service.AnylineService;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,7 +46,7 @@ import java.util.stream.Collectors;
 public class RemoteServiceImpl implements IRemoteService {
 
     @Resource
-    private AnylineService anylineService;
+    private IReportService reportService;
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
     @Resource
@@ -783,11 +780,13 @@ public class RemoteServiceImpl implements IRemoteService {
 
             String formItems = process.getFormItems();
             List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-            DataRow dataRow = FormStrategyFactory.buildInsertSql(formItemVOList, flowId, processInstanceId,
-                    JsonUtil.parseObject(processInstanceRecordParamDto.getFormData()), entity.getTenantId(),
-                    entity.getStatus(), processInstanceRecordParamDto.getUserId());
 
-            anylineService.insert(StrUtil.format("tb_{}", process.getUniqueId()), dataRow);
+            reportService.saveDataToDb(formItemVOList,entity,process.getUniqueId(),
+                    JsonUtil.parseObject(processInstanceRecordParamDto.getFormData(),
+                            new JsonUtil.TypeReference<Map<String,Object>>(){})
+                    );
+
+
         }
 
 

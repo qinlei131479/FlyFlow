@@ -57,6 +57,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Resource
     public IProcessMainService processMainService;
+    @Resource
+    public IReportService reportService;
 
     /**
      * 根据流程唯一标识查询流程列表
@@ -432,10 +434,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //建立数据库表
         {
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
-                DbUtil.addColumn(formItemVOS, p.getUniqueId(), p.getName());
+                reportService.updateDbTable(formItemVOS,p.getName(),p.getUniqueId());
 
             } else {
-                DbUtil.createDbTable(formItemVOS, p.getUniqueId(), p.getName());
+                reportService.createDbTable(formItemVOS,p.getName(),p.getUniqueId());
             }
         }
         return R.success();
