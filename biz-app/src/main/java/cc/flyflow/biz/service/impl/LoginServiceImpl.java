@@ -2,6 +2,7 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.service.ILoginService;
+import cc.flyflow.biz.utils.DdHttpUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.LoginPlatEnum;
@@ -155,9 +156,10 @@ public class LoginServiceImpl implements ILoginService {
     @Override
     public R loginAtDingTalk(String authCode) {
 
-        String userId = ApiStrategyFactory.getStrategy().getUserIdByToken(authCode);
-
-//        String userId = DdHttpUtil.getUserIdByCodeAtMiniApp(authCode).getData();
+        //ddsass
+//        String userId = ApiStrategyFactory.getStrategy().getUserIdByToken(authCode);
+//钉钉企业内部应用
+        String userId = DdHttpUtil.getUserIdByCodeAtMiniApp(authCode).getData();
 
 
         StpUtil.login(userId, LoginPlatEnum.DING_TALK.getValue());

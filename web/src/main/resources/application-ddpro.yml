@@ -12,7 +12,8 @@ spring:
 
 logging:
   config: classpath:logback-dd-pro.xml
-
+dd:
+  url: http://127.0.0.1:26860
 
 
 file:
