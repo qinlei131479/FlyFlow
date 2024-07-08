@@ -41,8 +41,6 @@ import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
-import org.anyline.entity.DataRow;
-import org.anyline.service.AnylineService;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.HashOperations;
@@ -82,7 +80,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     private RedisTemplate redisTemplate;
 
     @Resource
-    private AnylineService anylineService;
+    private IReportService reportService;
     @Resource
     @Lazy
     private IRemoteService remoteService;
@@ -282,22 +280,21 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         String flowId = processInstanceParamDto.getFlowId();
         Process process = processService.getByFlowIdContainDeleted(flowId);
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceParamDto.getProcessInstanceId())
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,
+                        processInstanceParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceRecord::getTenantId, processInstanceParamDto.getTenantId()).one();
 
-        DataRow dataRow = anylineService.query(StrUtil.format("tb_{}", process.getUniqueId()),
-                StrUtil.format("process_instance_id:{}", processInstanceParamDto.getProcessInstanceId()),
-                StrUtil.format("tenant_id:{}", processInstanceParamDto.getTenantId())
-        );
+
 
         //处理报表数据
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-        FormStrategyFactory.buildUpdateSql(formItemVOList,
-                processInstanceParamDto.getParamMap(), processInstanceRecord.getStatus(),
-                processInstanceRecord.getResult(), dataRow, new Date()
-        );
-        anylineService.update(dataRow);
+
+
+        reportService.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
+                process.getUniqueId(),processInstanceParamDto.getParamMap(),processInstanceRecord.getStatus(),
+                processInstanceRecord.getResult(), new Date());
+
         return R.success();
     }
 
@@ -320,11 +317,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Process process = processService.getByFlowIdContainDeleted(flowId);
 
 
-        //查询报表行数据
-        DataRow dataRow = anylineService.query(StrUtil.format("tb_{}", process.getUniqueId()),
-                StrUtil.format("process_instance_id:{}", processInstanceVariableDto.getProcessInstanceId()),
-                StrUtil.format("tenant_id:{}", processInstanceVariableDto.getTenantId())
-        );
 
         String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.FLOW_VARIABLE_EVENT_KEY, flowId);
 
@@ -336,6 +328,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 return R.success();
             }
         }
+
 
 
         //构建变量
@@ -352,11 +345,11 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 hashOperations.put(redisKey, formItemVO.getId(), "");
             }
         }
-        FormStrategyFactory.buildUpdateSql(formItemVOList,
-                paramMap, processInstanceRecord.getStatus(),
-                processInstanceRecord.getResult(), dataRow, null
-        );
-        anylineService.update(dataRow);
+
+
+        reportService.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
+                process.getUniqueId(),paramMap,processInstanceRecord.getStatus(),
+                processInstanceRecord.getResult(), new Date());
         return R.success();
     }
 

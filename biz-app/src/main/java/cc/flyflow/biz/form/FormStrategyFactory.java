@@ -217,7 +217,7 @@ public class FormStrategyFactory {
      * @return
      */
     public static DataRow buildInsertSql(List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
-                                         Map<Object, Object> paramMap, String tenantId, int processInstanceStatus,
+                                         Map<String, Object> paramMap, String tenantId, int processInstanceStatus,
                                          String userId) {
         DataRow dataRow = new OriginalDataRow();
 

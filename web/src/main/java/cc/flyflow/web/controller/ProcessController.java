@@ -112,7 +112,7 @@ public class ProcessController {
      * @return
      */
     @SaCheckPermission({"flow:stop"})
-    @PutMapping("stop")
+    @PutMapping("stop/{flowId}")
    public R stop(@PathVariable String flowId){
         return processService.update(flowId, "stop", null);
     }
@@ -124,7 +124,7 @@ public class ProcessController {
      * @return
      */
     @SaCheckPermission({"flow:restart"})
-    @PutMapping("restart")
+    @PutMapping("restart/{flowId}")
    public R restart(@PathVariable String flowId){
         return processService.update(flowId, "using", null);
     }
