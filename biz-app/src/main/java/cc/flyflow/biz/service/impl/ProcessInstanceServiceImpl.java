@@ -10,6 +10,7 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.utils.UserUtil;
@@ -79,8 +80,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Resource
     private RedisTemplate redisTemplate;
 
-    @Resource
-    private IReportService reportService;
     @Resource
     @Lazy
     private IRemoteService remoteService;
@@ -291,7 +290,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
 
-        reportService.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
+        ReportStrategyFactory.getStrategy().updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
                 process.getUniqueId(),processInstanceParamDto.getParamMap(),processInstanceRecord.getStatus(),
                 processInstanceRecord.getResult(), new Date());
 
@@ -347,7 +346,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
 
-        reportService.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
+        ReportStrategyFactory.getStrategy().updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
                 process.getUniqueId(),paramMap,processInstanceRecord.getStatus(),
                 processInstanceRecord.getResult(), new Date());
         return R.success();

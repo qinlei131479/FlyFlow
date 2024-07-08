@@ -4,8 +4,8 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.mapper.ProcessMapper;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.DbUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessVO;
@@ -57,8 +57,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Resource
     public IProcessMainService processMainService;
-    @Resource
-    public IReportService reportService;
+
 
     /**
      * 根据流程唯一标识查询流程列表
@@ -434,10 +433,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //建立数据库表
         {
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
-                reportService.updateDbTable(formItemVOS,p.getName(),p.getUniqueId());
+                ReportStrategyFactory.getStrategy().updateDbTable(formItemVOS,p.getName(),p.getUniqueId());
 
             } else {
-                reportService.createDbTable(formItemVOS,p.getName(),p.getUniqueId());
+                ReportStrategyFactory.getStrategy().createDbTable(formItemVOS,p.getName(),p.getUniqueId());
             }
         }
         return R.success();
