@@ -11,6 +11,7 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
+import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
@@ -45,8 +46,6 @@ import java.util.stream.Collectors;
 @Slf4j
 public class RemoteServiceImpl implements IRemoteService {
 
-    @Resource
-    private IReportService reportService;
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
     @Resource
@@ -781,7 +780,7 @@ public class RemoteServiceImpl implements IRemoteService {
             String formItems = process.getFormItems();
             List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
-            reportService.saveDataToDb(formItemVOList,entity,process.getUniqueId(),
+            ReportStrategyFactory.getStrategy().saveDataToDb(formItemVOList,entity,process.getUniqueId(),
                     JsonUtil.parseObject(processInstanceRecordParamDto.getFormData(),
                             new JsonUtil.TypeReference<Map<String,Object>>(){})
                     );
