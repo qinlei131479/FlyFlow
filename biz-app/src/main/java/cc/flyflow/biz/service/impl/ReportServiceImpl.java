@@ -7,22 +7,21 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.service.IReportService;
+import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.vo.ExcelPicVo;
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SelectValue;
+import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
@@ -30,18 +29,15 @@ import cn.hutool.http.HttpUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.anyline.entity.DataRow;
-import org.anyline.entity.DataSet;
-import org.anyline.entity.DefaultPageNavi;
-import org.anyline.entity.PageNavi;
-import org.anyline.service.AnylineService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.PAGE_MAX_COUNT;
 
@@ -55,9 +51,6 @@ public class ReportServiceImpl implements IReportService {
     @Resource
     private IFileService fileService;
 
-
-    @Resource
-    public AnylineService anylineService;
 
 
 
@@ -73,199 +66,15 @@ public class ReportServiceImpl implements IReportService {
 
         String flowId = MapUtil.getStr(param, "flowId");
 
-        Map dataMap = new HashMap();
-
         Process process = processService.getByFlowId(flowId);
 
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
         Integer pageNum = MapUtil.getInt(param, "pageNum");
         Integer pageSize = MapUtil.getInt(param, "pageSize");
-        String uniqueId = process.getUniqueId();
-        PageNavi navi = new DefaultPageNavi(pageNum, pageSize);
 
-
-        //处理sql条件
-
-        List<String> queryConditionList = buildSqlConditionList(param, formItemVOList);
-
-        queryConditionList.add("order by create_time desc");
-
-        DataSet dataSet = anylineService.querys(StrUtil.format("tb_{}", uniqueId), navi,
-                ArrayUtil.toArray(queryConditionList, String.class)
-        );
-        List<DataRow> rows = dataSet.getRows();
-
-        List records = new ArrayList();
-        int index = 1;
-        for (DataRow row : rows) {
-            Dict dict = Dict.create();
-            dict.set("index", (pageNum - 1) * pageSize + index);
-            dict.set("status", row.get("status"));
-            dict.set("result", row.get("result"));
-
-            for (FormItemVO formItemVO : formItemVOList) {
-                dict.set(formItemVO.getId(), row.get(formItemVO.getId()));
-                if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
-                    //明细
-                    Object oriForm = formItemVO.getProps().getOriForm();
-                    List<FormItemVO> subFormItemVoList = JsonUtil.toList(FormItemVO.class, oriForm);
-                    List headList = new ArrayList();
-                    {
-                        headList.add(Dict.create()
-                                .set("id", "index")
-                                .set("name", "序号")
-                                .set("type", "index")
-                        );
-                    }
-                    for (FormItemVO formItemVOSub : subFormItemVoList) {
-                        Dict set = Dict.create()
-                                .set("id", formItemVOSub.getId())
-                                .set("name", formItemVOSub.getName())
-                                .set("type", formItemVOSub.getType());
-                        headList.add(set);
-                    }
-                    Object v = row.get(formItemVO.getId());
-                    List<Map<Object, Object>> jsonArray = v == null ? new ArrayList<>() :
-                            (v instanceof String ? JsonUtil.parseArrayOfMap(v.toString()) : JsonUtil.parseArrayOfMap(JsonUtil.toJSONString(v)));
-
-                    int subIndex = 1;
-                    for (Map<Object, Object> jsonObject : jsonArray) {
-
-                        jsonObject.put("index", subIndex);
-                        for (Map.Entry<Object, Object> entry : jsonObject.entrySet()) {
-                            Object key = entry.getKey();
-                            Object value1 = entry.getValue();
-                            if (value1 == null || value1 instanceof String) {
-                                continue;
-                            }
-                            jsonObject.put(key, JsonUtil.toJSONString(value1));
-                        }
-                        subIndex++;
-                    }
-
-                    Dict set = Dict.create().set("headList", headList).set("dataList", jsonArray);
-                    dict.set(formItemVO.getId(), set);
-
-
-                }
-            }
-            Date createTime = row.getDate("create_time");
-            Date finishTime = row.getDate("finish_time");
-            String userId = row.getString("user_id");
-            dict.set("createTime", DateUtil.formatDateTime(createTime));
-            dict.set("finishTime", DateUtil.formatDateTime(finishTime));
-            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
-            dict.set("startUserName", user.getName());
-            records.add(dict);
-            index++;
-        }
-        dataMap.put("records", records);
-        dataMap.put("total", dataSet.total());
-        return R.success(dataMap);
+        return ReportStrategyFactory.getStrategy().queryDataList(param, process, pageNum, pageSize);
     }
 
-    private static List<String> buildSqlConditionList(Map param, List<FormItemVO> formItemVOList) {
-        List<String> queryConditionList = new ArrayList<>();
-
-        for (Object key : param.keySet()) {
-            String k = key.toString();
-            if (StrUtil.equalsAny(k, "pageNum", "pageSize")) {
-                continue;
-            }
-            Object o = param.get(k);
-            if (o == null) {
-                continue;
-            }
-            if (StrUtil.equalsAny(k, "user_id")) {
-
-                List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, o);
-
-                if (CollUtil.isNotEmpty(nodeUserList)) {
-                    String collect = nodeUserList.stream().map(w -> StrUtil.format("'{}'", w.getId())).collect(Collectors.joining(","));
-                    queryConditionList.add(StrUtil.format("{} in({})", k, collect));
-
-                }
-
-            } else if (StrUtil.equalsAny(k, "status", "result")) {
-
-                List<String> nodeUserList = JsonUtil.toList(String.class, o);
-
-                if (CollUtil.isNotEmpty(nodeUserList)) {
-                    String collect = nodeUserList.stream().collect(Collectors.joining(","));
-                    queryConditionList.add(StrUtil.format("{} in({})", k, collect));
-
-                }
-
-            } else if (StrUtil.equalsAny(k, "create_time", "finish_time")) {
-
-
-                List<String> list = JsonUtil.toList(String.class, o);
-
-
-                if (CollUtil.isNotEmpty(list)) {
-                    queryConditionList.add(StrUtil.format("{} >=('{}')", k, list.get(0)));
-                    queryConditionList.add(StrUtil.format("{} <=('{}')", k, list.get(1)));
-
-                }
-
-            } else {
-                FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), k)).findFirst().orElse(null);
-
-                if (formItemVO == null) {
-                    continue;
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getValue()
-                )) {
-                    //多选
-                    List<String> nodeUserList = JsonUtil.toList(String.class, o);
-
-                    if (CollUtil.isNotEmpty(nodeUserList)) {
-                        String collect = nodeUserList.stream().collect(Collectors.joining(","));
-                        queryConditionList.add(StrUtil.format("{}_key in({})", k, collect));
-
-                    }
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getValue(),
-                        FormTypeEnum.SELECT_DEPT.getValue()
-                )) {
-
-                    List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, o);
-
-                    if (CollUtil.isNotEmpty(nodeUserList)) {
-                        String collect = nodeUserList.stream().map(w -> StrUtil.format("'{}'", w.getId())).collect(Collectors.joining(","));
-                        queryConditionList.add(StrUtil.format("{}_id in({})", k, collect));
-
-                    }
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getValue(), FormTypeEnum.DATE_TIME.getValue()
-                )) {
-                    List<String> list = JsonUtil.toList(String.class, o);
-
-
-                    if (CollUtil.isNotEmpty(list)) {
-                        queryConditionList.add(StrUtil.format("{} >=('{}')", k, list.get(0)));
-                        queryConditionList.add(StrUtil.format("{} <=('{}')", k, list.get(1)));
-
-                    }
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getValue()
-                )) {
-                    List<String> list = JsonUtil.toList(String.class, o);
-
-
-                    if (CollUtil.isNotEmpty(list)) {
-                        queryConditionList.add(StrUtil.format("{}_db >=('2000-01-01 {}')", k, list.get(0)));
-                        queryConditionList.add(StrUtil.format("{}_db <=('2000-01-01 {}')", k, list.get(1)));
-
-                    }
-                }
-
-            }
-        }
-        return queryConditionList;
-    }
 
     /**
      * 查询表头
@@ -540,38 +349,31 @@ public class ReportServiceImpl implements IReportService {
         List<ExcelPicVo> excelPicVoList = new ArrayList<>();
 
         while (true) {
-            String uniqueId = process.getUniqueId();
-            PageNavi navi = new DefaultPageNavi(page, PAGE_MAX_COUNT);
 
-            List<String> queryConditionList = buildSqlConditionList(param, formItemVOList);
+            PageResultDto<Map<String, Object>> pageResultDto = ReportStrategyFactory.getStrategy().queryDataList(param, process,
+                    page, PAGE_MAX_COUNT).getData();
+            List<Map<String, Object>> dataList = pageResultDto.getRecords();
 
-            queryConditionList.add("order by create_time desc");
-
-            DataSet dataSet = anylineService.querys(StrUtil.format("tb_{}", uniqueId), navi,
-                    ArrayUtil.toArray(queryConditionList, String.class)
-            );
-
-            List<DataRow> rows = dataSet.getRows();
-            if (rows.isEmpty()) {
+            if(CollUtil.isEmpty(dataList)){
                 break;
             }
 
 
             int index = 1;
-            for (DataRow row : rows) {
-                String userId = row.getString("user_id");
-                Date createTime = row.getDate("create_time");
+            for (Map<String, Object> map : dataList) {
+
+                String userId = MapUtil.getStr(map,"userId");
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
-                Integer status = row.getInt("status");
-                Integer result = row.getInt("result");
+                Integer status = MapUtil.getInt(map,"status");
+                Integer result = MapUtil.getInt(map,"result");
 
                 //每个数据长度数组
                 List<Integer> lengthList = new ArrayList<>();
 
 
                 for (FormItemVO formItemVO : formItemVOList) {
-                    Object value = row.get(formItemVO.getId());
+                    Object value = map.get(formItemVO.getId());
                     String s = value == null ? null : JsonUtil.toJSONString(value);
                     //dict.set(formItemVO.getName(), value);
 
@@ -630,15 +432,16 @@ public class ReportServiceImpl implements IReportService {
                     mergeMapList.put(2, mergeMap);
                 }
 
+                String createTime = MapUtil.getStr(map, "createTime");
 
                 for (int i = 0; i < minV; i++) {
                     Dict dict = Dict.create();
                     dict.set("序号", indexNo);
                     dict.set("发起人", user.getName());
-                    dict.set("发起时间", DateUtil.formatDateTime(createTime));
-                    dict.set("状态", IBaseEnum.getLabelByValue(status,ProcessInstanceRecordStatusEnum.class));
+                    dict.set("发起时间", createTime);
+                    dict.set("状态", IBaseEnum.getLabelByValue(status, ProcessInstanceRecordStatusEnum.class));
                     dict.set("审批结果", result == null ? "" :
-                            IBaseEnum.getLabelByValue(result,ApproveResultEnum.class));
+                            IBaseEnum.getLabelByValue(result, ApproveResultEnum.class));
 
 
                     int tempIndex = 5;
@@ -651,7 +454,7 @@ public class ReportServiceImpl implements IReportService {
                         }
 
 
-                        Object value = row.get(formItemVO.getId());
+                        Object value = map.get(formItemVO.getId());
                         String s = value == null ? null : JsonUtil.toJSONString(value);
                         dict.set(formItemVO.getName(), "");
 

@@ -1,7 +1,10 @@
 package cc.flyflow.biz.strategy.report;
 
+import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.third.PageResultDto;
 
 import java.util.Date;
 import java.util.List;
@@ -66,5 +69,16 @@ public interface ReportStrategy {
     void updateDataToDb(List<FormItemVO> formItemVOList, String flowId, String processInstanceId, String uniqueId,
                      Map<String,Object> paramMap, Integer status, Integer result, Date finishTime);
 
+
+    /**
+     * 查询数据列表
+     *
+     * @param param
+     * @param process
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    R<PageResultDto<Map<String, Object>>> queryDataList(Map param, Process process, int pageNum, int pageSize);
 
 }
