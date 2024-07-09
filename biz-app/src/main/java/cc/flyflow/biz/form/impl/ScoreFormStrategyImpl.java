@@ -111,8 +111,8 @@ public class ScoreFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        return value == null ? null : CollUtil.newArrayList(value.toString(),value.toString());
+    public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
+        return value == null ? null : CollUtil.newArrayList(Convert.toBigDecimal(value), Convert.toBigDecimal(value));
     }
 
     /**

@@ -129,7 +129,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
      * @return
      */
     @Override
-    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
+    public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         List<RelatedProcessValue> selectValueList = BeanUtil.copyToList(JsonUtil.toList(value), RelatedProcessValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {

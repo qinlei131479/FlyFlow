@@ -93,7 +93,7 @@ public interface FormStrategy {
      * @param value
      * @return
      */
-    List<String> getDbInsertValue(FormItemVO formItemVO, Object value);
+    List<Object> getDbInsertValue(FormItemVO formItemVO, Object value);
 
     /**
      * 检查字段格式

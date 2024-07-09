@@ -107,7 +107,7 @@ public class RemoteCascadeFormStrategyImpl implements InitializingBean, FormStra
      * @return
      */
     @Override
-    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
+    public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         if (value == null) {
             return null;
         }

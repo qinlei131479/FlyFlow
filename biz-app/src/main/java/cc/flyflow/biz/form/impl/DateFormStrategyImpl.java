@@ -113,14 +113,14 @@ public class DateFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
+    public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         if (value == null) {
             return null;
         }
 
         String dateVal = value.toString();
 
-        return CollUtil.newArrayList(DateUtil.formatDateTime(DateUtil.parseDate(dateVal)), dateVal);
+        return CollUtil.newArrayList((DateUtil.parseDate(dateVal)), dateVal);
 
     }
 

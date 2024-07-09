@@ -64,10 +64,11 @@ public interface ReportStrategy {
      * @param status
      * @param result
      * @param finishTime
+     * @param userId
      * @return
      */
     void updateDataToDb(List<FormItemVO> formItemVOList, String flowId, String processInstanceId, String uniqueId,
-                     Map<String,Object> paramMap, Integer status, Integer result, Date finishTime);
+                     Map<String,Object> paramMap, Integer status, Integer result, Date finishTime,String userId);
 
 
     /**
@@ -79,6 +80,6 @@ public interface ReportStrategy {
      * @param pageSize
      * @return
      */
-    R<PageResultDto<Map<String, Object>>> queryDataList(Map param, Process process, int pageNum, int pageSize);
+    R<PageResultDto<Map>> queryDataList(Map param, Process process, int pageNum, int pageSize);
 
 }

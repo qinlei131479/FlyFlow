@@ -113,7 +113,7 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
+    public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         if (value == null) {
             return null;
         }
@@ -122,7 +122,7 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
         String dateVal = value.toString();
 
 
-        return CollUtil.newArrayList("2000-01-01 "+ dateVal, dateVal);
+        return CollUtil.newArrayList(cn.hutool.core.date.DateUtil.parseDateTime("2000-01-01 "+ dateVal), dateVal);
     }
 
     /**

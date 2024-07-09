@@ -1,12 +1,12 @@
 package cc.flyflow.biz.form.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -112,8 +112,8 @@ public class FormulaFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        return value == null ? null : CollUtil.newArrayList(value.toString(),value.toString());
+    public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
+        return value == null ? null : CollUtil.newArrayList(Convert.toBigDecimal(value), Convert.toBigDecimal(value));
     }
 
     /**

@@ -82,7 +82,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
+    public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         List<?> list = JsonUtil.toList(value);
 
 

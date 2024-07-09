@@ -292,7 +292,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         ReportStrategyFactory.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
                 process.getUniqueId(),processInstanceParamDto.getParamMap(),processInstanceRecord.getStatus(),
-                processInstanceRecord.getResult(), new Date());
+                processInstanceRecord.getResult(), new Date(),processInstanceRecord.getUserId() );
 
         return R.success();
     }
@@ -348,7 +348,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         ReportStrategyFactory.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
                 process.getUniqueId(),paramMap,processInstanceRecord.getStatus(),
-                processInstanceRecord.getResult(), new Date());
+                processInstanceRecord.getResult(),null, processInstanceRecord.getUserId());
         return R.success();
     }
 

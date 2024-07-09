@@ -72,7 +72,7 @@ public class DescriptionFormStrategyImpl implements InitializingBean, FormStrate
      * @return
      */
     @Override
-    public List<String> getDbInsertValue(FormItemVO formItemVO, Object value) {
+    public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         return value == null ? CollUtil.newArrayList("") : CollUtil.newArrayList(value.toString());
     }
 

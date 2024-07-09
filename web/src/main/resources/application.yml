@@ -1,4 +1,9 @@
 spring:
+#  elasticsearch:
+#    bboss:
+#      elasticsearch:
+#        rest:
+#          hostNames: 127.0.0.1:9200
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
@@ -165,6 +170,6 @@ auth:
 
 ##报表配置
 report:
-  enable: false
+  enable: true
 #  存储介质
   store: mysql

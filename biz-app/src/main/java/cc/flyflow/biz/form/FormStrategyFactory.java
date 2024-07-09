@@ -232,7 +232,7 @@ public class FormStrategyFactory {
                 continue;
             }
             List<String> fieldList = strategy.getDbInsertField(formItemVO);
-            List<String> valueList = strategy.getDbInsertValue(formItemVO,
+            List<Object> valueList = strategy.getDbInsertValue(formItemVO,
                     value);
 
             if (CollUtil.isEmpty(valueList)) {
@@ -288,7 +288,7 @@ public class FormStrategyFactory {
                 continue;
             }
             List<String> fieldList = strategy.getDbInsertField(formItemVO);
-            List<String> valueList = strategy.getDbInsertValue(formItemVO,
+            List<Object> valueList = strategy.getDbInsertValue(formItemVO,
                     value);
 
             if (CollUtil.isEmpty(valueList)) {
@@ -297,7 +297,7 @@ public class FormStrategyFactory {
 
             int index = 0;
             for (String s : fieldList) {
-                String value1 = valueList.get(index);
+                Object value1 = valueList.get(index);
                 dataRow.set(s, value1);
                 index++;
             }
