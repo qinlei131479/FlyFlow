@@ -13,6 +13,7 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -131,6 +132,10 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
                 processInstanceRecord.getProcessInstanceId(),
                 paramMap, processInstanceRecord.getTenantId(),
                 processInstanceRecord.getStatus(), processInstanceRecord.getUserId());
+
+
+        long snowflakeNextId = IdUtil.getSnowflakeNextId();
+        dataRow.put("id", snowflakeNextId);
 
         anylineService.insert(StrUtil.format("tb_{}",uniqueId), dataRow);
     }

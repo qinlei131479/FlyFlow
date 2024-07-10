@@ -356,7 +356,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .eq(Process::getGroupId, group.getId())
                     .eq(Process::getHidden, false)
                     .eq(Process::getStop, false)
-                    .orderByAsc(Process::getSort).list();
+                    .orderByAsc(Process::getSort)
+                    .orderByDesc(Process::getCreateTime)
+                    .list();
 
             Map<String, Boolean> existMap = new HashMap<>();
 

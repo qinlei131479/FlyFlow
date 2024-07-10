@@ -1,7 +1,8 @@
 spring:
-#  elasticsearch:
+  elasticsearch:
 #    bboss:
 #      elasticsearch:
+#        showTemplate: true
 #        rest:
 #          hostNames: 127.0.0.1:9200
   mvc:

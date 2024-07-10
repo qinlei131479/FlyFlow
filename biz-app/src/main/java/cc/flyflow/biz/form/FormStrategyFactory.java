@@ -1,10 +1,9 @@
 package cc.flyflow.biz.form;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.entity.DataRow;
 import org.anyline.entity.OriginalDataRow;
 import org.anyline.metadata.Column;
@@ -249,8 +248,6 @@ public class FormStrategyFactory {
         }
 
 
-        long snowflakeNextId = IdUtil.getSnowflakeNextId();
-        dataRow.put("id", snowflakeNextId);
         dataRow.put("process_instance_id", processInstanceId);
         dataRow.put("flow_id", flowId);
         dataRow.put("tenant_id", tenantId);

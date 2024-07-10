@@ -59,7 +59,6 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
         ClientInterface clientUtil = bbossESStarter.getRestClient();
 
 
-
     }
 
 
@@ -98,12 +97,19 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
         Map map = new HashMap();
         for (String key : keys) {
             Object o = dataRow.get(key);
+
             map.put(key, o);
+
         }
 
+
+        log.info("es添加数据参数：{}", JsonUtil.toJSONString(map));
         ClientInterface clientUtil = bbossESStarter.getRestClient();
-        clientUtil.addDocument(uniqueId, uniqueId, map, processInstanceRecord.getProcessInstanceId(), "refresh" +
-                "=true");
+        String s = clientUtil.addDocument(uniqueId, uniqueId, map,
+                processInstanceRecord.getProcessInstanceId(),
+                "refresh" +
+                        "=true");
+        log.info("es添加数据返回值：{}", s);
     }
 
     /**
@@ -143,9 +149,11 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
             map.put("finish_time", finishTime);
         }
 
+        log.info("es修改数据参数：{}", JsonUtil.toJSONString(map));
 
         ClientInterface clientUtil = bbossESStarter.getRestClient();
-        clientUtil.addDocument(uniqueId, uniqueId, map, processInstanceId, "refresh=true");
+        String s = clientUtil.addDocument(uniqueId, uniqueId, map, processInstanceId, "refresh=true");
+        log.info("es修改数据返回值：{}", s);
 
     }
 
@@ -237,11 +245,12 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
 
                 if (CollUtil.isNotEmpty(list)) {
 
+                    //TODO 这里减8个小时 是因为es默认时区是格林尼治
 
                     Dict set = Dict.create().set("range", Dict.create().set(StrUtil.format("{}", k),
                             Dict.create().set("from",
                                     DateUtil.format(DateUtil.offsetHour(DateUtil.parseDateTime(list.get(0)),
-                                                  -8),
+                                                    -8),
                                             DatePattern.UTC_MS_PATTERN)
                             ).set("to",
                                     DateUtil.format(DateUtil.offsetHour(DateUtil.parseDateTime(list.get(1)),
@@ -297,7 +306,7 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
 
                     if (CollUtil.isNotEmpty(list)) {
 
-
+                        //TODO 这里减8个小时 是因为es默认时区是格林尼治
 
                         Dict set = Dict.create().set("range", Dict.create().set(StrUtil.format("{}_db", k),
                                 Dict.create().set("from",
@@ -311,8 +320,6 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
                                 )));
 
 
-
-
                         queryConditionList.add((set));
 
                     }
@@ -324,14 +331,15 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
 
                     if (CollUtil.isNotEmpty(list)) {
 
+                        //TODO 这里减8个小时 是因为es默认时区是格林尼治
 
                         Dict set = Dict.create().set("range", Dict.create().set(StrUtil.format("{}_db", k),
                                 Dict.create().set("from",
                                         DateUtil.format(DateUtil.offsetHour(DateUtil.parseDateTime(StrUtil.format("2000-01-01 {}",
-                                                list.get(0))),-8), DatePattern.UTC_MS_PATTERN)
+                                                list.get(0))), -8), DatePattern.UTC_MS_PATTERN)
                                 ).set("to",
                                         DateUtil.format(DateUtil.offsetHour(DateUtil.parseDateTime(StrUtil.format("2000-01-01 {}",
-                                                list.get(1))),-8), DatePattern.UTC_MS_PATTERN)
+                                                list.get(1))), -8), DatePattern.UTC_MS_PATTERN)
                                 )));
 
 

@@ -345,10 +345,21 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             }
         }
 
-
-        ReportStrategyFactory.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
-                process.getUniqueId(),paramMap,processInstanceRecord.getStatus(),
-                processInstanceRecord.getResult(),null, processInstanceRecord.getUserId());
+        //判断是否有表单值
+        boolean exist=false;
+        for (FormItemVO formItemVO : formItemVOList) {
+            Object o = paramMap.get(formItemVO.getId());
+            if(o==null){
+                continue;
+            }
+            exist=true;
+            break;
+        }
+        if(exist) {
+            ReportStrategyFactory.updateDataToDb(formItemVOList, flowId, processInstanceRecord.getProcessInstanceId(),
+                    process.getUniqueId(), paramMap, processInstanceRecord.getStatus(),
+                    processInstanceRecord.getResult(), null, processInstanceRecord.getUserId());
+        }
         return R.success();
     }
 

@@ -120,7 +120,7 @@ public class DateFormStrategyImpl implements InitializingBean, FormStrategy {
 
         String dateVal = value.toString();
 
-        return CollUtil.newArrayList((DateUtil.parseDate(dateVal)), dateVal);
+        return CollUtil.newArrayList(DateUtil.parseDate(dateVal), dateVal);
 
     }
 
