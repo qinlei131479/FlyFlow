@@ -7,12 +7,16 @@ import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.*;
 
 @Service
@@ -20,6 +24,8 @@ import java.util.*;
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.DD, matchIfMissing = false)
 public class DdApi implements ApiStrategy, InitializingBean {
 
+    @Resource
+    private RedisTemplate redisTemplate;
     /**
      * 获取部门的根节点id
      *
@@ -281,10 +287,12 @@ public class DdApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Object getLoginParam(Map<String, Object> paramMap) {
-        String s = DdHttpUtil.post(paramMap,"/base/getLoginParam");
-        R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
-        });
-        return r.getData();
+        LoginApi bean = SpringUtil.getBean(LoginApi.class);
+        return bean.getLoginParam(paramMap);
+//        String s = DdHttpUtil.post(paramMap,"/base/getLoginParam");
+//        R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
+//        });
+//        return r.getData();
     }
 
     /**
@@ -365,11 +373,16 @@ public class DdApi implements ApiStrategy, InitializingBean {
     @Override
     public String getUserIdByToken(String token) {
 
-        String s = DdHttpUtil.get("/user/getUserIdByCode?authCode=" + token);
-        R<String> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
-        });
+        LoginApi bean = SpringUtil.getBean(LoginApi.class);
+        return bean.getUserIdByCode(token);
 
-        return r.getData();
+
+
+//        String s = DdHttpUtil.get("/user/getUserIdByCode?authCode=" + token);
+//        R<String> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
+//        });
+//
+//        return r.getData();
     }
 
     @Override

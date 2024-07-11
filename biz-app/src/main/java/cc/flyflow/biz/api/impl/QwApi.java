@@ -12,11 +12,11 @@ import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.sync.api.third.MessageApi;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -27,11 +27,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -440,7 +438,7 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void loadRemoteData() {
-      qwSyncService.syncAllData();
+        qwSyncService.syncAllData();
     }
 
     /**
@@ -460,15 +458,9 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Object getLoginParam(Map<String, Object> paramMap) {
+        LoginApi bean = SpringUtil.getBean(LoginApi.class);
 
-        Object userRequestService = SpringUtil.getBean("userRequestService");
-        Object authUrl = ReflectUtil.invoke(userRequestService, "getAppAuthUrl", paramMap);
-
-        return cn.hutool.core.lang.Dict.create().set("authUrl", authUrl);
-//        String s = QwHttpUtil.post(paramMap,"/base/getLoginParam");
-//        R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
-//        });
-//        return r.getData();
+        return bean.getLoginParam(paramMap);
     }
 
     /**
@@ -587,26 +579,8 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getUserIdByToken(String token) {
-        ValueOperations<String, String> valueOperations = redisTemplate.opsForValue();
-        String o = valueOperations.get(token);
-        if (o != null) {
-            return o;
-        }
-        Object userRequestService = SpringUtil.getBean("userRequestService");
-        cc.flyflow.common.dto.third.UserDto obj = ReflectUtil.invoke(userRequestService, "getUserInfoByScanCode", token);
-        if (obj == null) {
-            return null;
-        }
-        //同时修改用户的手机号
-        if(StrUtil.isNotBlank(obj.getPhone())){
-            localUserService.lambdaUpdate()
-                    .set(User::getPhone,obj.getPhone())
-                    .eq(User::getId,obj.getId())
-                    .update(new User());
-        }
-
-        valueOperations.set(token, obj.getId(), Duration.ofDays(1));
-        return obj.getId();
+        LoginApi bean = SpringUtil.getBean(LoginApi.class);
+        return bean.getUserIdByCode(token);
 
 
     }

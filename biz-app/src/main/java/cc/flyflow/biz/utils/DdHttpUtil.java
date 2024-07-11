@@ -1,10 +1,10 @@
 package cc.flyflow.biz.utils;
 
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.utils.HttpUtil;
-import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;
 
 public class DdHttpUtil {
@@ -40,9 +40,14 @@ public class DdHttpUtil {
      * @return
      */
     public static R<String> getUserIdByCodeAtMiniApp(String authCode) {
-        String s = get("/user/getUserIdByCodeAtMiniApp?authCode=" + authCode);
-        return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
-        });
+
+        LoginApi bean = SpringUtil.getBean(LoginApi.class);
+        String userIdByScanCode = bean.getUserIdByScanCode(authCode);
+        return R.success(userIdByScanCode);
+//
+//        String s = get("/user/getUserIdByCodeAtMiniApp?authCode=" + authCode);
+//        return JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
+//        });
     }
 
 }

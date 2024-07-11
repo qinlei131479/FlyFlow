@@ -1,0 +1,34 @@
+package cc.flyflow.common.sync.api.third;
+
+import java.util.Map;
+
+/**
+ * @author zhj
+ * @version 1.0
+ * @description: TODO
+ * @date 2024/6/16 20:56
+ */
+public interface LoginApi {
+
+    /**
+     * 普通code登录
+     * @param code
+     * @return
+     */
+    String getUserIdByCode(String code);
+
+    /**
+     * 扫码code登录
+     * @param code
+     * @return
+     */
+    String getUserIdByScanCode(String code);
+
+    /**
+     * 获取登录参数
+     * @param param
+     * @return
+     */
+    Object getLoginParam(Map<String,Object> param);
+
+}

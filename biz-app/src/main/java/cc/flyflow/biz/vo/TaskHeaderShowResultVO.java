@@ -37,6 +37,11 @@ public class TaskHeaderShowResultVO {
     @Schema(description = "发起人头像")
     private String starterAvatarUrl;
     /**
+     * 流程头像
+     */
+    @Schema(description = "流程头像")
+    private String logoUrl;
+    /**
      * 流程名称
      */
 

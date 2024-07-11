@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * 首页统计数据
  */
@@ -40,5 +42,11 @@ public class IndexPageStatistics {
 
     @Schema(description = "完成数量")
     private Long completedNum;
+
+    /**
+     * 常用流程
+     */
+    private List usualFlowList;
+
 
 }

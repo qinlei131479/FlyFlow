@@ -3,10 +3,8 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
+import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
-import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
-import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
-import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
@@ -67,7 +65,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
     @Resource
-    private IProcessInstanceCopyService processCopyService;
+    private IProcessStarterService processStarterService;
 
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
@@ -121,10 +119,59 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 return R.fail("流程不存在");
             }
         }
-        processInstanceParamDto.setFlowId(process.getFlowId());
-
-
         String userId = UserUtil.getCurrentUserId();
+
+        //校验人员范围
+        {
+            List<ProcessStarter> processStarterList = processStarterService.lambdaQuery()
+                    .eq(ProcessStarter::getFlowId, process.getFlowId()).list();
+            boolean match = false;
+            if (CollUtil.isEmpty(processStarterList)) {
+                match = true;
+            }
+            if (!match) {
+                match =
+                        processStarterList.stream().anyMatch(w -> w.getTypeId().equals(userId) && w.getType().equals(NodeUserTypeEnum.USER.getValue()));
+            }
+
+            if (!match) {
+
+                UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
+
+
+                Set<String> deptIdSet = new HashSet<>();
+
+                //需要查询包含子级的部门id
+                List<String> queryChildrenDeptIdList = new ArrayList<>();
+                for (ProcessStarter processStarter : processStarterList) {
+                    if (processStarter.getType().equals(NodeUserTypeEnum.DEPT.getValue())) {
+                        deptIdSet.add(processStarter.getTypeId());
+                        //包含下级
+                        if (processStarter.getContainChildrenDept()) {
+                            queryChildrenDeptIdList.add(processStarter.getTypeId());
+
+                        }
+                    }
+                }
+                Map<String, List<DeptDto>> childrenDeptMap =
+                        remoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
+                for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+                    Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+                    deptIdSet.addAll(collect);
+                }
+
+
+                //判断部门交集
+                List<String> userDeptIdList = user.getDeptIdList();
+                match = !CollUtil.intersection(userDeptIdList, deptIdSet).isEmpty();
+            }
+
+            if (!match) {
+                return R.fail("您无发起该流程的权限，请联系管理员处理");
+            }
+
+        }
+        processInstanceParamDto.setFlowId(process.getFlowId());
 
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
@@ -137,9 +184,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         //存入额外参数
         {
             //流程定义的唯一id
-            paramMap.put(PROCESS_DEFINE_UNIQUE_ID,process.getUniqueId());
+            paramMap.put(PROCESS_DEFINE_UNIQUE_ID, process.getUniqueId());
             //流程组id
-            paramMap.put(PROCESS_DEFINE_GROUP_ID,process.getGroupId());
+            paramMap.put(PROCESS_DEFINE_GROUP_ID, process.getGroupId());
         }
 
 
@@ -181,7 +228,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         List<String> uniqueIdList = pageVO.getUniqueIdList();
 
-        List<String> flowIdList=new ArrayList<>();
+        List<String> flowIdList = new ArrayList<>();
         if (CollUtil.isNotEmpty(uniqueIdList)) {
             List<String> data = processService.getAllRelatedFlowIdByUniqueIdList(uniqueIdList).getData();
             flowIdList.addAll(data);
@@ -219,7 +266,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
 
-        List<ProcessInstanceDto> dtos=new ArrayList<>();
+        List<ProcessInstanceDto> dtos = new ArrayList<>();
         for (String processInstanceId : records) {
 
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> StrUtil.equals(w.getProcessInstanceId(),
@@ -246,7 +293,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         }
 
-        PageResultDto pageResult=new PageResultDto();
+        PageResultDto pageResult = new PageResultDto();
         pageResult.setTotal(pageResultDto.getTotal());
         pageResult.setRecords(dtos);
 
@@ -284,15 +331,14 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .eq(ProcessInstanceRecord::getTenantId, processInstanceParamDto.getTenantId()).one();
 
 
-
         //处理报表数据
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
 
-        ReportStrategyFactory.updateDataToDb(formItemVOList,flowId,processInstanceRecord.getProcessInstanceId(),
-                process.getUniqueId(),processInstanceParamDto.getParamMap(),processInstanceRecord.getStatus(),
-                processInstanceRecord.getResult(), new Date(),processInstanceRecord.getUserId() );
+        ReportStrategyFactory.updateDataToDb(formItemVOList, flowId, processInstanceRecord.getProcessInstanceId(),
+                process.getUniqueId(), processInstanceParamDto.getParamMap(), processInstanceRecord.getStatus(),
+                processInstanceRecord.getResult(), new Date(), processInstanceRecord.getUserId());
 
         return R.success();
     }
@@ -316,7 +362,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Process process = processService.getByFlowIdContainDeleted(flowId);
 
 
-
         String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.FLOW_VARIABLE_EVENT_KEY, flowId);
 
         //先从redis中获取 如果不存在  就直接返回true
@@ -327,7 +372,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 return R.success();
             }
         }
-
 
 
         //构建变量
@@ -346,16 +390,16 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
         //判断是否有表单值
-        boolean exist=false;
+        boolean exist = false;
         for (FormItemVO formItemVO : formItemVOList) {
             Object o = paramMap.get(formItemVO.getId());
-            if(o==null){
+            if (o == null) {
                 continue;
             }
-            exist=true;
+            exist = true;
             break;
         }
-        if(exist) {
+        if (exist) {
             ReportStrategyFactory.updateDataToDb(formItemVOList, flowId, processInstanceRecord.getProcessInstanceId(),
                     process.getUniqueId(), paramMap, processInstanceRecord.getStatus(),
                     processInstanceRecord.getResult(), null, processInstanceRecord.getUserId());
@@ -412,8 +456,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
 
-
-
         List<ProcessInstanceRecordVO> processInstanceRecordVOList = BeanUtil.copyToList(records, ProcessInstanceRecordVO.class);
 
         Set<String> userIdSet = processInstanceRecordVOList.stream().map(ProcessInstanceRecordVO::getUserId).collect(Collectors.toSet());
@@ -421,7 +463,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         for (ProcessInstanceRecordVO record : processInstanceRecordVOList) {
 
-            UserDto userDto =userDtoMap.get(record.getUserId());
+            UserDto userDto = userDtoMap.get(record.getUserId());
 
 
             record.setFormData(null);
@@ -1050,12 +1092,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
             //处理选项
-            strategy.handleSelectOptions(formItemVO,paramMap,flowId,processInstanceId);
+            strategy.handleSelectOptions(formItemVO, paramMap, flowId, processInstanceId);
             //处理表单值
-            strategy.handFormValue(formItemVO,paramMap);
+            strategy.handFormValue(formItemVO, paramMap);
 
             //处理表单空值显示
-            strategy.handleFormBlankValue(formItemVO,paramMap);
+            strategy.handleFormBlankValue(formItemVO, paramMap);
         }
 
         return R.success(formItemVOS);

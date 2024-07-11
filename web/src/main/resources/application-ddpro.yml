@@ -14,6 +14,14 @@ logging:
   config: classpath:logback-dd-pro.xml
 dd:
   url: http://127.0.0.1:26860
+  config:
+    app-id: 3585cb34-fe16-4b8d-89b7-9bf19f302de1
+    agent-id: 2938153255
+    app-secret: DNnvjUmkfyKQazJPXNmFiVgD33naFIHeZVkY9UY16tjYq0mTMCXrMuXZKA7_ar9b
+    app-corp-id: ding26812cd6431e16e435c2f4657eb6378f
+    app-key: dingysysmu1zutr1sziv
+    h5-url: http://ddh5.flyflow.cc/
+    web-url: http://dd.flyflow.cc/
 
 
 file:
