@@ -4,10 +4,12 @@ import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceCopy;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.common.dto.SimpleApproveDescDto;
 import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.hutool.core.convert.Convert;
 
 import java.util.List;
+import java.util.Map;
 
 public class ThreadLocalBizUtil {
 
@@ -19,6 +21,19 @@ public class ThreadLocalBizUtil {
     public static String getUserId() {
         Object o = ThreadLocalUtil.get("currentUserId");
         return Convert.toStr(o);
+    }
+
+    public static void putProcessInstanceApproveDesc(Map<String, List<SimpleApproveDescDto>> map) {
+        ThreadLocalUtil.put("processInstanceApproveDesc", map);
+    }
+
+
+    public static Map<String, List<SimpleApproveDescDto>> getProcessInstanceApproveDesc() {
+        Object o = ThreadLocalUtil.get("processInstanceApproveDesc");
+        if(o==null){
+            return null;
+        }
+        return (Map<String, List<SimpleApproveDescDto>>) o;
     }
 
     public static void putProcessInstanceRecord(ProcessInstanceRecord processInstanceRecord) {

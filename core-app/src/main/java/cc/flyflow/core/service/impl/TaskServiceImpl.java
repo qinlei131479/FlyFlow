@@ -967,6 +967,11 @@ public class TaskServiceImpl implements ITaskService {
         List<Attachment> taskAttachments = taskService.getTaskAttachments(taskId);
 
 
+        List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments);
+        return R.success(simpleApproveDescDtoList);
+    }
+
+    private static List<SimpleApproveDescDto> getApproveDescDtoList(List<Comment> taskComments, List<Attachment> taskAttachments) {
         List<SimpleApproveDescDto> simpleApproveDescDtoList = new ArrayList<>();
 
 
@@ -1034,7 +1039,49 @@ public class TaskServiceImpl implements ITaskService {
 
 
         }
-        return R.success(simpleApproveDescDtoList);
+        return simpleApproveDescDtoList;
+    }
+
+    /**
+     * 根据流程实例id 获取评论列表
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Override
+    public R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId) {
+        List<Comment> processInstanceComments = taskService.getProcessInstanceComments(processInstanceId);
+        Set<String> taskIdSet = processInstanceComments.stream().map(Comment::getTaskId).collect(Collectors.toSet());
+
+        List<Attachment> processInstanceAttachments = taskService.getProcessInstanceAttachments(processInstanceId);
+
+        Map<String, List<SimpleApproveDescDto>> map=new HashMap<>();
+        for (String s : taskIdSet) {
+
+            List<Comment> taskComments = new ArrayList<>();
+            List<Attachment> taskAttachments = processInstanceAttachments.stream().filter(w -> StrUtil.equals(s, w.getTaskId())).collect(Collectors.toList());
+
+
+            for (String type : IBaseEnum.getAllValueList(ApproveDescTypeEnum.class)) {
+
+                List<Comment> approveDescList =   processInstanceComments.stream()
+                        .filter(w -> StrUtil.equals(s, w.getTaskId()))
+                        .filter(w -> StrUtil.equals(type, w.getType()))
+                        .collect(Collectors.toList());
+
+                taskComments.addAll(approveDescList);
+
+
+            }
+
+
+            List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments);
+
+            map.put(s,simpleApproveDescDtoList);
+
+        }
+
+        return R.success(map);
     }
 
     /**

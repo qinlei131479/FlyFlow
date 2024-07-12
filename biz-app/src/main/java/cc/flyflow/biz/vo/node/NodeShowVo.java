@@ -40,7 +40,17 @@ public class NodeShowVo {
 
     @Schema(description = "状态 1进行中2已完成3已撤销0未开始 {@link ProcessInstanceNodeRecordStatusEnum}")
     private Integer status;
-
+    /**
+     * 节点执行id
+     */
+    @Schema(description = "节点执行id")
+    private String nodeExecutionId;
+    /**
+     * 是否是当前分支
+     * 主要是用来解决 前端默认显示当前用户任务的分支的
+     */
+    @Schema(description = "是否是当前分支  主要是用来解决 前端默认显示当前用户任务的分支的")
+    private Boolean currentBranch=false;
 
     /**
      * 节点名称

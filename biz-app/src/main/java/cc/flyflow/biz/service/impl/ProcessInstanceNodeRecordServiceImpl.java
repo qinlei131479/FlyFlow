@@ -47,6 +47,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     private IProcessService processService;
 
 
+
     /**
      * 节点开始
      *
@@ -62,11 +63,12 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         String parentNodeId = processInstanceNodeRecordParamDto.getParentNodeId();
 
 
+        String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
         {
             //判断是否存在同一个节点 执行中了
             Long count = this.lambdaQuery()
                     .eq(ProcessInstanceNodeRecord::getProcessInstanceId,
-                            processInstanceNodeRecordParamDto.getProcessInstanceId())
+                            processInstanceId)
                     .eq(ProcessInstanceNodeRecord::getNodeId,
                             processInstanceNodeRecordParamDto.getNodeId())
                     .eq(StrUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()),
@@ -105,7 +107,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
         ProcessInstanceRecord processInstanceRecord =
-                processInstanceRecordService.getByProcessInstanceId(processInstanceNodeRecordParamDto.getProcessInstanceId());
+                processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
 
         Node currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
@@ -124,16 +126,61 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
         if (StrUtil.isNotBlank(parentNodeId)) {
+
             //说明是跳转过来的 要重新构建流程树
 
             Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();
 
+
+            //从被驳回的节点向上查找所有的父级节点
+            //找到里驳回节点最近的网关节点
+            List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, parentNodeId);
+            String gatewayNodeId = null;
+            boolean match = false;
+            for (Node node : parentNodeUntilRoot) {
+                //找到驳回的节点了
+                if (StrUtil.equals(node.getId(), currentNode.getId())) {
+                    match = true;
+                    break;
+                }
+                if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
+                    gatewayNodeId = node.getId();
+                }
+            }
+            if (!match) {
+                //未找到
+                gatewayNodeId = null;
+            }
+            //如果节点id存在 找最近的执行id
+            String gatewayExecutionId=null;
+            if (StrUtil.isNotBlank(gatewayNodeId)) {
+                List<ProcessInstanceNodeRecord> instanceNodeRecordList = this.lambdaQuery()
+                        .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                        .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
+                        .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
+                        .list();
+                ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
+                gatewayExecutionId = processInstanceNodeRecord.getExecutionId();
+            }
+            //驳回前的执行id
+            String parentExecutionId=null;
+            {
+                List<ProcessInstanceNodeRecord> instanceNodeRecordList = this.lambdaQuery()
+                        .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                        .eq(ProcessInstanceNodeRecord::getNodeId, parentNodeId)
+                        .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
+                        .list();
+                ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
+                parentExecutionId = processInstanceNodeRecord.getExecutionId();
+            }
+
             //跳转过来的节点
             Node jumpNode = processNodeDataService.getNode(flowId, parentNodeId).getData();
             if (jumpNode != null && NodeTypeEnum.getByValue(jumpNode.getType()).getBranch()) {
-                NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, currentNode, true);
+                NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, true, gatewayExecutionId);
             } else {
-                NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, currentNode, false);
+                NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, false,
+                        gatewayExecutionId);
             }
 
 
@@ -246,8 +293,8 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
         this.lambdaUpdate()
-                .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceNodeRecord::getFlowId, flowIdList)
-                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceIdList)
+                .in(CollUtil.isNotEmpty(flowIdList), ProcessInstanceNodeRecord::getFlowId, flowIdList)
+                .in(CollUtil.isNotEmpty(processInstanceIdList), ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceIdList)
                 .eq(ProcessInstanceNodeRecord::getTenantId, tenantId)
                 .remove();
     }

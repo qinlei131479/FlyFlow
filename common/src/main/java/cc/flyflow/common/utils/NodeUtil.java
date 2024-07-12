@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 @Slf4j
 public class NodeUtil {
 
@@ -202,6 +203,7 @@ public class NodeUtil {
 
     /**
      * 获取所有的节点
+     *
      * @param node
      * @return
      */
@@ -603,14 +605,35 @@ public class NodeUtil {
     }
 
     /**
+     * 判断是否是同一个节点 主要是针对发起人节点
+     * @param nodeId1
+     * @param nodeId2
+     * @return
+     */
+    public static boolean isSameNode(String nodeId1, String nodeId2) {
+        if (StrUtil.equals(nodeId1, nodeId2)) {
+            return true;
+        }
+        if (StrUtil.startWith(nodeId1, FlyFlowConstant.VariableKey.START_NODE) && StrUtil.startWith(nodeId2,
+                FlyFlowConstant.VariableKey.START_NODE)) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * 节点跳转之后处理子级
      *
-     * @param rootNode    根节点
-     * @param parentId    上级节点id
-     * @param currentNode 当前节点
-     * @param revoked
+     * @param rootNode           根节点  被驳回节点
+     * @param parentId           上级节点id
+     * @param parentExecutionId
+     * @param currentNode        当前节点  要驳回的节点
+     * @param revoked            是否撤回
+     * @param gatewayExecutionId 要设置下级节点的网关节点 主要是针对跨网关驳回的情况 比如 条件分支
      */
-    public static void handleChildrenAfterJump(Node rootNode, String parentId, Node currentNode, boolean revoked) {
+    public static void handleChildrenAfterJump(Node rootNode, String parentId,String parentExecutionId,
+                                               Node currentNode, boolean revoked,
+                                               final String gatewayExecutionId) {
         if (!isNode(rootNode)) {
             return;
         }
@@ -618,23 +641,32 @@ public class NodeUtil {
 
 
         //不是被标记的 （是root节点 或者节点id完全一致）
-        if (!(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false)) && (
-                (StrUtil.contains(parentId, rootNode.getId()) &&
-                        StrUtil.startWith(parentId, FlyFlowConstant.VariableKey.START_NODE)
-                )
-                        ||
-                        (StrUtil.equals(parentId, rootNode.getId()))) && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
+        if (!(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false)) &&
+                isSameNode(parentId,rootNode.getId())
+                &&StrUtil.equals(rootNode.getExecutionId(),parentExecutionId)
+                && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
             if (revoked) {
                 //如果是撤回 则需要将c下面的所有节点标记getChildrenNodeList()
                 setChildNodeRemarkdNodeShow(rootNode);
                 // c.setChildNode(null);
                 // c.setConditionNodes(new ArrayList<>());
             }
-            rootNode.setChildNode(currentNode);
-            Node finalChildrenNode = getFinalChildrenNode(currentNode);
-            if (finalChildrenNode.getType().intValue() != NodeTypeEnum.END.getValue()) {
-                finalChildrenNode.setChildNode(childNode);
+
+            //rootNode  驳回前的节点  currentNode 是驳回后的节点
+
+            if (StrUtil.isNotBlank(gatewayExecutionId)) {
+                rootNode.setChildNode(null);
+
+//                //获取最后一个节点
+//                Node finalChildrenNode = getFinalChildrenNode(currentNode);
+//                if (finalChildrenNode.getType().intValue() != NodeTypeEnum.END.getValue()) {
+//                    finalChildrenNode.setChildNode(childNode);
+//                }
+            } else {
+                //未经过网关节点--在同一个分支
+                rootNode.setChildNode(currentNode);
             }
+
             return;
         }
 
@@ -652,13 +684,19 @@ public class NodeUtil {
                 for (Node branch : branchs) {
 
                     Node children = branch.getChildNode();
-                    handleChildrenAfterJump(children, parentId, currentNode, revoked);
+                    handleChildrenAfterJump(children, parentId, parentExecutionId, currentNode, revoked, gatewayExecutionId);
 
                 }
             }
+
+            log.info("网关节点的执行id：{} {}", gatewayNode.getNodeName(), gatewayNode.getExecutionId());
+            //找到网关节点 并且网关节点没有执行过
+            if (StrUtil.isNotBlank(gatewayExecutionId) && StrUtil.equals(gatewayExecutionId, gatewayNode.getExecutionId())) {
+                gatewayNode.setChildNode(currentNode);
+            }
         }
 
-        handleChildrenAfterJump(childNode, parentId, currentNode, revoked);
+        handleChildrenAfterJump(childNode, parentId, parentExecutionId, currentNode, revoked, gatewayExecutionId);
 
     }
 
@@ -686,7 +724,7 @@ public class NodeUtil {
             list.add(subProcessNode.getSubFlowId());
         }
 
-        if (NodeTypeEnum.getByValue(type).getBranch() ) {
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
 
             GatewayNode gatewayNode = (GatewayNode) node;
 
@@ -731,25 +769,22 @@ public class NodeUtil {
         Integer type = node.getType();
 
 
-        if (type == NodeTypeEnum.APPROVAL.getValue().intValue()||type == NodeTypeEnum.CLAIM.getValue().intValue()) {
-            List<Node> fromOtherNodeList=null;
-            Integer assignedType=null;
-            if(node instanceof ApproveNode){
+        if (type == NodeTypeEnum.APPROVAL.getValue().intValue() || type == NodeTypeEnum.CLAIM.getValue().intValue()) {
+            List<Node> fromOtherNodeList = null;
+            Integer assignedType = null;
+            if (node instanceof ApproveNode) {
                 ApproveNode approveNode = (ApproveNode) node;
 
-                 fromOtherNodeList = approveNode.getFromOtherNodeList();
-                  assignedType = approveNode.getAssignedType();
+                fromOtherNodeList = approveNode.getFromOtherNodeList();
+                assignedType = approveNode.getAssignedType();
             }
 
-            if(node instanceof ClaimNode){
+            if (node instanceof ClaimNode) {
                 ClaimNode claimNode = (ClaimNode) node;
 
                 fromOtherNodeList = claimNode.getFromOtherNodeList();
                 assignedType = claimNode.getAssignedType();
             }
-
-
-
 
 
             boolean selfSelect =

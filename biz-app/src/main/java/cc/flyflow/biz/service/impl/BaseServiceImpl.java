@@ -6,10 +6,7 @@ import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
-import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.NodeFormatUtil;
-import cc.flyflow.biz.utils.PrintUtil;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.biz.utils.*;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
@@ -24,10 +21,12 @@ import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.*;
+import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.StopWatch;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
 import cn.hutool.core.util.StrUtil;
@@ -38,6 +37,7 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Component
@@ -63,7 +63,6 @@ public class BaseServiceImpl implements IBaseService {
 
     @Autowired
     private StringRedisTemplate redisTemplate;
-
 
 
     @Autowired
@@ -190,7 +189,8 @@ public class BaseServiceImpl implements IBaseService {
      */
     @Override
     public R<NodeFormatResultVo> formatStartNodeShow(NodeFormatParamVo nodeFormatParamVo) {
-
+        StopWatch stopWatch = new StopWatch("测试任务");
+        stopWatch.start();
         String flowId = nodeFormatParamVo.getFlowId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
 
@@ -222,12 +222,20 @@ public class BaseServiceImpl implements IBaseService {
 
         //处理参数
         Map<String, Object> paramMap = nodeFormatParamVo.getParamMap();
+        if (paramMap == null) {
+            paramMap = new HashMap<>();
+        }
 
         String process = null;
         if (StrUtil.isNotBlank(processInstanceId)) {
 
+            //设置变量
+            Map<String, Object> map = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+            paramMap.putAll(map);
+
 
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+
 
             flowId = processInstanceRecord.getFlowId();
             process = processInstanceRecord.getProcess();
@@ -253,52 +261,15 @@ public class BaseServiceImpl implements IBaseService {
         //禁止指定审批人
         boolean disableSelectUser = true;
 
-        if (paramMap == null) {
-            paramMap = new HashMap<>();
-        }
-        if (StrUtil.isNotBlank(ccId)) {
-            //抄送节点
 
-            ProcessInstanceCopy processInstanceCopy = processCopyService.getById(ccId);
-            Map<String, Object> variableMap = JsonUtil.parseObject(processInstanceCopy.getFormData(),
-                    new JsonUtil.TypeReference<Map<String, Object>>() {
-                    });
-            if (variableMap == null) {
-                variableMap = new HashMap<>();
-            }
-
-            paramMap.putAll(variableMap);
-        } else if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
+        if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
-
-
             R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), UserUtil.getCurrentUserId());
 
 
             TaskResultDto taskResultDto = r.getData();
-            if (!r.isOk() || !taskResultDto.getCurrentTask()) {
-
-                List<ProcessInstanceAssignUserRecord> list = processNodeRecordAssignUserService.lambdaQuery()
-                        .eq(ProcessInstanceAssignUserRecord::getTaskId, nodeFormatParamVo.getTaskId())
-                        .orderByDesc(ProcessInstanceAssignUserRecord::getEndTime)
-                        .list();
-
-                String data = list.get(0).getData();
-                Map<String, Object> variableMap = JsonUtil.parseObject(data, new JsonUtil.TypeReference<Map<String, Object>>() {
-                });
-                if (variableMap == null) {
-                    variableMap = new HashMap<>();
-                }
-
-                paramMap.putAll(variableMap);
-
-
-            } else {
+            if (r.isOk() && taskResultDto.getCurrentTask()) {
                 //待办任务
-                Map<String, Object> variableMap = taskResultDto.getVariableAll();
-                variableMap.putAll(paramMap);
-                paramMap.putAll(variableMap);
-
 
                 String nodeId = taskResultDto.getNodeId();
                 //判断是不是子流程的发起人任务
@@ -323,22 +294,6 @@ public class BaseServiceImpl implements IBaseService {
             }
 
 
-        } else if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
-
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
-
-
-            //任务里没有
-            String formData = processInstanceRecord.getFormData();
-            Map<String, Object> map = JsonUtil.parseObject(formData, new JsonUtil.TypeReference<Map<String, Object>>() {
-            });
-            for (Map.Entry<String, Object> entry : map.entrySet()) {
-                String key = entry.getKey();
-                Object value = entry.getValue();
-                if (paramMap.get(key) == null) {
-                    paramMap.put(key, value);
-                }
-            }
         } else {
             //发起节点
 
@@ -357,9 +312,63 @@ public class BaseServiceImpl implements IBaseService {
             List<ProcessInstanceNodeRecord> list = processNodeRecordService.lambdaQuery().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId).list();
             processInstanceNodeRecordParamDtoList.addAll(BeanUtil.copyToList(list, ProcessInstanceNodeRecordParamDto.class));
         }
+
+
+        if (StrUtil.isNotBlank(processInstanceId)) {
+            //查询所有的评论信息
+            Map<String, List<SimpleApproveDescDto>> data = CoreHttpUtil.queryProcessInstanceTaskComments(processInstanceId).getData();
+            ThreadLocalBizUtil.putProcessInstanceApproveDesc(data);
+
+            //查询数据 存入线程 下次不查询数据库了
+
+            List<ProcessInstanceNodeRecord> list = processNodeRecordService.lambdaQuery()
+                    .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                    .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
+                    .list();
+
+            ThreadLocalBizUtil.putProcessInstanceNodeRecordList(list);
+
+            List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
+                    .lambdaQuery()
+                    .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                    .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
+                    .list();
+
+            ThreadLocalBizUtil.putProcessInstanceAssignUserRecordList(processInstanceAssignUserRecordList);
+
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+            ThreadLocalBizUtil.putProcessInstanceRecord(processInstanceRecord);
+        }
+
+
+
+        stopWatch.stop();
+        log.info(stopWatch.prettyPrint(TimeUnit.MILLISECONDS));
+
+        stopWatch.start();
+        //开始构建节点显示
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, TenantUtil.get());
+        stopWatch.stop();
+        log.info(stopWatch.prettyPrint(TimeUnit.MILLISECONDS));
+
+        stopWatch.start();
+
+        //开始标记当前用户任务分支
+        if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
+            //根据任务找到执行节点id
+            List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService.lambdaQuery().eq(ProcessInstanceAssignUserRecord::getTaskId,
+                            nodeFormatParamVo.getTaskId())
+                    .list();
+            if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
+                ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.get(0);
+                String parentExecutionId = processInstanceAssignUserRecord.getParentExecutionId();
+                //根据节点执行id去标记节点是否默认的分支
+                NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, parentExecutionId);
+            }
+
+        }
 
 
         NodeFormatResultVo nodeFormatResultVo = NodeFormatResultVo.builder()
@@ -367,7 +376,8 @@ public class BaseServiceImpl implements IBaseService {
                 .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)
                 .disableSelectUser(disableSelectUser)
                 .build();
-
+        stopWatch.stop();
+        log.info(stopWatch.prettyPrint(TimeUnit.MILLISECONDS));
         return R.success(nodeFormatResultVo);
     }
 
@@ -542,16 +552,8 @@ public class BaseServiceImpl implements IBaseService {
 
 
         //查询所有的变量
-        Map<String, Object> paramMap = null;
-        if (processInstanceRecord.getStatus().intValue() == ProcessInstanceRecordStatusEnum.JXZ.getValue()) {
+        Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
 
-            paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
-
-        } else {
-            paramMap = JsonUtil.parseObject(processInstanceRecord.getFormData(),
-                    new JsonUtil.TypeReference<Map<String, Object>>() {
-                    });
-        }
 
         //表单
         List formList = new ArrayList();
@@ -581,8 +583,11 @@ public class BaseServiceImpl implements IBaseService {
         //流程审批节点
         List approveList = new ArrayList();
 
-        List<ProcessInstanceOperRecord> processInstanceOperRecordList = processInstanceOperRecordService.lambdaQuery().eq(ProcessInstanceOperRecord::getProcessInstanceId,
-                processInstanceId).list();
+        List<ProcessInstanceOperRecord> processInstanceOperRecordList = processInstanceOperRecordService.lambdaQuery()
+                .eq(ProcessInstanceOperRecord::getProcessInstanceId,
+                processInstanceId)
+                .orderByAsc(ProcessInstanceOperRecord::getCreateTime)
+                .list();
 
 
         for (ProcessInstanceOperRecord processInstanceOperRecord : processInstanceOperRecordList) {

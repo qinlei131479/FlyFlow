@@ -75,7 +75,7 @@ public class NodeUtil {
 
     /**
      * 根据nodeid 获取最终的nodeid列表
-     *
+     *主要是考虑发起节点
      * @param nodeId 节点id
      * @return
      */

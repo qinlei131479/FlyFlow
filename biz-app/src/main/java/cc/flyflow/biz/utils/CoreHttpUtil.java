@@ -85,6 +85,16 @@ public class CoreHttpUtil {
 
 
     }
+    /**
+     * 根据流程实例id 获取评论列表
+     * @param processInstanceId
+     * @return
+     */
+   public static R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId){
+       ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+       return taskService.queryProcessInstanceTaskComments(processInstanceId);
+    }
+
 
 
     /**

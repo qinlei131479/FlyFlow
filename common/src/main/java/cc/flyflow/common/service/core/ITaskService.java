@@ -121,6 +121,13 @@ public interface ITaskService {
     R queryTaskComments(VariableQueryParamDto paramDto);
 
     /**
+     * 根据流程实例id 获取评论列表
+     * @param processInstanceId
+     * @return
+     */
+    R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId);
+
+    /**
      * 查询流程实例评论
      *
      * @param processInstanceId

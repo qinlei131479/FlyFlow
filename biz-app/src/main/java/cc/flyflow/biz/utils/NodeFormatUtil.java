@@ -4,27 +4,29 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
-import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
-import cc.flyflow.common.dto.flow.node.GatewayNode;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.DateUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.GatewayNode;
+import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.DateUtil;
 import cc.flyflow.common.utils.NodeUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.StopWatch;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * 节点格式化显示工具
@@ -32,6 +34,38 @@ import java.util.Map;
 @Slf4j
 public class NodeFormatUtil {
 
+    /**
+     * 标价是否是默认分支
+     * @param nodeShowVoList
+     * @param currentNodeExecutionId 节点id
+     */
+    public static boolean markIsCurrentBranch(List<NodeShowVo> nodeShowVoList, String currentNodeExecutionId) {
+        for (NodeShowVo nodeShowVo : nodeShowVoList) {
+            if(StrUtil.equals(nodeShowVo.getNodeExecutionId(),currentNodeExecutionId)){
+                nodeShowVo.setCurrentBranch(true);
+                return true;
+            }
+
+            List<NodeShowVo> branch = nodeShowVo.getBranch();
+            if(CollUtil.isNotEmpty(branch)){
+                boolean b = markIsCurrentBranch(branch, currentNodeExecutionId);
+                nodeShowVo.setCurrentBranch(b);
+                if(b){
+                    return b;
+                }
+            }
+            List<NodeShowVo> children = nodeShowVo.getChildren();
+            if(CollUtil.isNotEmpty(children)){
+                boolean b = markIsCurrentBranch(children, currentNodeExecutionId);
+                nodeShowVo.setCurrentBranch(b);
+                if(b){
+                    return b;
+                }
+            }
+
+        }
+        return false;
+    }
 
     /**
      * 格式化流程节点显示
@@ -46,17 +80,17 @@ public class NodeFormatUtil {
      * @param paramMap                              参数集合
      * @param processInstanceNodeRecordParamDtoList 所有节点数据
      * @param selectUserNodeIdList                  要选择执行人的节点id集合
-     * @param flowId
-     * @param tenantId
+     * @param flowId   流程id
+     * @param tenantId 租户id
      */
     public static List<NodeShowVo> formatProcessNodeShow(Node node,
                                                          String processInstanceId,
                                                          Map<String, Object> paramMap,
                                                          List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList,
                                                          List<String> selectUserNodeIdList,
-                                                         String flowId,String tenantId
+                                                         String flowId, String tenantId
     ) {
-        List<NodeShowVo> list = new ArrayList();
+        List<NodeShowVo> list = new ArrayList<>();
 
         if (!NodeUtil.isNode(node)) {
             return list;
@@ -87,17 +121,25 @@ public class NodeFormatUtil {
         if (StrUtil.isAllNotBlank(executionId, processInstanceId)) {
             //节点执行了
 
-            IProcessInstanceNodeRecordService processNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
-            List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
-                    .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                    .eq(ProcessInstanceNodeRecord::getExecutionId, executionId)
+//            IProcessInstanceNodeRecordService processNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
 
-                    .in(ProcessInstanceNodeRecord::getNodeId, cc.flyflow.biz.utils.NodeUtil.getFinalNodeIdList(node.getId()))
+            List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = ThreadLocalBizUtil.getProcessInstanceNodeRecordList();
 
-                    .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
-                    .list();
+            List<ProcessInstanceNodeRecord> processNodeRecordList = processInstanceNodeRecordList.stream()
+                    .filter(w -> StrUtil.equals(w.getExecutionId(), executionId))
+                    .filter(w -> cc.flyflow.biz.utils.NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
+                    .collect(Collectors.toList());
+
+//            List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
+//                    .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+//                    .eq(ProcessInstanceNodeRecord::getExecutionId, executionId)
+//
+//                    .in(ProcessInstanceNodeRecord::getNodeId, cc.flyflow.biz.utils.NodeUtil.getFinalNodeIdList(node.getId()))
+//
+//                    .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
+//                    .list();
             processNodeRecord = processNodeRecordList.get(0);
-
+            nodeShowVo.setNodeExecutionId(executionId);
             nodeShowVo.setStatus(processNodeRecord.getStatus());
 
         }
@@ -123,9 +165,14 @@ public class NodeFormatUtil {
         NodeStrategy strategy = NodeStrategyFactory.getStrategy(type);
         if (strategy != null) {
 
+            StopWatch stopWatch = new StopWatch("handleNodeShow");
+            stopWatch.start();
+
             //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
             strategy.handleNodeShow(paramMap, node.getId(), nodeFormatUserVoList, processInstanceId,
-                    node, nodeShowVo, selectUserNodeIdList,flowId , tenantId);
+                    node, nodeShowVo, selectUserNodeIdList, flowId, tenantId);
+            stopWatch.stop();
+            log.info(stopWatch.prettyPrint(TimeUnit.MILLISECONDS));
         }
 
         nodeShowVo.setUserVoList(nodeFormatUserVoList);
@@ -196,7 +243,7 @@ public class NodeFormatUtil {
                     if (!executed || (childrenCount > 0)) {
 
                         List<NodeShowVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap,
-                                processInstanceNodeRecordParamDtoList, selectUserNodeIdList,flowId , tenantId);
+                                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId);
 
                         NodeShowVo p = new NodeShowVo();
                         p.setChildren(processNodeShowDtos);
@@ -214,7 +261,7 @@ public class NodeFormatUtil {
         list.add(nodeShowVo);
 
         List<NodeShowVo> next = formatProcessNodeShow(node.getChildNode(), processInstanceId, paramMap,
-                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId,tenantId );
+                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId);
         list.addAll(next);
 
 

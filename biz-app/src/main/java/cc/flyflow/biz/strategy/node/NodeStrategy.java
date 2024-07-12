@@ -5,11 +5,11 @@ import cc.flyflow.biz.constants.NodeFormatUserVoStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
-import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.NodeUtil;
+import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
@@ -90,14 +90,19 @@ public interface NodeStrategy {
         long dbAssignUserNum = 0;
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
             //抢单节点 可能没有数据
-            IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
-            dbAssignUserNum = processNodeRecordAssignUserService
-                    .lambdaQuery()
-                    .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
-                    .in(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
-                    .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                    .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
+//            IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
+            List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
+            dbAssignUserNum= processInstanceAssignUserRecordList.stream()
+                    .filter(w-> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
+                    .filter(w->StrUtil.equals(w.getParentExecutionId(),node.getExecutionId()))
                     .count();
+//            dbAssignUserNum = processNodeRecordAssignUserService
+//                    .lambdaQuery()
+//                    .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
+//                    .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
+//                    .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+//                    .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
+//                    .count();
         }
 
         // 用户列表
@@ -143,8 +148,6 @@ public interface NodeStrategy {
 
                         if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
                             //指派给管理员
-
-
                             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
                             String adminId = remoteService.queryProcessAdmin(flowId).getData();
 
@@ -259,7 +262,6 @@ public interface NodeStrategy {
                     }
 
 
-
                     deptUserIdMap.put(deptId, uIdList);
                 }
             }
@@ -275,7 +277,7 @@ public interface NodeStrategy {
             }
             if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getValue())) {
                 List<String> list = deptUserIdMap.get(nodeUser.getId());
-                if(CollUtil.isNotEmpty(list)){
+                if (CollUtil.isNotEmpty(list)) {
                     for (String s : list) {
                         if (uidList.contains(s)) {
                             continue;
@@ -390,24 +392,38 @@ public interface NodeStrategy {
     default void buildApproveDesc(Node node, String processInstanceId, NodeShowVo nodeVo,
                                   List<NodeFormatUserVo> nodeFormatUserVoList) {
 
+        if (StrUtil.isBlank(processInstanceId)) {
+            return;
+        }
 
-        IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
-        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
-                .lambdaQuery()
-                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
-                .in(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
-                .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
-                .list();
+
+//        IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
+//        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
+//                .lambdaQuery()
+//                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+//                .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
+//                .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
+//                .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
+//                .list();
+
+        List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
+        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
+                .filter(w -> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
+                .filter(w -> StrUtil.equals(w.getParentExecutionId(), node.getExecutionId())).collect(Collectors.toList());
 
         //处理用户评论
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
             Set<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toSet());
 
-            List<ProcessFormatNodeApproveDescVo> descList = new ArrayList();
+            List<ProcessFormatNodeApproveDescVo> descList = new ArrayList<>();
+
+            Map<String, List<SimpleApproveDescDto>> processInstanceApproveDesc = ThreadLocalBizUtil.getProcessInstanceApproveDesc();
 
             for (String taskId : taskIdList) {
-                List<SimpleApproveDescDto> simpleApproveDescDtoList = CoreHttpUtil.queryTaskComments(taskId).getData();
+
+                List<SimpleApproveDescDto> simpleApproveDescDtoList = processInstanceApproveDesc.get(taskId);
+
+//                List<SimpleApproveDescDto> simpleApproveDescDtoList = CoreHttpUtil.queryTaskComments(taskId).getData();
                 if (simpleApproveDescDtoList == null) {
                     simpleApproveDescDtoList = new ArrayList<>();
                 }
@@ -452,8 +468,9 @@ public interface NodeStrategy {
 
         if (CollUtil.isEmpty(userIdSet) && node.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
 
-            IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
+//            IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
+//            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
+            ProcessInstanceRecord processInstanceRecord = ThreadLocalBizUtil.getProcessInstanceRecord();
             String userId = processInstanceRecord.getUserId();
 
 
