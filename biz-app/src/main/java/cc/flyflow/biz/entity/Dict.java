@@ -1,5 +1,6 @@
 package cc.flyflow.biz.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,6 +31,7 @@ public class Dict extends BaseEntity {
      * 字典项值
      */
     @Schema(description = "字典项值")
+    @TableField("`value`")
     private String value;
     /**
      * 上级字典

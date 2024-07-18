@@ -137,16 +137,16 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     /**
      * 删除字典数据项
      *
-     * @param idsStr 字典数据项ID，多个以英文逗号(,)分割
+     * @param valueList 字典数据项ID，多个以英文逗号(,)分割
      * @return
      */
     @Override
-    public R deleteDict(List<String> idsStr) {
-        Assert.isTrue(CollUtil.isNotEmpty(idsStr), "删除数据为空");
+    public R deleteDict(List<String> valueList) {
+        Assert.isTrue(CollUtil.isNotEmpty(valueList), "删除数据为空");
 
 
         // 删除字典数据项
-        boolean result = this.removeByIds(idsStr);
+       this.lambdaUpdate().in(Dict::getValue,valueList).remove();
         return R.success();
     }
 

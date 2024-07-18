@@ -61,13 +61,13 @@ public class DictController {
     /**
      * 删除字典类型
      *
-     * @param idsStr 字典类型ID，多个以英文逗号(,)分割
+     * @param valueList 字典类型ID，多个以英文逗号(,)分割
      * @return
      */
     @SaCheckPermission({"sys:dict:delete"})
     @DeleteMapping("/delete")
-    public R deleteDictTypes(@RequestBody List<String> idsStr) {
-        return localDictService.deleteDict(idsStr);
+    public R deleteDictTypes(@RequestBody List<String> valueList) {
+        return localDictService.deleteDict(valueList);
     }
 
     /**

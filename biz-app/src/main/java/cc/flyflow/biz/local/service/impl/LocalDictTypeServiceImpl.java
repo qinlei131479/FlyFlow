@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -144,30 +143,24 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
     /**
      * 删除字典类型
      *
-     * @param idsStr 字典类型ID，多个以英文逗号(,)分割
+     * @param codeList 字典类型ID，多个以英文逗号(,)分割
      * @return
      */
     @Override
     @Transactional
-    public R deleteDictTypes(List<String> idsStr) {
+    public R deleteDictTypes(List<String> codeList) {
 
-        Assert.isTrue(CollUtil.isNotEmpty(idsStr), "删除数据为空");
+        Assert.isTrue(CollUtil.isNotEmpty(codeList), "删除数据为空");
 
 
         // 删除字典数据项
-        List<String> dictTypeCodes = this.list(new LambdaQueryWrapper<DictType>()
-                        .in(DictType::getId, idsStr)
-                        .select(DictType::getCode))
-                .stream()
-                .map(DictType::getCode)
-                .collect(Collectors.toList()
-                );
-        if (CollectionUtil.isNotEmpty(dictTypeCodes)) {
+
+        if (CollectionUtil.isNotEmpty(codeList)) {
             dictItemService.remove(new LambdaQueryWrapper<Dict>()
-                    .in(Dict::getTypeCode, dictTypeCodes));
+                    .in(Dict::getTypeCode, codeList));
         }
         // 删除字典类型
-        boolean result = this.removeByIds(idsStr);
+         this.lambdaUpdate().in(DictType::getCode,codeList).remove();
         return R.success();
     }
 

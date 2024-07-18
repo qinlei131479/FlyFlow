@@ -47,10 +47,10 @@ public interface ILocalDictService extends IService<Dict> {
     /**
      * 删除字典数据项
      *
-     * @param idsStr 字典数据项ID，多个以英文逗号(,)分割
+     * @param valueList 字典数据项ID，多个以英文逗号(,)分割
      * @return
      */
-    R deleteDict(List<String> idsStr);
+    R deleteDict(List<String> valueList);
 
     /**
      * 获取字典下拉列表

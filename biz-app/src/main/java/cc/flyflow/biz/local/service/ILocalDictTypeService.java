@@ -50,10 +50,10 @@ public interface ILocalDictTypeService extends IService<DictType> {
     /**
      * 删除字典类型
      *
-     * @param idsStr 字典类型ID，多个以英文逗号(,)分割
+     * @param codeList 字典类型ID，多个以英文逗号(,)分割
      * @return
      */
-    R deleteDictTypes(List<String> idsStr);
+    R deleteDictTypes(List<String> codeList);
 
 
 }
