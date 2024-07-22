@@ -263,6 +263,9 @@ public class MultiInstanceHandler {
             log.info("没有找到执行人 开始设置默认执行人");
             List<String> list = handleEmptyAssign(node, flowId, tenantId);
             log.info("设置默认执行人：{}", JsonUtil.toJSONString(list));
+            if(CollUtil.isNotEmpty(list)){
+                assignSet.addAll(list);
+            }
         }
 
         log.info("设置执行人 assignSet={}", assignSet);
@@ -448,7 +451,6 @@ public class MultiInstanceHandler {
      */
     public List<String> resolveClaimAssignee(DelegateExecution execution) {
 
-        log.info("---------处理抢单人逻辑");
 
         String tenantId = execution.getTenantId();
         String currentActivityId = execution.getCurrentActivityId();
