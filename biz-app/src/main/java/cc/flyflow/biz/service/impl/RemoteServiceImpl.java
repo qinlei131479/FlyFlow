@@ -648,7 +648,7 @@ public class RemoteServiceImpl implements IRemoteService {
         String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
 
-        return queryChildDeptListAtFixLevel(rootId, level);
+        return queryChildDeptListAtFixLevel(rootId, level+1);
     }
 
     /**
@@ -667,8 +667,11 @@ public class RemoteServiceImpl implements IRemoteService {
         List<DeptDto> deptDtoList = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : map.entrySet()) {
             if (entry.getValue() <= level) {
-                DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
-                deptDtoList.add(deptDto);
+                DeptDto deptDto =
+                        allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
+                if (deptDto != null) {
+                    deptDtoList.add(deptDto);
+                }
             }
         }
 
@@ -686,7 +689,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel(int level) {
         String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
-        return queryChildDeptListAtUntilLevel(rootId, level);
+        return queryChildDeptListAtUntilLevel(rootId, level+1);
     }
 
     /**
