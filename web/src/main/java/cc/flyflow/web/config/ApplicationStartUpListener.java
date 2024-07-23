@@ -1,5 +1,6 @@
 package cc.flyflow.web.config;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.ReflectionsCache;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,8 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
         ReflectionsCache.setReflections(reflections);
         log.info("应用启动完成");
 
+        //初始化数据
+        ApiStrategyFactory.getStrategy().initData();
 
 
     }

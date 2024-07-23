@@ -13,7 +13,10 @@ import java.util.Set;
  * 用来扩展数据：对接已存在的组织架构、角色等数据
  */
 public interface ApiStrategy {
-
+    /**
+     * 初始化数据,主要是针对钉钉 企微 和飞书 项目启动的时候初始化数据库数据
+     */
+    void initData();
     /**
      * 策略注册方法
      *

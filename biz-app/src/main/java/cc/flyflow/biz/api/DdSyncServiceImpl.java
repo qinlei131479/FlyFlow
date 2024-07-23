@@ -19,6 +19,7 @@ import cc.flyflow.common.sync.api.third.DeptApi;
 import cc.flyflow.common.sync.api.third.RoleApi;
 import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.AvatarUtil;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
@@ -32,6 +33,7 @@ import javax.annotation.Resource;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -50,7 +52,16 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     @Resource
     private RoleApi roleApi;
 
-
+    private List<DeptDto> listDept(String deptId){
+        List<DeptDto> temp = new ArrayList<>();
+        List<DeptDto> deptDtoList = deptApi.queryDeptList(deptId);
+        temp.addAll(deptDtoList);
+        for (DeptDto deptDto : deptDtoList) {
+            List<DeptDto> list = listDept(deptDto.getId());
+            temp.addAll(list);
+        }
+        return temp;
+    }
     /**
      * 同步所有的数据
      *
@@ -61,11 +72,27 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
         localDeptService.lambdaUpdate().remove();
         deptLeaderService.lambdaUpdate().remove();
+        localUserService.lambdaUpdate().remove();
+        localDeptUserService.lambdaUpdate().remove();
+
+
+
+        //递归查询所有的部门
+        List<DeptDto> deptDtoList =listDept("1");
+
+        {
+
+
+            {
+                DeptDto d = deptApi.queryDetail("1");
+                deptDtoList.add(d);
+
+            }
+        }
 
         String deptRootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
-        List<DeptDto> deptDtoList = deptApi.queryDeptList(null);
-
+        log.info("查询的所有部门：{}", JsonUtil.toJSONString(deptDtoList));
         for (DeptDto deptDto : deptDtoList) {
 
             String parentId = deptDto.getParentId();
@@ -87,7 +114,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
             localDeptService.create(deptVO);
 
             //部门主管
-            List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
+            List<String> leaderUserIdList = d.getLeaderUserIdList();
             for (String s : leaderUserIdList) {
                 DeptLeader entity = new DeptLeader();
                 entity.setUserId(s);
@@ -97,21 +124,13 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
         }
 
-        //同步用户信息
-        localUserService.lambdaUpdate().remove();
-        localDeptUserService.lambdaUpdate().remove();
 
-        String cursor = null;
-        while (true) {
 
-            PageResultSyncDto<UserDto> pageResultSyncDto = userApi.queryUserList(cursor);
-            cursor = pageResultSyncDto.getCursor();
-            List<UserDto> records = pageResultSyncDto.getRecords();
-            if (CollUtil.isEmpty(records)) {
-                break;
-            }
+        List<String> allDeptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+        for (String s1 : allDeptIdList) {
+            List<UserDto> userDtoList = userApi.queryUserListByDept(s1);
 
-            for (UserDto userDto : records) {
+            for (UserDto userDto : userDtoList) {
                 String id = userDto.getId();
                 List<String> deptIdList = userDto.getDeptIdList();
 
@@ -132,37 +151,34 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
                 );
 
             }
-
-            if (StrUtil.isBlank(cursor)) {
-                break;
-            }
-
         }
+
+
         //同步角色信息
 
-        localRoleService.lambdaUpdate().remove();
-        localUserRoleService.lambdaUpdate().remove();
-        List<RoleDto> roleDtos = roleApi.queryAllRole();
-        for (RoleDto roleDto : roleDtos) {
-            Role r = new Role();
-            r.setKey(roleDto.getId());
-            r.setStatus(StatusEnum.ENABLE.getValue());
-            r.setName(roleDto.getName());
-            localRoleService.save(r);
-
-            //角色下的用户
-
-            List<String> userIdList = roleApi.queryUserIdListByRoleId(roleDto.getId());
-
-            for (String s : userIdList) {
-                //保存超管角色的用户
-                UserRole entity = new UserRole();
-                entity.setRoleId(r.getKey());
-                entity.setUserId(s);
-                localUserRoleService.save(entity);
-            }
-
-        }
+//        localRoleService.lambdaUpdate().remove();
+//        localUserRoleService.lambdaUpdate().remove();
+//        List<RoleDto> roleDtos = roleApi.queryAllRole();
+//        for (RoleDto roleDto : roleDtos) {
+//            Role r = new Role();
+//            r.setKey(roleDto.getId());
+//            r.setStatus(StatusEnum.ENABLE.getValue());
+//            r.setName(roleDto.getName());
+//            localRoleService.save(r);
+//
+//            //角色下的用户
+//
+//            List<String> userIdList = roleApi.queryUserIdListByRoleId(roleDto.getId());
+//
+//            for (String s : userIdList) {
+//                //保存超管角色的用户
+//                UserRole entity = new UserRole();
+//                entity.setRoleId(r.getKey());
+//                entity.setUserId(s);
+//                localUserRoleService.save(entity);
+//            }
+//
+//        }
 
         return R.success();
     }
@@ -241,7 +257,8 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
         entity.setAvatarUrl(avatar);
         entity.setPassword(IdUtil.fastSimpleUUID());
-        entity.setPhone(mobile);
+        //TODO 不同步手机号
+//        entity.setPhone(mobile);
         entity.setStatus(status);
 //        entity.setStatus(active ? StatusEnum.ENABLE.getValue() : StatusEnum.DISABLE.getValue());
 
@@ -480,7 +497,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
                 .set(User::getName, userDto.getName())
                 .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
                 .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
-                .set(User::getPhone, userDto.getPhone())
+// TODO  不同步手机号               .set(User::getPhone, userDto.getPhone())
                 .set(User::getParentId, managerUserId)
                 .eq(User::getId, userId)
                 .update(new User());

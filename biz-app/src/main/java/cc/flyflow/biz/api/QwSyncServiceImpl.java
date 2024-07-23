@@ -26,7 +26,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.File;
 import java.util.List;
@@ -43,14 +42,6 @@ import java.util.List;
 public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
 
 
-    @PostConstruct
-    public void init() {
-        long count = localUserService.count();
-        log.info("数据库用户数量：{}", count);
-        if (count <= 0) {
-            syncAllData();
-        }
-    }
 
     /**
      * 同步所有的数据

@@ -26,7 +26,6 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -85,8 +84,17 @@ public class QwApi implements ApiStrategy, InitializingBean {
     @Autowired
     private ILocalDictService localDictService;
 
-    @Autowired
-    private StringRedisTemplate redisTemplate;
+    /**
+     * 初始化数据
+     */
+    @Override
+    public void initData() {
+        long count = localUserService.count();
+        log.info("数据库用户数量：{}", count);
+        if (count <= 0) {
+            this.loadRemoteData();
+        }
+    }
 
     /**
      * 获取部门的根节点id

@@ -84,6 +84,14 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private ILocalDictService localDictService;
 
     /**
+     * 初始化数据
+     */
+    @Override
+    public void initData() {
+
+    }
+
+    /**
      * 获取部门的根节点id
      *
      * @return

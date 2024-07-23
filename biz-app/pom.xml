@@ -70,9 +70,14 @@
 <!--        <dependency>-->
 <!--            <groupId>cc.flyflow</groupId>-->
 <!--            <artifactId>flyflow-wxcp</artifactId>-->
-<!--            <version>1.1.10</version>-->
+<!--            <version>1.1.11</version>-->
 <!--        </dependency>-->
-
+<!--        钉钉对接-->
+<!--                <dependency>-->
+<!--                    <groupId>cc.flyflow</groupId>-->
+<!--                    <artifactId>flyflow-dd</artifactId>-->
+<!--                    <version>V1.0.4</version>-->
+<!--                </dependency>-->
 <!--钉钉sass对接-->
 <!--        <dependency>-->
 <!--            <groupId>cc.flyflow</groupId>-->

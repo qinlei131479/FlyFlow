@@ -32,7 +32,7 @@ file:
 
 sa-token:
   # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
-  is-concurrent: true
+  is-concurrent: false
 
 
 ##流程的数据api开关
@@ -41,8 +41,11 @@ api:
 server:
   port: 26869
 
+##部门的根节点id 默认是0
+dept:
+  rootId: 0
 
 
 #钉钉这边显示所有的角色权限
 role:
-  allPermission: true
+  allPermission: false

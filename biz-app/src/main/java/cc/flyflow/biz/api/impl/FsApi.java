@@ -22,6 +22,13 @@ import java.util.*;
 @Slf4j
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.FS, matchIfMissing = false)
 public class FsApi implements ApiStrategy, InitializingBean {
+    /**
+     * 初始化数据
+     */
+    @Override
+    public void initData() {
+
+    }
 
     /**
      * 获取部门的根节点id
