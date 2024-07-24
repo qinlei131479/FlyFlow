@@ -14,6 +14,7 @@ import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskResultDto;
@@ -81,7 +82,7 @@ public class FormServiceImpl implements IFormService {
         String s =
                 HttpUtil.flowExtenstionHttpRequest(formRemoteSelectOptionParamVo.getHttpSetting(),
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
-                        formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId",formRemoteSelectOptionParamVo.getParentId()),
+                        formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
                         TenantUtil.get(), null, null);
 
         List<Object> list = JsonUtil.parseArray(s, Object.class);
@@ -202,8 +203,8 @@ public class FormServiceImpl implements IFormService {
             //查看本地是否配置了
             for (FormItemVO formItemVO : formItemVOList) {
                 boolean b = FormStrategyFactory.getStrategy(formItemVO.getType()).containDynamicForm(formItemVO);
-                if(b){
-                    dynamic=true;
+                if (b) {
+                    dynamic = true;
                     break;
                 }
             }
@@ -234,8 +235,8 @@ public class FormServiceImpl implements IFormService {
                 .set("processRemark", process.getRemark())
                 .set("taskId", taskId)
                 .set("processInstanceId", processInstanceId)
-                .set("nodeId", taskResultDto==null?null:taskResultDto.getNodeId())
-                .set("executionId", taskResultDto==null?null:taskResultDto.getExecutionId())
+                .set("nodeId", taskResultDto == null ? null : taskResultDto.getNodeId())
+                .set("executionId", taskResultDto == null ? null : taskResultDto.getExecutionId())
                 .set("formList", formItemVOList)
                 .set("dynamic", dynamic)
                 .set("formChangeRecord", formChangeRecordMap)
@@ -403,6 +404,7 @@ public class FormServiceImpl implements IFormService {
             }
 
         } else if (StrUtil.isNotBlank(processInstanceId)) {
+            //没有任务id 只有流程实例id 说明是我的发起
             return;
         }
 
@@ -418,8 +420,37 @@ public class FormServiceImpl implements IFormService {
         if (jsonObject.isEmpty()) {
             return;
         }
+        List<HttpSettingData> resultConfigList = dynamicFormConfig.getResult();
+
+        handleRemoteUrlDynamicFormData(formItemVOList,resultConfigList,jsonObject);
+
+
+    }
+
+    private void handleRemoteUrlDynamicFormData(List<FormItemVO> formItemVOList,
+                                                List<HttpSettingData> resultConfigList,
+                                                Map<Object, Object> jsonObject) {
         for (FormItemVO formItemVO : formItemVOList) {
-            List<HttpSettingData> resultConfigList = dynamicFormConfig.getResult();
+
+            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
+                Object value = formItemVO.getProps().getValue();
+                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+                for (List<FormItemVO> list : lists) {
+                    handleRemoteUrlDynamicFormData(list, resultConfigList, jsonObject);
+                }
+                formItemVO.getProps().setValue(lists);
+                return;
+            }
+            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
+                //
+                Object value = formItemVO.getProps().getValue();
+                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                        new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                        });
+                formItemVO.getProps().setValue(lists);
+            }
+
             for (HttpSettingData httpSettingData : resultConfigList) {
                 if (!StrUtil.equals(httpSettingData.getValue(), formItemVO.getId())) {
                     continue;
@@ -432,7 +463,6 @@ public class FormServiceImpl implements IFormService {
                 String contentConfig = httpSettingData.getContentConfig();
                 if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
                     ReflectUtil.setFieldValue(formItemVO, contentConfig, o);
-
                 } else {
                     ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, o);
 
@@ -482,18 +512,17 @@ public class FormServiceImpl implements IFormService {
                     FlyFlowConstant.FormPermClass.READ);
 
             //处理选项
-            strategy.handleSelectOptions(formItemVO,variableMap,flowId,
+            strategy.handleSelectOptions(formItemVO, variableMap, flowId,
                     processInstanceId);
 
             //处理表单值
-            strategy.handFormValue(formItemVO,variableMap);
+            strategy.handFormValue(formItemVO, variableMap);
 
             //处理表单空值显示--主要是数字等特殊表单 如果是空字符串 要处理成null
-            strategy.handleFormBlankValue(formItemVO,variableMap);
+            strategy.handleFormBlankValue(formItemVO, variableMap);
 
             //处理表单是否是空值
             strategy.markFormIsBlank(formItemVO);
-
 
 
         }
@@ -547,12 +576,12 @@ public class FormServiceImpl implements IFormService {
             strategy.handFormPerm(formItemVO, formPerms1, FlyFlowConstant.FormPermClass.READ, FlyFlowConstant.FormPermClass.READ);
 
             //处理选项 主要是 单选多选
-            strategy.handleSelectOptions(formItemVO,variableMap,flowId,processInstanceId);
+            strategy.handleSelectOptions(formItemVO, variableMap, flowId, processInstanceId);
             //处理表单值
-            strategy.handFormValue(formItemVO,variableMap);
+            strategy.handFormValue(formItemVO, variableMap);
 
             //处理表单空值显示
-            strategy.handleFormBlankValue(formItemVO,variableMap);
+            strategy.handleFormBlankValue(formItemVO, variableMap);
 
 
             strategy.markFormIsBlank(formItemVO);
@@ -632,16 +661,15 @@ public class FormServiceImpl implements IFormService {
             );
 
             //处理选项
-            strategy.handleSelectOptions(formItemVO,paramMap,flowId,processInstanceId);
+            strategy.handleSelectOptions(formItemVO, paramMap, flowId, processInstanceId);
             //处理表单值
-            strategy.handFormValue(formItemVO,paramMap);
+            strategy.handFormValue(formItemVO, paramMap);
 
             //处理表单空值显示
-            strategy.handleFormBlankValue(formItemVO,paramMap);
+            strategy.handleFormBlankValue(formItemVO, paramMap);
 
             //标记是否是空值
             strategy.markFormIsBlank(formItemVO);
-
 
 
         }
@@ -698,9 +726,8 @@ public class FormServiceImpl implements IFormService {
             String perm = MapUtil.getStr(formPerms, formItemVO.getId(), FlyFlowConstant.FormPermClass.EDIT);
             formItemVO.setPerm(perm);
 
-            FormStrategyFactory.getStrategy(formItemVO.getType()).handleStartNodeForm(formItemVO,processParamMap,
-                    flowId,processInstanceId,formPerms);
-
+            FormStrategyFactory.getStrategy(formItemVO.getType()).handleStartNodeForm(formItemVO, processParamMap,
+                    flowId, processInstanceId, formPerms);
 
 
         }
