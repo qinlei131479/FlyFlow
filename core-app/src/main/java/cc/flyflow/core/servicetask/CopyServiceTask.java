@@ -59,6 +59,9 @@ public class CopyServiceTask implements JavaDelegate {
 
             log.info("抄送人数量：{}",userIdList.size());
             if (CollUtil.isNotEmpty(userIdList)) {
+
+                String bizUniqueId = IdUtil.fastSimpleUUID();
+
                 //存储到本地变量
                 execution.setVariableLocal(FlyFlowConstant.VariableKey.COPY_USER_ID_LIST, userIdList);
 
@@ -74,6 +77,7 @@ public class CopyServiceTask implements JavaDelegate {
                 processInstanceCopyDto.setUserIdList((userIdList));
                 processInstanceCopyDto.setTenantId(tenantId);
                 processInstanceCopyDto.setExecutionId(execution.getId());
+                processInstanceCopyDto.setCopyUniqueId(bizUniqueId);
                 BizHttpUtil.saveCC(processInstanceCopyDto,tenantId );
 
                 //发送抄送消息
@@ -83,9 +87,7 @@ public class CopyServiceTask implements JavaDelegate {
                             .userId(s)
                             .flowId(flowId)
                             .processInstanceId(processInstanceId)
-
-
-                            .bizUniqueId(IdUtil.fastSimpleUUID())
+                            .bizUniqueId(bizUniqueId)
                             .tenantId(tenantId)
                             .param(JsonUtil.toJSONString(variables))
 

@@ -27,7 +27,10 @@ public class ProcessInstanceCopyDto {
 
     @Schema(description = "发起人")
     private String startUserId;
-
+    /**
+     * 抄送唯一id
+     */
+    private String copyUniqueId;
     /**
      * 流程id
      */

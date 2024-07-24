@@ -53,3 +53,4 @@ public class CopyTaskStrategy implements MessageStrategy, InitializingBean {
         return format;
     }
 }
+
