@@ -20,13 +20,14 @@ import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.*;
+import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.date.StopWatch;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
 import cn.hutool.core.util.StrUtil;
@@ -36,8 +37,10 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -189,8 +192,7 @@ public class BaseServiceImpl implements IBaseService {
      */
     @Override
     public R<NodeFormatResultVo> formatStartNodeShow(NodeFormatParamVo nodeFormatParamVo) {
-        StopWatch stopWatch = new StopWatch("测试任务");
-        stopWatch.start();
+
         String flowId = nodeFormatParamVo.getFlowId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
 
@@ -342,18 +344,12 @@ public class BaseServiceImpl implements IBaseService {
 
 
 
-        stopWatch.stop();
-        log.info(stopWatch.prettyPrint(TimeUnit.MILLISECONDS));
 
-        stopWatch.start();
+
         //开始构建节点显示
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, TenantUtil.get());
-        stopWatch.stop();
-        log.info(stopWatch.prettyPrint(TimeUnit.MILLISECONDS));
-
-        stopWatch.start();
 
         //开始标记当前用户任务分支
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
@@ -376,8 +372,7 @@ public class BaseServiceImpl implements IBaseService {
                 .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)
                 .disableSelectUser(disableSelectUser)
                 .build();
-        stopWatch.stop();
-        log.info(stopWatch.prettyPrint(TimeUnit.MILLISECONDS));
+
         return R.success(nodeFormatResultVo);
     }
 

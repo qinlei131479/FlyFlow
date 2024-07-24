@@ -24,8 +24,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_PASS;
-import static cc.flyflow.common.constants.FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_REFUSE;
+import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS;
+import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE;
 
 /**
  * 节点格式化显示工具

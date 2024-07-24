@@ -9,28 +9,6 @@ public class FlyFlowConstant {
     public static final int PAGE_MAX_COUNT = 50;
 
     /**
-     * 空执行人
-     */
-    public static final String DEFAULT_EMPTY_ASSIGN = "empty_user";
-    /**
-     * 用户任务没有执行人的情况下如何处理
-     * 自动通过
-     */
-    public static final String USER_TASK_NOBODY_HANDLER_TO_PASS = "TO_PASS";
-    /**
-     * 转交给管理员
-     */
-    public static final String USER_TASK_NOBODY_HANDLER_TO_ADMIN = "TO_ADMIN";
-    /**
-     * 指定人员
-     */
-    public static final String USER_TASK_NOBODY_HANDLER_TO_USER = "TO_USER";
-    /**
-     * 自动拒绝
-     */
-    public static final String USER_TASK_NOBODY_HANDLER_TO_REFUSE = "TO_REFUSE";
-
-    /**
      * 会签
      */
     public static final int MULTIPLE_MODE_ALL_SAME = 1;
@@ -47,7 +25,28 @@ public class FlyFlowConstant {
      */
     public static final String MERGE_GATEWAY_FLAG = "_merge_gateway";
 
-
+    /**
+     * 用户任务没有执行人的策略
+     */
+    public static class UserTaskNobodyStrategyClass {
+        /**
+         * 用户任务没有执行人的情况下如何处理
+         * 自动通过
+         */
+        public static final String USER_TASK_NOBODY_HANDLER_TO_PASS = "TO_PASS";
+        /**
+         * 转交给管理员
+         */
+        public static final String USER_TASK_NOBODY_HANDLER_TO_ADMIN = "TO_ADMIN";
+        /**
+         * 指定人员
+         */
+        public static final String USER_TASK_NOBODY_HANDLER_TO_USER = "TO_USER";
+        /**
+         * 自动拒绝
+         */
+        public static final String USER_TASK_NOBODY_HANDLER_TO_REFUSE = "TO_REFUSE";
+    }
     /**
      * app 平台
      */

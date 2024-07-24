@@ -17,7 +17,6 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.DateUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.StopWatch;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +24,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -165,14 +163,12 @@ public class NodeFormatUtil {
         NodeStrategy strategy = NodeStrategyFactory.getStrategy(type);
         if (strategy != null) {
 
-            StopWatch stopWatch = new StopWatch("handleNodeShow");
-            stopWatch.start();
+
 
             //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
             strategy.handleNodeShow(paramMap, node.getId(), nodeFormatUserVoList, processInstanceId,
                     node, nodeShowVo, selectUserNodeIdList, flowId, tenantId);
-            stopWatch.stop();
-            log.info(stopWatch.prettyPrint(TimeUnit.MILLISECONDS));
+
         }
 
         nodeShowVo.setUserVoList(nodeFormatUserVoList);

@@ -254,6 +254,7 @@ public class FormUtil {
                                                 Map<Object, Object> jsonObject) {
         for (FormItemVO formItemVO : formItemVOList) {
 
+            //分栏表单
             if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
                 Object value = formItemVO.getProps().getValue();
                 List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
@@ -279,6 +280,7 @@ public class FormUtil {
                 }
                 String field = httpSettingData.getField();
                 Object o = jsonObject.get(field);
+                //没有返回值
                 if (o == null) {
                     continue;
                 }
@@ -287,7 +289,6 @@ public class FormUtil {
                     ReflectUtil.setFieldValue(formItemVO, contentConfig, o);
                 } else {
                     ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, o);
-
                 }
             }
 

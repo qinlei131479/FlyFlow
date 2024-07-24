@@ -414,10 +414,12 @@ public class FormServiceImpl implements IFormService {
         if (StrUtil.isBlank(result)) {
             throw new BusinessException("网络请求异常");
         }
+        //返回值
         Map<Object, Object> jsonObject = JsonUtil.parseObject(result);
         if (jsonObject.isEmpty()) {
             return;
         }
+        //动态表单配置项
         List<HttpSettingData> resultConfigList = dynamicFormConfig.getResult();
 
         FormUtil.handleRemoteUrlDynamicFormData(formItemVOList,resultConfigList,jsonObject);

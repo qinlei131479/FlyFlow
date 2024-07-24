@@ -480,7 +480,7 @@ public class MultiInstanceHandler {
                 return nobodyUserIdList;
 
             } else if (StrUtil.equals(claimNode.getNobody().getHandler(),
-                    FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
+                    FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
                 return new ArrayList<>();
             }
         }

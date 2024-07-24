@@ -146,7 +146,7 @@ public interface NodeStrategy {
                     if (nobody != null) {
                         String handler = nobody.getHandler();
 
-                        if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+                        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
                             //指派给管理员
                             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
                             String adminId = remoteService.queryProcessAdmin(flowId).getData();
@@ -156,7 +156,7 @@ public interface NodeStrategy {
                             nodeUserList.add(nodeUser);
                         }
 
-                        if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+                        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_USER)) {
                             //指定用户
 
                             NodeUser nodeUser = nobody.getAssignedUser().get(0);

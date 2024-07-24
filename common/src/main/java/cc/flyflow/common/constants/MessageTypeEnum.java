@@ -11,6 +11,7 @@ import lombok.Getter;
 public enum MessageTypeEnum implements IBaseEnum<String>{
 
     TODO_TASK("TodoTask","待办任务"),
+    COPY_TASK("CopyTask","抄送"),
     URGE_TASK("UrgeTask","催办任务"),
     EXPIRED_TASK("ExpiredTask","超时提醒任务"),
     ;

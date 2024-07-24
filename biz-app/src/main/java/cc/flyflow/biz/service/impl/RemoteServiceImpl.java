@@ -293,6 +293,7 @@ public class RemoteServiceImpl implements IRemoteService {
             processInstanceUserCopy.setProcessName(processInstanceRecord.getName());
             processInstanceUserCopy.setUserId(s);
             processInstanceUserCopyList.add(processInstanceUserCopy);
+
         }
         if (CollUtil.isNotEmpty(processInstanceUserCopyList)) {
             processInstanceUserCopyService.saveBatch(processInstanceUserCopyList, 50);

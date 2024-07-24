@@ -98,13 +98,13 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
                             String handler = nobody.getHandler();
 
-                            if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
+                            if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
                                 //直接通过
                                 e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                                         ApproveResultEnum.PASS.getValue());
 
                             }
-                            if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
+                            if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
                                 //自动拒绝
                                 e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                                         ApproveResultEnum.REFUSE.getValue());

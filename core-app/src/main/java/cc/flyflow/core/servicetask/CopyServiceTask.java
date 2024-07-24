@@ -1,15 +1,18 @@
 package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceCopyDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.CopyNode;
+import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
@@ -72,6 +75,24 @@ public class CopyServiceTask implements JavaDelegate {
                 processInstanceCopyDto.setTenantId(tenantId);
                 processInstanceCopyDto.setExecutionId(execution.getId());
                 BizHttpUtil.saveCC(processInstanceCopyDto,tenantId );
+
+                //发送抄送消息
+                for (String s : userIdList) {
+
+                    MessageDto messageDto = MessageDto.builder()
+                            .userId(s)
+                            .flowId(flowId)
+                            .processInstanceId(processInstanceId)
+
+
+                            .bizUniqueId(IdUtil.fastSimpleUUID())
+                            .tenantId(tenantId)
+                            .param(JsonUtil.toJSONString(variables))
+
+                            .type(MessageTypeEnum.COPY_TASK.getValue())
+                            .readed(false).build();
+//                    BizHttpUtil.sendMessage(messageDto, tenantId);
+                }
             }
 
 

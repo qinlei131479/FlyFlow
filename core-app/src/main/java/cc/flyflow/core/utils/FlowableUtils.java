@@ -432,7 +432,7 @@ public class FlowableUtils {
 
         String handler = nobody.getHandler();
 
-        if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
             //指派给管理员
 
             R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
@@ -443,7 +443,7 @@ public class FlowableUtils {
             return CollUtil.newArrayList(adminId);
         }
 
-        if (StrUtil.equals(handler, FlyFlowConstant.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_USER)) {
             //指定用户
 
             NodeUser nodeUser = nobody.getAssignedUser().get(0);
