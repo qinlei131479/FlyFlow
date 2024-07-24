@@ -264,6 +264,28 @@ public class TestController {
         return Dict.create().set("url","http://127.0.0.1:26859/file/show/2023-12-03/6b974ce219494477bcc6905b12783c88.pdf");
     }
 
+    @PostMapping("dynamicForm2")
+    public Object dynamicForm2(@RequestBody String s,@RequestHeader(required = false) String b){
+        log.info("收到动态表单数据2：{} {}",s,b);
+        HashMap<Object, Object> data = new HashMap<>();
+        Map<Object, Object> jsonObject = JsonUtil.parseObject(s);
+        Integer number = MapUtil.getInt(jsonObject,"number");
+
+        if(number==null){
+            data.put("value","");
+            return data;
+        }
+
+
+        if(number==10){
+            data.put("value","QWE");
+            return data;
+        }
+
+
+        return  (data);
+    }
+
     @PostMapping("dynamicForm1")
     public Object dynamicForm1(@RequestBody String s,@RequestHeader(required = false) String b){
         log.info("收到动态表单数据1：{} {}",s,b);

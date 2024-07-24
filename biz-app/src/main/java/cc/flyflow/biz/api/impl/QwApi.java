@@ -588,7 +588,19 @@ public class QwApi implements ApiStrategy, InitializingBean {
     @Override
     public String getUserIdByToken(String token) {
         LoginApi bean = SpringUtil.getBean(LoginApi.class);
-        return bean.getUserIdByCode(token);
+        UserDto userDto = bean.getUserDtoByCode(token);
+        if (userDto == null) {
+            return null;
+        }
+        String phone = userDto.getPhone();
+        if (phone != null) {
+            // 获取到手机号了 修改手机号
+            localUserService.lambdaUpdate()
+                    .set(User::getPhone,userDto.getPhone())
+                    .eq(User::getId,userDto.getId())
+                    .update(new User());
+        }
+        return userDto.getId();
 
 
     }

@@ -5,6 +5,7 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.CheckConditionMatchDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.third.DictDto;
@@ -194,6 +195,13 @@ public class FormUtil {
         return -1;
     }
 
+    /**
+     * 处理动态表单数据
+     * @param formItemVO
+     * @param processInstanceId
+     * @param paramMap 变量集合
+     * @param afterFormIndex  表单顺序索引  这是为了某个表单只能被上面的表单影响
+     */
     public static void handPageDynamicFormData(FormItemVO formItemVO, String processInstanceId,
                                                Map<String, Object> paramMap, int afterFormIndex) {
 
@@ -235,6 +243,61 @@ public class FormUtil {
         FormStrategyFactory.getStrategy(formItemVO.getType()).markFormIsBlank(formItemVO);
 
     }
+    /**
+     * 处理远程动态表单数据
+     * @param formItemVOList 表单列表
+     * @param resultConfigList 配置项
+     * @param jsonObject 返回值
+     */
+    public static void handleRemoteUrlDynamicFormData(List<FormItemVO> formItemVOList,
+                                                List<HttpSettingData> resultConfigList,
+                                                Map<Object, Object> jsonObject) {
+        for (FormItemVO formItemVO : formItemVOList) {
+
+            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
+                Object value = formItemVO.getProps().getValue();
+                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+                for (List<FormItemVO> list : lists) {
+                    handleRemoteUrlDynamicFormData(list, resultConfigList, jsonObject);
+                }
+                formItemVO.getProps().setValue(lists);
+                return;
+            }
+            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
+                //明细表单布局
+                Object value = formItemVO.getProps().getValue();
+                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                        new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                        });
+                formItemVO.getProps().setValue(lists);
+            }
+
+            for (HttpSettingData httpSettingData : resultConfigList) {
+                if (!StrUtil.equals(httpSettingData.getValue(), formItemVO.getId())) {
+                    continue;
+                }
+                String field = httpSettingData.getField();
+                Object o = jsonObject.get(field);
+                if (o == null) {
+                    continue;
+                }
+                String contentConfig = httpSettingData.getContentConfig();
+                if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
+                    ReflectUtil.setFieldValue(formItemVO, contentConfig, o);
+                } else {
+                    ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, o);
+
+                }
+            }
+
+            FormStrategyFactory.getStrategy(formItemVO.getType()).markFormIsBlank(formItemVO);
+
+
+        }
+
+    }
+
 
     public static void handlyDynamicConfigData(FormItemVO formItemVO, String processInstanceId,
                                           Map<String, Object> paramMap, List<FormItemVO.DynamicFormConfig> dynamicFormConfig1) {

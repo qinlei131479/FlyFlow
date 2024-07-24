@@ -13,7 +13,6 @@ spring:
 logging:
   config: classpath:logback-dd-pro.xml
 dd:
-  url: http://127.0.0.1:26860
   config:
     app-id: 3585cb34-fe16-4b8d-89b7-9bf19f302de1
     agent-id: 2938153255
@@ -25,14 +24,16 @@ dd:
 
 
 file:
+  ##所有文件存储的目录
   dir: /home/flyflow/static
+  ## 文件访问地址
   showUrl: http://dd.flyflow.cc/api/file/show
 
 
 
 sa-token:
   # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
-  is-concurrent: false
+  is-concurrent: true
 
 
 ##流程的数据api开关
@@ -41,11 +42,8 @@ api:
 server:
   port: 26869
 
-##部门的根节点id 默认是0
-dept:
-  rootId: 0
 
 
 #钉钉这边显示所有的角色权限
 role:
-  allPermission: false
+  allPermission: true

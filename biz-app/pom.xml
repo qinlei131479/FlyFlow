@@ -6,7 +6,7 @@
     <parent>
         <groupId>cc.flyflow</groupId>
         <artifactId>simple-flow</artifactId>
-        <version>V2.1.11</version>
+        <version>V2.1.13</version>
     </parent>
 
     <artifactId>biz-app</artifactId>
@@ -70,13 +70,13 @@
 <!--        <dependency>-->
 <!--            <groupId>cc.flyflow</groupId>-->
 <!--            <artifactId>flyflow-wxcp</artifactId>-->
-<!--            <version>1.1.11</version>-->
+<!--            <version>1.1.14</version>-->
 <!--        </dependency>-->
 <!--        钉钉对接-->
 <!--                <dependency>-->
 <!--                    <groupId>cc.flyflow</groupId>-->
 <!--                    <artifactId>flyflow-dd</artifactId>-->
-<!--                    <version>V1.0.4</version>-->
+<!--                    <version>V1.0.6</version>-->
 <!--                </dependency>-->
 <!--钉钉sass对接-->
 <!--        <dependency>-->

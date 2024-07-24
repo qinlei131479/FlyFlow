@@ -21,7 +21,7 @@ file:
 
 
 sa-token:
-  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
+  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录) 此处true表示手机端和pc端可以同时登录
   is-concurrent: true
 
 
@@ -33,18 +33,15 @@ server:
 
 
 
-#钉钉这边显示所有的角色权限
+#这边显示所有的角色权限
 role:
   allPermission: true
 
 qw:
   config:
-    token: RMFIVDXgDGq4U2KYPtaOei
-    aes-key: EnWLrtiScFvvvTFjT6kyFNgMLz9xVm1WkJGsphJvGWv
-    app-id: wx6f582e2a9fe367ca
-    user-secret: d-q7nvbEw9Sb4lbbAU-Q4lb0gnhF9osqGdgLcUQFq0s
     agent-id: 1000002
-    app-secret: U64FTYES4WyPSJkGr-kswIBPUUJBFFM2Dumu7uaqreg
-    app-corp-id: wwbb02340a1a819c67
+    app-secret: rP06fektO4Md-jpsb_KtKXk1G3nd3g4SLdlbZnGmLNw
+    app-corp-id: ww0b4383a00317ed38
     visit-web-url: http://qw.flyflow.cc/
     manual-auth: false
+    address-book-secret: B9q10OQzWrkDGEXM3_eM4_oCxU8dqgMQLNiiIa9U7q4

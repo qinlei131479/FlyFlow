@@ -38,4 +38,10 @@ public interface UserApi {
      */
     UserDetailDto queryDetail(String userId);
 
+    /**
+     * 根据手机号获取用户id
+     * @param phone
+     * @return
+     */
+    String getUserIdByPhone(String phone);
 }

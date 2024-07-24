@@ -1,5 +1,7 @@
 package cc.flyflow.common.sync.api.third;
 
+import cc.flyflow.common.dto.third.UserDto;
+
 import java.util.Map;
 
 /**
@@ -16,6 +18,13 @@ public interface LoginApi {
      * @return
      */
     String getUserIdByCode(String code);
+
+    /**
+     * 这个方法 主要是企微那里 登录之后获取手机号
+     * @param code
+     * @return
+     */
+    UserDto getUserDtoByCode(String code);
 
     /**
      * 扫码code登录

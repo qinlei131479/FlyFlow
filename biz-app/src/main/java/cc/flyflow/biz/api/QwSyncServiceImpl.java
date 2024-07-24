@@ -9,12 +9,14 @@ import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.PageResultSyncDto;
+import cc.flyflow.common.dto.third.UserDetailDto;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.sync.api.biz.DeptSyncEventApi;
 import cc.flyflow.common.sync.api.biz.RoleSyncEventApi;
 import cc.flyflow.common.sync.api.biz.UserSyncEventApi;
 import cc.flyflow.common.sync.api.third.DeptApi;
-import cc.flyflow.common.sync.api.third.RoleApi;
 import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.AvatarUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -132,36 +134,33 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         }
         //同步角色信息
 
-        localRoleService.lambdaUpdate().remove();
-        localUserRoleService.lambdaUpdate().remove();
-        List<RoleDto> roleDtos = roleApi.queryAllRole();
-        for (RoleDto roleDto : roleDtos) {
-            Role r = new Role();
-            r.setKey(roleDto.getId());
-            r.setStatus(StatusEnum.ENABLE.getValue());
-            r.setName(roleDto.getName());
-            localRoleService.save(r);
-
-            //角色下的用户
-
-            List<String> userIdList = roleApi.queryUserIdListByRoleId(roleDto.getId());
-
-            for (String s : userIdList) {
-                //保存超管角色的用户
-                UserRole entity = new UserRole();
-                entity.setRoleId(r.getKey());
-                entity.setUserId(s);
-                localUserRoleService.save(entity);
-            }
-
-        }
+//        localRoleService.lambdaUpdate().remove();
+//        localUserRoleService.lambdaUpdate().remove();
+//        List<RoleDto> roleDtos = roleApi.queryAllRole();
+//        for (RoleDto roleDto : roleDtos) {
+//            Role r = new Role();
+//            r.setKey(roleDto.getId());
+//            r.setStatus(StatusEnum.ENABLE.getValue());
+//            r.setName(roleDto.getName());
+//            localRoleService.save(r);
+//
+//            //角色下的用户
+//
+//            List<String> userIdList = roleApi.queryUserIdListByRoleId(roleDto.getId());
+//
+//            for (String s : userIdList) {
+//                //保存超管角色的用户
+//                UserRole entity = new UserRole();
+//                entity.setRoleId(r.getKey());
+//                entity.setUserId(s);
+//                localUserRoleService.save(entity);
+//            }
+//
+//        }
 
         return R.success();
     }
 
-
-    @Resource
-    private RoleApi roleApi;
 
 
     @Resource
@@ -320,24 +319,24 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     @Override
     public R createRole(String s, String s1) {
-        Role role = new Role();
-        role.setKey(s);
-        role.setName(s1);
-        role.setStatus(StatusEnum.ENABLE.getValue());
-
-        localRoleService.save(role);
+//        Role role = new Role();
+//        role.setKey(s);
+//        role.setName(s1);
+//        role.setStatus(StatusEnum.ENABLE.getValue());
+//
+//        localRoleService.save(role);
 
         return R.success();
     }
 
     @Override
     public R createRole(String roleId, String roleName, String userId) {
-        UserRole entity = new UserRole();
-        entity.setUserId(userId);
-        entity.setRoleId(roleId);
-
-
-        localUserRoleService.save(entity);
+//        UserRole entity = new UserRole();
+//        entity.setUserId(userId);
+//        entity.setRoleId(roleId);
+//
+//
+//        localUserRoleService.save(entity);
         return R.success();
     }
 
@@ -416,7 +415,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     public R deleteUser(String userId) {
         localUserService.lambdaUpdate().eq(User::getId, userId).set(User::getStatus,
                 StatusEnum.DISABLE.getValue()).update(new User());
-        localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
+//        localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
         deptLeaderService.lambdaUpdate().eq(DeptLeader::getUserId, userId).remove();
         localUserRoleService.lambdaUpdate().eq(UserRole::getUserId, userId).remove();
 //        locfe.lambdaUpdate().eq(UserFieldData::getUserId, userId).remove();
@@ -488,23 +487,23 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
 ///处理角色
-        localUserRoleService.lambdaUpdate()
-                .eq(UserRole::getUserId, userId)
-                .remove();
-//        List<QueryRoleDto.ListDTO.RolesDTO> roleList = userDto.getRoleList();
-        List<String> roleIdList = userDto.getRoleIdList();
-        if (CollUtil.isNotEmpty(roleIdList)) {
-            for (String s : roleIdList) {
-
+//        localUserRoleService.lambdaUpdate()
+//                .eq(UserRole::getUserId, userId)
+//                .remove();
+////        List<QueryRoleDto.ListDTO.RolesDTO> roleList = userDto.getRoleList();
+//        List<String> roleIdList = userDto.getRoleIdList();
+//        if (CollUtil.isNotEmpty(roleIdList)) {
+//            for (String s : roleIdList) {
+//
+////            }
+////            for (QueryRoleDto.ListDTO.RolesDTO rolesDTO : roleList) {
+//                UserRole roleUser = new UserRole();
+//                roleUser.setUserId(userId);
+//                roleUser.setRoleId(s);
+//                roleUser.setTenantId(corpId);
+//                localUserRoleService.save(roleUser);
 //            }
-//            for (QueryRoleDto.ListDTO.RolesDTO rolesDTO : roleList) {
-                UserRole roleUser = new UserRole();
-                roleUser.setUserId(userId);
-                roleUser.setRoleId(s);
-                roleUser.setTenantId(corpId);
-                localUserRoleService.save(roleUser);
-            }
-        }
+//        }
 
         return R.success();
     }
@@ -532,16 +531,16 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     public R changeUserRole(String userId, List<String> list) {
 
         //处理角色
-        localUserRoleService.lambdaUpdate()
-                .eq(UserRole::getUserId, userId)
-                .remove();
-
-        for (String roleId : list) {
-            UserRole userRole = new UserRole();
-            userRole.setUserId(userId);
-            userRole.setRoleId(roleId);
-            localUserRoleService.save(userRole);
-        }
+//        localUserRoleService.lambdaUpdate()
+//                .eq(UserRole::getUserId, userId)
+//                .remove();
+//
+//        for (String roleId : list) {
+//            UserRole userRole = new UserRole();
+//            userRole.setUserId(userId);
+//            userRole.setRoleId(roleId);
+//            localUserRoleService.save(userRole);
+//        }
 
         return R.success();
     }

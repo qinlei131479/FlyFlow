@@ -23,7 +23,6 @@ public class ApiStrategyFactory {
         Environment environment = SpringUtil.getBean(Environment.class);
         String property = environment.getProperty("api.ori", "local");
         ApiStrategy apiStrategy = STRATEGY_CONCURRENT_HASH_MAP.get(property);
-        log.info("当前api接口配置：{} 类：{}",property,apiStrategy.getClass().getCanonicalName());
 
         return apiStrategy;
     }
@@ -35,7 +34,6 @@ public class ApiStrategyFactory {
      * @param apiStrategy 表达式处理接口
      */
     public static void register(String key, ApiStrategy apiStrategy) {
-        log.info("注册策略：{} 类型:{}", key,apiStrategy.getClass().getCanonicalName());
         STRATEGY_CONCURRENT_HASH_MAP.put(key, apiStrategy);
     }
 

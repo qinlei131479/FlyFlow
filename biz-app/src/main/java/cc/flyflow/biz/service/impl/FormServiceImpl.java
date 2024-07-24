@@ -14,7 +14,6 @@ import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskResultDto;
@@ -34,7 +33,6 @@ import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -422,59 +420,12 @@ public class FormServiceImpl implements IFormService {
         }
         List<HttpSettingData> resultConfigList = dynamicFormConfig.getResult();
 
-        handleRemoteUrlDynamicFormData(formItemVOList,resultConfigList,jsonObject);
+        FormUtil.handleRemoteUrlDynamicFormData(formItemVOList,resultConfigList,jsonObject);
 
 
     }
 
-    private void handleRemoteUrlDynamicFormData(List<FormItemVO> formItemVOList,
-                                                List<HttpSettingData> resultConfigList,
-                                                Map<Object, Object> jsonObject) {
-        for (FormItemVO formItemVO : formItemVOList) {
 
-            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
-                Object value = formItemVO.getProps().getValue();
-                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-                });
-                for (List<FormItemVO> list : lists) {
-                    handleRemoteUrlDynamicFormData(list, resultConfigList, jsonObject);
-                }
-                formItemVO.getProps().setValue(lists);
-                return;
-            }
-            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
-                //
-                Object value = formItemVO.getProps().getValue();
-                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                        new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-                        });
-                formItemVO.getProps().setValue(lists);
-            }
-
-            for (HttpSettingData httpSettingData : resultConfigList) {
-                if (!StrUtil.equals(httpSettingData.getValue(), formItemVO.getId())) {
-                    continue;
-                }
-                String field = httpSettingData.getField();
-                Object o = jsonObject.get(field);
-                if (o == null) {
-                    continue;
-                }
-                String contentConfig = httpSettingData.getContentConfig();
-                if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
-                    ReflectUtil.setFieldValue(formItemVO, contentConfig, o);
-                } else {
-                    ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, o);
-
-                }
-            }
-
-            FormStrategyFactory.getStrategy(formItemVO.getType()).markFormIsBlank(formItemVO);
-
-
-        }
-
-    }
 
     private List<FormItemVO> getCCFormList(String ccId) {
 

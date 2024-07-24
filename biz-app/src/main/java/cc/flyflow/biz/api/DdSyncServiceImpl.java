@@ -3,15 +3,15 @@ package cc.flyflow.biz.api;
 
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
-import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.service.IFileService;
-import cc.flyflow.biz.service.IProcessMainService;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserDetailDto;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.sync.api.biz.DeptSyncEventApi;
 import cc.flyflow.common.sync.api.biz.RoleSyncEventApi;
 import cc.flyflow.common.sync.api.biz.UserSyncEventApi;
@@ -270,8 +270,6 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
 
 
-    @Resource
-    private IProcessMainService processMainService;
 
     @Resource
     private ILocalRoleService localRoleService;
@@ -279,10 +277,6 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
     @Resource
     private ILocalUserRoleService localUserRoleService;
-
-
-    @Resource
-    private ICombinationGroupService combinationGroupService;
 
 
 
@@ -383,12 +377,12 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
     @Override
     public R createRole(String s, String s1) {
-        Role role = new Role();
-        role.setKey(s);
-        role.setName(s1);
-        role.setStatus(StatusEnum.ENABLE.getValue());
-
-        localRoleService.save(role);
+//        Role role = new Role();
+//        role.setKey(s);
+//        role.setName(s1);
+//        role.setStatus(StatusEnum.ENABLE.getValue());
+//
+//        localRoleService.save(role);
 
         return R.success();
     }
@@ -426,6 +420,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         {
             //删除
             localUserService.lambdaUpdate().eq(User::getId, userId).remove();
+            localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
 
         }
 
@@ -469,7 +464,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     public R deleteUser(String userId) {
         localUserService.lambdaUpdate().eq(User::getId, userId).set(User::getStatus,
                 StatusEnum.DISABLE.getValue()).update(new User());
-        localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
+//        localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
         deptLeaderService.lambdaUpdate().eq(DeptLeader::getUserId, userId).remove();
         localUserRoleService.lambdaUpdate().eq(UserRole::getUserId, userId).remove();
 //        locfe.lambdaUpdate().eq(UserFieldData::getUserId, userId).remove();
@@ -541,23 +536,20 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
 
 ///处理角色
-        localUserRoleService.lambdaUpdate()
-                .eq(UserRole::getUserId, userId)
-                .remove();
-//        List<QueryRoleDto.ListDTO.RolesDTO> roleList = userDto.getRoleList();
-        List<String> roleIdList = userDto.getRoleIdList();
-        if (CollUtil.isNotEmpty(roleIdList)) {
-            for (String s : roleIdList) {
-
+//        localUserRoleService.lambdaUpdate()
+//                .eq(UserRole::getUserId, userId)
+//                .remove();
+//        List<String> roleIdList = userDto.getRoleIdList();
+//        if (CollUtil.isNotEmpty(roleIdList)) {
+//            for (String s : roleIdList) {
+//
+//                UserRole roleUser = new UserRole();
+//                roleUser.setUserId(userId);
+//                roleUser.setRoleId(s);
+//                roleUser.setTenantId(corpId);
+//                localUserRoleService.save(roleUser);
 //            }
-//            for (QueryRoleDto.ListDTO.RolesDTO rolesDTO : roleList) {
-                UserRole roleUser = new UserRole();
-                roleUser.setUserId(userId);
-                roleUser.setRoleId(s);
-                roleUser.setTenantId(corpId);
-                localUserRoleService.save(roleUser);
-            }
-        }
+//        }
 
         return R.success();
     }
@@ -585,16 +577,16 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     public R changeUserRole(String userId, List<String> list) {
 
         //处理角色
-        localUserRoleService.lambdaUpdate()
-                .eq(UserRole::getUserId, userId)
-                .remove();
-
-        for (String roleId : list) {
-            UserRole userRole = new UserRole();
-            userRole.setUserId(userId);
-            userRole.setRoleId(roleId);
-            localUserRoleService.save(userRole);
-        }
+//        localUserRoleService.lambdaUpdate()
+//                .eq(UserRole::getUserId, userId)
+//                .remove();
+//
+//        for (String roleId : list) {
+//            UserRole userRole = new UserRole();
+//            userRole.setUserId(userId);
+//            userRole.setRoleId(roleId);
+//            localUserRoleService.save(userRole);
+//        }
 
         return R.success();
     }
