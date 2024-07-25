@@ -90,7 +90,8 @@ public class CopyServiceTask implements JavaDelegate {
 
                             .type(MessageTypeEnum.COPY_TASK.getValue())
                             .readed(false).build();
-                    BizHttpUtil.sendMessage(messageDto, tenantId);
+                    //TODO 发送抄送消息  因为企微钉钉还没处理 这里先注释了 如果没有企微钉钉版本 可以打开
+//                    BizHttpUtil.sendMessage(messageDto, tenantId);
                 }
             }
 
