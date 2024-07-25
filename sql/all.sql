@@ -666,7 +666,6 @@ CREATE TABLE `flyflow_process_instance_copy` (
                                                  `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '抄送人id',
                                                  `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
                                                  `execution_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '执行id',
-                                                 `copy_unique_id` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '抄送唯一id',
                                                  PRIMARY KEY (`id`) USING BTREE,
                                                  KEY `idx_id` (`id`) USING BTREE,
                                                  KEY `idx_flow_id` (`flow_id`) USING BTREE,

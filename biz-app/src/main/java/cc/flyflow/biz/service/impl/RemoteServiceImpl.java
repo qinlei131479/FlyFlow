@@ -255,7 +255,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Transactional
     @Override
-    public R saveCC(ProcessInstanceCopyDto copyDto) {
+    public R<Map<String, String>> saveCC(ProcessInstanceCopyDto copyDto) {
         String processInstanceId = copyDto.getProcessInstanceId();
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
@@ -272,6 +272,9 @@ public class RemoteServiceImpl implements IRemoteService {
             processInstanceCopyList.add(processInstanceCopy);
         }
         processCopyService.saveBatch(processInstanceCopyList, 50);
+
+        //抄送的用户id相关集合
+        Map<String, String> collect = processInstanceCopyList.stream().collect(Collectors.toMap(ProcessInstanceCopy::getUserId, BaseEntity::getId));
 
         //查询出当前流程实例中有过抄送的用户
         List<ProcessInstanceUserCopy> existUserCopyList = processInstanceUserCopyService.lambdaQuery()
@@ -300,7 +303,7 @@ public class RemoteServiceImpl implements IRemoteService {
         }
 
 
-        return R.success();
+        return R.success(collect);
     }
 
     /**

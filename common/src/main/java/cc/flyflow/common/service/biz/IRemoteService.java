@@ -75,10 +75,11 @@ public interface IRemoteService {
 
     /**
      * 保存抄送
+     *
      * @param copyDto
      * @return
      */
-    R saveCC(ProcessInstanceCopyDto copyDto);
+    R<Map<String, String>> saveCC(ProcessInstanceCopyDto copyDto);
 
 
 

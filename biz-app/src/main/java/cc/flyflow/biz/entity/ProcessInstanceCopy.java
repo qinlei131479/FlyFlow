@@ -97,11 +97,6 @@ public class ProcessInstanceCopy extends BaseEntity {
      */
     @TableField("`user_id`")
     private String userId;
-    /**
-     * 抄送唯一id
-     */
-    @TableField("`copy_unique_id`")
-    private String copyUniqueId;
 
 
 }

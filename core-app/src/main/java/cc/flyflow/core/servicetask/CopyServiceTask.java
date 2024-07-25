@@ -12,7 +12,6 @@ import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
@@ -60,8 +59,6 @@ public class CopyServiceTask implements JavaDelegate {
             log.info("抄送人数量：{}",userIdList.size());
             if (CollUtil.isNotEmpty(userIdList)) {
 
-                String bizUniqueId = IdUtil.fastSimpleUUID();
-
                 //存储到本地变量
                 execution.setVariableLocal(FlyFlowConstant.VariableKey.COPY_USER_ID_LIST, userIdList);
 
@@ -77,8 +74,8 @@ public class CopyServiceTask implements JavaDelegate {
                 processInstanceCopyDto.setUserIdList((userIdList));
                 processInstanceCopyDto.setTenantId(tenantId);
                 processInstanceCopyDto.setExecutionId(execution.getId());
-                processInstanceCopyDto.setCopyUniqueId(bizUniqueId);
-                BizHttpUtil.saveCC(processInstanceCopyDto,tenantId );
+
+                Map<String, String> idMap = BizHttpUtil.saveCC(processInstanceCopyDto, tenantId);
 
                 //发送抄送消息
                 for (String s : userIdList) {
@@ -87,13 +84,13 @@ public class CopyServiceTask implements JavaDelegate {
                             .userId(s)
                             .flowId(flowId)
                             .processInstanceId(processInstanceId)
-                            .bizUniqueId(bizUniqueId)
+                            .bizUniqueId(idMap.get(s))
                             .tenantId(tenantId)
                             .param(JsonUtil.toJSONString(variables))
 
                             .type(MessageTypeEnum.COPY_TASK.getValue())
                             .readed(false).build();
-//                    BizHttpUtil.sendMessage(messageDto, tenantId);
+                    BizHttpUtil.sendMessage(messageDto, tenantId);
                 }
             }
 

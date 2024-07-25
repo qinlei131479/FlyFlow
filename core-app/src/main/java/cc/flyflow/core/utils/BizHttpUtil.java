@@ -892,12 +892,13 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static void saveCC(ProcessInstanceCopyDto processCopyDto, String tenantId) {
+    public static Map<String,String> saveCC(ProcessInstanceCopyDto processCopyDto, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R r = remoteService.saveCC(processCopyDto);
+            R<Map<String, String>> r = remoteService.saveCC(processCopyDto);
             HttpUtil.checkResult(r);
+            return r.getData();
         } finally {
             if (b) {
                 TenantUtil.clear();
