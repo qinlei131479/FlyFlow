@@ -128,7 +128,8 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                                     historyService.createHistoricVariableInstanceQuery().processInstanceId(s).list();
 
                             Map<String, Object> processVariables =
-                                    list.stream().collect(Collectors.toMap(HistoricVariableInstance::getVariableName, HistoricVariableInstance::getValue));
+                                    list.stream().collect(Collectors.toMap(HistoricVariableInstance::getVariableName,
+                                            HistoricVariableInstance::getValue,(a,b)->b));
 
 
                             Map<String, Object> map = new HashMap<>();
