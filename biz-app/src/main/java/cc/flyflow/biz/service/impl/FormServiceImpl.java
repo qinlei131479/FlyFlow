@@ -11,6 +11,7 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.biz.vo.DynamicFormIndexVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
@@ -330,29 +331,30 @@ public class FormServiceImpl implements IFormService {
 
         String redisValue = redisTemplate.opsForValue().get(rediskey);
         Map<String, Object> oldParamMap = new HashMap<>();
-        Integer afterFormIndex = -1;
-        log.info("动态表单索引:{} redis值是否空:{} redisKey:{}", afterFormIndex, redisValue == null, rediskey);
+        DynamicFormIndexVo diffFormValueIndex =new DynamicFormIndexVo(-1,null);
+        log.info("动态表单索引:{} redis值是否空:{} redisKey:{}", JsonUtil.toJSONString(diffFormValueIndex), redisValue == null, rediskey);
         if (StrUtil.isNotBlank(redisValue)) {
             Map<String, Object> map = JsonUtil.parseObject(redisValue, new JsonUtil.TypeReference<Map<String, Object>>() {
             });
             oldParamMap.putAll(map);
 
             //没有配置远程动态表单
-            afterFormIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
+              diffFormValueIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
         } else if (StrUtil.isNotBlank(processInstanceId)) {
             //第一次 从流程变量获取
             Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
-            afterFormIndex = MapUtil.getInt(data, "dynamicFormLastIndex", -1);
+            Integer anInt = MapUtil.getInt(data, "dynamicFormLastIndex", -1);
+            diffFormValueIndex.setFormIndex(anInt);
         }
-        log.info("动态表单索引：{}", afterFormIndex);
+        log.info("动态表单当前变化的值的顺序索引：{}", JsonUtil.toJSONString(diffFormValueIndex));
         //存入缓存
         redisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
 
         handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
-                taskId, afterFormIndex);
+                taskId, diffFormValueIndex.getFormIndex(),diffFormValueIndex.getLayoutArrayIndex());
 
 
-        return R.success(Dict.create().set("afterFormIndex", afterFormIndex).set("formList", formItemVOList));
+        return R.success(Dict.create().set("afterFormIndex", diffFormValueIndex.getFormIndex()).set("formList", formItemVOList));
     }
 
     /**
@@ -366,7 +368,7 @@ public class FormServiceImpl implements IFormService {
     private void handleDynamicForm(String process, Map<String, Object> paramMap,
                                    List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                    String taskId,
-                                   int afterFormIndex
+                                   int afterFormIndex,Integer layoutFormIndex
     ) {
 
         Node node = JsonUtil.parseObject(process, Node.class);
@@ -381,7 +383,7 @@ public class FormServiceImpl implements IFormService {
             //查看本地是否配置了
             for (FormItemVO formItemVO : formItemVOList) {
 
-                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap, afterFormIndex);
+                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap, afterFormIndex,layoutFormIndex);
 
             }
 

@@ -2,6 +2,7 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.form.FormStrategyFactory;
+import cc.flyflow.biz.vo.DynamicFormIndexVo;
 import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.CheckConditionMatchDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 @Slf4j
 public class FormUtil {
     /**
@@ -82,7 +84,7 @@ public class FormUtil {
 
             List<DictDto> dictDtos = ApiStrategyFactory.getStrategy().queryDictList(null, dictType);
 
-            if(StrUtil.equals(formItemVO.getType(),FormTypeEnum.CASCADE.getValue())){
+            if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.CASCADE.getValue())) {
                 //级联
 
                 List<TreeNode<String>> nodeList = CollUtil.newArrayList();
@@ -98,20 +100,20 @@ public class FormUtil {
                 treeNodeConfig.setNameKey("label");
                 treeNodeConfig.setChildrenKey("children");
 // 0表示最顶层的id是0
-                List<Tree<String>> treeList = TreeUtil.build(nodeList, FlyFlowConstant.Organization.DICT_TREE_ROOT_ID,treeNodeConfig,
+                List<Tree<String>> treeList = TreeUtil.build(nodeList, FlyFlowConstant.Organization.DICT_TREE_ROOT_ID, treeNodeConfig,
                         (treeNode,
-                                                                                                        tree)->{
-                    tree.setId(treeNode.getId());
-                    tree.setParentId(treeNode.getParentId());
-                    tree.setWeight(treeNode.getWeight());
-                    tree.setName(treeNode.getName());
-                });
+                         tree) -> {
+                            tree.setId(treeNode.getId());
+                            tree.setParentId(treeNode.getParentId());
+                            tree.setWeight(treeNode.getWeight());
+                            tree.setName(treeNode.getName());
+                        });
                 formItemVOProps.setOptions(treeList);
-            }else{
+            } else {
                 //单选多选
-                List<SelectValue> selectValueList =new ArrayList<>();
+                List<SelectValue> selectValueList = new ArrayList<>();
                 for (DictDto dictDto : dictDtos) {
-                    if(dictDto.getStatus()!= StatusEnum.ENABLE.getValue().intValue()){
+                    if (dictDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
                         continue;
                     }
                     SelectValue selectValue = new SelectValue();
@@ -139,11 +141,31 @@ public class FormUtil {
         int index = 0;
         Map<String, Integer> formIdIndexMap = new HashMap<>();
         for (FormItemVO formItemVO : formItemVOList) {
-            formIdIndexMap.put(formItemVO.getId(), index);
-            formItemVO.setFormIndex(index);
+            //乘以10000 是为了给 layout表单让道
+            int value = index * 10000;
+            formIdIndexMap.put(formItemVO.getId(), value);
+            formItemVO.setFormIndex(value);
             index++;
+
+            //处理明细表单
+            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
+                Object oriForm = formItemVO.getProps().getOriForm();
+                List<FormItemVO> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                        new JsonUtil.TypeReference<List<FormItemVO>>() {
+                        });
+                int lIndex = 1;
+                for (FormItemVO itemVO : list) {
+                    itemVO.setFormIndex(value + lIndex);
+                    formIdIndexMap.put(StrUtil.format("{}$${}", formItemVO.getId(), itemVO.getId()), value + lIndex);
+                    lIndex++;
+                }
+                formItemVO.getProps().setOriForm(list);
+            }
+
         }
         for (FormItemVO formItemVO : formItemVOPcList) {
+            formItemVO.setFormIndex(formIdIndexMap.get(formItemVO.getId()));
+
             if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
                 Object oriForm = formItemVO.getProps().getOriForm();
                 List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
@@ -154,6 +176,23 @@ public class FormUtil {
                         itemVO.setFormIndex(formIdIndexMap.get(itemVO.getId()));
                     }
                 }
+                formItemVO.getProps().setOriForm(list);
+            } else if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
+
+                formItemVO.setFormIndex(formIdIndexMap.get(formItemVO.getId())+10000-1);
+
+
+                Object oriForm = formItemVO.getProps().getOriForm();
+
+
+                List<FormItemVO> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                        new JsonUtil.TypeReference<List<FormItemVO>>() {
+                        });
+                for (FormItemVO itemVO : list) {
+                    itemVO.setFormIndex(formIdIndexMap.get(StrUtil.format("{}$${}", formItemVO.getId(),
+                            itemVO.getId())));
+                }
+
                 formItemVO.getProps().setOriForm(list);
             } else {
                 formItemVO.setFormIndex(formIdIndexMap.get(formItemVO.getId()));
@@ -170,8 +209,9 @@ public class FormUtil {
      * @param oldparamMap    就的参数
      * @return
      */
-    public static Integer getDiffFormValueIndex(List<FormItemVO> formItemVOList, Map<String, Object> paramMap,
-                                                Map<String, Object> oldparamMap) {
+    public static DynamicFormIndexVo getDiffFormValueIndex(List<FormItemVO> formItemVOList,
+                                                           Map<String, Object> paramMap,
+                                                           Map<String, Object> oldparamMap) {
         for (FormItemVO formItemVO : formItemVOList) {
             if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
                 Object value = formItemVO.getProps().getValue();
@@ -181,29 +221,75 @@ public class FormUtil {
                     for (FormItemVO itemVO : list) {
                         boolean sameValue = FormStrategyFactory.getStrategy(itemVO.getType()).isSameValue(paramMap.get(itemVO.getId()), oldparamMap.get(itemVO.getId()));
                         if (!sameValue) {
-                            return itemVO.getFormIndex();
+//                            return itemVO.getFormIndex();
+                           return new DynamicFormIndexVo(itemVO.getFormIndex(),null);
                         }
                     }
                 }
             } else if (!formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
                 boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(paramMap.get(formItemVO.getId()), oldparamMap.get(formItemVO.getId()));
                 if (!sameValue) {
-                    return formItemVO.getFormIndex();
+
+                    return new DynamicFormIndexVo(formItemVO.getFormIndex(),null);
+
+                }
+            } else {
+                //明细表单
+                Object value = formItemVO.getProps().getValue();
+                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+
+                //明细表单的值转成数组
+                Object newObj = paramMap.get(formItemVO.getId());
+                List<Map<String, Object>> paramListNew = JsonUtil.parseObject(JsonUtil.toJSONString(newObj), new JsonUtil.TypeReference<List<Map<String, Object>>>() {
+                });
+                Object oldObj = oldparamMap.get(formItemVO.getId());
+                List<Map<String, Object>> paramListOld = JsonUtil.parseObject(JsonUtil.toJSONString(oldObj),
+                        new JsonUtil.TypeReference<List<Map<String, Object>>>() {
+                        });
+
+                if(paramListOld.size()!=paramListNew.size()){
+                    return new DynamicFormIndexVo(formItemVO.getFormIndex(),null);
+                }
+
+                int index = 0;
+                for (List<FormItemVO> list : lists) {
+                    //新增了一行
+                    if (index + 1 > paramListOld.size()) {
+//                        return formItemVO.getFormIndex();
+
+                        return new DynamicFormIndexVo(formItemVO.getFormIndex(),null);
+
+                    }
+
+                    Map<String, Object> map = paramListNew.get(index);
+                    Map<String, Object> mapOld = paramListOld.get(index);
+                    for (FormItemVO itemVO : list) {
+                        boolean sameValue = FormStrategyFactory.getStrategy(itemVO.getType()).isSameValue(map.get(itemVO.getId()), mapOld.get(itemVO.getId()));
+                        if (!sameValue) {
+//                            return itemVO.getFormIndex();
+                            return new DynamicFormIndexVo(itemVO.getFormIndex(),index);
+
+
+                        }
+                    }
+                    index++;
                 }
             }
         }
-        return -1;
+        return new DynamicFormIndexVo(-1,null);
     }
 
     /**
      * 处理动态表单数据
+     *
      * @param formItemVO
      * @param processInstanceId
-     * @param paramMap 变量集合
-     * @param afterFormIndex  表单顺序索引  这是为了某个表单只能被上面的表单影响
+     * @param paramMap          变量集合
+     * @param afterFormIndex    表单顺序索引  这是为了某个表单只能被上面的表单影响
      */
     public static void handPageDynamicFormData(FormItemVO formItemVO, String processInstanceId,
-                                               Map<String, Object> paramMap, int afterFormIndex) {
+                                               Map<String, Object> paramMap, int afterFormIndex,Integer layoutFormIndex) {
 
 
         if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
@@ -212,7 +298,7 @@ public class FormUtil {
             });
             for (List<FormItemVO> list : lists) {
                 for (FormItemVO itemVO : list) {
-                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex);
+                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex,layoutFormIndex);
                 }
             }
             formItemVO.getProps().setValue(lists);
@@ -224,12 +310,6 @@ public class FormUtil {
             return;
         }
 
-        List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
-        if (CollUtil.isEmpty(dynamicFormConfig1)) {
-            return;
-        }
-
-        handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1);
 
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
             //
@@ -237,21 +317,60 @@ public class FormUtil {
             List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
                     new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
                     });
+
+
+            //明细表单的值转成数组
+            Object newObj = paramMap.get(formItemVO.getId());
+            List<Map<String, Object>> paramListNew = JsonUtil.parseObject(JsonUtil.toJSONString(newObj), new JsonUtil.TypeReference<List<Map<String, Object>>>() {
+            });
+
+
+            int index=-1;
+            for (List<FormItemVO> list : lists) {
+                index++;
+
+
+
+                if(layoutFormIndex!=null) {
+                    if (index != layoutFormIndex) {
+                        continue;
+                    }
+                }
+                Map<String, Object> map = paramListNew.get(index);
+                for (FormItemVO itemVO : list) {
+                    paramMap.put(StrUtil.format("{}$${}",formItemVO.getId(),itemVO.getId()),map.get(itemVO.getId()));
+                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex,layoutFormIndex);
+                }
+            }
             formItemVO.getProps().setValue(lists);
+
+
+        }
+
+        {
+            List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
+            if (CollUtil.isEmpty(dynamicFormConfig1)) {
+                return;
+            }
+
+            handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1);
+
         }
 
         FormStrategyFactory.getStrategy(formItemVO.getType()).markFormIsBlank(formItemVO);
 
     }
+
     /**
      * 处理远程动态表单数据
-     * @param formItemVOList 表单列表
+     *
+     * @param formItemVOList   表单列表
      * @param resultConfigList 配置项
-     * @param jsonObject 返回值
+     * @param jsonObject       返回值
      */
     public static void handleRemoteUrlDynamicFormData(List<FormItemVO> formItemVOList,
-                                                List<HttpSettingData> resultConfigList,
-                                                Map<Object, Object> jsonObject) {
+                                                      List<HttpSettingData> resultConfigList,
+                                                      Map<Object, Object> jsonObject) {
         for (FormItemVO formItemVO : formItemVOList) {
 
             //分栏表单
@@ -301,7 +420,7 @@ public class FormUtil {
 
 
     public static void handlyDynamicConfigData(FormItemVO formItemVO, String processInstanceId,
-                                          Map<String, Object> paramMap, List<FormItemVO.DynamicFormConfig> dynamicFormConfig1) {
+                                               Map<String, Object> paramMap, List<FormItemVO.DynamicFormConfig> dynamicFormConfig1) {
         //处理条件是否匹配
         for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
             if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
@@ -361,8 +480,6 @@ public class FormUtil {
 
         }
     }
-
-
 
 
 }
