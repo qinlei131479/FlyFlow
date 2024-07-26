@@ -149,6 +149,10 @@ public class FormUtil {
 
             //处理明细表单
             if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
+
+                formItemVO.setFormIndex(value+10000-1);
+
+
                 Object oriForm = formItemVO.getProps().getOriForm();
                 List<FormItemVO> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                         new JsonUtil.TypeReference<List<FormItemVO>>() {

@@ -54,12 +54,7 @@ public class QueryFormListParamVo {
 
     @Schema(description = "抄送id")
     private String ccId;
-    /**
-     * 表单唯一id
-     */
 
-    @Schema(description = "表单唯一id")
-    private String formUniqueId;
     /**
      * 节点id
      */
