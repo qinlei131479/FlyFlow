@@ -226,7 +226,7 @@ public class FormUtil {
                         boolean sameValue = FormStrategyFactory.getStrategy(itemVO.getType()).isSameValue(paramMap.get(itemVO.getId()), oldparamMap.get(itemVO.getId()));
                         if (!sameValue) {
 //                            return itemVO.getFormIndex();
-                           return new DynamicFormIndexVo(itemVO.getFormIndex(),null);
+                           return new DynamicFormIndexVo(itemVO.getFormIndex(),null,itemVO.getId(),null);
                         }
                     }
                 }
@@ -234,7 +234,7 @@ public class FormUtil {
                 boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(paramMap.get(formItemVO.getId()), oldparamMap.get(formItemVO.getId()));
                 if (!sameValue) {
 
-                    return new DynamicFormIndexVo(formItemVO.getFormIndex(),null);
+                    return new DynamicFormIndexVo(formItemVO.getFormIndex(),null,formItemVO.getId(),null);
 
                 }
             } else {
@@ -253,7 +253,7 @@ public class FormUtil {
                         });
 
                 if(paramListOld.size()!=paramListNew.size()){
-                    return new DynamicFormIndexVo(formItemVO.getFormIndex(),null);
+                    return new DynamicFormIndexVo(formItemVO.getFormIndex(),null,formItemVO.getId(),null);
                 }
 
                 int index = 0;
@@ -262,7 +262,7 @@ public class FormUtil {
                     if (index + 1 > paramListOld.size()) {
 //                        return formItemVO.getFormIndex();
 
-                        return new DynamicFormIndexVo(formItemVO.getFormIndex(),null);
+                        return new DynamicFormIndexVo(formItemVO.getFormIndex(),null,formItemVO.getId(),null);
 
                     }
 
@@ -272,7 +272,7 @@ public class FormUtil {
                         boolean sameValue = FormStrategyFactory.getStrategy(itemVO.getType()).isSameValue(map.get(itemVO.getId()), mapOld.get(itemVO.getId()));
                         if (!sameValue) {
 //                            return itemVO.getFormIndex();
-                            return new DynamicFormIndexVo(itemVO.getFormIndex(),index);
+                            return new DynamicFormIndexVo(itemVO.getFormIndex(),index,itemVO.getId(),formItemVO.getId());
 
 
                         }
@@ -281,7 +281,7 @@ public class FormUtil {
                 }
             }
         }
-        return new DynamicFormIndexVo(-1,null);
+        return new DynamicFormIndexVo(-1,null,null,null);
     }
 
     /**

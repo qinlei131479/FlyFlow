@@ -23,4 +23,10 @@ public class DynamicFormIndexVo {
      */
     private Integer layoutArrayIndex;
 
+    private String formId;
+
+    private String parentFormId;
+
+
+
 }

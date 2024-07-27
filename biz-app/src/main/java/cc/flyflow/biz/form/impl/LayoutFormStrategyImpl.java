@@ -17,6 +17,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -331,6 +332,30 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             }
         }
         formItemVO.getProps().setValue(list);
+    }
+
+    /**
+     * 获取表单排序索引
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Map<String, Integer> getFormIndex(FormItemVO formItemVO) {
+
+        Map<String, Integer> map=new HashMap<>();
+
+        Object formConfigList = formItemVO.getProps().getOriForm();
+
+
+        List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, formConfigList);
+        for (FormItemVO itemVO : subItemList) {
+            Map<String, Integer> formIndex = FormStrategyFactory.getStrategy(itemVO.getType()).getFormIndex(itemVO);
+            map.putAll(formIndex);
+        }
+
+        return map;
+
     }
 
     /**

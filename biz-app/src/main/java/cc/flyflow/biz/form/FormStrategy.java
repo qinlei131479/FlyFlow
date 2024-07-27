@@ -306,4 +306,15 @@ public interface FormStrategy {
             props.setValue(processParamMap.get(formItemVO.getId()));
         }
     }
+
+    /**
+     * 获取表单排序索引
+     * @param formItemVO
+     * @return
+     */
+    default Map<String,Integer> getFormIndex(FormItemVO formItemVO){
+        Map<String,Integer> map=new HashMap<>();
+        map.put(formItemVO.getId(),formItemVO.getFormIndex());
+        return map;
+    }
 }

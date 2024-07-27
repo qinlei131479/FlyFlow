@@ -331,7 +331,7 @@ public class FormServiceImpl implements IFormService {
 
         String redisValue = redisTemplate.opsForValue().get(rediskey);
         Map<String, Object> oldParamMap = new HashMap<>();
-        DynamicFormIndexVo diffFormValueIndex =new DynamicFormIndexVo(-1,null);
+        DynamicFormIndexVo diffFormValueIndex = new DynamicFormIndexVo(-1, null, null, null);
         log.info("动态表单索引:{} redis值是否空:{} redisKey:{}", JsonUtil.toJSONString(diffFormValueIndex), redisValue == null, rediskey);
         if (StrUtil.isNotBlank(redisValue)) {
             Map<String, Object> map = JsonUtil.parseObject(redisValue, new JsonUtil.TypeReference<Map<String, Object>>() {
@@ -339,7 +339,7 @@ public class FormServiceImpl implements IFormService {
             oldParamMap.putAll(map);
 
             //没有配置远程动态表单
-              diffFormValueIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
+            diffFormValueIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
         } else if (StrUtil.isNotBlank(processInstanceId)) {
             //第一次 从流程变量获取
             Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
@@ -351,10 +351,32 @@ public class FormServiceImpl implements IFormService {
         redisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
 
         handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
-                taskId, diffFormValueIndex.getFormIndex(),diffFormValueIndex.getLayoutArrayIndex());
+                taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex());
 
 
-        return R.success(Dict.create().set("afterFormIndex", diffFormValueIndex.getFormIndex()).set("formList", formItemVOList));
+        //找出所有的小于等于变化的表单id的表单列表
+        List<String> lessThanFormIdList = new ArrayList<>();
+        if (diffFormValueIndex.getFormIndex() >= 0) {
+            for (FormItemVO formItemVO : formItemVOList) {
+
+                Map<String, Integer> formIndexMap =
+                        FormStrategyFactory.getStrategy(formItemVO.getType()).getFormIndex(formItemVO);
+                for (Map.Entry<String, Integer> entry : formIndexMap.entrySet()) {
+                    if (entry.getValue() <= diffFormValueIndex.getFormIndex()) {
+                        lessThanFormIdList.add(entry.getKey());
+                    }
+                }
+
+
+            }
+        }
+
+        return R.success(Dict.create()
+                .set("afterFormIndex", diffFormValueIndex.getFormIndex())
+                .set("lessThanFormIdList", lessThanFormIdList)
+                .set("diffFormInfo", diffFormValueIndex)
+                .set("requestTime", queryFormListParamVo.getRequestTime())
+                .set("formList", formItemVOList));
     }
 
     /**
@@ -368,7 +390,7 @@ public class FormServiceImpl implements IFormService {
     private void handleDynamicForm(String process, Map<String, Object> paramMap,
                                    List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                    String taskId,
-                                   int afterFormIndex,Integer layoutFormIndex
+                                   int afterFormIndex, Integer layoutFormIndex
     ) {
 
         Node node = JsonUtil.parseObject(process, Node.class);
@@ -383,7 +405,7 @@ public class FormServiceImpl implements IFormService {
             //查看本地是否配置了
             for (FormItemVO formItemVO : formItemVOList) {
 
-                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap, afterFormIndex,layoutFormIndex);
+                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex);
 
             }
 
@@ -424,11 +446,10 @@ public class FormServiceImpl implements IFormService {
         //动态表单配置项
         List<HttpSettingData> resultConfigList = dynamicFormConfig.getResult();
 
-        FormUtil.handleRemoteUrlDynamicFormData(formItemVOList,resultConfigList,jsonObject);
+        FormUtil.handleRemoteUrlDynamicFormData(formItemVOList, resultConfigList, jsonObject);
 
 
     }
-
 
 
     private List<FormItemVO> getCCFormList(String ccId) {

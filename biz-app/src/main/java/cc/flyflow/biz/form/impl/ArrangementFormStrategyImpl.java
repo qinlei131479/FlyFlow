@@ -228,6 +228,35 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
     }
 
     /**
+     * 获取表单排序索引
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Map<String, Integer> getFormIndex(FormItemVO formItemVO) {
+
+        Map<String, Integer> map=new HashMap<>();
+
+        Object oriForm = formItemVO.getProps().getOriForm();
+
+
+        List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+        for (List<FormItemVO> formItemVOS : list) {
+            for (FormItemVO itemVO : formItemVOS) {
+
+                Map<String, Integer> formIndex = FormStrategyFactory.getStrategy(itemVO.getType()).getFormIndex(itemVO);
+
+                map.putAll(formIndex);
+            }
+        }
+
+        return map;
+    }
+
+    /**
      * 处理表单的变更记录
      *
      * @param formItemVO
