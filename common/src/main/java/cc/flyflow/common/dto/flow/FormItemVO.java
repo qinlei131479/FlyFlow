@@ -90,6 +90,15 @@ public class FormItemVO {
     @Schema(description = "表单属性")
     private Props props;
     /**
+     * 表格表单中用过的  占用的列数
+     */
+    private Integer colSpan;
+    /**
+     * 表格表单中用过的  占用的行数
+     *
+     */
+    private Integer rowSpan;
+    /**
      * 动态表单配置
      */
 
@@ -278,6 +287,10 @@ public class FormItemVO {
 
         @Schema(description = "数量 分栏表单里用到了")
         private Integer num;
+        /**
+         * 表格表单里的 行数
+         */
+        private Integer rowNum;
         /**
          * 小数位数
          */
