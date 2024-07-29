@@ -314,7 +314,8 @@ public interface FormStrategy {
      */
     default Map<String,Integer> getFormIndex(FormItemVO formItemVO){
         Map<String,Integer> map=new HashMap<>();
-        map.put(formItemVO.getId(),formItemVO.getFormIndex());
+        Integer formIndex = formItemVO.getFormIndex();
+        map.put(formItemVO.getId(), formIndex);
         return map;
     }
 }

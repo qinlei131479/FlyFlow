@@ -362,6 +362,9 @@ public class FormServiceImpl implements IFormService {
                 Map<String, Integer> formIndexMap =
                         FormStrategyFactory.getStrategy(formItemVO.getType()).getFormIndex(formItemVO);
                 for (Map.Entry<String, Integer> entry : formIndexMap.entrySet()) {
+                    if(entry.getValue()==null){
+                        continue;
+                    }
                     if (entry.getValue() <= diffFormValueIndex.getFormIndex()) {
                         lessThanFormIdList.add(entry.getKey());
                     }

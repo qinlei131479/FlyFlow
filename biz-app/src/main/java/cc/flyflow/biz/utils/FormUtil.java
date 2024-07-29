@@ -253,7 +253,10 @@ public class FormUtil {
                         for (FormItemVO itemVO : a) {
                             boolean sameValue = FormStrategyFactory.getStrategy(itemVO.getType()).isSameValue(paramMap.get(itemVO.getId()), oldparamMap.get(itemVO.getId()));
                             if (!sameValue) {
-                                return itemVO.getFormIndex();
+//                                return itemVO.getFormIndex();
+                                return new DynamicFormIndexVo(itemVO.getFormIndex(),null,itemVO.getId(),null);
+
+
                             }
                         }
 
@@ -344,7 +347,7 @@ public class FormUtil {
             for (List<List<FormItemVO>> list : lists) {
                 for (List<FormItemVO> itemVO : list) {
                     for (FormItemVO vo : itemVO) {
-                        handPageDynamicFormData(vo, processInstanceId, paramMap, afterFormIndex);
+                        handPageDynamicFormData(vo, processInstanceId, paramMap, afterFormIndex,layoutFormIndex);
 
                     }
                 }

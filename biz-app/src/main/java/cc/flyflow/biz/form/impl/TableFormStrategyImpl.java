@@ -424,4 +424,36 @@ public class TableFormStrategyImpl implements InitializingBean, FormStrategy {
         }
         formItemVOProps.setValue(list);
     }
+
+    /**
+     * 获取表单排序索引
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Map<String, Integer> getFormIndex(FormItemVO formItemVO) {
+
+        Map<String, Integer> map=new HashMap<>();
+
+        Object oriForm = formItemVO.getProps().getOriForm();
+
+
+        List<List<List<FormItemVO>>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                });
+        for (List<List<FormItemVO>> formItemVOS : list) {
+            for (List<FormItemVO> itemVO : formItemVOS) {
+                for (FormItemVO vo : itemVO) {
+
+                    Map<String, Integer> formIndex = FormStrategyFactory.getStrategy(vo.getType()).getFormIndex(vo);
+
+                    map.putAll(formIndex);
+                }
+
+            }
+        }
+
+        return map;
+    }
 }
