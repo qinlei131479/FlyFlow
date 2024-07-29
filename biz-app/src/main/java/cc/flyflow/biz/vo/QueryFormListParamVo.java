@@ -54,12 +54,7 @@ public class QueryFormListParamVo {
 
     @Schema(description = "抄送id")
     private String ccId;
-    /**
-     * 表单唯一id
-     */
 
-    @Schema(description = "表单唯一id")
-    private String formUniqueId;
     /**
      * 节点id
      */
@@ -78,4 +73,8 @@ public class QueryFormListParamVo {
 
     @Schema(description = "来源  现在有值就是start 表示来自发起")
     private String from;
+    /**
+     * 请求时间戳
+     */
+    private Long requestTime;
 }
