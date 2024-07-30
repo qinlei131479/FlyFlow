@@ -1,6 +1,7 @@
 package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.dto.flow.node.TriggerNode;
+import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
@@ -59,7 +60,9 @@ public class TriggerServiceTask implements JavaDelegate {
             for (HttpSettingData httpSettingData : resultSetting) {
                 String value = httpSettingData.getValue();
                 if (StrUtil.isNotBlank(value)) {
-                    execution.setVariable(value, resultMap.get(httpSettingData.getField()));
+                    BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                    Object o = beanPath.get(resultMap);
+                    execution.setVariable(value, o);
                 }
             }
         }else{

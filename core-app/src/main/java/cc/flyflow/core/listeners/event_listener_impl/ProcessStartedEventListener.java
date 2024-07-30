@@ -12,6 +12,7 @@ import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
@@ -175,7 +176,13 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                         });
                         List<HttpSettingData> resultSetting = frontNotify.getResult();
                         for (HttpSettingData httpSettingData : resultSetting) {
-                            execution.setVariable(httpSettingData.getValue(), resultMap.get(httpSettingData.getField()));
+
+                            BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                            Object o = beanPath.get(resultMap);
+
+
+
+                            execution.setVariable(httpSettingData.getValue(),o);
                         }
                     }
 
