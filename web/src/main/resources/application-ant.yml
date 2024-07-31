@@ -37,6 +37,7 @@ api:
 
 
 
+
 ## 是否每个用户都是所有的权限
 role:
   allPermission: false
@@ -44,3 +45,6 @@ role:
   disablePermission:
     - sys:user:delete
     - sys:user:reset_pwd
+    - sys:role:delete
+    - sys:menu:delete
+    - sys:menu:edit

@@ -12,6 +12,7 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
@@ -103,8 +104,13 @@ public interface EventListenerStrategy {
                     });
                     List<HttpSettingData> resultSetting = backNodeNotify.getResult();
                     for (HttpSettingData httpSettingData : resultSetting) {
-                        runtimeService.setVariable(processInstanceId, httpSettingData.getValue(),
-                                resultMap.get(httpSettingData.getField()));
+
+
+                        BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                        Object o = beanPath.get(resultMap);
+
+
+                        runtimeService.setVariable(processInstanceId, httpSettingData.getValue(), o);
                     }
                 }
 
@@ -154,8 +160,12 @@ public interface EventListenerStrategy {
                     });
                     List<HttpSettingData> resultSetting = frontNodeNotify.getResult();
                     for (HttpSettingData httpSettingData : resultSetting) {
-                        runtimeService.setVariable(processInstanceId, httpSettingData.getValue(),
-                                resultMap.get(httpSettingData.getField()));
+
+                        BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                        Object o = beanPath.get(resultMap);
+
+
+                        runtimeService.setVariable(processInstanceId, httpSettingData.getValue(),o);
                     }
                 }
 

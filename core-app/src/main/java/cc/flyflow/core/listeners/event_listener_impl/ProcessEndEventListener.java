@@ -1,6 +1,7 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.core.utils.BizHttpUtil;
+import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.FlowSettingDto;
@@ -91,7 +92,12 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                             });
                             List<HttpSettingData> resultSetting = backNotify.getResult();
                             for (HttpSettingData httpSettingData : resultSetting) {
-                                execution.setVariable(httpSettingData.getValue(), resultMap.get(httpSettingData.getField()));
+
+
+                                BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                                Object o = beanPath.get(resultMap);
+
+                                execution.setVariable(httpSettingData.getValue(),o);
                             }
                         }
 

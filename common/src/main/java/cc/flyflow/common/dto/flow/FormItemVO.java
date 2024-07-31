@@ -185,6 +185,12 @@ public class FormItemVO {
     @Data
     public static class Props{
         /**
+         * 位置 left center right
+         * 标题表单用到了
+         */
+        private String align;
+
+        /**
          * 是否是私有变量值 如果true 则变量值存储在任务私有变量里
          */
 

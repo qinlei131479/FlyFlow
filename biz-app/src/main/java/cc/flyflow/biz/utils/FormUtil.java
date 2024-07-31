@@ -14,6 +14,7 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
@@ -461,7 +462,9 @@ public class FormUtil {
                     continue;
                 }
                 String field = httpSettingData.getField();
-                Object o = jsonObject.get(field);
+
+                BeanPath beanPath = new BeanPath(field);
+                Object o = beanPath.get(jsonObject);
                 //没有返回值
                 if (o == null) {
                     continue;
