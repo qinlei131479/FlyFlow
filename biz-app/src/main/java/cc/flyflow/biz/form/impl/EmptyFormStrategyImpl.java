@@ -60,6 +60,46 @@ public class EmptyFormStrategyImpl implements InitializingBean, FormStrategy {
     }
 
     /**
+     * 处理发起节点表单
+     *
+     * @param formItemVO
+     * @param processParamMap
+     * @param flowId
+     * @param processInstanceId
+     * @param formPerms
+     */
+    @Override
+    public void handleStartNodeForm(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId, String processInstanceId, Map<String, String> formPerms) {
+
+    }
+
+    @Override
+    public void handleFormBlankValue(FormItemVO formItemVO, Map<String, Object> variableMap) {
+
+    }
+
+    /**
+     * 标记表单是否是空值
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void markFormIsBlank(FormItemVO formItemVO) {
+
+    }
+
+    /**
+     * 设置表单值
+     *
+     * @param formItemVO
+     * @param processParamMap
+     */
+    @Override
+    public void handFormValue(FormItemVO formItemVO, Map<String, Object> processParamMap) {
+
+    }
+
+    /**
      * 插入sql的值
      *
      * @param formItemVO

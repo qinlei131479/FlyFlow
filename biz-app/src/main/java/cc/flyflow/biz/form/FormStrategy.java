@@ -33,11 +33,12 @@ public interface FormStrategy {
 
     /**
      * 判断两个值是否一致
+     *
      * @param v1 第一个值
      * @param v2 第二个值
      * @return true表示一致
      */
-    boolean isSameValue(Object v1,Object v2);
+    boolean isSameValue(Object v1, Object v2);
 
     /**
      * 获取创建表的列
@@ -67,15 +68,15 @@ public interface FormStrategy {
         return value;
     }
 
-    default void handleFormBlankValue(FormItemVO formItemVO, Map<String, Object> variableMap){
+    default void handleFormBlankValue(FormItemVO formItemVO, Map<String, Object> variableMap) {
         Object value = variableMap.get(formItemVO.getId());
         Object o = FormStrategyFactory.getStrategy(formItemVO.getType()).handleBlankValue(value);
 
         FormItemVO.Props props = formItemVO.getProps();
-        if (props != null) {
-            props.setValue(o);
 
-        }
+        props.setValue(o);
+
+
     }
 
     /**
@@ -147,16 +148,17 @@ public interface FormStrategy {
      * @param paramMap
      * @return
      */
-    default boolean isBlank(Object value, FormItemVO formItemVO, Map<String,Object> paramMap) {
+    default boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
         return value == null;
     }
 
     /**
      * 是否包含动态表单
+     *
      * @param formItemVO
      * @return
      */
-    default boolean containDynamicForm(FormItemVO formItemVO){
+    default boolean containDynamicForm(FormItemVO formItemVO) {
         List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
         if (CollUtil.isEmpty(dynamicFormConfig1)) {
             return false;
@@ -175,11 +177,12 @@ public interface FormStrategy {
 
     /**
      * 处理表单的变更记录
+     *
      * @param formItemVO
      * @param formValueChangeRecordList
      * @return
      */
-    default Map<String, List<FormChangeRecordDto>>  handValueChangeRecord(FormItemVO formItemVO,List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList ){
+    default Map<String, List<FormChangeRecordDto>> handValueChangeRecord(FormItemVO formItemVO, List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList) {
         Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
         List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> StrUtil.equals(w.getFormId(), formItemVO.getId())).collect(Collectors.toList());
 
@@ -217,6 +220,7 @@ public interface FormStrategy {
 
     /**
      * 处理选项
+     *
      * @param formItemVO
      * @param processParamMap
      * @param flowId
@@ -229,9 +233,10 @@ public interface FormStrategy {
 
     /**
      * 处理发起表单 默认值是发起人相关的 或者发起时间
+     *
      * @param formItemVO
      */
-    default void handleStartNodeDefaultValue(FormItemVO formItemVO){
+    default void handleStartNodeDefaultValue(FormItemVO formItemVO) {
 
     }
 
@@ -245,7 +250,7 @@ public interface FormStrategy {
      * @param formPerms
      */
     default void handleStartNodeForm(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
-                                     String processInstanceId,Map<String, String> formPerms){
+                                     String processInstanceId, Map<String, String> formPerms) {
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
 
         //处理单选多选选项
@@ -264,29 +269,31 @@ public interface FormStrategy {
 
     /**
      * 标记表单是否是空值
+     *
      * @param formItemVO
      */
-    default void markFormIsBlank(FormItemVO formItemVO){
+    default void markFormIsBlank(FormItemVO formItemVO) {
         FormItemVO.Props props = formItemVO.getProps();
-        if (props != null) {
-            Object value = props.getValue();
 
-            boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO, null);
-            //非只读的 不处理
-            props.setIsBlank(blank);
-        }
+        Object value = props.getValue();
+
+        boolean blank = FormStrategyFactory.getStrategy(formItemVO.getType()).isBlank(value, formItemVO, null);
+        //非只读的 不处理
+        props.setIsBlank(blank);
+
 
     }
 
     /**
      * 处理表单权限问题
+     *
      * @param formItemVO
      * @param formPerms
-     * @param defaultPerm 默认权限
+     * @param defaultPerm      默认权限
      * @param editPermReplaced 如果是编辑权限替换
      */
     default void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced
-    ){
+    ) {
         String perm = formPerms.get(formItemVO.getId());
         formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
         if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
@@ -297,23 +304,25 @@ public interface FormStrategy {
 
     /**
      * 设置表单值
+     *
      * @param formItemVO
      * @param processParamMap
      */
-    default void handFormValue(FormItemVO formItemVO,Map<String, Object> processParamMap){
+    default void handFormValue(FormItemVO formItemVO, Map<String, Object> processParamMap) {
         FormItemVO.Props props = formItemVO.getProps();
-        if(props!=null) {
-            props.setValue(processParamMap.get(formItemVO.getId()));
-        }
+
+        props.setValue(processParamMap.get(formItemVO.getId()));
+
     }
 
     /**
      * 获取表单排序索引
+     *
      * @param formItemVO
      * @return
      */
-    default Map<String,Integer> getFormIndex(FormItemVO formItemVO){
-        Map<String,Integer> map=new HashMap<>();
+    default Map<String, Integer> getFormIndex(FormItemVO formItemVO) {
+        Map<String, Integer> map = new HashMap<>();
         Integer formIndex = formItemVO.getFormIndex();
         map.put(formItemVO.getId(), formIndex);
         return map;
