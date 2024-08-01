@@ -99,6 +99,7 @@ public class NodeUtil {
 
         Map<String, String> formPerms = node.getFormPerms();
         handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.EDIT);
+        node.setFormPerms(formPerms);
     }
 
     private static void handlerPerm(List<FormItemVO> formItemVOList, Map<String,
@@ -138,6 +139,7 @@ public class NodeUtil {
             Map<String, String> formPerms = approveNode.getFormPerms();
 
             handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
+            approveNode.setFormPerms(formPerms);
 
         }
 
@@ -164,7 +166,7 @@ public class NodeUtil {
      *
      * @param node 跟节点
      */
-    public static void handleCopyFormPerm(Node node, List<FormItemVO> formItemVOList) {
+    public static void handleCopyNode(Node node, List<FormItemVO> formItemVOList) {
         if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
             return;
         }
@@ -176,6 +178,7 @@ public class NodeUtil {
             CopyNode copyNode = (CopyNode) node;
             Map<String, String> formPerms = copyNode.getFormPerms();
             handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
+            copyNode.setFormPerms(formPerms);
 
         }
 
@@ -188,12 +191,12 @@ public class NodeUtil {
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
-                handleCopyFormPerm(children, formItemVOList);
+                handleCopyNode(children, formItemVOList);
             }
 
         }
 
-        handleCopyFormPerm(node.getChildNode(), formItemVOList);
+        handleCopyNode(node.getChildNode(), formItemVOList);
 
     }
 
@@ -269,7 +272,7 @@ public class NodeUtil {
      *
      * @param node
      */
-    public static void handleClaim(Node node) {
+    public static void handleClaimNode(Node node, List<FormItemVO> formItemVOList) {
 
         if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
             return;
@@ -278,12 +281,21 @@ public class NodeUtil {
         Integer type = node.getType();
         if (type.intValue() == NodeTypeEnum.CLAIM.getValue()) {
 
-            ClaimNode approveNode = (ClaimNode) node;
+            ClaimNode claimNode = (ClaimNode) node;
+
+
+            Map<String, String> formPerms = claimNode.getFormPerms();
+
+            //处理权限
+            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
+            claimNode.setFormPerms(formPerms);
+
+
             //如果是系统自动拒绝 则审批人为空选项置为自动拒绝
-            if (approveNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_PASS) {
+            if (claimNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_PASS) {
                 Nobody nobody = new Nobody();
                 nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_PASS);
-                approveNode.setNobody(nobody);
+                claimNode.setNobody(nobody);
             }
         }
 
@@ -296,12 +308,12 @@ public class NodeUtil {
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
-                handleClaim(children);
+                handleClaimNode(children,formItemVOList);
             }
 
         }
 
-        handleClaim(node.getChildNode());
+        handleClaimNode(node.getChildNode(),formItemVOList);
     }
 
     /**
@@ -310,7 +322,7 @@ public class NodeUtil {
      *
      * @param node 跟节点
      */
-    public static void handleApprove(Node node) {
+    public static void handleApproveNode(Node node, List<FormItemVO> formItemVOList) {
         if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
             return;
         }
@@ -319,6 +331,13 @@ public class NodeUtil {
         if (type.intValue() == NodeTypeEnum.APPROVAL.getValue()) {
 
             ApproveNode approveNode = (ApproveNode) node;
+
+            Map<String, String> formPerms = approveNode.getFormPerms();
+
+            //处理权限
+            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
+            approveNode.setFormPerms(formPerms);
+
             //如果是系统自动拒绝 则审批人为空选项置为自动拒绝
             if (approveNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_REFUSE) {
                 Nobody nobody = new Nobody();
@@ -340,12 +359,12 @@ public class NodeUtil {
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
-                handleApprove(children);
+                handleApproveNode(children,formItemVOList);
             }
 
         }
 
-        handleApprove(node.getChildNode());
+        handleApproveNode(node.getChildNode(),formItemVOList);
 
     }
 

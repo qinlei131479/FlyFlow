@@ -268,22 +268,19 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         Node node = JsonUtil.parseObject(processStr, Node.class);
         NodeUtil.handleParentId(node, null);
-        //处理发起人节点表单权限
-        cc.flyflow.biz.utils.NodeUtil.handleStarterFormPerm((RootNode) node, JsonUtil.parseArray(processVO.getFormItems(),
-                FormItemVO.class));
-        //处理审批节点表单的表单权限
-        cc.flyflow.biz.utils.NodeUtil.handleApproveFormPerm(node, JsonUtil.parseArray(processVO.getFormItems(),
-                FormItemVO.class));
-        //处理抄送节点表单权限
-        cc.flyflow.biz.utils.NodeUtil.handleCopyFormPerm(node, JsonUtil.parseArray(processVO.getFormItems(),
-                FormItemVO.class));
-        cc.flyflow.biz.utils.NodeUtil.handleClaim(node);
-        cc.flyflow.biz.utils.NodeUtil.handleApprove(node);
-        cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
+
         //处理表单标记顺序
         List<FormItemVO> formItemVOPcList = JsonUtil.toList(FormItemVO.class, processVO.getFormItemsPc());
         List<FormItemVO> formItemVOList = JsonUtil.toList(FormItemVO.class, processVO.getFormItems());
         FormUtil.handMarkFormIndex(formItemVOList, formItemVOPcList);
+
+        //处理发起人节点表单权限
+        cc.flyflow.biz.utils.NodeUtil.handleStarterFormPerm((RootNode) node,formItemVOList);
+        //处理抄送节点表单权限
+        cc.flyflow.biz.utils.NodeUtil.handleCopyNode(node, formItemVOList);
+        cc.flyflow.biz.utils.NodeUtil.handleClaimNode(node,formItemVOList);
+        cc.flyflow.biz.utils.NodeUtil.handleApproveNode(node,formItemVOList);
+        cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
 
 
         R<String> r = CoreHttpUtil.createFlow(node, UserUtil.getCurrentUserId(), processVO.getName(), tenantId);

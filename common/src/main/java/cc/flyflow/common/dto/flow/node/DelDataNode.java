@@ -1,7 +1,7 @@
 package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.common.dto.flow.Node;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -17,7 +17,7 @@ import java.util.List;
 @Schema(description = ": TODO")
 @JsonTypeName("14")
 @Data
-public class DelDataNode extends SuperUserNode {
+public class DelDataNode extends Node {
     /**
      * 动态表单配置
      */
