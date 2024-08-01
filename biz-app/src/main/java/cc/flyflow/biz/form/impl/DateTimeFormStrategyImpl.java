@@ -130,10 +130,11 @@ public class DateTimeFormStrategyImpl implements InitializingBean, FormStrategy 
      * 检查字段格式
      *
      * @param value
+     * @param formItemVO
      * @return
      */
     @Override
-    public R checkValue(Object value) {
+    public R checkValue(Object value, FormItemVO formItemVO) {
         String dateVal = value.toString();
 
         boolean date = cc.flyflow.common.utils.DateUtil.isDateTime(dateVal);

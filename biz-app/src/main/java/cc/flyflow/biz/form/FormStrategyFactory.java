@@ -195,7 +195,7 @@ public class FormStrategyFactory {
             if (o == null || StrUtil.isBlankIfStr(o)) {
                 continue;
             }
-            R r = strategy.checkValue(o);
+            R r = strategy.checkValue(o, formItemVO);
             if (!r.isOk()) {
                 return R.fail(StrUtil.format("{}格式校验错误：{}", formItemVO.getName(), r.getMsg()));
             }

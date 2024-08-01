@@ -123,10 +123,11 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
      * 检查字段格式
      *
      * @param value
+     * @param formItemVO
      * @return
      */
     @Override
-    public R checkValue(Object value) {
+    public R checkValue(Object value, FormItemVO formItemVO) {
         try {
             CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
             return R.success();

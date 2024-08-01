@@ -4,10 +4,12 @@ import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.StrBuilder;
@@ -87,6 +89,38 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         }
 
         return list;
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public R checkValue(Object value, FormItemVO formItemVO) {
+
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
+
+
+        List<Object> valueList = JsonUtil.toList(Object.class, value);
+        for (Object o1 : valueList) {
+            Map<String, Object> map = Convert.toMap(String.class, Object.class, o1);
+
+            for (FormItemVO itemVO : subList) {
+                R r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(map.get(itemVO.getId()), itemVO);
+                if (!r.isOk()) {
+                    return r;
+                }
+            }
+        }
+
+
+        return R.success();
+
+
     }
 
     /**
@@ -325,7 +359,8 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         Object value = formItemVO.getProps().getValue();
 
         List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                new JsonUtil.TypeReference<List<List<FormItemVO>>>(){});
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
         for (List<FormItemVO> formItemVOS : list) {
             for (FormItemVO itemVO : formItemVOS) {
                 FormStrategyFactory.getStrategy(itemVO.getType()).markFormIsBlank(itemVO);
@@ -343,7 +378,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public Map<String, Integer> getFormIndex(FormItemVO formItemVO) {
 
-        Map<String, Integer> map=new HashMap<>();
+        Map<String, Integer> map = new HashMap<>();
 
         Object formConfigList = formItemVO.getProps().getOriForm();
 

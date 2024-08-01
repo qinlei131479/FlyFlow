@@ -175,10 +175,11 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
      * 检查字段格式
      *
      * @param value
+     * @param formItemVO
      * @return
      */
     @Override
-    public R checkValue(Object value) {
+    public R checkValue(Object value, FormItemVO formItemVO) {
         try {
             List<NodeUser> nodeUserList = BeanUtil.copyToList(JsonUtil.toList(value), NodeUser.class);
             if (nodeUserList.size() > 1) {

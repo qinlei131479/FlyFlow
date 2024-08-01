@@ -100,9 +100,10 @@ public interface FormStrategy {
      * 检查字段格式
      *
      * @param value
+     * @param formItemVO
      * @return
      */
-    default R checkValue(Object value) {
+    default R checkValue(Object value,FormItemVO formItemVO) {
         return R.success();
     }
 
