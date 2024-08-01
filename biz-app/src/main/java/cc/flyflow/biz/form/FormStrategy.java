@@ -11,6 +11,7 @@ import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.log.StaticLog;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 
@@ -296,6 +297,11 @@ public interface FormStrategy {
     default void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced
     ) {
         String perm = formPerms.get(formItemVO.getId());
+
+        if(StrUtil.isBlank(perm)){
+            StaticLog.info("表单id：{} 权限为空",formItemVO.getId());
+        }
+
         formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
         if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
                 FlyFlowConstant.FormPermClass.EDIT)) {
