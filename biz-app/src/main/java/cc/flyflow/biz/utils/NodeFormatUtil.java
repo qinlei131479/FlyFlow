@@ -119,8 +119,6 @@ public class NodeFormatUtil {
         if (StrUtil.isAllNotBlank(executionId, processInstanceId)) {
             //节点执行了
 
-//            IProcessInstanceNodeRecordService processNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
-
             List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = ThreadLocalBizUtil.getProcessInstanceNodeRecordList();
 
             List<ProcessInstanceNodeRecord> processNodeRecordList = processInstanceNodeRecordList.stream()
@@ -128,14 +126,6 @@ public class NodeFormatUtil {
                     .filter(w -> cc.flyflow.biz.utils.NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
                     .collect(Collectors.toList());
 
-//            List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
-//                    .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-//                    .eq(ProcessInstanceNodeRecord::getExecutionId, executionId)
-//
-//                    .in(ProcessInstanceNodeRecord::getNodeId, cc.flyflow.biz.utils.NodeUtil.getFinalNodeIdList(node.getId()))
-//
-//                    .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
-//                    .list();
             processNodeRecord = processNodeRecordList.get(0);
             nodeShowVo.setNodeExecutionId(executionId);
             nodeShowVo.setStatus(processNodeRecord.getStatus());

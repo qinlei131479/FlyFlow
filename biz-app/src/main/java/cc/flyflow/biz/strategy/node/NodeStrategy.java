@@ -68,13 +68,13 @@ public interface NodeStrategy {
      * @param flowId
      * @param tenantId
      */
-    default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList, Map<String, Object> paramMap,
+    default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList, Map<String,
+            Object> paramMap,
                                 String processInstanceId, int type, List<NodeFormatUserVo> nodeFormatUserVoList,
                                 String flowId, String tenantId) {
 
         SuperUserNode superUserNode = (SuperUserNode) node;
 
-        Integer assignedType = superUserNode.getAssignedType();
         nodeShowVo.setSelectUser(false);
         {
 
@@ -90,19 +90,11 @@ public interface NodeStrategy {
         long dbAssignUserNum = 0;
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
             //抢单节点 可能没有数据
-//            IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
             dbAssignUserNum= processInstanceAssignUserRecordList.stream()
                     .filter(w-> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
                     .filter(w->StrUtil.equals(w.getParentExecutionId(),node.getExecutionId()))
                     .count();
-//            dbAssignUserNum = processNodeRecordAssignUserService
-//                    .lambdaQuery()
-//                    .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
-//                    .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
-//                    .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-//                    .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
-//                    .count();
         }
 
         // 用户列表
@@ -121,60 +113,68 @@ public interface NodeStrategy {
             }
 
         } else {
-            ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
-            if (strategy != null) {
-                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId);
-
-                if (CollUtil.isEmpty(nodeUserList)) {
-                    //没有处理人
-                    //走审批人为空策略
-                    Nobody nobody = null;
-                    if (type == NodeTypeEnum.APPROVAL.getValue().intValue()) {
-                        ApproveNode approveNode = (ApproveNode) node;
-                        nobody = approveNode.getNobody();
-                    }
-                    if (type == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
-                        SignContractNode signContractNode = (SignContractNode) node;
-                        nobody = signContractNode.getNobody();
-                    }
-                    if (type == NodeTypeEnum.CLAIM.getValue().intValue()) {
-                        ClaimNode claimNode = (ClaimNode) node;
-                        nobody = claimNode.getNobody();
-                    }
-
-
-                    if (nobody != null) {
-                        String handler = nobody.getHandler();
-
-                        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
-                            //指派给管理员
-                            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-                            String adminId = remoteService.queryProcessAdmin(flowId).getData();
-
-                            NodeUser nodeUser =
-                                    NodeUser.builder().id(adminId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
-                            nodeUserList.add(nodeUser);
-                        }
-
-                        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_USER)) {
-                            //指定用户
-
-                            NodeUser nodeUser = nobody.getAssignedUser().get(0);
-
-
-                            nodeUserList.add(nodeUser);
-
-                        }
-                    }
-
-
-                }
-                List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList,
-                        false);
-                nodeFormatUserVoList.addAll(nodeFormatUserVos);
-            }
+            buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId);
         }
 
+    }
+
+    //未执行的
+    default void buildNoExecutionNodeInfo(Node node, Map<String, Object> paramMap, String processInstanceId,
+                                          List<NodeFormatUserVo> nodeFormatUserVoList, String flowId, String tenantId) {
+        SuperUserNode superUserNode= (SuperUserNode) node;
+        ApprovalNodeAssignedTypeStrategy strategy =
+                ApprovalNodeAssignedTypeStrategyFactory.getStrategy(superUserNode.getAssignedType());
+        if (strategy != null) {
+            List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId);
+
+            if (CollUtil.isEmpty(nodeUserList)) {
+                //没有处理人
+                //走审批人为空策略
+                Nobody nobody = null;
+                if (node instanceof ApproveNode) {
+                    ApproveNode approveNode = (ApproveNode) node;
+                    nobody = approveNode.getNobody();
+                }
+                if (node instanceof SignContractNode ) {
+                    SignContractNode signContractNode = (SignContractNode) node;
+                    nobody = signContractNode.getNobody();
+                }
+                if (node instanceof ClaimNode) {
+                    ClaimNode claimNode = (ClaimNode) node;
+                    nobody = claimNode.getNobody();
+                }
+
+
+                if (nobody != null) {
+                    String handler = nobody.getHandler();
+
+                    if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+                        //指派给管理员
+                        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+                        String adminId = remoteService.queryProcessAdmin(flowId).getData();
+
+                        NodeUser nodeUser =
+                                NodeUser.builder().id(adminId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
+                        nodeUserList.add(nodeUser);
+                    }
+
+                    if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+                        //指定用户
+
+                        NodeUser nodeUser = nobody.getAssignedUser().get(0);
+
+
+                        nodeUserList.add(nodeUser);
+
+                    }
+                }
+
+
+            }
+            List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList,
+                    false);
+            nodeFormatUserVoList.addAll(nodeFormatUserVos);
+        }
     }
 
     /**
@@ -397,14 +397,7 @@ public interface NodeStrategy {
         }
 
 
-//        IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
-//        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
-//                .lambdaQuery()
-//                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-//                .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
-//                .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
-//                .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
-//                .list();
+
 
         List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
@@ -423,7 +416,6 @@ public interface NodeStrategy {
 
                 List<SimpleApproveDescDto> simpleApproveDescDtoList = processInstanceApproveDesc.get(taskId);
 
-//                List<SimpleApproveDescDto> simpleApproveDescDtoList = CoreHttpUtil.queryTaskComments(taskId).getData();
                 if (simpleApproveDescDtoList == null) {
                     simpleApproveDescDtoList = new ArrayList<>();
                 }
@@ -468,8 +460,6 @@ public interface NodeStrategy {
 
         if (CollUtil.isEmpty(userIdSet) && node.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
 
-//            IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
-//            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
             ProcessInstanceRecord processInstanceRecord = ThreadLocalBizUtil.getProcessInstanceRecord();
             String userId = processInstanceRecord.getUserId();
 
@@ -478,8 +468,6 @@ public interface NodeStrategy {
             nodeFormatUserVo.setShowTime(processInstanceRecord.getCreateTime());
             nodeFormatUserVo.setShowTimeStr(DateUtil.dateShow(processInstanceRecord.getCreateTime()));
             nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getValue());
-//            userVo.setOperType(w.getTaskType());
-
             nodeFormatUserVoList.add(nodeFormatUserVo);
         }
 
@@ -501,6 +489,7 @@ public interface NodeStrategy {
             nodeFormatUserVo.setShowTimeStr(DateUtil.dateShow(w.getEndTime()));
             nodeFormatUserVo.setStatus(w.getStatus());
             nodeFormatUserVo.setOperType(w.getTaskType());
+            nodeFormatUserVo.setTaskId(w.getTaskId());
 
 
             nodeFormatUserVoList.add(nodeFormatUserVo);

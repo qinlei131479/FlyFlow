@@ -78,4 +78,6 @@ public class NodeFormatUserVo {
     @Schema(description = "状态 1进行中2已完成 {@link NodeFormatUserVoStatusEnum}")
     private Integer status = 0;
 
+    private String taskId;
+
 }

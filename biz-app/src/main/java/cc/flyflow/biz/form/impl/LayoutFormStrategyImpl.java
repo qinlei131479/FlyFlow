@@ -111,7 +111,11 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             Map<String, Object> map = Convert.toMap(String.class, Object.class, o1);
 
             for (FormItemVO itemVO : subList) {
-                R r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(map.get(itemVO.getId()), itemVO);
+                Object o = map.get(itemVO.getId());
+                if(o==null||StrUtil.isBlankIfStr(o)){
+                    continue;
+                }
+                R r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(o, itemVO);
                 if (!r.isOk()) {
                     return r;
                 }
