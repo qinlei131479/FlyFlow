@@ -983,14 +983,17 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId(), null, null).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
-                        Set<String> taskAssign = taskDtoList.stream().map(TaskDto::getAssign).collect(Collectors.toSet());
-                        String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
-                        if (taskAssign.size() == 1) {
-                            record.setTaskAssignShow(userDto1.getName());
-                        } else {
-                            String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                            record.setTaskAssignShow(format);
+                        Set<String> taskAssign =
+                                taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
+                        if(CollUtil.isNotEmpty(taskAssign)) {
+                            String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
+                            UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
+                            if (taskAssign.size() == 1) {
+                                record.setTaskAssignShow(userDto1.getName());
+                            } else {
+                                String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                                record.setTaskAssignShow(format);
+                            }
                         }
                     }
 
