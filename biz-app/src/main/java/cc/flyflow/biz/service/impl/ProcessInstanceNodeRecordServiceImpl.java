@@ -14,6 +14,7 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -45,7 +46,6 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     private IParamDataService processNodeDataService;
     @Resource
     private IProcessService processService;
-
 
 
     /**
@@ -101,7 +101,8 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         //查询父级
         Process process = processService.getByFlowId(flowId);
         final Node rootNode = JsonUtil.parseObject(process.getProcess(), Node.class);
-        Node parentNode = NodeUtil.getParentNode(rootNode, nodeId, false);
+        //当前节点的上级节点
+        Node currentNodeParentNode = NodeUtil.getParentNode(rootNode, nodeId, false);
 
         //当前流程
 
@@ -113,13 +114,11 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         Node currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
 
 
-        if (parentNode != null) {
-            if (parentNode.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue()) {
+        if (currentNodeParentNode != null && currentNodeParentNode.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue() && Convert.toBool(currentNodeParentNode.getMarkIsBranchNode(), false)) {
+            //处理排他分支为线性
+            NodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, currentNodeParentNode.getId(), nodeId);
+            processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 
-                //处理排他分支为线性
-                NodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, parentNode.getId(), nodeId);
-                processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
-            }
         }
 
         log.info("{}-{}上级跳转过来的id:{}", nodeId, processInstanceNodeRecordParamDto.getNodeName(), parentNodeId);
@@ -143,7 +142,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                     match = true;
                     break;
                 }
-                if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
+                if (NodeTypeEnum.getByValue(node.getType()).getBranch() && node.getMarkIsBranchNode()) {
                     gatewayNodeId = node.getId();
                 }
             }
@@ -152,7 +151,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 gatewayNodeId = null;
             }
             //如果节点id存在 找最近的执行id
-            String gatewayExecutionId=null;
+            String gatewayExecutionId = null;
             if (StrUtil.isNotBlank(gatewayNodeId)) {
                 List<ProcessInstanceNodeRecord> instanceNodeRecordList = this.lambdaQuery()
                         .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
@@ -163,7 +162,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 gatewayExecutionId = processInstanceNodeRecord.getExecutionId();
             }
             //驳回前的执行id
-            String parentExecutionId=null;
+            String parentExecutionId = null;
             {
                 List<ProcessInstanceNodeRecord> instanceNodeRecordList = this.lambdaQuery()
                         .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
@@ -204,6 +203,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
                 if (node.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue()) {
                     //排他
+                    log.info("排他网关汇合网关：{}", processInstanceNodeRecordParamDto.getNodeId());
                     NodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, node.getId(), null);
                     processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
                 }

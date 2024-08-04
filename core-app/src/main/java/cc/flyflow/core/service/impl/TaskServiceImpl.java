@@ -41,8 +41,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * @author Huijun Zhao
@@ -623,6 +622,13 @@ public class TaskServiceImpl implements ITaskService {
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.REJECT.getValue()
         );
+
+        //判断是自动跳回
+        if(Convert.toBool(taskParamDto.getJumpBack(),false)){
+            runtimeService.setVariable(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey),
+                    taskParamDto.getNodeId());
+
+        }
 
         String commentId = null;
 

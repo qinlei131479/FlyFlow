@@ -47,10 +47,9 @@ public class ApproveServiceTask implements JavaDelegate {
 
         String nodeId = FlowableUtils.getNodeIdFromExtension(currentFlowElement);
 
+        boolean isStartNode = StrUtil.startWith(nodeId, START_NODE);
+
         Integer result = execution.getVariable(StrUtil.format("{}_{}", nodeId, APPROVE_NODE_RESULT), Integer.class);
-        if(result==null||StrUtil.startWith(nodeId, START_NODE)){
-            result = execution.getVariable(StrUtil.format("{}_{}", START_NODE, APPROVE_NODE_RESULT), Integer.class);
-        }
 
         //审批通过自动跳转节点
         String autoJumpBackNodeId = execution.getVariable(StrUtil.format(REJECT_PASS_AUTO_BACK_KEY,
@@ -64,70 +63,68 @@ public class ApproveServiceTask implements JavaDelegate {
         runtimeService.removeVariable(execution.getId(), StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
 
 
+        //判断整体流程是通过还是拒绝
         if (result != null) {
-
-            //判断整体流程是通过还是拒绝
             execution.setVariable(StrUtil.format("{}_{}", flowId, APPROVE_RESULT),
                     result);
 
+        }
 
-            if (result == ApproveResultEnum.PASS.getValue().intValue()) {
-                //审批通过
+        if (isStartNode || (result != null && result == ApproveResultEnum.PASS.getValue().intValue())) {
+            //审批通过
 
-                if (StrUtil.isNotBlank(autoJumpBackNodeId)) {
+            if (StrUtil.isNotBlank(autoJumpBackNodeId)) {
 
-                    runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, autoJumpBackNodeId), nodeId);
+                runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, autoJumpBackNodeId), nodeId);
 
-                    runtimeService.createChangeActivityStateBuilder()
-                            .processInstanceId(processInstanceId)
-                            .moveActivityIdTo(nodeIdAtServiceTask, autoJumpBackNodeId)
-                            .changeState();
+                runtimeService.createChangeActivityStateBuilder()
+                        .processInstanceId(processInstanceId)
+                        .moveActivityIdTo(nodeIdAtServiceTask, autoJumpBackNodeId)
+                        .changeState();
+            }
+
+
+        }
+        if (result != null && result == ApproveResultEnum.REFUSE.getValue().intValue()) {
+            //跳转
+            String targetKey = FlyFlowConstant.VariableKey.END_NODE_ID;
+
+            Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+            if (node instanceof ApproveNode) {
+
+                ApproveNode approveNode = (ApproveNode) node;
+
+                Refuse refuse = approveNode.getRefuse();
+                if (refuse != null) {
+                    String handler = refuse.getHandler();
+                    if (StrUtil.equals(handler, FlyFlowConstant.UserTaskRefuseHandler.TO_NODE)) {
+                        targetKey = refuse.getNodeId();
+                    }
+                }
+                if (StrUtil.equals(targetKey, START_NODE)) {
+                    targetKey = StrUtil.format("{}_user_task", targetKey);
+                    runtimeService.setVariable(execution.getId(),
+                            FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
                 }
 
 
-            }
-            if (result == ApproveResultEnum.REFUSE.getValue().intValue()) {
-                //跳转
-                String targetKey = FlyFlowConstant.VariableKey.END_NODE_ID;
-
-                Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
-                if (node instanceof ApproveNode) {
-
-                    ApproveNode approveNode = (ApproveNode) node;
-
-                    Refuse refuse = approveNode.getRefuse();
-                    if (refuse != null) {
-                        String handler = refuse.getHandler();
-                        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskRefuseHandler.TO_NODE)) {
-                            targetKey = refuse.getNodeId();
-                        }
-                    }
-                    if (StrUtil.equals(targetKey, START_NODE)) {
-                        targetKey = StrUtil.format("{}_user_task", targetKey);
-                        runtimeService.setVariable(execution.getId(),
-                                FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
-                    }
-//                runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
-
-                    if (!StrUtil.equals(END_NODE_ID, targetKey)) {
-                        //不是结束节点的时候 再添加变量
-                        runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
-                        //设置自动跳回节点
-                        if (refuse.getJumpBack() != null && refuse.getJumpBack()) {
-                            runtimeService.setVariable(execution.getId(), StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey), nodeId);
-                        }
-
-
+                if (!StrUtil.equals(END_NODE_ID, targetKey)) {
+                    //不是结束节点的时候 再添加变量
+                    runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
+                    //设置自动跳回节点
+                    if (refuse.getJumpBack() != null && refuse.getJumpBack()) {
+                        runtimeService.setVariable(execution.getId(), StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey), nodeId);
                     }
 
-                    runtimeService.createChangeActivityStateBuilder()
-                            .processInstanceId(processInstanceId)
-                            .moveActivityIdTo(nodeIdAtServiceTask, targetKey)
-                            .changeState();
 
                 }
-            }
 
+                runtimeService.createChangeActivityStateBuilder()
+                        .processInstanceId(processInstanceId)
+                        .moveActivityIdTo(nodeIdAtServiceTask, targetKey)
+                        .changeState();
+
+            }
         }
 
 

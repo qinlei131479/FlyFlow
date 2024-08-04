@@ -24,10 +24,10 @@ public class NodeUtil {
      * 处理排他网关为线性
      *
      * @param node
-     * @param parentId
+     * @param gatewayId
      * @param nodeId
      */
-    public static void handleExclusiveGatewayAsLine(Node node, String parentId, String nodeId) {
+    public static void handleExclusiveGatewayAsLine(Node node, String gatewayId, String nodeId) {
 
         if (!isNode(node)) {
             return;
@@ -35,7 +35,7 @@ public class NodeUtil {
         Node childNode = node.getChildNode();
 
 
-        if (StrUtil.equals(node.getId(), parentId)) {
+        if (StrUtil.equals(node.getId(), gatewayId)) {
 
             if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
                 GatewayNode gatewayNode = (GatewayNode) node;
@@ -55,6 +55,11 @@ public class NodeUtil {
                     }
 
                 }
+                if (StrUtil.isBlank(nodeId)&&branchs.size()>=2) {
+                    //说明走的默认分支 并且分支上没有节点
+                    //干掉网关
+                    gatewayNode.setConditionNodes(new ArrayList<>());
+                }
             }
 
 
@@ -68,7 +73,7 @@ public class NodeUtil {
                     //条件分支
                     for (Node branch : branchs) {
                         Node children = branch.getChildNode();
-                        handleExclusiveGatewayAsLine(children, parentId, nodeId);
+                        handleExclusiveGatewayAsLine(children, gatewayId, nodeId);
                     }
                 }
 
@@ -76,7 +81,7 @@ public class NodeUtil {
         }
 
 
-        handleExclusiveGatewayAsLine(childNode, parentId, nodeId);
+        handleExclusiveGatewayAsLine(childNode, gatewayId, nodeId);
 
     }
 
@@ -385,6 +390,7 @@ public class NodeUtil {
         Node childNode = node.getChildNode();
 
         if (isNode(childNode) && StrUtil.equals(childNode.getId(), nodeId)) {
+            childNode.setMarkIsBranchNode(false);
             return node;
         }
 
@@ -400,10 +406,13 @@ public class NodeUtil {
 
                 if (containEmptyNode) {
                     if (isNode(branch) && StrUtil.equals(branch.getId(), nodeId)) {
+                        node.setMarkIsBranchNode(true);
+
                         return node;
                     }
                     Node parentNode = getParentNode(branch, nodeId, containEmptyNode);
                     if (parentNode != null) {
+                        parentNode.setMarkIsBranchNode(true);
                         return parentNode;
                     }
                     continue;
@@ -412,10 +421,14 @@ public class NodeUtil {
                 Node children = branch.getChildNode();
 
                 if (isNode(children) && StrUtil.equals(children.getId(), nodeId)) {
+                    node.setMarkIsBranchNode(true);
+
                     return node;
                 }
                 Node parentNode = getParentNode(children, nodeId, containEmptyNode);
                 if (parentNode != null) {
+                    parentNode.setMarkIsBranchNode(true);
+
                     return parentNode;
                 }
 
@@ -631,7 +644,7 @@ public class NodeUtil {
      * @param revoked            是否撤回
      * @param gatewayExecutionId 要设置下级节点的网关节点 主要是针对跨网关驳回的情况 比如 条件分支
      */
-    public static void handleChildrenAfterJump(Node rootNode, String parentId,String parentExecutionId,
+    public static void handleChildrenAfterJump(Node rootNode, String parentId, String parentExecutionId,
                                                Node currentNode, boolean revoked,
                                                final String gatewayExecutionId) {
         if (!isNode(rootNode)) {
@@ -642,26 +655,19 @@ public class NodeUtil {
 
         //不是被标记的 （是root节点 或者节点id完全一致）
         if (!(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false)) &&
-                isSameNode(parentId,rootNode.getId())
-                &&StrUtil.equals(rootNode.getExecutionId(),parentExecutionId)
+                isSameNode(parentId, rootNode.getId())
+                && StrUtil.equals(rootNode.getExecutionId(), parentExecutionId)
                 && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
             if (revoked) {
                 //如果是撤回 则需要将c下面的所有节点标记getChildrenNodeList()
                 setChildNodeRemarkdNodeShow(rootNode);
-                // c.setChildNode(null);
-                // c.setConditionNodes(new ArrayList<>());
+
             }
 
-            //rootNode  驳回前的节点  currentNode 是驳回后的节点
 
             if (StrUtil.isNotBlank(gatewayExecutionId)) {
                 rootNode.setChildNode(null);
 
-//                //获取最后一个节点
-//                Node finalChildrenNode = getFinalChildrenNode(currentNode);
-//                if (finalChildrenNode.getType().intValue() != NodeTypeEnum.END.getValue()) {
-//                    finalChildrenNode.setChildNode(childNode);
-//                }
             } else {
                 //未经过网关节点--在同一个分支
                 rootNode.setChildNode(currentNode);

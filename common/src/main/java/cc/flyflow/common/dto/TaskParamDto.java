@@ -179,7 +179,10 @@ public class TaskParamDto {
     @Schema(description = "签章图片的集合")
     private List<SignContractImg> signContractImgList;
 
-
+    /**
+     * true表示从驳回节点直接跳转回当前节点 否则依次处理
+     */
+    private Boolean jumpBack;
     /**
      * 签署合同签章图片信息
      */

@@ -117,4 +117,6 @@ public class Node implements Cloneable, Serializable {
     private Integer containBranchNum;
     private Integer containNodeNum;
 
+    //是否是分支节点
+    private Boolean markIsBranchNode;
 }
