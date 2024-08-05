@@ -118,7 +118,7 @@ public class MultiInstanceHandler {
 
             //通过策略实现查询用户id的功能
             List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
-                    variables, tenantId,assignedType ,processInstanceId, flowId);
+                    variables, tenantId, assignedType, processInstanceId, flowId);
 
 
 
@@ -195,63 +195,69 @@ public class MultiInstanceHandler {
                     }
                 }
             }
+
+            //从上级节点驳回的节点
+            Object rejectParentId = execution.getVariableLocal(StrUtil.format(NODE_JUMP_KEY, nodeId));
+
             //处理是否去重的问题
 
-            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, entity.getTenantId()).getData();
-            FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
-            if (distinct != null && distinct.getEnable()) {
+            if (StrUtil.isNotBlank(Convert.toStr(rejectParentId))) {
+                //如果是驳回的情况 不处理去重
+                FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, entity.getTenantId()).getData();
+                FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
+                if (distinct != null && distinct.getEnable()) {
 
-                List<String> existUserIdList = new ArrayList<>();
-                for (String userId : userIdList) {
-                    //找出当前流程里 所有处理过的任务
-                    List<TaskDto> taskDtos = FlowableUtils.queryApproveDataAtUnFinishedProcess(processInstanceId,
-                            userId, tenantId);
+                    List<String> existUserIdList = new ArrayList<>();
+                    for (String userId : userIdList) {
+                        //找出当前流程里 所有处理过的任务
+                        List<TaskDto> taskDtos = FlowableUtils.queryApproveDataAtUnFinishedProcess(processInstanceId,
+                                userId, tenantId);
 
 
-                    if (!taskDtos.isEmpty()) {
-                        //存在已经审批过的了
-                        if (distinct.getValue().intValue() == FlyFlowConstant.ProcessSettingDistinctValueClass.ALL) {
-                            existUserIdList.add(userId);
-                        }
-                        if (distinct.getValue().intValue() == FlyFlowConstant.ProcessSettingDistinctValueClass.CONTINUED) {
-                            //判断上一个节点是否是审批节点 并且 也是同一个人
+                        if (!taskDtos.isEmpty()) {
+                            //存在已经审批过的了
+                            if (distinct.getValue().intValue() == FlyFlowConstant.ProcessSettingDistinctValueClass.ALL) {
+                                existUserIdList.add(userId);
+                            }
+                            if (distinct.getValue().intValue() == FlyFlowConstant.ProcessSettingDistinctValueClass.CONTINUED) {
+                                //判断上一个节点是否是审批节点 并且 也是同一个人
 
-                            Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId,
-                                    START_NODE, tenantId);
+                                Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId,
+                                        START_NODE, tenantId);
 
-                            List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
-                            log.info("上级所有的节点：{}", parentNodeUntilRoot.stream().map(w -> w.getId()).collect(Collectors.toList()));
+                                List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
+                                log.info("上级所有的节点：{}", parentNodeUntilRoot.stream().map(w -> w.getId()).collect(Collectors.toList()));
 
-                            if (CollUtil.isNotEmpty(parentNodeUntilRoot)) {
-                                //找到上面的第一个节点
-                                Node node1 = parentNodeUntilRoot.get(0);
-                                if (node1.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()) {
-                                    //如果是审批节点
-                                    //同一个执行人 同一个唯一id
-                                    long count = taskDtos.stream().filter(w -> w.getNodeId().equals(node1.getId()))
-                                            .filter(w -> w.getAssign().equals(userId))
-                                            .filter(w -> StrUtil.equals(w.getFlowUniqueId(), flowUniqueId))
-                                            .count();
-                                    if (count > 0) {
-                                        existUserIdList.add(userId);
+                                if (CollUtil.isNotEmpty(parentNodeUntilRoot)) {
+                                    //找到上面的第一个节点
+                                    Node node1 = parentNodeUntilRoot.get(0);
+                                    if (node1.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()) {
+                                        //如果是审批节点
+                                        //同一个执行人 同一个唯一id
+                                        long count = taskDtos.stream().filter(w -> w.getNodeId().equals(node1.getId()))
+                                                .filter(w -> w.getAssign().equals(userId))
+                                                .filter(w -> StrUtil.equals(w.getFlowUniqueId(), flowUniqueId))
+                                                .count();
+                                        if (count > 0) {
+                                            existUserIdList.add(userId);
+                                        }
                                     }
                                 }
-                            }
 
+                            }
+                        }
+
+                    }
+                    //不处理了 但是要添加到已失效的任务里
+                    if (CollUtil.isNotEmpty(existUserIdList)) {
+                        for (String s : existUserIdList) {
+                            //删除了发起人 ---保存一条已失效的记录
+                            saveRemovedUserToBiz(s, flowId, processInstanceId, nodeId, executionId, node, flowUniqueId, tenantId);
                         }
                     }
-
+                    userIdList.removeAll(existUserIdList);
                 }
-                //不处理了 但是要添加到已失效的任务里
-                if (CollUtil.isNotEmpty(existUserIdList)) {
-                    for (String s : existUserIdList) {
-                        //删除了发起人 ---保存一条已失效的记录
-                        saveRemovedUserToBiz(s, flowId, processInstanceId, nodeId, executionId, node, flowUniqueId, tenantId);
-                    }
-                }
-                userIdList.removeAll(existUserIdList);
             }
-
             assignSet.addAll(userIdList);
 
         } else {
@@ -263,7 +269,7 @@ public class MultiInstanceHandler {
             log.info("没有找到执行人 开始设置默认执行人");
             List<String> list = handleEmptyAssign(node, flowId, tenantId);
             log.info("设置默认执行人：{}", JsonUtil.toJSONString(list));
-            if(CollUtil.isNotEmpty(list)){
+            if (CollUtil.isNotEmpty(list)) {
                 assignSet.addAll(list);
             }
         }
@@ -469,7 +475,7 @@ public class MultiInstanceHandler {
         Integer assignedType = claimNode.getAssignedType();
 
         List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
-                variables, tenantId,assignedType ,processInstanceId,flowId );
+                variables, tenantId, assignedType, processInstanceId, flowId);
 
         if (CollUtil.isEmpty(userIdList)) {
             //抢单人没有 直接指派
