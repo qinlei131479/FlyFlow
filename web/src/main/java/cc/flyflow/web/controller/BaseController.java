@@ -6,9 +6,11 @@ import cc.flyflow.common.dto.IndexPageStatistics;
 import cc.flyflow.common.dto.R;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 
 /**
  * 基础的控制器接口
@@ -16,6 +18,7 @@ import javax.annotation.Resource;
 
 @Tag(name = "基础的控制器接口", description = "基础的控制器接口")
 @RestController
+@Validated
 @RequestMapping(value = "base")
 public class BaseController {
 
@@ -28,8 +31,6 @@ public class BaseController {
      * @param webVersionVO
      * @return
      */
-
-
 
 
     @Operation(summary = "修改前端版本号", description = "修改前端版本号")
@@ -96,8 +97,6 @@ public class BaseController {
      */
 
 
-
-
     @Operation(summary = "格式化流程显示", description = "格式化流程显示")
     @PostMapping("formatStartNodeShow")
     public R<NodeFormatResultVo> formatStartNodeShow(@RequestBody NodeFormatParamVo nodeFormatParamVo) {
@@ -110,8 +109,6 @@ public class BaseController {
      * @param nodeFormatParamVo
      * @return
      */
-
-
 
 
     @Operation(summary = "查询头部显示数据", description = "查询头部显示数据")
@@ -142,12 +139,13 @@ public class BaseController {
 
     @Operation(summary = "查询打印数据", description = "查询打印数据")
     @GetMapping("queryPrintData")
-    public R<PrintDataResultVO> queryPrintData(String processInstanceId) {
+    public R<PrintDataResultVO> queryPrintData( @NotBlank(message = "流程实例id不能为空") String processInstanceId) {
         return baseService.queryPrintData(processInstanceId);
     }
 
     /**
      * 获取用户默认的所有签署合同的印章url
+     *
      * @param taskId 任务id
      * @return
      */
