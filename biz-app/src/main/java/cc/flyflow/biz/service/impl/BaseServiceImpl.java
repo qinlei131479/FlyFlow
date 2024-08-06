@@ -521,6 +521,9 @@ public class BaseServiceImpl implements IBaseService {
 
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        if (processInstanceRecord == null) {
+            return R.fail("流程不存在");
+        }
 
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId, null);
