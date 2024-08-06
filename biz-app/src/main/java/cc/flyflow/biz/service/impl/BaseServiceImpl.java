@@ -343,9 +343,6 @@ public class BaseServiceImpl implements IBaseService {
         }
 
 
-
-
-
         //开始构建节点显示
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
@@ -361,9 +358,12 @@ public class BaseServiceImpl implements IBaseService {
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.get(0);
                 String parentExecutionId = processInstanceAssignUserRecord.getParentExecutionId();
                 //根据节点执行id去标记节点是否默认的分支
-                NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, parentExecutionId);
+                NodeFormatUtil.markIsCurrentBranchByTaskNodeExecutionId(processNodeShowDtos, parentExecutionId);
             }
 
+        } else if ((StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) && StrUtil.isBlank(ccId)) {
+            NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
+                    false);
         }
 
 
@@ -580,7 +580,7 @@ public class BaseServiceImpl implements IBaseService {
 
         List<ProcessInstanceOperRecord> processInstanceOperRecordList = processInstanceOperRecordService.lambdaQuery()
                 .eq(ProcessInstanceOperRecord::getProcessInstanceId,
-                processInstanceId)
+                        processInstanceId)
                 .orderByAsc(ProcessInstanceOperRecord::getCreateTime)
                 .list();
 
