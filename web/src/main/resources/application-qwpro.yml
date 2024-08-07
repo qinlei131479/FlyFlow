@@ -45,3 +45,5 @@ qw:
     visit-web-url: http://qw.flyflow.cc/
     manual-auth: false
     address-book-secret: B9q10OQzWrkDGEXM3_eM4_oCxU8dqgMQLNiiIa9U7q4
+    token: yRMsdolPpuM3wbJF
+    aes-key: gg1RWWEdwk9VCWKQlkXyP5ixaqhaXwJkViH9y8YERmd

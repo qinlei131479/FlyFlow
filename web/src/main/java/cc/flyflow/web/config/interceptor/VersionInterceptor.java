@@ -17,7 +17,6 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -71,7 +70,7 @@ public class VersionInterceptor implements WebMvcConfigurer {
                         return true;
                     }
                 })
-                .addPathPatterns("/process/**", "/process-instance/**", "/task/**");
+                .addPathPatterns("/process/**", "/process-instance/**", "/qw/**","/task/**");
     }
 
 

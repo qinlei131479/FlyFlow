@@ -114,6 +114,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                 }).addPathPatterns("/**")
                 .excludePathPatterns(
                         "/login/*",
+                        "/qw/*",
                         "/remote/*",
                         "/test/*",
                         "/web/*",

@@ -70,7 +70,7 @@
 <!--        <dependency>-->
 <!--            <groupId>cc.flyflow</groupId>-->
 <!--            <artifactId>flyflow-wxcp</artifactId>-->
-<!--            <version>1.1.14</version>-->
+<!--            <version>1.1.15</version>-->
 <!--        </dependency>-->
 <!--        钉钉对接-->
 <!--                <dependency>-->

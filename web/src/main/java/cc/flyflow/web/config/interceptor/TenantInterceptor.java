@@ -63,6 +63,7 @@ public class TenantInterceptor implements WebMvcConfigurer {
                                     "/file/show",
                                     "/login/getLoginUrl",
                                     "/login/captcha",
+                                    "/qw/**",
                                     "/doc.html",
                                     "/koTime",
                                     "/koTime/*",
@@ -86,6 +87,7 @@ public class TenantInterceptor implements WebMvcConfigurer {
                 .excludePathPatterns(
 
                         "/login/logout",
+                        "/qw/**",
 
                         "/login/captcha", "**.js",
                         "**.css")
