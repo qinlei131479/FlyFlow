@@ -1115,13 +1115,14 @@ public class ModelUtil {
             e.setElementText("R5/PT30S");
 
         }
-        serviceTask.addExtensionElement(e);
+//        serviceTask.addExtensionElement(e);
 
         serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                 CollUtil.newArrayList(
                         FlowableUtils.generateFlowNodeIdExtension(node.getId()),
                         FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
-                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true"),
+                        e
                 )
         ));
 
@@ -1215,12 +1216,13 @@ public class ModelUtil {
                 e.setElementText("R5/PT30S");
 
             }
-            serviceTask.addExtensionElement(e);
+//            serviceTask.addExtensionElement(e);
 
             serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                     CollUtil.newArrayList(
                             FlowableUtils.generateFlowNodeIdExtension(node.getId()),
-                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true"),
+                            e
                     )
             ));
 
@@ -1250,11 +1252,12 @@ public class ModelUtil {
                 e.setAttributes(attributes);
 
             }
-            intermediateCatchEvent.addExtensionElement(e);
+//            intermediateCatchEvent.addExtensionElement(e);
             intermediateCatchEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                     CollUtil.newArrayList(
                             FlowableUtils.generateFlowNodeIdExtension(node.getId()),
-                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true")
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                            e
                     )
             ));
 
