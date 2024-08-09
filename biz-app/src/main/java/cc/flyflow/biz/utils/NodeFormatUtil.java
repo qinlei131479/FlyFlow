@@ -4,16 +4,22 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.biz.service.IParamDataService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.dto.CheckConditionMatchDto;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.EmptyNode;
+import cc.flyflow.common.dto.flow.node.ExclusiveGatewayNode;
 import cc.flyflow.common.dto.flow.node.GatewayNode;
+import cc.flyflow.common.dto.flow.node.InclusiveGatewayNode;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.service.core.IBaseService;
 import cc.flyflow.common.utils.DateUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -32,31 +38,102 @@ import java.util.stream.Collectors;
 @Slf4j
 public class NodeFormatUtil {
 
+    public static void markIsCurrentBranch(List<NodeShowVo> nodeShowVoList, Integer branchNumAtSameLevel, String tenantId,
+                                           boolean parentIsBranch, Boolean parentIsCurrent, String flowId, Map<String
+            , Object> paramMap, boolean needCheck) {
+
+        boolean hasOk = false;
+        int index = 0;
+        for (NodeShowVo nodeShowVo : nodeShowVoList) {
+            index++;
+
+            Boolean markBranchIsOk = parentIsCurrent;
+
+            if (parentIsCurrent == null || (parentIsCurrent != null && parentIsCurrent)) {
+                if (parentIsBranch && !hasOk) {
+                    if (branchNumAtSameLevel <= 1) {
+                        nodeShowVo.setCurrentBranch(true);
+                        markBranchIsOk = true;
+                    } else if (index < branchNumAtSameLevel) {
+                        IParamDataService paramDataService = SpringUtil.getBean(IParamDataService.class);
+                        Node node = paramDataService.getNode(flowId, nodeShowVo.getId()).getData();
+                        if (node instanceof EmptyNode && needCheck) {
+                            EmptyNode emptyNode = (EmptyNode) node;
+                            IBaseService baseService = SpringUtil.getBean(IBaseService.class);
+
+                            CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
+                            conditionMatchDto.setNode(emptyNode);
+
+                            conditionMatchDto.setParamMap(paramMap);
+                            Boolean data = baseService.checkConditionMatch(conditionMatchDto, tenantId).getData();
+                            nodeShowVo.setCurrentBranch(data);
+                            markBranchIsOk = data;
+                        }
+
+                    } else if (!hasOk) {
+                        nodeShowVo.setCurrentBranch(true);
+                    }
+                }
+            }
+
+            if (markBranchIsOk != null && markBranchIsOk) {
+                hasOk = true;
+            }
+
+            if (!parentIsBranch) {
+                //不是分支
+                if (parentIsCurrent != null) {
+                    nodeShowVo.setCurrentBranch(parentIsCurrent);
+                }
+            }
+
+            List<NodeShowVo> branch = nodeShowVo.getBranch();
+            if (CollUtil.isNotEmpty(branch)) {
+
+                IParamDataService paramDataService = SpringUtil.getBean(IParamDataService.class);
+                Node node = paramDataService.getNode(flowId, nodeShowVo.getId()).getData();
+                if (node instanceof ExclusiveGatewayNode || node instanceof InclusiveGatewayNode) {
+                    markIsCurrentBranch(branch, branch.size(), tenantId, true, markBranchIsOk, flowId, paramMap, true);
+
+                } else {
+                    markIsCurrentBranch(branch, branch.size(), tenantId, true, markBranchIsOk, flowId, paramMap, false);
+
+                }
+
+            }
+            List<NodeShowVo> children = nodeShowVo.getChildren();
+            if (CollUtil.isNotEmpty(children)) {
+                markIsCurrentBranch(children, null, tenantId, false, markBranchIsOk, flowId, paramMap, false);
+            }
+        }
+    }
+
     /**
-     * 标价是否是默认分支
+     * 根据执行的任务标记是否是默认分支
+     *
      * @param nodeShowVoList
      * @param currentNodeExecutionId 节点id
      */
-    public static boolean markIsCurrentBranch(List<NodeShowVo> nodeShowVoList, String currentNodeExecutionId) {
+    public static boolean markIsCurrentBranchByTaskNodeExecutionId(List<NodeShowVo> nodeShowVoList, String currentNodeExecutionId) {
         for (NodeShowVo nodeShowVo : nodeShowVoList) {
-            if(StrUtil.equals(nodeShowVo.getNodeExecutionId(),currentNodeExecutionId)){
+            if (StrUtil.equals(nodeShowVo.getNodeExecutionId(), currentNodeExecutionId)) {
                 nodeShowVo.setCurrentBranch(true);
                 return true;
             }
 
             List<NodeShowVo> branch = nodeShowVo.getBranch();
-            if(CollUtil.isNotEmpty(branch)){
-                boolean b = markIsCurrentBranch(branch, currentNodeExecutionId);
+            if (CollUtil.isNotEmpty(branch)) {
+                boolean b = markIsCurrentBranchByTaskNodeExecutionId(branch, currentNodeExecutionId);
                 nodeShowVo.setCurrentBranch(b);
-                if(b){
+                if (b) {
                     return b;
                 }
             }
             List<NodeShowVo> children = nodeShowVo.getChildren();
-            if(CollUtil.isNotEmpty(children)){
-                boolean b = markIsCurrentBranch(children, currentNodeExecutionId);
+            if (CollUtil.isNotEmpty(children)) {
+                boolean b = markIsCurrentBranchByTaskNodeExecutionId(children, currentNodeExecutionId);
                 nodeShowVo.setCurrentBranch(b);
-                if(b){
+                if (b) {
                     return b;
                 }
             }
@@ -78,8 +155,8 @@ public class NodeFormatUtil {
      * @param paramMap                              参数集合
      * @param processInstanceNodeRecordParamDtoList 所有节点数据
      * @param selectUserNodeIdList                  要选择执行人的节点id集合
-     * @param flowId   流程id
-     * @param tenantId 租户id
+     * @param flowId                                流程id
+     * @param tenantId                              租户id
      */
     public static List<NodeShowVo> formatProcessNodeShow(Node node,
                                                          String processInstanceId,
@@ -152,7 +229,6 @@ public class NodeFormatUtil {
 
         NodeStrategy strategy = NodeStrategyFactory.getStrategy(type);
         if (strategy != null) {
-
 
 
             //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
