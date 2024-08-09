@@ -275,6 +275,8 @@ public class FlyFlowConstant {
         public static final String SYS_CODE = "flyflow";
         //发起人
         public static final String STARTER_USER = "rootUser";
+        //发起人id
+        public static final String STARTER_USER_ID = "rootUserId";
         //发起人节点
         public static final String START_NODE = "root";
         //流程编号

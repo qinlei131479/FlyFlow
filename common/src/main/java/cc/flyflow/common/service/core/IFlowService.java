@@ -47,7 +47,7 @@ public interface IFlowService {
      * @param taskQueryParamDto
      * @return
      */
-    R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto taskQueryParamDto);
+    R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TodoTaskQueryParamDto taskQueryParamDto);
 
     /**
      * 查询用户已办任务

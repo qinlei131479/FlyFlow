@@ -5,12 +5,12 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
-import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
-import cc.flyflow.common.dto.TaskQueryParamDto;
+import cc.flyflow.common.dto.TodoTaskQueryParamDto;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cn.hutool.core.util.StrUtil;
@@ -93,12 +93,12 @@ public class LocalOrgServiceImpl implements ILocalOrgService {
 
         //判断是否有待办任务
         {
-            TaskQueryParamDto taskQueryParamDto = new TaskQueryParamDto();
-            taskQueryParamDto.setPageNum(1);
-            taskQueryParamDto.setPageSize(1);
-            taskQueryParamDto.setAssign(String.valueOf(user.getId()));
+            TodoTaskQueryParamDto todoTaskQueryParamDto = new TodoTaskQueryParamDto();
+            todoTaskQueryParamDto.setPageNum(1);
+            todoTaskQueryParamDto.setPageSize(1);
+            todoTaskQueryParamDto.setAssign(String.valueOf(user.getId()));
 
-            R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(taskQueryParamDto);
+            R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(todoTaskQueryParamDto);
 
 
             PageResultDto<TaskDto> pageResultDto = r.getData();

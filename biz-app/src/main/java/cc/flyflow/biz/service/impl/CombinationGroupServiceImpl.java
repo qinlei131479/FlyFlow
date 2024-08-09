@@ -582,12 +582,11 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @return
      */
     @Override
-    public R queryTodoTaskList(PageQueryDto pageVO) {
+    public R queryTodoTaskList(TodoTaskQueryParamDto pageVO) {
 
-        TaskQueryParamDto taskQueryParamDto = BeanUtil.copyProperties(pageVO, TaskQueryParamDto.class);
-        taskQueryParamDto.setAssign(UserUtil.getCurrentUserId());
+        pageVO.setAssign(UserUtil.getCurrentUserId());
 
-        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(taskQueryParamDto);
+        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(pageVO);
 
 
         cc.flyflow.common.dto.third.PageResultDto<TaskDto> pageResultDto = r.getData();
