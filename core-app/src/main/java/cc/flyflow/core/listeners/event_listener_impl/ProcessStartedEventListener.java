@@ -100,6 +100,8 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
         String startUserId = FlowableUtils.getStartUserId(execution);
         log.info("发起人id：{}", startUserId);
+        //存入发起人id变量 之所以放这里 是因为子流程也会发起 就默认赋值了  存入这个变量是为了待办任务便于查询
+        execution.setVariable(STARTER_USER_ID,startUserId);
         Map<String, Object> variables = execution.getVariables();
         FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, execution.getTenantId()).getData();
         {
