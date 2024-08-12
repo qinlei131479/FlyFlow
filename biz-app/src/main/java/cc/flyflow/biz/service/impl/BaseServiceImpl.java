@@ -11,10 +11,12 @@ import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.IBaseEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
@@ -264,9 +266,10 @@ public class BaseServiceImpl implements IBaseService {
         boolean disableSelectUser = true;
 
 
+        String currentUserId = UserUtil.getCurrentUserId();
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
-            R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), UserUtil.getCurrentUserId());
+            R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId);
 
 
             TaskResultDto taskResultDto = r.getData();
@@ -343,9 +346,6 @@ public class BaseServiceImpl implements IBaseService {
         }
 
 
-
-
-
         //开始构建节点显示
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
@@ -361,9 +361,16 @@ public class BaseServiceImpl implements IBaseService {
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.get(0);
                 String parentExecutionId = processInstanceAssignUserRecord.getParentExecutionId();
                 //根据节点执行id去标记节点是否默认的分支
-                NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, parentExecutionId);
+                NodeFormatUtil.markIsCurrentBranchByTaskNodeExecutionId(processNodeShowDtos, parentExecutionId);
             }
 
+        } else if ((StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) && StrUtil.isBlank(ccId)) {
+            //存入发起人
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(currentUserId, TenantUtil.get());
+            NodeUser rootUser = NodeUser.builder().id(currentUserId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
+            paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
+            NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
+                    false);
         }
 
 
@@ -583,7 +590,7 @@ public class BaseServiceImpl implements IBaseService {
 
         List<ProcessInstanceOperRecord> processInstanceOperRecordList = processInstanceOperRecordService.lambdaQuery()
                 .eq(ProcessInstanceOperRecord::getProcessInstanceId,
-                processInstanceId)
+                        processInstanceId)
                 .orderByAsc(ProcessInstanceOperRecord::getCreateTime)
                 .list();
 
