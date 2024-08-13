@@ -478,6 +478,11 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         return new HashMap<>();
     }
 
+    @Autowired(required = false)
+    private UserApi userApi;
+    @Autowired(required = false)
+    private MessageApi messageApi;
+
     /**
      * 发送消息
      *
@@ -496,15 +501,14 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         }
         UserDto startUser = this.getUser(messageDto.getStartUserId(), TenantUtil.get());
 
-        UserApi userApi = SpringUtil.getBean(UserApi.class);
-        MessageApi messageApi = SpringUtil.getBean(MessageApi.class);
+
         if (userApi != null && messageApi != null) {
 
             String startUserPhone = startUser.getPhone();
 
-            if(StrUtil.isNotBlank(startUserPhone)){
+            if (StrUtil.isNotBlank(startUserPhone)) {
                 String userIdByPhone = userApi.getUserIdByPhone(startUserPhone);
-                if(StrUtil.isNotBlank(userIdByPhone)){
+                if (StrUtil.isNotBlank(userIdByPhone)) {
                     messageDto.setStartUserId(userIdByPhone);
                 }
             }
