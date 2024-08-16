@@ -304,7 +304,10 @@ public class FormUtil {
                     for (FormItemVO itemVO : list) {
                         boolean sameValue = FormStrategyFactory.getStrategy(itemVO.getType()).isSameValue(map.get(itemVO.getId()), mapOld.get(itemVO.getId()));
                         if (!sameValue) {
-//                            return itemVO.getFormIndex();
+
+                            log.info("明细表单值不一致，索引：{} 新值：{} 旧值：{} ",index,map.get(itemVO.getId()),
+                                    mapOld.get(itemVO.getId()));
+
                             return new DynamicFormIndexVo(itemVO.getFormIndex(),index,itemVO.getId(),formItemVO.getId());
 
 

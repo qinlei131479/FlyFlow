@@ -456,4 +456,36 @@ public class TableFormStrategyImpl implements InitializingBean, FormStrategy {
 
         return map;
     }
+
+    /**
+     * 从表单里获取表单值的map集合
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Object getFormMapValue(FormItemVO formItemVO) {
+        FormItemVO.Props props = formItemVO.getProps();
+        Object value = props.getValue();
+
+        List<List<List<FormItemVO>>> vList= JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>(){});
+
+        List<List<Map<String,Object>>> l=new ArrayList<>();
+        for (List<List<FormItemVO>> lists : vList) {
+            List<Map<String,Object>> list=new ArrayList<>();
+
+            for (List<FormItemVO> formItemVOS : lists) {
+                Map<String,Object> m=new HashMap<>();
+                for (FormItemVO itemVO : formItemVOS) {
+                    Object formMapValue = FormStrategyFactory.getStrategy(itemVO.getType()).getFormMapValue(itemVO);
+                    m.put(itemVO.getId(),formMapValue);
+                }
+                list.add(m);
+            }
+            l.add(list);
+        }
+
+        return l;
+    }
 }

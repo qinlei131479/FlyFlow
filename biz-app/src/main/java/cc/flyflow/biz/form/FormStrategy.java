@@ -334,4 +334,13 @@ public interface FormStrategy {
         map.put(formItemVO.getId(), formIndex);
         return map;
     }
+
+    /**
+     * 从表单里获取表单值的map集合
+     * @param formItemVO
+     * @return
+     */
+    default Object getFormMapValue(FormItemVO formItemVO){
+        return formItemVO.getProps().getValue();
+    }
 }

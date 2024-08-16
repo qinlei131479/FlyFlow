@@ -332,7 +332,8 @@ public class FormServiceImpl implements IFormService {
         String redisValue = redisTemplate.opsForValue().get(rediskey);
         Map<String, Object> oldParamMap = new HashMap<>();
         DynamicFormIndexVo diffFormValueIndex = new DynamicFormIndexVo(-1, null, null, null);
-        log.info("动态表单索引:{} redis值是否空:{} redisKey:{}", JsonUtil.toJSONString(diffFormValueIndex), redisValue == null, rediskey);
+        log.info("动态表单索引:{} redis值是否空:{} redisKey:{} redisValue:{}", JsonUtil.toJSONString(diffFormValueIndex),
+                redisValue == null, rediskey,redisValue);
         if (StrUtil.isNotBlank(redisValue)) {
             Map<String, Object> map = JsonUtil.parseObject(redisValue, new JsonUtil.TypeReference<Map<String, Object>>() {
             });
@@ -347,8 +348,6 @@ public class FormServiceImpl implements IFormService {
             diffFormValueIndex.setFormIndex(anInt);
         }
         log.info("动态表单当前变化的值的顺序索引：{}", JsonUtil.toJSONString(diffFormValueIndex));
-        //存入缓存
-        redisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
 
         handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
                 taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex());
@@ -373,6 +372,13 @@ public class FormServiceImpl implements IFormService {
 
             }
         }
+
+        //存入缓存
+        Map<String, Object> collect = formItemVOList.stream().collect(Collectors.toMap(w -> w.getId(),
+                w -> FormStrategyFactory.getStrategy(w.getType()).getFormMapValue(w)));
+        paramMap.putAll(collect);
+        redisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
+
 
         return R.success(Dict.create()
                 .set("afterFormIndex", diffFormValueIndex.getFormIndex())
