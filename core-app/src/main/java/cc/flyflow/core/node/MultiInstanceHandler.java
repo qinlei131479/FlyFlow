@@ -201,7 +201,7 @@ public class MultiInstanceHandler {
 
             //处理是否去重的问题
 
-            if (StrUtil.isNotBlank(Convert.toStr(rejectParentId))) {
+            if (StrUtil.isBlank(Convert.toStr(rejectParentId))) {
                 //如果是驳回的情况 不处理去重
                 FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, entity.getTenantId()).getData();
                 FlowSettingDto.Distinct distinct = flowSettingDto.getDistinct();
