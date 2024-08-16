@@ -1,6 +1,9 @@
 package cc.flyflow.core.node;
 
-import cc.flyflow.common.constants.*;
+import cc.flyflow.common.constants.ApproveResultEnum;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.R;
@@ -196,8 +199,14 @@ public class MultiInstanceHandler {
                 }
             }
 
+
             //从上级节点驳回的节点
-            Object rejectParentId = execution.getVariableLocal(StrUtil.format(NODE_JUMP_KEY, nodeId));
+            Object rejectParentId = execution.getVariableLocal(NODE_JUMP_KEY_LOCAL);
+
+
+            Map<String, Object> variablesLocal = execution.getVariablesLocal();
+            log.info("当前节点是从：{}从节点：{} 驳回的 executionid:{} 执行本地变量：{}",nodeId,rejectParentId,execution.getId(),
+                    JsonUtil.toJSONString(variablesLocal));
 
             //处理是否去重的问题
 
@@ -436,6 +445,7 @@ public class MultiInstanceHandler {
     }
 
     public List<String> resolveRootNodeAssignee(DelegateExecution execution) {
+
 
         List<String> assignList = new ArrayList<>();
 

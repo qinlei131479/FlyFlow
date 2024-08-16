@@ -5,8 +5,6 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -15,8 +13,6 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableMultiInstanceActivityEventImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
-
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY;
 
 /**
  * 多实例节点开始了
@@ -57,10 +53,6 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
         if (node != null) {
             //每个节点设置本地变量的节点类型
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
-        }
-        String parentNodeId = MapUtil.getStr(execution.getVariables(), StrUtil.format(NODE_JUMP_KEY, activityId));
-        if(StrUtil.isNotBlank(parentNodeId)){
-            execution.setVariableLocal( StrUtil.format(NODE_JUMP_KEY, activityId), parentNodeId);
         }
 
 
