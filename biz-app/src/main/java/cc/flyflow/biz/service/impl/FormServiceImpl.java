@@ -374,9 +374,10 @@ public class FormServiceImpl implements IFormService {
         }
 
         //存入缓存
-        Map<String, Object> collect = formItemVOList.stream().collect(Collectors.toMap(w -> w.getId(),
-                w -> FormStrategyFactory.getStrategy(w.getType()).getFormMapValue(w)));
-        paramMap.putAll(collect);
+        for (FormItemVO formItemVO : formItemVOList) {
+            Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
+            paramMap.put(formItemVO.getId(),formMapValue);
+        }
         redisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
 
 

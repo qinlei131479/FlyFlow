@@ -243,7 +243,7 @@ public class DateRangeFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if(value==null||StrUtil.isBlankIfStr(value)){
             return true;
         }
         List<String> list = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
