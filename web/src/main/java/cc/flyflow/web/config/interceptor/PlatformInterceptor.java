@@ -65,7 +65,9 @@ public class PlatformInterceptor implements WebMvcConfigurer {
                     @Override
                     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
                         ThreadLocalUtil.clear();
-                        logger.info("请求结束");
+                        if(!StrUtil.equalsAny(request.getRequestURI(),"/message/unreadNum")) {
+                            logger.info("请求结束");
+                        }
                     }
                 })
                 .addPathPatterns("/**/**");
