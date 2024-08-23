@@ -24,4 +24,9 @@ public class HttpSetting {
 
     @Schema(hidden = true)
     private List<HttpSettingData> result;
+
+    /**
+     * 如果数据是列表  则该字段表示列表的key
+     */
+    private String resultKey;
 }

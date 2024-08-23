@@ -32,7 +32,14 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
+import cn.hutool.core.bean.BeanPath;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.lang.tree.Tree;
+import cn.hutool.core.lang.tree.TreeNode;
+import cn.hutool.core.lang.tree.TreeNodeConfig;
+import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -78,30 +85,122 @@ public class FormServiceImpl implements IFormService {
     @Override
     public R selectOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
 
+        HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
         String s =
-                HttpUtil.flowExtenstionHttpRequest(formRemoteSelectOptionParamVo.getHttpSetting(),
+                HttpUtil.flowExtenstionHttpRequest(httpSetting,
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
                         TenantUtil.get(), null, null);
 
-        List<Object> list = JsonUtil.parseArray(s, Object.class);
+        String resultKey = httpSetting.getResultKey();
 
-//        if (CollUtil.isEmpty(selectValueList)) {
-//            return R.fail("选择配置格式错误");
-//        }
-//
-//        Set<String> keySet = selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getKey())).map(w -> w.getKey()).collect(Collectors.toSet());
-//        if (keySet.size() < selectValueList.size()) {
-//            return R.fail("选项值格式错误");
-//        }
-//
-//        Set<String> valueSet =
-//                selectValueList.stream().filter(w -> StrUtil.isNotBlank(w.getValue())).map(w -> w.getValue()).collect(Collectors.toSet());
-//        if (valueSet.size() < selectValueList.size()) {
-//            return R.fail("选项名称格式错误");
-//        }
+        List<?> list=new ArrayList<>();
+        if(StrUtil.isNotBlank(resultKey)) {
 
-        return R.success(list);
+            Map<Object, Object> jsonObject = JsonUtil.parseObject(s);
+
+            BeanPath beanPath = new BeanPath(resultKey);
+            Object o = beanPath.get(jsonObject);
+            list=JsonUtil.toList(o);
+        }else{
+            list = JsonUtil.parseArray(s, Object.class);
+        }
+
+        List finalList=new ArrayList();
+        List<HttpSettingData> result = httpSetting.getResult();
+        if(CollUtil.isNotEmpty(result)){
+            for (Object o : list) {
+                Map m=new HashMap();
+                for (HttpSettingData httpSettingData : result) {
+                    String field = httpSettingData.getField();
+                    String value = httpSettingData.getValue();
+
+
+                    BeanPath beanPath = new BeanPath(value);
+                    Object t = beanPath.get(o);
+                    m.put(field,t);
+                }
+                finalList.add(m);
+            }
+        }else{
+            return R.success(list);
+        }
+
+        return R.success(finalList);
+    }
+
+    /**
+     * 获取级联下拉选项
+     *
+     * @param formRemoteSelectOptionParamVo
+     * @return
+     */
+    @Override
+    public R selectCascadeOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
+        HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
+        String s =
+                HttpUtil.flowExtenstionHttpRequest(httpSetting,
+                        formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
+                        formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
+                        TenantUtil.get(), null, null);
+
+        String resultKey = httpSetting.getResultKey();
+
+        List<?> list=new ArrayList<>();
+        if(StrUtil.isNotBlank(resultKey)) {
+
+            Map<Object, Object> jsonObject = JsonUtil.parseObject(s);
+
+            BeanPath beanPath = new BeanPath(resultKey);
+            Object o = beanPath.get(jsonObject);
+            list=JsonUtil.toList(o);
+        }else{
+            list = JsonUtil.parseArray(s, Object.class);
+        }
+
+        List finalList=new ArrayList();
+        List<HttpSettingData> result = httpSetting.getResult();
+        if(CollUtil.isNotEmpty(result)){
+            for (Object o : list) {
+                Map m=new HashMap();
+                for (HttpSettingData httpSettingData : result) {
+                    String field = httpSettingData.getField();
+                    String value = httpSettingData.getValue();
+                    BeanPath beanPath = new BeanPath(value);
+                    Object t = beanPath.get(o);
+                    m.put(field,t);
+                }
+                finalList.add(m);
+            }
+        }else{
+            finalList.addAll(list);
+        }
+
+        List<TreeNode<String>> nodeList = CollUtil.newArrayList();
+        for (Object o : finalList) {
+            Object key = new BeanPath("key").get(o);
+            Object okey = new BeanPath("pkey").get(o);
+            Object label = new BeanPath("label").get(o);
+            nodeList.add(new TreeNode<>(Convert.toStr(key), Convert.toStr(okey), Convert.toStr(label), 0));
+        }
+
+        //配置
+        TreeNodeConfig treeNodeConfig = new TreeNodeConfig();
+// 自定义属性名 都要默认值的
+        treeNodeConfig.setIdKey("key");
+        treeNodeConfig.setNameKey("label");
+        treeNodeConfig.setParentIdKey("pkey");
+        treeNodeConfig.setChildrenKey("children");
+
+//转换器
+        List<Tree<String>> treeNodes = TreeUtil.build(nodeList, null, treeNodeConfig,
+                (treeNode, tree) -> {
+                    tree.setId(treeNode.getId());
+                    tree.setParentId(treeNode.getParentId());
+                    tree.setWeight(treeNode.getWeight());
+                    tree.setName(treeNode.getName());
+                });
+        return R.success(treeNodes);
     }
 
     /**
@@ -497,9 +596,7 @@ public class FormServiceImpl implements IFormService {
             strategy.handFormPerm(formItemVO, formPerms, FlyFlowConstant.FormPermClass.HIDE,
                     FlyFlowConstant.FormPermClass.READ);
 
-            //处理选项
-            strategy.handleSelectOptions(formItemVO, variableMap, flowId,
-                    processInstanceId);
+
 
             //处理表单值
             strategy.handFormValue(formItemVO, variableMap);
@@ -561,8 +658,6 @@ public class FormServiceImpl implements IFormService {
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
             strategy.handFormPerm(formItemVO, formPerms1, FlyFlowConstant.FormPermClass.READ, FlyFlowConstant.FormPermClass.READ);
 
-            //处理选项 主要是 单选多选
-            strategy.handleSelectOptions(formItemVO, variableMap, flowId, processInstanceId);
             //处理表单值
             strategy.handFormValue(formItemVO, variableMap);
 
@@ -646,8 +741,7 @@ public class FormServiceImpl implements IFormService {
                             null
             );
 
-            //处理选项
-            strategy.handleSelectOptions(formItemVO, paramMap, flowId, processInstanceId);
+
             //处理表单值
             strategy.handFormValue(formItemVO, paramMap);
 

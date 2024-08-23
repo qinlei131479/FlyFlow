@@ -41,8 +41,8 @@ public class TestController {
     @Resource
     private ISignatureRecordService signatureRecordService;
 
-    @PostMapping("queryRemoteCascadeOptionsList")
-    public List queryRemoteCascadeOptionsList(@RequestBody Map map){
+    @PostMapping("queryAsyncCascadeOptionsList")
+    public Object queryAsyncCascadeOptionsList(@RequestBody Map map){
         log.info("参数值：{}",JsonUtil.toJSONString(map));
 
         String parentId = MapUtil.getStr(map, "parentId");
@@ -54,11 +54,57 @@ public class TestController {
         Dict p1 = Dict.create().set("key", "01").set("label", "山东省").set("leaf", false);
 
         if(StrUtil.isBlank(parentId)){
-            return CollUtil.newArrayList(p1);
-
+            return R.success(CollUtil.newArrayList(p1));
         }
 
-        return CollUtil.newArrayList(c1,c2);
+        return R.success(CollUtil.newArrayList(c1,c2));
+    }
+    @PostMapping("queryAsyncCascadeOptionsList1")
+    public Object queryAsyncCascadeOptionsList1(@RequestBody Map map){
+        log.info("参数值：{}",JsonUtil.toJSONString(map));
+
+        String parentId = MapUtil.getStr(map, "parentId");
+
+        Dict c1 = Dict.create().set("key", "01011").set("label", "青岛市1").set("leaf",true);
+        Dict c2 = Dict.create().set("key", "01021").set("label", "济南市1").set("leaf",true);
+
+
+        Dict p1 = Dict.create().set("key", "011").set("label", "山东省1").set("leaf", false);
+
+        if(StrUtil.isBlank(parentId)){
+            return R.success(CollUtil.newArrayList(p1));
+        }
+
+        return R.success(CollUtil.newArrayList(c1,c2));
+    }
+
+    @PostMapping("queryRemoteCascadeOptionsList2")
+    public Object queryRemoteCascadeOptionsList2(@RequestBody Map map){
+        log.info("参数值：{}",JsonUtil.toJSONString(map));
+
+
+        Dict c1 = Dict.create().set("key", "0101").set("label", "青岛市").set("pkey","01");
+        Dict c2 = Dict.create().set("key", "0102").set("label", "济南市").set("pkey","01");
+
+
+        Dict p1 = Dict.create().set("key", "01").set("label", "山东省");
+
+
+        return R.success(CollUtil.newArrayList(p1,c1,c2));
+    }
+    @PostMapping("queryRemoteCascadeOptionsList3")
+    public Object queryRemoteCascadeOptionsList3(@RequestBody Map map){
+        log.info("参数值：{}",JsonUtil.toJSONString(map));
+
+
+        Dict c1 = Dict.create().set("key1", "0101").set("label1", "青岛市1").set("pkey1","01");
+        Dict c2 = Dict.create().set("key1", "0102").set("label1", "济南市1").set("pkey1","01");
+
+
+        Dict p1 = Dict.create().set("key1", "01").set("label1", "山东省1");
+
+
+        return R.success(CollUtil.newArrayList(p1,c1,c2));
     }
 
     @PostMapping("queryApproveUserList")
@@ -452,6 +498,29 @@ public class TestController {
             list.add(set);
         }
         return list;
+
+    }
+    @PostMapping("getTestSelectOptions2")
+    public Object getTestSelectOptions2(){
+
+
+        List list =new ArrayList();
+
+        {
+            Dict set = Dict.create().set("key1", 1).set("value1", "aaaa1");
+            list.add(set);
+        }
+
+        {
+            Dict set = Dict.create().set("key1", "2").set("value1", "bbbb1");
+            list.add(set);
+        }
+
+        {
+            Dict set = Dict.create().set("key1", "4").set("value1", RandomUtil.randomString(5));
+            list.add(set);
+        }
+        return R.success(list);
 
     }
 

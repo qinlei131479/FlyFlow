@@ -225,17 +225,5 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
         return CollUtil.isEmpty(nodeUserList);
     }
 
-    /**
-     * 处理选项
-     *
-     * @param formItemVO
-     * @param processParamMap
-     * @param flowId
-     * @param processInstanceId
-     */
-    @Override
-    public void handleSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId, String processInstanceId) {
-        FormUtil.handSelectOptions(formItemVO, processParamMap, flowId, processInstanceId);
 
-    }
 }

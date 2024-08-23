@@ -1092,8 +1092,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             formItemVO.setPerm(FlyFlowConstant.FormPermClass.EDIT);
 
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
-            //处理选项
-            strategy.handleSelectOptions(formItemVO, paramMap, flowId, processInstanceId);
+
             //处理表单值
             strategy.handFormValue(formItemVO, paramMap);
 
