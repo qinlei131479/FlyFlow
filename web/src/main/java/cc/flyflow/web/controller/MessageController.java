@@ -31,7 +31,7 @@ public class MessageController {
      */
 
     @Operation(summary = "获取未读数量", description = "获取未读数量")
-    @NotWriteLogAnno(printResultLog = false)
+    @NotWriteLogAnno(printResultLog = false,exclude = true)
     @SneakyThrows
     @GetMapping("/unreadNum")
     public R queryUnreadNum(String lastId) {

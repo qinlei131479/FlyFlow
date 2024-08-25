@@ -12,6 +12,8 @@ import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.sync.api.third.MessageApi;
+import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -476,6 +478,11 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         return new HashMap<>();
     }
 
+    @Autowired(required = false)
+    private UserApi userApi;
+    @Autowired(required = false)
+    private MessageApi messageApi;
+
     /**
      * 发送消息
      *
@@ -483,6 +490,37 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void sendMsg(MessageDto messageDto) {
+
+        String userId = messageDto.getUserId();
+
+        UserDto userDto = this.getUser(userId, TenantUtil.get());
+        String phone = userDto.getPhone();
+
+        if (StrUtil.isBlank(phone)) {
+            return;
+        }
+        UserDto startUser = this.getUser(messageDto.getStartUserId(), TenantUtil.get());
+
+
+        if (userApi != null && messageApi != null) {
+
+            String startUserPhone = startUser.getPhone();
+
+            if (StrUtil.isNotBlank(startUserPhone)) {
+                String userIdByPhone = userApi.getUserIdByPhone(startUserPhone);
+                if (StrUtil.isNotBlank(userIdByPhone)) {
+                    messageDto.setStartUserId(userIdByPhone);
+                }
+            }
+            String userIdByPhone = userApi.getUserIdByPhone(phone);
+            if (userIdByPhone != null) {
+                messageDto.setUserId(userIdByPhone);
+                messageApi.sendMsg(messageDto);
+            }
+
+        }
+
+
     }
 
     /**
@@ -554,7 +592,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
 
         List<DictType> data = localDictTypeService.getDictTypePage(queryParams).getData();
-        return BeanUtil.copyToList(data,DictTypeDto.class);
+        return BeanUtil.copyToList(data, DictTypeDto.class);
     }
 
     /**
@@ -567,7 +605,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public List<DictDto> queryDictList(String keywords, String typeCode) {
         List<Dict> data = localDictService.listDictOptions(typeCode, keywords).getData();
-        return BeanUtil.copyToList(data,DictDto.class);
+        return BeanUtil.copyToList(data, DictDto.class);
     }
 
     /**

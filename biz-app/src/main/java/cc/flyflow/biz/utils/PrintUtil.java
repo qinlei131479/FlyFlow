@@ -137,12 +137,7 @@ public class PrintUtil {
         }
         Map<Object, Object> paramMap=new HashMap<>();
         //表单数据
-        if(processInstanceRecord.getStatus()!= ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()){
-            //不是进行中的
-            String formData = processInstanceRecord.getFormData();
-            Map<Object, Object> jsonObject = JsonUtil.parseObject(formData);
-            paramMap.putAll(jsonObject);
-        }else{
+       {
             Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceRecord.getProcessInstanceId()).getData();
             paramMap.putAll(data);
 

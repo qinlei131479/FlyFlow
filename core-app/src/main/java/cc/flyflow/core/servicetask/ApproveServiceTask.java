@@ -60,7 +60,7 @@ public class ApproveServiceTask implements JavaDelegate {
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         //删除自动跳回节点
-        runtimeService.removeVariable(execution.getId(), StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
+        runtimeService.removeVariable(processInstanceId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
 
 
         //判断整体流程是通过还是拒绝

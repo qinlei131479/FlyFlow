@@ -29,8 +29,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.REJECT_PASS_AUTO_BACK_KEY;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 节点单个条件处理器
@@ -182,6 +181,12 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
         RedisTemplate redisTemplate = SpringUtil.getBean(RedisTemplate.class);
         if (StrUtil.isNotBlank(parentNodeId)) {
+            if(StrUtil.isNotBlank(parentNodeId)){
+                //从上级节点跳转过来的 存储到本地变量
+                runtimeService.setVariableLocal(executionId, NODE_JUMP_KEY_LOCAL, parentNodeId);
+            }
+
+
             //跳转过来的
             String s = IdUtil.fastSimpleUUID();
             ZSetOperations zSetOperations = redisTemplate.opsForZSet();
@@ -237,7 +242,8 @@ public interface EventListenerStrategy {
         }
 
         //清除变量
-        runtimeService.removeVariable(executionId, StrUtil.format(NODE_JUMP_KEY, activityId));
+        StaticLog.info("删除跳转父级的变量：{} 上级id：{}",activityId ,parentNodeId);
+        runtimeService.removeVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, activityId));
 //        runtimeService.removeVariable(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, activityId));
     }
 

@@ -461,4 +461,30 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
         formItemVO.getProps().setValue(l);
     }
+
+    /**
+     * 从表单里获取表单值的map集合
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Object getFormMapValue(FormItemVO formItemVO) {
+        FormItemVO.Props props = formItemVO.getProps();
+        Object value = props.getValue();
+
+        List<List<FormItemVO>> vList= JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>(){});
+
+        List<Map<String,Object>> list=new ArrayList<>();
+        for (List<FormItemVO> formItemVOS : vList) {
+            Map<String,Object> m=new HashMap<>();
+            for (FormItemVO itemVO : formItemVOS) {
+                Object formMapValue = FormStrategyFactory.getStrategy(itemVO.getType()).getFormMapValue(itemVO);
+                m.put(itemVO.getId(),formMapValue);
+            }
+            list.add(m);
+        }
+        return list;
+    }
 }

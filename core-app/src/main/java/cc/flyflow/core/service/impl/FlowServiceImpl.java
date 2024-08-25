@@ -1,7 +1,9 @@
 package cc.flyflow.core.service.impl;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.HttpSetting;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.service.core.IFlowService;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -12,6 +14,7 @@ import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.core.utils.ModelUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
@@ -73,7 +76,7 @@ public class FlowServiceImpl implements IFlowService {
     @Transactional
     @Override
     public R create(CreateFlowDto createFlowDto) {
-        String flowId = "p" + RandomUtil.randomString(6) +System.currentTimeMillis();
+        String flowId = "p" + RandomUtil.randomString(6) + System.currentTimeMillis();
 
 
         log.info("flowId={}", flowId);
@@ -189,7 +192,7 @@ public class FlowServiceImpl implements IFlowService {
     @Override
     public R clearProcess(ClearProcessParamDto clearProcessParamDto) {
 
-        log.info("清理流程数据参数:{}",JsonUtil.toJSONString(clearProcessParamDto));
+        log.info("清理流程数据参数:{}", JsonUtil.toJSONString(clearProcessParamDto));
 
         String tenantId = TenantUtil.get();
         List<String> flowIdList = clearProcessParamDto.getFlowIdList();
@@ -198,11 +201,11 @@ public class FlowServiceImpl implements IFlowService {
         String userName = clearProcessParamDto.getUserName();
         String userId = clearProcessParamDto.getUserId();
 
-        Set<String> processInstanceIdSet =new HashSet<>();
-        Set<String> hisProcessInstanceIdSet =new HashSet<>();
+        Set<String> processInstanceIdSet = new HashSet<>();
+        Set<String> hisProcessInstanceIdSet = new HashSet<>();
 
 
-        if(CollUtil.isNotEmpty(flowIdList)){
+        if (CollUtil.isNotEmpty(flowIdList)) {
             //查询所有的相关流程实例id
             {
                 ProcessInstanceQuery processInstanceQuery = runtimeService.createProcessInstanceQuery();
@@ -227,13 +230,13 @@ public class FlowServiceImpl implements IFlowService {
             }
         }
 
-        log.info("要删除的流程实例id集合：{}  {}",JsonUtil.toJSONString(processInstanceIdSet),JsonUtil.toJSONString(hisProcessInstanceIdSet));
+        log.info("要删除的流程实例id集合：{}  {}", JsonUtil.toJSONString(processInstanceIdSet), JsonUtil.toJSONString(hisProcessInstanceIdSet));
         //清理流程
 
         if (CollUtil.isNotEmpty(processInstanceIdSet)) {
 
             //清理已存在流程
-            runtimeService.bulkDeleteProcessInstances(processInstanceIdSet, StrUtil.format("[{}]({})清理流程",userName,
+            runtimeService.bulkDeleteProcessInstances(processInstanceIdSet, StrUtil.format("[{}]({})清理流程", userName,
                     userId));
         }
         hisProcessInstanceIdSet.addAll(processInstanceIdSet);
@@ -258,21 +261,35 @@ public class FlowServiceImpl implements IFlowService {
      * @return
      */
     @Override
-    public R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto taskQueryParamDto) {
+    public R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TodoTaskQueryParamDto taskQueryParamDto) {
         String assign = taskQueryParamDto.getAssign();
 
         TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
 
 
+        taskQuery = taskQuery.taskCandidateOrAssigned(assign);
+        if (StrUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
+            taskQuery = taskQuery.processDefinitionNameLike(StrUtil.format("%{}%",taskQueryParamDto.getFlowName()));
+        }
+        if (CollUtil.isNotEmpty(taskQueryParamDto.getStartTime())) {
+            taskQuery = taskQuery
+                    .taskCreatedAfter(DateUtil.parseDateTime(taskQueryParamDto.getStartTime().get(0)))
+                    .taskCreatedBefore(DateUtil.parseDateTime(taskQueryParamDto.getStartTime().get(1)));
+
+        }
+        if (CollUtil.isNotEmpty(taskQueryParamDto.getStartUser())) {
+            List<NodeUser> startUser = taskQueryParamDto.getStartUser();
+            List<String> userIdList = startUser.stream().map(NodeUser::getId).collect(Collectors.toList());
+            taskQuery = taskQuery.processVariableValueEquals(FlyFlowConstant.VariableKey.STARTER_USER_ID, userIdList.get(0));
+        }
 
         List<Task> tasks =
                 taskQuery
-                        .taskCandidateOrAssigned(assign)
                         .orderByTaskCreateTime()
                         .desc()
                         .listPage((taskQueryParamDto.getPageNum() - 1) * taskQueryParamDto.getPageSize(),
-                        taskQueryParamDto.getPageSize());
-        long count = taskQuery.taskCandidateOrAssigned(assign).count();
+                                taskQueryParamDto.getPageSize());
+        long count = taskQuery.count();
 
         List<TaskDto> taskDtoList = new ArrayList<>();
         log.debug("当前有" + count + " 个任务:");
@@ -304,7 +321,7 @@ public class FlowServiceImpl implements IFlowService {
             taskDto.setTaskId(taskId);
             taskDto.setAssign(task.getAssignee());
             taskDto.setTaskName(task.getName());
-            taskDto.setNodeType(MapUtil.getInt(taskServiceVariables,NODE_TYPE));
+            taskDto.setNodeType(MapUtil.getInt(taskServiceVariables, NODE_TYPE));
             taskDtoList.add(taskDto);
 
         }
@@ -394,32 +411,30 @@ public class FlowServiceImpl implements IFlowService {
 
         CustomSqlExecution<CustomMapper, List<String>> listExecution =
                 new AbstractCustomSqlExecution<CustomMapper, List<String>>(CustomMapper.class) {
-            @Override
-            public List<String> execute(CustomMapper customMapper) {
+                    @Override
+                    public List<String> execute(CustomMapper customMapper) {
 
-                    return customMapper.queryCompletedProcessInstanceIdList((pageNum-1)*pageSize,pageSize,assign,
-                            tenantId,flowIdList,processQueryParamDto.getStatusList());
+                        return customMapper.queryCompletedProcessInstanceIdList((pageNum - 1) * pageSize, pageSize, assign,
+                                tenantId, flowIdList, processQueryParamDto.getStatusList());
 
 
-            }
-        };
+                    }
+                };
 
         CustomSqlExecution<CustomMapper, Long> countExecution =
                 new AbstractCustomSqlExecution<CustomMapper, Long>(CustomMapper.class) {
-            @Override
-            public Long execute(CustomMapper customMapper) {
+                    @Override
+                    public Long execute(CustomMapper customMapper) {
 
-                    return customMapper.queryCompletedProcessInstanceIdCount(assign,
-                            tenantId,flowIdList,processQueryParamDto.getStatusList());
+                        return customMapper.queryCompletedProcessInstanceIdCount(assign,
+                                tenantId, flowIdList, processQueryParamDto.getStatusList());
 
-            }
-        };
+                    }
+                };
 
         //获取流程实例id集合
         List<String> processInstanceIdList = managementService.executeCustomSql(listExecution);
         Long count = managementService.executeCustomSql(countExecution);
-
-
 
 
         cc.flyflow.common.dto.third.PageResultDto<String> pageResultDto = new cc.flyflow.common.dto.third.PageResultDto<>();

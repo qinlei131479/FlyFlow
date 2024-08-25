@@ -763,6 +763,9 @@ public class TaskServiceImpl implements ITaskService {
             if (!r.isOk()) {
                 return R.fail(r.getMsg());
             }
+            processInstanceOperRecordService.saveRecord(currentUserId, taskParamDto,
+                    OperTypeEnum.REVOKE.getValue(), "撤回任务");
+            return r;
 
         }
 

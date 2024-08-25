@@ -247,7 +247,7 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TaskQueryParamDto jsonObject) {
+    public static R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TodoTaskQueryParamDto jsonObject) {
 
 
         IFlowService service = SpringUtil.getBean(IFlowService.class);

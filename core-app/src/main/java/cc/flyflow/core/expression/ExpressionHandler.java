@@ -526,7 +526,7 @@ public class ExpressionHandler {
     public boolean skipRootNode(DelegateExecution execution) {
 
         Map<String, Object> variables = execution.getVariables(CollUtil.newArrayList(SUB_PROCESS_STARTER_NODE,
-                REJECT_TO_STARTER_NODE, SUB_PROCESS_AUTO_SKIP_ROOT_NODE,IS_ASYNC_SUB_PROCESS));
+                REJECT_TO_STARTER_NODE, SUB_PROCESS_AUTO_SKIP_ROOT_NODE, IS_ASYNC_SUB_PROCESS));
 
         log.info("是否跳过发起人节点参数：{}  {}", execution.getProcessInstanceId(), JsonUtil.toJSONString(variables));
 
@@ -877,6 +877,19 @@ public class ExpressionHandler {
         if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.FORMULA.getValue())) {
             return numberHandler(userKey, symbol, Convert.toStr(o), userValue);
         }
+//        if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.DATE_RANGE.getValue())) {
+//            List<String> list = JsonUtil.parseArray(JsonUtil.toJSONString(o), String.class);
+//            String v = null;
+//            if (CollUtil.isNotEmpty(list) && list.size() == 2) {
+//                DateTime d0 = DateUtil.parseDate(list.get(0));
+//                DateTime d1 = DateUtil.parseDate(list.get(1));
+//                int s0 = DateUtil.second(d0);
+//                int s1 = DateUtil.second(d1);
+//                v = Convert.toStr(s1-s0);
+//            }
+//
+//            return numberHandler(userKey, symbol, v, userValue);
+//        }
 
         if (StrUtil.equals(userFieldDto.getType(), FormTypeEnum.DATE.getValue())) {
             return dateTimeHandler(userKey, symbol, Convert.toStr(o), userValue, "yyyy-MM-dd");

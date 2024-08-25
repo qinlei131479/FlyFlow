@@ -275,6 +275,8 @@ public class FlyFlowConstant {
         public static final String SYS_CODE = "flyflow";
         //发起人
         public static final String STARTER_USER = "rootUser";
+        //发起人id
+        public static final String STARTER_USER_ID = "rootUserId";
         //发起人节点
         public static final String START_NODE = "root";
         //流程编号
@@ -318,6 +320,8 @@ public class FlyFlowConstant {
 
         //节点跳转的key
         public static final String NODE_JUMP_KEY = "{}_parent_id";
+        //本地变量 从上级跳转的节点id
+        public static final String NODE_JUMP_KEY_LOCAL = "local_jump_parent_id";
         //驳回之后 审批通过 自动跳回的节点
         public static final String REJECT_PASS_AUTO_BACK_KEY = "{}_auto_jump_back";
 

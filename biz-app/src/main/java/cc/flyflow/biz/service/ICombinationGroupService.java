@@ -3,8 +3,8 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
-import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.TodoTaskQueryParamDto;
 import cc.flyflow.common.dto.third.UserPropertyDto;
 
 import java.util.List;
@@ -86,7 +86,7 @@ public interface ICombinationGroupService {
      * @param pageVO
      * @return
      */
-    R queryTodoTaskList(PageQueryDto pageVO);
+    R queryTodoTaskList(TodoTaskQueryParamDto pageVO);
 
     /**
      * 查询已办任务

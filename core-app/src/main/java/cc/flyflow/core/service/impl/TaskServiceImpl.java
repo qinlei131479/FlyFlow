@@ -624,7 +624,7 @@ public class TaskServiceImpl implements ITaskService {
         );
 
         //判断是自动跳回
-        if(Convert.toBool(taskParamDto.getJumpBack(),false)){
+        if (Convert.toBool(taskParamDto.getJumpBack(), false)) {
             runtimeService.setVariable(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey),
                     taskParamDto.getNodeId());
 
@@ -775,6 +775,17 @@ public class TaskServiceImpl implements ITaskService {
         MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
         if (loopCharacteristics.isSequential()) {
             return R.fail("串行多实例不支持撤回");
+        }
+        //判断当前节点已经有执行中的用户了 不能再次撤回
+        long userCount = taskService.createTaskQuery()
+                .taskTenantId(tenantId)
+                .processInstanceId(processInstanceId)
+                .active()
+                .taskAssignee(taskParamDto.getUserId())
+                .taskDefinitionKey(historicTaskInstance.getTaskDefinitionKey())
+                .count();
+        if (userCount > 0) {
+            return R.fail("当前任务已经撤回，无法再次撤回");
         }
         runtimeService.addMultiInstanceExecution(historicTaskInstance.getTaskDefinitionKey(), processInstanceId,
                 Collections.singletonMap(loopCharacteristics.getElementVariable(), taskParamDto.getUserId())
@@ -1061,7 +1072,7 @@ public class TaskServiceImpl implements ITaskService {
 
         List<Attachment> processInstanceAttachments = taskService.getProcessInstanceAttachments(processInstanceId);
 
-        Map<String, List<SimpleApproveDescDto>> map=new HashMap<>();
+        Map<String, List<SimpleApproveDescDto>> map = new HashMap<>();
         for (String s : taskIdSet) {
 
             List<Comment> taskComments = new ArrayList<>();
@@ -1070,7 +1081,7 @@ public class TaskServiceImpl implements ITaskService {
 
             for (String type : IBaseEnum.getAllValueList(ApproveDescTypeEnum.class)) {
 
-                List<Comment> approveDescList =   processInstanceComments.stream()
+                List<Comment> approveDescList = processInstanceComments.stream()
                         .filter(w -> StrUtil.equals(s, w.getTaskId()))
                         .filter(w -> StrUtil.equals(type, w.getType()))
                         .collect(Collectors.toList());
@@ -1083,7 +1094,7 @@ public class TaskServiceImpl implements ITaskService {
 
             List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments);
 
-            map.put(s,simpleApproveDescDtoList);
+            map.put(s, simpleApproveDescDtoList);
 
         }
 
@@ -1333,8 +1344,8 @@ public class TaskServiceImpl implements ITaskService {
         List<TaskDto> taskDtoList = new ArrayList<>();
         for (Task task : list) {
 
-            if(CollUtil.isNotEmpty(executionIdList)){
-                if(!executionIdList.contains(task.getExecutionId())){
+            if (CollUtil.isNotEmpty(executionIdList)) {
+                if (!executionIdList.contains(task.getExecutionId())) {
                     continue;
                 }
             }

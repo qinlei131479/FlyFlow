@@ -169,4 +169,15 @@ public class EmptyFormStrategyImpl implements InitializingBean, FormStrategy {
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
         return true;
     }
+
+    /**
+     * 从表单里获取表单值的map集合
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Object getFormMapValue(FormItemVO formItemVO) {
+         return null;
+    }
 }

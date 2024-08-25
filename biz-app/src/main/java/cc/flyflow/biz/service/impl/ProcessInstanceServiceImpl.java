@@ -181,6 +181,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
         NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
         paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
+//        paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER_ID,  userId);
         //存入额外参数
         {
             //流程定义的唯一id
