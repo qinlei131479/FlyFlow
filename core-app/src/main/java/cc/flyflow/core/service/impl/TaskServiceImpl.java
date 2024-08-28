@@ -136,6 +136,69 @@ public class TaskServiceImpl implements ITaskService {
     }
 
     /**
+     * 办理任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R handleTask(TaskParamDto taskParamDto) {
+
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.HANDLE.getValue());
+        //保存变量
+        {
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_VARIABLES,
+                    taskParamDto.getParamMap());
+        }
+
+
+        String descType = ApproveDescTypeEnum.HANDLE.getValue();
+        String commentId = null;
+        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
+            Comment comment = saveUserCommentToTask(descType,
+                    taskParamDto.getApproveDesc(),
+                    taskParamDto.getUserId(), "办理任务并添加了评论", task.getId(), task.getProcessInstanceId());
+            commentId = comment.getId();
+        } else {
+            Comment comment = saveSysCommentToTask(descType, "办理任务", taskParamDto.getUserId(), task.getId(),
+                    task.getProcessInstanceId());
+            commentId = comment.getId();
+
+        }
+        //保存图片和文件
+        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
+        //保存签名图片
+        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
+            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
+                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
+                    , commentId, taskParamDto.getSignUrl());
+        }
+
+
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
+        taskService.complete(task.getId(), paramMap);
+
+
+        return R.success();
+    }
+
+    /**
      * 抢单
      *
      * @param taskParamDto

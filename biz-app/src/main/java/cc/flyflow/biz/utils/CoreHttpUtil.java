@@ -302,6 +302,19 @@ public class CoreHttpUtil {
 
 
     }
+    /**
+     * 办理任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R handleTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.handleTask(jsonObject);
+
+
+    }
 
     /**
      * 抢单任务

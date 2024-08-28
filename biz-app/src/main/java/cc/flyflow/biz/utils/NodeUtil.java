@@ -120,48 +120,6 @@ public class NodeUtil {
     }
 
     /**
-     * 处理用户任务节点的表单--如果没设置上 默认是只读
-     *
-     * @param node 跟节点
-     */
-    public static void handleApproveFormPerm(Node node, List<FormItemVO> formItemVOList) {
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
-            return;
-        }
-
-        Integer type = node.getType();
-        if (type.intValue() == NodeTypeEnum.APPROVAL.getValue()) {
-            //审批节点
-            //当前节点的权限
-
-            ApproveNode approveNode = (ApproveNode) node;
-
-            Map<String, String> formPerms = approveNode.getFormPerms();
-
-            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
-            approveNode.setFormPerms(formPerms);
-
-        }
-
-
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
-
-            GatewayNode gatewayNode = (GatewayNode) node;
-            //分支
-            List<Node> branchs = gatewayNode.getConditionNodes();
-            for (Node branch : branchs) {
-                branch.setParentId(node.getId());
-                Node children = branch.getChildNode();
-                handleApproveFormPerm(children, formItemVOList);
-            }
-
-        }
-
-        handleApproveFormPerm(node.getChildNode(), formItemVOList);
-
-    }
-
-    /**
      * 处理抄送节点的表单权限--如果没设置上 默认是只读
      *
      * @param node 跟节点
@@ -365,6 +323,56 @@ public class NodeUtil {
         }
 
         handleApproveNode(node.getChildNode(),formItemVOList);
+
+    }
+    /**
+     * 处理办理任务节点
+     *
+     * @param node 跟节点
+     */
+    public static void handleHandleNode(Node node, List<FormItemVO> formItemVOList) {
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        Integer type = node.getType();
+        if (type.intValue() == NodeTypeEnum.HANDLE.getValue()) {
+
+            HandleNode handleNode = (HandleNode) node;
+
+            Map<String, String> formPerms = handleNode.getFormPerms();
+
+            //处理权限
+            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
+            handleNode.setFormPerms(formPerms);
+
+            //如果是系统自动拒绝 则审批人为空选项置为自动拒绝
+            if (handleNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_REFUSE) {
+                Nobody nobody = new Nobody();
+                nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_REFUSE);
+                handleNode.setNobody(nobody);
+            } else if (handleNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_PASS) {
+                Nobody nobody = new Nobody();
+                nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_PASS);
+                handleNode.setNobody(nobody);
+            }
+        }
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode = (GatewayNode) node;
+
+            //分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            for (Node branch : branchs) {
+                branch.setParentId(node.getId());
+                Node children = branch.getChildNode();
+                handleHandleNode(children,formItemVOList);
+            }
+
+        }
+
+        handleHandleNode(node.getChildNode(),formItemVOList);
 
     }
 

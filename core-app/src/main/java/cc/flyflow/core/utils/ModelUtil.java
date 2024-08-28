@@ -339,6 +339,12 @@ public class ModelUtil {
 
             flowElementList.addAll(buildApproveNode(node));
         }
+        //办理
+        if (node.getType() == NodeTypeEnum.HANDLE.getValue().intValue()) {
+
+
+            flowElementList.addAll(buildHandleNode(node));
+        }
 
         //抢单
         if (node.getType() == NodeTypeEnum.CLAIM.getValue().intValue()) {
@@ -654,6 +660,139 @@ public class ModelUtil {
             loopCharacteristics.setElementVariable(StrUtil.format("{}_assignee_temp", node.getId()));
 
             loopCharacteristics.setCompletionCondition("${multiInstanceHandler.completionCondition(execution)}");
+
+            userTask.setLoopCharacteristics(loopCharacteristics);
+            String format = StrUtil.format("${{}_assignee_temp}", node.getId());
+            userTask.setAssignee(format);
+
+        }
+        flowElementList.add(userTask);
+
+        return flowElementList;
+    }
+
+    /**
+     * 办理节点
+     * @param node
+     * @return
+     */
+    private static List<FlowElement> buildHandleNode(Node node) {
+
+        HandleNode handleNode = (HandleNode) node;
+
+        List<FlowElement> flowElementList = new ArrayList<>();
+
+
+        node.setTailId(StrUtil.format("handle_service_task_{}", node.getId()));
+
+
+        //创建了任务执行监听器
+        //先执行指派人 后创建
+        //https://tkjohn.github.io/flowable-userguide/#eventDispatcher
+        FlowableListener createListener = new FlowableListener();
+        createListener.setImplementation(HandleCreateListener.class.getCanonicalName());
+        createListener.setImplementationType("class");
+        createListener.setEvent("create");
+
+
+        UserTask userTask = buildUserTask(node, node.getId(), createListener);
+        //设置过期时间
+        ExpireSetting expireSetting = handleNode.getExpireSetting();
+        if (expireSetting != null && expireSetting.getEnable()) {
+            Integer value = expireSetting.getValue();
+            String valueUnit = expireSetting.getValueUnit();
+            if (valueUnit.length() == 1) {
+                //年月日
+                userTask.setDueDate(StrUtil.format("P{}{}", value, valueUnit));
+            } else {
+                //时分秒
+                userTask.setDueDate(StrUtil.format("PT{}{}", value,
+                        StrUtil.subAfter(valueUnit, "T", true)));
+
+            }
+
+
+            //定时器边界事件
+
+            BoundaryEvent boundaryEvent = new BoundaryEvent();
+            boundaryEvent.setId(StrUtil.format("id_boundary_{}", node.getId()));
+            boundaryEvent.setCancelActivity(false);
+            boundaryEvent.setAttachedToRef(userTask);
+            TimerEventDefinition eventDefinition = new TimerEventDefinition();
+            eventDefinition.setTimeDuration(userTask.getDueDate());
+            if (!expireSetting.getOnce()) {
+                eventDefinition.setTimeCycle("R10/" + userTask.getDueDate());
+            }
+            boundaryEvent.addEventDefinition(eventDefinition);
+
+            ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
+
+            boundaryEvent.addExtensionElement(extensionElement);
+            flowElementList.add(boundaryEvent);
+
+        }
+        userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
+
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(StrUtil.format("handle_service_task_{}", node.getId()));
+        serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(HandleServiceTask.class.getCanonicalName());
+        serviceTask.setAsynchronous(false);
+
+
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true")
+                )
+        ));
+
+        flowElementList.add(serviceTask);
+
+
+        {
+
+
+            //执行人处理
+
+            String inputDataItem = "${multiInstanceHandler.resolveHandleAssignee(execution)}";
+
+
+            //默认并行
+            boolean isSequential = false;
+
+            Integer multipleMode = handleNode.getMultipleMode();
+            //多人
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME)) {
+                //并行会签
+                isSequential = false;
+            }
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT)) {
+
+                //串行会签
+                isSequential = true;
+            }
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ONE)) {
+
+                //或签
+                isSequential = false;
+            }
+
+            MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
+            loopCharacteristics.setSequential(isSequential);
+
+            loopCharacteristics.setInputDataItem(inputDataItem);
+            loopCharacteristics.setElementVariable(StrUtil.format("{}_assignee_temp", node.getId()));
+
+            loopCharacteristics.setCompletionCondition("${multiInstanceHandler.completionConditionOfHandle(execution)" +
+                    "}");
 
             userTask.setLoopCharacteristics(loopCharacteristics);
             String format = StrUtil.format("${{}_assignee_temp}", node.getId());
@@ -1578,6 +1717,19 @@ public class ModelUtil {
 
 
             String gatewayId = StrUtil.format("approve_service_task_{}", nodeId);
+
+
+            {
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null);
+                sequenceFlowList.add(sequenceFlow);
+            }
+
+
+        }
+        if (node.getType() == NodeTypeEnum.HANDLE.getValue().intValue()) {
+
+
+            String gatewayId = StrUtil.format("handle_service_task_{}", nodeId);
 
 
             {

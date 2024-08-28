@@ -11,6 +11,7 @@ import lombok.Getter;
 public enum ApproveDescTypeEnum implements IBaseEnum<String> {
 
 
+    HANDLE("handleDesc","办理"),
     PASS("passDesc","完成"),
     RESOLVE("resolveDesc","完成"),
     REFUSE("refuseDesc","拒绝"),

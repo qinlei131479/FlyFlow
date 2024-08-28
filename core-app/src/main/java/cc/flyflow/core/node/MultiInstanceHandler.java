@@ -12,10 +12,7 @@ import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SameAsStarter;
-import cc.flyflow.common.dto.flow.node.ApproveNode;
-import cc.flyflow.common.dto.flow.node.ClaimNode;
-import cc.flyflow.common.dto.flow.node.SignContractNode;
-import cc.flyflow.common.dto.flow.node.SubProcessNode;
+import cc.flyflow.common.dto.flow.node.*;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.DeptDto;
@@ -46,6 +43,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.APPROVE_ASSIGNEE;
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.HANDLE_ASSIGNEE;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
@@ -57,6 +55,103 @@ public class MultiInstanceHandler {
 
     @Resource
     private RedisTemplate redisTemplate;
+
+    /**
+     * 处理办理节点的人员
+     * @param execution
+     * @return
+     */
+    public List<String> resolveHandleAssignee(DelegateExecution execution) {
+        String executionId = execution.getId();
+        ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
+
+        String tenantId = execution.getTenantId();
+
+
+        String flowId = entity.getProcessDefinitionKey();
+        String nodeId = entity.getActivityId();
+        String processInstanceId = entity.getProcessInstanceId();
+
+        ExecutionEntityImpl parent = entity.getParent();
+
+        String redisKey = StrUtil.format(HANDLE_ASSIGNEE, execution.getProcessInstanceId());
+        if (parent.isMultiInstanceRoot()) {
+            //判断在redis中缓存
+            HashOperations hashOperations = redisTemplate.opsForHash();
+            Object o = hashOperations.get(redisKey, parent.getId());
+            log.info("上级id：{} redis存储的执行人：{}", parent.getId(), o);
+//            if (o == null) {
+//                //从数据库查询
+//                String s = ParamDataStoreFactory.getInstance().get(redisKey, parent.getId(), tenantId);
+//                if (StrUtil.isNotBlank(s)) {
+//                    o = JsonUtil.parseArray(s, String.class);
+//                    //再存入redis
+//                    hashOperations.put(redisKey, parent.getId(), s);
+//                }
+//
+//            }
+            if (o != null) {
+                return JsonUtil.toList(String.class, o);
+            }
+        }
+
+
+        //执行人集合
+        Set<String> assignSet = new LinkedHashSet<>();
+
+
+        //发起人
+        String rootUserId = FlowableUtils.getStartUserId(execution);
+
+        //节点数据
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        if (node != null) {
+
+
+            SuperUserNode superUserNode = (SuperUserNode) node;
+
+            Map<String, Object> variables = execution.getVariables();
+
+            Integer assignedType = superUserNode.getAssignedType();
+
+            //通过策略实现查询用户id的功能
+            List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
+                    variables, tenantId, assignedType, processInstanceId, flowId);
+
+
+
+
+
+
+            assignSet.addAll(userIdList);
+
+        } else {
+            //默认值
+            log.error("设置执行人没有找到节点");
+        }
+
+        if (CollUtil.isEmpty(assignSet)) {
+            log.info("没有找到执行人 开始设置默认执行人");
+            List<String> list = handleEmptyAssign(node, flowId, tenantId);
+            log.info("设置默认执行人：{}", JsonUtil.toJSONString(list));
+            if (CollUtil.isNotEmpty(list)) {
+                assignSet.addAll(list);
+            }
+        }
+
+        log.info("设置执行人 assignSet={}", assignSet);
+        if (entity.isMultiInstanceRoot()) {
+            HashOperations hashOperations = redisTemplate.opsForHash();
+            hashOperations.put(redisKey, executionId, JsonUtil.toJSONString(assignSet));
+
+            //存储到db
+            ParamDataStoreFactory.getInstance().saveAll(redisKey, executionId, JsonUtil.toJSONString(assignSet), tenantId);
+        }
+
+        ArrayList<String> strings = new ArrayList<>(assignSet);
+        return strings;
+
+    }
 
     /**
      * 审批人节点
@@ -336,6 +431,10 @@ public class MultiInstanceHandler {
 
         if (node instanceof ApproveNode) {
             ApproveNode approveNode = (ApproveNode) node;
+            nobody = approveNode.getNobody();
+        }
+        if (node instanceof HandleNode) {
+            HandleNode approveNode = (HandleNode) node;
             nobody = approveNode.getNobody();
         }
         if (node instanceof SignContractNode) {
@@ -632,6 +731,107 @@ public class MultiInstanceHandler {
                     //未满足条件
                     entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.REFUSE.getValue());
+
+
+                    return true;
+                }
+
+
+                return false;
+            }
+
+        }
+
+
+        return false;
+    }
+
+    /**
+     * 经办节点完成条件检查
+     * @param execution
+     * @return
+     */
+    public boolean completionConditionOfHandle(DelegateExecution execution) {
+
+
+        ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
+
+
+
+        String flowId = entity.getProcessDefinitionKey();
+
+        UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
+        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+
+
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
+        Integer multipleMode = superUserRootNode.getMultipleMode();
+        BigDecimal completeRate = superUserRootNode.getCompleteRate();
+
+
+        //实例总数
+        int nrOfInstances = (int) execution.getVariable("nrOfInstances");
+        //完成的实例数
+        int nrOfCompletedInstances = (int) execution.getVariable("nrOfCompletedInstances");
+
+
+        //完成比例
+        BigDecimal modePercentage = BigDecimal.valueOf(100);
+        if (completeRate != null) {
+            modePercentage = completeRate;
+        }
+        log.info("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
+
+
+        if (
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE
+        ) {
+            //或签
+            if (nrOfCompletedInstances > 0) {
+
+
+                return true;
+            }
+
+            return false;
+        }
+        if (
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT
+        ) {
+            //顺签
+
+            if (nrOfCompletedInstances == nrOfInstances) {
+
+
+                return true;
+            }
+
+            return false;
+        }
+
+
+        if (
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME
+
+        ) {
+
+
+            //会签
+            if (Convert.toBigDecimal(nrOfCompletedInstances * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
+
+                return true;
+            } else {
+                //如果剩余的数量不可能达到比例 也结束了
+                if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + nrOfCompletedInstances) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
+
+
+
+                    return true;
+                }
+
+                if (nrOfCompletedInstances == nrOfInstances) {
+                    //未满足条件
 
 
                     return true;
