@@ -44,6 +44,7 @@ import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,6 +78,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     private IProcessInstanceNodeRecordService processNodeRecordService;
     @Resource
     private RedisTemplate redisTemplate;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
     @Resource
     @Lazy
@@ -208,13 +212,17 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
-        String data = r.getData();
+        String processInstanceId = r.getData();
 
 
-        processInstanceOperRecordService.saveStartProcessRecord(userId, data, processInstanceParamDto.getFlowId());
+        processInstanceOperRecordService.saveStartProcessRecord(userId, processInstanceId, processInstanceParamDto.getFlowId());
+
+        //保存表单数据
+        stringRedisTemplate.opsForValue().set(StrUtil.format("PROCESSINSTANCE_FORM:{}",processInstanceId),
+                JsonUtil.toJSONString(processInstanceParamDto.getFormList()));
 
 
-        return R.success(data);
+        return R.success(processInstanceId);
     }
 
 

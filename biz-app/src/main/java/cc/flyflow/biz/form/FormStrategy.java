@@ -11,7 +11,6 @@ import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.log.StaticLog;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 
@@ -280,13 +279,12 @@ public interface FormStrategy {
      * @param defaultPerm      默认权限
      * @param editPermReplaced 如果是编辑权限替换
      */
-    default void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced
+    default void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm,
+                              String editPermReplaced
     ) {
         String perm = formPerms.get(formItemVO.getId());
 
-        if(StrUtil.isBlank(perm)){
-            StaticLog.info("表单id：{} 权限为空",formItemVO.getId());
-        }
+
 
         formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
         if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
@@ -328,5 +326,14 @@ public interface FormStrategy {
      */
     default Object getFormMapValue(FormItemVO formItemVO){
         return formItemVO.getProps().getValue();
+    }
+
+    /**
+     * 数据表单抽取到集合中 这是为了在动态表单中获取最新的配置
+     * @param formItemVO
+     * @param formItemVOMap
+     */
+    default void putDataFormToMap(FormItemVO formItemVO,Map<String,FormItemVO> formItemVOMap){
+        formItemVOMap.put(formItemVO.getId(),formItemVO);
     }
 }

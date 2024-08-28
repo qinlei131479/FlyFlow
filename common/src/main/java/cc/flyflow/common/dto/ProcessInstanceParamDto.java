@@ -1,5 +1,6 @@
 package cc.flyflow.common.dto;
 
+import cc.flyflow.common.dto.flow.FormItemVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -80,4 +81,9 @@ public class ProcessInstanceParamDto {
 
     @Schema(description = "租户id")
     private String tenantId;
+
+    /**
+     * 表单列表
+     */
+    private List<FormItemVO> formList;
 }

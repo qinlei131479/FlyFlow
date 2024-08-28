@@ -506,20 +506,13 @@ public class TestController {
 
         List list =new ArrayList();
 
-        {
-            Dict set = Dict.create().set("key1", 1).set("value1", "aaaa1");
+        for(int k=0;k<100;k++){
+            Dict set = Dict.create().set("key1", k).set("value1", "值"+k);
             list.add(set);
         }
 
-        {
-            Dict set = Dict.create().set("key1", "2").set("value1", "bbbb1");
-            list.add(set);
-        }
 
-        {
-            Dict set = Dict.create().set("key1", "4").set("value1", RandomUtil.randomString(5));
-            list.add(set);
-        }
+
         return R.success(list);
 
     }

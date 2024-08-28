@@ -488,4 +488,28 @@ public class TableFormStrategyImpl implements InitializingBean, FormStrategy {
 
         return l;
     }
+
+    /**
+     * 数据表单抽取到集合中 这是为了在动态表单中获取最新的配置
+     *
+     * @param formItemVO
+     * @param formItemVOMap
+     */
+    @Override
+    public void putDataFormToMap(FormItemVO formItemVO, Map<String, FormItemVO> formItemVOMap) {
+        FormItemVO.Props props = formItemVO.getProps();
+        Object value = props.getValue();
+
+        List<List<List<FormItemVO>>> vList= JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>(){});
+        for (List<List<FormItemVO>> lists : vList) {
+            for (List<FormItemVO> formItemVOS : lists) {
+                for (FormItemVO itemVO : formItemVOS) {
+                     FormStrategyFactory.getStrategy(itemVO.getType()).putDataFormToMap(itemVO,formItemVOMap);
+                }
+            }
+        }
+        formItemVOMap.put(formItemVO.getId(),formItemVO);
+
+    }
 }

@@ -44,6 +44,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -69,7 +70,9 @@ public class FormServiceImpl implements IFormService {
     private IProcessInstanceFormValueChangeRecordService processInstanceFormValueChangeRecordService;
 
     @Autowired
-    private StringRedisTemplate redisTemplate;
+    private StringRedisTemplate stringRedisTemplate;
+    @Autowired
+    private RedisTemplate redisTemplate;
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -428,7 +431,7 @@ public class FormServiceImpl implements IFormService {
         Map<String, Object> paramMap = queryFormListParamVo.getParamMap();
         String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, queryFormListParamVo.getRandomId());
 
-        String redisValue = redisTemplate.opsForValue().get(rediskey);
+        String redisValue = stringRedisTemplate.opsForValue().get(rediskey);
         Map<String, Object> oldParamMap = new HashMap<>();
         DynamicFormIndexVo diffFormValueIndex = new DynamicFormIndexVo(-1, null, null, null);
         log.info("动态表单索引:{} redis值是否空:{} redisKey:{} redisValue:{}", JsonUtil.toJSONString(diffFormValueIndex),
@@ -477,9 +480,10 @@ public class FormServiceImpl implements IFormService {
             Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
             paramMap.put(formItemVO.getId(),formMapValue);
         }
-        redisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
+        stringRedisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
 
 
+        log.info("动态表单渲染后的数据:{}",JsonUtil.toJSONString(formItemVOList));
         return R.success(Dict.create()
                 .set("afterFormIndex", diffFormValueIndex.getFormIndex())
                 .set("lessThanFormIdList", lessThanFormIdList)
@@ -729,7 +733,16 @@ public class FormServiceImpl implements IFormService {
         if (mobile) {
             formItemString = oaForms.getFormItems();
         }
+        // 数据表单集合
+        Map<String,FormItemVO> dataFormMap= new HashMap<>();
+        {
+            String s = stringRedisTemplate.opsForValue().get(StrUtil.format("PROCESSINSTANCE_FORM:{}", processInstanceId));
+            List<FormItemVO> formItemVOList = JsonUtil.parseArray(s, FormItemVO.class);
+            for (FormItemVO formItemVO : formItemVOList) {
+                FormStrategyFactory.getStrategy(formItemVO.getType()).putDataFormToMap(formItemVO,dataFormMap);
 
+            }
+        }
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
@@ -740,6 +753,29 @@ public class FormServiceImpl implements IFormService {
                             FlyFlowConstant.FormPermClass.READ :
                             null
             );
+            //已经提交的流程实例下的表单
+            FormItemVO f = dataFormMap.get(formItemVO.getId());
+            if (f != null) {
+
+                FormItemVO.Props p = f.getProps();
+                //要处理大小值
+                FormItemVO.Props props = formItemVO.getProps();
+                props.setMax(p.getMax());
+                props.setMin(p.getMin());
+                //最大长度最小长度
+                props.setMaxLength(p.getMaxLength());
+                props.setMinLength(p.getMinLength());
+                //是否必填
+                formItemVO.setRequired(f.getRequired());
+                //字典id  远程url
+                props.setDictType(p.getDictType());
+                HttpSetting remoteConfig = props.getRemoteConfig();
+                HttpSetting re = p.getRemoteConfig();
+                if (remoteConfig != null&&re!=null) {
+                    remoteConfig.setUrl(re.getUrl());
+                }
+
+            }
 
 
             //处理表单值
