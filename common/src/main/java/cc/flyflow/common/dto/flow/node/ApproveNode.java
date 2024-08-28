@@ -67,4 +67,8 @@ public class ApproveNode extends SuperUserNode {
 
     @Schema(description = "是否需要签名")
     private Boolean needSignature;
+    /**
+     * 是否需要填写审批意见
+     */
+    private Boolean needApproveDesc=false;
 }
