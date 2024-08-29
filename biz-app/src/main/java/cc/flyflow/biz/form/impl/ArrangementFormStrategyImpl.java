@@ -377,6 +377,32 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
     }
 
     /**
+     * 创建流程的时候 设置权限
+     *
+     * @param formItemVO
+     * @param formPerms
+     * @param defaultPerm
+     */
+    @Override
+    public void handleFormPermAtCreateNode(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+
+            for (List<FormItemVO> itemVO : list) {
+                for (FormItemVO vo : itemVO) {
+                    FormStrategyFactory.getStrategy(vo.getType()).handleFormPermAtCreateNode(vo,formPerms,
+                            defaultPerm);
+
+                }
+
+            }
+        formPerms.putIfAbsent(formItemVO.getId(), defaultPerm);
+
+    }
+
+    /**
      * 标记表单是否是空值
      *
      * @param formItemVO

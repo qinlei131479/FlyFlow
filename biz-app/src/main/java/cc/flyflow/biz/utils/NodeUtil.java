@@ -2,12 +2,12 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
+import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
@@ -105,17 +105,7 @@ public class NodeUtil {
     private static void handlerPerm(List<FormItemVO> formItemVOList, Map<String,
             String> formPerms, String defaultPerm) {
         for (FormItemVO formItemVO : formItemVOList) {
-            if (StrUtil.equals(FormTypeEnum.LAYOUT.getValue(), formItemVO.getType())) {
-                //如果是明细表单 循环挨个设置
-                Object oriForm = formItemVO.getProps().getOriForm();
-                List<FormItemVO> subFormItemVoList = JsonUtil.toList(FormItemVO.class, oriForm);
-                for (FormItemVO itemVO : subFormItemVoList) {
-                    formPerms.putIfAbsent(itemVO.getId(), defaultPerm);
-                }
-            }
-            formPerms.putIfAbsent(formItemVO.getId(), defaultPerm);
-
-
+            FormStrategyFactory.getStrategy(formItemVO.getType()).handleFormPermAtCreateNode(formItemVO,formPerms,defaultPerm);
         }
     }
 
@@ -346,16 +336,6 @@ public class NodeUtil {
             handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
             handleNode.setFormPerms(formPerms);
 
-            //如果是系统自动拒绝 则审批人为空选项置为自动拒绝
-            if (handleNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_REFUSE) {
-                Nobody nobody = new Nobody();
-                nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_REFUSE);
-                handleNode.setNobody(nobody);
-            } else if (handleNode.getAssignedType() == FlyFlowConstant.AssignedTypeClass.SYSTEM_PASS) {
-                Nobody nobody = new Nobody();
-                nobody.setHandler(USER_TASK_NOBODY_HANDLER_TO_PASS);
-                handleNode.setNobody(nobody);
-            }
         }
 
 

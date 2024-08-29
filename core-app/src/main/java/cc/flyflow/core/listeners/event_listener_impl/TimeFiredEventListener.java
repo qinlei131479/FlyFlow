@@ -6,7 +6,7 @@ import cc.flyflow.common.constants.NodeExpireSettingTypeEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.node.HandleNode;
+import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
@@ -83,9 +83,9 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
         if (node != null) {
-            if (node.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()||node.getType().intValue() == NodeTypeEnum.HANDLE.getValue()) {
+            if (node.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()) {
 
-                HandleNode approveNode= (HandleNode) node;
+                ApproveNode approveNode= (ApproveNode) node;
 
                 //查询所有进行中的用户任务
                 List<Task> taskListAll = taskService.createTaskQuery().taskTenantId(tenantId)

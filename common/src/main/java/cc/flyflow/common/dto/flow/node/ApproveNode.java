@@ -1,5 +1,6 @@
 package cc.flyflow.common.dto.flow.node;
 
+import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.Refuse;
 import cc.flyflow.common.dto.flow.SameAsStarter;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -17,6 +18,12 @@ import lombok.Data;
 @JsonTypeName("1")
 public class ApproveNode extends HandleNode {
 
+    /**
+     * 过期设置
+     */
+
+    @Schema(description = "过期设置")
+    private ExpireSetting expireSetting;
     /**
      * 审批拒绝时
      */

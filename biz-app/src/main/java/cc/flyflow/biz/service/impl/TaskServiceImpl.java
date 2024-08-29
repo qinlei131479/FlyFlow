@@ -129,7 +129,7 @@ public class TaskServiceImpl implements ITaskService {
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
         taskParamDto.setUserName(userDto.getName());
 
-        //判断任务是否是合同 如果是合同 不能提交
+        //判断任务是否存在
         R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
         if (!re.isOk()) {
             return R.fail(re.getMsg());
@@ -141,51 +141,15 @@ public class TaskServiceImpl implements ITaskService {
         Node node = nodeDataService.getNode(flowId, nodeId).getData();
         if (node != null) {
             Integer type = node.getType();
-            if (type == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
-                return R.fail("签署合同节点禁止提交");
+            if (type != NodeTypeEnum.APPROVAL.getValue().intValue() && type != NodeTypeEnum.ROOT.getValue().intValue()) {
+                return R.fail("非审批节点，禁止提交");
             }
         }
         Map<String, Object> paramMap = taskParamDto.getParamMap();
         if (taskParamDto.getApproveResult()) {
-            //审批通过的才判断变量是否修改了
-            //查询当前流程关联的表单
-            Process process = processService.getByFlowId(flowId);
-            String formItems = process.getFormItems();
-            List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-            //查询流程里的变量
-            R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskParamDto.getTaskId(), null);
-            if (!variRe.isOk()) {
-                return R.fail(variRe.getMsg());
-            }
-            Map<String, Object> variablesData = variRe.getData();
-            //对比变量是否一致
-            //保存变化记录的变量集合
-            for (FormItemVO formItemVO : formItemVOList) {
-                Object newValue = paramMap.get(formItemVO.getId());
-                Object oldValue = variablesData.get(formItemVO.getId());
-                boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(oldValue,
-                        newValue
-                );
-
-                //一致的不管不处理
-                if (sameValue) {
-                    continue;
-                }
-                //保存到流程中记录
-
-                ProcessInstanceFormValueChangeRecord entity = new ProcessInstanceFormValueChangeRecord();
-                entity.setFlowId(flowId);
-                entity.setFormName(formItemVO.getName());
-                entity.setFormId(formItemVO.getId());
-                entity.setFormType(formItemVO.getType());
-                entity.setProcessInstanceId(taskResultDto.getProcessInstanceId());
-                entity.setUserId(userId);
-                entity.setOldValue(JsonUtil.toJSONString(oldValue));
-                entity.setNewValue(JsonUtil.toJSONString(newValue));
-                entity.setTenantId(TenantUtil.get());
-
-
-                processInstanceFormValueChangeRecordService.save(entity);
+            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(), userId);
+            if (!r.isOk()) {
+                return r;
             }
 
         }
@@ -198,14 +162,11 @@ public class TaskServiceImpl implements ITaskService {
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (StrUtil.isNotBlank(mainDeptId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(taskResultDto.getProcessInstanceId());
-            String mainDeptIdDb = processInstanceRecord.getMainDeptId();
-            if (StrUtil.isBlank(mainDeptIdDb)) {
-                processInstanceRecordService.lambdaUpdate()
-                        .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                        .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
-                        .update(new ProcessInstanceRecord());
-            }
+            processInstanceRecordService.lambdaUpdate()
+                    .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
+                    .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
+                    .isNull(ProcessInstanceRecord::getMainDeptId)
+                    .update(new ProcessInstanceRecord());
         }
 
 
@@ -216,6 +177,60 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
+        return R.success();
+    }
+
+    /**
+     * 此处是用来对比变量 并存储到数据库里
+     * @param taskId
+     * @param flowId
+     * @param paramMap
+     * @param processInstanceId
+     * @param userId
+     * @return
+     */
+    private R diffVariables(String taskId, String flowId, Map<String, Object> paramMap,String processInstanceId,
+                            String userId) {
+        //审批通过的才判断变量是否修改了
+        //查询当前流程关联的表单
+        Process process = processService.getByFlowId(flowId);
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        //查询流程里的变量
+        R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskId, null);
+        if (!variRe.isOk()) {
+            return R.fail(variRe.getMsg());
+        }
+        Map<String, Object> variablesData = variRe.getData();
+        //对比变量是否一致
+        //保存变化记录的变量集合
+        for (FormItemVO formItemVO : formItemVOList) {
+            Object newValue = paramMap.get(formItemVO.getId());
+            Object oldValue = variablesData.get(formItemVO.getId());
+            boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(oldValue,
+                    newValue
+            );
+
+            //一致的不管不处理
+            if (sameValue) {
+                continue;
+            }
+            //保存到流程中记录
+
+            ProcessInstanceFormValueChangeRecord entity = new ProcessInstanceFormValueChangeRecord();
+            entity.setFlowId(flowId);
+            entity.setFormName(formItemVO.getName());
+            entity.setFormId(formItemVO.getId());
+            entity.setFormType(formItemVO.getType());
+            entity.setProcessInstanceId(processInstanceId);
+            entity.setUserId(userId);
+            entity.setOldValue(JsonUtil.toJSONString(oldValue));
+            entity.setNewValue(JsonUtil.toJSONString(newValue));
+            entity.setTenantId(TenantUtil.get());
+
+
+            processInstanceFormValueChangeRecordService.save(entity);
+        }
         return R.success();
     }
 
@@ -253,47 +268,13 @@ public class TaskServiceImpl implements ITaskService {
         if (taskParamDto.getApproveResult()) {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
-            Process process = processService.getByFlowId(flowId);
-            String formItems = process.getFormItems();
-            List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-            //查询流程里的变量
-            R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskParamDto.getTaskId(), null);
-            if (!variRe.isOk()) {
-                return R.fail(variRe.getMsg());
-            }
-            Map<String, Object> variablesData = variRe.getData();
-            //对比变量是否一致
-            //保存变化记录的变量集合
-            for (FormItemVO formItemVO : formItemVOList) {
-                Object newValue = paramMap.get(formItemVO.getId());
-                Object oldValue = variablesData.get(formItemVO.getId());
-                boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(oldValue,
-                        newValue
-                );
-
-                //一致的不管不处理
-                if (sameValue) {
-                    continue;
-                }
-                //保存到流程中记录
-
-                ProcessInstanceFormValueChangeRecord entity = new ProcessInstanceFormValueChangeRecord();
-                entity.setFlowId(flowId);
-                entity.setFormName(formItemVO.getName());
-                entity.setFormId(formItemVO.getId());
-                entity.setFormType(formItemVO.getType());
-                entity.setProcessInstanceId(taskResultDto.getProcessInstanceId());
-                entity.setUserId(userId);
-                entity.setOldValue(JsonUtil.toJSONString(oldValue));
-                entity.setNewValue(JsonUtil.toJSONString(newValue));
-                entity.setTenantId(TenantUtil.get());
-
-
-                processInstanceFormValueChangeRecordService.save(entity);
+            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(), userId);
+            if (!r.isOk()) {
+                return r;
             }
 
         }
-        //TODO
+
         R r = CoreHttpUtil.handleTask(taskParamDto);
 
         if (!r.isOk()) {
@@ -303,18 +284,83 @@ public class TaskServiceImpl implements ITaskService {
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (StrUtil.isNotBlank(mainDeptId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(taskResultDto.getProcessInstanceId());
-            String mainDeptIdDb = processInstanceRecord.getMainDeptId();
-            if (StrUtil.isBlank(mainDeptIdDb)) {
-                processInstanceRecordService.lambdaUpdate()
-                        .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                        .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
-                        .update(new ProcessInstanceRecord());
-            }
+
+
+            processInstanceRecordService.lambdaUpdate()
+                    .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
+                    .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
+                    .isNull(ProcessInstanceRecord::getMainDeptId)
+                    .update(new ProcessInstanceRecord());
+
         }
 
 
         processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.HANDLE.getValue(), "办理任务");
+
+
+        return R.success();
+    }
+
+    /**
+     * 完成抢单任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R completeClaimTask(TaskParamDto taskParamDto) {
+        String userId = UserUtil.getCurrentUserId();
+        taskParamDto.setUserId(String.valueOf(userId));
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
+        taskParamDto.setUserName(userDto.getName());
+
+        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
+        if (!re.isOk()) {
+            return R.fail(re.getMsg());
+        }
+        TaskResultDto taskResultDto = re.getData();
+
+        String nodeId = taskResultDto.getNodeId();
+        String flowId = taskResultDto.getFlowId();
+        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+        if (node != null) {
+            Integer type = node.getType();
+            if (type != NodeTypeEnum.CLAIM.getValue().intValue()) {
+                return R.fail("非抢单节点");
+            }
+        }
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
+        if (taskParamDto.getApproveResult()) {
+            //审批通过的才判断变量是否修改了
+            //查询当前流程关联的表单
+            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(), userId);
+            if (!r.isOk()) {
+                return r;
+            }
+
+        }
+
+        R r = CoreHttpUtil.completeClaimTask(taskParamDto);
+
+        if (!r.isOk()) {
+            return R.fail(r.getMsg());
+        }
+
+        //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
+        String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+        if (StrUtil.isNotBlank(mainDeptId)) {
+
+
+            processInstanceRecordService.lambdaUpdate()
+                    .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
+                    .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
+                    .isNull(ProcessInstanceRecord::getMainDeptId)
+                    .update(new ProcessInstanceRecord());
+
+        }
+
+
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.CLAIM.getValue(), "完成抢单任务");
 
 
         return R.success();

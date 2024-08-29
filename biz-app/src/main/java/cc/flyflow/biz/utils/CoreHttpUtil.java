@@ -315,6 +315,19 @@ public class CoreHttpUtil {
 
 
     }
+    /**
+     * 完成抢单任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R completeClaimTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.completeClaimTask(jsonObject);
+
+
+    }
 
     /**
      * 抢单任务

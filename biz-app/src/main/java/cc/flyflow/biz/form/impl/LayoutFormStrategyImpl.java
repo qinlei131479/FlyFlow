@@ -438,6 +438,24 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         formItemVO.getProps().setOriForm(subItemList);
     }
 
+    /**
+     * 创建流程的时候 设置权限
+     *
+     * @param formItemVO
+     * @param formPerms
+     * @param defaultPerm
+     */
+    @Override
+    public void handleFormPermAtCreateNode(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<FormItemVO> subFormItemVoList = JsonUtil.toList(FormItemVO.class, oriForm);
+        for (FormItemVO itemVO : subFormItemVoList) {
+            FormStrategyFactory.getStrategy(itemVO.getType()).handleFormPermAtCreateNode(itemVO,formPerms,defaultPerm);
+        }
+        formPerms.putIfAbsent(formItemVO.getId(), defaultPerm);
+
+    }
+
     @Override
     public void handleFormBlankValue(FormItemVO formItemVO, Map<String, Object> variableMap) {
         String fid = formItemVO.getId();
