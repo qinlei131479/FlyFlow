@@ -10,6 +10,7 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
@@ -103,7 +104,7 @@ public interface FormStrategy {
      * @param formItemVO
      * @return
      */
-    default R checkValue(Object value,FormItemVO formItemVO) {
+    default R checkValue(Object value, FormItemVO formItemVO) {
         return R.success();
     }
 
@@ -140,6 +141,24 @@ public interface FormStrategy {
      * @return
      */
     String getProcessInstanceExcelShow(String s);
+
+    /**
+     * 任务列表：待办任务 我的发起等 显示表单列表
+     *
+     * @param formItemVO 表单项目
+     * @param s          表单值 字符串格式
+     * @param permMap    表单权限集合
+     * @return
+     */
+    default void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList,
+                                       Map<String, String> permMap) {
+        String perm = permMap.get(formItemVO.getId());
+        if (StrUtil.isBlank(perm) || FlyFlowConstant.FormPermClass.HIDE.equals(perm)) {
+            return;
+        }
+        String label = this.getProcessInstanceExcelShow(s);
+        formValueShowList.add(Dict.create().set("key", formItemVO.getName()).set("label", label));
+    }
 
     /**
      * 判断是否为空
@@ -307,10 +326,11 @@ public interface FormStrategy {
 
     /**
      * 创建流程的时候 设置权限
+     *
      * @param formItemVO
      * @param formPerms
      */
-    default void handleFormPermAtCreateNode(FormItemVO formItemVO, Map<String, String> formPerms,String defaultPerm) {
+    default void handleFormPermAtCreateNode(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm) {
         formPerms.putIfAbsent(formItemVO.getId(), defaultPerm);
     }
 
@@ -342,10 +362,11 @@ public interface FormStrategy {
 
     /**
      * 从表单里获取表单值的map集合
+     *
      * @param formItemVO
      * @return
      */
-    default Object getFormMapValue(FormItemVO formItemVO){
+    default Object getFormMapValue(FormItemVO formItemVO) {
         return formItemVO.getProps().getValue();
     }
 }

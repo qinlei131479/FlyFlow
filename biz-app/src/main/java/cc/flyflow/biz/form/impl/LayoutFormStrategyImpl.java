@@ -284,6 +284,31 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     }
 
     /**
+     * 任务列表：待办任务 我的发起等 显示表单列表
+     *
+     * @param formItemVO
+     * @param s
+     * @param formValueShowList
+     * @param permMap
+     * @return
+     */
+    @Override
+    public void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList, Map<String, String> permMap) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+
+        List<Map<String, Object>> mapList = JsonUtil.parseObject(s, new JsonUtil.TypeReference<List<Map<String, Object>>>() {
+        });
+        for (Map<String, Object> map : mapList) {
+            List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
+            for (FormItemVO itemVO : subItemList) {
+                FormStrategyFactory.getStrategy(itemVO.getType()).buildTaskListFormShow(itemVO,
+                       JsonUtil.toJSONString( map.get(itemVO.getId())),formValueShowList, permMap);
+            }
+        }
+
+    }
+
+    /**
      * 判断是否为空
      *
      * @param value

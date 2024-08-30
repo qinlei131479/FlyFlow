@@ -13,10 +13,8 @@ import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
@@ -30,7 +28,6 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
@@ -655,7 +652,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
                 if(CollUtil.isNotEmpty(taskAssign)){
                     String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-
                     UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
                     if (taskAssign.size() == 1) {
                         record.setTaskAssignShow(userDto1.getName());
@@ -674,7 +670,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findAny().orElse(null);
             if (process != null) {
                 List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), record.getNodeId(), paramMap);
-
                 record.setFormValueShowList(formValueShowList);
             }
 
@@ -1028,12 +1023,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Node node = processNodeDataService.getNode(flowId, nodeId).getData();
             SuperUserRootNode superUserRootNode= (SuperUserRootNode) node;
             Map<String, String> map =superUserRootNode.getFormPerms();
-
-
-            if (node.getType().intValue() != NodeTypeEnum.SIGN_CONTRACT.getValue()) {
-                formPermMap.putAll(map);
-
-            }
+            formPermMap.putAll(map);
         } else {
             for (FormItemVO formItemVO : formItemVOList) {
                 formPermMap.put(formItemVO.getId(), FlyFlowConstant.FormPermClass.READ);
@@ -1043,56 +1033,14 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<Dict> formValueShowList = new ArrayList<>();
 
-
-        buildFormValueShow(paramMap, formItemVOList, formPermMap, formValueShowList);
+        for (FormItemVO formItemVO : formItemVOList) {
+            FormStrategyFactory.getStrategy(formItemVO.getType()).buildTaskListFormShow(formItemVO,
+                    JsonUtil.toJSONString(paramMap.get(formItemVO.getId())),formValueShowList, formPermMap);
+        }
 
         List<Dict> list = formValueShowList.size() > 3 ? (formValueShowList.subList(0, 3)) : formValueShowList;
         return list;
     }
 
-
-    private static void buildFormValueShow(Map<String, Object> paramMap, List<FormItemVO> formItemVOList,
-                                           Map<String, String> formPermMap, List<Dict> formValueShowList) {
-        for (FormItemVO formItemVO : formItemVOList) {
-
-            String id = formItemVO.getId();
-            String formItemVOName = formItemVO.getName();
-
-            String perm = formPermMap.get(id);
-            if (StrUtil.isBlank(perm) || FlyFlowConstant.FormPermClass.HIDE.equals(perm)) {
-                continue;
-            }
-            Object o = paramMap.get(id);
-            if (o == null || StrUtil.isBlankIfStr(o)) {
-                formValueShowList.add(Dict.create().set("key", formItemVOName).set("label", ""));
-                continue;
-            }
-            //表单类型
-            String type = formItemVO.getType();
-
-            if (StrUtil.equalsAny(type,
-                    FormTypeEnum.LAYOUT.getValue()
-            )) {
-                Object formItemListSub = formItemVO.getProps().getValue();
-
-                List<Object> valueList = JsonUtil.toList(Object.class, o);
-                for (Object o1 : valueList) {
-                    buildFormValueShow(Convert.toMap(String.class, Object.class, o1), JsonUtil.toList(FormItemVO.class, formItemListSub), formPermMap, formValueShowList);
-
-                }
-            } else {
-                if (o == null || StrUtil.isBlankIfStr(o)) {
-                    formValueShowList.add(Dict.create().set("key", formItemVOName).set("label", ""));
-                    return;
-
-                }
-                String label = FormStrategyFactory.getStrategy(type).getProcessInstanceExcelShow(JsonUtil.toJSONString(o));
-                formValueShowList.add(Dict.create().set("key", formItemVOName).set("label", label));
-
-            }
-
-
-        }
-    }
 
 }

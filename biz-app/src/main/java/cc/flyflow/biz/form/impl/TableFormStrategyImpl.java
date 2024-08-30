@@ -8,6 +8,7 @@ import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
@@ -156,6 +157,47 @@ public class TableFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public String getProcessInstanceExcelShow(String s) {
         return null;
+    }
+
+    /**
+     * 任务列表：待办任务 我的发起等 显示表单列表
+     *
+     * @param formItemVO
+     * @param s
+     * @param formValueShowList
+     * @param permMap
+     * @return
+     */
+    @Override
+    public void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList, Map<String, String> permMap) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+
+        List<List<Map<String, Object>>> valueMapList = JsonUtil.parseObject(s,
+                new JsonUtil.TypeReference<List<List<Map<String, Object>>>>() {
+                });
+
+        List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                });
+
+        int y = 0;
+//只要有一个不为空 就是不为空
+        for (List<List<FormItemVO>> formItemVOS : formList) {
+
+            List<Map<String, Object>> mapList = valueMapList.get(y);
+
+            int x = 0;
+            for (List<FormItemVO> itemVO : formItemVOS) {
+                Map<String, Object> map = mapList.get(x);
+                for (FormItemVO vo : itemVO) {
+                    FormStrategyFactory.getStrategy(vo.getType()).buildTaskListFormShow(vo,
+                            JsonUtil.toJSONString(map.get(vo.getId())),formValueShowList, permMap);
+                }
+                x++;
+
+            }
+            y++;
+        }
     }
 
     /**
