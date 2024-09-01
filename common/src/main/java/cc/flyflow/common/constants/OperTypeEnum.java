@@ -11,6 +11,8 @@ public enum OperTypeEnum  implements IBaseEnum<String>{
     START( "开始","start"),
 
     PASS( "同意","pass"),
+    HANDLE( "办理","handle"),
+    CLAIM( "抢单","claim"),
     PASS_SIGN_CONTRACT( "签署合同","passSignContract"),
     REFUSE_SIGN_CONTRACT( "拒签合同","refuseSignContract"),
     RESOLVE( "同意","resolve"),

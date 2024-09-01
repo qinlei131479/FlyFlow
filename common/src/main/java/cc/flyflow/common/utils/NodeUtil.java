@@ -775,14 +775,14 @@ public class NodeUtil {
         Integer type = node.getType();
 
 
-        if (type == NodeTypeEnum.APPROVAL.getValue().intValue() || type == NodeTypeEnum.CLAIM.getValue().intValue()) {
+        if (type == NodeTypeEnum.APPROVAL.getValue().intValue() ||type == NodeTypeEnum.HANDLE.getValue().intValue() || type == NodeTypeEnum.CLAIM.getValue().intValue()) {
             List<Node> fromOtherNodeList = null;
             Integer assignedType = null;
-            if (node instanceof ApproveNode) {
-                ApproveNode approveNode = (ApproveNode) node;
+            if (node instanceof HandleNode) {
+                HandleNode handleNode = (HandleNode) node;
 
-                fromOtherNodeList = approveNode.getFromOtherNodeList();
-                assignedType = approveNode.getAssignedType();
+                fromOtherNodeList = handleNode.getFromOtherNodeList();
+                assignedType = handleNode.getAssignedType();
             }
 
             if (node instanceof ClaimNode) {

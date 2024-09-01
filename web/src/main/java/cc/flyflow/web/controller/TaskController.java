@@ -65,6 +65,29 @@ public class TaskController {
     }
 
     /**
+     * 办理任务
+     * @param completeParamDto
+     * @return
+     */
+    @PostMapping("handleTask")
+    public R handleTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.handleTask(completeParamDto);
+
+    }
+    /**
+     * 完成抢单任务
+     * @param completeParamDto
+     * @return
+     */
+    @PostMapping("completeClaimTask")
+    public R completeClaimTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.completeClaimTask(completeParamDto);
+
+    }
+
+    /**
      * 抢单
      * @param completeParamDto
      * @return

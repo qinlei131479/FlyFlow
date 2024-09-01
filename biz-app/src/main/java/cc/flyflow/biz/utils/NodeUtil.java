@@ -2,12 +2,12 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
+import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
@@ -105,60 +105,8 @@ public class NodeUtil {
     private static void handlerPerm(List<FormItemVO> formItemVOList, Map<String,
             String> formPerms, String defaultPerm) {
         for (FormItemVO formItemVO : formItemVOList) {
-            if (StrUtil.equals(FormTypeEnum.LAYOUT.getValue(), formItemVO.getType())) {
-                //如果是明细表单 循环挨个设置
-                Object oriForm = formItemVO.getProps().getOriForm();
-                List<FormItemVO> subFormItemVoList = JsonUtil.toList(FormItemVO.class, oriForm);
-                for (FormItemVO itemVO : subFormItemVoList) {
-                    formPerms.putIfAbsent(itemVO.getId(), defaultPerm);
-                }
-            }
-            formPerms.putIfAbsent(formItemVO.getId(), defaultPerm);
-
-
+            FormStrategyFactory.getStrategy(formItemVO.getType()).handleFormPermAtCreateNode(formItemVO,formPerms,defaultPerm);
         }
-    }
-
-    /**
-     * 处理用户任务节点的表单--如果没设置上 默认是只读
-     *
-     * @param node 跟节点
-     */
-    public static void handleApproveFormPerm(Node node, List<FormItemVO> formItemVOList) {
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
-            return;
-        }
-
-        Integer type = node.getType();
-        if (type.intValue() == NodeTypeEnum.APPROVAL.getValue()) {
-            //审批节点
-            //当前节点的权限
-
-            ApproveNode approveNode = (ApproveNode) node;
-
-            Map<String, String> formPerms = approveNode.getFormPerms();
-
-            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
-            approveNode.setFormPerms(formPerms);
-
-        }
-
-
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
-
-            GatewayNode gatewayNode = (GatewayNode) node;
-            //分支
-            List<Node> branchs = gatewayNode.getConditionNodes();
-            for (Node branch : branchs) {
-                branch.setParentId(node.getId());
-                Node children = branch.getChildNode();
-                handleApproveFormPerm(children, formItemVOList);
-            }
-
-        }
-
-        handleApproveFormPerm(node.getChildNode(), formItemVOList);
-
     }
 
     /**
@@ -365,6 +313,46 @@ public class NodeUtil {
         }
 
         handleApproveNode(node.getChildNode(),formItemVOList);
+
+    }
+    /**
+     * 处理办理任务节点
+     *
+     * @param node 跟节点
+     */
+    public static void handleHandleNode(Node node, List<FormItemVO> formItemVOList) {
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        Integer type = node.getType();
+        if (type.intValue() == NodeTypeEnum.HANDLE.getValue()) {
+
+            HandleNode handleNode = (HandleNode) node;
+
+            Map<String, String> formPerms = handleNode.getFormPerms();
+
+            //处理权限
+            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
+            handleNode.setFormPerms(formPerms);
+
+        }
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode = (GatewayNode) node;
+
+            //分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            for (Node branch : branchs) {
+                branch.setParentId(node.getId());
+                Node children = branch.getChildNode();
+                handleHandleNode(children,formItemVOList);
+            }
+
+        }
+
+        handleHandleNode(node.getChildNode(),formItemVOList);
 
     }
 

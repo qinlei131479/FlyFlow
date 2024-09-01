@@ -332,6 +332,9 @@ public class ReportServiceImpl implements IReportService {
         String flowId = MapUtil.getStr(param, "flowId");
 
         Process process = processService.getByFlowId(flowId);
+        if (process == null) {
+            return R.fail("流程已被删除");
+        }
 
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);

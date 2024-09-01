@@ -1,10 +1,5 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.bean.BeanPath;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
@@ -12,6 +7,11 @@ import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.bean.BeanPath;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -25,9 +25,8 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.APPROVE_ASSIGNEE;
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.*;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RESULT;
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID;
 
 /**
  * 流程取消了
@@ -114,6 +113,7 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
         redisTemplate.delete(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID,processInstanceId));
         //删除执行人
         redisTemplate.delete(StrUtil.format(APPROVE_ASSIGNEE,processInstanceId));
+        redisTemplate.delete(StrUtil.format(HANDLE_ASSIGNEE,processInstanceId));
     }
 
     @Override
