@@ -342,6 +342,19 @@ public class CoreHttpUtil {
 
 
     }
+    /**
+     * 退单任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R unclaimTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.unclaimTask(jsonObject);
+
+
+    }
 
     /**
      * 完成合同签署任务

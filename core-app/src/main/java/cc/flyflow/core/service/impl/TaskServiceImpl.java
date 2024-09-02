@@ -277,11 +277,35 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail("任务不存在");
         }
 
-
-//        taskService.setDueDate(taskParamDto.getTaskId(),DateUtil.offsetMillisecond(new Date(),20));
-
+        String assignee = task.getAssignee();
+        if (StrUtil.isNotBlank(assignee)) {
+            return R.fail("当前任务已被分配，无法抢单");
+        }
 
         taskService.claim(taskParamDto.getTaskId(), taskParamDto.getUserId());
+
+        return R.success();
+    }
+
+    /**
+     * 退单
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R unclaimTask(TaskParamDto taskParamDto) {
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+        String assignee = task.getAssignee();
+
+        taskService.unclaim(taskParamDto.getTaskId());
 
         return R.success();
     }
@@ -635,6 +659,11 @@ public class TaskServiceImpl implements ITaskService {
 
         MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
         if (loopCharacteristics.isSequential()) {
+
+            Task t = taskService.newTask();
+
+            t.setParentTaskId();
+
             return R.fail("串行多实例不支持加签");
         }
         //判断是否有人在处理了
