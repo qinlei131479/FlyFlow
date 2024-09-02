@@ -48,6 +48,13 @@ public interface ITaskService {
     R claimTask(TaskParamDto taskParamDto);
 
     /**
+     * 退单
+     * @param taskParamDto
+     * @return
+     */
+    R unclaimTask(TaskParamDto taskParamDto);
+
+    /**
      * 完成签署合同任务
      * @param taskParamDto
      * @return

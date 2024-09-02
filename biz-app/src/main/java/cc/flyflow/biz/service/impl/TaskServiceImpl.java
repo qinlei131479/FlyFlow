@@ -360,7 +360,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.CLAIM.getValue(), "完成抢单任务");
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.COMPLETE_CLAIM_TASK.getValue(), "完成抢单任务");
 
 
         return R.success();
@@ -375,8 +375,35 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R claimTask(TaskParamDto taskParamDto) {
-        taskParamDto.setUserId(UserUtil.getCurrentUserId());
+        String userId = UserUtil.getCurrentUserId();
+        taskParamDto.setUserId(userId);
+
+        String taskId = taskParamDto.getTaskId();
+        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
+        taskParamDto.setProcessInstanceId(taskResultDto.getProcessInstanceId());
+
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.CLAIM.getValue(), "抢单成功");
+
+
         return CoreHttpUtil.claimTask(taskParamDto);
+    }
+
+    /**
+     * 退单
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R unclaimTask(TaskParamDto taskParamDto) {
+        String userId = UserUtil.getCurrentUserId();
+        taskParamDto.setUserId(userId);
+
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.UN_CLAIM.getValue(), "退单成功");
+
+
+        return CoreHttpUtil.unclaimTask(taskParamDto);
     }
 
     /**

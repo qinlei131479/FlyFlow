@@ -230,7 +230,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        String descType = ApproveDescTypeEnum.CLAIM.getValue();
+        String descType = ApproveDescTypeEnum.COMPLETE_CLAIM.getValue();
         String commentId = null;
         if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
             Comment comment = saveUserCommentToTask(descType,
@@ -282,7 +282,11 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail("当前任务已被分配，无法抢单");
         }
 
-        taskService.claim(taskParamDto.getTaskId(), taskParamDto.getUserId());
+        String userId = taskParamDto.getUserId();
+
+        Comment comment = saveSysCommentToTask(ApproveDescTypeEnum.CLAIM.getValue(), StrUtil.format("抢单成功"
+        ), userId, task.getId(), task.getProcessInstanceId());
+        taskService.claim(taskParamDto.getTaskId(), userId);
 
         return R.success();
     }
@@ -304,6 +308,34 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         String assignee = task.getAssignee();
+        if(StrUtil.equals(assignee,taskParamDto.getUserId())){
+            //不是同一个人
+            return R.fail("您无权限退单");
+        }
+
+
+        String descType = ApproveDescTypeEnum.UN_CLAIM.getValue();
+        String commentId = null;
+        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
+            Comment comment = saveUserCommentToTask(descType,
+                    taskParamDto.getApproveDesc(),
+                    taskParamDto.getUserId(), "退单成功并添加了评论", task.getId(), task.getProcessInstanceId());
+            commentId = comment.getId();
+        } else {
+            Comment comment = saveSysCommentToTask(descType, "退单成功", taskParamDto.getUserId(), task.getId(),
+                    task.getProcessInstanceId());
+            commentId = comment.getId();
+
+        }
+        //保存图片和文件
+        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
+        //保存签名图片
+        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
+            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
+                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
+                    , commentId, taskParamDto.getSignUrl());
+        }
+
 
         taskService.unclaim(taskParamDto.getTaskId());
 
