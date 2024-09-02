@@ -41,10 +41,10 @@ import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeNodeConfig;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -64,15 +64,14 @@ public class FormServiceImpl implements IFormService {
     private IProcessService processService;
 
     @Resource
-    private IParamDataService nodeDataService;
+    private IParamDataService paramDataService;
 
     @Resource
     private IProcessInstanceFormValueChangeRecordService processInstanceFormValueChangeRecordService;
 
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
-    @Autowired
-    private RedisTemplate redisTemplate;
+
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -386,6 +385,13 @@ public class FormServiceImpl implements IFormService {
 
         }
 
+        //添加表单随机数 在完成任务的时候会校验是否一致 如果不一致 说明别人先提交了 需要重新刷新页面提交
+        String randomedString = RandomUtil.randomString(32);
+        set.put("randomId", randomedString);
+        if(StrUtil.isNotBlank(processInstanceId)) {
+            stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID, processInstanceId), randomedString,
+                    Duration.ofDays(1));
+        }
         return R.success(set);
     }
 
@@ -579,7 +585,7 @@ public class FormServiceImpl implements IFormService {
         String nodeId = processCopy.getNodeId();
 
 
-        String data = nodeDataService.getParamValue(flowId, nodeId, TenantUtil.get()).getData();
+        String data = paramDataService.getParamValue(flowId, nodeId, TenantUtil.get()).getData();
         Node node = JsonUtil.parseObject(data, Node.class);
 
         CopyNode copyNode = (CopyNode) node;
@@ -714,7 +720,7 @@ public class FormServiceImpl implements IFormService {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
 
-        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+        Node node = paramDataService.getNode(flowId, nodeId).getData();
         Map<String, String> formPerms = null;
 
         if (node instanceof RootNode) {
@@ -736,11 +742,17 @@ public class FormServiceImpl implements IFormService {
         // 数据表单集合
         Map<String,FormItemVO> dataFormMap= new HashMap<>();
         {
-            String s = stringRedisTemplate.opsForValue().get(StrUtil.format("PROCESSINSTANCE_FORM:{}", processInstanceId));
-            List<FormItemVO> formItemVOList = JsonUtil.parseArray(s, FormItemVO.class);
-            for (FormItemVO formItemVO : formItemVOList) {
-                FormStrategyFactory.getStrategy(formItemVO.getType()).putDataFormToMap(formItemVO,dataFormMap);
 
+            R<String> rs = paramDataService.getParamValue(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM,
+                    processInstanceId,
+                    TenantUtil.get());
+
+            if(rs.isOk()) {
+                List<FormItemVO> formItemVOList = JsonUtil.parseArray(rs.getData(), FormItemVO.class);
+                for (FormItemVO formItemVO : formItemVOList) {
+                    FormStrategyFactory.getStrategy(formItemVO.getType()).putDataFormToMap(formItemVO, dataFormMap);
+
+                }
             }
         }
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);

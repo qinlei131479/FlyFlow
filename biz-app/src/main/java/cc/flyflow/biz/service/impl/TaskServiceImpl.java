@@ -15,9 +15,9 @@ import cc.flyflow.biz.vo.ContractImgVo;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
 import cc.flyflow.biz.vo.cert.GenerateCertificateInfo;
 import cc.flyflow.common.constants.ApproveDescTypeEnum;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.OperTypeEnum;
-import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
@@ -38,10 +38,12 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.lock.annotation.Lock4j;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.DefaultTypedTuple;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,7 +64,7 @@ public class TaskServiceImpl implements ITaskService {
     @Resource
     private IProcessInstanceNodeRecordService processInstanceNodeRecordService;
     @Resource
-    private IParamDataService nodeDataService;
+    private IParamDataService paramDataService;
     @Resource
     private IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService;
     @Resource
@@ -71,6 +73,8 @@ public class TaskServiceImpl implements ITaskService {
     private IProcessInstanceAssignUserRecordService processInstanceAssignUserRecordService;
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
 
     @Resource
@@ -117,13 +121,15 @@ public class TaskServiceImpl implements ITaskService {
 
     /**
      * 完成任务
-     *
+     * 加锁是为了防止同时提交任务
      * @param taskParamDto
      * @return
      */
     @Transactional
+    @Lock4j(keys = {"#taskParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
     @Override
     public R completeTask(TaskParamDto taskParamDto) {
+
         String userId = UserUtil.getCurrentUserId();
         taskParamDto.setUserId(String.valueOf(userId));
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
@@ -136,18 +142,31 @@ public class TaskServiceImpl implements ITaskService {
         }
         TaskResultDto taskResultDto = re.getData();
 
+
+
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
-        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+        String processInstanceId = taskResultDto.getProcessInstanceId();
+        Node node = paramDataService.getNode(flowId, nodeId).getData();
         if (node != null) {
             Integer type = node.getType();
             if (type != NodeTypeEnum.APPROVAL.getValue().intValue() && type != NodeTypeEnum.ROOT.getValue().intValue()) {
                 return R.fail("非审批节点，禁止提交");
             }
         }
+        //判断是否是最新的详情
+        {
+
+            String s = stringRedisTemplate.opsForValue().get(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID
+                    , processInstanceId));
+            if(StrUtil.isNotBlank(s)&&!StrUtil.equals(s,taskParamDto.getRandomId())){
+                return R.fail("当前流程已变化，请刷新页面重新提交");
+            }
+
+        }
         Map<String, Object> paramMap = taskParamDto.getParamMap();
         if (taskParamDto.getApproveResult()) {
-            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(), userId);
+            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, processInstanceId, userId);
             if (!r.isOk()) {
                 return r;
             }
@@ -159,11 +178,23 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail(r.getMsg());
         }
 
+
+        //保存最新的表单配置
+        //保存表单数据
+        ParamDataDto paramDataDto = new ParamDataDto();
+        paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
+        paramDataDto.setParamKey(processInstanceId);
+        paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
+        paramDataDto.setTenantId(TenantUtil.get());
+
+        paramDataService.saveOrUpdateParamData(paramDataDto);
+
+
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (StrUtil.isNotBlank(mainDeptId)) {
             processInstanceRecordService.lambdaUpdate()
-                    .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
+                    .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                     .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
                     .isNull(ProcessInstanceRecord::getMainDeptId)
                     .update(new ProcessInstanceRecord());
@@ -240,6 +271,7 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskParamDto
      * @return
      */
+    @Lock4j(keys = {"#taskParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
     @Transactional
     @Override
     public R handleTask(TaskParamDto taskParamDto) {
@@ -257,7 +289,7 @@ public class TaskServiceImpl implements ITaskService {
 
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
-        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+        Node node = paramDataService.getNode(flowId, nodeId).getData();
         if (node != null) {
             Integer type = node.getType();
             if (type != NodeTypeEnum.HANDLE.getValue().intValue()) {
@@ -281,6 +313,15 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail(r.getMsg());
         }
 
+        //保存最新的表单配置
+        //保存表单数据
+        ParamDataDto paramDataDto = new ParamDataDto();
+        paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
+        paramDataDto.setParamKey(taskResultDto.getProcessInstanceId());
+        paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
+        paramDataDto.setTenantId(TenantUtil.get());
+
+        paramDataService.saveOrUpdateParamData(paramDataDto);
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (StrUtil.isNotBlank(mainDeptId)) {
@@ -307,6 +348,7 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskParamDto
      * @return
      */
+    @Lock4j(keys = {"#taskParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
     @Override
     public R completeClaimTask(TaskParamDto taskParamDto) {
         String userId = UserUtil.getCurrentUserId();
@@ -322,7 +364,7 @@ public class TaskServiceImpl implements ITaskService {
 
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
-        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+        Node node = paramDataService.getNode(flowId, nodeId).getData();
         if (node != null) {
             Integer type = node.getType();
             if (type != NodeTypeEnum.CLAIM.getValue().intValue()) {
@@ -345,6 +387,16 @@ public class TaskServiceImpl implements ITaskService {
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
+
+        //保存最新的表单配置
+        //保存表单数据
+        ParamDataDto paramDataDto = new ParamDataDto();
+        paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
+        paramDataDto.setParamKey(taskResultDto.getProcessInstanceId());
+        paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
+        paramDataDto.setTenantId(TenantUtil.get());
+
+        paramDataService.saveOrUpdateParamData(paramDataDto);
 
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
@@ -1022,7 +1074,7 @@ public class TaskServiceImpl implements ITaskService {
         String flowId = taskResultDto.getFlowId();
         String nodeId = taskResultDto.getNodeId();
 
-        Node node = nodeDataService.getNode(flowId, nodeId).getData();
+        Node node = paramDataService.getNode(flowId, nodeId).getData();
         Dict set = Dict.create()
                 .set("nodeType", node.getType())
                 .set("processInstanceId", taskResultDto.getProcessInstanceId())

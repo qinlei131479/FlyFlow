@@ -71,7 +71,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
 
-
+    @Resource
+    private IParamDataService paramDataService;
     @Resource
     private IProcessService processService;
     @Resource
@@ -217,10 +218,15 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         processInstanceOperRecordService.saveStartProcessRecord(userId, processInstanceId, processInstanceParamDto.getFlowId());
 
-        //保存表单数据
-        stringRedisTemplate.opsForValue().set(StrUtil.format("PROCESSINSTANCE_FORM:{}",processInstanceId),
-                JsonUtil.toJSONString(processInstanceParamDto.getFormList()));
 
+        //保存表单数据
+        ParamDataDto paramDataDto = new ParamDataDto();
+        paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
+        paramDataDto.setParamKey(processInstanceId);
+        paramDataDto.setData(JsonUtil.toJSONString(processInstanceParamDto.getFormList()));
+        paramDataDto.setTenantId(TenantUtil.get());
+
+        paramDataService.saveParamData(paramDataDto);
 
         return R.success(processInstanceId);
     }

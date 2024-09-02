@@ -13,6 +13,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -41,6 +42,40 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
     @Override
     public R saveParamData(ParamDataDto paramDataDto) {
 
+
+        ParamData paramData = BeanUtil.copyProperties(paramDataDto, ParamData.class);
+        paramData.setTenantId(TenantUtil.get());
+        this.save(paramData);
+
+
+        return R.success();
+    }
+
+    /**
+     * 保存或者更新数据 并清理缓存
+     *
+     * @param paramDataDto
+     * @return
+     */
+    @CacheEvict(key = "#paramDataDto.tenantId+':'+#paramDataDto.paramGroupKey+':'+#paramDataDto.paramKey",cacheNames = {
+            "PARAM_DATA_CACHE"})
+    @Override
+    public R saveOrUpdateParamData(ParamDataDto paramDataDto) {
+
+        String paramGroupKey = paramDataDto.getParamGroupKey();
+        String paramKey = paramDataDto.getParamKey();
+
+        ParamData dbData = this.lambdaQuery()
+                .eq(ParamData::getParamGroupKey, paramGroupKey)
+                .eq(ParamData::getParamKey, paramKey).one();
+        if(dbData!=null){
+            //存在了
+            //那就更新
+            dbData.setData(paramDataDto.getData());
+            this.updateById(dbData);
+            return R.success();
+
+        }
         ParamData paramData = BeanUtil.copyProperties(paramDataDto, ParamData.class);
         paramData.setTenantId(TenantUtil.get());
         this.save(paramData);
