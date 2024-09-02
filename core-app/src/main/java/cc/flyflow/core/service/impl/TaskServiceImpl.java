@@ -308,7 +308,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         String assignee = task.getAssignee();
-        if(StrUtil.equals(assignee,taskParamDto.getUserId())){
+        if(!StrUtil.equals(assignee,taskParamDto.getUserId())){
             //不是同一个人
             return R.fail("您无权限退单");
         }

@@ -3,6 +3,7 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceAssignUserRecordMapper;
@@ -53,11 +54,14 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
         }
 
         //新增一条数据
-        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = BeanUtil.copyProperties(processInstanceAssignUserRecordParamDto, ProcessInstanceAssignUserRecord.class);
-        processInstanceAssignUserRecord.setStartTime(new Date());
-        processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue());
-        processInstanceAssignUserRecord.setTaskType("");
-        this.save(processInstanceAssignUserRecord);
+        //如果是抢单之后的退单 则没有用户id
+        if(StrUtil.isNotBlank(processInstanceAssignUserRecordParamDto.getUserId())) {
+            ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = BeanUtil.copyProperties(processInstanceAssignUserRecordParamDto, ProcessInstanceAssignUserRecord.class);
+            processInstanceAssignUserRecord.setStartTime(new Date());
+            processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue());
+            processInstanceAssignUserRecord.setTaskType("");
+            this.save(processInstanceAssignUserRecord);
+        }
 
 
         return R.success();
