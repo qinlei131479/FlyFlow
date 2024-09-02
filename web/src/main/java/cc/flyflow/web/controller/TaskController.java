@@ -100,6 +100,18 @@ public class TaskController {
     }
 
     /**
+     *  退单
+     * @param completeParamDto
+     * @return
+     */
+    @PostMapping("unclaimTask")
+    public R unclaimTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.unclaimTask(completeParamDto);
+
+    }
+
+    /**
      * 完成签署合同任务
      *
      * @param completeParamDto
