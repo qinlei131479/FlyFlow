@@ -660,10 +660,6 @@ public class TaskServiceImpl implements ITaskService {
         MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
         if (loopCharacteristics.isSequential()) {
 
-            Task t = taskService.newTask();
-
-            t.setParentTaskId();
-
             return R.fail("串行多实例不支持加签");
         }
         //判断是否有人在处理了
