@@ -292,7 +292,8 @@ public class ExpressionHandler {
 
     public boolean selectHandler(String key, Map<String, Object> execution, String param, String symbol) {
         List<SelectValue> paramObjList = JsonUtil.parseArray(EscapeUtil.unescape(param), SelectValue.class);
-        List<String> paramList = paramObjList.stream().map(w -> w.getKey()).collect(Collectors.toList());
+        List<String> paramList =paramObjList==null?new ArrayList<>():
+                paramObjList.stream().map(SelectValue::getKey).collect(Collectors.toList());
         Object value = execution.get(key);
 
 
@@ -311,7 +312,7 @@ public class ExpressionHandler {
             return false;
         }
         List<SelectValue> list = JsonUtil.toList(SelectValue.class, value);
-        return selectHandler(list.stream().map(w -> w.getKey()).collect(Collectors.toList()), paramList, symbol);
+        return selectHandler(list.stream().map(SelectValue::getKey).collect(Collectors.toList()), paramList, symbol);
     }
 
     public boolean selectHandler(Object value, List<String> paramList, String symbol) {
