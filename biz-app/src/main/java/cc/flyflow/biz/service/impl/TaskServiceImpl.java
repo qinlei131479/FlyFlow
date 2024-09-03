@@ -434,10 +434,14 @@ public class TaskServiceImpl implements ITaskService {
         TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
         taskParamDto.setProcessInstanceId(taskResultDto.getProcessInstanceId());
 
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.CLAIM.getValue(), "抢单成功");
 
 
-        return CoreHttpUtil.claimTask(taskParamDto);
+        R r = CoreHttpUtil.claimTask(taskParamDto);
+        if(r.isOk()){
+            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.CLAIM.getValue(), "抢单成功");
+
+        }
+        return r;
     }
 
     /**
@@ -452,10 +456,13 @@ public class TaskServiceImpl implements ITaskService {
         String userId = UserUtil.getCurrentUserId();
         taskParamDto.setUserId(userId);
 
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.UN_CLAIM.getValue(), "退单成功");
 
 
-        return CoreHttpUtil.unclaimTask(taskParamDto);
+        R r = CoreHttpUtil.unclaimTask(taskParamDto);
+        if(r.isOk()){
+            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.UN_CLAIM.getValue(), "退单成功");
+        }
+        return r;
     }
 
     /**
