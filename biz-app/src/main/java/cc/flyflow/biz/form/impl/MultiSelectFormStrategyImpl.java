@@ -1,14 +1,13 @@
 package cc.flyflow.biz.form.impl;
 
-import cc.flyflow.biz.utils.FormUtil;
-import cc.flyflow.common.utils.JsonUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.SelectValue;
+import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -203,7 +202,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
     public String getProcessInstanceExcelShow(String s) {
         List<SelectValue> list = JsonUtil.parseArray(s, SelectValue.class);
 
-        return list.stream().map(w->w.getValue()).collect(Collectors.joining(","));
+        return list.stream().map(SelectValue::getValue).collect(Collectors.joining(","));
 
     }
 
