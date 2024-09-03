@@ -61,6 +61,11 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
             processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue());
             processInstanceAssignUserRecord.setTaskType("");
             this.save(processInstanceAssignUserRecord);
+        }else{
+            //没有用户--说明退单了 删除该任务
+            this.lambdaUpdate().eq(ProcessInstanceAssignUserRecord::getTaskId,
+                    processInstanceAssignUserRecordParamDto.getTaskId())
+                    .remove();
         }
 
 

@@ -538,6 +538,21 @@ public class CoreHttpUtil {
     }
 
 
+    /**
+     * 根据执行id获取任务id的集合
+     * @param executionId
+     * @return
+     */
+    public static R<List<String>> queryTaskIdListByExecutionId(String executionId) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.queryTaskIdListByExecutionId(executionId);
+
+
+    }
+
+
+
 
     /**
      * 检查条件是否符合

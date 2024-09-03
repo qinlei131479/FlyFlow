@@ -134,6 +134,12 @@ public interface ITaskService {
     R queryTask(String taskId, String userId);
 
     /**
+     * 根据执行id查询所有的任务id
+     * @param executionId
+     * @return
+     */
+    R<List<String>> queryTaskIdListByExecutionId(String executionId);
+    /**
      * 查询任务评论
      *
      * @param paramDto
