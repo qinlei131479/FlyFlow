@@ -112,7 +112,7 @@ public abstract class AbstractTaskBaseService {
             }
         }
         Map<String, Object> paramMap = taskParamDto.getParamMap();
-        if (taskParamDto.getApproveResult()) {
+        {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
             R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(), userId);
