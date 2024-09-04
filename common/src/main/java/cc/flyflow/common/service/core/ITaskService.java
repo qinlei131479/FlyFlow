@@ -24,7 +24,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R handleTask(TaskParamDto taskParamDto);
+    R completeHandleTask(TaskParamDto taskParamDto);
 
     /**
      * 完成抢单任务

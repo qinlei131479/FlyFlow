@@ -65,14 +65,26 @@ public class TaskController {
     }
 
     /**
+     * 拒绝
+     * @param completeParamDto
+     * @return
+     */
+    @PostMapping("refuseTask")
+    public R refuseTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.refuseTask(completeParamDto);
+
+    }
+
+    /**
      * 办理任务
      * @param completeParamDto
      * @return
      */
-    @PostMapping("handleTask")
-    public R handleTask(@RequestBody TaskParamDto completeParamDto) {
+    @PostMapping("completeHandleTask")
+    public R completeHandleTask(@RequestBody TaskParamDto completeParamDto) {
 
-        return taskService.handleTask(completeParamDto);
+        return taskService.completeHandleTask(completeParamDto);
 
     }
     /**

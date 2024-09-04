@@ -3,9 +3,10 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.entity.Process;
-import cc.flyflow.biz.entity.*;
-import cc.flyflow.biz.form.FormStrategyFactory;
+import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
+import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
+import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.biz.entity.UserCert;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CertUtil;
 import cc.flyflow.biz.utils.CoreHttpUtil;
@@ -19,7 +20,6 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.OperTypeEnum;
 import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.UploadValue;
@@ -35,10 +35,8 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
-import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.lock.annotation.Lock4j;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.DefaultTypedTuple;
@@ -76,6 +74,13 @@ public class TaskServiceImpl implements ITaskService {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
+    @Resource
+    private AbstractTaskBaseService handleTaskServiceImpl;
+    @Resource
+    private AbstractTaskBaseService claimTaskServiceImpl;
+
+    @Resource
+    private AbstractTaskBaseService approveTaskServiceImpl;
 
     @Resource
     private RedisTemplate redisTemplate;
@@ -126,12 +131,28 @@ public class TaskServiceImpl implements ITaskService {
      * @return
      */
     @Transactional
-    @Lock4j(keys = {"#taskParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
     @Override
     public R completeTask(TaskParamDto taskParamDto) {
+        taskParamDto.setApproveResult(true);
+
+        return approveTaskServiceImpl.completeTask(taskParamDto);
+
+
+    }
+
+
+    /**
+     * 拒绝任务
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R refuseTask(TaskParamDto taskParamDto) {
 
         String userId = UserUtil.getCurrentUserId();
         taskParamDto.setUserId(String.valueOf(userId));
+        taskParamDto.setApproveResult(false);
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
         taskParamDto.setUserName(userDto.getName());
 
@@ -154,114 +175,22 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail("非审批节点，禁止提交");
             }
         }
-        //判断是否是最新的详情 只针对审批通过的
-        if (taskParamDto.getApproveResult()) {
-            String s = stringRedisTemplate.opsForValue().get(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID
-                    , processInstanceId));
-            if(StrUtil.isNotBlank(s)&&!StrUtil.equals(s,taskParamDto.getRandomId())){
-                return R.fail("当前流程已变化，请刷新页面重新提交");
-            }
-        }
-        Map<String, Object> paramMap = taskParamDto.getParamMap();
-        if (taskParamDto.getApproveResult()) {
-            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, processInstanceId, userId);
-            if (!r.isOk()) {
-                return r;
-            }
 
-        }
+
         R r = CoreHttpUtil.completeTask(taskParamDto);
 
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
 
-
-        //保存最新的表单配置
-        //保存表单数据
-        ParamDataDto paramDataDto = new ParamDataDto();
-        paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
-        paramDataDto.setParamKey(processInstanceId);
-        paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
-        paramDataDto.setTenantId(TenantUtil.get());
-
-        paramDataService.saveOrUpdateParamData(paramDataDto);
-
-
-        //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
-        String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
-        if (StrUtil.isNotBlank(mainDeptId)) {
-            processInstanceRecordService.lambdaUpdate()
-                    .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
-                    .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
-                    .isNull(ProcessInstanceRecord::getMainDeptId)
-                    .update(new ProcessInstanceRecord());
-        }
-
-
-        if (taskParamDto.getApproveResult()) {
-            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.PASS.getValue(), "提交任务");
-        } else {
-            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE.getValue(), "提交任务");
+        {
+            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE.getValue(), "拒绝任务");
         }
 
 
         return R.success();
     }
 
-    /**
-     * 此处是用来对比变量 并存储到数据库里
-     * @param taskId
-     * @param flowId
-     * @param paramMap
-     * @param processInstanceId
-     * @param userId
-     * @return
-     */
-    private R diffVariables(String taskId, String flowId, Map<String, Object> paramMap,String processInstanceId,
-                            String userId) {
-        //审批通过的才判断变量是否修改了
-        //查询当前流程关联的表单
-        Process process = processService.getByFlowId(flowId);
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-        //查询流程里的变量
-        R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskId, null);
-        if (!variRe.isOk()) {
-            return R.fail(variRe.getMsg());
-        }
-        Map<String, Object> variablesData = variRe.getData();
-        //对比变量是否一致
-        //保存变化记录的变量集合
-        for (FormItemVO formItemVO : formItemVOList) {
-            Object newValue = paramMap.get(formItemVO.getId());
-            Object oldValue = variablesData.get(formItemVO.getId());
-            boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(oldValue,
-                    newValue
-            );
-
-            //一致的不管不处理
-            if (sameValue) {
-                continue;
-            }
-            //保存到流程中记录
-
-            ProcessInstanceFormValueChangeRecord entity = new ProcessInstanceFormValueChangeRecord();
-            entity.setFlowId(flowId);
-            entity.setFormName(formItemVO.getName());
-            entity.setFormId(formItemVO.getId());
-            entity.setFormType(formItemVO.getType());
-            entity.setProcessInstanceId(processInstanceId);
-            entity.setUserId(userId);
-            entity.setOldValue(JsonUtil.toJSONString(oldValue));
-            entity.setNewValue(JsonUtil.toJSONString(newValue));
-            entity.setTenantId(TenantUtil.get());
-
-
-            processInstanceFormValueChangeRecordService.save(entity);
-        }
-        return R.success();
-    }
 
     /**
      * 办理任务
@@ -269,75 +198,10 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskParamDto
      * @return
      */
-    @Lock4j(keys = {"#taskParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
     @Transactional
     @Override
-    public R handleTask(TaskParamDto taskParamDto) {
-
-        String userId = UserUtil.getCurrentUserId();
-        taskParamDto.setUserId(String.valueOf(userId));
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
-        taskParamDto.setUserName(userDto.getName());
-
-        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
-        if (!re.isOk()) {
-            return R.fail(re.getMsg());
-        }
-        TaskResultDto taskResultDto = re.getData();
-
-        String nodeId = taskResultDto.getNodeId();
-        String flowId = taskResultDto.getFlowId();
-        Node node = paramDataService.getNode(flowId, nodeId).getData();
-        if (node != null) {
-            Integer type = node.getType();
-            if (type != NodeTypeEnum.HANDLE.getValue().intValue()) {
-                return R.fail("非办理节点");
-            }
-        }
-        Map<String, Object> paramMap = taskParamDto.getParamMap();
-        if (taskParamDto.getApproveResult()) {
-            //审批通过的才判断变量是否修改了
-            //查询当前流程关联的表单
-            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(), userId);
-            if (!r.isOk()) {
-                return r;
-            }
-
-        }
-
-        R r = CoreHttpUtil.handleTask(taskParamDto);
-
-        if (!r.isOk()) {
-            return R.fail(r.getMsg());
-        }
-
-        //保存最新的表单配置
-        //保存表单数据
-        ParamDataDto paramDataDto = new ParamDataDto();
-        paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
-        paramDataDto.setParamKey(taskResultDto.getProcessInstanceId());
-        paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
-        paramDataDto.setTenantId(TenantUtil.get());
-
-        paramDataService.saveOrUpdateParamData(paramDataDto);
-        //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
-        String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
-        if (StrUtil.isNotBlank(mainDeptId)) {
-
-
-            processInstanceRecordService.lambdaUpdate()
-                    .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                    .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
-                    .isNull(ProcessInstanceRecord::getMainDeptId)
-                    .update(new ProcessInstanceRecord());
-
-        }
-
-
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.HANDLE.getValue(), "办理任务");
-
-
-        return R.success();
+    public R completeHandleTask(TaskParamDto taskParamDto) {
+       return  handleTaskServiceImpl.completeTask(taskParamDto);
     }
 
     /**
@@ -346,74 +210,10 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskParamDto
      * @return
      */
-    @Lock4j(keys = {"#taskParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
     @Override
     public R completeClaimTask(TaskParamDto taskParamDto) {
-        String userId = UserUtil.getCurrentUserId();
-        taskParamDto.setUserId(String.valueOf(userId));
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
-        taskParamDto.setUserName(userDto.getName());
+        return claimTaskServiceImpl.completeTask(taskParamDto);
 
-        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
-        if (!re.isOk()) {
-            return R.fail(re.getMsg());
-        }
-        TaskResultDto taskResultDto = re.getData();
-
-        String nodeId = taskResultDto.getNodeId();
-        String flowId = taskResultDto.getFlowId();
-        Node node = paramDataService.getNode(flowId, nodeId).getData();
-        if (node != null) {
-            Integer type = node.getType();
-            if (type != NodeTypeEnum.CLAIM.getValue().intValue()) {
-                return R.fail("非抢单节点");
-            }
-        }
-        Map<String, Object> paramMap = taskParamDto.getParamMap();
-        if (taskParamDto.getApproveResult()) {
-            //审批通过的才判断变量是否修改了
-            //查询当前流程关联的表单
-            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(), userId);
-            if (!r.isOk()) {
-                return r;
-            }
-
-        }
-
-        R r = CoreHttpUtil.completeClaimTask(taskParamDto);
-
-        if (!r.isOk()) {
-            return R.fail(r.getMsg());
-        }
-
-        //保存最新的表单配置
-        //保存表单数据
-        ParamDataDto paramDataDto = new ParamDataDto();
-        paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
-        paramDataDto.setParamKey(taskResultDto.getProcessInstanceId());
-        paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
-        paramDataDto.setTenantId(TenantUtil.get());
-
-        paramDataService.saveOrUpdateParamData(paramDataDto);
-
-        //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
-        String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
-        if (StrUtil.isNotBlank(mainDeptId)) {
-
-
-            processInstanceRecordService.lambdaUpdate()
-                    .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                    .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
-                    .isNull(ProcessInstanceRecord::getMainDeptId)
-                    .update(new ProcessInstanceRecord());
-
-        }
-
-
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.COMPLETE_CLAIM_TASK.getValue(), "完成抢单任务");
-
-
-        return R.success();
     }
 
     /**

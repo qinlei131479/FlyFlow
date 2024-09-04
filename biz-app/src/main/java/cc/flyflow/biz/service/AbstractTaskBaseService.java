@@ -1,0 +1,217 @@
+package cc.flyflow.biz.service;
+
+import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.entity.Process;
+import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
+import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.biz.form.FormStrategyFactory;
+import cc.flyflow.biz.utils.CoreHttpUtil;
+import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.dto.ParamDataDto;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.TaskParamDto;
+import cc.flyflow.common.dto.TaskResultDto;
+import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.lock.annotation.Lock4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author zhj
+ * @version 1.0
+ * @description: TODO
+ * @date 2024/9/4 15:14
+ */
+@Component
+public abstract class AbstractTaskBaseService {
+
+    @Resource
+    private IProcessInstanceFormValueChangeRecordService processInstanceFormValueChangeRecordService;
+    @Resource
+    private IProcessService processService;
+    @Resource
+    private IParamDataService paramDataService;
+    @Resource
+    private IProcessInstanceRecordService processInstanceRecordService;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
+
+
+
+    /**
+     * 检查节点是否正确
+     * @param nodeType
+     * @return
+     */
+    protected abstract R checkNodeRight(int nodeType);
+
+    /**
+     * 发送请求
+     * @param taskParamDto
+     * @return
+     */
+    protected  abstract R sendRequest(TaskParamDto taskParamDto);
+
+    /**
+     * 记录操作日志
+     * @param taskParamDto
+     * @param userId
+     * @return
+     */
+    protected  abstract R writeOperRecord(TaskParamDto taskParamDto,String userId);
+
+    /**
+     * 完成任务
+     * @param taskParamDto
+     * @return
+     */
+    @Lock4j(keys = {"#taskParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
+    @Transactional
+    public R completeTask(TaskParamDto taskParamDto) {
+        String userId = UserUtil.getCurrentUserId();
+        taskParamDto.setUserId(String.valueOf(userId));
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
+        taskParamDto.setUserName(userDto.getName());
+
+        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
+        if (!re.isOk()) {
+            return R.fail(re.getMsg());
+        }
+        TaskResultDto taskResultDto = re.getData();
+
+        String nodeId = taskResultDto.getNodeId();
+        String flowId = taskResultDto.getFlowId();
+        Node node = paramDataService.getNode(flowId, nodeId).getData();
+        if (node != null) {
+            Integer type = node.getType();
+            R r = checkNodeRight(type);
+            if(!r.isOk()){
+                return r;
+            }
+        }
+        //判断是否是最新的详情 只针对审批通过的
+        {
+            String s = stringRedisTemplate.opsForValue().get(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID
+                    , taskResultDto.getProcessInstanceId()));
+            if(StrUtil.isNotBlank(s)&&!StrUtil.equals(s,taskParamDto.getRandomId())){
+                return R.fail("当前流程已变化，请刷新页面重新提交");
+            }
+        }
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
+        if (taskParamDto.getApproveResult()) {
+            //审批通过的才判断变量是否修改了
+            //查询当前流程关联的表单
+            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(), userId);
+            if (!r.isOk()) {
+                return r;
+            }
+
+        }
+
+        R r = sendRequest(taskParamDto);
+
+        if (!r.isOk()) {
+            return R.fail(r.getMsg());
+        }
+
+        //保存最新的表单配置
+        //保存表单数据
+        if(CollUtil.isNotEmpty(taskParamDto.getFormList())) {
+            ParamDataDto paramDataDto = new ParamDataDto();
+            paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
+            paramDataDto.setParamKey(taskResultDto.getProcessInstanceId());
+            paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
+            paramDataDto.setTenantId(TenantUtil.get());
+
+            paramDataService.saveOrUpdateParamData(paramDataDto);
+        }
+        //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
+        String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+        if (StrUtil.isNotBlank(mainDeptId)) {
+            processInstanceRecordService.lambdaUpdate()
+                    .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
+                    .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
+                    .isNull(ProcessInstanceRecord::getMainDeptId)
+                    .update(new ProcessInstanceRecord());
+
+        }
+
+
+        //记录操作日志
+        writeOperRecord(taskParamDto,userId);
+
+
+
+        return R.success();
+    }
+
+
+    /**
+     * 此处是用来对比变量 并存储到数据库里
+     * @param taskId
+     * @param flowId
+     * @param paramMap
+     * @param processInstanceId
+     * @param userId
+     * @return
+     */
+    private R diffVariables(String taskId, String flowId, Map<String, Object> paramMap,String processInstanceId,
+                            String userId) {
+        //审批通过的才判断变量是否修改了
+        //查询当前流程关联的表单
+        Process process = processService.getByFlowId(flowId);
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        //查询流程里的变量
+        R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskId, null);
+        if (!variRe.isOk()) {
+            return R.fail(variRe.getMsg());
+        }
+        Map<String, Object> variablesData = variRe.getData();
+        //对比变量是否一致
+        //保存变化记录的变量集合
+        for (FormItemVO formItemVO : formItemVOList) {
+            Object newValue = paramMap.get(formItemVO.getId());
+            Object oldValue = variablesData.get(formItemVO.getId());
+            boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(oldValue,
+                    newValue
+            );
+
+            //一致的不管不处理
+            if (sameValue) {
+                continue;
+            }
+            //保存到流程中记录
+
+            ProcessInstanceFormValueChangeRecord entity = new ProcessInstanceFormValueChangeRecord();
+            entity.setFlowId(flowId);
+            entity.setFormName(formItemVO.getName());
+            entity.setFormId(formItemVO.getId());
+            entity.setFormType(formItemVO.getType());
+            entity.setProcessInstanceId(processInstanceId);
+            entity.setUserId(userId);
+            entity.setOldValue(JsonUtil.toJSONString(oldValue));
+            entity.setNewValue(JsonUtil.toJSONString(newValue));
+            entity.setTenantId(TenantUtil.get());
+
+
+            processInstanceFormValueChangeRecordService.save(entity);
+        }
+        return R.success();
+    }
+
+}

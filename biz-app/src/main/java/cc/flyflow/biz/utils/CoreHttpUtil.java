@@ -308,10 +308,10 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R handleTask(TaskParamDto jsonObject) {
+    public static R completeHandleTask(TaskParamDto jsonObject) {
 
         ITaskService taskService = SpringUtil.getBean(ITaskService.class);
-        return taskService.handleTask(jsonObject);
+        return taskService.completeHandleTask(jsonObject);
 
 
     }
