@@ -126,7 +126,6 @@ public class ExpressionHandler {
     public boolean areaHandler(String key, String symbol, Object param, Object value) {
 
 
-        String unescape = EscapeUtil.unescape(param.toString());
 
 
         log.debug("表单值：key={} value={}", key, JsonUtil.toJSONString(value));
@@ -141,6 +140,7 @@ public class ExpressionHandler {
             return value != null && !StrUtil.isBlankIfStr(value) && Convert.toMap(Object.class, Object.class, value).size() > 0;
 
         }
+        String unescape = EscapeUtil.unescape(param.toString());
 
 
         //表单值为空
