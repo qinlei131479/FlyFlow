@@ -3,8 +3,10 @@ package cc.flyflow.biz.strategy.node;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.NodeFormatUserVoStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
+import cc.flyflow.biz.entity.ProcessInstanceExecution;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
+import cc.flyflow.biz.service.IProcessInstanceExecutionService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
@@ -68,8 +70,8 @@ public interface NodeStrategy {
      * @param flowId
      * @param tenantId
      */
-    default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList, Map<String,
-            Object> paramMap,
+    default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList,
+                                Map<String, Object> paramMap,
                                 String processInstanceId, int type, List<NodeFormatUserVo> nodeFormatUserVoList,
                                 String flowId, String tenantId) {
 
@@ -91,16 +93,38 @@ public interface NodeStrategy {
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
             //抢单节点 可能没有数据
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
-            dbAssignUserNum= processInstanceAssignUserRecordList.stream()
-                    .filter(w-> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                    .filter(w->StrUtil.equals(w.getParentExecutionId(),node.getExecutionId()))
+            dbAssignUserNum = processInstanceAssignUserRecordList.stream()
+                    .filter(w -> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
+                    .filter(w -> StrUtil.equals(w.getParentExecutionId(), node.getExecutionId()))
                     .count();
         }
 
         // 用户列表
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
                 (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum > 0) {
+            //当前是抢单节点 有办理人了
             buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
+        } else if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
+                (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum == 0) {
+            //当前是抢单节点 没有办理人
+            buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId);
+            //先查询出子级的执行id
+            IProcessInstanceExecutionService processInstanceExecutionService = SpringUtil.getBean(IProcessInstanceExecutionService.class);
+            List<ProcessInstanceExecution> list = processInstanceExecutionService.lambdaQuery().eq(ProcessInstanceExecution::getParentIdExecutionId,
+                    node.getExecutionId()).list();
+            Set<String> collect = list.stream().map(ProcessInstanceExecution::getExecutionId).collect(Collectors.toSet());
+            List<String> taskIdList =new ArrayList<>();
+            for (String s : collect) {
+                //根据执行id去查询任务id
+                List<String> tempList = CoreHttpUtil.queryTaskIdListByExecutionId(s).getData();
+                if(CollUtil.isNotEmpty(tempList)){
+                    taskIdList.addAll(tempList);
+                }
+            }
+            //构建评论信息
+            if(CollUtil.isNotEmpty(taskIdList)) {
+                buildUserDesc(nodeShowVo, CollUtil.newHashSet(taskIdList));
+            }
         } else if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
                 (type != NodeTypeEnum.CLAIM.getValue())) {
 
@@ -124,7 +148,7 @@ public interface NodeStrategy {
     //未执行的
     default void buildNoExecutionNodeInfo(Node node, Map<String, Object> paramMap, String processInstanceId,
                                           List<NodeFormatUserVo> nodeFormatUserVoList, String flowId, String tenantId) {
-        SuperUserNode superUserNode= (SuperUserNode) node;
+        SuperUserNode superUserNode = (SuperUserNode) node;
         ApprovalNodeAssignedTypeStrategy strategy =
                 ApprovalNodeAssignedTypeStrategyFactory.getStrategy(superUserNode.getAssignedType());
         if (strategy != null) {
@@ -139,7 +163,7 @@ public interface NodeStrategy {
                     nobody = handleNode.getNobody();
                 }
 
-                if (node instanceof SignContractNode ) {
+                if (node instanceof SignContractNode) {
                     SignContractNode signContractNode = (SignContractNode) node;
                     nobody = signContractNode.getNobody();
                 }
@@ -385,6 +409,7 @@ public interface NodeStrategy {
     }
 
     /**
+     * 针对的是已经在执行的 或者执行完成的节点
      * 构建审批评论内容
      *
      * @param node
@@ -401,8 +426,6 @@ public interface NodeStrategy {
         }
 
 
-
-
         List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
                 .filter(w -> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
@@ -412,50 +435,7 @@ public interface NodeStrategy {
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
             Set<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toSet());
 
-            List<ProcessFormatNodeApproveDescVo> descList = new ArrayList<>();
-
-            Map<String, List<SimpleApproveDescDto>> processInstanceApproveDesc = ThreadLocalBizUtil.getProcessInstanceApproveDesc();
-
-            for (String taskId : taskIdList) {
-
-                List<SimpleApproveDescDto> simpleApproveDescDtoList = processInstanceApproveDesc.get(taskId);
-
-                if (simpleApproveDescDtoList == null) {
-                    simpleApproveDescDtoList = new ArrayList<>();
-                }
-
-                for (SimpleApproveDescDto simpleApproveDescDto : simpleApproveDescDtoList) {
-                    NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId());
-                    ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
-                            .user(nodeFormatUserVo)
-                            .desc(simpleApproveDescDto.getMessage())
-                            .descType(simpleApproveDescDto.getType())
-                            .sys(simpleApproveDescDto.getSys())
-                            .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), ApproveDescTypeEnum.class))
-                            .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
-                            .date(simpleApproveDescDto.getDate())
-                            .approveImageList(simpleApproveDescDto.getApproveImageList())
-                            .approveFileList(simpleApproveDescDto.getApproveFileList())
-                            .signUrlList(simpleApproveDescDto.getSignUrlList())
-                            .build();
-
-                    descList.add(descVo);
-                }
-
-            }
-
-
-            CollUtil.sort(descList, new Comparator<ProcessFormatNodeApproveDescVo>() {
-                @Override
-                public int compare(ProcessFormatNodeApproveDescVo t0,
-                                   ProcessFormatNodeApproveDescVo t1) {
-                    long time0 = t0.getDate().getTime();
-                    long time1 = t1.getDate().getTime();
-                    return time0 > time1 ? 1 : -1;
-                }
-            });
-
-            nodeVo.setApproveDescList(descList);
+            buildUserDesc(nodeVo, taskIdList);
 
         }
 
@@ -498,6 +478,60 @@ public interface NodeStrategy {
 
             nodeFormatUserVoList.add(nodeFormatUserVo);
         }
+    }
+
+    /**
+     * 根据任务id渲染用户的评论
+     *
+     * @param nodeVo
+     * @param taskIdList
+     */
+    default void buildUserDesc(NodeShowVo nodeVo, Set<String> taskIdList) {
+
+        List<ProcessFormatNodeApproveDescVo> descList = new ArrayList<>();
+
+        Map<String, List<SimpleApproveDescDto>> processInstanceApproveDesc = ThreadLocalBizUtil.getProcessInstanceApproveDesc();
+
+        for (String taskId : taskIdList) {
+
+            List<SimpleApproveDescDto> simpleApproveDescDtoList = processInstanceApproveDesc.get(taskId);
+
+            if (simpleApproveDescDtoList == null) {
+                simpleApproveDescDtoList = new ArrayList<>();
+            }
+
+            for (SimpleApproveDescDto simpleApproveDescDto : simpleApproveDescDtoList) {
+                NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId());
+                ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
+                        .user(nodeFormatUserVo)
+                        .desc(simpleApproveDescDto.getMessage())
+                        .descType(simpleApproveDescDto.getType())
+                        .sys(simpleApproveDescDto.getSys())
+                        .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), ApproveDescTypeEnum.class))
+                        .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
+                        .date(simpleApproveDescDto.getDate())
+                        .approveImageList(simpleApproveDescDto.getApproveImageList())
+                        .approveFileList(simpleApproveDescDto.getApproveFileList())
+                        .signUrlList(simpleApproveDescDto.getSignUrlList())
+                        .build();
+
+                descList.add(descVo);
+            }
+
+        }
+
+
+        CollUtil.sort(descList, new Comparator<ProcessFormatNodeApproveDescVo>() {
+            @Override
+            public int compare(ProcessFormatNodeApproveDescVo t0,
+                               ProcessFormatNodeApproveDescVo t1) {
+                long time0 = t0.getDate().getTime();
+                long time1 = t1.getDate().getTime();
+                return time0 > time1 ? 1 : -1;
+            }
+        });
+
+        nodeVo.setApproveDescList(descList);
     }
 
     /**

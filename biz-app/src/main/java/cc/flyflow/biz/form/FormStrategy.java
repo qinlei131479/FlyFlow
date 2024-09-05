@@ -238,18 +238,7 @@ public interface FormStrategy {
     }
 
 
-    /**
-     * 处理选项
-     *
-     * @param formItemVO
-     * @param processParamMap
-     * @param flowId
-     * @param processInstanceId
-     */
-    default void handleSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
-                                     String processInstanceId) {
 
-    }
 
     /**
      * 处理发起表单 默认值是发起人相关的 或者发起时间
@@ -272,9 +261,6 @@ public interface FormStrategy {
     default void handleStartNodeForm(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId,
                                      String processInstanceId, Map<String, String> formPerms) {
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
-
-        //处理单选多选选项
-        FormStrategyFactory.getStrategy(formItemVO.getType()).handleSelectOptions(formItemVO, processParamMap, flowId, processInstanceId);
 
 
         if (CollUtil.isNotEmpty(processParamMap)) {
@@ -368,5 +354,14 @@ public interface FormStrategy {
      */
     default Object getFormMapValue(FormItemVO formItemVO) {
         return formItemVO.getProps().getValue();
+    }
+
+    /**
+     * 数据表单抽取到集合中 这是为了在动态表单中获取最新的配置
+     * @param formItemVO
+     * @param formItemVOMap
+     */
+    default void putDataFormToMap(FormItemVO formItemVO,Map<String,FormItemVO> formItemVOMap){
+        formItemVOMap.put(formItemVO.getId(),formItemVO);
     }
 }

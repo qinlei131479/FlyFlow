@@ -29,6 +29,7 @@ import org.flowable.engine.task.Attachment;
 import org.flowable.engine.task.Comment;
 import org.flowable.task.api.DelegationState;
 import org.flowable.task.api.Task;
+import org.flowable.task.api.TaskInfo;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.variable.api.history.HistoricVariableInstance;
@@ -143,7 +144,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R handleTask(TaskParamDto taskParamDto) {
+    public R completeHandleTask(TaskParamDto taskParamDto) {
 
 
         Task task =
@@ -308,7 +309,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         String assignee = task.getAssignee();
-        if(StrUtil.equals(assignee,taskParamDto.getUserId())){
+        if(!StrUtil.equals(assignee,taskParamDto.getUserId())){
             //不是同一个人
             return R.fail("您无权限退单");
         }
@@ -1137,6 +1138,20 @@ public class TaskServiceImpl implements ITaskService {
         taskResultDto.setFlowUniqueId(flowUniqueId);
 
         return R.success(taskResultDto);
+    }
+
+    /**
+     * 根据执行id查询所有的任务id
+     *
+     * @param executionId
+     * @return
+     */
+    @Override
+    public R<List<String>> queryTaskIdListByExecutionId(String executionId) {
+        TaskQuery taskQuery = taskService.createTaskQuery();
+        List<Task> taskList = taskQuery.executionId(executionId).list();
+        List<String> collect = taskList.stream().map(TaskInfo::getId).collect(Collectors.toList());
+        return R.success(collect);
     }
 
     /**

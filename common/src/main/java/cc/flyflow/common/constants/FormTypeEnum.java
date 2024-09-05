@@ -40,7 +40,7 @@ public enum FormTypeEnum implements IBaseEnum<String>{
     SINGLE_SELECT("SingleSelect","单选",new ArrayList<>()),
     MULTI_SELECT("MultiSelect","多选",new ArrayList<>()),
     CASCADE("Cascade","级联",new ArrayList<>()),
-    REMOTE_CASCADE("RemoteCascade","级联-远程",new ArrayList<>()),
+    ASYNC_CASCADE("AsyncCascade","级联-远程",new ArrayList<>()),
     SELECT_DEPT("SelectDept","单部门",new ArrayList<>()),
     SELECT_USER("SelectUser","单用户",new ArrayList<>()),
     SELECT_MULTI_DEPT("SelectMultiDept","多部门",new ArrayList<>()),

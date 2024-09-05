@@ -1,7 +1,6 @@
 package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
-import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.CascadeFormValue;
@@ -9,6 +8,7 @@ import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -17,11 +17,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Component
-public class RemoteCascadeFormStrategyImpl implements InitializingBean, FormStrategy {
+public class AsyncCascadeFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.REMOTE_CASCADE.getValue());
+        afterPropertiesSet(FormTypeEnum.ASYNC_CASCADE.getValue());
     }
 
     /**
@@ -51,6 +52,7 @@ public class RemoteCascadeFormStrategyImpl implements InitializingBean, FormStra
         CascadeFormValue areaFormValue2 = JsonUtil.parseObject(jsonString2, CascadeFormValue.class);
 
         return StrUtil.equals(areaFormValue1.getKey(),areaFormValue2.getKey());
+
     }
 
     /**
@@ -213,21 +215,10 @@ public class RemoteCascadeFormStrategyImpl implements InitializingBean, FormStra
         if(value==null){
             return true;
         }
+        log.info("异步级联数据:{}",JsonUtil.toJSONString(value));
         CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
         return CollUtil.isEmpty(areaFormValue.getValue());
     }
 
-    /**
-     * 处理选项
-     *
-     * @param formItemVO
-     * @param processParamMap
-     * @param flowId
-     * @param processInstanceId
-     */
-    @Override
-    public void handleSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId, String processInstanceId) {
-        FormUtil.handSelectOptions(formItemVO, processParamMap, flowId, processInstanceId);
 
-    }
 }

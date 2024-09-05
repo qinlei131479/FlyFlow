@@ -308,10 +308,10 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R handleTask(TaskParamDto jsonObject) {
+    public static R completeHandleTask(TaskParamDto jsonObject) {
 
         ITaskService taskService = SpringUtil.getBean(ITaskService.class);
-        return taskService.handleTask(jsonObject);
+        return taskService.completeHandleTask(jsonObject);
 
 
     }
@@ -536,6 +536,21 @@ public class CoreHttpUtil {
 
 
     }
+
+
+    /**
+     * 根据执行id获取任务id的集合
+     * @param executionId
+     * @return
+     */
+    public static R<List<String>> queryTaskIdListByExecutionId(String executionId) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.queryTaskIdListByExecutionId(executionId);
+
+
+    }
+
 
 
 

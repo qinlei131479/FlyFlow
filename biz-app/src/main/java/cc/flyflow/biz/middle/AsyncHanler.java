@@ -8,6 +8,7 @@ import cc.flyflow.biz.strategy.message.MessageStrategy;
 import cc.flyflow.biz.strategy.message.MessageStrategyFactory;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -50,6 +51,9 @@ public class AsyncHanler {
 
         //收件人
         String userId = messageDto.getUserId();
+        if(StrUtil.isBlank(userId)){
+            return;
+        }
         UserDto receiverUserDto = ApiStrategyFactory.getStrategy().getUser(userId, tenantId);
 
 

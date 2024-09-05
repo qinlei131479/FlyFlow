@@ -44,6 +44,7 @@ import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,13 +71,17 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
 
-
+    @Resource
+    private IParamDataService paramDataService;
     @Resource
     private IProcessService processService;
     @Resource
     private IProcessInstanceNodeRecordService processNodeRecordService;
     @Resource
     private RedisTemplate redisTemplate;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
     @Resource
     @Lazy
@@ -208,13 +213,22 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
-        String data = r.getData();
+        String processInstanceId = r.getData();
 
 
-        processInstanceOperRecordService.saveStartProcessRecord(userId, data, processInstanceParamDto.getFlowId());
+        processInstanceOperRecordService.saveStartProcessRecord(userId, processInstanceId, processInstanceParamDto.getFlowId());
 
 
-        return R.success(data);
+        //保存表单数据
+        ParamDataDto paramDataDto = new ParamDataDto();
+        paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
+        paramDataDto.setParamKey(processInstanceId);
+        paramDataDto.setData(JsonUtil.toJSONString(processInstanceParamDto.getFormList()));
+        paramDataDto.setTenantId(TenantUtil.get());
+
+        paramDataService.saveParamData(paramDataDto);
+
+        return R.success(processInstanceId);
     }
 
 
@@ -1092,8 +1106,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             formItemVO.setPerm(FlyFlowConstant.FormPermClass.EDIT);
 
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
-            //处理选项
-            strategy.handleSelectOptions(formItemVO, paramMap, flowId, processInstanceId);
+
             //处理表单值
             strategy.handFormValue(formItemVO, paramMap);
 

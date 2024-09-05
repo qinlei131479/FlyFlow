@@ -1,0 +1,62 @@
+package cc.flyflow.biz.service.impl.task;
+
+import cc.flyflow.biz.service.AbstractTaskBaseService;
+import cc.flyflow.biz.service.IProcessInstanceOperRecordService;
+import cc.flyflow.biz.utils.CoreHttpUtil;
+import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.OperTypeEnum;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.TaskParamDto;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+
+/**
+ * @author zhj
+ * @version 1.0
+ * @description: TODO
+ * @date 2024/9/4 15:14
+ */
+@Component("handleTaskServiceImpl")
+public class HandleTaskServiceImpl extends AbstractTaskBaseService {
+    @Resource
+    private IProcessInstanceOperRecordService processInstanceOperRecordService;
+    /**
+     * 检查节点是否正确
+     *
+     * @param nodeType
+     * @return
+     */
+    @Override
+    protected R checkNodeRight(int nodeType) {
+        if(nodeType!= NodeTypeEnum.HANDLE.getValue()){
+            return R.fail("非办理节点");
+        }
+        return R.success();
+    }
+
+    /**
+     * 发送请求
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    protected R sendRequest(TaskParamDto taskParamDto) {
+        return CoreHttpUtil.completeHandleTask(taskParamDto);
+    }
+
+    /**
+     * 记录操作日志
+     *
+     * @param taskParamDto
+     * @param userId
+     * @return
+     */
+    @Override
+    protected R writeOperRecord(TaskParamDto taskParamDto, String userId) {
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.HANDLE.getValue(), "完成办理任务");
+
+        return R.success();
+    }
+}

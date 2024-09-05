@@ -24,7 +24,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R handleTask(TaskParamDto taskParamDto);
+    R completeHandleTask(TaskParamDto taskParamDto);
 
     /**
      * 完成抢单任务
@@ -133,6 +133,12 @@ public interface ITaskService {
      */
     R queryTask(String taskId, String userId);
 
+    /**
+     * 根据执行id查询所有的任务id
+     * @param executionId
+     * @return
+     */
+    R<List<String>> queryTaskIdListByExecutionId(String executionId);
     /**
      * 查询任务评论
      *

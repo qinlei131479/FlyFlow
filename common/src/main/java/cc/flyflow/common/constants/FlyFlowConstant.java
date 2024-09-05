@@ -252,6 +252,11 @@ public class FlyFlowConstant {
      */
     public static class VariableKey {
 
+        //流程实例关联的最新的表单
+        public static final String PROCESSINSTANCE_FORM="PROCESS_INSTANCE_FORM";
+        //流程实例下的任务随机id
+        public static final String PROCESSINSTANCE_TASK_RANDOM_ID="PROCESS_INSTANCE_TASK_RANDOM_ID:{}";
+
         //是否是异步子流程
         public static final String IS_ASYNC_SUB_PROCESS="isAsyncSubProcess_FlyFlow";
         //上级流程实例id

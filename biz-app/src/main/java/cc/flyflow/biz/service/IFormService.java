@@ -21,6 +21,13 @@ public interface IFormService {
     R selectOptions( FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo);
 
     /**
+     * 获取级联下拉选项
+     * @param formRemoteSelectOptionParamVo
+     * @return
+     */
+    R selectCascadeOptions( FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo);
+
+    /**
      * 获取表单数据
      *
      * @param taskDto

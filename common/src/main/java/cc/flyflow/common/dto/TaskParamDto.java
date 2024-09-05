@@ -1,6 +1,7 @@
 package cc.flyflow.common.dto;
 
 import cc.flyflow.common.constants.ValidGroup;
+import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.UploadValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -17,6 +18,11 @@ import java.util.Map;
 @Schema(description = "任务完成参数对象")
 @Data
 public class TaskParamDto {
+
+    /**
+     * 随机id 用来校验获取的详情是否是最新的
+     */
+    private String randomId;
 
     /**
      * 实例id
@@ -183,6 +189,12 @@ public class TaskParamDto {
      * true表示从驳回节点直接跳转回当前节点 否则依次处理
      */
     private Boolean jumpBack;
+
+    /**
+     * 表单列表
+     */
+    private List<FormItemVO> formList;
+
     /**
      * 签署合同签章图片信息
      */

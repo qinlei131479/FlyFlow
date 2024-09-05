@@ -1,14 +1,13 @@
 package cc.flyflow.biz.form.impl;
 
-import cc.flyflow.biz.utils.FormUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.CascadeFormValue;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -217,17 +216,4 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
         return CollUtil.isEmpty(areaFormValue.getValue());
     }
 
-    /**
-     * 处理选项
-     *
-     * @param formItemVO
-     * @param processParamMap
-     * @param flowId
-     * @param processInstanceId
-     */
-    @Override
-    public void handleSelectOptions(FormItemVO formItemVO, Map<String, Object> processParamMap, String flowId, String processInstanceId) {
-        FormUtil.handSelectOptions(formItemVO, processParamMap, flowId, processInstanceId);
-
-    }
 }

@@ -42,6 +42,14 @@ public class FormController {
         return formService.selectOptions(formRemoteSelectOptionParamVo);
     }
 
+
+    @Operation(summary = "获取级联下拉选项", description = "获取级联下拉选项")
+    @PostMapping("selectCascadeOptions")
+    public R selectCascadeOptions(@RequestBody FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
+
+        return formService.selectCascadeOptions(formRemoteSelectOptionParamVo);
+    }
+
     /**
      * 获取表单数据
      *

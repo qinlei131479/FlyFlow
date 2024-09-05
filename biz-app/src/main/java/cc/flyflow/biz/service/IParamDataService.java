@@ -25,6 +25,13 @@ public interface IParamDataService extends IService<ParamData> {
      */
     R saveParamData(ParamDataDto paramDataDto);
 
+    /**
+     * 保存或者更新数据 并清理缓存
+     * @param paramDataDto
+     * @return
+     */
+    R saveOrUpdateParamData(ParamDataDto paramDataDto);
+
     /***
      * 获取节点数据
      * @param paramGroupKey
@@ -33,6 +40,7 @@ public interface IParamDataService extends IService<ParamData> {
      * @return
      */
     R<String> getParamValue(String paramGroupKey, String paramKey,String tenantId);
+
 
     R<Node> getNode(String paramGroupKey, String paramKey);
 
