@@ -65,5 +65,9 @@ public class TaskOperDataResultVO {
 
     @Schema(description = "是否需求签字")
     private Boolean needSignature;
+    /**
+     * 是否需要填写审批意见
+     */
+    private Boolean needApproveDesc;
 
 }

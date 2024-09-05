@@ -302,6 +302,32 @@ public class CoreHttpUtil {
 
 
     }
+    /**
+     * 办理任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R handleTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.handleTask(jsonObject);
+
+
+    }
+    /**
+     * 完成抢单任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R completeClaimTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.completeClaimTask(jsonObject);
+
+
+    }
 
     /**
      * 抢单任务
@@ -313,6 +339,19 @@ public class CoreHttpUtil {
 
         ITaskService taskService = SpringUtil.getBean(ITaskService.class);
         return taskService.claimTask(jsonObject);
+
+
+    }
+    /**
+     * 退单任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R unclaimTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.unclaimTask(jsonObject);
 
 
     }

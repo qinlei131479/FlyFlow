@@ -27,11 +27,32 @@ public interface ITaskService {
     R completeTask(TaskParamDto taskParamDto);
 
     /**
+     * 办理任务
+     * @param taskParamDto
+     * @return
+     */
+    R handleTask(TaskParamDto taskParamDto);
+
+    /**
+     * 完成抢单任务
+     * @param taskParamDto
+     * @return
+     */
+    R completeClaimTask(TaskParamDto taskParamDto);
+
+    /**
      * 抢单
      * @param taskParamDto
      * @return
      */
     R claimTask(TaskParamDto taskParamDto);
+
+    /**
+     * 退单
+     * @param taskParamDto
+     * @return
+     */
+    R unclaimTask(TaskParamDto taskParamDto);
 
     /**
      * 完成签署合同任务

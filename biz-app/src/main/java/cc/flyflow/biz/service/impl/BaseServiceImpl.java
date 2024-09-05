@@ -510,7 +510,9 @@ public class BaseServiceImpl implements IBaseService {
         if (node instanceof ApproveNode) {
             ApproveNode approveNode = (ApproveNode) node;
             Boolean needSignature = approveNode.getNeedSignature();
+            Boolean needApproveDesc = approveNode.getNeedApproveDesc();
             taskOperDataResultVO.setNeedSignature(needSignature);
+            taskOperDataResultVO.setNeedApproveDesc(needApproveDesc);
         }
 
 

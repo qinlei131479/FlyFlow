@@ -25,9 +25,8 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.APPROVE_ASSIGNEE;
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.*;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RESULT;
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID;
 
 /**
  * 流程结束了
@@ -110,6 +109,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
         redisTemplate.delete(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID,processInstanceId));
         //删除执行人
         redisTemplate.delete(StrUtil.format(APPROVE_ASSIGNEE,processInstanceId));
+        redisTemplate.delete(StrUtil.format(HANDLE_ASSIGNEE,processInstanceId));
 
     }
 

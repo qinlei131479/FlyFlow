@@ -1,0 +1,50 @@
+package cc.flyflow.core.strategy.usernode.impl;
+
+import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.dto.flow.Nobody;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.HandleNode;
+import cc.flyflow.core.strategy.usernode.NodeStrategy;
+import lombok.extern.slf4j.Slf4j;
+import org.flowable.engine.delegate.DelegateExecution;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+@Component("coreHandleNodeStrategy")
+@Slf4j
+public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
+
+
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        afterPropertiesSet(NodeTypeEnum.HANDLE.getValue());
+    }
+
+    /**
+     * 返回执行人id列表
+     *
+     * @param execution
+     * @return
+     */
+    @Override
+    public List<String> resolveAssignee(DelegateExecution execution) {
+        return resolveCommonAssignee(execution);
+    }
+
+
+    /**
+     * 查询处理人为空的配置
+     *
+     * @param node 节点
+     * @return
+     */
+    @Override
+    public Nobody getNobody(Node node) {
+        HandleNode handleNode = (HandleNode) node;
+        return handleNode.getNobody();
+    }
+
+
+}

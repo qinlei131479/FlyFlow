@@ -19,8 +19,8 @@ import cc.flyflow.common.dto.SimpleApproveDescDto;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.flow.node.ClaimNode;
+import cc.flyflow.common.dto.flow.node.HandleNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
@@ -107,6 +107,9 @@ public interface NodeStrategy {
             if (type == NodeTypeEnum.APPROVAL.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
             }
+            if (type == NodeTypeEnum.HANDLE.getValue()) {
+                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
+            }
             if (type == NodeTypeEnum.SIGN_CONTRACT.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
                 buildSignContract(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
@@ -131,10 +134,11 @@ public interface NodeStrategy {
                 //没有处理人
                 //走审批人为空策略
                 Nobody nobody = null;
-                if (node instanceof ApproveNode) {
-                    ApproveNode approveNode = (ApproveNode) node;
-                    nobody = approveNode.getNobody();
+                if (node instanceof HandleNode) {
+                    HandleNode handleNode = (HandleNode) node;
+                    nobody = handleNode.getNobody();
                 }
+
                 if (node instanceof SignContractNode ) {
                     SignContractNode signContractNode = (SignContractNode) node;
                     nobody = signContractNode.getNobody();

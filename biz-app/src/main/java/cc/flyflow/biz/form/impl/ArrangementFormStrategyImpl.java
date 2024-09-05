@@ -8,6 +8,7 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
@@ -150,6 +151,44 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
     @Override
     public String getProcessInstanceExcelShow(String s) {
         return null;
+    }
+
+    /**
+     * 任务列表：待办任务 我的发起等 显示表单列表
+     *
+     * @param formItemVO
+     * @param s
+     * @param formValueShowList
+     * @param permMap
+     * @return
+     */
+    @Override
+    public void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList, Map<String, String> permMap) {
+        List<Map<String, Object>> valueMapList = JsonUtil.parseObject(s, new JsonUtil.TypeReference<List<Map<String,
+                Object>>>() {
+        });
+
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<FormItemVO>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+
+
+        int index = 0;
+//只要有一个不为空 就是不为空
+        for (List<FormItemVO> formItemVOS : formList) {
+
+            Map<String, Object> map = valueMapList.get(index);
+
+            for (FormItemVO itemVO : formItemVOS) {
+
+                FormStrategyFactory.getStrategy(itemVO.getType()).buildTaskListFormShow(itemVO,
+                        JsonUtil.toJSONString(map.get(itemVO.getId())),formValueShowList, permMap);
+
+
+            }
+            index++;
+        }
     }
 
     /**
@@ -374,6 +413,32 @@ public class ArrangementFormStrategyImpl implements InitializingBean, FormStrate
             }
         }
         formItemVOProps.setOriForm(list);
+    }
+
+    /**
+     * 创建流程的时候 设置权限
+     *
+     * @param formItemVO
+     * @param formPerms
+     * @param defaultPerm
+     */
+    @Override
+    public void handleFormPermAtCreateNode(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+
+            for (List<FormItemVO> itemVO : list) {
+                for (FormItemVO vo : itemVO) {
+                    FormStrategyFactory.getStrategy(vo.getType()).handleFormPermAtCreateNode(vo,formPerms,
+                            defaultPerm);
+
+                }
+
+            }
+        formPerms.putIfAbsent(formItemVO.getId(), defaultPerm);
+
     }
 
     /**

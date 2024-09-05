@@ -88,17 +88,22 @@ public class FlowableUtils {
             } else {
                 {
                     HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(FlyFlowConstant.VariableKey.TASK_TYPE).singleResult();
-                    taskTypeObj = historicVariableInstance.getValue();
+                   if(historicVariableInstance!=null){
+                       taskTypeObj = historicVariableInstance.getValue();
+                   }
                 }
                 {
                     HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID).singleResult();
-                    flowUniqueIdObj = historicVariableInstance.getValue();
+                    if (historicVariableInstance != null) {
+                        flowUniqueIdObj = historicVariableInstance.getValue();
+                    }
                 }
             }
 
 
             String taskType = Convert.toStr(taskTypeObj);
-            log.info("用户：{} 流程实例：{} 任务类型：{}  节点：{}", userId, processInstanceId, taskType, historicActivityInstance.getActivityName());
+            log.info("用户：{} 流程实例：{} 任务类型：{} 任务id:{}  节点：{}", userId, processInstanceId, taskType,
+                  taskId,  historicActivityInstance.getActivityName());
             if (StrUtil.equals(taskType, TaskTypeEnum.PASS.getValue())) {
                 TaskDto taskDto = new TaskDto();
                 taskDto.setAssign(userId);

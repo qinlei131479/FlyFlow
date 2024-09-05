@@ -280,6 +280,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         cc.flyflow.biz.utils.NodeUtil.handleCopyNode(node, formItemVOList);
         cc.flyflow.biz.utils.NodeUtil.handleClaimNode(node,formItemVOList);
         cc.flyflow.biz.utils.NodeUtil.handleApproveNode(node,formItemVOList);
+        cc.flyflow.biz.utils.NodeUtil.handleHandleNode(node,formItemVOList);
         cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
 
 

@@ -126,7 +126,6 @@ public class ExpressionHandler {
     public boolean areaHandler(String key, String symbol, Object param, Object value) {
 
 
-        String unescape = EscapeUtil.unescape(param.toString());
 
 
         log.debug("表单值：key={} value={}", key, JsonUtil.toJSONString(value));
@@ -141,6 +140,7 @@ public class ExpressionHandler {
             return value != null && !StrUtil.isBlankIfStr(value) && Convert.toMap(Object.class, Object.class, value).size() > 0;
 
         }
+        String unescape = EscapeUtil.unescape(param.toString());
 
 
         //表单值为空
@@ -292,7 +292,8 @@ public class ExpressionHandler {
 
     public boolean selectHandler(String key, Map<String, Object> execution, String param, String symbol) {
         List<SelectValue> paramObjList = JsonUtil.parseArray(EscapeUtil.unescape(param), SelectValue.class);
-        List<String> paramList = paramObjList.stream().map(w -> w.getKey()).collect(Collectors.toList());
+        List<String> paramList =paramObjList==null?new ArrayList<>():
+                paramObjList.stream().map(SelectValue::getKey).collect(Collectors.toList());
         Object value = execution.get(key);
 
 
@@ -311,7 +312,7 @@ public class ExpressionHandler {
             return false;
         }
         List<SelectValue> list = JsonUtil.toList(SelectValue.class, value);
-        return selectHandler(list.stream().map(w -> w.getKey()).collect(Collectors.toList()), paramList, symbol);
+        return selectHandler(list.stream().map(SelectValue::getKey).collect(Collectors.toList()), paramList, symbol);
     }
 
     public boolean selectHandler(Object value, List<String> paramList, String symbol) {

@@ -3,6 +3,7 @@ package cc.flyflow.biz.form.impl;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
+import cn.hutool.core.lang.Dict;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -155,6 +156,20 @@ public class EmptyFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public String getProcessInstanceExcelShow(String s) {
         return s;
+    }
+
+    /**
+     * 任务列表：待办任务 我的发起等 显示表单列表
+     *
+     * @param formItemVO
+     * @param s
+     * @param formValueShowList
+     * @param permMap
+     * @return
+     */
+    @Override
+    public void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList, Map<String, String> permMap) {
+
     }
 
     /**

@@ -136,6 +136,131 @@ public class TaskServiceImpl implements ITaskService {
     }
 
     /**
+     * 办理任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R handleTask(TaskParamDto taskParamDto) {
+
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.HANDLE.getValue());
+        //保存变量
+        {
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_VARIABLES,
+                    taskParamDto.getParamMap());
+        }
+
+
+        String descType = ApproveDescTypeEnum.HANDLE.getValue();
+        String commentId = null;
+        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
+            Comment comment = saveUserCommentToTask(descType,
+                    taskParamDto.getApproveDesc(),
+                    taskParamDto.getUserId(), "办理任务并添加了评论", task.getId(), task.getProcessInstanceId());
+            commentId = comment.getId();
+        } else {
+            Comment comment = saveSysCommentToTask(descType, "办理任务", taskParamDto.getUserId(), task.getId(),
+                    task.getProcessInstanceId());
+            commentId = comment.getId();
+
+        }
+        //保存图片和文件
+        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
+        //保存签名图片
+        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
+            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
+                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
+                    , commentId, taskParamDto.getSignUrl());
+        }
+
+
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
+        taskService.complete(task.getId(), paramMap);
+
+
+        return R.success();
+    }
+
+    /**
+     * 完成抢单任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R completeClaimTask(TaskParamDto taskParamDto) {
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.CLAIM.getValue());
+        //保存变量
+        {
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_VARIABLES,
+                    taskParamDto.getParamMap());
+        }
+
+
+        String descType = ApproveDescTypeEnum.COMPLETE_CLAIM.getValue();
+        String commentId = null;
+        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
+            Comment comment = saveUserCommentToTask(descType,
+                    taskParamDto.getApproveDesc(),
+                    taskParamDto.getUserId(), "完成抢单任务并添加了评论", task.getId(), task.getProcessInstanceId());
+            commentId = comment.getId();
+        } else {
+            Comment comment = saveSysCommentToTask(descType, "完成抢单任务", taskParamDto.getUserId(), task.getId(),
+                    task.getProcessInstanceId());
+            commentId = comment.getId();
+
+        }
+        //保存图片和文件
+        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
+        //保存签名图片
+        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
+            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
+                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
+                    , commentId, taskParamDto.getSignUrl());
+        }
+
+
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
+        taskService.complete(task.getId(), paramMap);
+
+
+        return R.success();
+    }
+
+    /**
      * 抢单
      *
      * @param taskParamDto
@@ -152,11 +277,67 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail("任务不存在");
         }
 
+        String assignee = task.getAssignee();
+        if (StrUtil.isNotBlank(assignee)) {
+            return R.fail("当前任务已被分配，无法抢单");
+        }
 
-//        taskService.setDueDate(taskParamDto.getTaskId(),DateUtil.offsetMillisecond(new Date(),20));
+        String userId = taskParamDto.getUserId();
+
+        Comment comment = saveSysCommentToTask(ApproveDescTypeEnum.CLAIM.getValue(), StrUtil.format("抢单成功"
+        ), userId, task.getId(), task.getProcessInstanceId());
+        taskService.claim(taskParamDto.getTaskId(), userId);
+
+        return R.success();
+    }
+
+    /**
+     * 退单
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R unclaimTask(TaskParamDto taskParamDto) {
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+        String assignee = task.getAssignee();
+        if(StrUtil.equals(assignee,taskParamDto.getUserId())){
+            //不是同一个人
+            return R.fail("您无权限退单");
+        }
 
 
-        taskService.claim(taskParamDto.getTaskId(), taskParamDto.getUserId());
+        String descType = ApproveDescTypeEnum.UN_CLAIM.getValue();
+        String commentId = null;
+        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
+            Comment comment = saveUserCommentToTask(descType,
+                    taskParamDto.getApproveDesc(),
+                    taskParamDto.getUserId(), "退单成功并添加了评论", task.getId(), task.getProcessInstanceId());
+            commentId = comment.getId();
+        } else {
+            Comment comment = saveSysCommentToTask(descType, "退单成功", taskParamDto.getUserId(), task.getId(),
+                    task.getProcessInstanceId());
+            commentId = comment.getId();
+
+        }
+        //保存图片和文件
+        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
+        //保存签名图片
+        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
+            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
+                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
+                    , commentId, taskParamDto.getSignUrl());
+        }
+
+
+        taskService.unclaim(taskParamDto.getTaskId());
 
         return R.success();
     }
@@ -510,6 +691,7 @@ public class TaskServiceImpl implements ITaskService {
 
         MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
         if (loopCharacteristics.isSequential()) {
+
             return R.fail("串行多实例不支持加签");
         }
         //判断是否有人在处理了
