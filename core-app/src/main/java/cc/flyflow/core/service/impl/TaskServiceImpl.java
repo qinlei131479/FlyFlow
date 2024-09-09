@@ -7,6 +7,7 @@ import cc.flyflow.common.dto.flow.UploadValue;
 import cc.flyflow.common.service.core.ITaskService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.core.cmd.AddMultiInstanceAfterCmd;
 import cc.flyflow.core.cmd.InjectRevokeGatewayCmd;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
@@ -691,10 +692,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
-        if (loopCharacteristics.isSequential()) {
 
-            return R.fail("串行多实例不支持加签");
-        }
         //判断是否有人在处理了
         long count = taskService.createTaskQuery().taskTenantId(TenantUtil.get())
                 .processInstanceId(task.getProcessInstanceId())
@@ -734,12 +732,25 @@ public class TaskServiceImpl implements ITaskService {
         saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
         List<String> targetUserIdList = taskParamDto.getTargetUserIdList();
-        for (String s : targetUserIdList) {
 
-            runtimeService.addMultiInstanceExecution(task.getTaskDefinitionKey(), task.getProcessInstanceId(),
-                    Collections.singletonMap(loopCharacteristics.getElementVariable(), s)
-            );
+        if (loopCharacteristics.isSequential()) {
+            //顺签 后加签
+
+            AddMultiInstanceAfterCmd addMultiInstanceAfterCmd = new AddMultiInstanceAfterCmd(
+                    task.getId(), taskParamDto.getTargetUserIdList());
+            managementService.executeCommand(addMultiInstanceAfterCmd);
+
+            return R.success();
+        }else{
+            for (String s : targetUserIdList) {
+
+                runtimeService.addMultiInstanceExecution(task.getTaskDefinitionKey(), task.getProcessInstanceId(),
+                        Collections.singletonMap(loopCharacteristics.getElementVariable(), s)
+                );
+            }
         }
+
+
 
         return R.success();
     }

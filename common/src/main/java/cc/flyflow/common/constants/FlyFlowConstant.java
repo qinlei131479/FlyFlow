@@ -88,10 +88,8 @@ public class FlyFlowConstant {
         public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "FLOW_UNIQUE_ID:{}";
         //审批执行人
 //        public static final String APPROVE_ASSIGNEE = "resolveAssignee_{}";
-        //TODO  若产品已上线 用上方的定义的key格式
-        public static final String APPROVE_ASSIGNEE = "APPROVE:ASSIGNEE:{}";
-        //经办执行人
-        public static final String HANDLE_ASSIGNEE = "HANDLE:ASSIGNEE:{}";
+        //执行人
+        public static final String ASSIGNEE_LIST = "ASSIGNEE_LIST";
         //动态表单
 //        public static final String DYNAMIC_FORM_KEY = "dynamic-form-key-{}-{}";
         //TODO  若产品已上线 用上方的定义的key格式

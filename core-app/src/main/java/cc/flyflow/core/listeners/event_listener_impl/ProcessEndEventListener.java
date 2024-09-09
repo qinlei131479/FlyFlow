@@ -107,9 +107,6 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
 
         //删除flowuniqueid
         redisTemplate.delete(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID,processInstanceId));
-        //删除执行人
-        redisTemplate.delete(StrUtil.format(APPROVE_ASSIGNEE,processInstanceId));
-        redisTemplate.delete(StrUtil.format(HANDLE_ASSIGNEE,processInstanceId));
 
     }
 

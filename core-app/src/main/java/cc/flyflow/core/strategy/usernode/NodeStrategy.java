@@ -12,14 +12,13 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
+import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
-import org.springframework.data.redis.core.HashOperations;
-import org.springframework.data.redis.core.RedisTemplate;
 
 import java.util.*;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.APPROVE_ASSIGNEE;
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.ASSIGNEE_LIST;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY_LOCAL;
 
 /**
@@ -95,10 +94,13 @@ public interface NodeStrategy {
      */
     default List<String> resolveCommonAssignee(DelegateExecution execution){
 
-        RedisTemplate redisTemplate = SpringUtil.getBean(RedisTemplate.class);
 
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         String executionId = execution.getId();
+
+
+
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
 
         String tenantId = execution.getTenantId();
@@ -110,15 +112,13 @@ public interface NodeStrategy {
 
         ExecutionEntityImpl parent = entity.getParent();
 
-        String redisKey = StrUtil.format(APPROVE_ASSIGNEE, execution.getProcessInstanceId());
         if (parent.isMultiInstanceRoot()) {
-            //判断在redis中缓存
-            HashOperations hashOperations = redisTemplate.opsForHash();
-            Object o = hashOperations.get(redisKey, parent.getId());
-            StaticLog.info("上级id：{} redis存储的执行人：{}", parent.getId(), o);
 
-            if (o != null) {
-                return JsonUtil.toList(String.class, o);
+            Object assignee = runtimeService.getVariableLocal(parent.getId(), ASSIGNEE_LIST);
+
+
+            if (assignee != null) {
+                return (List<String>) assignee;
             }
         }
 
@@ -182,15 +182,15 @@ public interface NodeStrategy {
         }
 
         StaticLog.info("设置执行人 assignSet={}", assignSet);
-        if (entity.isMultiInstanceRoot()) {
-            HashOperations hashOperations = redisTemplate.opsForHash();
-            hashOperations.put(redisKey, executionId, JsonUtil.toJSONString(assignSet));
 
-            //存储到db
-            ParamDataStoreFactory.getInstance().saveAll(redisKey, executionId, JsonUtil.toJSONString(assignSet), tenantId);
+        List<String> strings = new ArrayList<>(assignSet);
+
+
+        if (entity.isMultiInstanceRoot()) {
+            runtimeService.setVariableLocal(executionId, ASSIGNEE_LIST,strings);
+            StaticLog.info("执行人变量存入到私有变量中:{}----{}",executionId,JsonUtil.toJSONString(strings));
         }
 
-        ArrayList<String> strings = new ArrayList<>(assignSet);
         return strings;
     }
 

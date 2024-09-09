@@ -35,6 +35,26 @@ public class ExecutionUtil {
     }
 
     /**
+     * 查询上级所有的执行id
+     * @param executionId
+     * @return
+     */
+    public static List<String> getParentExecutionIdList(String executionId){
+
+        List<String> list=new ArrayList<>();
+
+        String parentExecutionId = getParentExecutionId(executionId);
+        if(StrUtil.isBlank(parentExecutionId)){
+            return list;
+        }
+        List<String> parentExecutionIdList = getParentExecutionIdList(parentExecutionId);
+        list.add(parentExecutionId);
+        list.addAll(parentExecutionIdList);
+
+        return list;
+    }
+
+    /**
      * 获取同一级的所有执行id
      * @param executionId 执行id
      * @return
