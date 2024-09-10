@@ -18,7 +18,7 @@ import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 
 import java.util.*;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.ASSIGNEE_LIST;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.ASSIGNEE_LIST;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY_LOCAL;
 
 /**

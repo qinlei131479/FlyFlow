@@ -454,7 +454,7 @@ public class FormServiceImpl implements IFormService {
             diffFormValueIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
         } else if (StrUtil.isNotBlank(processInstanceId)) {
             //第一次 从流程变量获取
-            Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+            Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
             Integer anInt = MapUtil.getInt(data, "dynamicFormLastIndex", -1);
             diffFormValueIndex.setFormIndex(anInt);
         }
@@ -583,7 +583,7 @@ public class FormServiceImpl implements IFormService {
         Process oaForms = processService.getByFlowId(flowId);
 
         //获取流程实例中最新的变量
-        Map<String, Object> variableMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+        Map<String, Object> variableMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
 
         String nodeId = processCopy.getNodeId();
 
@@ -643,7 +643,7 @@ public class FormServiceImpl implements IFormService {
 
 
         //发起人变量数据
-        Map<String, Object> variableMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+        Map<String, Object> variableMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
         //发起人表单权限
         String process = oaForms.getProcess();
         Node nodeDto = JsonUtil.parseObject(process, Node.class);
@@ -711,7 +711,7 @@ public class FormServiceImpl implements IFormService {
         Map<String, Object> paramMap = taskResultDto.getVariableAll();
         Boolean currentTask = taskResultDto.getCurrentTask();
         if (!currentTask) {
-            Map<String, Object> map = CoreHttpUtil.queryExecutionVariables(taskResultDto.getProcessInstanceId()).getData();
+            Map<String, Object> map = CoreHttpUtil.queryProcessInstanceVariables(taskResultDto.getProcessInstanceId()).getData();
             paramMap.putAll(map);
 
         }
@@ -849,7 +849,7 @@ public class FormServiceImpl implements IFormService {
         Map<String, Object> processParamMap = new HashMap<>();
 
         if (StrUtil.isNotBlank(processInstanceId)) {
-            Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+            Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
             processParamMap.putAll(data);
         }
 

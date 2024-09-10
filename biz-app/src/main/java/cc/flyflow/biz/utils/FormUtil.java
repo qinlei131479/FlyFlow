@@ -419,7 +419,7 @@ public class FormUtil {
             Map<String, Object> p = new HashMap<>();
             if (StrUtil.isNotBlank(processInstanceId)) {
                 //先处理流程变量
-                Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+                Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
                 p.putAll(data);
             } else {
                 String userId = UserUtil.getCurrentUserId();

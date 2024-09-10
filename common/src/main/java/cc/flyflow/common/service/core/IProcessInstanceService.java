@@ -37,6 +37,13 @@ public interface IProcessInstanceService {
     R<Map<String, Object>> queryVariables(VariableQueryParamDto paramDto);
 
     /**
+     * 查询进行中的执行变量
+     * @param paramDto
+     * @return
+     */
+    R<Map<String, Object>> queryExecutionVariablesOfProcessing(VariableQueryParamDto paramDto);
+
+    /**
      * 修改流程变量
      * @param taskParamDto
      * @return

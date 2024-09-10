@@ -99,22 +99,38 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R<Map<String, Object>> queryVariables(VariableQueryParamDto paramDto) {
         long count =
-                runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(paramDto.getExecutionId()).count();
+                runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get())
+                        .processInstanceId(paramDto.getProcessInstanceId())
+                        .count();
         if(count>0){
 
-            Map<String, Object> variables = runtimeService.getVariables(paramDto.getExecutionId());
+            Map<String, Object> variables = runtimeService.getVariables(paramDto.getProcessInstanceId());
 
 
             return R.success(variables);
         }
 
         List<HistoricVariableInstance> list =
-                historyService.createHistoricVariableInstanceQuery().processInstanceId(paramDto.getExecutionId()).list();
+                historyService.createHistoricVariableInstanceQuery().processInstanceId(paramDto.getProcessInstanceId()).list();
 
         Map<String, Object> variables=new HashMap<>();
         for (HistoricVariableInstance historicVariableInstance : list) {
             variables.put(historicVariableInstance.getVariableName(),historicVariableInstance.getValue());
         }
+
+        return R.success(variables);
+    }
+
+    /**
+     * 查询进行中的执行变量
+     *
+     * @param paramDto
+     * @return
+     */
+    @Override
+    public R<Map<String, Object>> queryExecutionVariablesOfProcessing(VariableQueryParamDto paramDto) {
+        Map<String, Object> variables = runtimeService.getVariables(paramDto.getExecutionId());
+
 
         return R.success(variables);
     }

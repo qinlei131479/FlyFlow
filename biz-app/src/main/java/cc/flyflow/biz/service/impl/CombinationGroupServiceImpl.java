@@ -768,7 +768,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
                 //查询流程实例变量
-                Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceRecord.getProcessInstanceId()).getData();
+                Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceRecord.getProcessInstanceId()).getData();
 
                 //处理表单数据
                 Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().get();
@@ -849,7 +849,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             record.setFlowUniqueId(process.getUniqueId());
 
             //查询流程变量
-            Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(record.getProcessInstanceId()).getData();
+            Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(record.getProcessInstanceId()).getData();
             List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), FlyFlowConstant.VariableKey.START_NODE,
                     paramMap);
             record.setFormValueShowList(formValueShowList);

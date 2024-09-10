@@ -26,5 +26,9 @@ public class VariableQueryParamDto {
 
     @Schema(description = "执行id")
     private String executionId;
+    /**
+     * 流程实例id
+     */
+    private String processInstanceId;
 
 }

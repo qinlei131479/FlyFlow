@@ -1,6 +1,8 @@
 package cc.flyflow.core.cmd;
 
+import cc.flyflow.common.exception.BusinessException;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ArrayUtil;
 import org.flowable.bpmn.model.Activity;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
@@ -18,7 +20,7 @@ import org.flowable.task.service.impl.persistence.entity.TaskEntityManager;
 
 import java.util.List;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.ASSIGNEE_LIST;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.ASSIGNEE_LIST;
 
 /**
  * @author zhj
@@ -71,8 +73,21 @@ public class AddMultiInstanceAfterCmd implements Command {
         List<String> assigneeList = (List<String>) runtimeService.getVariableLocal(multiExecutionEntity.getId(), ASSIGNEE_LIST);
 
 
+
         //获取当前任务在多实例中的次序
         Integer loopCounter = currentExecutionEntity.getVariableLocal("loopCounter", Integer.class);
+        {
+            //判断未执行的和新增的是否有交集
+            List<String> sub = CollUtil.sub(assigneeList, loopCounter + 1, assigneeList.size());
+
+            int size = sub.size();
+
+            List<String> sub1 = CollUtil.removeAny(sub, ArrayUtil.toArray(addUserTaskAssign, String.class));
+            if(sub1.size()!= size){
+                throw new BusinessException("加签人员已存在于节点未执行人员中，请勿重复添加");
+            }
+
+        }
         //操作多实例用户的变量
         List<String> list = CollUtil.reverseNew(addUserTaskAssign);
         for (String s : list) {

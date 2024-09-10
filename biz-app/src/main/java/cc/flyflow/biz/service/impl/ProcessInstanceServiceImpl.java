@@ -676,7 +676,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     public ExportDataVo exportData(String processInstanceId) {
         //查询变量参数
-        Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+        Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
@@ -1101,7 +1101,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Process process = processService.getByFlowId(flowId);
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
-        Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+        Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
         for (FormItemVO formItemVO : formItemVOS) {
             formItemVO.setPerm(FlyFlowConstant.FormPermClass.EDIT);
 

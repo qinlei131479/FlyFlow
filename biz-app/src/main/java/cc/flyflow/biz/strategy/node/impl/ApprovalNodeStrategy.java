@@ -2,11 +2,14 @@ package cc.flyflow.biz.strategy.node.impl;
 
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
+import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -76,26 +79,40 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
                 if (nodeVo.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
-                    List<NodeFormatUserVo> list=new ArrayList<>();
-                    buildNoExecutionNodeInfo(node, paramMap, processInstanceId, list, flowId, tenantId);
 
-//                    if(taskIdSet.size()>=list.size()){
-//                        return;
-//                    }
 
-                    //最大的问题是如何定位到未执行的人员  因为涉及到转办 委派等 甚至一段时间之后 重新计算的人员和当时创建节点的人员不一样
+                    //查询变量
+                    Map<String, Object> params =
+                            CoreHttpUtil.queryExecutionVariablesOfProcessing(node.getExecutionId()).getData();
+
+                    //所有的执行人
+                    List<String> userList = (List<String>) params.get(FlyFlowConstant.VariableKey.ASSIGNEE_LIST);
+
+
+                    //实例总数
+                    int nrOfInstances = (int) params.get("nrOfInstances");
+                    //完成的实例数
+                    int nrOfCompletedInstances = (int) params.get("nrOfCompletedInstances");
+
                     List<NodeFormatUserVo> tempList=new ArrayList<>();
 
-                    for (NodeFormatUserVo nodeFormatUserVo : list) {
-                        //用户存在了 就不处理了
-                        boolean b = nodeFormatUserVoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), nodeFormatUserVo.getId()));
-                        if(b){
-                            continue;
+                    //此处根据执行的数量 计算出未执行的 截取 添加到后面
+                    List<String> sub = CollUtil.sub(userList, nrOfCompletedInstances + 1, nrOfInstances);
+
+                    if(CollUtil.isNotEmpty(sub)){
+
+                        List<NodeUser> nodeUserList=new ArrayList<>();
+                        for (String s : sub) {
+                            NodeUser nodeUser = NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getValue()).build();
+                             nodeUserList.add(nodeUser);
                         }
-                        tempList.add(nodeFormatUserVo);
 
-
+                        List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, true);
+                        tempList.addAll(nodeFormatUserVos);
                     }
+
+
+
                     nodeFormatUserVoList.addAll(tempList);
 
 

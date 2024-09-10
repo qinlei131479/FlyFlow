@@ -23,7 +23,6 @@ import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ZSetOperations;
 
 import java.util.HashMap;
 import java.util.List;
@@ -189,13 +188,11 @@ public interface EventListenerStrategy {
 
             //跳转过来的
             String s = IdUtil.fastSimpleUUID();
-            ZSetOperations zSetOperations = redisTemplate.opsForZSet();
             String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
             String value = StrUtil.format(
                     "{}||||{}", activityId, s);
             long score = System.currentTimeMillis();
-            zSetOperations.add(redisKey, value,
-                    score);
+
             processInstanceNodeRecordParamDto.setFlowUniqueId(s);
 
             //存入db

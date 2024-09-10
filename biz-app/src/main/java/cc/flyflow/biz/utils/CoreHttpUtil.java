@@ -141,13 +141,29 @@ public class CoreHttpUtil {
      *
      * @return
      */
-    public static R<Map<String, Object>> queryExecutionVariables(String executionId) {
+    public static R<Map<String, Object>> queryProcessInstanceVariables(String processInstanceId) {
+        VariableQueryParamDto v = new VariableQueryParamDto();
+        v.setProcessInstanceId(processInstanceId);
+
+        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+
+        return service.queryVariables(v);
+
+
+    }
+
+    /**
+     * 查询进行中的执行变量
+     * @param executionId
+     * @return
+     */
+    public static R<Map<String, Object>> queryExecutionVariablesOfProcessing(String executionId) {
         VariableQueryParamDto v = new VariableQueryParamDto();
         v.setExecutionId(executionId);
 
         IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
 
-        return service.queryVariables(v);
+        return service.queryExecutionVariablesOfProcessing(v);
 
 
     }

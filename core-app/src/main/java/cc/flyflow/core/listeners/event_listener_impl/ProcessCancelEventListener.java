@@ -25,7 +25,6 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.*;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RESULT;
 
 /**
@@ -109,8 +108,6 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
             }
         }
 
-        //删除flowuniqueid
-        redisTemplate.delete(StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID,processInstanceId));
 
     }
 

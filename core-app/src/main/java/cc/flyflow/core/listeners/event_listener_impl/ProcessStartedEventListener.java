@@ -81,7 +81,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, entity.getProcessInstanceId());
             String value = StrUtil.format("{}||||{}", START_NODE, s);
             long score = System.currentTimeMillis();
-            redisTemplate.opsForZSet().add(redisKey, value, score);
+
 
             //存入db
             ParamDataStoreFactory.getInstance().saveAll(redisKey, value, score, tenantId);

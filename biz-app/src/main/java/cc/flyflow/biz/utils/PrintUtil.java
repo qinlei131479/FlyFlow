@@ -138,7 +138,7 @@ public class PrintUtil {
         Map<Object, Object> paramMap=new HashMap<>();
         //表单数据
        {
-            Map<String, Object> data = CoreHttpUtil.queryExecutionVariables(processInstanceRecord.getProcessInstanceId()).getData();
+            Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceRecord.getProcessInstanceId()).getData();
             paramMap.putAll(data);
 
         }

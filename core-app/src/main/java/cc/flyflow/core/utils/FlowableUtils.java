@@ -34,8 +34,6 @@ import org.flowable.engine.history.HistoricActivityInstanceQuery;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.flowable.variable.api.history.HistoricVariableInstanceQuery;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ZSetOperations;
 
 import java.util.*;
 
@@ -274,7 +272,7 @@ public class FlowableUtils {
     public static String getFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId) {
 
 
-        String redisFlowUniqueId = getRedisFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
+        String redisFlowUniqueId = getDbFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
 
         return redisFlowUniqueId;
     }
@@ -344,81 +342,6 @@ public class FlowableUtils {
         });
         String flowUniqueId = f.get(0).getFlowUniqueId();
         return flowUniqueId;
-    }
-    /**
-     * 从redis中获取FlowUniqueId
-     * @param nodeId
-     * @param flowId
-     * @param processInstanceId
-     * @param tenantId
-     * @return
-     */
-    private static String getRedisFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId){
-        String redisKey = StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
-
-
-        RedisTemplate redisTemplate = SpringUtil.getBean( RedisTemplate.class);
-
-        Set<ZSetOperations.TypedTuple<String>> set = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey,
-                Long.MIN_VALUE,
-                Long.MAX_VALUE);
-
-
-        List<SortFlowUniqueId> f = new ArrayList<>();
-
-
-
-
-        for (ZSetOperations.TypedTuple<String> t : set) {
-            Double score = t.getScore();
-            String value = t.getValue();
-            if (StrUtil.startWith(value, nodeId) || StrUtil.startWith(value, FlyFlowConstant.VariableKey.START_NODE)) {
-
-                SortFlowUniqueId sortFlowUniqueId = new SortFlowUniqueId(nodeId, StrUtil.subAfter(value, "||||", true),
-                        score);
-                f.add(sortFlowUniqueId);
-
-            }
-
-        }
-
-
-        Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId, FlyFlowConstant.VariableKey.START_NODE, tenantId);
-        List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
-        for (Node n : parentNodeUntilRoot) {
-
-
-            for (ZSetOperations.TypedTuple<String> t : set) {
-                Double score = t.getScore();
-                String value = t.getValue();
-                if (StrUtil.startWith(value, n.getId())) {
-                    SortFlowUniqueId sortFlowUniqueId = new SortFlowUniqueId(n.getId(), StrUtil.subAfter(value, "||||", true),
-
-                            score);
-                    f.add(sortFlowUniqueId);
-                    break;
-                }
-            }
-
-        }
-        CollUtil.sort(f, new Comparator<SortFlowUniqueId>() {
-            @Override
-            public int compare(SortFlowUniqueId o1, SortFlowUniqueId o2) {
-                return o2.getScore().compareTo(o1.getScore());
-            }
-        });
-        if(f.isEmpty()){
-            log.info("获取redis 流程唯一id异常： nodeId:{} flowId:{} processInstanceId:{} redisKey:{} redisValue:{}",nodeId,
-                    flowId,
-                    processInstanceId,redisKey,JsonUtil.toJSONString(set));
-
-            String dbFlowUniqueId = getDbFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
-            if(StrUtil.isBlank(dbFlowUniqueId)){
-                throw new BusinessException(StrUtil.format("获取流程唯一id异常"));
-            }
-            return dbFlowUniqueId;
-        }
-        return f.get(0).getFlowUniqueId();
     }
 
     @AllArgsConstructor

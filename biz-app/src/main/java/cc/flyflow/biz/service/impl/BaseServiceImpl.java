@@ -234,7 +234,7 @@ public class BaseServiceImpl implements IBaseService {
         if (StrUtil.isNotBlank(processInstanceId)) {
 
             //设置变量
-            Map<String, Object> map = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+            Map<String, Object> map = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
             paramMap.putAll(map);
 
 
@@ -559,7 +559,7 @@ public class BaseServiceImpl implements IBaseService {
 
 
         //查询所有的变量
-        Map<String, Object> paramMap = CoreHttpUtil.queryExecutionVariables(processInstanceId).getData();
+        Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
 
 
         //表单
