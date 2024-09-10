@@ -22,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -133,7 +134,9 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
             //从被驳回的节点向上查找所有的父级节点
             //找到里驳回节点最近的网关节点
-            List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, parentNodeId);
+
+            List<Node> parentNodeUntilRoot=new ArrayList<>();
+             NodeUtil.getParentNodeUntilRoot(rootNode, parentNodeId,parentNodeUntilRoot,false);
             String gatewayNodeId = null;
             boolean match = false;
 

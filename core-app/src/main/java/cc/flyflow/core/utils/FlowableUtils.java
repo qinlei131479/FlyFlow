@@ -313,7 +313,8 @@ public class FlowableUtils {
 
 
         Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId, FlyFlowConstant.VariableKey.START_NODE, tenantId);
-        List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
+        List<Node> parentNodeUntilRoot =new ArrayList<>();
+        NodeUtil.getParentNodeUntilRoot(rootNode, nodeId,parentNodeUntilRoot,false);
         for (Node n : parentNodeUntilRoot) {
 
             for (ParamDataDto paramDataDto : paramDataDtoList) {

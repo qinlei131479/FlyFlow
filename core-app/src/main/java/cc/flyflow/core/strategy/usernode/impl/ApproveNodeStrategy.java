@@ -22,7 +22,6 @@ import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.log.StaticLog;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.beans.factory.InitializingBean;
@@ -31,7 +30,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.START_NODE;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY;
@@ -59,7 +57,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
     /**
      * 处理审批人和发起人一致的情况
      *
-     * @param userIdList         已经计算出来的用户id列表
+     * @param userIdList   已经计算出来的用户id列表
      * @param node         节点
      * @param flowId
      * @param flowUniqueId
@@ -68,7 +66,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
      */
     @Override
     public void handleSameAsStarter(Node node, List<String> userIdList, String rootUserId, String flowId,
-                                 String flowUniqueId, DelegateExecution execution) {
+                                    String flowUniqueId, DelegateExecution execution) {
 
         String nodeId = node.getId();
         String processInstanceId = execution.getProcessInstanceId();
@@ -185,9 +183,8 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
 
                         Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId,
                                 START_NODE, tenantId);
-
-                        List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, nodeId);
-                        StaticLog.info("上级所有的节点：{}", parentNodeUntilRoot.stream().map(w -> w.getId()).collect(Collectors.toList()));
+                        List<Node> parentNodeUntilRoot = new ArrayList<>();
+                        NodeUtil.getParentNodeUntilRoot(rootNode, nodeId, parentNodeUntilRoot, false);
 
                         if (CollUtil.isNotEmpty(parentNodeUntilRoot)) {
                             //找到上面的第一个节点

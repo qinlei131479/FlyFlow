@@ -55,7 +55,7 @@ public class NodeUtil {
                     }
 
                 }
-                if (StrUtil.isBlank(nodeId)&&branchs.size()>=2) {
+                if (StrUtil.isBlank(nodeId) && branchs.size() >= 2) {
                     //说明走的默认分支 并且分支上没有节点
                     //干掉网关
                     gatewayNode.setConditionNodes(new ArrayList<>());
@@ -346,31 +346,47 @@ public class NodeUtil {
         return nodeList;
     }
 
-
     /**
-     * 一直到最上层的节点
-     *
-     * @param node
-     * @param nodeId
-     * @return
+     * 查询所有的上级节点列表
+     * @param node 对应的节点
+     * @param nodeId 要查询的节点id
+     * @param resultNodeList 承载结果的节点列表
+     * @param parentIsGatewayNode 上级节点是否是网关节点
+     * @return 是否找到匹配的
      */
-    public static List<Node> getParentNodeUntilRoot(Node node, String nodeId) {
+    public static boolean getParentNodeUntilRoot(final Node node, final String nodeId,List<Node> resultNodeList,
+                                              boolean parentIsGatewayNode) {
+        if (!isNode(node)) {
+            return false;
+        }
+        if (StrUtil.equals(node.getId(), nodeId)) {
+            return true;
+        }
 
-        List<Node> nodeList = new ArrayList<>();
-
-
-        while (true) {
-            Node parentNode = getParentNode(node, nodeId, true);
-
-            if (isNode(parentNode)) {
-                nodeList.add(parentNode);
-                nodeId = parentNode.getId();
-            } else {
-                break;
+        if(NodeTypeEnum.getByValue(node.getType()).getBranch()){
+            GatewayNode gatewayNode = (GatewayNode) node;
+            //条件分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            if(CollUtil.isNotEmpty(branchs)){
+                for (Node branch : branchs) {
+                    boolean b = getParentNodeUntilRoot(branch, nodeId, resultNodeList, true);
+                    if(b){
+                        node.setMarkIsBranchNode(parentIsGatewayNode);
+                        resultNodeList.add(node);
+                        return true;
+                    }
+                }
             }
         }
-        return nodeList;
+        boolean b = getParentNodeUntilRoot(node.getChildNode(), nodeId, resultNodeList, parentIsGatewayNode);
+        if(b){
+            node.setMarkIsBranchNode(parentIsGatewayNode);
+            resultNodeList.add(node);
+        }
+        return b;
+
     }
+
 
     /**
      * 获取父级节点
@@ -619,6 +635,7 @@ public class NodeUtil {
 
     /**
      * 判断是否是同一个节点 主要是针对发起人节点
+     *
      * @param nodeId1
      * @param nodeId2
      * @return
@@ -775,7 +792,7 @@ public class NodeUtil {
         Integer type = node.getType();
 
 
-        if (type == NodeTypeEnum.APPROVAL.getValue().intValue() ||type == NodeTypeEnum.HANDLE.getValue().intValue() || type == NodeTypeEnum.CLAIM.getValue().intValue()) {
+        if (type == NodeTypeEnum.APPROVAL.getValue().intValue() || type == NodeTypeEnum.HANDLE.getValue().intValue() || type == NodeTypeEnum.CLAIM.getValue().intValue()) {
             List<Node> fromOtherNodeList = null;
             Integer assignedType = null;
             if (node instanceof HandleNode) {
