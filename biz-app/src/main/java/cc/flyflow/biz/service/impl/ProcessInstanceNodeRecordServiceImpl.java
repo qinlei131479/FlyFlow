@@ -136,13 +136,20 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             List<Node> parentNodeUntilRoot = NodeUtil.getParentNodeUntilRoot(rootNode, parentNodeId);
             String gatewayNodeId = null;
             boolean match = false;
+
+            //是否已经经过分支节点了
+            boolean containBranchNode=false;
             for (Node node : parentNodeUntilRoot) {
                 //找到驳回的节点了
                 if (StrUtil.equals(node.getId(), currentNode.getId())) {
                     match = true;
                     break;
                 }
-                if (NodeTypeEnum.getByValue(node.getType()).getBranch() && node.getMarkIsBranchNode()) {
+                if(Convert.toBool(node.getMarkIsBranchNode(),false)){
+                    containBranchNode=true;
+                }
+                if (NodeTypeEnum.getByValue(node.getType()).getBranch() && containBranchNode) {
+                    //有一个是 那就是分支下的节点了
                     gatewayNodeId = node.getId();
                 }
             }
