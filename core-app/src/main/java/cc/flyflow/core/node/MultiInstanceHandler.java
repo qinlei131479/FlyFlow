@@ -45,6 +45,17 @@ public class MultiInstanceHandler {
     private RedisTemplate redisTemplate;
 
     /**
+     * 处理投票节点的人员
+     *
+     * @param execution
+     * @return
+     */
+    public List<String> resolveVoteAssignee(DelegateExecution execution) {
+        return NodeStrategyFactory.getStrategy(NodeTypeEnum.VOTE.getValue()).resolveAssignee(execution);
+
+
+    }
+    /**
      * 处理办理节点的人员
      *
      * @param execution
@@ -340,6 +351,105 @@ public class MultiInstanceHandler {
      * @return
      */
     public boolean completionConditionOfHandle(DelegateExecution execution) {
+
+
+        ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
+
+
+        String flowId = entity.getProcessDefinitionKey();
+
+        UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
+        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+
+
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
+        Integer multipleMode = superUserRootNode.getMultipleMode();
+        BigDecimal completeRate = superUserRootNode.getCompleteRate();
+
+
+        //实例总数
+        int nrOfInstances = (int) execution.getVariable("nrOfInstances");
+        //完成的实例数
+        int nrOfCompletedInstances = (int) execution.getVariable("nrOfCompletedInstances");
+
+
+        //完成比例
+        BigDecimal modePercentage = BigDecimal.valueOf(100);
+        if (completeRate != null) {
+            modePercentage = completeRate;
+        }
+        log.info("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
+
+
+        if (
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE
+        ) {
+            //或签
+            if (nrOfCompletedInstances > 0) {
+
+
+                return true;
+            }
+
+            return false;
+        }
+        if (
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT
+        ) {
+            //顺签
+
+            if (nrOfCompletedInstances == nrOfInstances) {
+
+
+                return true;
+            }
+
+            return false;
+        }
+
+
+        if (
+                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME
+
+        ) {
+
+
+            //会签
+            if (Convert.toBigDecimal(nrOfCompletedInstances * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
+
+                return true;
+            } else {
+                //如果剩余的数量不可能达到比例 也结束了
+                if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + nrOfCompletedInstances) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
+
+
+                    return true;
+                }
+
+                if (nrOfCompletedInstances == nrOfInstances) {
+                    //未满足条件
+
+
+                    return true;
+                }
+
+
+                return false;
+            }
+
+        }
+
+
+        return false;
+    }
+
+    /**
+     * 投票节点完成条件
+     * @param execution
+     * @return
+     */
+    public boolean completionConditionOfVote(DelegateExecution execution) {
 
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;

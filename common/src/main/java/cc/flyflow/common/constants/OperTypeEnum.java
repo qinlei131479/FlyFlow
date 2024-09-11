@@ -12,6 +12,7 @@ public enum OperTypeEnum  implements IBaseEnum<String>{
 
     PASS( "同意","pass"),
     HANDLE( "办理","handle"),
+    COMPLETE_VOTE_TASK( "投票","completeVoteTask"),
     COMPLETE_CLAIM_TASK( "完成抢单任务","completeClaimTask"),
     CLAIM( "抢单","claim"),
     UN_CLAIM( "退单","unclaim"),

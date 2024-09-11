@@ -810,7 +810,7 @@ public class TaskServiceImpl implements ITaskService {
         for (ProcessInstanceNodeRecord instanceNodeRecord : processInstanceNodeRecordList) {
             //如果不是用户任务 直接不能撤回
             Integer nodeType = instanceNodeRecord.getNodeType();
-            if (nodeType != NodeTypeEnum.APPROVAL.getValue().intValue() && nodeType != NodeTypeEnum.HANDLE.getValue().intValue()) {
+            if (nodeType != NodeTypeEnum.APPROVAL.getValue().intValue() && nodeType != NodeTypeEnum.HANDLE.getValue().intValue()&& nodeType != NodeTypeEnum.VOTE.getValue().intValue()) {
                 return R.fail("下级节点非审批/办理节点，不能撤回");
             }
             //判断是否进行中
