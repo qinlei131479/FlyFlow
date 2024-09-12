@@ -134,6 +134,10 @@ public class TaskParamDto {
 
     @Schema(description = "参数")
     private Map<String,Object> paramMap;
+    /**
+     * 投票值
+     */
+    private Map<String,Object> voteValue;
 
 
 

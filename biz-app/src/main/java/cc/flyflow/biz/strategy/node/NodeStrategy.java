@@ -134,6 +134,9 @@ public interface NodeStrategy {
             if (type == NodeTypeEnum.HANDLE.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
             }
+            if (type == NodeTypeEnum.VOTE.getValue()) {
+                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
+            }
             if (type == NodeTypeEnum.SIGN_CONTRACT.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
                 buildSignContract(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);

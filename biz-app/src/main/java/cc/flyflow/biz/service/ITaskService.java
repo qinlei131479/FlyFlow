@@ -48,6 +48,21 @@ public interface ITaskService {
     R completeClaimTask(TaskParamDto taskParamDto);
 
     /**
+     * 完成投票任务
+     * @param taskParamDto
+     * @return
+     */
+    R completeVoteTask(TaskParamDto taskParamDto);
+
+    /**
+     * 放弃投票任务--弃权
+     * @param taskParamDto
+     * @return
+     */
+    R abstainVoteTask(TaskParamDto taskParamDto);
+
+
+    /**
      * 抢单
      * @param taskParamDto
      * @return

@@ -15,6 +15,8 @@ public enum ApproveDescTypeEnum implements IBaseEnum<String> {
     CLAIM("claimDesc","抢单"),
     UN_CLAIM("unClaimDesc","退单"),
     HANDLE("handleDesc","办理"),
+    VOTE("voteDesc","投票"),
+    ABSTAIN_VOTE("abstainVoteDesc","弃权"),
     PASS("passDesc","完成"),
     RESOLVE("resolveDesc","完成"),
     REFUSE("refuseDesc","拒绝"),

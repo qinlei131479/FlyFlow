@@ -22,6 +22,7 @@ public class TaskResultDto {
 
 
     private String nodeId;
+    private Integer nodeType;
     private String nodeName;
     private String executionId;
     /**

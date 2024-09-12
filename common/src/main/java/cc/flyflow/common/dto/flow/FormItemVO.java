@@ -41,6 +41,10 @@ public class FormItemVO {
      */
     private Boolean showPlaceholder=true;
     /**
+     * 是否显示必填
+     */
+    private Boolean showRequiredConfig=true;
+    /**
      *  标题图标
      */
 

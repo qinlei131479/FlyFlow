@@ -316,6 +316,8 @@ public class FlyFlowConstant {
         public static final String TASK_TYPE = "taskType";
         //任务变量
         public static final String TASK_VARIABLES = "taskVariables";
+        //投票任务变量
+        public static final String VOTE_TASK_VARIABLES = "voteTaskVariables";
 
         public static final String APPROVE_NODE_RESULT = "approveNodeResult";
 

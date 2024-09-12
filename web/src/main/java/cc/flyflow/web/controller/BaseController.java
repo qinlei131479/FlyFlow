@@ -4,6 +4,7 @@ import cc.flyflow.biz.service.IBaseService;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.common.dto.IndexPageStatistics;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.vote.VoteResultParamDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.validation.annotation.Validated;
@@ -139,7 +140,7 @@ public class BaseController {
 
     @Operation(summary = "查询打印数据", description = "查询打印数据")
     @GetMapping("queryPrintData")
-    public R<PrintDataResultVO> queryPrintData( @NotBlank(message = "流程实例id不能为空") String processInstanceId) {
+    public R<PrintDataResultVO> queryPrintData(@NotBlank(message = "流程实例id不能为空") String processInstanceId) {
         return baseService.queryPrintData(processInstanceId);
     }
 
@@ -154,5 +155,26 @@ public class BaseController {
     @GetMapping("getUserSignContractUrl")
     public R getUserSignContractUrl(String taskId) {
         return baseService.getUserSignContractUrl(taskId);
+    }
+
+    /**
+     * 查询投票结果信息
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @PostMapping("queryVoteResult")
+    public R queryVoteResult(@RequestBody VoteResultParamDto taskParamDto) {
+        return baseService.queryVoteResult(taskParamDto);
+    }
+    /**
+     * 查询投票结果--选项信息
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @PostMapping("queryVoteSelectResult")
+    public R queryVoteSelectResult(@RequestBody VoteResultParamDto taskParamDto) {
+        return baseService.queryVoteSelectResult(taskParamDto);
     }
 }

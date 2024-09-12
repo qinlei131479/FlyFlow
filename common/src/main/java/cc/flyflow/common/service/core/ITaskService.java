@@ -1,6 +1,8 @@
 package cc.flyflow.common.service.core;
 
 import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.common.dto.vote.VoteResultParamDto;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +27,20 @@ public interface ITaskService {
      * @return
      */
     R completeHandleTask(TaskParamDto taskParamDto);
+
+    /**
+     * 投票任务
+     * @param taskParamDto
+     * @return
+     */
+    R completeVoteTask(TaskParamDto taskParamDto);
+
+    /**
+     * 发起投票任务--弃权
+     * @param taskParamDto
+     * @return
+     */
+    R abstainVoteTask(TaskParamDto taskParamDto);
 
     /**
      * 完成抢单任务
@@ -153,6 +169,14 @@ public interface ITaskService {
      * @return
      */
     R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId);
+
+    /**
+     * 查询投票节点投票结果
+     * @param voteResultParamDto
+     * @return
+     */
+    R<PageResultDto<Map<String,Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto);
+
 
     /**
      * 查询流程实例评论

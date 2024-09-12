@@ -46,6 +46,7 @@ public class NodeShowVo {
      */
     @Schema(description = "节点执行id")
     private String nodeExecutionId;
+    private String processInstanceId;
     /**
      * 是否是当前分支
      * 主要是用来解决 前端默认显示当前用户任务的分支的

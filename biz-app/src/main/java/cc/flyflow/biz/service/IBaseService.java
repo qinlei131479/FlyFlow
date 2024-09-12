@@ -1,9 +1,9 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.*;
-import cc.flyflow.biz.vo.*;
 import cc.flyflow.common.dto.IndexPageStatistics;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.vote.VoteResultParamDto;
 
 public interface IBaseService {
 
@@ -80,4 +80,18 @@ public interface IBaseService {
      * @return
      */
     R getUserSignContractUrl(String taskId);
+
+    /**
+     *  查询投票结果信息
+     * @param taskParamDto
+     * @return
+     */
+    R queryVoteResult(VoteResultParamDto taskParamDto);
+
+    /**
+     * 查询投票的选项的统计数据
+     * @param taskParamDto
+     * @return
+     */
+    R queryVoteSelectResult(VoteResultParamDto taskParamDto);
 }

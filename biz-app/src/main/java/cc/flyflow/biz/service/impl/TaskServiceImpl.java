@@ -78,6 +78,8 @@ public class TaskServiceImpl implements ITaskService {
     private AbstractTaskBaseService handleTaskServiceImpl;
     @Resource
     private AbstractTaskBaseService claimTaskServiceImpl;
+    @Resource
+    private AbstractTaskBaseService voteTaskServiceImpl;
 
     @Resource
     private AbstractTaskBaseService approveTaskServiceImpl;
@@ -210,10 +212,75 @@ public class TaskServiceImpl implements ITaskService {
      * @param taskParamDto
      * @return
      */
+    @Transactional
     @Override
     public R completeClaimTask(TaskParamDto taskParamDto) {
         return claimTaskServiceImpl.completeTask(taskParamDto);
 
+    }
+
+    /**
+     * 完成投票任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R completeVoteTask(TaskParamDto taskParamDto) {
+        return voteTaskServiceImpl.completeTask(taskParamDto);
+    }
+
+    /**
+     * 放弃投票任务--弃权
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R abstainVoteTask(TaskParamDto taskParamDto) {
+
+        String userId = UserUtil.getCurrentUserId();
+        taskParamDto.setUserId(String.valueOf(userId));
+        taskParamDto.setApproveResult(false);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
+        taskParamDto.setUserName(userDto.getName());
+
+        //判断任务是否存在
+        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
+        if (!re.isOk()) {
+            return R.fail(re.getMsg());
+        }
+        TaskResultDto taskResultDto = re.getData();
+
+
+
+        String nodeId = taskResultDto.getNodeId();
+        String flowId = taskResultDto.getFlowId();
+        String processInstanceId = taskResultDto.getProcessInstanceId();
+        Node node = paramDataService.getNode(flowId, nodeId).getData();
+        if (node != null) {
+            Integer type = node.getType();
+            if (type != NodeTypeEnum.VOTE.getValue().intValue() ) {
+                return R.fail("非投票节点，禁止提交");
+            }
+        }
+
+
+        R r = CoreHttpUtil.abstainVoteTask(taskParamDto);
+
+        if (!r.isOk()) {
+            return R.fail(r.getMsg());
+        }
+
+        {
+            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.ABSTAIN_VOTE.getValue(),
+                    "弃权");
+        }
+
+
+        return R.success();
     }
 
     /**

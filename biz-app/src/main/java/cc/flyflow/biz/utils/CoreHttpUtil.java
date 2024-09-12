@@ -2,6 +2,8 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.common.dto.vote.VoteResultParamDto;
 import cc.flyflow.common.service.core.IBaseService;
 import cc.flyflow.common.service.core.IFlowService;
 import cc.flyflow.common.service.core.IProcessInstanceService;
@@ -93,6 +95,17 @@ public class CoreHttpUtil {
    public static R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId){
        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
        return taskService.queryProcessInstanceTaskComments(processInstanceId);
+    }
+
+
+    /**
+     * 查询投票节点数据汇总
+     * @param processInstanceId
+     * @return
+     */
+   public static R<PageResultDto<Map<String,Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto){
+       ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+       return taskService.queryProcessInstanceVoteNodeResult(voteResultParamDto);
     }
 
 
@@ -328,6 +341,32 @@ public class CoreHttpUtil {
 
         ITaskService taskService = SpringUtil.getBean(ITaskService.class);
         return taskService.completeHandleTask(jsonObject);
+
+
+    }
+    /**
+     * 办理任务
+     *
+     * @param jsonObject
+     * @return
+     */
+    public static R completeVoteTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.completeVoteTask(jsonObject);
+
+
+    }
+
+    /**
+     * 弃权投票
+     * @param jsonObject
+     * @return
+     */
+    public static R abstainVoteTask(TaskParamDto jsonObject) {
+
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.abstainVoteTask(jsonObject);
 
 
     }

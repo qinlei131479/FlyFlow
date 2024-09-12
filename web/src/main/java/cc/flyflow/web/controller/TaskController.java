@@ -98,6 +98,29 @@ public class TaskController {
         return taskService.completeClaimTask(completeParamDto);
 
     }
+    /**
+     * 完成投票任务
+     * @param completeParamDto
+     * @return
+     */
+    @PostMapping("completeVoteTask")
+    public R completeVoteTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.completeVoteTask(completeParamDto);
+
+    }
+
+    /**
+     * 投票弃权
+     * @param completeParamDto
+     * @return
+     */
+    @PostMapping("abstainVoteTask")
+    public R abstainVoteTask(@RequestBody TaskParamDto completeParamDto) {
+
+        return taskService.abstainVoteTask(completeParamDto);
+
+    }
 
     /**
      * 抢单

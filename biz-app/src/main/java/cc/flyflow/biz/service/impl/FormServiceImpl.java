@@ -15,6 +15,7 @@ import cc.flyflow.biz.vo.DynamicFormIndexVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskResultDto;
@@ -24,6 +25,7 @@ import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.CopyNode;
 import cc.flyflow.common.dto.flow.node.RootNode;
+import cc.flyflow.common.dto.flow.node.VoteNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
@@ -384,6 +386,17 @@ public class FormServiceImpl implements IFormService {
 
                 List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
                 set.put("startUserDeptList", deptList);
+            }
+
+        }
+
+        //如果是投票表单 需要将投票的表单传递过去
+        if(taskResultDto!=null){
+            Integer nodeType = taskResultDto.getNodeType();
+            if (nodeType != null&&nodeType== NodeTypeEnum.VOTE.getValue().intValue()) {
+                VoteNode voteNode = (VoteNode) paramDataService.getNode(flowId, taskResultDto.getNodeId()).getData();
+                set.put("voteFormList",voteNode.getFormList());
+
             }
 
         }

@@ -20,6 +20,7 @@ public enum OperTypeEnum  implements IBaseEnum<String>{
     REFUSE_SIGN_CONTRACT( "拒签合同","refuseSignContract"),
     RESOLVE( "同意","resolve"),
     REFUSE( "拒绝","refuse"),
+    ABSTAIN_VOTE( "弃权","abstainVote"),
     REJECT( "驳回","reject"),
     REVOKE( "撤回","revoke"),
     FRONT_JOIN( "委派","frontJoin"),

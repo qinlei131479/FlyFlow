@@ -9,6 +9,8 @@ import lombok.Getter;
 public enum TaskTypeEnum  implements IBaseEnum<String>{
 
     HANDLE( "办理","handle"),
+    VOTE( "投票","vote"),
+    ABSTAIN_VOTE( "弃权","abstainVote"),
     CLAIM( "抢单","claim"),
     PASS( "同意","pass"),
     RESOLVE( "同意","resolve"),

@@ -4,6 +4,8 @@ import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.UploadValue;
+import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.common.dto.vote.VoteResultParamDto;
 import cc.flyflow.common.service.core.ITaskService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -17,6 +19,8 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.TypeReference;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +37,7 @@ import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskInfo;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.task.api.history.HistoricTaskInstance;
+import org.flowable.task.api.history.HistoricTaskInstanceQuery;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -195,6 +200,128 @@ public class TaskServiceImpl implements ITaskService {
 
         Map<String, Object> paramMap = taskParamDto.getParamMap();
         taskService.complete(task.getId(), paramMap);
+
+
+        return R.success();
+    }
+
+    /**
+     * 投票任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R completeVoteTask(TaskParamDto taskParamDto) {
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.VOTE.getValue());
+        //保存变量
+        {
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_VARIABLES,
+                    taskParamDto.getParamMap());
+        }
+        //保存投票变量
+        {
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.VOTE_TASK_VARIABLES,
+                    taskParamDto.getVoteValue());
+        }
+
+
+        String descType = ApproveDescTypeEnum.VOTE.getValue();
+        String commentId = null;
+        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
+            Comment comment = saveUserCommentToTask(descType,
+                    taskParamDto.getApproveDesc(),
+                    taskParamDto.getUserId(), "完成投票并添加了评论", task.getId(), task.getProcessInstanceId());
+            commentId = comment.getId();
+        } else {
+            Comment comment = saveSysCommentToTask(descType, "完成投票", taskParamDto.getUserId(), task.getId(),
+                    task.getProcessInstanceId());
+            commentId = comment.getId();
+
+        }
+        //保存图片和文件
+        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
+        //保存签名图片
+        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
+            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
+                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
+                    , commentId, taskParamDto.getSignUrl());
+        }
+
+
+        taskService.complete(task.getId());
+
+
+        return R.success();
+    }
+
+    /**
+     * 放弃投票任务--弃权
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R abstainVoteTask(TaskParamDto taskParamDto) {
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.ABSTAIN_VOTE.getValue());
+
+
+
+        String descType = ApproveDescTypeEnum.ABSTAIN_VOTE.getValue();
+        String commentId = null;
+        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
+            Comment comment = saveUserCommentToTask(descType,
+                    taskParamDto.getApproveDesc(),
+                    taskParamDto.getUserId(), "弃权并添加了评论", task.getId(), task.getProcessInstanceId());
+            commentId = comment.getId();
+        } else {
+            Comment comment = saveSysCommentToTask(descType, "弃权", taskParamDto.getUserId(), task.getId(),
+                    task.getProcessInstanceId());
+            commentId = comment.getId();
+
+        }
+        //保存图片和文件
+        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
+        //保存签名图片
+        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
+            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
+                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
+                    , commentId, taskParamDto.getSignUrl());
+        }
+
+
+        taskService.complete(task.getId());
 
 
         return R.success();
@@ -1139,6 +1266,7 @@ public class TaskServiceImpl implements ITaskService {
         taskResultDto.setFlowId(flowId);
         taskResultDto.setUserId(assignee);
         taskResultDto.setNodeId(taskDefinitionKey);
+        taskResultDto.setNodeType(MapUtil.getInt(variableAll, NODE_TYPE));
         taskResultDto.setNodeName(nodeName);
         taskResultDto.setCurrentTask(taskExist && StrUtil.equals(userId, assignee));
         taskResultDto.setExecutionId(executionId);
@@ -1307,6 +1435,91 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         return R.success(map);
+    }
+
+    /**
+     * 查询投票节点投票结果
+     *
+     * @param voteResultParamDto
+     * @return
+     */
+    @Override
+    public R<PageResultDto<Map<String,Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto) {
+
+        String processInstanceId = voteResultParamDto.getProcessInstanceId();
+        Integer pageNum = voteResultParamDto.getPageNum();
+        Integer pageSize = voteResultParamDto.getPageSize();
+        boolean completed = voteResultParamDto.isCompleted();
+        List<String> executionIdList = voteResultParamDto.getExecutionIdList();
+
+        //已结束的任务
+        List<HistoricTaskInstance> historicTaskInstanceList =
+                historyService.createHistoricTaskInstanceQuery().processInstanceId(processInstanceId).list();
+
+        //匹配的结束的任务
+        List<HistoricTaskInstance> matchHistoryTaskList =
+                historicTaskInstanceList.stream().filter(w -> executionIdList.contains(w.getExecutionId())).collect(Collectors.toList());
+
+
+        PageResultDto<Map<String,Object>> pageResultDto=new PageResultDto<>();
+
+
+        //总人数
+        pageResultDto.setTotal(Long.valueOf(matchHistoryTaskList.size()));
+
+        List<Map<String,Object>> list=new ArrayList();
+
+
+
+
+        for (HistoricTaskInstance task : matchHistoryTaskList) {
+
+
+            Map userMap=new HashMap();
+
+
+
+            List<HistoricVariableInstance> list1 = historyService.createHistoricVariableInstanceQuery().executionId(task.getExecutionId()).list();
+
+            Map<String, Object> taskLocalVariables = new HashMap<>();
+            for (HistoricVariableInstance historicVariableInstance : list1) {
+                taskLocalVariables.put(historicVariableInstance.getVariableName(),historicVariableInstance.getValue());
+            }
+//                投票人
+            String assignee = task.getAssignee();
+            userMap.put("userId",assignee);
+            userMap.put("status","processing");
+            userMap.put("endTime",task.getEndTime());
+
+            if(task.getEndTime()!=null){
+                String taskType = MapUtil.getStr(taskLocalVariables, TASK_TYPE);
+                if(StrUtil.equals(taskType,TaskTypeEnum.ABSTAIN_VOTE.getValue())){
+                    userMap.put("status","abstain");
+
+                }
+                if(StrUtil.equals(taskType,TaskTypeEnum.VOTE.getValue())){
+                    userMap.put("status","completed");
+
+                    //投票值
+                    Map<String, Object> voteValue = MapUtil.get(taskLocalVariables, VOTE_TASK_VARIABLES,
+                            new TypeReference<Map<String, Object>>() {
+                            });
+
+                    userMap.put("voteValue",voteValue);
+
+                }
+            }
+
+
+            list.add(userMap);
+        }
+
+
+
+
+        pageResultDto.setRecords(list);
+
+        return R.success(pageResultDto);
     }
 
     /**

@@ -205,6 +205,7 @@ public class NodeFormatUtil {
 
             processNodeRecord = processNodeRecordList.get(0);
             nodeShowVo.setNodeExecutionId(executionId);
+            nodeShowVo.setProcessInstanceId(processInstanceId);
             nodeShowVo.setStatus(processNodeRecord.getStatus());
 
         }

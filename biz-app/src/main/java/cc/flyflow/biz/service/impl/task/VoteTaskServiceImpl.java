@@ -43,7 +43,7 @@ public class VoteTaskServiceImpl extends AbstractTaskBaseService {
      */
     @Override
     protected R sendRequest(TaskParamDto taskParamDto) {
-        return CoreHttpUtil.completeHandleTask(taskParamDto);
+        return CoreHttpUtil.completeVoteTask(taskParamDto);
     }
 
     /**

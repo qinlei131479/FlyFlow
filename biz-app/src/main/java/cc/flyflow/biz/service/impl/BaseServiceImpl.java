@@ -10,18 +10,20 @@ import cc.flyflow.biz.utils.*;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.HttpSetting;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
+import cc.flyflow.common.dto.flow.node.VoteNode;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.dto.third.VotePageResultDto;
+import cc.flyflow.common.dto.vote.VoteResultParamDto;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
@@ -32,6 +34,9 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
+import cn.hutool.core.lang.Dict;
+import cn.hutool.core.lang.TypeReference;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,7 +76,7 @@ public class BaseServiceImpl implements IBaseService {
 
 
     @Autowired
-    private ICombinationGroupService combinationGroupService;
+    private IProcessInstanceExecutionService processInstanceExecutionService;
 
 
     /**
@@ -654,5 +659,204 @@ public class BaseServiceImpl implements IBaseService {
         Object object = JsonUtil.toObject(s);
 
         return R.success(object);
+    }
+
+    /**
+     * 查询投票结果信息
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R queryVoteResult(VoteResultParamDto taskParamDto) {
+        String executionId = taskParamDto.getExecutionId();
+        List<ProcessInstanceExecution> list = processInstanceExecutionService.lambdaQuery().eq(ProcessInstanceExecution::getParentIdExecutionId,
+                executionId).list();
+        if (list.isEmpty()) {
+            return R.success();
+        }
+        List<String> executionIdList = list.stream().map(ProcessInstanceExecution::getExecutionId).collect(Collectors.toList());
+        taskParamDto.setExecutionIdList(executionIdList);
+        String processInstanceId = taskParamDto.getProcessInstanceId();
+        R<PageResultDto<Map<String, Object>>> r = CoreHttpUtil.queryProcessInstanceVoteNodeResult(taskParamDto);
+        if (!r.isOk()) {
+            return r;
+        }
+        PageResultDto<Map<String, Object>> pageResultDto = r.getData();
+        List<Map<String, Object>> records = pageResultDto.getRecords();
+        if (CollUtil.isEmpty(records)) {
+            return r;
+        }
+        ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        String nodeId = taskParamDto.getNodeId();
+        VoteNode voteNode = (VoteNode) processNodeDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
+
+        List<FormItemVO> formList = voteNode.getFormList();
+
+
+        VotePageResultDto votePageResultDto = new VotePageResultDto();
+        votePageResultDto.setTotal(pageResultDto.getTotal());
+
+        //表头
+        List<Map<String, Object>> tableHeaderList = new ArrayList<>();
+        for (FormItemVO formItemVO : formList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("key", formItemVO.getId());
+            map.put("title", formItemVO.getName());
+            tableHeaderList.add(map);
+        }
+        for (Map<String, Object> record : records) {
+            String userId = MapUtil.getStr(record, "userId");
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
+            record.put("userName", userDto.getName());
+
+            //表单数据
+            Map<String, Object> voteValueMap = MapUtil.get(record, "voteValue",
+                    new TypeReference<Map<String, Object>>() {
+                    });
+
+            if (voteValueMap != null) {
+                for (FormItemVO formItemVO : formList) {
+                    Object o = voteValueMap.get(formItemVO.getId());
+                    String processInstanceExcelShow = FormStrategyFactory.getStrategy(formItemVO.getType()).getProcessInstanceExcelShow(JsonUtil.toJSONString(o));
+                    record.put(formItemVO.getId(), processInstanceExcelShow);
+                }
+
+            }
+
+        }
+
+
+        votePageResultDto.setRecords(records);
+        votePageResultDto.setTableHeaderList(tableHeaderList);
+        return R.success(votePageResultDto);
+    }
+
+    /**
+     * 查询投票的选项的统计数据
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R queryVoteSelectResult(VoteResultParamDto taskParamDto) {
+
+        String executionId = taskParamDto.getExecutionId();
+        List<ProcessInstanceExecution> list = processInstanceExecutionService.lambdaQuery().eq(ProcessInstanceExecution::getParentIdExecutionId,
+                executionId).list();
+        if (list.isEmpty()) {
+            return R.success();
+        }
+        List<String> executionIdList = list.stream().map(ProcessInstanceExecution::getExecutionId).collect(Collectors.toList());
+        taskParamDto.setExecutionIdList(executionIdList);
+        String processInstanceId = taskParamDto.getProcessInstanceId();
+        R<PageResultDto<Map<String, Object>>> r = CoreHttpUtil.queryProcessInstanceVoteNodeResult(taskParamDto);
+        if (!r.isOk()) {
+            return r;
+        }
+        PageResultDto<Map<String, Object>> pageResultDto = r.getData();
+        List<Map<String, Object>> records = pageResultDto.getRecords();
+        if (CollUtil.isEmpty(records)) {
+            return r;
+        }
+        ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        String nodeId = taskParamDto.getNodeId();
+        VoteNode voteNode = (VoteNode) processNodeDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
+
+        List<FormItemVO> formList = voteNode.getFormList();
+
+        //单选多选的数据汇总
+        Map<String, Map<String, Integer>> numMap = new HashMap<>();
+
+        //
+        for (Map<String, Object> record : records) {
+
+            //表单数据
+            Map<String, Object> voteValueMap = MapUtil.get(record, "voteValue",
+                    new TypeReference<Map<String, Object>>() {
+                    });
+
+            if (voteValueMap != null) {
+
+                for (FormItemVO formItemVO : formList) {
+                    Object o = voteValueMap.get(formItemVO.getId());
+                    if (o == null) {
+                        continue;
+                    }
+
+                    if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.MULTI_SELECT.getValue(),
+                            FormTypeEnum.SINGLE_SELECT.getValue())) {
+
+                        List<SelectValue> selectValueList = JsonUtil.parseArray(JsonUtil.toJSONString(o),
+                                SelectValue.class);
+
+                        //选项
+
+                        Map<String, Integer> integerMap = numMap.get(formItemVO.getId());
+                        if (integerMap == null) {
+                            integerMap=new HashMap<>();
+                        }
+                        for (SelectValue selectValue : selectValueList) {
+                            Integer i = integerMap.get(selectValue.getKey());
+                            if (i == null) {
+                                i=0;
+                            }
+                            i++;
+
+                            integerMap.put(selectValue.getKey(),i);
+                        }
+                        numMap.put(formItemVO.getId(),integerMap);
+                    }
+                }
+            }
+
+
+        }
+
+
+
+        //表头
+        List<Map<String, Object>> tableHeaderList = new ArrayList<>();
+        for (FormItemVO formItemVO : formList) {
+
+            if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.MULTI_SELECT.getValue(),
+                    FormTypeEnum.SINGLE_SELECT.getValue())) {
+                //单选多选
+
+                Map<String, Object> map = new HashMap<>();
+                map.put("key", formItemVO.getId());
+                map.put("title", formItemVO.getName());
+
+
+                Map<String, Integer> integerMap = numMap.get(formItemVO.getId());
+                if (integerMap == null) {
+                    integerMap=new HashMap<>();
+                }
+
+                int total = integerMap.values().stream().mapToInt(Integer::intValue).sum();
+
+                //选项
+                Object options = formItemVO.getProps().getOptions();
+                List<SelectValue> selectValueList = JsonUtil.parseArray(JsonUtil.toJSONString(options), SelectValue.class);
+
+                List selectOptionList = new ArrayList();
+                for (SelectValue selectValue : selectValueList) {
+                    Dict set = Dict.create()
+                            .set("key", selectValue.getKey())
+                            .set("value", selectValue.getValue())
+                            .set("num", MapUtil.getInt(integerMap,selectValue.getKey(),0))
+                            .set("rate", total==0?0:(MapUtil.getInt(integerMap,selectValue.getKey(),0)*100/total));
+
+                    selectOptionList.add(set);
+                }
+
+                map.put("options", selectOptionList);
+
+                tableHeaderList.add(map);
+            }
+
+
+        }
+        return R.success(tableHeaderList);
     }
 }
