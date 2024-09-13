@@ -245,6 +245,16 @@ public class FlyFlowConstant {
     }
 
     /**
+     * flowable的变量
+     */
+    public static class FlowableVariable {
+        public static final String LOOP_COUNTER="loopCounter";
+        public static final String NR_OF_INSTANCES="nrOfInstances";
+        public static final String NR_OF_COMPLETED_INSTANCES="nrOfCompletedInstances";
+    }
+
+
+    /**
      * 变量key
      */
     public static class VariableKey {

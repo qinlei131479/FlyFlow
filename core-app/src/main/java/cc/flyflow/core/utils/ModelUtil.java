@@ -841,22 +841,9 @@ public class ModelUtil {
             //默认并行
             boolean isSequential = false;
 
-            Integer multipleMode = voteNode.getMultipleMode();
-            //多人
-            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME)) {
-                //并行会签
-                isSequential = false;
-            }
-            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT)) {
+            //只有会签
+            Integer multipleMode = FlyFlowConstant.MULTIPLE_MODE_ALL_SAME;
 
-                //串行会签
-                isSequential = true;
-            }
-            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ONE)) {
-
-                //或签
-                isSequential = false;
-            }
 
             MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
             loopCharacteristics.setSequential(isSequential);

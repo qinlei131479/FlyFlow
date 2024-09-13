@@ -90,9 +90,9 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
 
                     //实例总数
-                    int nrOfInstances = (int) params.get("nrOfInstances");
+                    int nrOfInstances = (int) params.get(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
                     //完成的实例数
-                    int nrOfCompletedInstances = (int) params.get("nrOfCompletedInstances");
+                    int nrOfCompletedInstances = (int) params.get(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
 
                     List<NodeFormatUserVo> tempList=new ArrayList<>();
 

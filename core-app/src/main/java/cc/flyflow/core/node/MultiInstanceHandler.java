@@ -233,9 +233,9 @@ public class MultiInstanceHandler {
 
 
         //实例总数
-        int nrOfInstances = (int) execution.getVariable("nrOfInstances");
+        int nrOfInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
         //完成的实例数
-        int nrOfCompletedInstances = (int) execution.getVariable("nrOfCompletedInstances");
+        int nrOfCompletedInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
 
 
         //完成比例
@@ -369,9 +369,9 @@ public class MultiInstanceHandler {
 
 
         //实例总数
-        int nrOfInstances = (int) execution.getVariable("nrOfInstances");
+        int nrOfInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
         //完成的实例数
-        int nrOfCompletedInstances = (int) execution.getVariable("nrOfCompletedInstances");
+        int nrOfCompletedInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
 
 
         //完成比例
@@ -463,14 +463,13 @@ public class MultiInstanceHandler {
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
         SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
-        Integer multipleMode = superUserRootNode.getMultipleMode();
         BigDecimal completeRate = superUserRootNode.getCompleteRate();
 
 
         //实例总数
-        int nrOfInstances = (int) execution.getVariable("nrOfInstances");
+        int nrOfInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
         //完成的实例数
-        int nrOfCompletedInstances = (int) execution.getVariable("nrOfCompletedInstances");
+        int nrOfCompletedInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
 
 
         //完成比例
@@ -481,37 +480,7 @@ public class MultiInstanceHandler {
         log.info("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
 
 
-        if (
-                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE
-        ) {
-            //或签
-            if (nrOfCompletedInstances > 0) {
 
-
-                return true;
-            }
-
-            return false;
-        }
-        if (
-                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT
-        ) {
-            //顺签
-
-            if (nrOfCompletedInstances == nrOfInstances) {
-
-
-                return true;
-            }
-
-            return false;
-        }
-
-
-        if (
-                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME
-
-        ) {
 
 
             //会签
@@ -534,10 +503,9 @@ public class MultiInstanceHandler {
                 }
 
 
-                return false;
+
             }
 
-        }
 
 
         return false;
@@ -555,9 +523,9 @@ public class MultiInstanceHandler {
 
 
         //实例总数
-        int nrOfInstances = (int) execution.getVariable("nrOfInstances");
+        int nrOfInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
         //完成的实例数
-        int nrOfCompletedInstances = (int) execution.getVariable("nrOfCompletedInstances");
+        int nrOfCompletedInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
 
 
         if (nrOfCompletedInstances == nrOfInstances) {
@@ -600,9 +568,9 @@ public class MultiInstanceHandler {
         Integer multipleMode = signContractNode.getMultipleMode();
 
         //实例总数
-        int nrOfInstances = (int) execution.getVariable("nrOfInstances");
+        int nrOfInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
         //完成的实例数
-        int nrOfCompletedInstances = (int) execution.getVariable("nrOfCompletedInstances");
+        int nrOfCompletedInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
 
 
         //完成比例

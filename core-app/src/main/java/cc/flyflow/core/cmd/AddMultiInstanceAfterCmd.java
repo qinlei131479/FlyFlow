@@ -1,5 +1,6 @@
 package cc.flyflow.core.cmd;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.exception.BusinessException;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
@@ -30,7 +31,6 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.ASSIGNEE_L
  */
 public class AddMultiInstanceAfterCmd implements Command {
 
-    protected final String NUMBER_OF_INSTANCES = "nrOfInstances";
 
 
     private String taskId;                //当前任务编号
@@ -75,7 +75,8 @@ public class AddMultiInstanceAfterCmd implements Command {
 
 
         //获取当前任务在多实例中的次序
-        Integer loopCounter = currentExecutionEntity.getVariableLocal("loopCounter", Integer.class);
+        Integer loopCounter = currentExecutionEntity.getVariableLocal(FlyFlowConstant.FlowableVariable.LOOP_COUNTER,
+                Integer.class);
         {
             //判断未执行的和新增的是否有交集
             List<String> sub = CollUtil.sub(assigneeList, loopCounter + 1, assigneeList.size());
@@ -97,8 +98,8 @@ public class AddMultiInstanceAfterCmd implements Command {
         runtimeService.setVariableLocal(multiExecutionEntity.getId(), ASSIGNEE_LIST, assigneeList);
 
         //多实例实例数内置变量+1
-        Integer nrOfInstances = (Integer) multiExecutionEntity.getVariableLocal(NUMBER_OF_INSTANCES);
-        multiExecutionEntity.setVariableLocal(NUMBER_OF_INSTANCES,nrOfInstances + addUserTaskAssign.size());
+        Integer nrOfInstances = (Integer) multiExecutionEntity.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
+        multiExecutionEntity.setVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES,nrOfInstances + addUserTaskAssign.size());
 
         return null;
     }

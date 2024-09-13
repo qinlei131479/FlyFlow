@@ -9,10 +9,7 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.*;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.IBaseEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
@@ -20,7 +17,6 @@ import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.flow.node.VoteNode;
 import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.VotePageResultDto;
 import cc.flyflow.common.dto.vote.VoteResultParamDto;
@@ -38,6 +34,7 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -49,6 +46,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.TASK_TYPE;
 
 @Component
 @Slf4j
@@ -670,23 +669,17 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R queryVoteResult(VoteResultParamDto taskParamDto) {
         String executionId = taskParamDto.getExecutionId();
-        List<ProcessInstanceExecution> list = processInstanceExecutionService.lambdaQuery().eq(ProcessInstanceExecution::getParentIdExecutionId,
-                executionId).list();
-        if (list.isEmpty()) {
-            return R.success();
-        }
-        List<String> executionIdList = list.stream().map(ProcessInstanceExecution::getExecutionId).collect(Collectors.toList());
-        taskParamDto.setExecutionIdList(executionIdList);
+
         String processInstanceId = taskParamDto.getProcessInstanceId();
-        R<PageResultDto<Map<String, Object>>> r = CoreHttpUtil.queryProcessInstanceVoteNodeResult(taskParamDto);
-        if (!r.isOk()) {
-            return r;
-        }
-        PageResultDto<Map<String, Object>> pageResultDto = r.getData();
-        List<Map<String, Object>> records = pageResultDto.getRecords();
-        if (CollUtil.isEmpty(records)) {
-            return r;
-        }
+        Page<ProcessInstanceAssignUserRecord> page = processNodeRecordAssignUserService.lambdaQuery()
+                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId)
+                .orderByDesc(ProcessInstanceAssignUserRecord::getEndTime)
+                .page(new Page<>(taskParamDto.getPageNum(), taskParamDto.getPageSize()));
+
+
+        List<ProcessInstanceAssignUserRecord> records = page.getRecords();
+
         ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
         String nodeId = taskParamDto.getNodeId();
         VoteNode voteNode = (VoteNode) processNodeDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
@@ -694,8 +687,8 @@ public class BaseServiceImpl implements IBaseService {
         List<FormItemVO> formList = voteNode.getFormList();
 
 
-        VotePageResultDto votePageResultDto = new VotePageResultDto();
-        votePageResultDto.setTotal(pageResultDto.getTotal());
+        VotePageResultDto<Map<String,Object>> votePageResultDto = new VotePageResultDto<>();
+        votePageResultDto.setTotal(page.getTotal());
 
         //表头
         List<Map<String, Object>> tableHeaderList = new ArrayList<>();
@@ -705,29 +698,62 @@ public class BaseServiceImpl implements IBaseService {
             map.put("title", formItemVO.getName());
             tableHeaderList.add(map);
         }
-        for (Map<String, Object> record : records) {
-            String userId = MapUtil.getStr(record, "userId");
+
+        List<Map<String,Object>> dataList=new ArrayList<>();
+
+        for (ProcessInstanceAssignUserRecord record : records) {
+
+            Map<String, Object> map = new HashMap<>();
+
+
+            String userId = record.getUserId();
             UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
-            record.put("userName", userDto.getName());
+            map.put("userName", userDto.getName());
+            map.put("userId", userId);
+            map.put("endTime", record.getEndTime());
+            map.put("voteStatus", "processing");
+            map.put("status", record.getStatus());
 
-            //表单数据
-            Map<String, Object> voteValueMap = MapUtil.get(record, "voteValue",
-                    new TypeReference<Map<String, Object>>() {
-                    });
+            String localData = record.getLocalData();
+            if(StrUtil.isNotBlank(localData)){
+                //表单数据
+                Map<Object, Object> localDataMap = JsonUtil.parseObject(localData);
+                String taskType = MapUtil.getStr(localDataMap, TASK_TYPE);
+                if(StrUtil.equals(taskType, TaskTypeEnum.ABSTAIN_VOTE.getValue())){
+                    map.put("voteStatus","abstain");
 
-            if (voteValueMap != null) {
-                for (FormItemVO formItemVO : formList) {
-                    Object o = voteValueMap.get(formItemVO.getId());
-                    String processInstanceExcelShow = FormStrategyFactory.getStrategy(formItemVO.getType()).getProcessInstanceExcelShow(JsonUtil.toJSONString(o));
-                    record.put(formItemVO.getId(), processInstanceExcelShow);
                 }
+                if(StrUtil.equals(taskType,TaskTypeEnum.VOTE.getValue())){
+                    map.put("voteStatus","completed");
 
+
+
+                }
+                //表单数据
+                Map<String, Object> voteValueMap = MapUtil.get(localDataMap, FlyFlowConstant.VariableKey.VOTE_TASK_VARIABLES,
+                        new TypeReference<Map<String, Object>>() {
+                        });
+
+                if (voteValueMap != null) {
+
+
+
+
+                    for (FormItemVO formItemVO : formList) {
+                        Object o = voteValueMap.get(formItemVO.getId());
+                        String processInstanceExcelShow = FormStrategyFactory.getStrategy(formItemVO.getType()).getProcessInstanceExcelShow(JsonUtil.toJSONString(o));
+                        map.put(formItemVO.getId(), processInstanceExcelShow);
+                    }
+
+                }
             }
+
+            dataList.add(map);
 
         }
 
 
-        votePageResultDto.setRecords(records);
+        votePageResultDto.setRecords(dataList);
         votePageResultDto.setTableHeaderList(tableHeaderList);
         return R.success(votePageResultDto);
     }
@@ -742,23 +768,15 @@ public class BaseServiceImpl implements IBaseService {
     public R queryVoteSelectResult(VoteResultParamDto taskParamDto) {
 
         String executionId = taskParamDto.getExecutionId();
-        List<ProcessInstanceExecution> list = processInstanceExecutionService.lambdaQuery().eq(ProcessInstanceExecution::getParentIdExecutionId,
-                executionId).list();
-        if (list.isEmpty()) {
-            return R.success();
-        }
-        List<String> executionIdList = list.stream().map(ProcessInstanceExecution::getExecutionId).collect(Collectors.toList());
-        taskParamDto.setExecutionIdList(executionIdList);
         String processInstanceId = taskParamDto.getProcessInstanceId();
-        R<PageResultDto<Map<String, Object>>> r = CoreHttpUtil.queryProcessInstanceVoteNodeResult(taskParamDto);
-        if (!r.isOk()) {
-            return r;
-        }
-        PageResultDto<Map<String, Object>> pageResultDto = r.getData();
-        List<Map<String, Object>> records = pageResultDto.getRecords();
-        if (CollUtil.isEmpty(records)) {
-            return r;
-        }
+
+        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService.lambdaQuery()
+                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId)
+                .list();
+
+
+
         ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
         String nodeId = taskParamDto.getNodeId();
         VoteNode voteNode = (VoteNode) processNodeDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
@@ -769,10 +787,16 @@ public class BaseServiceImpl implements IBaseService {
         Map<String, Map<String, Integer>> numMap = new HashMap<>();
 
         //
-        for (Map<String, Object> record : records) {
+        for (ProcessInstanceAssignUserRecord processInstanceAssignUserRecord : processInstanceAssignUserRecordList) {
+
+            String localData = processInstanceAssignUserRecord.getLocalData();
+            if(StrUtil.isBlank(localData)){
+                continue;
+            }
+            Map<Object, Object> localDataMap = JsonUtil.parseObject(localData);
 
             //表单数据
-            Map<String, Object> voteValueMap = MapUtil.get(record, "voteValue",
+            Map<String, Object> voteValueMap = MapUtil.get(localDataMap, FlyFlowConstant.VariableKey.VOTE_TASK_VARIABLES,
                     new TypeReference<Map<String, Object>>() {
                     });
 
@@ -839,7 +863,7 @@ public class BaseServiceImpl implements IBaseService {
                 Object options = formItemVO.getProps().getOptions();
                 List<SelectValue> selectValueList = JsonUtil.parseArray(JsonUtil.toJSONString(options), SelectValue.class);
 
-                List selectOptionList = new ArrayList();
+                List<Dict> selectOptionList = new ArrayList<>();
                 for (SelectValue selectValue : selectValueList) {
                     Dict set = Dict.create()
                             .set("key", selectValue.getKey())

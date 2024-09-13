@@ -98,15 +98,7 @@ public class CoreHttpUtil {
     }
 
 
-    /**
-     * 查询投票节点数据汇总
-     * @param processInstanceId
-     * @return
-     */
-   public static R<PageResultDto<Map<String,Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto){
-       ITaskService taskService = SpringUtil.getBean(ITaskService.class);
-       return taskService.queryProcessInstanceVoteNodeResult(voteResultParamDto);
-    }
+
 
 
 
