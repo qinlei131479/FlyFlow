@@ -319,6 +319,8 @@ public class FlyFlowConstant {
 
         //审批结果 boolean
         public static final String APPROVE_RESULT = "approveResult";
+        //投票结果
+        public static final String VOTE_RESULT = "voteResult";
 
         //签署合同结果 boolean
         public static final String SIGN_CONTRACT_RESULT = "signContractResult";

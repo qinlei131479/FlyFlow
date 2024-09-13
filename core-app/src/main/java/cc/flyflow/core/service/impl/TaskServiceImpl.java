@@ -37,7 +37,6 @@ import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskInfo;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.task.api.history.HistoricTaskInstance;
-import org.flowable.task.api.history.HistoricTaskInstanceQuery;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -223,7 +222,9 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail("任务不存在");
         }
 
-
+        //投票结果
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                VOTE_RESULT, true);
         //非自动完成
         runtimeService.setVariableLocal(task.getExecutionId(),
                 FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
@@ -287,7 +288,9 @@ public class TaskServiceImpl implements ITaskService {
         if (task == null) {
             return R.fail("任务不存在");
         }
-
+        //投票结果
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                VOTE_RESULT, false);
 
         //非自动完成
         runtimeService.setVariableLocal(task.getExecutionId(),
