@@ -6,13 +6,13 @@
 
     <groupId>cc.flyflow</groupId>
     <artifactId>pro-server</artifactId>
-    <version>V2.1.13</version>
+    <version>${common.version}</version>
     <packaging>pom</packaging>
     <modules>
-        <module>core-app</module>
-        <module>biz-app</module>
-        <module>common</module>
-        <module>web</module>
+        <module>flyflow-core</module>
+        <module>flyflow-biz</module>
+        <module>flyflow-common</module>
+        <module>flyflow-web</module>
     </modules>
 
     <properties>

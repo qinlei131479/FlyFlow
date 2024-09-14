@@ -6,10 +6,10 @@
     <parent>
         <groupId>cc.flyflow</groupId>
         <artifactId>pro-server</artifactId>
-        <version>V2.1.13</version>
+        <version>${common.version}</version>
     </parent>
 
-    <artifactId>biz-app</artifactId>
+    <artifactId>flyflow-biz</artifactId>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
@@ -191,7 +191,7 @@
 
         <dependency>
             <groupId>cc.flyflow</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>flyflow-common</artifactId>
             <version>${common.version}</version>
         </dependency>
         <dependency>

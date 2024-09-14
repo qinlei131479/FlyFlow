@@ -6,10 +6,10 @@
     <parent>
         <groupId>cc.flyflow</groupId>
         <artifactId>pro-server</artifactId>
-        <version>V2.1.13</version>
+        <version>${common.version}</version>
     </parent>
 
-    <artifactId>web</artifactId>
+    <artifactId>flyflow-web</artifactId>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
@@ -24,13 +24,13 @@
 
         <dependency>
             <groupId>cc.flyflow</groupId>
-            <artifactId>core-app</artifactId>
-            <version>V2.1.13</version>
+            <artifactId>flyflow-core</artifactId>
+            <version>${common.version}</version>
         </dependency>
         <dependency>
             <groupId>cc.flyflow</groupId>
-            <artifactId>biz-app</artifactId>
-            <version>V2.1.13</version>
+            <artifactId>flyflow-biz</artifactId>
+            <version>${common.version}</version>
         </dependency>
 
         <!--为了支持jdk17 如果使用jdk17 请引入-->
@@ -103,7 +103,7 @@
 
         <dependency>
             <groupId>cc.flyflow</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>flyflow-common</artifactId>
             <version>${common.version}</version>
         </dependency>
         <dependency>
