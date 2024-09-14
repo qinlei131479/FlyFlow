@@ -145,6 +145,8 @@ public class LoginInterceptor implements WebMvcConfigurer {
     }
 
     private static void loginError(HttpServletResponse response, String msg) throws IOException {
+        log.info("登录失败，错误原因：{}",msg);
+        response.setContentType("text/html; charset=UTF-8");
         R fail = R.fail(StrUtil.isNotBlank(msg) ? msg : ResultCode.TOKEN_EXPIRED.getLabel());
         fail.setCode(ResultCode.TOKEN_EXPIRED.getValue());
         fail.setTraceId(TLogContext.getTraceId());
