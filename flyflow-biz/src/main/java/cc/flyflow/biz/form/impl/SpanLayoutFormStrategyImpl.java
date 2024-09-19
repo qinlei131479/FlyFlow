@@ -21,10 +21,10 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-public class ArrangementFormStrategyImpl implements InitializingBean, FormStrategy {
+public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.ARRANGEMENT.getValue());
+        afterPropertiesSet(FormTypeEnum.SPAN_LAYOUT.getValue());
     }
 
     /**

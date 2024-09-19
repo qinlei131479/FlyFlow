@@ -25,8 +25,11 @@ import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.flowable.engine.impl.persistence.entity.HistoricProcessInstanceEntityImpl;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -40,6 +43,10 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 public class MultiInstanceActivityCompletedEventListener implements EventListenerStrategy, InitializingBean {
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
+
     /**
      * 处理数据
      *
@@ -166,6 +173,9 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
             }
         }
 
+        //将当前节点的执行id存入到redis里
+        stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY
+                ,activityId),executionId, Duration.ofMinutes(1));
 
     }
 

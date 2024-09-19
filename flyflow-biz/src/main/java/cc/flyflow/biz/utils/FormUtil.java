@@ -90,7 +90,7 @@ public class FormUtil {
         for (FormItemVO formItemVO : formItemVOPcList) {
             formItemVO.setFormIndex(formIdIndexMap.get(formItemVO.getId()));
 
-            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
+            if (formItemVO.getType().equals(FormTypeEnum.SPAN_LAYOUT.getValue())) {
                 Object oriForm = formItemVO.getProps().getOriForm();
                 List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                         new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
@@ -151,7 +151,7 @@ public class FormUtil {
                                                            Map<String, Object> paramMap,
                                                            Map<String, Object> oldparamMap) {
         for (FormItemVO formItemVO : formItemVOList) {
-            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
+            if (formItemVO.getType().equals(FormTypeEnum.SPAN_LAYOUT.getValue())) {
                 Object value = formItemVO.getProps().getValue();
                 List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
                 });
@@ -251,7 +251,7 @@ public class FormUtil {
                                                Map<String, Object> paramMap, int afterFormIndex, Integer layoutFormIndex) {
 
 
-        if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
+        if (formItemVO.getType().equals(FormTypeEnum.SPAN_LAYOUT.getValue())) {
             Object value = formItemVO.getProps().getValue();
             List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
             });
@@ -347,7 +347,7 @@ public class FormUtil {
         for (FormItemVO formItemVO : formItemVOList) {
 
             //分栏表单
-            if (formItemVO.getType().equals(FormTypeEnum.ARRANGEMENT.getValue())) {
+            if (formItemVO.getType().equals(FormTypeEnum.SPAN_LAYOUT.getValue())) {
                 Object value = formItemVO.getProps().getValue();
                 List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
                 });

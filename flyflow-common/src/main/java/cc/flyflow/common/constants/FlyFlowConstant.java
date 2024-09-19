@@ -71,6 +71,8 @@ public class FlyFlowConstant {
      */
     @Data
     public static class RedisKeyClass {
+        //节点的执行id 临时存储key
+        public static final String NODE_EXECUTION_TEMP_ID_KEY="node_execution_TEMP_id_temp:{}";
 
         //签署合同的key
         public static final String SIGN_CONTRACT_KEY = "sign_contract_key:{}:{}:{}";

@@ -39,5 +39,13 @@ public class VoteNode extends SuperUserNode {
      */
     private List<FormItemVO> formList;
 
+    /**
+     * 投票结果执行的js代码
+     */
+    private String resultJsCode;
+    /**
+     * 投票结果映射的表单id
+     */
+    private String resultMappingFormId;
 
 }

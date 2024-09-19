@@ -22,10 +22,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,9 +37,6 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 @Component("multiInstanceHandler")
 @Slf4j
 public class MultiInstanceHandler {
-
-    @Resource
-    private RedisTemplate redisTemplate;
 
     /**
      * 处理投票节点的人员

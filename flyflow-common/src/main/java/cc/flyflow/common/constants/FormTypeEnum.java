@@ -30,7 +30,7 @@ public enum FormTypeEnum implements IBaseEnum<String>{
     TIME_RANGE("TimeRange","时间范围",null),
     DATE_TIME("DateTime","日期时间",null),
     LAYOUT("Layout","明细",new ArrayList<>()),
-    ARRANGEMENT("Arrangement","分栏布局",new ArrayList<>()),
+    SPAN_LAYOUT("SpanLayout","分栏布局",new ArrayList<>()),
     TABLE("Table","表格布局",new ArrayList<>()),
     TIME("Time","时间",null),
     MONEY("Money","金额",null),
