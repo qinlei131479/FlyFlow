@@ -429,7 +429,7 @@ public class TestController {
     @PostMapping("check")
     public Object check(@RequestBody String s,@RequestHeader(required = false) String b){
         log.info("收到前置检查：{} {}",s,b);
-        return R.success("参数校验失败");
+        return R.success();
     }
 
 

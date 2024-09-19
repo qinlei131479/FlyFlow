@@ -8,13 +8,11 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.ParamDataDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.TaskParamDto;
-import cc.flyflow.common.dto.TaskResultDto;
+import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -112,17 +110,31 @@ public abstract class AbstractTaskBaseService {
             }
         }
         Map<String, Object> paramMap = taskParamDto.getParamMap();
+
+        //发起人提交任务  前置检查
+        {
+            if(StrUtil.startWith(nodeId,FlyFlowConstant.VariableKey.START_NODE)){
+                Process process = processService.getByFlowIdContainDeleted(flowId);
+
+                FlowSettingDto flowSettingDto = JsonUtil.parseObject(process.getSettings(), FlowSettingDto.class);
+                R r = FlowUtil.frontCheck(flowId, paramMap, flowSettingDto, taskResultDto.getProcessInstanceId(),
+                        taskResultDto.getNodeId());
+                if(!r.isOk()){
+                    return r;
+                }
+            }
+        }
+        R r = sendRequest(taskParamDto);
         {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
-            R r = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(), userId);
-            if (!r.isOk()) {
-                return r;
+            R r1 = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(),
+                    userId);
+            if (!r1.isOk()) {
+                return r1;
             }
 
         }
-
-        R r = sendRequest(taskParamDto);
 
         if (!r.isOk()) {
             return R.fail(r.getMsg());

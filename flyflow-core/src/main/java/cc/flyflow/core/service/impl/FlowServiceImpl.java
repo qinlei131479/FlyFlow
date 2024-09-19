@@ -2,10 +2,9 @@ package cc.flyflow.core.service.impl;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.service.core.IFlowService;
-import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.mapper.CustomMapper;
@@ -108,7 +107,11 @@ public class FlowServiceImpl implements IFlowService {
         String flowId = processInstanceParamDto.getFlowId();
         {
             //前置检查
-            R r = frontCheck(processInstanceParamDto);
+
+            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, TenantUtil.get()).getData();
+
+            R r = FlowUtil.frontCheck(processInstanceParamDto.getFlowId(), processInstanceParamDto.getParamMap(),
+                    flowSettingDto,null,null);
             if (!r.isOk()) {
                 return r;
             }
@@ -125,38 +128,6 @@ public class FlowServiceImpl implements IFlowService {
         return R.success(processInstanceId);
     }
 
-    /**
-     * 前置检查
-     *
-     * @param processInstanceParamDto
-     * @return
-     */
-    private R frontCheck(ProcessInstanceParamDto processInstanceParamDto) {
-        String flowId = processInstanceParamDto.getFlowId();
-        Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
-        //前置检查
-        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, TenantUtil.get()).getData();
-
-        if (flowSettingDto != null) {
-            HttpSetting frontCheck = flowSettingDto.getFrontCheck();
-            if (frontCheck != null && frontCheck.getEnable()) {
-
-                String result = HttpUtil.flowExtenstionHttpRequest(frontCheck, paramMap, flowId, null, null, null,
-                        null, TenantUtil.get(), null, null);
-
-
-                if (StrUtil.isNotBlank(result)) {
-                    R r = JsonUtil.parseObject(result, new JsonUtil.TypeReference<R>() {
-                    });
-                    return r;
-                } else {
-                    return R.fail("网络连接异常");
-                }
-
-            }
-        }
-        return R.success();
-    }
 
     /**
      * 消息唤醒异步触发器
