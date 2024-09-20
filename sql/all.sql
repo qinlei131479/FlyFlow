@@ -11,7 +11,7 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 19/07/2024 23:24:20
+ Date: 20/09/2024 14:56:48
 */
 
 SET NAMES utf8mb4;
@@ -174,7 +174,7 @@ CREATE TABLE `flyflow_user`  (
                                  `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
                                  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '登录密码',
                                  `phone` varchar(18) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '手机号',
-                                 `status` int NOT NULL DEFAULT 0,
+                                 `status` int NOT NULL DEFAULT 0 COMMENT '1启用0禁用',
                                  `parent_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '直属领导id',
                                  `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                  PRIMARY KEY (`id`, `create_time`) USING BTREE,
@@ -209,7 +209,7 @@ CREATE TABLE `flyflow_tenant`  (
                                    `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
                                    `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '名字',
                                    `admin_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '管理员id',
-                                   `status` int NULL DEFAULT 1,
+                                   `status` int NOT NULL DEFAULT 0 COMMENT '1启用0禁用',
                                    `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                    `admin_phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '管理员手机号',
                                    `admin_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '管理员姓名',
@@ -358,7 +358,7 @@ CREATE TABLE `flyflow_role`  (
                                  `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
                                  `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '角色名字',
                                  `key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-                                 `status` int NULL DEFAULT 1,
+                                 `status` int NOT NULL DEFAULT 0 COMMENT '1启用0禁用',
                                  `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                  PRIMARY KEY (`id`, `create_time`) USING BTREE,
                                  INDEX `idx_id`(`id` ASC) USING BTREE
@@ -497,11 +497,11 @@ CREATE TABLE `flyflow_process_instance_record`  (
                                                     `form_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '表单数据',
                                                     `group_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '组id',
                                                     `group_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '组名称',
-                                                    `status` int NULL DEFAULT 1 COMMENT '状态',
+                                                    `status` int NULL DEFAULT 1 COMMENT '状态1进行中2已结束3已撤销',
                                                     `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
                                                     `parent_process_instance_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '上级流程实例id',
-                                                    `process` json NULL,
-                                                    `result` int NULL DEFAULT NULL COMMENT '结果',
+                                                    `process` json NULL COMMENT '流程实例流程图',
+                                                    `result` int NULL DEFAULT NULL COMMENT '结果1同意2拒绝3撤销',
                                                     `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                                     `parent_process_node_execution_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '主流程的节点执行id',
                                                     PRIMARY KEY (`id`) USING BTREE,
@@ -566,7 +566,7 @@ CREATE TABLE `flyflow_process_instance_node_record`  (
                                                          `node_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
                                                          `node_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点类型',
                                                          `node_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点名字',
-                                                         `status` int NOT NULL COMMENT '节点状态',
+                                                         `status` int NOT NULL COMMENT '节点状态0未开始1进行中2已结束3已撤销',
                                                          `auto_jump_to_node_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '要自动跳到的节点--现在只针对驳回后的审批通过',
                                                          `start_time` datetime NOT NULL COMMENT '开始时间',
                                                          `end_time` datetime NULL DEFAULT NULL COMMENT '结束时间',
@@ -647,32 +647,33 @@ CREATE TABLE `flyflow_process_instance_execution`  (
 -- Table structure for flyflow_process_instance_copy
 -- ----------------------------
 DROP TABLE IF EXISTS `flyflow_process_instance_copy`;
-CREATE TABLE `flyflow_process_instance_copy` (
-                                                 `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                                 `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                 `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                                 `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
-                                                 `start_time` datetime NOT NULL COMMENT ' 流程发起时间',
-                                                 `node_time` datetime NOT NULL COMMENT '当前节点时间',
-                                                 `start_user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '发起人',
-                                                 `flow_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
-                                                 `process_instance_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '实例id',
-                                                 `node_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点id',
-                                                 `group_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '分组id',
-                                                 `group_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '分组名称',
-                                                 `process_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名称',
-                                                 `node_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点 名称',
-                                                 `form_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单数据',
-                                                 `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '抄送人id',
-                                                 `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
-                                                 `execution_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '执行id',
-                                                 PRIMARY KEY (`id`) USING BTREE,
-                                                 KEY `idx_id` (`id`) USING BTREE,
-                                                 KEY `idx_flow_id` (`flow_id`) USING BTREE,
-                                                 KEY `idx_process_instance_id` (`process_instance_id`) USING BTREE,
-                                                 KEY `idx_user_id` (`user_id`) USING BTREE,
-                                                 KEY `idx_tenant_id` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程抄送数据';
+CREATE TABLE `flyflow_process_instance_copy`  (
+                                                  `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                  `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                  `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                  `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
+                                                  `start_time` datetime NOT NULL COMMENT ' 流程发起时间',
+                                                  `node_time` datetime NOT NULL COMMENT '当前节点时间',
+                                                  `start_user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '发起人',
+                                                  `flow_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                                                  `process_instance_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '实例id',
+                                                  `node_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点id',
+                                                  `group_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '分组id',
+                                                  `group_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '分组名称',
+                                                  `process_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名称',
+                                                  `node_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点 名称',
+                                                  `form_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单数据',
+                                                  `user_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '抄送人id',
+                                                  `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                                                  `execution_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '执行id',
+                                                  PRIMARY KEY (`id`) USING BTREE,
+                                                  INDEX `idx_id`(`id` ASC) USING BTREE,
+                                                  INDEX `idx_flow_id`(`flow_id` ASC) USING BTREE,
+                                                  INDEX `idx_process_instance_id`(`process_instance_id` ASC) USING BTREE,
+                                                  INDEX `idx_user_id`(`user_id` ASC) USING BTREE,
+                                                  INDEX `idx_tenant_id`(`tenant_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程抄送数据' ROW_FORMAT = DYNAMIC;
+
 -- ----------------------------
 -- Records of flyflow_process_instance_copy
 -- ----------------------------
@@ -814,7 +815,7 @@ CREATE TABLE `flyflow_post`  (
                                  `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
                                  `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '名字',
                                  `key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-                                 `status` int NULL DEFAULT 1,
+                                 `status` int NULL DEFAULT 1 COMMENT '1启用0禁用',
                                  `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                  PRIMARY KEY (`id`) USING BTREE,
                                  INDEX `idx_id`(`id` ASC) USING BTREE
@@ -885,7 +886,7 @@ CREATE TABLE `flyflow_people_relation_biz`  (
                                                 `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '名字',
                                                 `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
                                                 `code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-                                                `status` int NULL DEFAULT 1,
+                                                `status` int NULL DEFAULT 1 COMMENT '1启用0禁用',
                                                 `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                                 PRIMARY KEY (`id`) USING BTREE,
                                                 INDEX `idx_id`(`id` ASC) USING BTREE
@@ -1180,7 +1181,7 @@ CREATE TABLE `flyflow_label_group`  (
                                         `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
                                         `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '名字',
                                         `key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-                                        `status` int NULL DEFAULT 1,
+                                        `status` int NULL DEFAULT 1 COMMENT '1启用0禁用',
                                         `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                         PRIMARY KEY (`id`) USING BTREE,
                                         INDEX `idx_id`(`id` ASC) USING BTREE
@@ -1223,7 +1224,7 @@ CREATE TABLE `flyflow_dict_type`  (
                                       `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '名字',
                                       `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
                                       `code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-                                      `status` int NULL DEFAULT 1,
+                                      `status` int NULL DEFAULT 1 COMMENT '1启用0禁用',
                                       `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                       `data_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'list' COMMENT '数据类型 普通列表list  树形tree',
                                       PRIMARY KEY (`id`) USING BTREE,
@@ -1331,7 +1332,7 @@ CREATE TABLE `flyflow_dept`  (
                                  `create_time` datetime(3) NOT NULL COMMENT '创建时间',
                                  `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
                                  `status` int NOT NULL DEFAULT 1,
-                                 `sort` int NOT NULL DEFAULT 1,
+                                 `sort` int NOT NULL DEFAULT 1 COMMENT '1启用0禁用',
                                  `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
                                  PRIMARY KEY (`id`, `create_time`) USING BTREE,
                                  INDEX `idx_id`(`id` ASC) USING BTREE,

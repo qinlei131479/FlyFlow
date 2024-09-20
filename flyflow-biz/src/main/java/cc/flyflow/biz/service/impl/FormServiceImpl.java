@@ -395,7 +395,13 @@ public class FormServiceImpl implements IFormService {
             Integer nodeType = taskResultDto.getNodeType();
             if (nodeType != null&&nodeType== NodeTypeEnum.VOTE.getValue().intValue()) {
                 VoteNode voteNode = (VoteNode) paramDataService.getNode(flowId, taskResultDto.getNodeId()).getData();
-                set.put("voteFormList",voteNode.getFormList());
+                List<FormItemVO> formList = voteNode.getFormList();
+                for (FormItemVO formItemVO : formList) {
+                    //全部置为可编辑
+                    FormStrategyFactory.getStrategy(formItemVO.getType()).handFormPerm(formItemVO,new HashMap<>(),
+                            FlyFlowConstant.FormPermClass.EDIT,FlyFlowConstant.FormPermClass.EDIT);
+                }
+                set.put("voteFormList", formList);
 
             }
 

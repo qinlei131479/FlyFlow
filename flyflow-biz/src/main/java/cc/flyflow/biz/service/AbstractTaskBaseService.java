@@ -124,12 +124,19 @@ public abstract class AbstractTaskBaseService {
                 }
             }
         }
+
+        //查询流程里的变量
+        R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskParamDto.getTaskId(), null);
+        if (!variRe.isOk()) {
+            return R.fail(variRe.getMsg());
+        }
+
         R r = sendRequest(taskParamDto);
         {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
             R r1 = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(),
-                    userId);
+                    userId,variRe.getData());
             if (!r1.isOk()) {
                 return r1;
             }
@@ -182,18 +189,13 @@ public abstract class AbstractTaskBaseService {
      * @return
      */
     private R diffVariables(String taskId, String flowId, Map<String, Object> paramMap,String processInstanceId,
-                            String userId) {
+                            String userId,Map<String, Object> variablesData) {
         //审批通过的才判断变量是否修改了
         //查询当前流程关联的表单
         Process process = processService.getByFlowId(flowId);
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-        //查询流程里的变量
-        R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskId, null);
-        if (!variRe.isOk()) {
-            return R.fail(variRe.getMsg());
-        }
-        Map<String, Object> variablesData = variRe.getData();
+
         //对比变量是否一致
         //保存变化记录的变量集合
         for (FormItemVO formItemVO : formItemVOList) {
