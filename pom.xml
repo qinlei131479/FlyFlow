@@ -6,7 +6,7 @@
 
     <groupId>cc.flyflow</groupId>
     <artifactId>pro-server</artifactId>
-    <version>${common.version}</version>
+    <version>V1.0.1</version>
     <packaging>pom</packaging>
     <modules>
         <module>flyflow-core</module>
