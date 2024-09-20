@@ -150,6 +150,9 @@ public class FormServiceImpl implements IFormService {
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
                         TenantUtil.get(), null, null);
+        if(StrUtil.isBlank(s)){
+            return R.fail("获取选项失败");
+        }
 
         String resultKey = httpSetting.getResultKey();
 
