@@ -91,10 +91,10 @@ public class FormServiceImpl implements IFormService {
 
         HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
         String s =
-                HttpUtil.flowExtenstionHttpRequest(httpSetting,
+                HttpUtil.flowExtensionHttpRequest(httpSetting,
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
-                        TenantUtil.get(), null, null);
+                        TenantUtil.get(), null, null, null);
         if(StrUtil.isBlank(s)){
             return R.fail("选项下载失败");
         }
@@ -146,10 +146,10 @@ public class FormServiceImpl implements IFormService {
     public R selectCascadeOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
         HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
         String s =
-                HttpUtil.flowExtenstionHttpRequest(httpSetting,
+                HttpUtil.flowExtensionHttpRequest(httpSetting,
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
-                        TenantUtil.get(), null, null);
+                        TenantUtil.get(), null, null, null);
         if(StrUtil.isBlank(s)){
             return R.fail("获取选项失败");
         }
@@ -575,10 +575,10 @@ public class FormServiceImpl implements IFormService {
         }
 
 
-        String result = HttpUtil.flowExtenstionHttpRequest(dynamicFormConfig,
+        String result = HttpUtil.flowExtensionHttpRequest(dynamicFormConfig,
                 paramMap,
                 flowId,
-                processInstanceId, null, null, null, TenantUtil.get(), null, null);
+                processInstanceId, null, null, null, TenantUtil.get(), null, null, null);
         if (StrUtil.isBlank(result)) {
             throw new BusinessException("网络请求异常");
         }

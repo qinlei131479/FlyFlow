@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
@@ -169,8 +170,9 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                 HttpSetting frontNotify = flowSettingDto.getFrontNotify();
                 if (frontNotify != null && frontNotify.getEnable()) {
 
-                    String result = HttpUtil.flowExtenstionHttpRequest(frontNotify, variables, flowId,
-                            processInstanceId, null, null, Dict.create().set(STARTER_USER, startUserId), tenantId, null, null);
+                    String result = HttpUtil.flowExtensionHttpRequest(frontNotify, variables, flowId,
+                            processInstanceId, null, null, Dict.create().set(STARTER_USER, startUserId), tenantId, null,
+                            null, FlowUtil.getBizDefineUniqueId(variables));
 
 
                     if (StrUtil.isNotBlank(result)) {

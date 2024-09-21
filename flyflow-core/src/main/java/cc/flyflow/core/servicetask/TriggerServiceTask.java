@@ -1,6 +1,7 @@
 package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.dto.flow.node.TriggerNode;
+import cc.flyflow.common.utils.FlowUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.flow.HttpSetting;
@@ -45,8 +46,8 @@ public class TriggerServiceTask implements JavaDelegate {
         String result = null;
         try {
 
-            result =  HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId, processInstanceId, null, null
-                    , null, tenantId, null, null);
+            result =  HttpUtil.flowExtensionHttpRequest(backNotify, variables, flowId, processInstanceId, null, null
+                    , null, tenantId, nodeId, null, FlowUtil.getBizDefineUniqueId(variables));
 
             log.info(" 返回值:{}", result);
         } catch (Exception e) {

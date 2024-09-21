@@ -7,6 +7,7 @@ import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
@@ -94,8 +95,9 @@ public interface EventListenerStrategy {
                 String oriNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
                 HashMap<String, Object> extraMap = MapUtil.newHashMap();
                 extraMap.put("oriNodeId", oriNodeId);
-                String result = HttpUtil.flowExtenstionHttpRequest(backNodeNotify, variables, flowId, processInstanceId, null, null, extraMap,
-                        tenantId, activityId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE));
+                String result = HttpUtil.flowExtensionHttpRequest(backNodeNotify, variables, flowId, processInstanceId, null, null, extraMap,
+                        tenantId, activityId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE),
+                        cc.flyflow.common.utils.FlowUtil.getBizDefineUniqueId(variables));
 
                 if (StrUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
@@ -149,9 +151,9 @@ public interface EventListenerStrategy {
                 HashMap<String, Object> extraMap = MapUtil.newHashMap();
                 extraMap.put("oriNodeId", oriNodeId);
 
-                String result = HttpUtil.flowExtenstionHttpRequest(frontNodeNotify, processVariables, flowId, processInstanceId, null,
+                String result = HttpUtil.flowExtensionHttpRequest(frontNodeNotify, processVariables, flowId, processInstanceId, null,
                         null, extraMap,
-                        tenantId, activityId, nodeType);
+                        tenantId, activityId, nodeType, FlowUtil.getBizDefineUniqueId(processVariables));
 
                 if (StrUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {

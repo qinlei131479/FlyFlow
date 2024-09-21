@@ -158,6 +158,7 @@ public class Process  extends BaseEntity {
 
     @Schema(description = "唯一性id")
     @TableField("`unique_id`")
+    @NotBlank(groups = {cc.flyflow.common.constants.ValidGroup.Crud.Create.class},message = "流程id不能为空")
     private String uniqueId;
 
 

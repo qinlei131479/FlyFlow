@@ -4,6 +4,7 @@ import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
@@ -18,10 +19,8 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableProcessTerminatedEventImpl;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
@@ -37,8 +36,6 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RE
 @Component
 public class ProcessEndEventListener implements EventListenerStrategy, InitializingBean {
 
-    @Resource
-    private RedisTemplate redisTemplate;
 
     /**
      * 处理数据
@@ -79,9 +76,10 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                     HttpSetting backNotify = flowSettingDto.getBackNotify();
                     if (backNotify != null && backNotify.getEnable()) {
 
-                        String result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId,
+                        String result = HttpUtil.flowExtensionHttpRequest(backNotify, variables, flowId,
                                 processInstanceId, null, processInstanceParamDto.getCancel(), Dict.create().set(
-                                        APPROVE_RESULT,finalResult), tenantId, null, null);
+                                        APPROVE_RESULT,finalResult), tenantId, null, null,
+                                FlowUtil.getBizDefineUniqueId(variables));
 
 
 

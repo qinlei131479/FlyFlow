@@ -652,8 +652,8 @@ public class BaseServiceImpl implements IBaseService {
         HttpSetting signatureFromRemoteSetting = signContractNode.getSignatureFromRemoteSetting();
         HashMap<String, Object> extraMap = new HashMap<>();
         extraMap.put("currentUserId", userId);
-        String s = HttpUtil.flowExtenstionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
-                taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get(), null, null);
+        String s = HttpUtil.flowExtensionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
+                taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get(), null, null, null);
 
         Object object = JsonUtil.toObject(s);
 

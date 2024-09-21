@@ -4,6 +4,7 @@ import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
@@ -83,8 +84,9 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
                     HttpSetting backNotify = flowSettingDto.getBackNotify();
                     if (backNotify != null && backNotify.getEnable()) {
 
-                        String result = HttpUtil.flowExtenstionHttpRequest(backNotify, variables, flowId,
-                                processInstanceId, null, processInstanceParamDto.getCancel(), null, tenantId, null, null);
+                        String result = HttpUtil.flowExtensionHttpRequest(backNotify, variables, flowId,
+                                processInstanceId, null, processInstanceParamDto.getCancel(), null, tenantId, null, null,
+                                FlowUtil.getBizDefineUniqueId(variables));
 
 
 

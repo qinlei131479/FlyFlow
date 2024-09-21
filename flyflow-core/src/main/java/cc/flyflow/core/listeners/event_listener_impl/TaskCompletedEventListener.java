@@ -121,9 +121,9 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                                 .set("autoComplete", processInstanceAssignUserRecordParamDto.getAuto())//是否自动完成
                                 .set("approveResult", approveResult) //true同意  false拒绝
                                 .set("taskId", task.getId());
-                        HttpUtil.flowExtenstionHttpRequest(complete,variables,flowId,processInstanceId,null,null,
+                        HttpUtil.flowExtensionHttpRequest(complete,variables,flowId,processInstanceId,null,null,
                                 set,
-                                tenantId, null, null);
+                                tenantId, null, null, null);
                     }
                 }
             }

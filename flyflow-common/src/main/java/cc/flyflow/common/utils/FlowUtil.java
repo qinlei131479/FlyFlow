@@ -4,11 +4,13 @@ import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
 
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.STARTER_USER;
 
 /**
@@ -35,6 +37,16 @@ public class FlowUtil {
         return rootUser.getId();
     }
     /**
+     * 获取业务唯一id 流程定义的
+     * @param paramMap
+     * @return
+     */
+    public static String getBizDefineUniqueId(Map<String,Object> paramMap){
+        return MapUtil.getStr(paramMap,PROCESS_DEFINE_UNIQUE_ID);
+    }
+
+
+    /**
      * 前置检查
      *
      * @param flowId
@@ -50,8 +62,8 @@ public class FlowUtil {
 
                 log.info("开始调用接口前置校验：flowId--{}  paramMap---{} flowSettingDto---{}",flowId,
                         JsonUtil.toJSONString(paramMap),JsonUtil.toJSONString(flowSettingDto));
-                String result = HttpUtil.flowExtenstionHttpRequest(frontCheck, paramMap, flowId, processInstanceId, null, null,
-                        null, TenantUtil.get(), nodeId, null);
+                String result = HttpUtil.flowExtensionHttpRequest(frontCheck, paramMap, flowId, processInstanceId, null, null,
+                        null, TenantUtil.get(), nodeId, null, getBizDefineUniqueId(paramMap));
 
 
 

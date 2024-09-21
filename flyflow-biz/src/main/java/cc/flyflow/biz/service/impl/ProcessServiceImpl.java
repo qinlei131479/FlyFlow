@@ -225,7 +225,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                     .list();
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
                 Process process = this.getByFlowId(processVO.getFlowId());
-                if (process == null || process.getHidden()) {
+                if (process == null || process.getHidden()||process.getStop()) {
                     return R.fail("流程不存在，请退出流程重新打开编辑");
                 }
 
@@ -254,7 +254,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             } else {
                 if (!processList.isEmpty()) {
                     return R.fail("流程名字已存在，不能重复");
-
                 }
                 //判断unqiueId
                 boolean exists = this.lambdaQuery().eq(Process::getUniqueId, paramUniqueId).exists();

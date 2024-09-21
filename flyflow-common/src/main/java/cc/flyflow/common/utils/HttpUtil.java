@@ -29,15 +29,15 @@ public class HttpUtil {
     public static final int TIME_OUT = 60000;
 
 
-    public static String post(Object object, String url, String baseUrl,String tenantId) {
+    public static String post(Object object, String url, String baseUrl, String tenantId) {
 
 
-        return post(object, url, baseUrl, tenantId,null);
+        return post(object, url, baseUrl, tenantId, null);
 
     }
 
 
-    public static String post(Object object, String url, String baseUrl,String tenantId, Map<String, String> headerParamMap) {
+    public static String post(Object object, String url, String baseUrl, String tenantId, Map<String, String> headerParamMap) {
 
 
         return post(StrUtil.format("{}{}", baseUrl, url), headerParamMap, object, tenantId);
@@ -45,24 +45,24 @@ public class HttpUtil {
     }
 
 
-    public static String post(String url, Map<String, String> headerParamMap, Object bodyMap,String tenantId) {
+    public static String post(String url, Map<String, String> headerParamMap, Object bodyMap, String tenantId) {
         log.info("请求地址：{}  请求头：{} 请求体：{} 租户id:{}", url, JsonUtil.toJSONString(headerParamMap),
-                JsonUtil.toJSONString(bodyMap),tenantId);
+                JsonUtil.toJSONString(bodyMap), tenantId);
         if (headerParamMap == null) {
             headerParamMap = new HashMap<>();
         }
         String result = null;
         try {
             String value = TenantUtil.get();
-            if(StrUtil.isNotBlank(tenantId)){
-                value=tenantId;
+            if (StrUtil.isNotBlank(tenantId)) {
+                value = tenantId;
             }
 
 
             HttpResponse httpResponse = HttpRequest.post(url)
                     //头信息，多个头信息多次调用此方法即可
                     .header(Header.USER_AGENT,
-                            ThreadLocalUtil.getUserAgentStr()+" "+ FlyFlowConstant.VariableKey.SYS_CODE)
+                            ThreadLocalUtil.getUserAgentStr() + " " + FlyFlowConstant.VariableKey.SYS_CODE)
                     //设置租户id
                     .headerMap(headerParamMap, true)
                     .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
@@ -86,15 +86,14 @@ public class HttpUtil {
     }
 
 
-    public static String get(String url, String baseUrl,String tenantId) {
+    public static String get(String url, String baseUrl, String tenantId) {
 
-        log.info("get请求地址：{} {} 租户id:{}", url, baseUrl,tenantId);
+        log.info("get请求地址：{} {} 租户id:{}", url, baseUrl, tenantId);
 
         String value = TenantUtil.get();
-        if(StrUtil.isNotBlank(tenantId)){
-            value=tenantId;
+        if (StrUtil.isNotBlank(tenantId)) {
+            value = tenantId;
         }
-
 
 
         return HttpRequest
@@ -106,16 +105,17 @@ public class HttpUtil {
 
     }
 
-    public static void checkResult(String json){
-        if(StrUtil.isBlank(json)){
+    public static void checkResult(String json) {
+        if (StrUtil.isBlank(json)) {
             throw new RuntimeException("请求异常");
         }
         R r = JsonUtil.parseObject(json, R.class);
         checkResult(r);
     }
-    public static void checkResult(R r){
 
-        if(!r.isOk()){
+    public static void checkResult(R r) {
+
+        if (!r.isOk()) {
             throw new RuntimeException(r.getMsg());
         }
     }
@@ -133,17 +133,18 @@ public class HttpUtil {
      * @param tenantId
      * @param nodeId
      * @param nodeType
+     * @param processUniqueId
      * @return
      */
-    public static String flowExtenstionHttpRequest(HttpSetting httpSetting, Map<String, Object> paramMap, String flowId,
-                                                   String processInstanceId, String messageNotifyId, Boolean cancel,
-                                                   Map<String, Object> extraMap,String tenantId,String nodeId,
-                                                   Integer nodeType) {
+    public static String flowExtensionHttpRequest(HttpSetting httpSetting, Map<String, Object> paramMap, String flowId,
+                                                  String processInstanceId, String messageNotifyId, Boolean cancel,
+                                                  Map<String, Object> extraMap, String tenantId, String nodeId,
+                                                  Integer nodeType, String processUniqueId) {
         Map<String, String> headerParamMap = new HashMap<>();
         {
             List<HttpSettingData> headerSetting = httpSetting.getHeader();
-            if(headerSetting==null){
-                headerSetting=new ArrayList<>();
+            if (headerSetting == null) {
+                headerSetting = new ArrayList<>();
             }
             for (HttpSettingData httpSettingData : headerSetting) {
                 String field = httpSettingData.getField();
@@ -166,14 +167,15 @@ public class HttpUtil {
             bodyMap.put("processInstanceId", processInstanceId);
             bodyMap.put("messageNotifyId", messageNotifyId);
             bodyMap.put("nodeId", nodeId);
+            bodyMap.put("processUniqueId", processUniqueId);
             bodyMap.put("nodeType", nodeType);
             bodyMap.put("isCancel", cancel);
             if (extraMap != null) {
                 bodyMap.putAll(extraMap);
             }
             List<HttpSettingData> bodySetting = httpSetting.getBody();
-            if(bodySetting==null){
-                bodySetting=new ArrayList<>();
+            if (bodySetting == null) {
+                bodySetting = new ArrayList<>();
             }
             for (HttpSettingData httpSettingData : bodySetting) {
                 String field = httpSettingData.getField();
