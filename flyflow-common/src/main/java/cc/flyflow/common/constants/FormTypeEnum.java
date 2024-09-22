@@ -31,6 +31,7 @@ public enum FormTypeEnum implements IBaseEnum<String>{
     DATE_TIME("DateTime","日期时间",null),
     LAYOUT("Layout","明细",new ArrayList<>()),
     SPAN_LAYOUT("SpanLayout","分栏布局",new ArrayList<>()),
+    CARD_LAYOUT("CardLayout","卡片布局",new ArrayList<>()),
     TABLE_LAYOUT("TableLayout","表格布局",new ArrayList<>()),
     TIME("Time","时间",null),
     MONEY("Money","金额",null),
