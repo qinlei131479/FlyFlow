@@ -101,7 +101,7 @@ public class FormUtil {
                     }
                 }
                 formItemVO.getProps().setOriForm(list);
-            } else if (formItemVO.getType().equals(FormTypeEnum.TABLE.getValue())) {
+            } else if (formItemVO.getType().equals(FormTypeEnum.TABLE_LAYOUT.getValue())) {
                 Object oriForm = formItemVO.getProps().getOriForm();
                 List<List<List<FormItemVO>>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                         new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
@@ -164,7 +164,7 @@ public class FormUtil {
                         }
                     }
                 }
-            } else if (formItemVO.getType().equals(FormTypeEnum.TABLE.getValue())) {
+            } else if (formItemVO.getType().equals(FormTypeEnum.TABLE_LAYOUT.getValue())) {
                 Object value = formItemVO.getProps().getValue();
                 List<List<List<FormItemVO>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
                 });
@@ -263,7 +263,7 @@ public class FormUtil {
             formItemVO.getProps().setValue(lists);
             return;
         }
-        if (formItemVO.getType().equals(FormTypeEnum.TABLE.getValue())) {
+        if (formItemVO.getType().equals(FormTypeEnum.TABLE_LAYOUT.getValue())) {
             Object value = formItemVO.getProps().getValue();
             List<List<List<FormItemVO>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
             });
@@ -357,7 +357,7 @@ public class FormUtil {
                 formItemVO.getProps().setValue(lists);
                 return;
             }
-            if (formItemVO.getType().equals(FormTypeEnum.TABLE.getValue())) {
+            if (formItemVO.getType().equals(FormTypeEnum.TABLE_LAYOUT.getValue())) {
                 Object value = formItemVO.getProps().getValue();
                 List<List<List<FormItemVO>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
                 });

@@ -21,10 +21,10 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-public class TableFormStrategyImpl implements InitializingBean, FormStrategy {
+public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void afterPropertiesSet() throws Exception {
-        afterPropertiesSet(FormTypeEnum.TABLE.getValue());
+        afterPropertiesSet(FormTypeEnum.TABLE_LAYOUT.getValue());
     }
 
     /**
