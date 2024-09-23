@@ -911,20 +911,25 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set("发起人UserID", user.getId())
                 .set("发起人姓名", user.getName())
                 .set("发起人部门", deptName)
+                .set("当前处理人姓名", "")
                 .set("审批记录(含处理人UserID)", operDesc);
 
         if (endTime == null) {
             List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, processInstanceId, null, null).getData();
-            Set<String> userIdSet = taskDtoList.stream().map(w -> w.getAssign()).collect(Collectors.toSet());
-            List<String> userNameList = new ArrayList<>();
+            Set<String> userIdSet =
+                    taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
+            if(CollUtil.isNotEmpty(userIdSet)){
+                List<String> userNameList = new ArrayList<>();
 
-            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
 
-            for (String s : userIdSet) {
-                UserDto u = userDtoMap.get(s);
-                userNameList.add(u.getName());
+                for (String s : userIdSet) {
+                    UserDto u = userDtoMap.get(s);
+                    userNameList.add(u.getName());
+                }
+                set.set("当前处理人姓名", CollUtil.join(userNameList, ","));
             }
-            set.set("当前处理人姓名", CollUtil.join(userNameList, ","));
+
         }
 
 
@@ -1030,13 +1035,17 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
         for (TaskDto taskDto : taskDtoList) {
-            if (StrUtil.equals(taskDto.getAssign(), loginIdAsString)) {
+            String assign = taskDto.getAssign();
+            if(StrUtil.isBlank(assign)){
+                continue;
+            }
+            if (StrUtil.equals(assign, loginIdAsString)) {
                 continue;
             }
             MessageDto messageDto = new MessageDto();
             messageDto.setType(MessageTypeEnum.URGE_TASK.getValue());
             messageDto.setReaded(false);
-            messageDto.setUserId(taskDto.getAssign());
+            messageDto.setUserId(assign);
             messageDto.setBizUniqueId(taskDto.getTaskId());
 //            messageDto.setContent(StrUtil.format("[{}]提醒您审批他的[{}]:{}", userDto.getName(), processInstanceRecord.getName(),
 //                    taskParamDto.getApproveDesc()));
@@ -1074,12 +1083,14 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
         List<TaskDto> taskDtoList = listR.getData();
 
-        Set<String> userIdSet = taskDtoList.stream().map(TaskDto::getAssign).collect(Collectors.toSet());
-        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
-
-        for (TaskDto taskDto : taskDtoList) {
-            UserDto userDto = userDtoMap.get(taskDto.getAssign());
-            taskDto.setUserName(userDto.getName());
+        Set<String> userIdSet = taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank
+        ).collect(Collectors.toSet());
+        if(CollUtil.isNotEmpty(userIdSet)) {
+            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+            for (TaskDto taskDto : taskDtoList) {
+                UserDto userDto = userDtoMap.get(taskDto.getAssign());
+                taskDto.setUserName(userDto.getName());
+            }
         }
 
         return listR;

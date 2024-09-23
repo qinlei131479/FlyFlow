@@ -1773,9 +1773,10 @@ public class TaskServiceImpl implements ITaskService {
                     continue;
                 }
             }
+            String assignee = task.getAssignee();
 
             TaskDto taskDto = new TaskDto();
-            taskDto.setAssign(task.getAssignee());
+            taskDto.setAssign(assignee);
             taskDto.setExecutionId(task.getExecutionId());
             taskDto.setTaskId(task.getId());
             taskDto.setTaskName(task.getName());
