@@ -1,6 +1,7 @@
 package cc.flyflow.common.service.core;
 
 import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.vote.VoteResultParamDto;
 
@@ -215,5 +216,5 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R<List<TaskDto>> queryTaskAssignee( TaskParamDto taskParamDto);
+    R<List<TaskDto>> queryTaskAssignee( QueryTaskAssigneeDto taskParamDto);
 }

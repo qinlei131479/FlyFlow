@@ -4,6 +4,7 @@ import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.UploadValue;
+import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.vote.VoteResultParamDto;
 import cc.flyflow.common.service.core.ITaskService;
@@ -1743,7 +1744,7 @@ public class TaskServiceImpl implements ITaskService {
      * @return
      */
     @Override
-    public R<List<TaskDto>> queryTaskAssignee(TaskParamDto taskParamDto) {
+    public R<List<TaskDto>> queryTaskAssignee(QueryTaskAssigneeDto taskParamDto) {
 
         TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
         if (StrUtil.isNotBlank(taskParamDto.getNodeId())) {
@@ -1766,6 +1767,10 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         List<TaskDto> taskDtoList = new ArrayList<>();
+
+        //是否包含空执行人的任务
+        Boolean containEmptyAssignee = taskParamDto.getContainEmptyAssignee();
+
         for (Task task : list) {
 
             if (CollUtil.isNotEmpty(executionIdList)) {
@@ -1774,6 +1779,11 @@ public class TaskServiceImpl implements ITaskService {
                 }
             }
             String assignee = task.getAssignee();
+            if(!containEmptyAssignee){
+                if(StrUtil.isBlank(assignee)){
+                    continue;
+                }
+            }
 
             TaskDto taskDto = new TaskDto();
             taskDto.setAssign(assignee);

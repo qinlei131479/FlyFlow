@@ -915,7 +915,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set("审批记录(含处理人UserID)", operDesc);
 
         if (endTime == null) {
-            List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, processInstanceId, null, null).getData();
+            List<TaskDto> taskDtoList =
+                    CoreHttpUtil.queryTaskAssignee(null, processInstanceId, null, null, false).getData();
             Set<String> userIdSet =
                     taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
             if(CollUtil.isNotEmpty(userIdSet)){
@@ -1020,7 +1021,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Transactional
     @Override
     public R urgeProcessInstance(TaskParamDto taskParamDto) {
-        List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskParamDto.getProcessInstanceId(), null, null).getData();
+        List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskParamDto.getProcessInstanceId(), null,
+                null, false).getData();
         if (taskDtoList.isEmpty()) {
             return R.fail("暂无待审批任务需要催办");
         }
@@ -1069,7 +1071,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     }
 
     /**
-     * 查询处理中的任务
+     * 查询处理中的任务--必须包含任务执行人--排除抢单节点的未分配人员的任务
      *
      * @param processInstanceId
      * @return
@@ -1077,7 +1079,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R queryTaskListInProgress(String processInstanceId) {
 
-        R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(null, processInstanceId, null, null);
+        R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(null, processInstanceId, null, null, false);
         if (!listR.isOk()) {
             return listR;
         }
@@ -1092,8 +1094,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 taskDto.setUserName(userDto.getName());
             }
         }
-
-        return listR;
+        List<TaskDto> collect = taskDtoList.stream().filter(w -> StrUtil.isNotBlank(w.getAssign())).collect(Collectors.toList());
+        return R.success(collect);
     }
 
     /**
