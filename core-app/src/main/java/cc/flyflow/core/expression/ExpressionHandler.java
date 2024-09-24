@@ -836,15 +836,15 @@ public class ExpressionHandler {
             List<String> deptIdList = userDto.getDeptIdList();
 
             List<NodeUser> nodeUserList = new ArrayList<>();
-//            for (String s : deptIdList) {
-//                NodeUser n=new NodeUser();
-//                n.setId(s);
-//                n.setType(NodeUserTypeEnum.DEPT.getKey());
-//                nodeUserList.add(n);
-//            }
+            for (String s : deptIdList) {
+                NodeUser n=new NodeUser();
+                n.setId(s);
+                n.setType(NodeUserTypeEnum.DEPT.getValue());
+                nodeUserList.add(n);
+            }
 
 
-            return deptCompare(Convert.toStr(o), symbol, nodeUserList, tenantId);
+            return deptCompare(JsonUtil.toJSONString(o), symbol, nodeUserList, tenantId);
 
         }
         if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.ROLE, userKey)) {
