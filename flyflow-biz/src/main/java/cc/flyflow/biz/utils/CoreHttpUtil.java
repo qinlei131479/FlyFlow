@@ -2,8 +2,7 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.dto.vote.VoteResultParamDto;
+import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.common.service.core.IBaseService;
 import cc.flyflow.common.service.core.IFlowService;
 import cc.flyflow.common.service.core.IProcessInstanceService;
@@ -109,16 +108,17 @@ public class CoreHttpUtil {
      * @param processInstanceId
      * @param executionId
      * @param parentExecutionId
-     * @return
+     * @param containEmptyAssignee
+     * @return 这里要注意  如果是抢单 则可能有任务没有执行人的情况
      */
-    public static R<List<TaskDto>> queryTaskAssignee(String nodeId, String processInstanceId,String executionId,
-                                                     String parentExecutionId) {
-        TaskParamDto variableQueryParamDto = new TaskParamDto();
+    public static R<List<TaskDto>> queryTaskAssignee(String nodeId, String processInstanceId, String executionId,
+                                                     String parentExecutionId, boolean containEmptyAssignee) {
+        QueryTaskAssigneeDto variableQueryParamDto = new QueryTaskAssigneeDto();
         variableQueryParamDto.setNodeId(nodeId);
         variableQueryParamDto.setProcessInstanceId(processInstanceId);
         variableQueryParamDto.setExecutionId(executionId);
         variableQueryParamDto.setParentExecutionId(parentExecutionId);
-
+        variableQueryParamDto.setContainEmptyAssignee(containEmptyAssignee);
         ITaskService service = SpringUtil.getBean(ITaskService.class);
        return service.queryTaskAssignee(variableQueryParamDto);
 

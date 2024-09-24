@@ -37,6 +37,14 @@ public class FormItemVO {
      */
     private Boolean showTitle=true;
     /**
+     * 禁用打印选项
+     */
+    private Boolean disablePrint=false;
+    /**
+     * 禁止标题选项
+     */
+    private Boolean disableTitle=false;
+    /**
      * 是否显示表单提示语表单
      */
     private Boolean showPlaceholder=true;

@@ -56,7 +56,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                             //未登录 还是web的
                             if (!login && StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.WEB)) {
                                 log.debug("未登录地址:{}", request.getServletPath());
-                                loginError(response, null);
+                                loginError(response, "校验未登录");
                                 return false;
                             }
                             if (login) {
@@ -70,7 +70,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                             if (!StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.WEB)) {
                                 String authCode = request.getHeader(FlyFlowConstant.UserAuthType.HEADER_USER_ID_KEY);
                                 if (StrUtil.isBlank(authCode)) {
-                                    loginError(response, null);
+                                    loginError(response, "从请求头未获取到token信息");
                                     return false;
                                 } else {
                                     //校验jwt
@@ -94,7 +94,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                                 boolean login = StpUtil.isLogin();
                                 if (!login) {
                                     log.debug("未登录地址:{}", request.getServletPath());
-                                    loginError(response, null);
+                                    loginError(response, "校验未登录");
                                     return false;
                                 }
                             }
@@ -106,7 +106,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                             log.info("已登录 未查询到用户 地址:{}", request.getServletPath());
                             //退出登录
                             StpUtil.logout();
-                            loginError(response, null);
+                            loginError(response, "通过登录的用户id未查询到数据库相对应的用户");
                             return false;
                         }
                         return true;

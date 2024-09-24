@@ -656,7 +656,7 @@ public class TaskServiceImpl implements ITaskService {
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
                     processInstanceAssignUserRecord.getProcessInstanceId(), null,
-                    processInstanceAssignUserRecord.getParentExecutionId());
+                    processInstanceAssignUserRecord.getParentExecutionId(), false);
             if (!listR.isOk()) {
                 return R.fail(listR.getMsg());
             }
@@ -731,7 +731,8 @@ public class TaskServiceImpl implements ITaskService {
 
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
-                    processInstanceAssignUserRecord.getProcessInstanceId(), null, processInstanceAssignUserRecord.getParentExecutionId());
+                    processInstanceAssignUserRecord.getProcessInstanceId(), null,
+                    processInstanceAssignUserRecord.getParentExecutionId(), false);
             if (!listR.isOk()) {
                 return R.fail(listR.getMsg());
             }
