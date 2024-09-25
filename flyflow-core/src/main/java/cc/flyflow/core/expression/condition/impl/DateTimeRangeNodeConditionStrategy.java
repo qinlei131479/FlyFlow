@@ -8,6 +8,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -39,7 +40,7 @@ public class DateTimeRangeNodeConditionStrategy implements NodeConditionStrategy
         Object value1 = paramMap.get(id);
 
 
-        List<String> list = (List<String>) value1;
+        List<String> list = StrUtil.isBlankIfStr(value1)?null:((List<String>) value1);
         String v = null;
         if (CollUtil.isNotEmpty(list) && list.size() == 2) {
             DateTime d0 = DateUtil.parseDateTime(list.get(0));
