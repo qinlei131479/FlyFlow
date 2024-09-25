@@ -67,8 +67,11 @@ public class HttpUtil {
                     .headerMap(headerParamMap, true)
                     .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                     .body(JsonUtil.toJSONString(bodyMap))
-                    //超时，毫秒
-                    .timeout(TIME_OUT)
+                    //连接超时
+                    .setConnectionTimeout(10000)
+                    //读取超时
+                    .setReadTimeout(TIME_OUT)
+
                     .addInterceptor(tLogHutoolhttpInterceptor)
                     .execute();
             int status = httpResponse.getStatus();
