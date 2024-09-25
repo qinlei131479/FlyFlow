@@ -71,7 +71,7 @@ public class LoginServiceImpl implements ILoginService {
             Object cacheVerifyCode =
                     redisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());
             if (cacheVerifyCode == null) {
-                return R.fail("验证码错误");
+                return R.fail("验证码已过期，请重新输入");
             } else {
                 // 验证码比对
                 if (!StrUtil.equals(userBizVO.getVerifyCode(), Convert.toStr(cacheVerifyCode))) {

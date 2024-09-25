@@ -33,7 +33,6 @@ import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -337,6 +336,8 @@ public class FormServiceImpl implements IFormService {
         }
 
 
+
+
         Dict set = Dict.create()
                 .set("flowId", flowId)
                 .set("processName", process.getName())
@@ -417,6 +418,17 @@ public class FormServiceImpl implements IFormService {
             stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID, processInstanceId), randomedString,
                     Duration.ofDays(1));
         }
+
+        //存入缓存--用来解决动态表单第一次变化的的数据对比
+        Map paramMap=new HashMap();
+        for (FormItemVO formItemVO : formItemVOList) {
+            Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
+            paramMap.put(formItemVO.getId(),formMapValue);
+        }
+        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, randomedString);
+
+        stringRedisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
+
         return R.success(set);
     }
 
@@ -472,7 +484,6 @@ public class FormServiceImpl implements IFormService {
             });
             oldParamMap.putAll(map);
 
-            //没有配置远程动态表单
             diffFormValueIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
         } else if (StrUtil.isNotBlank(processInstanceId)) {
             //第一次 从流程变量获取
@@ -619,10 +630,10 @@ public class FormServiceImpl implements IFormService {
 
 
         String formItemString = oaForms.getFormItemsPc();
-        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-        if (mobile) {
-            formItemString = oaForms.getFormItems();
-        }
+//        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+//        if (mobile) {
+//            formItemString = oaForms.getFormItems();
+//        }
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
@@ -683,10 +694,10 @@ public class FormServiceImpl implements IFormService {
 
 
         String formItemString = oaForms.getFormItemsPc();
-        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-        if (mobile) {
-            formItemString = oaForms.getFormItems();
-        }
+//        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+//        if (mobile) {
+//            formItemString = oaForms.getFormItems();
+//        }
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
@@ -760,10 +771,10 @@ public class FormServiceImpl implements IFormService {
 
 
         String formItemString = oaForms.getFormItemsPc();
-        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-        if (mobile) {
-            formItemString = oaForms.getFormItems();
-        }
+//        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+//        if (mobile) {
+//            formItemString = oaForms.getFormItems();
+//        }
         // 数据表单集合
         Map<String,FormItemVO> dataFormMap= new HashMap<>();
         {
@@ -846,10 +857,10 @@ public class FormServiceImpl implements IFormService {
 
         String process = oaForms.getProcess();
         String formItemString = oaForms.getFormItemsPc();
-        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-        if (mobile) {
-            formItemString = oaForms.getFormItems();
-        }
+//        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
+//        if (mobile) {
+//            formItemString = oaForms.getFormItems();
+//        }
         Node startNode = JsonUtil.parseObject(process, Node.class);
 
 
