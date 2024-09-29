@@ -141,12 +141,15 @@ public class DateRangeFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        if (value == null) {
+        if (StrUtil.isBlankIfStr(value)) {
             return null;
         }
 
         List<String> strings = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
 
+        if(CollUtil.isEmpty(strings)){
+            return null;
+        }
         return CollUtil.newArrayList(DateUtil.parseDate(strings.get(0)), DateUtil.parseDate(strings.get(1)),
                 JsonUtil.toJSONString(value));
 
