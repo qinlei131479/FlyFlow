@@ -417,6 +417,17 @@ public class FormServiceImpl implements IFormService {
             stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID, processInstanceId), randomedString,
                     Duration.ofDays(1));
         }
+
+        //存入缓存--用来解决动态表单第一次变化的的数据对比
+        Map paramMap=new HashMap();
+        for (FormItemVO formItemVO : formItemVOList) {
+            Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
+            paramMap.put(formItemVO.getId(),formMapValue);
+        }
+        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, randomedString);
+
+        stringRedisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
+
         return R.success(set);
     }
 
