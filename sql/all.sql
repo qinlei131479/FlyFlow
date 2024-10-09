@@ -11,7 +11,7 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 20/09/2024 14:56:48
+ Date: 08/10/2024 20:19:39
 */
 
 SET NAMES utf8mb4;
@@ -797,7 +797,8 @@ CREATE TABLE `flyflow_process`  (
                                     INDEX `idx_id`(`id` ASC) USING BTREE,
                                     INDEX `idx_flow_id`(`flow_id` ASC) USING BTREE,
                                     INDEX `idx_unique_id`(`unique_id` ASC) USING BTREE,
-                                    INDEX `idx_tenant_id`(`tenant_id` ASC) USING BTREE
+                                    INDEX `idx_tenant_id`(`tenant_id` ASC) USING BTREE,
+                                    INDEX `idx_update_time`(`update_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------

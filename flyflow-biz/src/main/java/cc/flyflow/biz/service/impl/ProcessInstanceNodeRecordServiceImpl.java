@@ -22,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -62,6 +61,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
         String nodeId = processInstanceNodeRecordParamDto.getNodeId();
         String parentNodeId = processInstanceNodeRecordParamDto.getParentNodeId();
+        String executionId = processInstanceNodeRecordParamDto.getExecutionId();
 
 
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
@@ -76,7 +76,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                             ProcessInstanceNodeRecord::getTenantId,
                             processInstanceNodeRecordParamDto.getTenantId())
                     .eq(ProcessInstanceNodeRecord::getExecutionId,
-                            processInstanceNodeRecordParamDto.getExecutionId())
+                            executionId)
                     .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()).count();
             if (count > 0) {
                 log.info("有进行中的 不处理了 直接返回");
@@ -132,45 +132,8 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();
 
 
-            //从被驳回的节点向上查找所有的父级节点
-            //找到里驳回节点最近的网关节点
 
-            List<Node> parentNodeUntilRoot=new ArrayList<>();
-             NodeUtil.getParentNodeUntilRoot(rootNode, parentNodeId,parentNodeUntilRoot,false);
-            String gatewayNodeId = null;
-            boolean match = false;
 
-            //是否已经经过分支节点了
-            boolean containBranchNode=false;
-            for (Node node : parentNodeUntilRoot) {
-                //找到驳回的节点了
-                if (StrUtil.equals(node.getId(), currentNode.getId())) {
-                    match = true;
-                    break;
-                }
-                if(Convert.toBool(node.getMarkIsBranchNode(),false)){
-                    containBranchNode=true;
-                }
-                if (NodeTypeEnum.getByValue(node.getType()).getBranch() && containBranchNode) {
-                    //有一个是 那就是分支下的节点了
-                    gatewayNodeId = node.getId();
-                }
-            }
-            if (!match) {
-                //未找到
-                gatewayNodeId = null;
-            }
-            //如果节点id存在 找最近的执行id
-            String gatewayExecutionId = null;
-            if (StrUtil.isNotBlank(gatewayNodeId)) {
-                List<ProcessInstanceNodeRecord> instanceNodeRecordList = this.lambdaQuery()
-                        .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
-                        .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
-                        .list();
-                ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
-                gatewayExecutionId = processInstanceNodeRecord.getExecutionId();
-            }
             //驳回前的执行id
             String parentExecutionId = null;
             {
@@ -185,11 +148,16 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
             //跳转过来的节点
             Node jumpNode = processNodeDataService.getNode(flowId, parentNodeId).getData();
+
+            //找出来跳转路径的网关执行id
+            String jumpNodeGateWayNodeExecutionId = cc.flyflow.biz.utils.NodeUtil.getJumpNodeGateWayNodeExecutionId(rootNode, parentNodeId, nodeId,
+                    processInstanceId, executionId);
+
             if (jumpNode != null && NodeTypeEnum.getByValue(jumpNode.getType()).getBranch()) {
-                NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, true, gatewayExecutionId);
+                NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, true, jumpNodeGateWayNodeExecutionId);
             } else {
                 NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, false,
-                        gatewayExecutionId);
+                        jumpNodeGateWayNodeExecutionId);
             }
 
 
@@ -200,7 +168,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         //设置executionId
         cc.flyflow.biz.utils.NodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
                 nodeId,
-                processInstanceNodeRecordParamDto.getExecutionId()
+                executionId
         );
         processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 

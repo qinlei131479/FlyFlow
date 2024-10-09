@@ -23,7 +23,6 @@ import cn.hutool.log.StaticLog;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
-import org.springframework.data.redis.core.RedisTemplate;
 
 import java.util.HashMap;
 import java.util.List;
@@ -180,7 +179,6 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setNodeId(activityId);
         String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
-        RedisTemplate redisTemplate = SpringUtil.getBean(RedisTemplate.class);
         if (StrUtil.isNotBlank(parentNodeId)) {
             if(StrUtil.isNotBlank(parentNodeId)){
                 //从上级节点跳转过来的 存储到本地变量
