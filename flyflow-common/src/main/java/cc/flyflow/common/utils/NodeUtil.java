@@ -372,6 +372,8 @@ public class NodeUtil {
                     boolean b = getParentNodeUntilRoot(branch, nodeId, resultNodeList, true);
                     if(b){
                         node.setMarkIsBranchNode(parentIsGatewayNode);
+                        //找到匹配的了
+                        gatewayNode.setMarkIsBranchNode(true);
                         resultNodeList.add(node);
                         return true;
                     }

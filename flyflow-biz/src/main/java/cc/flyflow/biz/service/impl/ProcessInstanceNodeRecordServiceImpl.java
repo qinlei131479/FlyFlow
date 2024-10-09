@@ -147,7 +147,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 //找到驳回的节点了
                 if (StrUtil.equals(node.getId(), currentNode.getId())) {
                     match = true;
-                    if(NodeTypeEnum.getByValue(node.getType()).getBranch()){
+                    if(NodeTypeEnum.getByValue(node.getType()).getBranch()&&Convert.toBool(node.getMarkIsBranchNode(),false)){
                         //是分支
                         gatewayNodeId = node.getId();
                     }
