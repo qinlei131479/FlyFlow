@@ -712,7 +712,9 @@ public class NodeUtil {
                 }
             }
 
-            log.info("网关节点的执行id：{} {}", gatewayNode.getNodeName(), gatewayNode.getExecutionId());
+            log.info("网关节点的节点id：{} 名称：{} 执行id： {} 参数传递的执行id ：{}", gatewayNode.getId(),gatewayNode.getNodeName(),
+                    gatewayNode.getExecutionId(),
+                    gatewayExecutionId);
             //找到网关节点 并且网关节点没有执行过
             if (StrUtil.isNotBlank(gatewayExecutionId) && StrUtil.equals(gatewayExecutionId, gatewayNode.getExecutionId())) {
                 gatewayNode.setChildNode(currentNode);

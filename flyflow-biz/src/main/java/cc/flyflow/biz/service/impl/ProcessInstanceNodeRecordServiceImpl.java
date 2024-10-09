@@ -62,6 +62,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
         String nodeId = processInstanceNodeRecordParamDto.getNodeId();
         String parentNodeId = processInstanceNodeRecordParamDto.getParentNodeId();
+        String executionId = processInstanceNodeRecordParamDto.getExecutionId();
 
 
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
@@ -76,7 +77,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                             ProcessInstanceNodeRecord::getTenantId,
                             processInstanceNodeRecordParamDto.getTenantId())
                     .eq(ProcessInstanceNodeRecord::getExecutionId,
-                            processInstanceNodeRecordParamDto.getExecutionId())
+                            executionId)
                     .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()).count();
             if (count > 0) {
                 log.info("有进行中的 不处理了 直接返回");
@@ -146,6 +147,10 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 //找到驳回的节点了
                 if (StrUtil.equals(node.getId(), currentNode.getId())) {
                     match = true;
+                    if(NodeTypeEnum.getByValue(node.getType()).getBranch()){
+                        //是分支
+                        gatewayNodeId = node.getId();
+                    }
                     break;
                 }
                 if(Convert.toBool(node.getMarkIsBranchNode(),false)){
@@ -166,6 +171,8 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 List<ProcessInstanceNodeRecord> instanceNodeRecordList = this.lambdaQuery()
                         .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                         .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
+                        .ne(ProcessInstanceNodeRecord::getExecutionId, executionId)
+
                         .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
                         .list();
                 ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
@@ -200,7 +207,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         //设置executionId
         cc.flyflow.biz.utils.NodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
                 nodeId,
-                processInstanceNodeRecordParamDto.getExecutionId()
+                executionId
         );
         processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 
