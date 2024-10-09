@@ -33,6 +33,75 @@ import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategy
 public class NodeUtil {
 
     /**
+     * 找出来跳转节点之前的实际赋值的节点id  比如跳出分支 那分支实际是赋值的节点
+     *
+     * @param rootNode     原始root节点
+     * @param nodeId       跳转前的节点id
+     * @param targetNodeId 跳转后的节点id
+     * @return 网关的执行id
+     */
+    public static String getJumpNodeGateWayNodeExecutionId(Node rootNode, String nodeId, String targetNodeId,
+                                                           String processInstanceId, String targetExecutionId
+    ) {
+
+        //从当前节点向上查找所有的节点直到根节点
+
+        List<Node> parentNodeUntilRoot = new ArrayList<>();
+        cc.flyflow.common.utils.NodeUtil.getParentNodeUntilRoot(rootNode, nodeId, parentNodeUntilRoot, false);
+
+        String gatewayNodeId = null;
+        boolean match = false;
+
+        //是否已经经过分支节点了
+        boolean containBranchNode = false;
+        for (Node node : parentNodeUntilRoot) {
+            //找到驳回的节点了
+            if (StrUtil.equals(node.getId(), targetNodeId)) {
+                match = true;
+                if (NodeTypeEnum.getByValue(node.getType()).getBranch() && Convert.toBool(node.getMarkIsBranchNode(), false)) {
+                    //是分支
+                    gatewayNodeId = node.getId();
+                }
+                break;
+            }
+            if (Convert.toBool(node.getMarkIsBranchNode(), false)) {
+                containBranchNode = true;
+            }
+            if (NodeTypeEnum.getByValue(node.getType()).getBranch() && containBranchNode) {
+                //有一个是 那就是分支下的节点了
+                gatewayNodeId = node.getId();
+            }
+        }
+        if (!match) {
+            //未找到
+            gatewayNodeId = null;
+        }
+
+        IProcessInstanceNodeRecordService processInstanceNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
+
+
+        //没有经过网关 则可以直接set值
+        if (StrUtil.isBlankIfStr(gatewayNodeId)) {
+            return null;
+
+        }
+
+
+        //如果节点id存在 找最近的执行id
+
+        List<ProcessInstanceNodeRecord> instanceNodeRecordList = processInstanceNodeRecordService.lambdaQuery()
+                .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
+                .ne(ProcessInstanceNodeRecord::getExecutionId, targetExecutionId)
+                .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
+                .list();
+        ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
+        return processInstanceNodeRecord.getExecutionId();
+
+    }
+
+
+    /**
      * 处理节点添加执行id和流程唯一id
      *
      * @param node
@@ -75,7 +144,8 @@ public class NodeUtil {
 
     /**
      * 根据nodeid 获取最终的nodeid列表
-     *主要是考虑发起节点
+     * 主要是考虑发起节点
+     *
      * @param nodeId 节点id
      * @return
      */
@@ -105,7 +175,7 @@ public class NodeUtil {
     private static void handlerPerm(List<FormItemVO> formItemVOList, Map<String,
             String> formPerms, String defaultPerm) {
         for (FormItemVO formItemVO : formItemVOList) {
-            FormStrategyFactory.getStrategy(formItemVO.getType()).handleFormPermAtCreateNode(formItemVO,formPerms,defaultPerm);
+            FormStrategyFactory.getStrategy(formItemVO.getType()).handleFormPermAtCreateNode(formItemVO, formPerms, defaultPerm);
         }
     }
 
@@ -256,12 +326,12 @@ public class NodeUtil {
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
-                handleClaimNode(children,formItemVOList);
+                handleClaimNode(children, formItemVOList);
             }
 
         }
 
-        handleClaimNode(node.getChildNode(),formItemVOList);
+        handleClaimNode(node.getChildNode(), formItemVOList);
     }
 
     /**
@@ -307,14 +377,15 @@ public class NodeUtil {
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
-                handleApproveNode(children,formItemVOList);
+                handleApproveNode(children, formItemVOList);
             }
 
         }
 
-        handleApproveNode(node.getChildNode(),formItemVOList);
+        handleApproveNode(node.getChildNode(), formItemVOList);
 
     }
+
     /**
      * 处理办理任务节点
      *
@@ -347,12 +418,12 @@ public class NodeUtil {
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
-                handleHandleNode(children,formItemVOList);
+                handleHandleNode(children, formItemVOList);
             }
 
         }
 
-        handleHandleNode(node.getChildNode(),formItemVOList);
+        handleHandleNode(node.getChildNode(), formItemVOList);
 
     }
 
