@@ -7,9 +7,8 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.CheckConditionMatchDto;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.HttpSettingData;
-import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.*;
+import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
@@ -520,5 +519,34 @@ public class FormUtil {
         }
     }
 
+    /**
+     * 是否包含动态表单
+     * @param rootNode
+     * @param formItemVOList
+     * @return
+     */
+    public static boolean containDynamicFormConfig(RootNode rootNode, List<FormItemVO> formItemVOList){
+        Boolean dynamic = false;
+
+        HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
+        if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
+                !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
+
+            //没有配置远程动态表单
+
+            //查看本地是否配置了
+            for (FormItemVO formItemVO : formItemVOList) {
+                boolean b = FormStrategyFactory.getStrategy(formItemVO.getType()).containDynamicForm(formItemVO);
+                if (b) {
+                    dynamic = true;
+                    break;
+                }
+            }
+        } else {
+            dynamic = true;
+        }
+
+        return dynamic;
+    }
 
 }

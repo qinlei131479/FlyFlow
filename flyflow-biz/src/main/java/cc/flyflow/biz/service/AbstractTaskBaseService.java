@@ -6,11 +6,13 @@ import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
+import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -112,9 +114,10 @@ public abstract class AbstractTaskBaseService {
         Map<String, Object> paramMap = taskParamDto.getParamMap();
 
         //发起人提交任务  前置检查
+        Process process = processService.getByFlowIdContainDeleted(flowId);
+
         {
             if(StrUtil.startWith(nodeId,FlyFlowConstant.VariableKey.START_NODE)){
-                Process process = processService.getByFlowIdContainDeleted(flowId);
 
                 FlowSettingDto flowSettingDto = JsonUtil.parseObject(process.getSettings(), FlowSettingDto.class);
                 R r = FlowUtil.frontCheck(flowId, paramMap, flowSettingDto, taskResultDto.getProcessInstanceId(),
@@ -150,13 +153,22 @@ public abstract class AbstractTaskBaseService {
         //保存最新的表单配置
         //保存表单数据
         if(CollUtil.isNotEmpty(taskParamDto.getFormList())) {
-            ParamDataDto paramDataDto = new ParamDataDto();
-            paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
-            paramDataDto.setParamKey(taskResultDto.getProcessInstanceId());
-            paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
-            paramDataDto.setTenantId(TenantUtil.get());
 
-            paramDataService.saveOrUpdateParamData(paramDataDto);
+            String formItems = process.getFormItems();
+            List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+            RootNode rootNode = JsonUtil.parseObject(process.getProcess(), RootNode.class);
+
+
+            //检查是否包含动态表单
+            Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode,formItemVOS);
+            if(dynamic) {
+                ParamDataDto paramDataDto = new ParamDataDto();
+                paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
+                paramDataDto.setParamKey(taskResultDto.getProcessInstanceId());
+                paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
+                paramDataDto.setTenantId(TenantUtil.get());
+                paramDataService.saveOrUpdateParamData(paramDataDto);
+            }
         }
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);

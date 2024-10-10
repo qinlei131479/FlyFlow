@@ -21,6 +21,7 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.PageResultDto;
@@ -220,13 +221,21 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
         //保存表单数据
-        ParamDataDto paramDataDto = new ParamDataDto();
-        paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
-        paramDataDto.setParamKey(processInstanceId);
-        paramDataDto.setData(JsonUtil.toJSONString(processInstanceParamDto.getFormList()));
-        paramDataDto.setTenantId(TenantUtil.get());
+        //是否包含动态表单
+        Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
 
-        paramDataService.saveParamData(paramDataDto);
+        RootNode rootNode = (RootNode) node;
+        Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode,formItemVOS);
+
+        if(dynamic) {
+            ParamDataDto paramDataDto = new ParamDataDto();
+            paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
+            paramDataDto.setParamKey(processInstanceId);
+            paramDataDto.setData(JsonUtil.toJSONString(processInstanceParamDto.getFormList()));
+            paramDataDto.setTenantId(TenantUtil.get());
+
+            paramDataService.saveParamData(paramDataDto);
+        }
 
         return R.success(processInstanceId);
     }

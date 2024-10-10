@@ -14,6 +14,7 @@ import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DynamicFormIndexVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
+import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.FormChangeRecordDto;
@@ -299,25 +300,9 @@ public class FormServiceImpl implements IFormService {
 
         RootNode rootNode = (RootNode) node;
 
-        Boolean dynamic = false;
+        //是否包含动态表单
+        Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode,formItemVOList);
 
-        HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
-        if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
-                !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
-
-            //没有配置远程动态表单
-
-            //查看本地是否配置了
-            for (FormItemVO formItemVO : formItemVOList) {
-                boolean b = FormStrategyFactory.getStrategy(formItemVO.getType()).containDynamicForm(formItemVO);
-                if (b) {
-                    dynamic = true;
-                    break;
-                }
-            }
-        } else {
-            dynamic = true;
-        }
         //处理流程里表单变更记录
         Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
         if (StrUtil.isNotBlank(processInstanceId)) {
@@ -425,9 +410,9 @@ public class FormServiceImpl implements IFormService {
             Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
             paramMap.put(formItemVO.getId(),formMapValue);
         }
-        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, randomedString);
-
-        stringRedisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
+//        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, randomedString);
+//
+//        stringRedisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
 
         return R.success(set);
     }
@@ -439,7 +424,7 @@ public class FormServiceImpl implements IFormService {
      * @return
      */
     @Override
-    public R<Map<String, Object>> dynamicFormList(QueryFormListParamVo queryFormListParamVo) {
+    public R<Map<String, Object>> dynamicFormList(DynamicFormListParamVo queryFormListParamVo) {
         String flowId = queryFormListParamVo.getFlowId();
         String processInstanceId = queryFormListParamVo.getProcessInstanceId();
         String taskId = queryFormListParamVo.getTaskId();
@@ -472,25 +457,14 @@ public class FormServiceImpl implements IFormService {
             }
         }
         Map<String, Object> paramMap = queryFormListParamVo.getParamMap();
-        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, queryFormListParamVo.getRandomId());
 
-        String redisValue = stringRedisTemplate.opsForValue().get(rediskey);
-        Map<String, Object> oldParamMap = new HashMap<>();
-        DynamicFormIndexVo diffFormValueIndex = new DynamicFormIndexVo(-1, null, null, null);
-        log.info("动态表单索引:{} redis值是否空:{} redisKey:{} redisValue:{}", JsonUtil.toJSONString(diffFormValueIndex),
-                redisValue == null, rediskey,redisValue);
-        if (StrUtil.isNotBlank(redisValue)) {
-            Map<String, Object> map = JsonUtil.parseObject(redisValue, new JsonUtil.TypeReference<Map<String, Object>>() {
-            });
-            oldParamMap.putAll(map);
+        DynamicFormListParamVo.PageChangeData pageChangeData = queryFormListParamVo.getPageChangeData();
+        DynamicFormIndexVo diffFormValueIndex = new DynamicFormIndexVo(pageChangeData.getForm().getFormIndex(),
+                pageChangeData.getLayoutIndex()<0?null:pageChangeData.getLayoutIndex()
+                , pageChangeData.getForm().getId(), CollUtil.isEmpty(pageChangeData.getParentFormIdArray())?null:
+                pageChangeData.getParentFormIdArray().get(pageChangeData.getParentFormIdArray().size()-1));
 
-            diffFormValueIndex = FormUtil.getDiffFormValueIndex(formItemVOList, paramMap, oldParamMap);
-        } else if (StrUtil.isNotBlank(processInstanceId)) {
-            //第一次 从流程变量获取
-            Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
-            Integer anInt = MapUtil.getInt(data, "dynamicFormLastIndex", -1);
-            diffFormValueIndex.setFormIndex(anInt);
-        }
+
         log.info("动态表单当前变化的值的顺序索引：{}", JsonUtil.toJSONString(diffFormValueIndex));
 
         handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
@@ -522,7 +496,9 @@ public class FormServiceImpl implements IFormService {
             Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
             paramMap.put(formItemVO.getId(),formMapValue);
         }
-        stringRedisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
+//        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, queryFormListParamVo.getRandomId());
+//
+//        stringRedisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
 
 
         log.info("动态表单渲染后的数据:{}",JsonUtil.toJSONString(formItemVOList));
@@ -530,6 +506,7 @@ public class FormServiceImpl implements IFormService {
                 .set("afterFormIndex", diffFormValueIndex.getFormIndex())
                 .set("lessThanFormIdList", lessThanFormIdList)
                 .set("diffFormInfo", diffFormValueIndex)
+                .set("pageChangeData", pageChangeData)
                 .set("requestTime", queryFormListParamVo.getRequestTime())
                 .set("formList", formItemVOList));
     }
@@ -779,6 +756,7 @@ public class FormServiceImpl implements IFormService {
         Map<String,FormItemVO> dataFormMap= new HashMap<>();
         {
 
+            //此处先去查询动态表单配置下的最新数据  
             R<String> rs = paramDataService.getParamValue(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM,
                     processInstanceId,
                     TenantUtil.get());
@@ -787,7 +765,6 @@ public class FormServiceImpl implements IFormService {
                 List<FormItemVO> formItemVOList = JsonUtil.parseArray(rs.getData(), FormItemVO.class);
                 for (FormItemVO formItemVO : formItemVOList) {
                     FormStrategyFactory.getStrategy(formItemVO.getType()).putDataFormToMap(formItemVO, dataFormMap);
-
                 }
             }
         }

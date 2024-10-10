@@ -3,6 +3,7 @@ package cc.flyflow.web.controller;
 import cc.flyflow.biz.service.IFormService;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
+import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -84,7 +85,7 @@ public class FormController {
     /**
      * 动态表单
      *
-     * @param taskDto
+     * @param dynamicFormListParamVo
      * @return
      */
 
@@ -93,7 +94,7 @@ public class FormController {
 
     @Operation(summary = "动态表单", description = "动态表单")
     @PostMapping("dynamicFormList")
-    public R<?> dynamicFormList(@RequestBody QueryFormListParamVo taskDto) {
-        return formService.dynamicFormList(taskDto);
+    public R<?> dynamicFormList(@RequestBody DynamicFormListParamVo dynamicFormListParamVo) {
+        return formService.dynamicFormList(dynamicFormListParamVo);
     }
 }

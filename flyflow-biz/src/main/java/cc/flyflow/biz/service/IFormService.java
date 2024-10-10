@@ -2,6 +2,7 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
+import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 
@@ -47,6 +48,6 @@ public interface IFormService {
      * @param taskDto
      * @return
      */
-    R<Map<String, Object>> dynamicFormList(QueryFormListParamVo taskDto);
+    R<Map<String, Object>> dynamicFormList(DynamicFormListParamVo taskDto);
 
 }
