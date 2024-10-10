@@ -5,9 +5,11 @@ import cc.flyflow.common.service.core.IProcessInstanceService;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import org.flowable.engine.HistoryService;
+import org.flowable.engine.RepositoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.history.HistoricActivityInstanceQuery;
+import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.springframework.stereotype.Component;
@@ -36,6 +38,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Resource
     private HistoryService historyService;
 
+    @Resource
+    private RepositoryService repositoryService;
 
     /**
      * 删除流程
@@ -150,6 +154,41 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         } else {
            return R.fail("流程已结束，不能修改表单");
         }
+        return R.success();
+    }
+
+    /**
+     * 挂起流程实例
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Override
+    public R suspend(String processInstanceId) {
+
+        String tenantId = TenantUtil.get();
+        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
+        if(processInstance.isSuspended()){
+            return R.fail("当前流程已挂起");
+        }
+        runtimeService.suspendProcessInstanceById(processInstanceId);
+        return R.success();
+    }
+
+    /**
+     * 激活挂起的流程实例
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Override
+    public R active(String processInstanceId) {
+        String tenantId = TenantUtil.get();
+        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
+        if(!processInstance.isSuspended()){
+            return R.fail("当前流程未挂起，无需激活");
+        }
+        runtimeService.activateProcessInstanceById(processInstanceId);
         return R.success();
     }
 }

@@ -49,4 +49,18 @@ public interface IProcessInstanceService {
      * @return
      */
     R editFormValue(TaskParamDto taskParamDto);
+
+    /**
+     * 挂起流程实例
+     * @param processInstanceId
+     * @return
+     */
+    R suspend(String processInstanceId);
+
+    /**
+     * 激活挂起的流程实例
+     * @param processInstanceId
+     * @return
+     */
+    R active(String processInstanceId);
 }

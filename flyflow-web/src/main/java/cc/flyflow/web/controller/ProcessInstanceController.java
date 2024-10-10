@@ -258,4 +258,25 @@ public class ProcessInstanceController {
     public R editFormValue(@RequestBody TaskParamDto taskParamDto) {
         return processInstanceService.editFormValue(taskParamDto);
     }
+    /**
+     * 挂起流程实例
+     * @param processInstanceId
+     * @return
+     */
+    @PutMapping("suspend/{processInstanceId}")
+    public R suspend(@PathVariable String processInstanceId){
+        return processInstanceService.suspend(processInstanceId);
+    }
+
+    /**
+     * 激活挂起的流程实例
+     * @param processInstanceId
+     * @return
+     */
+    @PutMapping("active/{processInstanceId}")
+   public R active(@PathVariable String processInstanceId){
+        return processInstanceService.active(processInstanceId);
+
+    }
+
 }

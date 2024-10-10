@@ -800,6 +800,30 @@ public class RemoteServiceImpl implements IRemoteService {
     }
 
     /**
+     * 激活流程实例
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Override
+    public R activeProcessInstanceId(String processInstanceId) {
+        processInstanceRecordService.activeProcessInstanceId(processInstanceId);
+        return R.success();
+    }
+
+    /**
+     * 挂起流程实例
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Override
+    public R suspendProcessInstanceId(String processInstanceId) {
+        processInstanceRecordService.suspendProcessInstanceId(processInstanceId);
+        return R.success();
+    }
+
+    /**
      * 完成节点事件
      *
      * @param recordParamDto

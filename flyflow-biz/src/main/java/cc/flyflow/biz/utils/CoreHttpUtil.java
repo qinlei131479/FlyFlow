@@ -86,19 +86,17 @@ public class CoreHttpUtil {
 
 
     }
+
     /**
      * 根据流程实例id 获取评论列表
+     *
      * @param processInstanceId
      * @return
      */
-   public static R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId){
-       ITaskService taskService = SpringUtil.getBean(ITaskService.class);
-       return taskService.queryProcessInstanceTaskComments(processInstanceId);
+    public static R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId) {
+        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        return taskService.queryProcessInstanceTaskComments(processInstanceId);
     }
-
-
-
-
 
 
     /**
@@ -120,8 +118,7 @@ public class CoreHttpUtil {
         variableQueryParamDto.setParentExecutionId(parentExecutionId);
         variableQueryParamDto.setContainEmptyAssignee(containEmptyAssignee);
         ITaskService service = SpringUtil.getBean(ITaskService.class);
-       return service.queryTaskAssignee(variableQueryParamDto);
-
+        return service.queryTaskAssignee(variableQueryParamDto);
 
 
     }
@@ -136,7 +133,6 @@ public class CoreHttpUtil {
         IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
 
         return service.querySimpleData(userId);
-
 
 
     }
@@ -159,6 +155,7 @@ public class CoreHttpUtil {
 
     /**
      * 查询进行中的执行变量
+     *
      * @param executionId
      * @return
      */
@@ -175,6 +172,7 @@ public class CoreHttpUtil {
 
     /**
      * 修改流程变量
+     *
      * @param taskParamDto
      * @return
      */
@@ -189,6 +187,28 @@ public class CoreHttpUtil {
     }
 
     /**
+     * 挂起流程实例
+     *
+     * @param processInstanceId
+     * @return
+     */
+    public static R suspendProcessInstance(String processInstanceId) {
+        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        return service.suspend(processInstanceId);
+    }
+
+    /**
+     * 激活挂起的流程实例
+     *
+     * @param processInstanceId
+     * @return
+     */
+    public static R activeProcessInstance(String processInstanceId) {
+        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        return service.active(processInstanceId);
+    }
+
+    /**
      * 创建流程
      *
      * @param node
@@ -200,14 +220,13 @@ public class CoreHttpUtil {
         CreateFlowDto createFlowDto = new CreateFlowDto();
         createFlowDto.setUserId(userId);
         //这里要复制一个对象 是因为在core模块里会默认将node添加一个结束节点  这样会影响到保存的node对象 即流程process表里也会加上这个结束节点了
-        createFlowDto.setNode(JsonUtil.parseObject(JsonUtil.toJSONString(node),Node.class));
+        createFlowDto.setNode(JsonUtil.parseObject(JsonUtil.toJSONString(node), Node.class));
 
         createFlowDto.setProcessName(processName);
 
         IFlowService service = SpringUtil.getBean(IFlowService.class);
 
         return service.create(createFlowDto);
-
 
 
     }
@@ -240,7 +259,6 @@ public class CoreHttpUtil {
         IFlowService service = SpringUtil.getBean(IFlowService.class);
 
         return service.notifyMsg(jsonObject);
-
 
 
     }
@@ -276,7 +294,6 @@ public class CoreHttpUtil {
         return service.queryTodoTask(jsonObject);
 
 
-
     }
 
     /**
@@ -290,7 +307,6 @@ public class CoreHttpUtil {
         IFlowService service = SpringUtil.getBean(IFlowService.class);
 
         return service.queryCompletedTask(jsonObject);
-
 
 
     }
@@ -323,6 +339,7 @@ public class CoreHttpUtil {
 
 
     }
+
     /**
      * 办理任务
      *
@@ -336,6 +353,7 @@ public class CoreHttpUtil {
 
 
     }
+
     /**
      * 办理任务
      *
@@ -352,6 +370,7 @@ public class CoreHttpUtil {
 
     /**
      * 弃权投票
+     *
      * @param jsonObject
      * @return
      */
@@ -362,6 +381,7 @@ public class CoreHttpUtil {
 
 
     }
+
     /**
      * 完成抢单任务
      *
@@ -389,6 +409,7 @@ public class CoreHttpUtil {
 
 
     }
+
     /**
      * 退单任务
      *
@@ -442,7 +463,6 @@ public class CoreHttpUtil {
 
         ITaskService taskService = SpringUtil.getBean(ITaskService.class);
         return taskService.setAssignee(jsonObject);
-
 
 
     }
@@ -554,7 +574,6 @@ public class CoreHttpUtil {
     }
 
 
-
     /**
      * 委派任务
      *
@@ -579,7 +598,7 @@ public class CoreHttpUtil {
     public static R<TaskResultDto> queryTask(String taskId, String userId) {
 
         ITaskService taskService = SpringUtil.getBean(ITaskService.class);
-        return taskService.queryTask(taskId,userId);
+        return taskService.queryTask(taskId, userId);
 
 
     }
@@ -587,6 +606,7 @@ public class CoreHttpUtil {
 
     /**
      * 根据执行id获取任务id的集合
+     *
      * @param executionId
      * @return
      */
@@ -597,8 +617,6 @@ public class CoreHttpUtil {
 
 
     }
-
-
 
 
     /**

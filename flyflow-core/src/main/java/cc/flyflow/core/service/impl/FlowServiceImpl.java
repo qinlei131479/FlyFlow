@@ -238,7 +238,7 @@ public class FlowServiceImpl implements IFlowService {
         TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
 
 
-        taskQuery = taskQuery.taskCandidateOrAssigned(assign);
+        taskQuery = taskQuery.taskCandidateOrAssigned(assign).active();
         if (StrUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
             taskQuery = taskQuery.processDefinitionNameLike(StrUtil.format("%{}%",taskQueryParamDto.getFlowName()));
         }

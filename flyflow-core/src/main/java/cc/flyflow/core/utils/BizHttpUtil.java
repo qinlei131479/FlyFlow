@@ -205,6 +205,43 @@ public class BizHttpUtil {
         }
     }
 
+
+    /**
+     * 激活流程实例
+     * @param processInstanceId
+     * @param tenantId
+     */
+    public static void activeProcessInstanceId(String processInstanceId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.activeProcessInstanceId(processInstanceId);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+    }
+
+    /**
+     * 挂起流程实例
+     * @param processInstanceId
+     * @param tenantId
+     */
+    public static void suspendProcessInstanceId(String processInstanceId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.suspendProcessInstanceId(processInstanceId);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+    }
+
     /**
      * 流程开始事件
      *

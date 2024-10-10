@@ -52,4 +52,34 @@ public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<Process
                 .eq(ProcessInstanceRecord::getTenantId, tenantId)
                 .remove();
     }
+
+    /**
+     * 激活流程实例
+     *
+     * @param processInstanceId
+     */
+    @Override
+    public void activeProcessInstanceId(String processInstanceId) {
+        this.lambdaUpdate()
+
+                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                .set(ProcessInstanceRecord::getSuspend, false)
+                .eq(ProcessInstanceRecord::getSuspend, true)
+                .update(new ProcessInstanceRecord());
+    }
+
+    /**
+     * 挂起流程实例
+     *
+     * @param processInstanceId
+     */
+    @Override
+    public void suspendProcessInstanceId(String processInstanceId) {
+        this.lambdaUpdate()
+
+                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                .set(ProcessInstanceRecord::getSuspend, true)
+                .eq(ProcessInstanceRecord::getSuspend, false)
+                .update(new ProcessInstanceRecord());
+    }
 }

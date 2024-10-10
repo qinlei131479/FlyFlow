@@ -42,6 +42,11 @@ public class ProcessInstanceRecord  extends BaseEntity {
     private String mainDeptId;
 
     /**
+     * 是否挂起了
+     */
+    @TableField("`suspend`")
+    private Boolean suspend;
+    /**
      * 头像
      */
 

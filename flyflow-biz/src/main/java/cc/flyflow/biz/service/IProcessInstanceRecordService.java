@@ -19,4 +19,16 @@ public interface IProcessInstanceRecordService extends MPJBaseService<ProcessIns
      * @return 流程实例
      */
     ProcessInstanceRecord getByProcessInstanceId(String processInstanceId);
+
+    /**
+     * 激活流程实例
+     * @param processInstanceId
+     */
+    void activeProcessInstanceId(String processInstanceId);
+
+    /**
+     * 挂起流程实例
+     * @param processInstanceId
+     */
+    void suspendProcessInstanceId(String processInstanceId);
 }

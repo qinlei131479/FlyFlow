@@ -1150,4 +1150,35 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         R r = CoreHttpUtil.editFormValue(taskParamDto);
         return r;
     }
+
+    /**
+     * 挂起流程实例
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Transactional
+    @Override
+    public R suspend(String processInstanceId) {
+
+
+        R r = CoreHttpUtil.suspendProcessInstance(processInstanceId);
+
+        return r;
+    }
+
+    /**
+     * 激活挂起的流程实例
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Transactional
+    @Override
+    public R active(String processInstanceId) {
+
+        R r = CoreHttpUtil.activeProcessInstance(processInstanceId);
+
+        return r;
+    }
 }

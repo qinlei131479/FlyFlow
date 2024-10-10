@@ -275,7 +275,19 @@ public interface IRemoteService {
      */
     R processStartEvent(ProcessInstanceRecordParamDto processInstanceRecordParamDto);
 
+    /**
+     * 激活流程实例
+     * @param processInstanceId
+     * @return
+     */
+    R activeProcessInstanceId(String processInstanceId);
 
+    /**
+     * 挂起流程实例
+     * @param processInstanceId
+     * @return
+     */
+    R suspendProcessInstanceId(String processInstanceId);
 
     /**
      * 完成节点事件
