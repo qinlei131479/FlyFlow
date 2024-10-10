@@ -156,7 +156,7 @@ public abstract class AbstractTaskBaseService {
 
             String formItems = process.getFormItems();
             List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
-            RootNode rootNode = JsonUtil.parseObject(process.getProcess(), RootNode.class);
+            RootNode rootNode = (RootNode) JsonUtil.parseObject(process.getProcess(), Node.class);
 
 
             //检查是否包含动态表单
