@@ -11,7 +11,7 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 08/10/2024 20:19:39
+ Date: 10/10/2024 22:22:06
 */
 
 SET NAMES utf8mb4;
@@ -494,6 +494,7 @@ CREATE TABLE `flyflow_process_instance_record`  (
                                                     `process_instance_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程实例id',
                                                     `process_instance_biz_code` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程实例业务编码',
                                                     `process_instance_biz_key` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程实例业务key',
+                                                    `suspend` tinyint(1) NULL DEFAULT 0 COMMENT '是否挂起了',
                                                     `form_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '表单数据',
                                                     `group_id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '组id',
                                                     `group_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '组名称',
@@ -1352,6 +1353,4 @@ INSERT INTO `flyflow_dept` VALUES ('6', '后端组', '5', 0, '2023-05-05 23:07:2
 INSERT INTO `flyflow_dept` VALUES ('7', '阿斯蒂芬', '5', 1, '2023-06-10 23:13:14.000', '2024-06-01 03:31:28.000', 1, 2, '-1');
 INSERT INTO `flyflow_dept` VALUES ('8', '发发发', '5', 0, '2023-07-07 00:01:54.000', '2024-06-01 03:31:28.000', 1, 3, '-1');
 
-ALTER TABLE `flyflow_process_instance_record`
-    ADD COLUMN `suspend` tinyint(1) NULL DEFAULT 0 COMMENT '是否挂起了' AFTER `process_instance_biz_key`;
 SET FOREIGN_KEY_CHECKS = 1;
