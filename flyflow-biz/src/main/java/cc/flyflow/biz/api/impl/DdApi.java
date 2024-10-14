@@ -301,6 +301,39 @@ public class DdApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 查询上级部门 包含当前查询的部门
+     *
+     * @param deptId
+     * @return
+     */
+    @Override
+    public List<DeptDto> loadParentDept(String deptId) {
+        return Collections.emptyList();
+    }
+
+    /**
+     * 获取下级部门列表 包括当前查询的部门
+     *
+     * @param deptId
+     * @return
+     */
+    @Override
+    public List<DeptDto> loadChildDept(String deptId,Integer level,Integer maxLevel) {
+        return Collections.emptyList();
+    }
+
+    /**
+     * 批量查询下级部门
+     *
+     * @param deptIdList
+     * @return
+     */
+    @Override
+    public List<DeptDto> batchLoadChildDept(List<String> deptIdList) {
+        return Collections.emptyList();
+    }
+
+    /**
      * 根据部门获取部门下的用户集合
      *
      * @param deptId 部门id

@@ -19,5 +19,13 @@ public class DeptVO extends Dept {
 
     @Schema(description = "部门主管")
     private List<NodeUser> leaderUser;
+    /**
+     * 树形层级
+     */
+    private Integer level;
+    /**
+     * 部门主管的id字符串 以逗号分隔
+     */
+    private String leaderIdStr;
 
 }

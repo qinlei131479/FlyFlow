@@ -1,6 +1,5 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.common.dto.third.DeptDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -13,21 +12,6 @@ import java.util.stream.Collectors;
 
 public class DeptUtil {
 
-    public static List<String> queryRootIdList(String deptId, List<DeptDto> deptList){
-
-        String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
-
-        if(StrUtil.isBlank(deptId)||StrUtil.equals(deptId,rootId)){
-            return new ArrayList<>();
-        }
-        List<String> list=new ArrayList<>();
-        DeptDto oaDepartments = deptList.stream().filter(w -> w.getId().equals(deptId)).findFirst().get();
-        String parentId = oaDepartments.getParentId();
-        list.add(deptId);
-        List<String> integers = queryRootIdList(parentId, deptList);
-        list.addAll(integers);
-        return list;
-    }
 
 
 
@@ -86,12 +70,16 @@ public class DeptUtil {
     public static Map<String,Integer> markLevel( List<DeptDto> allDeptList,String pId,int level){
 
         Map<String,Integer> map=new HashMap<>();
-        map.put(pId,level);
+
+        boolean parentMatch = allDeptList.stream().anyMatch(w -> StrUtil.equals(w.getId(), pId));
+        if(parentMatch){
+            map.put(pId,level);
+        }
 
         List<DeptDto> collect = allDeptList.stream().filter(w -> w.getParentId().equals(pId)).collect(Collectors.toList());
         for (DeptDto deptDto : collect) {
 //            map.put(deptDto.getId(),level);
-            Map<String, Integer> m = markLevel(allDeptList, deptDto.getId(), level + 1);
+            Map<String, Integer> m = markLevel(allDeptList, deptDto.getId(), parentMatch?(level + 1):level);
             map.putAll(m);
 
         }

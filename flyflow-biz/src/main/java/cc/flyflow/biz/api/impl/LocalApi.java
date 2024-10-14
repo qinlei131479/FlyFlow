@@ -2,9 +2,12 @@ package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.local.mapper.DeptMapper;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.ICombinationGroupService;
+import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
@@ -20,6 +23,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.baomidou.mybatisplus.core.toolkit.StringPool;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -84,6 +88,11 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     private ILocalDictTypeService localDictTypeService;
     @Autowired
     private ILocalDictService localDictService;
+    @Autowired
+    private DeptMapper deptMapper;
+
+    @Value("${mysql8Plus}")
+    private boolean mysql8Plus;
 
     /**
      * 初始化数据
@@ -292,6 +301,176 @@ public class LocalApi implements ApiStrategy, InitializingBean {
             deptDtoList.add(deptDto);
         }
 
+        return deptDtoList;
+    }
+
+    /**
+     * 查询上级部门 包含当前查询的部门
+     *
+     * @param deptId
+     * @return
+     */
+    @Override
+    public List<DeptDto> loadParentDept(String deptId) {
+        List<DeptDto> deptDtoList = new ArrayList<>();
+
+        if (mysql8Plus) {
+            List<Dept> deptList = deptMapper.selectParentDeptList(deptId);
+            for (Dept dept : deptList) {
+                DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
+                deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId())));
+                deptDtoList.add(deptDto);
+            }
+
+        } else {
+            List<Dept> deptList = localDeptService.lambdaQuery()
+                    .list();
+            List<DeptDto> allDept = BeanUtil.copyToList(deptList, DeptDto.class);
+            List<DeptDto> parentDeptList = DeptUtil.selectParentByDept(deptId, allDept);
+            for (DeptDto deptDto : parentDeptList) {
+                deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(deptDto.getId())));
+            }
+            deptDtoList.addAll(parentDeptList);
+        }
+
+
+        return deptDtoList;
+    }
+
+    /**
+     * 获取下级部门列表 包括当前查询的部门
+     *
+     * @param deptId
+     * @return
+     */
+    @Override
+    public List<DeptDto> loadChildDept(String deptId, Integer level, Integer maxLevel) {
+        List<DeptDto> deptDtoList = new ArrayList<>();
+
+        if (mysql8Plus) {
+
+            String deptIdTemp=null;
+            List<String> deptIdList=null;
+
+            if(StrUtil.isNotBlank(deptId)){
+                // 判断根节点
+                if(StrUtil.equals(deptId,getDeptRootId())){
+                    deptIdTemp=null;
+                    deptIdList=new ArrayList<>();
+
+                    List<Dept> list = localDeptService.lambdaQuery().eq(Dept::getParentId, deptId).list();
+                    for (Dept dept : list) {
+                        deptIdList.add(dept.getId());
+                    }
+
+                }else{
+                    deptIdTemp=deptId;
+                }
+
+            }
+
+            List<DeptVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel,deptIdList);
+            for (DeptVO dept : deptList) {
+                DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
+//                deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId())));
+                String leaderIdStr = dept.getLeaderIdStr();
+                if(StrUtil.isNotBlank(leaderIdStr)){
+                    List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
+                    deptDto.setLeaderUserIdList(split);
+                }else{
+                    deptDto.setLeaderUserIdList(new ArrayList<>());
+                }
+                deptDtoList.add(deptDto);
+            }
+        } else if (level == null && maxLevel == null) {
+            List<Dept> deptList = localDeptService.lambdaQuery()
+                    .list();
+            List<DeptDto> allDept = BeanUtil.copyToList(deptList, DeptDto.class);
+            List<DeptDto> childrenDeptList = DeptUtil.selectChildrenByDept(deptId, allDept);
+            for (DeptDto deptDto : childrenDeptList) {
+                deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(deptDto.getId())));
+            }
+            deptDtoList.addAll(childrenDeptList);
+        } else if (level != null) {
+
+            List<Dept> deptList = localDeptService.lambdaQuery()
+                    .list();
+            List<DeptDto> allDept = BeanUtil.copyToList(deptList, DeptDto.class);
+            Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
+
+            for (Map.Entry<String, Integer> entry : map.entrySet()) {
+                if (entry.getValue() == level) {
+                    DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
+                    deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(deptDto.getId())));
+
+                    deptDtoList.add(deptDto);
+                }
+            }
+        } else if (maxLevel != null) {
+            List<Dept> deptList = localDeptService.lambdaQuery()
+                    .list();
+            List<DeptDto> allDept = BeanUtil.copyToList(deptList, DeptDto.class);
+            Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
+
+            for (Map.Entry<String, Integer> entry : map.entrySet()) {
+                if (entry.getValue() <= maxLevel) {
+                    DeptDto deptDto =
+                            allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
+                    if (deptDto != null) {
+                        deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(deptDto.getId())));
+                        deptDtoList.add(deptDto);
+                    }
+                }
+            }
+
+        }
+
+
+        return deptDtoList;
+    }
+
+    /**
+     * 批量查询下级部门
+     *
+     * @param deptIdList
+     * @return
+     */
+    @Override
+    public List<DeptDto> batchLoadChildDept(List<String> deptIdList) {
+
+        List<DeptDto> deptDtoList = new ArrayList<>();
+
+        if(CollUtil.isEmpty(deptIdList)){
+            return deptDtoList;
+        }
+
+
+        if(mysql8Plus) {
+            List<DeptVO> deptList = deptMapper.selectChildDeptList(null, null, null, deptIdList);
+            for (DeptVO dept : deptList) {
+                DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
+                String leaderIdStr = dept.getLeaderIdStr();
+                if (StrUtil.isNotBlank(leaderIdStr)) {
+                    List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
+                    deptDto.setLeaderUserIdList(split);
+                } else {
+                    deptDto.setLeaderUserIdList(new ArrayList<>());
+                }
+                deptDtoList.add(deptDto);
+            }
+        }else{
+            List<DeptDto> allDept = this.loadAllDept(null);
+            for (String deptId : deptIdList) {
+                List<DeptDto> deptList = DeptUtil.selectChildrenByDept(deptId, allDept);
+                for (DeptDto deptDto : deptList) {
+                    boolean b = deptDtoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), deptDto.getId()));
+                    if(!b){
+                        deptDtoList.add(deptDto);
+                    }
+                }
+            }
+
+        }
         return deptDtoList;
     }
 

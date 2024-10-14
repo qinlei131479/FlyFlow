@@ -4,7 +4,6 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.service.IOrgService;
-import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.OrgDataVo;
 import cc.flyflow.biz.vo.OrgSelectShowVo;
 import cc.flyflow.biz.vo.UserDetailVO;
@@ -138,9 +137,12 @@ public class OrgServiceImpl implements IOrgService {
         }
 
         if (StrUtil.isNotBlank(deptId)) {
-            List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-            List<DeptDto> depts = DeptUtil.selectParentByDept(deptId, allDept);
-            orgSelectShowVo.setTitleDepartments(CollUtil.reverse(depts));
+//            List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//            List<DeptDto> depts = DeptUtil.selectParentByDept(deptId, allDept);
+
+            List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+            orgSelectShowVo.setTitleDepartments(CollUtil.reverse(deptDtos));
+
         }
 
         return R.success(orgSelectShowVo);
@@ -186,9 +188,7 @@ public class OrgServiceImpl implements IOrgService {
                         .set("status", dept.getStatus())
                         .set("id", String.valueOf(dept.getId()))
                         .set("name", dept.getName())
-                        .set("sort", dept.getSort())
-                        .set("rootIdList", CollUtil.reverse(DeptUtil.queryRootIdList(dept.getId(),
-                                deptDtoList)));
+                        .set("sort", dept.getSort());
                 list.add(set);
             }
             return R.success(list);
@@ -227,8 +227,6 @@ public class OrgServiceImpl implements IOrgService {
 
                     .set("status", dept.getStatus())
                     .set("sort", dept.getSort())
-                    .set("rootIdList", CollUtil.reverse(DeptUtil.queryRootIdList(String.valueOf(dept.getId()),
-                            deptDtoList)))
             );
             nodeList.add(treeNode);
 

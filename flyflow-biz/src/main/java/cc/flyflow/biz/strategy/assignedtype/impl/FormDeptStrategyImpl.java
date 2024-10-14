@@ -1,5 +1,6 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
@@ -68,12 +69,16 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                 if (containChildrenDept != null && containChildrenDept) {
                     //包含子级
                     //需要查询下级部门的id集合
-                    Map<String, List<DeptDto>> childrenDeptMap =
-                            remoteService.batchQueryChildDeptList(deptIdList).getData();
-                    for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
-                        Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
-                        deptIdSet.addAll(collect);
-                    }
+//                    Map<String, List<DeptDto>> childrenDeptMap =
+//                            remoteService.batchQueryChildDeptList(deptIdList).getData();
+//                    for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+//                        Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+//                        deptIdSet.addAll(collect);
+//                    }
+                    List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(deptIdList);
+
+                    deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
+
 
                 }
                 deptIdList.clear();

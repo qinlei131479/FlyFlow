@@ -260,6 +260,7 @@ public interface IRemoteService {
      */
     R<Map<String,List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList);
 
+ 
     /**
      * 开始节点事件
      * @param recordParamDto

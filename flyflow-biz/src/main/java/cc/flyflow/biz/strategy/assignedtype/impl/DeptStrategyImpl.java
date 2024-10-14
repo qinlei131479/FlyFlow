@@ -1,5 +1,6 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
@@ -60,12 +61,13 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         //需要查询下级部门的id集合
         List<String> queryChildrenDeptIdList =
                 nodeUserList.stream().filter(w -> w.getType().equals(NodeUserTypeEnum.DEPT.getValue()) && w.getContainChildrenDept()).map(NodeUser::getId).collect(Collectors.toList());
-        Map<String, List<DeptDto>> childrenDeptMap =
-                remoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
-        for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
-            Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
-            deptIdSet.addAll(collect);
-        }
+
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(queryChildrenDeptIdList);
+
+        deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
+
+
+
 
 
 

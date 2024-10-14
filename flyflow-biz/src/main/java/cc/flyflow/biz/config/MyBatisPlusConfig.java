@@ -78,6 +78,10 @@ public class MyBatisPlusConfig implements MetaObjectHandler {
         DynamicTableNameInnerInterceptor dynamicTableNameInnerInterceptor = new DynamicTableNameInnerInterceptor();
         dynamicTableNameInnerInterceptor.setTableNameHandler((sql, tableName) -> {
 
+            if(StrUtil.containsAnyIgnoreCase(sql,"WITH RECURSIVE")){
+                return tableName;
+            }
+
             String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
             if(StrUtil.startWith(tableName,tablePrefix)){
                 return tableName;

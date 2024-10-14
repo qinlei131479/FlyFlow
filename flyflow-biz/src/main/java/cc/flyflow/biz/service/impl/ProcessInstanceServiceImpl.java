@@ -159,12 +159,19 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                         }
                     }
                 }
-                Map<String, List<DeptDto>> childrenDeptMap =
-                        remoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
-                for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
-                    Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
-                    deptIdSet.addAll(collect);
-                }
+
+
+                List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(queryChildrenDeptIdList);
+
+                deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
+
+
+//                Map<String, List<DeptDto>> childrenDeptMap =
+//                        remoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
+//                for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+//                    Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+//                    deptIdSet.addAll(collect);
+//                }
 
 
                 //判断部门交集

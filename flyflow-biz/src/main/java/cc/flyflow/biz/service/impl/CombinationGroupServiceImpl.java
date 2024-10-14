@@ -29,6 +29,7 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.StopWatch;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -42,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -393,12 +395,17 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                             }
                         }
                     }
-                    Map<String, List<DeptDto>> childrenDeptMap =
-                            remoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
-                    for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
-                        Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
-                        deptIdSet.addAll(collect);
-                    }
+
+
+                    List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(queryChildrenDeptIdList);
+
+
+                    deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
+
+//                    for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
+//                        Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
+//                        deptIdSet.addAll(collect);
+//                    }
 
 
                     //判断部门交集

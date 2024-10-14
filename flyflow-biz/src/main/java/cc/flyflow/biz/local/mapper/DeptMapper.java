@@ -1,7 +1,11 @@
 package cc.flyflow.biz.local.mapper;
 
 import cc.flyflow.biz.entity.Dept;
+import cc.flyflow.biz.vo.DeptVO;
 import com.github.yulichang.base.MPJBaseMapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * <p>
@@ -14,5 +18,19 @@ import com.github.yulichang.base.MPJBaseMapper;
 public interface DeptMapper extends MPJBaseMapper<Dept> {
 
 
+    /**
+     * 查询上级的部门列表 包括自己部门
+     * @param deptId
+     * @return
+     */
+    List<Dept> selectParentDeptList(@Param("deptId") String deptId);
+
+    /**
+     * 查询下级部门列表，包括自己
+     * @param deptId
+     * @return
+     */
+    List<DeptVO> selectChildDeptList(@Param("deptId") String deptId, @Param("level") Integer level,
+                                     @Param("maxLevel") Integer maxLevel, @Param("deptIdList") List<String> deptIdList);
 
 }

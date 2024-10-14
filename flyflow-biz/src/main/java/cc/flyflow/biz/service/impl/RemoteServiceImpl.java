@@ -170,9 +170,8 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryDeptList(List<String> deptIdList) {
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> collect = allDept.stream().filter(w -> deptIdList.contains(w.getId())).collect(Collectors.toList());
-        return R.success(collect);
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+        return R.success(deptList);
     }
 
     /**
@@ -318,11 +317,10 @@ public class RemoteServiceImpl implements IRemoteService {
         String parentId = checkParentDto.getParentId();
         List<String> deptIdList = checkParentDto.getDeptIdList();
         //查询子级包括自己
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> childrenDeptList = DeptUtil.selectChildrenByDept(parentId, allDept);
 
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(parentId,null,null);
 
-        List<String> childrenDeptIdList = childrenDeptList.stream().map(w -> w.getId()).collect(Collectors.toList());
+        List<String> childrenDeptIdList = deptList.stream().map(DeptDto::getId).collect(Collectors.toList());
         childrenDeptIdList.remove(parentId);
 
         List<String> remainIdList = CollUtil.removeAny(deptIdList, ArrayUtil.toArray(childrenDeptIdList, String.class));
@@ -359,8 +357,11 @@ public class RemoteServiceImpl implements IRemoteService {
         List<String> deptIdList = checkChildDto.getDeptIdList();
         //查询父级包括自己
 
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> parentDeptList = DeptUtil.selectParentByDept(childId, allDept);
+//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//        List<DeptDto> parentDeptList = DeptUtil.selectParentByDept(childId, allDept);
+        List<DeptDto> parentDeptList = ApiStrategyFactory.getStrategy().loadParentDept(childId);
+
+
 
         List<String> parentDeptIdList = parentDeptList.stream().map(w -> w.getId()).collect(Collectors.toList());
         parentDeptIdList.remove(childId);
@@ -430,8 +431,9 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<List<DeptDto>> queryParentDeptList(String deptId) {
 
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> deptList = DeptUtil.selectParentByDept(deptId, allDept);
+//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//        List<DeptDto> deptList = DeptUtil.selectParentByDept(deptId, allDept);
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
 
         return R.success(deptList);
     }
@@ -445,8 +447,12 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId, int level) {
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> deptList = DeptUtil.selectParentByDept(deptId, allDept);
+//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//        List<DeptDto> deptList = DeptUtil.selectParentByDept(deptId, allDept);
+
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+
+
         if (deptList.size() >= level) {
             DeptDto deptDto = deptList.get(level - 1);
             return R.success(CollUtil.newArrayList(deptDto));
@@ -529,12 +535,15 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId, int level) {
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+
 
         int index = 1;
         List<DeptDto> deptIdList = new ArrayList<>();
-        for (DeptDto deptDto : deptDtoList) {
+        for (DeptDto deptDto : deptList) {
             if (level < index) {
                 break;
             }
@@ -555,9 +564,12 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel(String deptId, int level) {
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        //查询上级所有的部门
-        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//        //查询上级所有的部门
+//        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+
+
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
 
         if (deptDtoList.size() < level) {
             return R.success(new ArrayList<>());
@@ -578,8 +590,10 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId, String targetDeptId) {
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
 
 
         List<DeptDto> deptIdList = new ArrayList<>();
@@ -604,9 +618,12 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<DeptDto> queryParentDeptListAtRootDescFixLevel(String deptId, int level) {
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//
+//        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
-        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+
 
         if (deptDtoList.size() >= level) {
             DeptDto deptDto = deptDtoList.get(deptDtoList.size() - level);
@@ -625,20 +642,23 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryChildDeptListAtFixLevel(String deptId, int level) {
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//
+//
+//        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
+//
+//        List<DeptDto> deptDtoList = new ArrayList<>();
+//        for (Map.Entry<String, Integer> entry : map.entrySet()) {
+//            if (entry.getValue() == level) {
+//                DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
+//                deptDtoList.add(deptDto);
+//            }
+//        }
 
-        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
-
-        List<DeptDto> deptDtoList = new ArrayList<>();
-        for (Map.Entry<String, Integer> entry : map.entrySet()) {
-            if (entry.getValue() == level) {
-                DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
-                deptDtoList.add(deptDto);
-            }
-        }
+        List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadChildDept(deptId, level,null);
 
 
-        return R.success(deptDtoList);
+        return R.success(deptDtos);
     }
 
     /**
@@ -652,7 +672,7 @@ public class RemoteServiceImpl implements IRemoteService {
         String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
 
-        return queryChildDeptListAtFixLevel(rootId, level+1);
+        return queryChildDeptListAtFixLevel(rootId, level);
     }
 
     /**
@@ -664,23 +684,26 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryChildDeptListAtUntilLevel(String deptId, int level) {
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+//
+//        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
 
-        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
-
-        List<DeptDto> deptDtoList = new ArrayList<>();
-        for (Map.Entry<String, Integer> entry : map.entrySet()) {
-            if (entry.getValue() <= level) {
-                DeptDto deptDto =
-                        allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
-                if (deptDto != null) {
-                    deptDtoList.add(deptDto);
-                }
-            }
-        }
+        List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadChildDept(deptId, null,level);
 
 
-        return R.success(deptDtoList);
+//        List<DeptDto> deptDtoList = new ArrayList<>();
+//        for (Map.Entry<String, Integer> entry : map.entrySet()) {
+//            if (entry.getValue() <= level) {
+//                DeptDto deptDto =
+//                        allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
+//                if (deptDto != null) {
+//                    deptDtoList.add(deptDto);
+//                }
+//            }
+//        }
+
+
+        return R.success(deptDtos);
     }
 
     /**
@@ -693,7 +716,8 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel(int level) {
         String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
-        return queryChildDeptListAtUntilLevel(rootId, level+1);
+
+        return queryChildDeptListAtUntilLevel(rootId, level);
     }
 
     /**
@@ -723,11 +747,16 @@ public class RemoteServiceImpl implements IRemoteService {
         if (CollUtil.isEmpty(deptIdList)) {
             return R.success(map);
         }
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
+
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(deptIdList);
+
 
         for (String deptId : deptIdList) {
-            List<DeptDto> deptList = DeptUtil.selectChildrenByDept(deptId, allDept);
-            map.put(deptId, deptList);
+            List<DeptDto> list = DeptUtil.selectChildrenByDept(deptId, deptList);
+
+//            List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(deptId,null,null);
+
+            map.put(deptId, list);
         }
 
         return R.success(map);

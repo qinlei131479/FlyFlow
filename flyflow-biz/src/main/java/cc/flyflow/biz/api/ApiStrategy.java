@@ -111,6 +111,27 @@ public interface ApiStrategy {
     List<DeptDto> loadAllDept(String parentDeptId);
 
     /**
+     * 查询上级部门 包含当前查询的部门
+     * @param deptId
+     * @return
+     */
+    List<DeptDto> loadParentDept(String deptId);
+
+    /**
+     * 获取下级部门列表 包括当前查询的部门
+     * @param deptId
+     * @return
+     */
+    List<DeptDto> loadChildDept(String deptId,Integer level,Integer maxLevel);
+
+    /**
+     * 批量查询下级部门
+     * @param deptIdList
+     * @return
+     */
+    List<DeptDto> batchLoadChildDept(List<String> deptIdList);
+
+    /**
      * 根据部门获取部门下的用户集合
      *
      * @param deptId 部门id

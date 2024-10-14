@@ -27,7 +27,8 @@ sa-token:
   is-concurrent: true
 
 
-
+##  当前数据库是否是mysql8及以上  因为只有8+ 才支持递归查询
+mysql8Plus: true
 
 
 

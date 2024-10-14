@@ -7,7 +7,6 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskDto;
 import cc.flyflow.common.dto.TodoTaskQueryParamDto;
@@ -63,9 +62,8 @@ public class LocalOrgServiceImpl implements ILocalOrgService {
     public R delete(Dept dept) {
         String id = dept.getId();
 
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-        List<DeptDto> deptList = DeptUtil.selectChildrenByDept(String.valueOf(id), allDept);
 
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(id,null,null);
 
         Set<String> depIdSet = deptList.stream().map(DeptDto::getId).collect(Collectors.toSet());
 

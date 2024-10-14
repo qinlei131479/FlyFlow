@@ -7,7 +7,6 @@ import cc.flyflow.biz.local.mapper.DeptMapper;
 import cc.flyflow.biz.local.service.ILocalDeptLeaderService;
 import cc.flyflow.biz.local.service.ILocalDeptService;
 import cc.flyflow.biz.service.ITenantClearService;
-import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -16,6 +15,7 @@ import com.github.yulichang.base.MPJBaseServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.List;
 
@@ -32,6 +32,25 @@ public class LocalDeptServiceImpl extends MPJBaseServiceImpl<DeptMapper, Dept> i
 
     @Resource
     private ILocalDeptLeaderService deptLeaderService;
+
+    @PostConstruct
+    public void init(){
+//        List<Dept> list = this.lambdaQuery().list();
+//        List<String> idList = list.stream().map(Dept::getId).collect(Collectors.toList());
+//
+//        //初始化10000个部门
+//        for (int i = 0; i < 300; i++) {
+//            String id = String.valueOf(i + 10);
+//            Dept dept = new Dept();
+//            dept.setId(id);
+//            dept.setName("部门" + i);
+//            dept.setParentId(idList.get(RandomUtil.randomInt(idList.size() - 1)));
+//            dept.setSort(i);
+//            this.save(dept);
+//
+//            idList.add(id);
+//        }
+    }
     /**
      * 清理租户数据
      */
@@ -67,9 +86,8 @@ public class LocalDeptServiceImpl extends MPJBaseServiceImpl<DeptMapper, Dept> i
     @Transactional
     @Override
     public R updateDept(DeptVO deptVO) {
-        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
 
-        List<DeptDto> deptList = DeptUtil.selectChildrenByDept(String.valueOf(deptVO.getId()), allDept);
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(deptVO.getId(),null,null);
 
 
         boolean b = deptList.stream().anyMatch(w -> w.getId().equals(deptVO.getParentId()));
