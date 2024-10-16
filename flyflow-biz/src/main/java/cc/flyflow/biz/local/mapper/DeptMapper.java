@@ -23,7 +23,9 @@ public interface DeptMapper extends MPJBaseMapper<Dept> {
      * @param deptId
      * @return
      */
-    List<Dept> selectParentDeptList(@Param("deptId") String deptId);
+    List<DeptVO> selectParentDeptList(@Param("deptId") String deptId,
+                                      @Param("tablePrefix") String tablePrefix
+                                      );
 
     /**
      * 查询下级部门列表，包括自己
@@ -31,6 +33,17 @@ public interface DeptMapper extends MPJBaseMapper<Dept> {
      * @return
      */
     List<DeptVO> selectChildDeptList(@Param("deptId") String deptId, @Param("level") Integer level,
-                                     @Param("maxLevel") Integer maxLevel, @Param("deptIdList") List<String> deptIdList);
+                                     @Param("maxLevel") Integer maxLevel,
+                                     @Param("deptIdList") List<String> deptIdList,
+                                     @Param("tablePrefix") String tablePrefix
+                                     );
+
+    /**
+     * 查询部门列表
+     * @param parentDeptId
+     * @return
+     */
+    List<DeptVO> list(@Param("parentDeptId") String parentDeptId);
+
 
 }

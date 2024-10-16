@@ -170,6 +170,9 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryDeptList(List<String> deptIdList) {
+        if(CollUtil.isEmpty(deptIdList)){
+            return R.success(new ArrayList<>());
+        }
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
         return R.success(deptList);
     }
@@ -448,7 +451,7 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId, int level) {
 //        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//        List<DeptDto> deptList = DeptUtil.selectParentByDept(deptId, allDept);
+//        List<DeptDto> deptList1 = DeptUtil.selectParentByDept(deptId, allDept);
 
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
 
@@ -595,18 +598,24 @@ public class RemoteServiceImpl implements IRemoteService {
 
         List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
 
+        //判断是否在上级部门列表里
+        boolean anyMatch = deptDtoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), targetDeptId));
+        if(!anyMatch){
+            return R.success(new ArrayList<>());
+        }
 
-        List<DeptDto> deptIdList = new ArrayList<>();
+
+        List<DeptDto> dtoArrayList = new ArrayList<>();
         for (DeptDto deptDto : deptDtoList) {
 
-            deptIdList.add(deptDto);
+            dtoArrayList.add(deptDto);
             if (StrUtil.equals(targetDeptId, deptDto.getId())) {
                 break;
             }
         }
 
 
-        return R.success(deptIdList);
+        return R.success(dtoArrayList);
     }
 
     /**

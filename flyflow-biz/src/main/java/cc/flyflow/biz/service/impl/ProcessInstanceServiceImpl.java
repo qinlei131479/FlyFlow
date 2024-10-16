@@ -3,14 +3,15 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
+import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
+import cc.flyflow.biz.utils.NodeImageUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
@@ -579,7 +580,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         NodeUtil.addEndNode(node);
 
 
-        NodeImageVO imageVO = com.cxygzl.biz.utils.NodeImageUtil.initPosition(node, procInsId);
+        NodeImageVO imageVO = NodeImageUtil.initPosition(node, procInsId);
 
         return R.success(imageVO);
     }

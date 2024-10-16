@@ -23,14 +23,13 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserPropertyDto;
-import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.date.StopWatch;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.toolkit.StringPool;
@@ -43,7 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -66,8 +65,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Resource
     private IProcessSubProcessService processSubProcessService;
 
-    @Resource
-    private IRemoteService remoteService;
 
 
     @Resource
@@ -369,51 +366,63 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         .in(ProcessStarter::getProcessId, idList).list();
                 Map<String, List<ProcessStarter>> groupmap = processStarterList.stream().collect(Collectors.groupingBy(ProcessStarter::getProcessId));
 
-                for (Process process : processList) {
-                    List<ProcessStarter> processStarters = groupmap.get(process.getId());
-                    if (processStarters == null) {
-                        existMap.put(process.getId(), true);
-                        continue;
-                    }
-                    boolean match =
-                            processStarters.stream().anyMatch(w -> w.getTypeId().equals(userId) && w.getType().equals(NodeUserTypeEnum.USER.getValue()));
-                    if (match) {
-                        existMap.put(process.getId(), true);
-                        continue;
-                    }
-                    Set<String> deptIdSet = new HashSet<>();
 
-                    //需要查询包含子级的部门id
-                    List<String> queryChildrenDeptIdList = new ArrayList<>();
-                    for (ProcessStarter processStarter : processStarters) {
-                        if (processStarter.getType().equals(NodeUserTypeEnum.DEPT.getValue())) {
-                            deptIdSet.add(processStarter.getTypeId());
-                            //包含下级
-                            if (processStarter.getContainChildrenDept()) {
-                                queryChildrenDeptIdList.add(processStarter.getTypeId());
+                List<CompletableFuture> completableFutureList=new ArrayList<>();
+                for (Process process : processList) {
+
+                    CompletableFuture<Boolean> future = CompletableFuture.supplyAsync(() -> {
+
+
+                        try {
+                            List<ProcessStarter> processStarters = groupmap.get(process.getId());
+                            if (processStarters == null) {
+                                existMap.put(process.getId(), true);
+                                return true;
+                            }
+                            boolean match =
+                                    processStarters.stream().anyMatch(w -> w.getTypeId().equals(userId) && w.getType().equals(NodeUserTypeEnum.USER.getValue()));
+                            if (match) {
+                                existMap.put(process.getId(), true);
+                                return true;
 
                             }
+                            Set<String> deptIdSet = new HashSet<>();
+
+                            //需要查询包含子级的部门id
+                            List<String> queryChildrenDeptIdList = new ArrayList<>();
+                            for (ProcessStarter processStarter : processStarters) {
+                                if (processStarter.getType().equals(NodeUserTypeEnum.DEPT.getValue())) {
+                                    deptIdSet.add(processStarter.getTypeId());
+                                    //包含下级
+                                    if (processStarter.getContainChildrenDept()) {
+                                        queryChildrenDeptIdList.add(processStarter.getTypeId());
+
+                                    }
+                                }
+                            }
+
+
+                            List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(queryChildrenDeptIdList);
+
+
+                            deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
+
+
+                            //判断部门交集
+                            List<String> userDeptIdList = user.getDeptIdList();
+                            existMap.put(process.getId(), !CollUtil.intersection(userDeptIdList, deptIdSet).isEmpty());
+
+                            return true;
+                        } catch (Exception e) {
+                            log.error("ERROR",e);
+                            return false;
                         }
-                    }
 
-
-                    List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(queryChildrenDeptIdList);
-
-
-                    deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
-
-//                    for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
-//                        Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
-//                        deptIdSet.addAll(collect);
-//                    }
-
-
-                    //判断部门交集
-                    List<String> userDeptIdList = user.getDeptIdList();
-                    existMap.put(process.getId(), !CollUtil.intersection(userDeptIdList, deptIdSet).isEmpty());
-
+                    });
+                    completableFutureList.add(future);
 
                 }
+                CompletableFuture.allOf(ArrayUtil.toArray(completableFutureList,CompletableFuture.class)).join();
 
             }
 

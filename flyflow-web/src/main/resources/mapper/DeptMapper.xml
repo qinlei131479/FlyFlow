@@ -6,7 +6,7 @@
 
   <!-- EXECUTION SELECT -->
 
-  <select id="selectParentDeptList" resultType="cc.flyflow.biz.entity.Dept">
+  <select id="selectParentDeptList" resultType="cc.flyflow.biz.vo.DeptVO">
     WITH RECURSIVE r_t AS (
       SELECT
         s1.id,
@@ -15,7 +15,7 @@
         s1.`status`,
         s1.`sort`,s1.tenant_id
       FROM
-        flyflow_dept s1
+        ${tablePrefix}dept s1
       WHERE
         s1.id = #{deptId} and s1.del_flag = 0 UNION ALL
       SELECT
@@ -25,12 +25,15 @@
         s2.`status`,
         s2.`sort`,s2.tenant_id
       FROM
-        flyflow_dept s2
+        ${tablePrefix}dept s2
           INNER JOIN r_t b ON b.parent_id = s2.id where   s2.del_flag = 0
     ) SELECT
-      *
+            a.id,a.parent_id,a.name,a.status,a.sort,a.tenant_id,group_concat( dl.user_id SEPARATOR ',' ) as leaderIdStr
     FROM
-      r_t a;
+      r_t a
+        LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id=a.id and dl.del_flag=0
+    GROUP BY a.id,a.parent_id,a.name,a.status,a.sort,a.tenant_id
+
   </select>
 
 
@@ -44,7 +47,7 @@
         s1.`sort`,
         s1.tenant_id, 1 AS level
       FROM
-        flyflow_dept s1
+        ${tablePrefix}dept s1
       <where>
         s1.del_flag = 0
         <if test="deptId!=null">
@@ -68,7 +71,7 @@
         s2.`sort`,
         s2.tenant_id, b.level + 1 AS level
       FROM
-        flyflow_dept s2
+      ${tablePrefix}dept s2
           INNER JOIN r_t b ON s2.parent_id = b.id where   s2.del_flag = 0
     ) SELECT
     a.id,
@@ -78,8 +81,9 @@
     a.`sort`,
     a.tenant_id,group_concat( dl.user_id SEPARATOR ',' ) as leaderIdStr
     FROM
-      r_t a  LEFT JOIN flyflow_dept_leader dl on dl.dept_id=a.id and dl.del_flag=0
+      r_t a  LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id=a.id and dl.del_flag=0
    <where>
+
     <if test="level!=null">
       and a.level=#{level}
     </if>
@@ -95,6 +99,33 @@
     a.`status`,
     a.`sort`,
     a.tenant_id
+  </select>
+<select id="list" resultType="cc.flyflow.biz.vo.DeptVO">
+  SELECT
+    a.id,
+    a.parent_id,
+    a.`name`,
+    a.`status`,
+    a.`sort`,
+    a.tenant_id,
+    group_concat( dl.user_id SEPARATOR ',' ) AS leaderIdStr
+  FROM
+    dept a
+      LEFT JOIN  dept_leader dl ON dl.dept_id = a.id
+      AND dl.del_flag =0
+  <where>
+      a.del_flag = 0
+                                              <if test="parentDeptId!=null  and parentDeptId!=''">
+                                                and a.parent_id=#{parentDeptId}
+
+                                              </if>
+  </where>
+  GROUP BY 	a.id,
+              a.parent_id,
+              a.`name`,
+              a.`status`,
+              a.`sort`,
+              a.tenant_id
   </select>
 
 

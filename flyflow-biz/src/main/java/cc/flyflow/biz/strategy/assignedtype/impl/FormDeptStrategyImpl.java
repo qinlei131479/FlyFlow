@@ -69,17 +69,8 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
                 if (containChildrenDept != null && containChildrenDept) {
                     //包含子级
                     //需要查询下级部门的id集合
-//                    Map<String, List<DeptDto>> childrenDeptMap =
-//                            remoteService.batchQueryChildDeptList(deptIdList).getData();
-//                    for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
-//                        Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
-//                        deptIdSet.addAll(collect);
-//                    }
                     List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(deptIdList);
-
                     deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
-
-
                 }
                 deptIdList.clear();
                 deptIdList.addAll(deptIdSet);

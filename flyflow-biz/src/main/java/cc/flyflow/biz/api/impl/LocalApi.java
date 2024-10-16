@@ -1,6 +1,8 @@
 package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
+import cc.flyflow.biz.convert.DeptConvert;
+import cc.flyflow.biz.convert.UserConvert;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.mapper.DeptMapper;
 import cc.flyflow.biz.local.service.*;
@@ -94,6 +96,13 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Value("${mysql8Plus}")
     private boolean mysql8Plus;
 
+
+    @Autowired
+    private DeptConvert deptConvert;
+
+
+    @Autowired
+    private UserConvert userConvert;
     /**
      * 初始化数据
      */
@@ -291,15 +300,23 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DeptDto> loadAllDept(String parentDeptId) {
-        List<Dept> deptList = localDeptService.lambdaQuery()
-                .eq(parentDeptId != null, Dept::getParentId, parentDeptId)
-                .list();
+
+        List<DeptVO> list = deptMapper.list(parentDeptId);
         List<DeptDto> deptDtoList = new ArrayList<>();
-        for (Dept dept : deptList) {
-            DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
-            deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId())));
+
+        for (DeptVO dept : list) {
+            DeptDto deptDto = deptConvert.toDto(dept);
+            String leaderIdStr = dept.getLeaderIdStr();
+            if (StrUtil.isNotBlank(leaderIdStr)) {
+                List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
+                deptDto.setLeaderUserIdList(split);
+            } else {
+                deptDto.setLeaderUserIdList(new ArrayList<>());
+            }
             deptDtoList.add(deptDto);
         }
+
+
 
         return deptDtoList;
     }
@@ -315,21 +332,32 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         List<DeptDto> deptDtoList = new ArrayList<>();
 
         if (mysql8Plus) {
-            List<Dept> deptList = deptMapper.selectParentDeptList(deptId);
-            for (Dept dept : deptList) {
-                DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
-                deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId())));
+
+            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+
+
+            List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId,tablePrefix);
+
+            for (DeptVO dept : deptVOS) {
+                DeptDto deptDto = deptConvert.toDto(dept);
+                String leaderIdStr = dept.getLeaderIdStr();
+                if (StrUtil.isNotBlank(leaderIdStr)) {
+                    List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
+                    deptDto.setLeaderUserIdList(split);
+                } else {
+                    deptDto.setLeaderUserIdList(new ArrayList<>());
+                }
                 deptDtoList.add(deptDto);
             }
 
+            deptDtoList=CollUtil.reverseNew(deptDtoList);
+
+
         } else {
-            List<Dept> deptList = localDeptService.lambdaQuery()
-                    .list();
-            List<DeptDto> allDept = BeanUtil.copyToList(deptList, DeptDto.class);
+
+            List<DeptDto> allDept =  loadAllDept(null);
             List<DeptDto> parentDeptList = DeptUtil.selectParentByDept(deptId, allDept);
-            for (DeptDto deptDto : parentDeptList) {
-                deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(deptDto.getId())));
-            }
+
             deptDtoList.addAll(parentDeptList);
         }
 
@@ -349,67 +377,67 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
         if (mysql8Plus) {
 
-            String deptIdTemp=null;
-            List<String> deptIdList=null;
+            String deptIdTemp = null;
+            List<String> deptIdList = null;
 
-            if(StrUtil.isNotBlank(deptId)){
+            if (StrUtil.isNotBlank(deptId)) {
                 // 判断根节点
-                if(StrUtil.equals(deptId,getDeptRootId())){
-                    deptIdTemp=null;
-                    deptIdList=new ArrayList<>();
+                if (StrUtil.equals(deptId, getDeptRootId())) {
+                    deptIdTemp = null;
+                    deptIdList = new ArrayList<>();
 
                     List<Dept> list = localDeptService.lambdaQuery().eq(Dept::getParentId, deptId).list();
                     for (Dept dept : list) {
                         deptIdList.add(dept.getId());
                     }
 
-                }else{
-                    deptIdTemp=deptId;
+                } else {
+                    deptIdTemp = deptId;
                 }
 
             }
+            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
 
-            List<DeptVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel,deptIdList);
+            List<DeptVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel, deptIdList,tablePrefix);
             for (DeptVO dept : deptList) {
-                DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
-//                deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(dept.getId())));
+                DeptDto deptDto = deptConvert.toDto(dept);
+
                 String leaderIdStr = dept.getLeaderIdStr();
-                if(StrUtil.isNotBlank(leaderIdStr)){
+                if (StrUtil.isNotBlank(leaderIdStr)) {
                     List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
                     deptDto.setLeaderUserIdList(split);
-                }else{
+                } else {
                     deptDto.setLeaderUserIdList(new ArrayList<>());
                 }
                 deptDtoList.add(deptDto);
             }
         } else if (level == null && maxLevel == null) {
-            List<Dept> deptList = localDeptService.lambdaQuery()
-                    .list();
-            List<DeptDto> allDept = BeanUtil.copyToList(deptList, DeptDto.class);
+
+            List<DeptDto> allDept = loadAllDept(null);
+
+
             List<DeptDto> childrenDeptList = DeptUtil.selectChildrenByDept(deptId, allDept);
-            for (DeptDto deptDto : childrenDeptList) {
-                deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(deptDto.getId())));
-            }
+
             deptDtoList.addAll(childrenDeptList);
         } else if (level != null) {
 
-            List<Dept> deptList = localDeptService.lambdaQuery()
-                    .list();
-            List<DeptDto> allDept = BeanUtil.copyToList(deptList, DeptDto.class);
+            List<DeptDto> allDept = loadAllDept(null);
+
+
             Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
 
             for (Map.Entry<String, Integer> entry : map.entrySet()) {
                 if (entry.getValue() == level) {
                     DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
-                    deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(deptDto.getId())));
 
                     deptDtoList.add(deptDto);
                 }
             }
         } else if (maxLevel != null) {
-            List<Dept> deptList = localDeptService.lambdaQuery()
-                    .list();
-            List<DeptDto> allDept = BeanUtil.copyToList(deptList, DeptDto.class);
+
+
+            List<DeptDto> allDept = loadAllDept(null);
+
             Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
 
             for (Map.Entry<String, Integer> entry : map.entrySet()) {
@@ -417,7 +445,6 @@ public class LocalApi implements ApiStrategy, InitializingBean {
                     DeptDto deptDto =
                             allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
                     if (deptDto != null) {
-                        deptDto.setLeaderUserIdList(deptLeaderService.queryLeaderIdList(String.valueOf(deptDto.getId())));
                         deptDtoList.add(deptDto);
                     }
                 }
@@ -440,15 +467,17 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
-        if(CollUtil.isEmpty(deptIdList)){
+        if (CollUtil.isEmpty(deptIdList)) {
             return deptDtoList;
         }
 
 
-        if(mysql8Plus) {
-            List<DeptVO> deptList = deptMapper.selectChildDeptList(null, null, null, deptIdList);
+        if (mysql8Plus) {
+            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+
+            List<DeptVO> deptList = deptMapper.selectChildDeptList(null, null, null, deptIdList,tablePrefix);
             for (DeptVO dept : deptList) {
-                DeptDto deptDto = BeanUtil.copyProperties(dept, DeptDto.class);
+                DeptDto deptDto = deptConvert.toDto(dept);
                 String leaderIdStr = dept.getLeaderIdStr();
                 if (StrUtil.isNotBlank(leaderIdStr)) {
                     List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
@@ -458,13 +487,13 @@ public class LocalApi implements ApiStrategy, InitializingBean {
                 }
                 deptDtoList.add(deptDto);
             }
-        }else{
+        } else {
             List<DeptDto> allDept = this.loadAllDept(null);
             for (String deptId : deptIdList) {
                 List<DeptDto> deptList = DeptUtil.selectChildrenByDept(deptId, allDept);
                 for (DeptDto deptDto : deptList) {
                     boolean b = deptDtoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), deptDto.getId()));
-                    if(!b){
+                    if (!b) {
                         deptDtoList.add(deptDto);
                     }
                 }
@@ -491,8 +520,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
                 .eq(DeptUser::getDeptId, deptId);
         List<User> userList = localUserService.selectJoinList(User.class, lambdaQueryWrapper);
 
-
-        return BeanUtil.copyToList(userList, UserDto.class);
+        return userConvert.toDtoList(userList);
     }
 
 
@@ -510,7 +538,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         if (user == null) {
             return null;
         }
-        UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
+        UserDto userDto = userConvert.toDto(user);
         userDto.setDeptIdList(deptUserService.queryDeptIdList(userId, tenantId));
         return userDto;
     }
@@ -547,7 +575,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         Map<String, UserDto> map = new HashMap<>();
 
         for (User user : list) {
-            UserDto userDto = BeanUtil.copyProperties(user, UserDto.class);
+            UserDto userDto = userConvert.toDto(user);
             userDto.setDeptIdList(m.get(user.getId()));
             map.put(String.valueOf(user.getId()), userDto);
         }
@@ -567,7 +595,8 @@ public class LocalApi implements ApiStrategy, InitializingBean {
 
         List<Dept> deptList = localDeptService.lambdaQuery().in(Dept::getId, deptIdList).list();
 
-        List<DeptDto> deptDtoList = BeanUtil.copyToList(deptList, DeptDto.class);
+
+        List<DeptDto> deptDtoList = deptConvert.toDtoList(deptList);
 
         List<DeptLeader> deptLeaderList = deptLeaderService.lambdaQuery().in(DeptLeader::getDeptId, deptIdList).list();
         for (DeptDto deptDto : deptDtoList) {
@@ -588,7 +617,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
                         .or(w -> w.like(User::getName, name))
         ).list();
 
-        return BeanUtil.copyToList(userList, UserDto.class);
+        return userConvert.toDtoList(userList);
     }
 
     /**

@@ -3,7 +3,6 @@ package cc.flyflow.biz.local.mapper;
 import cc.flyflow.biz.entity.User;
 import com.github.yulichang.base.MPJBaseMapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -21,7 +20,6 @@ public interface UserMapper extends MPJBaseMapper<User> {
      * @param phone 手机号
      * @return
      */
-    @Select("select tenant_id from  user where phone=#{phone}")
     List<String> queryTenantListByPhone(@Param("phone") String phone);
 
 }

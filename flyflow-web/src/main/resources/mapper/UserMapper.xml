@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cc.flyflow.biz.local.mapper.UserMapper">
+
+  <!-- EXECUTION SELECT -->
+
+  <select id="queryTenantListByPhone" resultType="string">
+
+      select tenant_id from  user where phone=#{phone}
+
+  </select>
+
+
+
+</mapper>
