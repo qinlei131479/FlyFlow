@@ -43,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
 @Service
@@ -66,6 +67,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     private IProcessSubProcessService processSubProcessService;
 
 
+    @Resource
+    private Executor executor;
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -418,7 +421,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                             return false;
                         }
 
-                    });
+                    },executor);
                     completableFutureList.add(future);
 
                 }

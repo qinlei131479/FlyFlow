@@ -7,8 +7,8 @@ import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.AsyncConfigurerSupport;
 import org.springframework.scheduling.annotation.EnableAsync;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
+import javax.annotation.Resource;
 import java.lang.reflect.Method;
 import java.util.concurrent.Executor;
 
@@ -23,15 +23,13 @@ import java.util.concurrent.Executor;
 @EnableAsync
 @Slf4j
 public class AsyncConfig extends AsyncConfigurerSupport {
+
+    @Resource
+    private Executor flyflowThreadPoolConfig;
+
     @Override
     public Executor getAsyncExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(5);
-        executor.setMaxPoolSize(10);
-        executor.setQueueCapacity(100);
-        executor.setThreadNamePrefix("FlyFlowAsync-");
-        executor.initialize();
-        return executor;
+        return flyflowThreadPoolConfig;
     }
 
     @Override

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <property name="ENCODER_PATTERN"  value="%d{yyyy-MM-dd  HH:mm:ss.SSS}| %-5level |%10.10thread |%X{X-B3-TraceId}| %logger|%method|%line|%msg%n" />aio
+    <property name="ENCODER_PATTERN"
+              value="%d{yyyy-MM-dd  HH:mm:ss.SSS}| %-5level |%10.30thread |%X{X-B3-TraceId}| %logger|%method|%line|%msg%n" />aio
 
     <springProperty scope="context"  name="APP_ENV" source="env"/>
     <property name="LOG_DIR" value="/home/flyflow/server/biz_temp/log"/>
