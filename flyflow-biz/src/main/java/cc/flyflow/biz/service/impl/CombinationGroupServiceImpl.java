@@ -432,6 +432,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             processList.forEach(process -> {
 
+                log.debug("existMap:{}  process:{}",JsonUtil.toJSONString(existMap),JsonUtil.toJSONString(process));
+
                 if (!existMap.get(process.getId())) {
                     return;
                 }
