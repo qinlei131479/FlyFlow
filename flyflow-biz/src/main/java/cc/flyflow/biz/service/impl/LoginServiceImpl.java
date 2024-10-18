@@ -4,13 +4,16 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.service.ILoginService;
 import cc.flyflow.biz.utils.DdHttpUtil;
 import cc.flyflow.biz.vo.UserBizVO;
+import cc.flyflow.biz.vo.auth.LoginToken;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.LoginPlatEnum;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.PlatformUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.useragent.UserAgent;
@@ -96,7 +99,13 @@ public class LoginServiceImpl implements ILoginService {
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
-        return R.success(tokenInfo);
+        //获取用户信息
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
+        LoginToken loginToken = BeanUtil.toBean(tokenInfo, LoginToken.class);
+        loginToken.setAvatarUrl(userDto.getAvatarUrl());
+        loginToken.setName(userDto.getName());
+
+        return R.success(loginToken);
     }
 
     /**

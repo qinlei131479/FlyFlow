@@ -43,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
@@ -359,7 +360,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .orderByDesc(Process::getCreateTime)
                     .list();
 
-            Map<String, Boolean> existMap = new HashMap<>();
+            Map<String, Boolean> existMap = new ConcurrentHashMap<>();
 
             if (!processList.isEmpty()) {
                 List<String> idList = processList.stream().map(BaseEntity::getId).collect(Collectors.toList());
@@ -370,7 +371,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 Map<String, List<ProcessStarter>> groupmap = processStarterList.stream().collect(Collectors.groupingBy(ProcessStarter::getProcessId));
 
 
-                List<CompletableFuture> completableFutureList=new ArrayList<>();
+                List<CompletableFuture> completableFutureList=new ArrayList<>(processList.size());
                 for (Process process : processList) {
 
                     CompletableFuture<Boolean> future = CompletableFuture.supplyAsync(() -> {
