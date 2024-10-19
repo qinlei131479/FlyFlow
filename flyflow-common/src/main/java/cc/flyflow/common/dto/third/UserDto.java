@@ -46,6 +46,10 @@ public class UserDto {
      * 部门名称
      */
     private String deptName;
+    /**
+     * 租户id
+     */
+    private String tenantId;
 
 
 }

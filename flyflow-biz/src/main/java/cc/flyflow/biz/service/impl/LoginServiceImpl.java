@@ -99,13 +99,20 @@ public class LoginServiceImpl implements ILoginService {
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
+
+        return R.success(getLoginTokenInfo(tokenInfo));
+    }
+
+    private LoginToken getLoginTokenInfo(SaTokenInfo saTokenInfo){
+        Object loginId = saTokenInfo.getLoginId();
         //获取用户信息
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
-        LoginToken loginToken = BeanUtil.toBean(tokenInfo, LoginToken.class);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(Convert.toStr(loginId), null);
+        LoginToken loginToken = BeanUtil.toBean(saTokenInfo, LoginToken.class);
         loginToken.setAvatarUrl(userDto.getAvatarUrl());
         loginToken.setName(userDto.getName());
-
-        return R.success(loginToken);
+        loginToken.setPhone(userDto.getPhone());
+        loginToken.setTenantId(userDto.getTenantId());
+        return loginToken;
     }
 
     /**
@@ -138,7 +145,7 @@ public class LoginServiceImpl implements ILoginService {
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
-        return R.success(tokenInfo);
+        return R.success(getLoginTokenInfo(tokenInfo));
     }
 
     /**

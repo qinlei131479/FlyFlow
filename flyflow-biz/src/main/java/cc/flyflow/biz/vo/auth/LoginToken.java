@@ -19,5 +19,13 @@ public class LoginToken extends SaTokenInfo {
      * 用户姓名
      */
     private String name;
+    /**
+     * 手机号
+     */
+    private String phone;
+    /**
+     * 租户id
+     */
+    private String tenantId;
 
 }

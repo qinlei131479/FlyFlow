@@ -426,6 +426,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
             userDto.setAvatarUrl(record.getAvatarUrl());
             userDto.setStatus(record.getStatus());
             userDto.setPhone(record.getPhone());
+            userDto.setTenantId(record.getTenantId());
 
             //获取部门数据
             List<DeptDto> deptDtoList = deptUserService.queryDeptList(userDto.getId());
