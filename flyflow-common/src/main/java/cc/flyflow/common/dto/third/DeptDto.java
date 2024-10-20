@@ -52,8 +52,5 @@ public class DeptDto {
     @Schema(description = "排序")
     private Integer sort;
 
-    /**
-     * 树形层级
-     */
-    private Integer level;
+
 }
