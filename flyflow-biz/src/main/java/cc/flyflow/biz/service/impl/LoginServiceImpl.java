@@ -182,7 +182,7 @@ public class LoginServiceImpl implements ILoginService {
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
-        return R.success(tokenInfo);
+        return R.success(getLoginTokenInfo(tokenInfo));
     }
 
     /**
