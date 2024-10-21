@@ -6,6 +6,7 @@ import cc.flyflow.biz.local.mapper.RoleMapper;
 import cc.flyflow.biz.local.service.ILocalRoleService;
 import cc.flyflow.biz.local.service.ILocalUserRoleService;
 import cc.flyflow.biz.service.ITenantClearService;
+import cc.flyflow.biz.vo.role.CreateRoleParamVo;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.RoleDto;
 import cc.flyflow.common.utils.TenantUtil;
@@ -50,7 +51,7 @@ public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implemen
      */
     @Transactional
     @Override
-    public R create(RoleDto roleDto) {
+    public R create(CreateRoleParamVo roleDto) {
         String tenantId = roleDto.getTenantId();
         String key = roleDto.getId();
         Long count =

@@ -27,11 +27,7 @@ public class DictTypeDto {
     @Schema(description = "状态(0:正常;1:禁用)")
     private Integer status;
 
-    /**
-     * 备注
-     */
-    @Schema(description = "备注")
-    private String remark;
+
     /**
      * 数据类型 普通列表list  树形tree
      */

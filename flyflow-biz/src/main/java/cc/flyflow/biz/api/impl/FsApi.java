@@ -4,7 +4,6 @@ import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.utils.FsHttpUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.utils.JsonUtil;
@@ -42,17 +41,6 @@ public class FsApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
-    /**
-     * 账号密码登录
-     *
-     * @param password 密码
-     * @param account  账号
-     * @return 用户id
-     */
-    @Override
-    public String loginWeb(String password, String account) {
-        return null;
-    }
 
     /**
      * 根据部门id集合和角色id集合查询人员id集合
@@ -67,19 +55,7 @@ public class FsApi implements ApiStrategy, InitializingBean {
         }).getData();
     }
 
-    /**
-     * 查询用户列表
-     *
-     * @param userQueryDto
-     * @return
-     */
-    @Override
-    public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
-        String post = FsHttpUtil.post(userQueryDto, "/user/queryUserList");
-        PageResultDto<UserDto> data = JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<PageResultDto<UserDto>>>() {
-        }).getData();
-        return data;
-    }
+
 
     /**
      * 根据用户id查询角色id集合
@@ -193,18 +169,7 @@ public class FsApi implements ApiStrategy, InitializingBean {
         return Collections.emptyList();
     }
 
-    /**
-     * 根据部门获取部门下的用户集合
-     *
-     * @param deptId 部门id
-     * @return
-     */
-    @Override
-    public List<UserDto> loadUserByDept(String deptId) {
-        String post = FsHttpUtil.get("/user/loadUserByDept?deptId=" + deptId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserDto>>>() {
-        }).getData();
-    }
+
 
 
     /**
@@ -263,7 +228,7 @@ public class FsApi implements ApiStrategy, InitializingBean {
 
 
     @Override
-    public List<UserDto> searchUser(String name) {
+    public List<UserDto> searchUser(String name, String deptId) {
         String post = FsHttpUtil.get("/user/searchUser?name=" + name);
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserDto>>>() {
         }).getData();
@@ -377,16 +342,6 @@ public class FsApi implements ApiStrategy, InitializingBean {
         return Collections.emptyList();
     }
 
-    /**
-     * 分页查询租户列表
-     *
-     * @param pageQueryDto
-     * @return
-     */
-    @Override
-    public PageResultDto<TenantDto> queryTenantList(PageQueryDto pageQueryDto) {
-        return null;
-    }
 
     /**
      * 发送消息

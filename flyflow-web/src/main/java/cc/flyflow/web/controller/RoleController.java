@@ -3,6 +3,7 @@ package cc.flyflow.web.controller;
 import cc.flyflow.biz.local.service.ILocalRoleService;
 import cc.flyflow.biz.service.IRoleBizService;
 import cc.flyflow.biz.service.IRoleMenuService;
+import cc.flyflow.biz.vo.role.CreateRoleParamVo;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.RoleDto;
@@ -37,7 +38,7 @@ public class RoleController {
      */
     @SaCheckPermission({"sys:role:add"})
     @PostMapping("create")
-    public Object create(@Validated(value= ValidGroup.Crud.Create.class) @RequestBody RoleDto role){
+    public Object create(@Validated(value= ValidGroup.Crud.Create.class) @RequestBody CreateRoleParamVo role){
         return localRoleService.create(role);
     }
     /**

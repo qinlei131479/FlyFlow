@@ -1,6 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.service.IRoleMenuService;
@@ -15,6 +15,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +33,8 @@ import java.util.List;
 public class TenantBizServiceImpl implements ITenantBizService {
 
 
+    @Autowired
+    private ILocalTenantService localTenantService;
     @Resource
     private IMenuTemplateService menuTemplateService;
 
@@ -43,8 +46,8 @@ public class TenantBizServiceImpl implements ITenantBizService {
      */
     @Override
     public R<PageResultDto<TenantDto>> queryList(PageQueryDto pageQueryDto) {
-
-        PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto = ApiStrategyFactory.getStrategy().queryTenantList(pageQueryDto);
+        PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto = localTenantService.queryTenantList(pageQueryDto);
+//        PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto = ApiStrategyFactory.getStrategy().queryTenantList(pageQueryDto);
 
         List<cc.flyflow.common.dto.third.TenantDto> records = tenantDtoPageResultDto.getRecords();
 
@@ -71,8 +74,10 @@ public class TenantBizServiceImpl implements ITenantBizService {
         int page = 1;
         int count = 50;
         while (true) {
-            List<cc.flyflow.common.dto.third.TenantDto> list =
-                    ApiStrategyFactory.getStrategy().queryTenantList(new PageQueryDto(page, count)).getRecords();
+            List<cc.flyflow.common.dto.third.TenantDto> list=
+                    localTenantService.queryTenantList(new PageQueryDto(page, count)).getRecords();
+//            List<cc.flyflow.common.dto.third.TenantDto> list =
+//                    ApiStrategyFactory.getStrategy().queryTenantList(new PageQueryDto(page, count)).getRecords();
             if (list.isEmpty()) {
                 break;
             }

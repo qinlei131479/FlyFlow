@@ -4,7 +4,6 @@ import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.utils.ApiHttpUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.lang.Dict;
@@ -45,18 +44,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
         return post;
     }
 
-    /**
-     * 账号密码登录（若自动登录，就不用对接该接口）
-     *
-     * @param password 密码
-     * @param account  账号
-     * @return 用户id
-     */
-    @Override
-    public String loginWeb(String password, String account) {
-        String post = ApiHttpUtil.post(Dict.create().set("account", account).set("password", password), "login");
-        return post;
-    }
+
 
     /**
      * 根据部门id集合和角色id集合查询人员id集合
@@ -70,18 +58,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
         return JsonUtil.parseArray(post, UserPropertyDto.class);
     }
 
-    /**
-     * 查询用户列表
-     *
-     * @param userQueryDto
-     * @return
-     */
-    @Override
-    public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
-        String post = ApiHttpUtil.post(userQueryDto, "userList");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<PageResultDto<UserDto>>() {
-        });
-    }
+
 
     /**
      * 根据用户id查询角色id集合
@@ -195,17 +172,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
         return Collections.emptyList();
     }
 
-    /**
-     * 根据部门获取部门下的用户集合
-     *
-     * @param deptId 部门id
-     * @return
-     */
-    @Override
-    public List<UserDto> loadUserByDept(String deptId) {
-        String post = ApiHttpUtil.post(Dict.create().set("deptId", deptId), "userListByDeptId");
-        return JsonUtil.parseArray(post, UserDto.class);
-    }
+
 
     /**
      * 根据用户id获取用户
@@ -258,7 +225,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
     }
 
     @Override
-    public List<UserDto> searchUser(String name) {
+    public List<UserDto> searchUser(String name, String deptId) {
         String post = ApiHttpUtil.post(Dict.create().set("name", name), "userByName");
         return JsonUtil.parseArray(post, UserDto.class);
     }
@@ -367,16 +334,7 @@ public class HttpApi implements ApiStrategy, InitializingBean {
         return Collections.emptyList();
     }
 
-    /**
-     * 分页查询租户列表
-     *
-     * @param pageQueryDto
-     * @return
-     */
-    @Override
-    public PageResultDto<TenantDto> queryTenantList(PageQueryDto pageQueryDto) {
-        return null;
-    }
+
 
     /**
      * 发送消息

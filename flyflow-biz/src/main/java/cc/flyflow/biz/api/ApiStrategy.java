@@ -1,7 +1,6 @@
 package cc.flyflow.biz.api;
 
 import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.third.*;
 
 import java.util.List;
@@ -32,14 +31,6 @@ public interface ApiStrategy {
      */
     String getDeptRootId();
 
-    /**
-     * 账号密码登录（若自动登录，就不用对接该接口）
-     *
-     * @param password 密码
-     * @param account  账号
-     * @return 用户id
-     */
-    String loginWeb(String password,String account);
 
     /**
      * 根据部门id集合和角色id集合查询人员id集合
@@ -48,14 +39,6 @@ public interface ApiStrategy {
      * @return
      */
     List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto);
-    /**
-     * 查询用户列表
-     *
-     * @param userQueryDto
-     * @return
-     */
-    PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto);
-
 
     /**
      * 根据用户id查询角色id集合
@@ -131,13 +114,6 @@ public interface ApiStrategy {
      */
     List<DeptDto> batchLoadChildDept(List<String> deptIdList);
 
-    /**
-     * 根据部门获取部门下的用户集合
-     *
-     * @param deptId 部门id
-     * @return
-     */
-    List<UserDto> loadUserByDept(String deptId);
 
     /**
      * 根据用户id获取用户
@@ -173,12 +149,13 @@ public interface ApiStrategy {
 
 
     /**
-     * 根据名字搜索用户
+     * 根据名字或者部门id搜索用户
      *
      * @param name
+     * @param deptId
      * @return
      */
-    List<UserDto> searchUser(String name);
+    List<UserDto> searchUser(String name, String deptId);
 
     /**
      * 根据token获取用户id
@@ -261,13 +238,6 @@ public interface ApiStrategy {
      * @return
      */
     List<DictDto> queryDictList(String keywords,String typeCode);
-
-    /**
-     * 分页查询租户列表
-     * @param pageQueryDto
-     * @return
-     */
-    PageResultDto<TenantDto> queryTenantList(PageQueryDto pageQueryDto);
 
     /**
      * 发送消息

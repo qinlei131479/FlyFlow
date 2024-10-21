@@ -14,7 +14,6 @@ import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.sync.api.third.MessageApi;
@@ -23,7 +22,6 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.toolkit.StringPool;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
@@ -123,40 +121,9 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         return rootId;
     }
 
-    /**
-     * 账号密码登录
-     *
-     * @param password 密码
-     * @param account  账号
-     * @return 用户id
-     */
-    @Override
-    public String loginWeb(String password, String account) {
-        String pwd = SecureUtil.md5(password);
 
-        User u = localUserService.lambdaQuery()
-                .eq(User::getPhone, account)
-                .eq(User::getPassword, pwd)
-                .eq(User::getStatus, StatusEnum.ENABLE.getValue())
 
-                .one();
-        if (u != null) {
-            return String.valueOf(u.getId());
-        }
 
-        return null;
-    }
-
-    /**
-     * 查询用户列表
-     *
-     * @param userQueryDto
-     * @return
-     */
-    @Override
-    public PageResultDto<UserDto> queryUserList(UserQueryDto userQueryDto) {
-        return localUserService.queryLocalList(userQueryDto);
-    }
 
     /**
      * 根据部门id集合和角色id集合查询人员id集合
@@ -503,25 +470,6 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         return deptDtoList;
     }
 
-    /**
-     * 根据部门获取部门下的用户集合
-     *
-     * @param deptId 部门id
-     * @return
-     */
-    @Override
-    public List<UserDto> loadUserByDept(String deptId) {
-
-        MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
-                .selectAll(User.class)
-
-                .leftJoin(DeptUser.class, DeptUser::getUserId, User::getId)
-
-                .eq(DeptUser::getDeptId, deptId);
-        List<User> userList = localUserService.selectJoinList(User.class, lambdaQueryWrapper);
-
-        return userConvert.toDtoList(userList);
-    }
 
 
     /**
@@ -610,12 +558,32 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     }
 
     @Override
-    public List<UserDto> searchUser(String name) {
-        List<User> userList = localUserService.lambdaQuery().and(k ->
-                k.like(User::getPinyin, name)
-                        .or(w -> w.like(User::getPy, name))
-                        .or(w -> w.like(User::getName, name))
-        ).list();
+    public List<UserDto> searchUser(String name, String deptId) {
+//        List<User> userList = localUserService.lambdaQuery().and(k ->
+//                k.like(User::getPinyin, name)
+//                        .or(w -> w.like(User::getPy, name))
+//                        .or(w -> w.like(User::getName, name))
+//        ).list();
+
+        MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
+                .selectAll(User.class);
+
+        if(StrUtil.isNotBlank(deptId)){
+            lambdaQueryWrapper.leftJoin(DeptUser.class, DeptUser::getUserId, User::getId)
+
+                    .eq(DeptUser::getDeptId, deptId);
+        }
+
+        if(StrUtil.isNotBlank(name)){
+            lambdaQueryWrapper. and(k ->
+                    k.like(User::getPinyin, name)
+                            .or(w -> w.like(User::getPy, name))
+                            .or(w -> w.like(User::getName, name))
+            );
+        }
+
+
+        List<User> userList = localUserService.selectJoinList(User.class, lambdaQueryWrapper);
 
         return userConvert.toDtoList(userList);
     }
@@ -794,6 +762,8 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public List<DictTypeDto> queryDictTypeList(String keywords, String dataType) {
+
+
         DictTypeQueryVO queryParams = new DictTypeQueryVO();
         queryParams.setKeywords(keywords);
         queryParams.setDataType(dataType);
@@ -816,16 +786,6 @@ public class LocalApi implements ApiStrategy, InitializingBean {
         return BeanUtil.copyToList(data, DictDto.class);
     }
 
-    /**
-     * 分页查询租户列表
-     *
-     * @param pageQueryDto
-     * @return
-     */
-    @Override
-    public PageResultDto<TenantDto> queryTenantList(PageQueryDto pageQueryDto) {
-        return localTenantService.queryTenantList(pageQueryDto);
-    }
 
     @Override
     public void afterPropertiesSet() throws Exception {

@@ -1,12 +1,15 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.entity.User;
+import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.ILoginService;
 import cc.flyflow.biz.utils.DdHttpUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.biz.vo.auth.LoginToken;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.LoginPlatEnum;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.PlatformUtil;
@@ -16,6 +19,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.SecureUtil;
 import cn.hutool.http.useragent.UserAgent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,6 +39,9 @@ public class LoginServiceImpl implements ILoginService {
 
     @Resource
     private RedisTemplate redisTemplate;
+
+    @Resource
+    private ILocalUserService localUserService;
 
     /**
      * 登录
@@ -89,13 +96,21 @@ public class LoginServiceImpl implements ILoginService {
         String password = userBizVO.getPassword();
 
         //对接登录
-        String userId = ApiStrategyFactory.getStrategy().loginWeb(password, phone);
+        String pwd = SecureUtil.md5(password);
+
+        User u = localUserService.lambdaQuery()
+                .eq(User::getPhone, phone)
+                .eq(User::getPassword, pwd)
+                .eq(User::getStatus, StatusEnum.ENABLE.getValue())
+
+                .one();
 
 
-        if (StrUtil.isBlank(userId)) {
+
+        if (u==null) {
             return R.fail("账号或者密码错误");
         }
-        StpUtil.login(userId, platform.getValue());
+        StpUtil.login(u.getId(), platform.getValue());
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 

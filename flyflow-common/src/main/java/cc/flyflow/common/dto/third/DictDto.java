@@ -32,11 +32,6 @@ public class DictDto {
     @Schema(description = "上级字典")
     private String parentValue;
 
-    /**
-     * 排序
-     */
-    @Schema(description = "排序")
-    private Integer sort;
 
     /**
      * 状态(1:正常;0:禁用)
@@ -45,11 +40,5 @@ public class DictDto {
     private Integer status;
 
 
-
-    /**
-     * 备注
-     */
-    @Schema(description = "备注")
-    private String remark;
 
 }

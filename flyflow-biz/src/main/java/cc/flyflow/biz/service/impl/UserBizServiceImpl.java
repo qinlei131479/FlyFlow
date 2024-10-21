@@ -1,6 +1,7 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.service.IUserBizService;
 import cc.flyflow.biz.utils.UserUtil;
@@ -41,6 +42,9 @@ public class UserBizServiceImpl implements IUserBizService {
 
     @Resource
     private RolePermissionConfigVO rolePermissionConfigVO;
+
+    @Resource
+    private ILocalUserService localUserService;
 
 
     /**
@@ -128,8 +132,7 @@ public class UserBizServiceImpl implements IUserBizService {
         userQueryDto.setDeptIdList(userListQueryVO.getDeptIdList());
         userQueryDto.setPageNum(userListQueryVO.getPageNum());
         userQueryDto.setPageSize(userListQueryVO.getPageSize());
-
-        PageResultDto<UserDto> resultDto = ApiStrategyFactory.getStrategy().queryUserList(userQueryDto);
+        PageResultDto<UserDto> resultDto = localUserService.queryLocalList(userQueryDto);
         return R.success(resultDto);
 
     }

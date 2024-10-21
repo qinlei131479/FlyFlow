@@ -10,13 +10,13 @@ import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.UserBizVO;
+import cc.flyflow.biz.vo.role.CreateRoleParamVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.dto.third.RoleDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
@@ -89,6 +89,8 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
     @Transactional
     @Override
     public R save(TenantDto tenantDto) {
+
+
         String tenantId = IdUtil.fastSimpleUUID();
 
 
@@ -101,7 +103,7 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
         deptService.create(deptVO);
         //创建角色
 
-        RoleDto roleDto = new RoleDto();
+        CreateRoleParamVo roleDto = new CreateRoleParamVo();
         roleDto.setId(FlyFlowConstant.Organization.ROOT_ROLE);
         roleDto.setName("超级管理员");
         roleDto.setStatus(StatusEnum.ENABLE.getValue());
