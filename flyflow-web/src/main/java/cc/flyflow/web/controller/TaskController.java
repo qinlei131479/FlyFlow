@@ -1,8 +1,6 @@
 package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.service.ITaskService;
-import cc.flyflow.biz.vo.ContractImgVo;
-import cc.flyflow.common.config.NotWriteLogAnno;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.AdminHandOverDto;
 import cc.flyflow.common.dto.R;
@@ -156,14 +154,6 @@ public class TaskController {
 
 
 
-    @Operation(summary = "完成签署合同任务", description = "完成签署合同任务")
-    @SneakyThrows
-    @PostMapping("completeSignContractTask")
-    public R completeSignContractTask(@RequestBody TaskParamDto completeParamDto) {
-
-        return taskService.completeSignContractTask(completeParamDto);
-
-    }
 
     /**
      * 获取待签署的合同
@@ -181,18 +171,7 @@ public class TaskController {
 
     }
 
-    /**
-     * 查询合同图片
-     *
-     * @param contractImgVo
-     * @return
-     */
-    @Operation(summary = "查询合同图片", description = "查询合同图片")
-    @NotWriteLogAnno(exclude = false, all = false, printResultLog = false)
-    @PostMapping("queryContractImg")
-    public R queryContractImg(@RequestBody ContractImgVo contractImgVo) {
-        return taskService.queryContractImg(contractImgVo);
-    }
+
 
     /**
      * 前加签

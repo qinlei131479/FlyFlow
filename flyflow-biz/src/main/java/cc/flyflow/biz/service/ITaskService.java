@@ -1,6 +1,5 @@
 package cc.flyflow.biz.service;
 
-import cc.flyflow.biz.vo.ContractImgVo;
 import cc.flyflow.common.dto.AdminHandOverDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskParamDto;
@@ -77,25 +76,12 @@ public interface ITaskService {
     R unclaimTask(TaskParamDto taskParamDto);
 
     /**
-     * 完成签署合同任务
-     * @param taskParamDto
-     * @return
-     */
-    R completeSignContractTask(TaskParamDto taskParamDto);
-
-    /**
      * 查询待签署的合同
      * @param taskId
      * @return
      */
     R querySignContractInfo(String taskId);
 
-    /**
-     * 查询合同图片
-     * @param contractImgVo
-     * @return
-     */
-    R queryContractImg(ContractImgVo contractImgVo);
 
     /**
      * 前加签

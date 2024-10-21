@@ -18,15 +18,7 @@ public interface IFileService {
      */
     R<String> save(byte[] data, String fileName);
 
-    /**
-     * pdf转图片
-     *
-     * @param url
-     * @param page
-     * @param count
-     * @return
-     */
-    R<List<String>> pdfToImgList(String url,Integer page,Integer count);
+
 
     /**
      * 生成名字头像 返回url地址

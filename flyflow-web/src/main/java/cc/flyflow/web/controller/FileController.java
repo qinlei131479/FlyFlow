@@ -22,7 +22,6 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
-import java.util.List;
 
 /**
  * 文件控制器
@@ -60,18 +59,7 @@ public class FileController {
 
     }
 
-    /**
-     * pdf转图片
-     *
-     * @param url
-     * @return
-     */
-    @Operation(summary = "pdf转图片", description = "pdf转图片")
-    @GetMapping("pdfToImgList")
-    @SneakyThrows
-    public R<List<String>> pdfToImgList(String url,Integer page,Integer count){
-        return fileService.pdfToImgList(url, page, count);
-    }
+
 
     /**
      * 上传文件

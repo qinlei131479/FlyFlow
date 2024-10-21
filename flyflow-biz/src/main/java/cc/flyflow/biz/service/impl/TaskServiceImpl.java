@@ -6,15 +6,10 @@ import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
-import cc.flyflow.biz.entity.UserCert;
 import cc.flyflow.biz.service.*;
-import cc.flyflow.biz.utils.CertUtil;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.PdfUtil;
 import cc.flyflow.biz.utils.UserUtil;
-import cc.flyflow.biz.vo.ContractImgVo;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
-import cc.flyflow.biz.vo.cert.GenerateCertificateInfo;
 import cc.flyflow.common.constants.ApproveDescTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
@@ -32,8 +27,6 @@ import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -330,117 +323,6 @@ public class TaskServiceImpl implements ITaskService {
         return r;
     }
 
-    /**
-     * 完成签署合同任务
-     *
-     * @param taskParamDto
-     * @return
-     */
-    @Transactional
-    @SneakyThrows
-    @Override
-    public R completeSignContractTask(TaskParamDto taskParamDto) {
-        //判断签署顺序
-        String userId = UserUtil.getCurrentUserId();
-
-
-        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId).getData();
-        String processInstanceId = taskResultDto.getProcessInstanceId();
-        String nodeId = taskResultDto.getNodeId();
-
-        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.SIGN_CONTRACT_KEY, processInstanceId, nodeId, taskResultDto.getFlowUniqueId());
-        String signUrl = "";
-        if (taskParamDto.getApproveResult()) {
-            {
-                Set set = redisTemplate.opsForZSet().rangeByScore(redisKey, taskParamDto.getSignOrder() + 1, Long.MAX_VALUE);
-                if (!set.isEmpty()) {
-                    return R.fail("当前合同已签署完成，请刷新页面重新签署");
-                }
-            }
-
-
-            //盖章
-
-            String path = "";
-
-
-            //查询已经存在的证书
-            //过期时间剩余10分钟 防止正好过期的
-            List<UserCert> userCertList = userCertService.lambdaQuery()
-                    .eq(UserCert::getUserId, userId)
-                    .gt(UserCert::getExpireDate, DateUtil.offsetMinute(new Date(), 10))
-                    .list();
-
-            String password = null;
-
-            byte[] certContent = null;
-
-            if (CollUtil.isEmpty(userCertList)) {
-                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
-
-                String subject = "C=CN,ST=山东,L=青岛,O=飞驰工作流 CA,OU=技术部,CN=FLYFLOW@" + userDto.getName();
-
-                GenerateCertificateInfo generateCertificateInfo = CertUtil.generateCertificate(null, subject, 10);
-
-                password = generateCertificateInfo.getPassword();
-                certContent = generateCertificateInfo.getPfx();
-
-                //生成新的 保存到库
-                UserCert cert = new UserCert();
-                cert.setUserId(userId);
-                cert.setExpireDate(generateCertificateInfo.getTermOfValidityEndTime());
-                cert.setContent(certContent);
-                cert.setPassword(password);
-                userCertService.save(cert);
-            } else {
-                UserCert userCert = userCertList.get(0);
-                password = userCert.getPassword();
-                certContent = userCert.getContent();
-            }
-
-
-            path = PdfUtil.buildPdfWithSignature(taskParamDto.getOriFileUrl(),
-                    taskParamDto.getSignContractImgList(),
-                    password, certContent);
-
-
-            if (StrUtil.isBlank(path)) {
-                return R.fail("签章失败");
-            }
-
-            R<String> save = fileService.save(FileUtil.readBytes(path), FileUtil.getName(path));
-            if (!save.isOk()) {
-                return R.fail("签章失败");
-            }
-
-
-            signUrl = save.getData();
-            log.info("签章后的地址:{}", signUrl);
-            taskParamDto.setSignUrl(signUrl);
-
-        }
-
-
-        taskParamDto.setUserId(String.valueOf(userId));
-
-
-        R r = CoreHttpUtil.completeSignContractTask(taskParamDto);
-
-        if (r.isOk() && taskParamDto.getApproveResult()) {
-
-            redisTemplate.opsForZSet().add(redisKey, signUrl, taskParamDto.getSignOrder() + 1);
-        }
-        if (r.isOk()) {
-            if (taskParamDto.getApproveResult()) {
-                processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.PASS_SIGN_CONTRACT.getValue(), "完成签署");
-            } else {
-                processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE_SIGN_CONTRACT.getValue(), "拒绝签署");
-            }
-
-        }
-
-        return r;
-    }
 
     /**
      * 查询待签署的合同
@@ -546,17 +428,6 @@ public class TaskServiceImpl implements ITaskService {
         return R.success(signContractInfoDto);
     }
 
-    /**
-     * 查询合同图片
-     *
-     * @param contractImgVo
-     * @return
-     */
-    @Override
-    public R queryContractImg(ContractImgVo contractImgVo) {
-        String imgUrl = PdfUtil.toImgUrl(contractImgVo.getUrl(), contractImgVo.getPage());
-        return R.success(imgUrl);
-    }
 
     /**
      * 前加签
