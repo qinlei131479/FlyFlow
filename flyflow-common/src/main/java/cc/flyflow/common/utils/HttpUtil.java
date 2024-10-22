@@ -63,9 +63,9 @@ public class HttpUtil {
                     //头信息，多个头信息多次调用此方法即可
                     .header(Header.USER_AGENT,
                             ThreadLocalUtil.getUserAgentStr() + " " + FlyFlowConstant.VariableKey.SYS_CODE)
+                    .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                     //设置租户id
                     .headerMap(headerParamMap, true)
-                    .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
                     .body(JsonUtil.toJSONString(bodyMap))
                     //连接超时
                     .setConnectionTimeout(10000)
@@ -89,8 +89,7 @@ public class HttpUtil {
     }
 
 
-    public static String get(String url, String baseUrl, String tenantId) {
-
+    public static String get(String url, String baseUrl, String tenantId,Map<String, String> headerParamMap) {
         log.info("get请求地址：{} {} 租户id:{}", url, baseUrl, tenantId);
 
         String value = TenantUtil.get();
@@ -101,9 +100,18 @@ public class HttpUtil {
 
         return HttpRequest
                 .get(StrUtil.format("{}{}", baseUrl, url))
+                //头信息，多个头信息多次调用此方法即可
+                .header(Header.USER_AGENT,
+                        ThreadLocalUtil.getUserAgentStr() + " " + FlyFlowConstant.VariableKey.SYS_CODE)
                 .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
+                .headerMap(headerParamMap, true)
+
                 .timeout(TIME_OUT)
                 .addInterceptor(tLogHutoolhttpInterceptor).execute().body();
+    }
+    public static String get(String url, String baseUrl, String tenantId) {
+
+      return get(url,baseUrl,tenantId,new HashMap<>());
 
 
     }

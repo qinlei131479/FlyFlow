@@ -106,7 +106,7 @@
     </appender>
 
     <root>
-        <level value="debug" />
+        <level value="info" />
         <appender-ref ref="STDOUT" />
         <appender-ref ref="INFO" />
         <appender-ref ref="DEBUG" />
