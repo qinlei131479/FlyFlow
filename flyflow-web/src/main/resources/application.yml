@@ -116,9 +116,9 @@ dept:
 
 ##流程的数据api开关
 api:
-  ori: local
+  ori: SmartAdmin
   http:
-    baseUrl: http://127.0.0.1:26858/test/http/
+    baseUrl: http://127.0.0.1:1024/flyflow
 
 
 

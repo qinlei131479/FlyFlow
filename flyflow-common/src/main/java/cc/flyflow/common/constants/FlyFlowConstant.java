@@ -64,6 +64,8 @@ public class FlyFlowConstant {
         public static final String DD_SASS = "ddsass";
         //普通http请求
         public static final String HTTP = "http";
+        //对接ui框架smart admin
+        public static final String SMART_ADMIN = "SmartAdmin";
     }
 
     /**
