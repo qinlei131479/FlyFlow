@@ -1,8 +1,11 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.common.utils.HttpUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.URLUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
+import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,6 +23,20 @@ public class ApiHttpUtil {
         Map<String, String> headerParamMap=new HashMap<>();
 
         return HttpUtil.post(object, url, baseUrl, null,headerParamMap);
+
+
+    }
+
+
+    public static String get(Map<String,Object> paramMap, String url) {
+
+
+        String baseUrl = getBaseUrl();
+
+        String s = URLUtil.buildQuery(paramMap, Charset.defaultCharset());
+
+        HashMap<String, String> headerParamMap = new HashMap<>();
+        return HttpUtil.get(StrUtil.isBlank(s)?url:StrUtil.format("{}?{}",url,s), baseUrl, null, headerParamMap);
 
 
     }
