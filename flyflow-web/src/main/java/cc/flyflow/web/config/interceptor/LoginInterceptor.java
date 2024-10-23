@@ -7,6 +7,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.exception.ResultCode;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
@@ -50,6 +51,11 @@ public class LoginInterceptor implements WebMvcConfigurer {
                             loginError(response, "通过登录的用户id未查询到数据库相对应的用户");
                             return false;
                         }
+                        //每次登录下 自动过期 为了鉴权用
+                        SaLoginModel loginModel = new SaLoginModel();
+                        loginModel.setToken(tokenValue);
+                        loginModel.setTimeout(5);
+                        StpUtil.login(currentUserId, loginModel);
                         ThreadLocalBizUtil.putUserId(currentUserId);
                         return true;
                     }

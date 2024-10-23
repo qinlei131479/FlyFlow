@@ -234,7 +234,7 @@ public class LoginServiceImpl implements ILoginService {
         SaLoginModel loginModel = new SaLoginModel();
         loginModel.setToken(autoLoginDto.getToken());
         loginModel.setDevice(autoLoginDto.getDevice());
-        StpUtil.login(autoLoginDto.getLoginId(), loginModel);
+//        StpUtil.login(autoLoginDto.getLoginId(), loginModel);
         return R.success();
     }
 }
