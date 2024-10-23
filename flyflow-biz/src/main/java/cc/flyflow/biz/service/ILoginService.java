@@ -2,6 +2,7 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.auth.AutoLoginDto;
 
 import java.util.Map;
 
@@ -56,7 +57,12 @@ public interface ILoginService {
     R getLoginParam(Map<String,Object> paramMap);
 
 
-
+    /**
+     * 自动登录
+     * @param autoLoginDto
+     * @return
+     */
+    R autoLogin(AutoLoginDto autoLoginDto);
 
 
 }

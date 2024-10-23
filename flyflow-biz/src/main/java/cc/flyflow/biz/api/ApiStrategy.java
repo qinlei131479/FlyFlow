@@ -1,8 +1,12 @@
 package cc.flyflow.biz.api;
 
+import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.third.*;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.extra.spring.SpringUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -47,6 +51,21 @@ public interface ApiStrategy {
      * @return
      */
     List<String> loadRoleIdListByUserId(String userId);
+
+    /**
+     * 根据用户id查询权限id
+     * @param userId
+     * @return
+     */
+   default   List<String> loadPermissionIdListByUserId(String userId){
+       List<String> strings = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
+       if(CollUtil.isEmpty(strings)){
+           return new ArrayList<>();
+       }
+       IMenuService menuService = SpringUtil.getBean(IMenuService.class);
+       Set<String> data = menuService.listRolePerms(CollUtil.newHashSet(strings)).getData();
+       return CollUtil.newArrayList(data);
+   }
 
     /**
      * 根据用户id查询岗位id

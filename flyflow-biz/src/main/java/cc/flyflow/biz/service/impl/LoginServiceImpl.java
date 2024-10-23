@@ -12,8 +12,10 @@ import cc.flyflow.common.constants.LoginPlatEnum;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.dto.third.auth.AutoLoginDto;
 import cc.flyflow.common.utils.PlatformUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
+import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -221,5 +223,18 @@ public class LoginServiceImpl implements ILoginService {
 
     }
 
-
+    /**
+     * 自动登录
+     *
+     * @param autoLoginDto
+     * @return
+     */
+    @Override
+    public R autoLogin(AutoLoginDto autoLoginDto) {
+        SaLoginModel loginModel = new SaLoginModel();
+        loginModel.setToken(autoLoginDto.getToken());
+        loginModel.setDevice(autoLoginDto.getDevice());
+        StpUtil.login(autoLoginDto.getLoginId(), loginModel);
+        return R.success();
+    }
 }
