@@ -79,6 +79,22 @@ public class SmartAdminApi implements ApiStrategy, InitializingBean {
     }
 
     /**
+     * 根据用户id查询权限id
+     *
+     * @param userId
+     * @return
+     */
+    @Override
+    public List<String> loadPermissionIdListByUserId(String userId) {
+        String s = ApiHttpUtil.get(Dict.create()
+                        .set("userId",userId)
+                , "/role/loadPermissionIdListByUserId");
+        ResponseDTO<List<String>> responseDTO = JsonUtil.parseObject(s, new JsonUtil.TypeReference<ResponseDTO<List<String>>>() {
+        });
+        return responseDTO.getData();
+    }
+
+    /**
      * 根据用户id查询岗位id
      *
      * @param userId
