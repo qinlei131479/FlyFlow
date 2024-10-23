@@ -58,12 +58,12 @@ public interface ApiStrategy {
      * @return
      */
    default   List<String> loadPermissionIdListByUserId(String userId){
-       List<String> strings = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(userId);
-       if(CollUtil.isEmpty(strings)){
+       List<String> roleIdList = this.loadRoleIdListByUserId(userId);
+       if(CollUtil.isEmpty(roleIdList)){
            return new ArrayList<>();
        }
        IMenuService menuService = SpringUtil.getBean(IMenuService.class);
-       Set<String> data = menuService.listRolePerms(CollUtil.newHashSet(strings)).getData();
+       Set<String> data = menuService.listRolePerms(CollUtil.newHashSet(roleIdList)).getData();
        return CollUtil.newArrayList(data);
    }
 
