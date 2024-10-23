@@ -10,7 +10,6 @@ import cn.hutool.core.convert.Convert;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -43,16 +42,13 @@ public class StpInterfaceImpl implements StpInterface {
             Set<String> data = menuService.listRolePerms(CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE)).getData();
             return CollUtil.newArrayList(data);
         }
-        List<String> strings = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(Convert.toStr(loginId));
-        if(CollUtil.isEmpty(strings)){
-            return new ArrayList<>();
-        }
-        Set<String> data = menuService.listRolePerms(CollUtil.newHashSet(strings)).getData();
+        List<String> list = ApiStrategyFactory.getStrategy().loadPermissionIdListByUserId(Convert.toStr(loginId));
+
         List<String> disablePermission = rolePermissionConfigVO.getDisablePermission();
         if(CollUtil.isNotEmpty(disablePermission)){
-            data.removeAll(disablePermission);
+            list.removeAll(disablePermission);
         }
-        return CollUtil.newArrayList(data);
+        return list;
     }
 
     /**
