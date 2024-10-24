@@ -116,9 +116,9 @@ dept:
 
 ##流程的数据api开关
 api:
-  ori: SmartAdmin
+  ori: RuoYi
   http:
-    baseUrl: http://127.0.0.1:1024/flyflow
+    baseUrl: http://127.0.0.1:33333/flyflow
 
 
 

@@ -1,6 +1,7 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.common.utils.HttpUtil;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.URLUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -21,6 +22,7 @@ public class ApiHttpUtil {
         String baseUrl = getBaseUrl();
 
         Map<String, String> headerParamMap=new HashMap<>();
+        headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", StpUtil.getTokenValue()));
 
         return HttpUtil.post(object, url, baseUrl, null,headerParamMap);
 
@@ -36,6 +38,7 @@ public class ApiHttpUtil {
         String s = URLUtil.buildQuery(paramMap, Charset.defaultCharset());
 
         HashMap<String, String> headerParamMap = new HashMap<>();
+        headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", StpUtil.getTokenValue()));
         return HttpUtil.get(StrUtil.isBlank(s)?url:StrUtil.format("{}?{}",url,s), baseUrl, null, headerParamMap);
 
 

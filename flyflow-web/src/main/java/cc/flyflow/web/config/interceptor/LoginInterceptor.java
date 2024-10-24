@@ -43,6 +43,10 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
                         String tokenValue = tokenInfo.getTokenValue();
                         String currentUserId = ApiStrategyFactory.getStrategy().getUserIdByToken(tokenValue);
+                        if(StrUtil.isBlank(currentUserId)){
+                            loginError(response, "token无效");
+                            return false;
+                        }
 
                         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
                         if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
