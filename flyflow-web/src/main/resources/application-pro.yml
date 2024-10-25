@@ -46,3 +46,5 @@ role:
     - sys:role:delete
     - sys:menu:delete
     - sys:menu:edit
+server:
+  port: 22685

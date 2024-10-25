@@ -1,15 +1,44 @@
 package cc.flyflow.biz.api;
 
+import cc.flyflow.biz.convert.DeptConvert;
+import cc.flyflow.biz.convert.UserConvert;
+import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.local.mapper.DeptMapper;
+import cc.flyflow.biz.local.service.*;
+import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.service.IMenuService;
+import cc.flyflow.biz.utils.DeptUtil;
+import cc.flyflow.biz.utils.ThreadLocalBizUtil;
+import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.biz.vo.AuthConfiguration;
+import cc.flyflow.biz.vo.DeptVO;
+import cc.flyflow.biz.vo.DictTypeQueryVO;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.exception.ResultCode;
+import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.servlet.ServletUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.log.StaticLog;
+import com.baomidou.mybatisplus.core.toolkit.StringPool;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.yomahub.tlog.context.TLogContext;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * API接口
@@ -42,7 +71,14 @@ public interface ApiStrategy {
      * @param userQueryDto 查询参数
      * @return
      */
-    List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto);
+    default List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto){
+
+        ICombinationGroupService combinationGroupService = SpringUtil.getBean(ICombinationGroupService.class);
+
+        R<List<UserPropertyDto>> listR = combinationGroupService.queryUserListByDeptIdListAndRoleIdList(userQueryDto.getDeptIdList(),
+                userQueryDto.getRoleIdList(), userQueryDto.getPostIdList(), userQueryDto.getLabelIdList());
+        return listR.getData();
+    }
 
     /**
      * 根据用户id查询角色id集合
@@ -50,7 +86,14 @@ public interface ApiStrategy {
      * @param userId
      * @return
      */
-    List<String> loadRoleIdListByUserId(String userId);
+    default List<String> loadRoleIdListByUserId(String userId){
+
+        ILocalUserRoleService userRoleService = SpringUtil.getBean(ILocalUserRoleService.class);
+
+        List<UserRole> userRoleList = userRoleService.lambdaQuery().eq(UserRole::getUserId, userId).list();
+        Set<String> roleIdSet = userRoleList.stream().map(UserRole::getRoleId).collect(Collectors.toSet());
+        return CollUtil.newArrayList(roleIdSet);
+    }
 
     /**
      * 根据用户id查询权限id
@@ -72,14 +115,31 @@ public interface ApiStrategy {
      * @param userId
      * @return
      */
-    List<String> loadPostIdListByUserId(String userId);
+    default List<String> loadPostIdListByUserId(String userId){
+
+        ILocalUserPostService userPostService = SpringUtil.getBean(ILocalUserPostService.class);
+
+        List<UserPost> userPostList = userPostService.lambdaQuery().eq(UserPost::getUserId, userId).list();
+        Set<String> postIdSet = userPostList.stream().map(UserPost::getPostId).collect(Collectors.toSet());
+        return CollUtil.newArrayList(postIdSet);
+    }
 
     /**
      * 获取用户的标签id集合
      * @param userId 用户id
      * @return 第一个值是标签组id  第二个是标签id
      */
-    List<List<String>> loadLabelIdListByUserId(String userId);
+    default List<List<String>> loadLabelIdListByUserId(String userId){
+
+        ILocalUserLabelService userLabelService = SpringUtil.getBean(ILocalUserLabelService.class);
+
+        List<UserLabel> userLabelList = userLabelService.lambdaQuery().eq(UserLabel::getUserId, userId).list();
+        List<List<String>> list = new ArrayList<>();
+        for (UserLabel userLabel : userLabelList) {
+            list.add(CollUtil.newArrayList(userLabel.getLabelGroupKey(), userLabel.getLabelKey()));
+        }
+        return list;
+    }
 
 
     /**
@@ -87,19 +147,85 @@ public interface ApiStrategy {
      *
      * @return
      */
-    List<RoleDto> loadAllRole();
+   default List<RoleDto> loadAllRole(){
+
+       ILocalRoleService localRoleService = SpringUtil.getBean(ILocalRoleService.class);
+
+       List<Role> roleList = localRoleService.lambdaQuery().list();
+
+
+       List<RoleDto> roleDtoList = new ArrayList<>();
+       for (Role role : roleList) {
+           RoleDto roleDto = RoleDto.builder().id(role.getKey())
+                   .name(role.getName())
+                   .status(role.getStatus())
+                   .build();
+           roleDtoList.add(roleDto);
+
+       }
+
+       return roleDtoList;
+   }
 
     /**
      * 获取所有的岗位
      * @return
      */
-    List<PostDto> loadAllPost();
+   default List<PostDto> loadAllPost(){
+
+       ILocalPostService localPostService = SpringUtil.getBean(ILocalPostService.class);
+
+       List<Post> postList = localPostService.lambdaQuery().list();
+
+
+       List<PostDto> postDtoList = new ArrayList<>();
+       for (Post post : postList) {
+           PostDto roleDto = PostDto.builder().id(post.getKey())
+                   .name(post.getName())
+                   .status(post.getStatus())
+                   .build();
+           postDtoList.add(roleDto);
+
+       }
+
+       return postDtoList;
+   }
 
     /**
      * 加载所有的标签组
      * @return
      */
-    List<LabelGroupDto> loadAllLabelGroup();
+   default List<LabelGroupDto> loadAllLabelGroup(){
+
+       ILocalLabelGroupService labelGroupService = SpringUtil.getBean(ILocalLabelGroupService.class);
+       ILocalLabelService labelService = SpringUtil.getBean(ILocalLabelService.class);
+
+       List<LabelGroup> labelGroupList = labelGroupService.lambdaQuery().list();
+       List<Label> labelList = labelService.lambdaQuery().list();
+
+
+       List<LabelGroupDto> labelGroupDtoList = new ArrayList<>();
+       for (LabelGroup labelGroup : labelGroupList) {
+
+           List<Label> labels = labelList.stream().filter(w -> StrUtil.equals(w.getLabelGroupKey(), labelGroup.getKey())).collect(Collectors.toList());
+
+           List<LabelDto> labelDtoList = new ArrayList<>();
+           for (Label label : labels) {
+               LabelDto labelDto = LabelDto.builder().id(String.valueOf(label.getKey())).name(label.getName()).build();
+               labelDtoList.add(labelDto);
+           }
+
+           LabelGroupDto labelGroupDto = LabelGroupDto.builder().id(labelGroup.getKey())
+                   .name(labelGroup.getName())
+                   .status(labelGroup.getStatus())
+                   .labelList(labelDtoList)
+                   .build();
+           labelGroupDtoList.add(labelGroupDto);
+
+       }
+
+       return labelGroupDtoList;
+   }
 
 
 
@@ -110,28 +236,228 @@ public interface ApiStrategy {
      * @param parentDeptId 父级id
      * @return
      */
-    List<DeptDto> loadAllDept(String parentDeptId);
+   default List<DeptDto> loadAllDept(String parentDeptId){
+
+
+       DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
+       DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
+
+
+       List<DeptVO> list = deptMapper.list(parentDeptId);
+       List<DeptDto> deptDtoList = new ArrayList<>();
+
+       for (DeptVO dept : list) {
+           DeptDto deptDto = deptConvert.toDto(dept);
+           String leaderIdStr = dept.getLeaderIdStr();
+           if (StrUtil.isNotBlank(leaderIdStr)) {
+               List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
+               deptDto.setLeaderUserIdList(split);
+           } else {
+               deptDto.setLeaderUserIdList(new ArrayList<>());
+           }
+           deptDtoList.add(deptDto);
+       }
+
+
+
+       return deptDtoList;
+   }
 
     /**
      * 查询上级部门 包含当前查询的部门
      * @param deptId
      * @return
      */
-    List<DeptDto> loadParentDept(String deptId);
+   default List<DeptDto> loadParentDept(String deptId){
+
+       List<DeptDto> deptDtoList = new ArrayList<>();
+
+       Boolean mysql8Plus = Convert.toBool(SpringUtil.getProperty("mysql8Plus"));
+
+       DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
+       DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
+
+       ILocalDeptService localDeptService = SpringUtil.getBean(ILocalDeptService.class);
+
+       if (mysql8Plus) {
+
+           String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+
+
+           List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId,tablePrefix);
+
+           for (DeptVO dept : deptVOS) {
+               DeptDto deptDto = deptConvert.toDto(dept);
+               String leaderIdStr = dept.getLeaderIdStr();
+               if (StrUtil.isNotBlank(leaderIdStr)) {
+                   List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
+                   deptDto.setLeaderUserIdList(split);
+               } else {
+                   deptDto.setLeaderUserIdList(new ArrayList<>());
+               }
+               deptDtoList.add(deptDto);
+           }
+
+           deptDtoList=CollUtil.reverseNew(deptDtoList);
+
+
+       } else {
+
+           List<DeptDto> allDept =  loadAllDept(null);
+           List<DeptDto> parentDeptList = DeptUtil.selectParentByDept(deptId, allDept);
+
+           deptDtoList.addAll(parentDeptList);
+       }
+
+
+       return deptDtoList;
+   }
 
     /**
      * 获取下级部门列表 包括当前查询的部门
      * @param deptId
      * @return
      */
-    List<DeptDto> loadChildDept(String deptId,Integer level,Integer maxLevel);
+    default List<DeptDto> loadChildDept(String deptId,Integer level,Integer maxLevel){
+
+        List<DeptDto> deptDtoList = new ArrayList<>();
+
+        Boolean mysql8Plus = Convert.toBool(SpringUtil.getProperty("mysql8Plus"));
+
+        DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
+        DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
+
+        ILocalDeptService localDeptService = SpringUtil.getBean(ILocalDeptService.class);
+
+        if (mysql8Plus) {
+
+            String deptIdTemp = null;
+            List<String> deptIdList = null;
+
+            if (StrUtil.isNotBlank(deptId)) {
+                // 判断根节点
+                if (StrUtil.equals(deptId, getDeptRootId())) {
+                    deptIdTemp = null;
+                    deptIdList = new ArrayList<>();
+
+                    List<Dept> list = localDeptService.lambdaQuery().eq(Dept::getParentId, deptId).list();
+                    for (Dept dept : list) {
+                        deptIdList.add(dept.getId());
+                    }
+
+                } else {
+                    deptIdTemp = deptId;
+                }
+
+            }
+            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+
+            List<DeptVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel, deptIdList,tablePrefix);
+            for (DeptVO dept : deptList) {
+                DeptDto deptDto = deptConvert.toDto(dept);
+
+                String leaderIdStr = dept.getLeaderIdStr();
+                if (StrUtil.isNotBlank(leaderIdStr)) {
+                    List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
+                    deptDto.setLeaderUserIdList(split);
+                } else {
+                    deptDto.setLeaderUserIdList(new ArrayList<>());
+                }
+                deptDtoList.add(deptDto);
+            }
+        } else if (level == null && maxLevel == null) {
+
+            List<DeptDto> allDept = loadAllDept(null);
+
+
+            List<DeptDto> childrenDeptList = DeptUtil.selectChildrenByDept(deptId, allDept);
+
+            deptDtoList.addAll(childrenDeptList);
+        } else if (level != null) {
+
+            List<DeptDto> allDept = loadAllDept(null);
+
+
+            Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
+
+            for (Map.Entry<String, Integer> entry : map.entrySet()) {
+                if (entry.getValue() == level) {
+                    DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
+
+                    deptDtoList.add(deptDto);
+                }
+            }
+        } else if (maxLevel != null) {
+
+
+            List<DeptDto> allDept = loadAllDept(null);
+
+            Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
+
+            for (Map.Entry<String, Integer> entry : map.entrySet()) {
+                if (entry.getValue() <= maxLevel) {
+                    DeptDto deptDto =
+                            allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
+                    if (deptDto != null) {
+                        deptDtoList.add(deptDto);
+                    }
+                }
+            }
+
+        }
+
+
+        return deptDtoList;
+    }
 
     /**
      * 批量查询下级部门
      * @param deptIdList
      * @return
      */
-    List<DeptDto> batchLoadChildDept(List<String> deptIdList);
+   default List<DeptDto> batchLoadChildDept(List<String> deptIdList){
+
+       List<DeptDto> deptDtoList = new ArrayList<>();
+
+       if (CollUtil.isEmpty(deptIdList)) {
+           return deptDtoList;
+       }
+
+       Boolean mysql8Plus = Convert.toBool(SpringUtil.getProperty("mysql8Plus"));
+
+       DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
+       DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
+
+       if (mysql8Plus) {
+           String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+
+           List<DeptVO> deptList = deptMapper.selectChildDeptList(null, null, null, deptIdList,tablePrefix);
+           for (DeptVO dept : deptList) {
+               DeptDto deptDto = deptConvert.toDto(dept);
+               String leaderIdStr = dept.getLeaderIdStr();
+               if (StrUtil.isNotBlank(leaderIdStr)) {
+                   List<String> split = StrUtil.split(leaderIdStr, StringPool.COMMA);
+                   deptDto.setLeaderUserIdList(split);
+               } else {
+                   deptDto.setLeaderUserIdList(new ArrayList<>());
+               }
+               deptDtoList.add(deptDto);
+           }
+       } else {
+           List<DeptDto> allDept = this.loadAllDept(null);
+           for (String deptId : deptIdList) {
+               List<DeptDto> deptList = DeptUtil.selectChildrenByDept(deptId, allDept);
+               for (DeptDto deptDto : deptList) {
+                   boolean b = deptDtoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), deptDto.getId()));
+                   if (!b) {
+                       deptDtoList.add(deptDto);
+                   }
+               }
+           }
+
+       }
+       return deptDtoList;
+   }
 
 
     /**
@@ -141,21 +467,61 @@ public interface ApiStrategy {
      * @param tenantId
      * @return
      */
-    UserDto getUser(String userId,String tenantId);
+   default UserDto getUser(String userId,String tenantId){
+       ILocalDeptUserService deptUserService = SpringUtil.getBean(ILocalDeptUserService.class);
+       ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
+       UserConvert userConvert = SpringUtil.getBean(UserConvert.class);
+
+       User user = localUserService.lambdaQuery().eq(User::getId, userId).eq(StrUtil.isNotBlank(tenantId), User::getTenantId,
+               tenantId).one();
+       if (user == null) {
+           return null;
+       }
+       UserDto userDto = userConvert.toDto(user);
+       userDto.setDeptIdList(deptUserService.queryDeptIdList(userId, tenantId));
+       return userDto;
+   }
 
     /**
      * 查询子级的用户id
      * @param userId 用户id
      * @return
      */
-    List<String> getChildUserIdList(String userId);
+   default List<String> getChildUserIdList(String userId){
+       ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
+
+       List<User> list = localUserService.lambdaQuery().eq(User::getParentId, userId).list();
+       return list.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
+   }
 
     /**
      * 批量获取用户
      * @param userIdList
      * @return
      */
-    Map<String,UserDto> batchGetUser(Set<String> userIdList);
+    default Map<String,UserDto> batchGetUser(Set<String> userIdList){
+        if (CollUtil.isEmpty(userIdList)) {
+            return new HashMap<>();
+        }
+
+        ILocalDeptUserService deptUserService = SpringUtil.getBean(ILocalDeptUserService.class);
+        ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
+        UserConvert userConvert = SpringUtil.getBean(UserConvert.class);
+
+        //查询数据库  key是用户id
+        Map<String, List<String>> m = deptUserService.queryDeptIdList(CollUtil.newArrayList(userIdList));
+
+        List<User> list = localUserService.lambdaQuery().in(User::getId, userIdList).list();
+
+        Map<String, UserDto> map = new HashMap<>();
+
+        for (User user : list) {
+            UserDto userDto = userConvert.toDto(user);
+            userDto.setDeptIdList(m.get(user.getId()));
+            map.put(String.valueOf(user.getId()), userDto);
+        }
+        return map;
+    }
 
     /**
      * 批量获取部门集合
@@ -163,7 +529,27 @@ public interface ApiStrategy {
      * @param deptIdList 部门id集合
      * @return
      */
-    List<DeptDto> getDeptList(List<String> deptIdList);
+   default List<DeptDto> getDeptList(List<String> deptIdList){
+
+       ILocalDeptService localDeptService = SpringUtil.getBean(ILocalDeptService.class);
+       DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
+       ILocalDeptLeaderService deptLeaderService = SpringUtil.getBean(ILocalDeptLeaderService.class);
+
+       List<Dept> deptList = localDeptService.lambdaQuery().in(Dept::getId, deptIdList).list();
+
+
+       List<DeptDto> deptDtoList = deptConvert.toDtoList(deptList);
+
+       List<DeptLeader> deptLeaderList = deptLeaderService.lambdaQuery().in(DeptLeader::getDeptId, deptIdList).list();
+       for (DeptDto deptDto : deptDtoList) {
+           List<String> userIdList = deptLeaderList.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptDto.getId()))
+                   .map(DeptLeader::getUserId).collect(Collectors.toList());
+           deptDto.setLeaderUserIdList(userIdList);
+       }
+
+
+       return deptDtoList;
+   }
 
 
 
@@ -174,7 +560,32 @@ public interface ApiStrategy {
      * @param deptId
      * @return
      */
-    List<UserDto> searchUser(String name, String deptId);
+    default List<UserDto> searchUser(String name, String deptId){
+        MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
+                .selectAll(User.class);
+
+        if(StrUtil.isNotBlank(deptId)){
+            lambdaQueryWrapper.leftJoin(DeptUser.class, DeptUser::getUserId, User::getId)
+
+                    .eq(DeptUser::getDeptId, deptId);
+        }
+
+        if(StrUtil.isNotBlank(name)){
+            lambdaQueryWrapper. and(k ->
+                    k.like(User::getPinyin, name)
+                            .or(w -> w.like(User::getPy, name))
+                            .or(w -> w.like(User::getName, name))
+            );
+        }
+
+        ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
+        UserConvert userConvert = SpringUtil.getBean(UserConvert.class);
+
+
+        List<User> userList = localUserService.selectJoinList(User.class, lambdaQueryWrapper);
+
+        return userConvert.toDtoList(userList);
+    }
 
     /**
      * 根据token获取用户id
@@ -191,14 +602,24 @@ public interface ApiStrategy {
      *
      * @return
      */
-    List<UserFieldDto> queryUserFieldList();
+   default List<UserFieldDto> queryUserFieldList(){
+       ILocalUserFieldService userFieldService = SpringUtil.getBean(ILocalUserFieldService.class);
+       List<UserField> list = userFieldService.lambdaQuery().list();
+       return BeanUtil.copyToList(list, UserFieldDto.class);
+   }
 
     /**
      * 查询用户属性值
      *
      * @return
      */
-    Map<String, String> queryUserFieldData(String userId);
+    default Map<String, String> queryUserFieldData(String userId){
+
+        ILocalUserFieldDataService userFieldDataService = SpringUtil.getBean(ILocalUserFieldDataService.class);
+        List<UserFieldData> userFieldDataList = userFieldDataService.lambdaQuery().eq(UserFieldData::getUserId, userId).list();
+        Map<String, String> collect = userFieldDataList.stream().collect(Collectors.toMap(UserFieldData::getKey, UserFieldData::getData));
+        return collect;
+    }
 
 
 
@@ -209,14 +630,20 @@ public interface ApiStrategy {
      * 重新拉取数据
      * 现在用来钉钉同步数据使用 其他业务视情况决定是否启用
      */
-    void loadRemoteData();
+    default void loadRemoteData(){
+
+    }
 
     /**
      * 获取登录地址
      *
      * @return
      */
-    LoginUrlDto getLoginUrl();
+   default LoginUrlDto getLoginUrl(){
+       String property = SpringUtil.getProperty("login.captcha");
+       return LoginUrlDto.builder().innerUrl(true).url("/aplogin").captcha(Convert.toBool(property)).build();
+
+   }
 
     /**
      * 获取登录参数
@@ -225,21 +652,64 @@ public interface ApiStrategy {
      *
      * @return
      */
-    Object getLoginParam(Map<String, Object> paramMap);
+    default Object getLoginParam(Map<String, Object> paramMap){
+        return new HashMap<>();
+    }
 
     /**
      * 获取租户信息
      * @param tenantId
      * @return
      */
-    TenantDto getTenant(String tenantId);
+  default   TenantDto getTenant(String tenantId){
+      ILocalTenantService localTenantService = SpringUtil.getBean(ILocalTenantService.class);
+
+      Tenant tenant = localTenantService.lambdaQuery().eq(Tenant::getTenantId, tenantId).one();
+      if (tenant == null) {
+          return null;
+      }
+      TenantDto tenantDto = new TenantDto();
+      tenantDto.setTenantId(tenant.getTenantId());
+      tenantDto.setName(tenant.getName());
+      tenantDto.setStatus(tenant.getStatus());
+
+      return tenantDto;
+  }
 
     /**
      * 根据手机号查询用户所在的租户
      * @param phone
      * @return
      */
-    List<TenantDto> queryUserTenantListByPhone(String phone);
+   default List<TenantDto> queryUserTenantListByPhone(String phone){
+
+       ILocalTenantService localTenantService = SpringUtil.getBean(ILocalTenantService.class);
+       ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
+
+       List<TenantDto> tenantDtoList = new ArrayList<>();
+
+       List<Tenant> tenantList = localTenantService.lambdaQuery().eq(Tenant::getStatus, StatusEnum.ENABLE.getValue()).list();
+       for (Tenant tenant : tenantList) {
+           TenantUtil.put(tenant.getTenantId());
+
+           Long count = localUserService.lambdaQuery()
+                   .eq(User::getPhone, phone)
+                   .eq(User::getStatus, StatusEnum.ENABLE.getValue())
+                   .count();
+           if (count > 0) {
+               TenantDto tenantDto = new TenantDto();
+               tenantDto.setTenantId(tenant.getTenantId());
+               tenantDto.setName(tenant.getName());
+               tenantDto.setStatus(tenant.getStatus());
+
+
+               tenantDtoList.add(tenantDto);
+           }
+
+       }
+
+       return tenantDtoList;
+   }
 
     /**
      * 查询字典类型
@@ -248,7 +718,16 @@ public interface ApiStrategy {
      * @param dataType
      * @return
      */
-    List<DictTypeDto> queryDictTypeList(String keywords,String dataType);
+    default List<DictTypeDto> queryDictTypeList(String keywords,String dataType){
+
+        DictTypeQueryVO queryParams = new DictTypeQueryVO();
+        queryParams.setKeywords(keywords);
+        queryParams.setDataType(dataType);
+
+
+        List<DictType> data = SpringUtil.getBean(ILocalDictTypeService.class).getDictTypePage(queryParams).getData();
+        return BeanUtil.copyToList(data, DictTypeDto.class);
+    }
 
     /**
      * 查询字典
@@ -256,7 +735,11 @@ public interface ApiStrategy {
      * @param typeCode 字典类型编码
      * @return
      */
-    List<DictDto> queryDictList(String keywords,String typeCode);
+    default List<DictDto> queryDictList(String keywords,String typeCode){
+        List<Dict> data = SpringUtil.getBean(ILocalDictService
+                .class).listDictOptions(typeCode, keywords).getData();
+        return BeanUtil.copyToList(data, DictDto.class);
+    }
 
     /**
      * 发送消息
@@ -265,4 +748,93 @@ public interface ApiStrategy {
      * @param messageDto
      */
     void sendMsg(MessageDto messageDto);
+
+    /**
+     * 处理不同的登录
+     * @param request
+     * @param response
+     * @param handler
+     */
+    default boolean handleLoginInterceptor(HttpServletRequest request, HttpServletResponse response, Object handler){
+
+        AuthConfiguration authConfiguration = SpringUtil.getBean(AuthConfiguration.class);
+
+        //已登录loginid
+        boolean loginOk = false;
+        if (!StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.CUSTOM)) {
+            //不是自定义
+            //  先判断satoken的
+            boolean login = StpUtil.isLogin();
+            //未登录 还是web的
+            if (!login && StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.WEB)) {
+                StaticLog.debug("未登录地址:{}", request.getServletPath());
+                loginError(response, "校验未登录");
+                return false;
+            }
+            if (login) {
+                loginOk = true;
+                ThreadLocalBizUtil.putUserId(StpUtil.getLoginIdAsString());
+
+            }
+        }
+        if (!loginOk) {
+            //未登录
+            if (!StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.WEB)) {
+                String authCode = request.getHeader(FlyFlowConstant.UserAuthType.HEADER_USER_ID_KEY);
+                if (StrUtil.isBlank(authCode)) {
+                    loginError(response, "从请求头未获取到token信息");
+                    return false;
+                } else {
+                    //校验jwt
+
+
+                    List<String> ipList = authConfiguration.getIpList();
+                    if (CollUtil.isEmpty(ipList)) {
+                        loginError(response, "未配置ip白名单");
+                        return false;
+                    }
+
+                    String clientIP = ServletUtil.getClientIP(request);
+                    if (!ipList.contains(clientIP)) {
+                        loginError(response, StrUtil.format("ip:[{}]不在允许范围内", clientIP));
+                        return false;
+                    }
+
+                    ThreadLocalBizUtil.putUserId(authCode);
+                }
+            } else {
+                boolean login = StpUtil.isLogin();
+                if (!login) {
+                    StaticLog.debug("未登录地址:{}", request.getServletPath());
+                    loginError(response, "校验未登录");
+                    return false;
+                }
+            }
+        }
+        String currentUserId = UserUtil.getCurrentUserId();
+
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
+        if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
+            StaticLog.info("已登录 未查询到用户 地址:{}", request.getServletPath());
+            //退出登录
+            StpUtil.logout();
+            loginError(response, "通过登录的用户id未查询到数据库相对应的用户");
+            return false;
+        }
+        return true;
+    }
+    default   void loginError(HttpServletResponse response, String msg)  {
+        try {
+            StaticLog.info("登录失败，错误原因：{}",msg);
+            response.setContentType("text/html; charset=UTF-8");
+            R fail = R.fail(StrUtil.isNotBlank(msg) ? msg : ResultCode.TOKEN_EXPIRED.getLabel());
+            fail.setCode(ResultCode.TOKEN_EXPIRED.getValue());
+            fail.setTraceId(TLogContext.getTraceId());
+            PrintWriter writer = response.getWriter();
+            writer.append(JsonUtil.toJSONString(fail));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }
