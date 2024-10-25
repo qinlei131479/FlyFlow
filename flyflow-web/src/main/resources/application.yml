@@ -116,7 +116,7 @@ dept:
 
 ##流程的数据api开关
 api:
-  ori: RuoYi
+  ori: local
   http:
     baseUrl: http://127.0.0.1:33333/flyflow
 

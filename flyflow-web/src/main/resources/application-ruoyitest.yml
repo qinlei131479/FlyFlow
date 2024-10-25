@@ -1,0 +1,19 @@
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 13
+    password: 123456
+  datasource:
+    url: jdbc:mysql://localhost:3307/flyflow_pro_ruoyi?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+
+
+##流程的数据api开关
+api:
+  ori: RuoYi
+  http:
+    baseUrl: http://127.0.0.1:33333/flyflow
+
