@@ -4,10 +4,11 @@ import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.SneakyThrows;
-import sun.font.FontDesignMetrics;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
+import java.awt.font.FontRenderContext;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
@@ -31,12 +32,9 @@ public class AvatarUtil {
 
     //得到该字体字符串的长度
     public static int getWordWidth(Font font, String content) {
-        FontDesignMetrics metrics = FontDesignMetrics.getMetrics(font);
-        int width = 0;
-        for (int i = 0; i < content.length(); i++) {
-            width += metrics.charWidth(content.charAt(i));
-        }
-        return width;
+        FontRenderContext frc = new FontRenderContext(new AffineTransform(), true, true);
+        Rectangle rec = font.getStringBounds(content, frc).getBounds();
+        return (int) rec.getWidth();
     }
 
     /**

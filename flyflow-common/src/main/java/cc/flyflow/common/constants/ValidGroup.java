@@ -1,6 +1,6 @@
 package cc.flyflow.common.constants;
 
-import javax.validation.groups.Default;
+import jakarta.validation.groups.Default;
 
 public interface ValidGroup extends Default {
 
