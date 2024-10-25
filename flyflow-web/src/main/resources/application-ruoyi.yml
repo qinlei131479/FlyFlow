@@ -12,7 +12,7 @@ spring:
 
 
 logging:
-  config: classpath:logback-smartadmin-pro.xml
+  config: classpath:logback-ruoyi-pro.xml
 
 ##  是否允许跨域
 cors:
@@ -29,7 +29,6 @@ sa-token:
   is-concurrent: true
 
 
-##流程的数据api开关
 ##流程的数据api开关
 api:
   ori: RuoYi

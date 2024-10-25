@@ -22,6 +22,7 @@ public class ApiHttpUtil {
         String baseUrl = getBaseUrl();
 
         Map<String, String> headerParamMap=new HashMap<>();
+        //TODO 根据不同的系统来修改请求头传递token
         headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", StpUtil.getTokenValue()));
 
         return HttpUtil.post(object, url, baseUrl, null,headerParamMap);
@@ -38,6 +39,7 @@ public class ApiHttpUtil {
         String s = URLUtil.buildQuery(paramMap, Charset.defaultCharset());
 
         HashMap<String, String> headerParamMap = new HashMap<>();
+        //TODO 根据不同的系统来修改请求头传递token
         headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", StpUtil.getTokenValue()));
         return HttpUtil.get(StrUtil.isBlank(s)?url:StrUtil.format("{}?{}",url,s), baseUrl, null, headerParamMap);
 
