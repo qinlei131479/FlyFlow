@@ -1,17 +1,27 @@
 package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.utils.ApiHttpUtil;
+import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.dto.third.smart_admin.ResponseDTO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.dev33.satoken.stp.SaLoginModel;
+import cn.dev33.satoken.stp.SaTokenInfo;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +35,7 @@ import java.util.Set;
  */
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.SMART_ADMIN, matchIfMissing = false)
 @Component
+@Slf4j
 public class SmartAdminApi implements ApiStrategy, InitializingBean {
     /**
      * 初始化数据,主要是针对钉钉 企微 和飞书 项目启动的时候初始化数据库数据
@@ -439,6 +450,39 @@ public class SmartAdminApi implements ApiStrategy, InitializingBean {
     @Override
     public void sendMsg(MessageDto messageDto) {
 
+    }
+
+    /**
+     * 处理不同的登录
+     *
+     * @param request
+     * @param response
+     * @param handler
+     */
+    @Override
+    public boolean handleLoginInterceptor(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
+        String tokenValue = tokenInfo.getTokenValue();
+        String currentUserId = this.getUserIdByToken(tokenValue);
+        if(StrUtil.isBlank(currentUserId)){
+            loginError(response, "token无效");
+            return false;
+        }
+
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
+        if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
+            log.info("已登录 未查询到用户 地址:{}", request.getServletPath());
+            //退出登录
+            loginError(response, "通过登录的用户id未查询到数据库相对应的用户");
+            return false;
+        }
+        //每次登录下 自动过期 为了鉴权用
+        SaLoginModel loginModel = new SaLoginModel();
+        loginModel.setToken(tokenValue);
+        loginModel.setTimeout(5);
+        StpUtil.login(currentUserId, loginModel);
+        ThreadLocalBizUtil.putUserId(currentUserId);
+        return true;
     }
 
     @Override
