@@ -16,7 +16,7 @@ logging:
 
 ##允许端口
 server:
-  port: 26871
+  port: 22685
 
 file:
   dir: /home/flyflow/static
