@@ -3,6 +3,7 @@ package cc.flyflow.common.dto.flow;
 import cc.flyflow.common.config.NodeJacksonTypeIdResolver;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonTypeIdResolver;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -18,6 +19,7 @@ import java.io.Serializable;
         ,visible = true)
 @JsonTypeIdResolver(NodeJacksonTypeIdResolver.class)
 @Data
+@JsonTypeName("-1")
 public class Node implements Cloneable, Serializable {
     /**
      * 节点唯一id

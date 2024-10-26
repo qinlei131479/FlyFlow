@@ -40,9 +40,11 @@ public class NodeJacksonTypeIdResolver implements TypeIdResolver {
         //有出现同名类时可以用这个来做区别
         JsonTypeName annotation = aClass.getAnnotation(JsonTypeName.class);
         if (annotation != null) {
-            return annotation.value();
+            String value = annotation.value();
+            return value;
         }
-        return null;
+        //默认node 就给个-1 {@node}
+        return "-1";
     }
 
 
