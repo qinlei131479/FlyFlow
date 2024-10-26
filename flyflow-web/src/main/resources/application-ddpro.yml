@@ -20,15 +20,15 @@ dd:
     app-secret: DNnvjUmkfyKQazJPXNmFiVgD33naFIHeZVkY9UY16tjYq0mTMCXrMuXZKA7_ar9b
     app-corp-id: ding26812cd6431e16e435c2f4657eb6378f
     app-key: dingysysmu1zutr1sziv
-    h5-url: http://ddh5.flyflow.cc/
-    web-url: http://dd.flyflow.cc/
+    h5-url: https://ddh5.flyflow.cc/
+    web-url: https://dd.flyflow.cc/
 
 
 file:
   ##所有文件存储的目录
   dir: /home/flyflow/static
   ## 文件访问地址
-  showUrl: http://dd.flyflow.cc/api/file/show
+  showUrl: https://dd.flyflow.cc/api/file/show
 
 
 

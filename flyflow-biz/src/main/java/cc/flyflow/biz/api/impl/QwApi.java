@@ -3,8 +3,7 @@ package cc.flyflow.biz.api.impl;
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.api.QwSyncServiceImpl;
 import cc.flyflow.biz.entity.User;
-import cc.flyflow.biz.local.service.*;
-import cc.flyflow.biz.service.ICombinationGroupService;
+import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.third.MessageDto;
@@ -14,7 +13,6 @@ import cc.flyflow.common.sync.api.third.MessageApi;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -29,50 +27,11 @@ import java.util.Map;
 @Slf4j
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.QW)
 public class QwApi implements ApiStrategy, InitializingBean {
-    @Resource
-    private ICombinationGroupService combinationGroupService;
 
-    @Resource
-    private ILocalUserRoleService userRoleService;
-
-    @Resource
-    private ILocalUserPostService userPostService;
-
-    @Resource
-    private ILocalUserLabelService userLabelService;
-
-    @Resource
-    private ILocalUserFieldService userFieldService;
-    @Resource
-    private ILocalUserFieldDataService userFieldDataService;
-
-    @Resource
-    private ILocalDeptLeaderService deptLeaderService;
-
-    @Resource
-    private ILocalRoleService localRoleService;
-    @Resource
-    private ILocalPostService localPostService;
-    @Resource
-    private ILocalDeptService localDeptService;
     @Resource
     private ILocalUserService localUserService;
 
-    @Resource
-    private ILocalDeptUserService deptUserService;
 
-
-    @Resource
-    private ILocalLabelGroupService labelGroupService;
-
-    @Resource
-    private ILocalLabelService labelService;
-    @Autowired
-    private ILocalTenantService localTenantService;
-    @Autowired
-    private ILocalDictTypeService localDictTypeService;
-    @Autowired
-    private ILocalDictService localDictService;
 
     /**
      * 初始化数据

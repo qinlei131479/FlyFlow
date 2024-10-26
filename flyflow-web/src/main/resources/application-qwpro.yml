@@ -18,7 +18,7 @@ logging:
 
 file:
   dir: /home/flyflow/static
-  showUrl: http://qw.flyflow.cc/api/file/show
+  showUrl: https://qw.flyflow.cc/api/file/show
 
 
 sa-token:
@@ -43,7 +43,7 @@ qw:
     agent-id: 1000002
     app-secret: rP06fektO4Md-jpsb_KtKXk1G3nd3g4SLdlbZnGmLNw
     app-corp-id: ww0b4383a00317ed38
-    visit-web-url: http://qw.flyflow.cc/
+    visit-web-url: https://qw.flyflow.cc/
     manual-auth: false
     address-book-secret: B9q10OQzWrkDGEXM3_eM4_oCxU8dqgMQLNiiIa9U7q4
     token: yRMsdolPpuM3wbJF
