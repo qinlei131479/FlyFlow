@@ -1,10 +1,10 @@
 spring:
   redis:
-    host: myserver
+    host: localhost
     port: 6379
     database: 5
   datasource:
-    url: jdbc:mysql://myserver:3306/flyflow_pro_fs?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3307/flyflow_pro_fs?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: 123456
@@ -17,7 +17,7 @@ logging:
 
 file:
   dir: /home/flyflow/static
-  showUrl: http://fs.flyflow.cc/api/file/show
+  showUrl: https://fs.flyflow.cc/api/file/show
 
 
 sa-token:
@@ -30,7 +30,9 @@ api:
   ori: fs
 server:
   port: 26872
-
+##部门的根节点id 默认是0
+dept:
+  rootId: -1
 
 
 #钉钉这边显示所有的角色权限
@@ -38,3 +40,12 @@ role:
   allPermission: true
 
 
+fs:
+  config:
+    appId: cli_a553f80b63b9900b
+    app-secret: sG6u4ErM8qCMb94M0Nkeuhw1ituF223o
+    h5-url: https://fsh5.flyflow.cc
+    web-url: http://fs.flyflow.cc
+    ecryptKey: Sjdf^234SDfgjwerSGSDf
+    verificationToken: OUwwJlOrLbLweTCdutaVBgcI2sqxKsRo
+    messageTemplateId: ctp_AA1BnOPC8DVw

@@ -67,6 +67,12 @@
                 </exclusion>
             </exclusions>
         </dependency>
+<!--        飞书对接-->
+<!--        <dependency>-->
+<!--            <groupId>cc.flyflow</groupId>-->
+<!--            <artifactId>flyflow-feishu</artifactId>-->
+<!--            <version>1.1.6</version>-->
+<!--        </dependency>-->
 <!--        企微对接-->
 <!--        <dependency>-->
 <!--            <groupId>cc.flyflow</groupId>-->
