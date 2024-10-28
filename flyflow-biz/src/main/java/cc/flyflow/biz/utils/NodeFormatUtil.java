@@ -292,7 +292,13 @@ public class NodeFormatUtil {
 
                 for (Node branch : branchList) {
                     Node children = branch.getChildNode();
-                    if (children == null) {
+                    if (children == null&&!executed) {
+                        //空分支
+                        NodeShowVo p = new NodeShowVo();
+                        p.setChildren(null);
+                        p.setId(branch.getId());
+                        p.setPlaceholder(branch.getPlaceHolder());
+                        branchShowList.add(p);
                         continue;
                     }
 
