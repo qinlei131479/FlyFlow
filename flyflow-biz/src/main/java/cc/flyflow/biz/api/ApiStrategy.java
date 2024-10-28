@@ -8,7 +8,6 @@ import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.utils.DeptUtil;
-import cc.flyflow.biz.utils.ServletUtil;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.AuthConfiguration;
@@ -27,6 +26,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
 import com.baomidou.mybatisplus.core.toolkit.StringPool;
@@ -794,7 +794,7 @@ public interface ApiStrategy {
                         return false;
                     }
 
-                    String clientIP = ServletUtil.getClientIP(request);
+                    String clientIP = JakartaServletUtil.getClientIP(request);
                     if (!ipList.contains(clientIP)) {
                         loginError(response, StrUtil.format("ip:[{}]不在允许范围内", clientIP));
                         return false;

@@ -1,10 +1,10 @@
 package cc.flyflow.web.config.interceptor;
 
-import cc.flyflow.biz.utils.ServletUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
 import jakarta.servlet.http.HttpServletRequest;
@@ -50,7 +50,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
                             logger.info("请求地址：{} 请求参数：{} 当前用户id：{} userAgent：{} 请求ip：{}",
                                     request.getRequestURI(), JsonUtil.toJSONString(request.getParameterMap())
                                     , userId,
-                                    userAgent, ServletUtil.getClientIP(request)
+                                    userAgent, JakartaServletUtil.getClientIP(request)
                             );
                         }
 
