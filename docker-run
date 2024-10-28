@@ -1,1 +1,0 @@
-docker run -d  -p 26870:26870   -v /E/home/flyflow/static:/home/flyflow/static -v /E/home/flyflow/logs/:/home/flyflow/logs/ --restart always  --name flyflow-qw flyflow-qw:1.0.1

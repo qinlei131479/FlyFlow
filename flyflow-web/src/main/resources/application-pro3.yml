@@ -4,9 +4,9 @@ spring:
       host: host.docker.internal
       port: 6379
       database: 4
-      password:
+      password: 123456
   datasource:
-    url: jdbc:mysql://host.docker.internal:3306/flyflow_pro3?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://host.docker.internal:3307/flyflow_pro3?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: 123456
