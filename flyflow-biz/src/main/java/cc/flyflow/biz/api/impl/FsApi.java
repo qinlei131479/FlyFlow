@@ -1,32 +1,46 @@
 package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
-import cc.flyflow.biz.utils.FsHttpUtil;
+import cc.flyflow.biz.api.FsSyncServiceImpl;
+import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.*;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.dto.third.MessageDto;
+import cc.flyflow.common.sync.api.third.LoginApi;
+import cc.flyflow.common.sync.api.third.MessageApi;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import javax.annotation.Resource;
+import java.util.Map;
 
-/**
- * 企业微信对接api
- */
 @Service
 @Slf4j
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.FS, matchIfMissing = false)
 public class FsApi implements ApiStrategy, InitializingBean {
+    @Lazy
+    @Resource
+    private FsSyncServiceImpl fsSyncService;
+
+    @Resource
+    private ILocalUserService localUserService;
+
+
+
     /**
      * 初始化数据
      */
     @Override
     public void initData() {
-
+        long count = localUserService.count();
+        log.info("数据库用户数量：{}", count);
+        if (count <= 0) {
+            this.loadRemoteData();
+        }
     }
 
     /**
@@ -36,228 +50,12 @@ public class FsApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getDeptRootId() {
-        String post = FsHttpUtil.get("/dept/getRootId");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<String>>() {
-        }).getData();
+        String rootId = SpringUtil.getProperty("dept.rootId");
+
+        return rootId;
     }
 
 
-    /**
-     * 根据部门id集合和角色id集合查询人员id集合
-     *
-     * @param userQueryDto 查询参数
-     * @return
-     */
-    @Override
-    public List<UserPropertyDto> queryUserPropertyList(UserQueryDto userQueryDto) {
-        String post = FsHttpUtil.post(userQueryDto, "/user/loadUserPropertyList");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserPropertyDto>>>() {
-        }).getData();
-    }
-
-
-
-    /**
-     * 根据用户id查询角色id集合
-     *
-     * @param userId
-     * @return
-     */
-    @Override
-    public List<String> loadRoleIdListByUserId(String userId) {
-        String post = FsHttpUtil.get( "/user/loadRoleIdListByUserId?userId="+userId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
-        }).getData();
-    }
-
-    /**
-     * 根据用户id查询岗位id
-     *
-     * @param userId
-     * @return
-     */
-    @Override
-    public List<String> loadPostIdListByUserId(String userId) {
-        return Collections.emptyList();
-    }
-
-    /**
-     * 获取用户的标签id集合
-     *
-     * @param userId 用户id
-     * @return 第一个值是标签组id  第二个是标签id
-     */
-    @Override
-    public List<List<String>> loadLabelIdListByUserId(String userId) {
-        return Collections.emptyList();
-    }
-
-    /**
-     * 获取所有的角色
-     *
-     * @return
-     */
-    @Override
-    public List<RoleDto> loadAllRole() {
-        String post = FsHttpUtil.get("/role/all");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<RoleDto>>>() {
-        }).getData();
-    }
-
-    /**
-     * 获取所有的岗位
-     *
-     * @return
-     */
-    @Override
-    public List<PostDto> loadAllPost() {
-        return Collections.emptyList();
-    }
-
-    /**
-     * 加载所有的标签组
-     *
-     * @return
-     */
-    @Override
-    public List<LabelGroupDto> loadAllLabelGroup() {
-        return Collections.emptyList();
-    }
-
-    /**
-     * 获取所有的部门
-     *
-     * @return
-     */
-    @Override
-    public List<DeptDto> loadAllDept(String parentDeptId) {
-        String post = FsHttpUtil.get("/dept/all?deptId=" + (parentDeptId == null ? "" : parentDeptId));
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
-        }).getData();
-    }
-
-    /**
-     * 查询上级部门 包含当前查询的部门
-     *
-     * @param deptId
-     * @return
-     */
-    @Override
-    public List<DeptDto> loadParentDept(String deptId) {
-        return Collections.emptyList();
-    }
-
-    /**
-     * 获取下级部门列表 包括当前查询的部门
-     *
-     * @param deptId
-     * @return
-     */
-    @Override
-    public List<DeptDto> loadChildDept(String deptId,Integer level,Integer maxLevel) {
-        return Collections.emptyList();
-    }
-
-    /**
-     * 批量查询下级部门
-     *
-     * @param deptIdList
-     * @return
-     */
-    @Override
-    public List<DeptDto> batchLoadChildDept(List<String> deptIdList) {
-        return Collections.emptyList();
-    }
-
-
-
-
-    /**
-     * 批量获取部门集合
-     *
-     * @param deptIdList 部门id集合
-     * @return
-     */
-    @Override
-    public List<DeptDto> getDeptList(List<String> deptIdList) {
-        String post = FsHttpUtil.post(deptIdList,"/dept/batchGet" );
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<DeptDto>>>() {
-        }).getData();
-    }
-
-    /**
-     * 根据用户id获取用户
-     *
-     * @param userId
-     * @param tenantId
-     * @return
-     */
-    @Override
-    public UserDto getUser(String userId, String tenantId) {
-        String post = FsHttpUtil.get("/user/getUser?userId=" + userId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<UserDto>>() {
-        }).getData();
-    }
-
-    /**
-     * 查询子级的用户id
-     *
-     * @param userId 用户id
-     * @return
-     */
-    @Override
-    public List<String> getChildUserIdList(String userId) {
-        String post = FsHttpUtil.get("/user/getChildUserIdList?userId=" + userId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<String>>>() {
-        }).getData();
-    }
-
-    /**
-     * 批量获取用户
-     *
-     * @param userIdList
-     * @return
-     */
-    @Override
-    public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
-        String post = FsHttpUtil.post(userIdList,"/user/batchGetUser");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, UserDto>>>() {
-        }).getData();
-    }
-
-
-
-    @Override
-    public List<UserDto> searchUser(String name, String deptId) {
-        String post = FsHttpUtil.get("/user/searchUser?name=" + name);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserDto>>>() {
-        }).getData();
-    }
-
-    /**
-     * 查询用户属性
-     *
-     * @return
-     */
-    @Override
-    public List<UserFieldDto> queryUserFieldList() {
-        String post = FsHttpUtil.get("/userField/list");
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<List<UserFieldDto>>>() {
-        }).getData();
-    }
-
-    /**
-     * 查询用户属性值
-     *
-     * @param userId
-     * @return
-     */
-    @Override
-    public Map<String, String> queryUserFieldData(String userId) {
-        String post = FsHttpUtil.get("/userField/data?userId=" + userId);
-        return JsonUtil.parseObject(post, new JsonUtil.TypeReference<R<Map<String, String>>>() {
-        }).getData();
-    }
 
 
 
@@ -266,7 +64,7 @@ public class FsApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void loadRemoteData() {
-        FsHttpUtil.post(new HashMap<>(), "/base/loadRemoteData");
+        fsSyncService.syncAllData();
     }
 
     /**
@@ -276,10 +74,8 @@ public class FsApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public LoginUrlDto getLoginUrl() {
-        String s = FsHttpUtil.get("/base/getLoginUrl");
-        R<LoginUrlDto> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<LoginUrlDto>>() {
-        });
-        return r.getData();
+        return LoginUrlDto.builder().innerUrl(true).url("/fslogin").captcha(false).build();
+
 
     }
 
@@ -290,56 +86,9 @@ public class FsApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public Object getLoginParam(Map<String, Object> paramMap) {
-        String s = FsHttpUtil.post(paramMap,"/base/getLoginParam");
-        R r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R>() {
-        });
-        return r.getData();
-    }
+        LoginApi bean = SpringUtil.getBean(LoginApi.class);
 
-    /**
-     * 获取租户信息
-     *
-     * @param tenantId
-     * @return
-     */
-    @Override
-    public TenantDto getTenant(String tenantId) {
-        return null;
-    }
-
-    /**
-     * 根据手机号查询用户所在的租户
-     *
-     * @param phone
-     * @return
-     */
-    @Override
-    public List<TenantDto> queryUserTenantListByPhone(String phone) {
-        return Collections.emptyList();
-    }
-
-    /**
-     * 查询字典类型
-     *
-     * @param keywords 关键字
-     * @param dataType
-     * @return
-     */
-    @Override
-    public List<DictTypeDto> queryDictTypeList(String keywords, String dataType) {
-        return Collections.emptyList();
-    }
-
-    /**
-     * 查询字典
-     *
-     * @param keywords 关键字
-     * @param typeCode 字典类型编码
-     * @return
-     */
-    @Override
-    public List<DictDto> queryDictList(String keywords, String typeCode) {
-        return Collections.emptyList();
+        return bean.getLoginParam(paramMap);
     }
 
 
@@ -350,8 +99,9 @@ public class FsApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public void sendMsg(MessageDto messageDto) {
+        MessageApi messageApi = SpringUtil.getBean(MessageApi.class);
+        messageApi.sendMsg(messageDto);
 
-        FsHttpUtil.post(messageDto,"/message/send");
     }
 
     /**
@@ -364,11 +114,10 @@ public class FsApi implements ApiStrategy, InitializingBean {
     @Override
     public String getUserIdByToken(String token) {
 
-        String s = FsHttpUtil.get("/user/getUserIdByCode?authCode=" + token);
-        R<String> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<R<String>>() {
-        });
+        LoginApi bean = SpringUtil.getBean(LoginApi.class);
+        return bean.getUserIdByCode(token);
 
-        return r.getData();
+
     }
 
     @Override

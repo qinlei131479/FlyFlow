@@ -2,8 +2,7 @@ package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.api.DdSyncServiceImpl;
-import cc.flyflow.biz.local.service.*;
-import cc.flyflow.biz.service.ICombinationGroupService;
+import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.third.MessageDto;
@@ -27,32 +26,6 @@ public class DdApi implements ApiStrategy, InitializingBean {
     @Resource
     private DdSyncServiceImpl ddSyncService;
 
-    @Resource
-    private ICombinationGroupService combinationGroupService;
-
-    @Resource
-    private ILocalUserRoleService userRoleService;
-
-    @Resource
-    private ILocalUserPostService userPostService;
-
-    @Resource
-    private ILocalUserLabelService userLabelService;
-
-    @Resource
-    private ILocalUserFieldService userFieldService;
-    @Resource
-    private ILocalUserFieldDataService userFieldDataService;
-
-    @Resource
-    private ILocalDeptLeaderService deptLeaderService;
-
-    @Resource
-    private ILocalRoleService localRoleService;
-    @Resource
-    private ILocalPostService localPostService;
-    @Resource
-    private ILocalDeptService localDeptService;
     @Resource
     private ILocalUserService localUserService;
 

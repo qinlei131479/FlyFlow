@@ -1,13 +1,14 @@
 spring:
   redis:
-    host: myserver
+    host: localhost
     port: 6379
     database: 13
+    password:
   datasource:
-    url: jdbc:mysql://localhost:3306/flyflow_pro_smartadmin?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/smartadmin_flyflowpro?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
-    password: SD342Jf632JD^123
+    password: 123456
 
 
 logging:
@@ -40,7 +41,6 @@ api:
 mysql8Plus: true
 
 
-
 ## 是否每个用户都是所有的权限
 role:
   allPermission: false
@@ -51,3 +51,5 @@ role:
     - sys:role:delete
     - sys:menu:delete
     - sys:menu:edit
+server:
+  port: 22686
