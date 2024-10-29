@@ -57,7 +57,7 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
      * @param paramDataDto
      * @return
      */
-    @CacheEvict(key = "#paramDataDto.tenantId+':'+#paramDataDto.paramGroupKey+':'+#paramDataDto.paramKey",cacheNames = {
+    @CacheEvict(key = "#p0.tenantId+':'+#p0.paramGroupKey+':'+#p0.paramKey",cacheNames = {
             "PARAM_DATA_CACHE"})
     @Override
     public R saveOrUpdateParamData(ParamDataDto paramDataDto) {
@@ -92,7 +92,7 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
      * @param tenantId
      * @return
      */
-    @Cacheable(key = "#tenantId+':'+#paramGroupKey+':'+#paramKey",cacheNames = {"PARAM_DATA_CACHE"},unless = "#result" +
+    @Cacheable(key = "#p2+':'+#p0+':'+#p1",cacheNames = {"PARAM_DATA_CACHE"},unless = "#result" +
             ".data == null")
     @Override
     public R<String> getParamValue(String paramGroupKey, String paramKey, String tenantId) {

@@ -54,7 +54,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
      * @param processInstanceNodeRecordParamDto
      * @return
      */
-    @Lock4j(keys = {"#processInstanceNodeRecordParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
+    @Lock4j(keys = {"#p0.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
     @Override
     public R startNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
         String flowId = processInstanceNodeRecordParamDto.getFlowId();

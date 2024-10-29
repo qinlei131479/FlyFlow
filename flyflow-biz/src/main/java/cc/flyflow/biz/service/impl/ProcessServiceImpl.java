@@ -207,7 +207,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * @return
      */
     @Transactional
-    @Lock4j(keys = {"#processVO.uniqueId"}, expire = 60000, acquireTimeout = 60000)
+    @Lock4j(keys = {"#p0.uniqueId"}, expire = 60000, acquireTimeout = 60000)
     @Override
     public R create(ProcessVO processVO) {
 
