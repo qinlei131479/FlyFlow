@@ -18,6 +18,14 @@ public class ThreadLocalBizUtil {
         ThreadLocalUtil.put("currentUserId", userId);
     }
 
+    public static void putTokenValue(String userId) {
+        ThreadLocalUtil.put("tokenValue", userId);
+    }
+
+    public static String getTokenValue() {
+        Object o = ThreadLocalUtil.get("tokenValue");
+        return Convert.toStr(o);
+    }
     public static String getUserId() {
         Object o = ThreadLocalUtil.get("currentUserId");
         return Convert.toStr(o);

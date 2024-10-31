@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
-public class EntityActivateddEventListener implements EventListenerStrategy, InitializingBean {
+public class EntityActivatedEventListener implements EventListenerStrategy, InitializingBean {
     /**
      * 处理数据
      *

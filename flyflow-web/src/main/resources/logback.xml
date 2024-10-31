@@ -3,7 +3,7 @@
     <property name="ENCODER_PATTERN"
               value="%d{yyyy-MM-dd  HH:mm:ss.SSS}| %-5level |%10.30thread |%X{X-B3-TraceId}| %logger|%method|%line|%msg%n" />aio
 
-    <property name="LOG_DIR" value="/tmp/flyflow/biz/log"/>
+    <property name="LOG_DIR" value="/tmp/flyflow/web/log"/>
 
 
 

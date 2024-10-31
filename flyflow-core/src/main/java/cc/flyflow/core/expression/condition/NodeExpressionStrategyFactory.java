@@ -75,6 +75,7 @@ public class NodeExpressionStrategyFactory {
 
         Boolean checkFrom = node.getCheckFrom();
         if (checkFrom) {
+            //远程的处理
             String s = IdUtil.fastSimpleUUID();
             ParamDataStoreFactory.getInstance().saveAll(s,s,node,null);
             return StrUtil.format( "${expressionHandler.httpHandler(execution,\"{}\")}", s);

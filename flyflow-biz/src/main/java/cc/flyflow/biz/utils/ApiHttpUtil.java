@@ -1,10 +1,10 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.common.utils.HttpUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.URLUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.log.StaticLog;
 
 import java.nio.charset.Charset;
 import java.util.HashMap;
@@ -23,7 +23,9 @@ public class ApiHttpUtil {
 
         Map<String, String> headerParamMap=new HashMap<>();
         //TODO 根据不同的系统来修改请求头传递token
-        headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", StpUtil.getTokenValue()));
+        String tokenValue = ThreadLocalBizUtil.getTokenValue();
+        StaticLog.info("token值：{}",tokenValue);
+        headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", tokenValue));
 
         return HttpUtil.post(object, url, baseUrl, null,headerParamMap);
 
@@ -40,7 +42,10 @@ public class ApiHttpUtil {
 
         HashMap<String, String> headerParamMap = new HashMap<>();
         //TODO 根据不同的系统来修改请求头传递token
-        headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", StpUtil.getTokenValue()));
+        String tokenValue = ThreadLocalBizUtil.getTokenValue();
+        StaticLog.info("token值：{}",tokenValue);
+
+        headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", tokenValue));
         return HttpUtil.get(StrUtil.isBlank(s)?url:StrUtil.format("{}?{}",url,s), baseUrl, null, headerParamMap);
 
 

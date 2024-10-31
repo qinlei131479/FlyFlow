@@ -98,7 +98,7 @@ public class HttpUtil {
         }
 
 
-        return HttpRequest
+        String body = HttpRequest
                 .get(StrUtil.format("{}{}", baseUrl, url))
                 //头信息，多个头信息多次调用此方法即可
                 .header(Header.USER_AGENT,
@@ -108,6 +108,8 @@ public class HttpUtil {
 
                 .timeout(TIME_OUT)
                 .addInterceptor(tLogHutoolhttpInterceptor).execute().body();
+        log.info("Get请求返回值：{}",body);
+        return body;
     }
     public static String get(String url, String baseUrl, String tenantId) {
 

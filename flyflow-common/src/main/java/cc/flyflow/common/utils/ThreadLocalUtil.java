@@ -3,54 +3,55 @@ package cc.flyflow.common.utils;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.http.useragent.UserAgent;
+import com.alibaba.ttl.TransmittableThreadLocal;
 
 public class ThreadLocalUtil {
 
-    private static ThreadLocal<Dict> threadLocal = new ThreadLocal<>();
+    private static final TransmittableThreadLocal<Dict> THREAD_LOCAL = new TransmittableThreadLocal<>();
 
 
     public static void clear(){
-        threadLocal.remove();
+        THREAD_LOCAL.remove();
     }
 
     public static void put(String key,Object object) {
-        Dict dict = threadLocal.get();
+        Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
             dict = new Dict();
         }
         dict.set(key, object);
-        threadLocal.set(dict);
+        THREAD_LOCAL.set(dict);
     }
     public static Object get(String key) {
-        Dict dict = threadLocal.get();
+        Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
             return null;
         }
        return dict.get(key);
     }
     public static void putUserAgent(UserAgent userAgent) {
-        Dict dict = threadLocal.get();
+        Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
             dict = new Dict();
         }
         dict.set("userAgent", userAgent);
-        threadLocal.set(dict);
+        THREAD_LOCAL.set(dict);
     }
 
 
     public static void putUserAgentStr(String userAgent) {
-        Dict dict = threadLocal.get();
+        Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
             dict = new Dict();
         }
         dict.set("userAgentStr", userAgent);
-        threadLocal.set(dict);
+        THREAD_LOCAL.set(dict);
     }
 
 
 
     public static UserAgent getUserAgent() {
-        Dict dict = threadLocal.get();
+        Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
             return null;
         }
@@ -64,7 +65,7 @@ public class ThreadLocalUtil {
 
 
     public static String getUserAgentStr() {
-        Dict dict = threadLocal.get();
+        Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
             return null;
         }

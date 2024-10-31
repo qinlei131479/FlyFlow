@@ -419,6 +419,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                             return true;
                         } catch (Exception e) {
                             log.error("ERROR",e);
+                            existMap.put(process.getId(),false);
+
                             return false;
                         }
 

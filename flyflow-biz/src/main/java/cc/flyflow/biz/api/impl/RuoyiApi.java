@@ -461,6 +461,8 @@ public class RuoyiApi implements ApiStrategy, InitializingBean {
     public boolean handleLoginInterceptor(HttpServletRequest request, HttpServletResponse response, Object handler) {
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
         String tokenValue = tokenInfo.getTokenValue();
+
+        ThreadLocalBizUtil.putTokenValue(tokenValue);
         String currentUserId = this.getUserIdByToken(tokenValue);
         if(StrUtil.isBlank(currentUserId)){
             loginError(response, "token无效");
