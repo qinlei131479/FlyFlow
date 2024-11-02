@@ -2,11 +2,9 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.node.ProcessInstanceActivityQueryResultDto;
 import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
-import cc.flyflow.common.service.core.IBaseService;
-import cc.flyflow.common.service.core.IFlowService;
-import cc.flyflow.common.service.core.IProcessInstanceService;
-import cc.flyflow.common.service.core.ITaskService;
+import cc.flyflow.common.service.core.*;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -261,6 +259,17 @@ public class CoreHttpUtil {
         return service.notifyMsg(jsonObject);
 
 
+    }
+
+    /**
+     * 查询流程的节点数据
+     *
+     * @param processInstanceId
+     * @return
+     */
+    public static List<ProcessInstanceActivityQueryResultDto> queryNodeListByProcessInstanceId(String processInstanceId) {
+        IActivityService service = SpringUtil.getBean(IActivityService.class);
+        return service.queryListByProcessInstanceId(processInstanceId).getData();
     }
 
 

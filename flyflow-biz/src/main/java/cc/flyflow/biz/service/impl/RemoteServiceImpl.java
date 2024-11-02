@@ -872,10 +872,6 @@ public class RemoteServiceImpl implements IRemoteService {
 
         log.info("节点结束了：{}", JsonUtil.toJSONString(recordParamDto));
 
-        //删除合同
-        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.SIGN_CONTRACT_KEY, recordParamDto.getProcessInstanceId(),
-                recordParamDto.getNodeId(), recordParamDto.getFlowUniqueId());
-        redisTemplate.delete(redisKey);
         //处理任务
         ProcessInstanceNodeRecord processInstanceNodeRecord = processNodeRecordService.lambdaQuery()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())

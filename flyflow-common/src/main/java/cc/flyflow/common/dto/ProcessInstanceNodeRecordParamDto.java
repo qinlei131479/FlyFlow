@@ -3,8 +3,6 @@ package cc.flyflow.common.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.util.List;
-
 /**
  * 流程节点记录
  */
@@ -78,13 +76,6 @@ public class ProcessInstanceNodeRecordParamDto {
 
     @Schema(description = "执行id")
     private String executionId;
-    /**
-     * 子级执行id
-     */
-
-    @Schema(description = "子级执行id")
-    private List<String> childExecutionId;
-
 
 
     /**

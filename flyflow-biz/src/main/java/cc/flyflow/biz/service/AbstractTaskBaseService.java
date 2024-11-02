@@ -79,7 +79,7 @@ public abstract class AbstractTaskBaseService {
      * @param taskParamDto
      * @return
      */
-    @Lock4j(keys = {"#p0.processInstanceId"}, expire = 60000, acquireTimeout = 60000)
+    @Lock4j(keys = {"#p0.processInstanceId"}, expire = 60000, acquireTimeout = 60000,name = "completeTask")
     @Transactional
     public R completeTask(TaskParamDto taskParamDto) {
         String userId = UserUtil.getCurrentUserId();

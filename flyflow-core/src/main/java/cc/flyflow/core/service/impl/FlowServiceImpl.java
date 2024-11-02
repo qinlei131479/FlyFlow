@@ -18,6 +18,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.lock.annotation.Lock4j;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
 import org.flowable.bpmn.model.BpmnModel;
@@ -101,6 +102,8 @@ public class FlowServiceImpl implements IFlowService {
      * @param processInstanceParamDto
      * @return
      */
+    @Lock4j(keys = {"#p0.processInstanceId"}, expire = 60000, acquireTimeout = 60000,name =
+            "startProcessInstance")
     @Transactional
     @Override
     public R start(ProcessInstanceParamDto processInstanceParamDto) {
