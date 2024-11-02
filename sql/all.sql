@@ -11,7 +11,7 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 10/10/2024 22:22:06
+ Date: 02/11/2024 22:36:16
 */
 
 SET NAMES utf8mb4;
@@ -329,6 +329,9 @@ INSERT INTO `flyflow_role_menu` VALUES ('1797078369992896513', 'ROOT', '37e7a21c
 INSERT INTO `flyflow_role_menu` VALUES ('1797079489318416386', 'ROOT', '619d60464c704e12aeeb3bbeb7fed52b', 0, '2024-06-02 09:35:13.000', '2024-06-02 09:35:13.000', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('1797079489347776514', 'ROOT', 'c73ff23edccc40e08d5b83c6bd88720f', 0, '2024-06-02 09:35:13.000', '2024-06-02 09:35:13.000', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('1797079489377136642', 'ROOT', '9f5e1e6f9a8a43b9a9888894aa0b1f99', 0, '2024-06-02 09:35:13.000', '2024-06-02 09:35:13.000', '-1');
+INSERT INTO `flyflow_role_menu` VALUES ('1852717817639911425', 'ROOT', '979f3f3b325e4a37b29dd5f0c32f105a', 0, '2024-11-02 22:22:04.228', '2024-11-02 22:22:04.228', '-1');
+INSERT INTO `flyflow_role_menu` VALUES ('1852718830023270401', 'ROOT', 'ce97ba0802af4cbdb6efc08467e7f8ad', 0, '2024-11-02 22:26:05.590', '2024-11-02 22:26:05.590', '-1');
+INSERT INTO `flyflow_role_menu` VALUES ('1852720359740465154', 'ROOT', '454a654df07f43279b6acfaaaad99b50', 0, '2024-11-02 22:32:10.309', '2024-11-02 22:32:10.309', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('1edeafe1d9935ebbf45ab9bf528811a2', 'ROOT', 'fe29763fa3e84bf1b660aafee668bfd5', 0, '2024-06-29 09:09:55.418', '2024-06-29 09:09:55.418', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('2800f7b7d99034ef395bd039a24c01fc', 'ROOT', '475c6f94703e4f0f8d898386a5304b64', 0, '2024-06-29 09:09:55.392', '2024-06-29 09:09:55.392', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('28cce96bdf9c44a1ec68f086b6c25d54', 'ROOT', '63ff96be35f64f0bbfa78af3ed1dcc7c', 0, '2024-06-18 14:22:05.000', '2024-06-18 14:22:05.000', '-1');
@@ -1021,6 +1024,9 @@ INSERT INTO `flyflow_menu_template` VALUES ('1800815284697124865', '180081490004
 INSERT INTO `flyflow_menu_template` VALUES ('1800815374417481729', '1800814900041699329', '字典数据新增', 4, '', NULL, 'sys:dict:add', 'ecaef2b6b483491faffa8f9d6481612d', 1, 1, '', NULL, '2024-06-12 17:00:17.000', '2024-06-12 17:00:17.000', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('1800815503383941121', '1800814900041699329', '字典数据编辑', 4, '', NULL, 'sys:dict:edit', '21ecea19099e4e349482335b502cf581', 1, 1, '', NULL, '2024-06-12 17:00:48.000', '2024-06-12 17:00:48.000', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('1800815578562646018', '1800814900041699329', '字典数据删除', 4, '', NULL, 'sys:dict:delete', '4c68ec4ee5b94e2f862c4ec588a31b72', 1, 1, '', NULL, '2024-06-12 17:01:06.000', '2024-06-12 17:01:06.000', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES ('1852717692813230081', '5', '同步远程部门数据', 4, '', NULL, 'sys:dept:sync', '979f3f3b325e4a37b29dd5f0c32f105a', 1, 1, '', NULL, '2024-11-02 22:21:34.454', '2024-11-02 22:21:34.454', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES ('1852718730471464961', '2', '同步远程的用户数据', 4, '', NULL, 'sys:user:sync', 'ce97ba0802af4cbdb6efc08467e7f8ad', 1, 1, '', NULL, '2024-11-02 22:25:41.851', '2024-11-02 22:25:41.851', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES ('1852720339846881282', '1', '同步远程数据', 4, '', NULL, 'sys:remote:sync', '454a654df07f43279b6acfaaaad99b50', 1, 1, '', NULL, '2024-11-02 22:32:05.556', '2024-11-02 22:32:05.556', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('1f65962477ffd3a5f2881b2e009d6a12', 'e8204d0cb14a49b69f49b2fc1df775f4', '设为主流程', 4, '', NULL, 'flowmain:setmain', '0b6fffe87c4841a182e705fbbbd94870', 1, 1, '', NULL, '2024-06-20 10:58:11.000', '2024-06-20 10:58:11.000', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('2', '1', '用户管理', 1, 'user', 'system/user/index', NULL, 'a1c1761e2b1f469f9610f4b753f3fd3e', 1, 1, 'user', NULL, '2021-08-28 09:12:21.000', '2024-06-01 11:30:44.000', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('3', '1', '角色管理', 1, 'role', 'system/role/index', NULL, '688c55a7733543e4bff4cdf2e68284ef', 1, 2, 'role', NULL, '2021-08-28 09:12:21.000', '2024-06-01 11:30:44.000', 0, NULL, 1);
@@ -1171,6 +1177,9 @@ INSERT INTO `flyflow_menu` VALUES ('1806857594174107653', '1796746735800197122',
 INSERT INTO `flyflow_menu` VALUES ('1806857594174107654', '1806857594174107653', '编辑人员数据', 4, '', NULL, 'sys:people_relation_detail:edit', '6e27f8094b1b423f821abca94aee8641', 1, 1, '', NULL, '2024-06-29 09:09:55.400', '2024-06-29 09:09:55.400', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES ('1806857594174107655', '1806857594174107653', '新增人员关联', 4, '', NULL, 'sys:people_relation_biz:add', 'fcb40c810d2645839870ded3b12a6985', 1, 1, '', NULL, '2024-06-29 09:09:55.410', '2024-06-29 09:09:55.410', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES ('1806857594174107656', '1806857594174107653', '删除人员关联', 4, '', NULL, 'sys:people_relation_biz:delete', 'fe29763fa3e84bf1b660aafee668bfd5', 1, 1, '', NULL, '2024-06-29 09:09:55.415', '2024-06-29 09:09:55.415', 0, '-1');
+INSERT INTO `flyflow_menu` VALUES ('1852717816352260098', '1796746735800197126', '同步远程部门数据', 4, '', NULL, 'sys:dept:sync', '979f3f3b325e4a37b29dd5f0c32f105a', 1, 1, '', NULL, '2024-11-02 22:21:34.454', '2024-11-02 22:32:10.300', 0, '-1');
+INSERT INTO `flyflow_menu` VALUES ('1852718828735619074', '1796746735800197123', '同步远程的用户数据', 4, '', NULL, 'sys:user:sync', 'ce97ba0802af4cbdb6efc08467e7f8ad', 1, 1, '', NULL, '2024-11-02 22:25:41.851', '2024-11-02 22:32:10.304', 0, '-1');
+INSERT INTO `flyflow_menu` VALUES ('1852720359224565762', '1796746735800197122', '同步远程数据', 4, '', NULL, 'sys:remote:sync', '454a654df07f43279b6acfaaaad99b50', 1, 1, '', NULL, '2024-11-02 22:32:10.306', '2024-11-02 22:32:10.306', 0, '-1');
 
 -- ----------------------------
 -- Table structure for flyflow_label_group

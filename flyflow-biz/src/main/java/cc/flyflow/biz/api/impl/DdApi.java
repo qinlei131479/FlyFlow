@@ -5,18 +5,24 @@ import cc.flyflow.biz.api.DdSyncServiceImpl;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.sync.api.third.MessageApi;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -30,10 +36,10 @@ public class DdApi implements ApiStrategy, InitializingBean {
     private ILocalUserService localUserService;
 
 
-
     /**
      * 初始化数据
      */
+    @Transactional
     @Override
     public void initData() {
         long count = localUserService.count();
@@ -42,6 +48,34 @@ public class DdApi implements ApiStrategy, InitializingBean {
             this.loadRemoteData();
         }
     }
+
+    /**
+     * 初始化部门
+     */
+    @Transactional
+    @Override
+    public void loadRemoteDept() {
+        ddSyncService.syncDept();
+    }
+
+    /**
+     * 初始化用户
+     */
+    @Transactional
+    @Override
+    public R loadRemoteUser(String phone) {
+        if(StrUtil.isNotBlank(phone)){
+
+            return ddSyncService.syncUser(phone);
+
+        }
+        List<DeptDto> deptDtos = loadAllDept(null);
+        List<String> deptIdList = deptDtos.stream().map(DeptDto::getId).collect(Collectors.toList());
+        ddSyncService.syncUser(deptIdList);
+        return R.success();
+    }
+
+
 
     /**
      * 获取部门的根节点id
@@ -62,6 +96,7 @@ public class DdApi implements ApiStrategy, InitializingBean {
     /**
      * 重新拉取数据
      */
+    @Transactional
     @Override
     public void loadRemoteData() {
         ddSyncService.syncAllData();

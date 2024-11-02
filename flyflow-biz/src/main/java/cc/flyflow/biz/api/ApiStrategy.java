@@ -49,6 +49,21 @@ public interface ApiStrategy {
      * 初始化数据,主要是针对钉钉 企微 和飞书 项目启动的时候初始化数据库数据
      */
     void initData();
+
+    /**
+     * 初始化部门
+     */
+    default void loadRemoteDept(){
+
+    }
+    /**
+     * 初始化用户
+     */
+    default R loadRemoteUser(String phone){
+            return R.success();
+    }
+
+
     /**
      * 策略注册方法
      *

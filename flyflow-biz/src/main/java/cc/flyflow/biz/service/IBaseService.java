@@ -43,6 +43,18 @@ public interface IBaseService {
     R loadRemoteData();
 
     /**
+     * 加载所有部门数据
+     * @return
+     */
+    R loadRemoteDept();
+
+    /**
+     * 同步所有用户数据
+     * @return
+     */
+    R loadRemoteUser(String phone);
+
+    /**
      * 格式化流程显示
      *
      * @param nodeFormatParamVo

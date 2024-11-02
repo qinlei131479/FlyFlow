@@ -25,6 +25,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -62,19 +63,10 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         }
         return temp;
     }
-    /**
-     * 同步所有的数据
-     *
-     * @return
-     */
-    public R syncAllData() {
-        //同步部门信息
 
+    public  List<DeptDto> syncDept(){
         localDeptService.lambdaUpdate().remove();
         deptLeaderService.lambdaUpdate().remove();
-        localUserService.lambdaUpdate().remove();
-        localDeptUserService.lambdaUpdate().remove();
-
 
 
         //递归查询所有的部门
@@ -124,9 +116,53 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
         }
 
+        return deptDtoList;
+    }
+
+    public R syncUser(String phone){
+
+        UserApi userApi = SpringUtil.getBean(UserApi.class);
+        String userIdByPhone = userApi.getUserIdByPhone(phone);
+        if(StrUtil.isBlank(userIdByPhone)){
+            return R.fail("根据手机号未查询到用户");
+        }
+
+        User one = localUserService.lambdaQuery().eq(User::getId, userIdByPhone).one();
+        if (one != null) {
+            return R.fail("当前用户已存在了，无需同步");
+        }
+
+        UserDetailDto userDetailDto = userApi.queryDetail(userIdByPhone);
+        if (userDetailDto == null) {
+            return R.fail("未查询到用户详细数据");
+
+        }
 
 
-        List<String> allDeptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+        List<String> deptIdList = userDetailDto.getDeptIdList();
+
+        for (String s : deptIdList) {
+            DeptUser entity = new DeptUser();
+            entity.setUserId(userIdByPhone);
+            entity.setDeptId(s);
+            localDeptUserService.save(entity);
+        }
+
+
+        saveUserToDb(userDetailDto.getStatus(), userDetailDto.getName(), userIdByPhone,
+                userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
+        );
+
+
+        return R.success();
+    }
+
+    public void syncUser( List<String> allDeptIdList){
+
+        localUserService.lambdaUpdate().remove();
+        localDeptUserService.lambdaUpdate().remove();
+
+
         for (String s1 : allDeptIdList) {
             List<UserDto> userDtoList = userApi.queryUserListByDept(s1);
 
@@ -152,6 +188,22 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
             }
         }
+    }
+
+    /**
+     * 同步所有的数据
+     *
+     * @return
+     */
+    public R syncAllData() {
+        //同步部门信息
+
+
+        List<DeptDto> deptDtoList = syncDept();
+
+
+        List<String> allDeptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+        syncUser(allDeptIdList);
 
 
         //同步角色信息

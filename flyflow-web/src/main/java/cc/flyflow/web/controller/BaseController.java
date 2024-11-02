@@ -5,6 +5,7 @@ import cc.flyflow.biz.vo.*;
 import cc.flyflow.common.dto.IndexPageStatistics;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.vote.VoteResultParamDto;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.validation.annotation.Validated;
@@ -85,9 +86,32 @@ public class BaseController {
      */
 
     @Operation(summary = "同步数据--主要是真的第三方接口，比如钉钉", description = "同步数据--主要是真的第三方接口，比如钉钉")
+    @SaCheckPermission({"sys:remote:sync"})
     @PostMapping("loadRemoteData")
     public R loadRemoteData() {
         return baseService.loadRemoteData();
+    }
+
+    /**
+     * 同步远程的用户数据
+     * @return
+     */
+    @SaCheckPermission({"sys:user:sync"})
+    @Operation(summary = "同步远程的用户数据", description = "同步远程的用户数据")
+    @PostMapping("loadRemoteUser")
+    public R loadRemoteUser(String phone) {
+        return baseService.loadRemoteUser(phone);
+    }
+
+    /**
+     * 同步远程的部门数据
+     * @return
+     */
+    @Operation(summary = "同步远程的部门数据", description = "同步远程的部门数据")
+    @PostMapping("loadRemoteDept")
+    @SaCheckPermission({"sys:dept:sync"})
+    public R loadRemoteDept() {
+        return baseService.loadRemoteDept();
     }
 
     /**
@@ -163,6 +187,7 @@ public class BaseController {
      * @param taskParamDto
      * @return
      */
+    @Operation(summary = "查询投票结果信息", description = "查询投票结果信息")
     @PostMapping("queryVoteResult")
     public R queryVoteResult(@RequestBody VoteResultParamDto taskParamDto) {
         return baseService.queryVoteResult(taskParamDto);
@@ -173,6 +198,7 @@ public class BaseController {
      * @param taskParamDto
      * @return
      */
+    @Operation(summary = "查询投票结果--选项信息", description = "查询投票结果--选项信息")
     @PostMapping("queryVoteSelectResult")
     public R queryVoteSelectResult(@RequestBody VoteResultParamDto taskParamDto) {
         return baseService.queryVoteSelectResult(taskParamDto);

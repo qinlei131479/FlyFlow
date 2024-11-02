@@ -6,16 +6,19 @@ import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.LoginUrlDto;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.sync.api.third.MessageApi;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.Map;
@@ -36,6 +39,7 @@ public class QwApi implements ApiStrategy, InitializingBean {
     /**
      * 初始化数据
      */
+    @Transactional
     @Override
     public void initData() {
         long count = localUserService.count();
@@ -69,9 +73,34 @@ public class QwApi implements ApiStrategy, InitializingBean {
     /**
      * 重新拉取数据
      */
+    @Transactional
     @Override
     public void loadRemoteData() {
         qwSyncService.syncAllData();
+    }
+
+    /**
+     * 初始化部门
+     */
+    @Transactional
+    @Override
+    public void loadRemoteDept() {
+        qwSyncService.syncDept();
+    }
+
+    /**
+     * 初始化用户
+     */
+    @Transactional
+    @Override
+    public R loadRemoteUser(String phone) {
+        if(StrUtil.isNotBlank(phone)){
+
+            return qwSyncService.syncUser(phone);
+        }
+        qwSyncService.syncUser();
+        return R.success();
+
     }
 
     /**

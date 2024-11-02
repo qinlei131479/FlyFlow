@@ -24,6 +24,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -44,17 +45,10 @@ import java.util.List;
 public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
 
 
-
-    /**
-     * 同步所有的数据
-     *
-     * @return
-     */
-    public R syncAllData() {
-        //同步部门信息
-
+    public void syncDept() {
         localDeptService.lambdaUpdate().remove();
         deptLeaderService.lambdaUpdate().remove();
+
 
         String deptRootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
@@ -90,6 +84,44 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             }
 
         }
+    }
+
+    public R syncUser(String phone){
+        UserApi userApi = SpringUtil.getBean(UserApi.class);
+        String userIdByPhone = userApi.getUserIdByPhone(phone);
+        if(StrUtil.isBlank(userIdByPhone)){
+            return R.fail("根据手机号未查询到用户");
+        }
+
+        User one = localUserService.lambdaQuery().eq(User::getId, userIdByPhone).one();
+        if (one != null) {
+            return R.fail("当前用户已存在了，无需同步");
+        }
+
+        UserDetailDto userDetailDto = userApi.queryDetail(userIdByPhone);
+        if (userDetailDto == null) {
+            return R.fail("未查询到用户详细数据");
+
+        }
+        List<String> deptIdList = userDetailDto.getDeptIdList();
+
+        for (String s : deptIdList) {
+            DeptUser entity = new DeptUser();
+            entity.setUserId(userIdByPhone);
+            entity.setDeptId(s);
+            localDeptUserService.save(entity);
+        }
+
+
+        saveUserToDb(userDetailDto.getStatus(), userDetailDto.getName(), userIdByPhone,
+                userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
+        );
+        return R.success();
+
+    }
+
+    public void syncUser() {
+
 
         //同步用户信息
         localUserService.lambdaUpdate().remove();
@@ -132,6 +164,18 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             }
 
         }
+    }
+
+    /**
+     * 同步所有的数据
+     *
+     * @return
+     */
+    public R syncAllData() {
+        //同步部门信息
+
+        syncDept();
+        syncUser();
         //同步角色信息
 
 //        localRoleService.lambdaUpdate().remove();
@@ -160,7 +204,6 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         return R.success();
     }
-
 
 
     @Resource

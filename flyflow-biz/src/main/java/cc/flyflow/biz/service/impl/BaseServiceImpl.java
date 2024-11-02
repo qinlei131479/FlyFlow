@@ -191,6 +191,27 @@ public class BaseServiceImpl implements IBaseService {
     }
 
     /**
+     * 加载所有部门数据
+     *
+     * @return
+     */
+    @Override
+    public R loadRemoteDept() {
+        ApiStrategyFactory.getStrategy().loadRemoteDept();
+        return R.success();
+    }
+
+    /**
+     * 同步所有用户数据
+     *
+     * @return
+     */
+    @Override
+    public R loadRemoteUser(String phone) {
+        return ApiStrategyFactory.getStrategy().loadRemoteUser(phone);
+    }
+
+    /**
      * 格式化流程显示
      *
      * @param nodeFormatParamVo
