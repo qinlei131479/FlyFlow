@@ -261,14 +261,14 @@ public class ModelUtil {
                 SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeDto.getTailId(), children.getHeadId(),
                         "",
                         StrUtil.format("{}->{}", nodeDto.getNodeName(), children.getNodeName()),
-                        null, ord-1);
+                        null, null);
                 process.addFlowElement(sequenceFlow);
 
             } else if (StrUtil.isAllNotBlank(nodeDto.getTailId(), nextId)) {
                 SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeDto.getTailId(), nextId,
                         "",
                         StrUtil.format("{}->{}", nodeDto.getNodeName(), nextId),
-                        null, ord-1);
+                        null, null);
                 process.addFlowElement(sequenceFlow);
             }
 

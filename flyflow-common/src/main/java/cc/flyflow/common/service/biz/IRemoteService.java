@@ -3,6 +3,7 @@ package cc.flyflow.common.service.biz;
 
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
+import cc.flyflow.common.dto.node.ProcessInstanceSequenceRecordDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.dto.third.MessageDto;
 
@@ -260,13 +261,20 @@ public interface IRemoteService {
      */
     R<Map<String,List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList);
 
- 
+
     /**
      * 开始节点事件
      * @param recordParamDto
      * @return
      */
     R startNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto);
+
+    /**
+     * 执行连线事件
+     * @param sequenceRecordDto
+     * @return
+     */
+    R executSequenceEvent(ProcessInstanceSequenceRecordDto sequenceRecordDto);
 
 
     /**

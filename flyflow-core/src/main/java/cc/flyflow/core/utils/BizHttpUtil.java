@@ -2,6 +2,7 @@ package cc.flyflow.core.utils;
 
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
+import cc.flyflow.common.dto.node.ProcessInstanceSequenceRecordDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.service.biz.IRemoteService;
@@ -59,6 +60,24 @@ public class BizHttpUtil {
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             R r = remoteService.startNodeEvent(nodeRecordParamDto);
+            HttpUtil.checkResult(r);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+    }
+
+    /**
+     * 连线执行了
+     * @param nodeRecordParamDto
+     * @param tenantId
+     */
+    public static void executSequenceEvent(ProcessInstanceSequenceRecordDto nodeRecordParamDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.executSequenceEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {

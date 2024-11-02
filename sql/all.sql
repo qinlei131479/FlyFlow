@@ -1362,4 +1362,27 @@ INSERT INTO `flyflow_dept` VALUES ('6', '后端组', '5', 0, '2023-05-05 23:07:2
 INSERT INTO `flyflow_dept` VALUES ('7', '阿斯蒂芬', '5', 1, '2023-06-10 23:13:14.000', '2024-06-01 03:31:28.000', 1, 2, '-1');
 INSERT INTO `flyflow_dept` VALUES ('8', '发发发', '5', 0, '2023-07-07 00:01:54.000', '2024-06-01 03:31:28.000', 1, 3, '-1');
 
+CREATE TABLE `flyflow_process_instance_sequence_record` (
+                                                            `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                            `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                            `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                            `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
+                                                            `flow_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                                                            `process_instance_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
+                                                            `node_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                            `node_name` varchar(305) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点名字',
+                                                            `execution_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '执行id',
+                                                            `source_node_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '来源节点id',
+                                                            `branch_index` int DEFAULT NULL COMMENT '如果是分支的则填充顺序',
+                                                            `flow_unique_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流转唯一标识',
+                                                            `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
+                                                            `target_node_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '目标节点id',
+                                                            PRIMARY KEY (`id`) USING BTREE,
+                                                            KEY `idx_id` (`id`) USING BTREE,
+                                                            KEY `idx_flow_id` (`flow_id`) USING BTREE,
+                                                            KEY `idx_process_instance_id` (`process_instance_id`) USING BTREE,
+                                                            KEY `idx_flow_unique_id` (`flow_unique_id`) USING BTREE,
+                                                            KEY `idx_node_id` (`node_id`) USING BTREE,
+                                                            KEY `idx_tenant_id` (`tenant_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程连线记录';
 SET FOREIGN_KEY_CHECKS = 1;

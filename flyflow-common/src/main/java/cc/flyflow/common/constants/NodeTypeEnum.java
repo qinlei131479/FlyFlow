@@ -11,7 +11,6 @@ public enum NodeTypeEnum implements IBaseEnum<Integer> {
     ROOT( "根节点",0,false),
     END( "结束节点",-1,false),
     MERGE_GATEWAY( "聚合网关",-2,false),
-    SEQUENCE_FLOW( "连线",-4,false),
 
     APPROVAL( "审批节点",1,false),
     HANDLE( "办理节点",17,false),

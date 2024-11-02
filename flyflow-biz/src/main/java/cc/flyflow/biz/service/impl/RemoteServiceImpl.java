@@ -15,12 +15,16 @@ import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
-import cc.flyflow.common.constants.*;
+import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.constants.PeopleRelationDetailBizTypeEnum;
+import cc.flyflow.common.constants.TaskTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.node.ProcessInstanceSequenceRecordDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
@@ -32,7 +36,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -64,7 +67,7 @@ public class RemoteServiceImpl implements IRemoteService {
     private IProcessGroupService processGroupService;
 
     @Resource
-    private RedisTemplate redisTemplate;
+    private IProcessInstanceSequenceRecordService processInstanceSequenceRecordService;
     @Resource
     private IParamDataService processNodeDataService;
 
@@ -780,6 +783,19 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R startNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
         return processNodeRecordService.startNodeEvent(recordParamDto);
+    }
+
+    /**
+     * 执行连线事件
+     *
+     * @param sequenceRecordDto
+     * @return
+     */
+    @Override
+    public R executSequenceEvent(ProcessInstanceSequenceRecordDto sequenceRecordDto) {
+        processInstanceSequenceRecordService.save(BeanUtil.copyProperties(sequenceRecordDto,
+                ProcessInstanceSequenceRecord.class));
+        return R.success();
     }
 
     /**
