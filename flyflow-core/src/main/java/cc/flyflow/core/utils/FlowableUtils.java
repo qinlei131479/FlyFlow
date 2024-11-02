@@ -134,6 +134,14 @@ public class FlowableUtils {
     }
 
 
+    public static ExtensionElement generateSequenceFlowIndexExtension(int index) {
+        return generateFlowExtension("seqIndex", String.valueOf(index));
+    }
+    public static Integer getSequenceFlowIndexFromExtension(FlowElement flowElement) {
+
+        return Convert.toInt(getValueFromExtension(flowElement, "seqIndex"));
+    }
+
     public static ExtensionElement generateFlowExtension(String key, String value) {
         ExtensionElement extensionElement = new ExtensionElement();
         extensionElement.setElementText(value);

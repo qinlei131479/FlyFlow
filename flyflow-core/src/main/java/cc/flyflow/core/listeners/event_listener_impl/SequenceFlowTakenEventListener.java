@@ -1,15 +1,14 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
+import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.core.listeners.EventListenerStrategy;
-import cc.flyflow.core.param.ParamDataStoreFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -54,11 +53,17 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
-        if (node == null) {
-            return;
-        }
+//        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+//        if (node == null) {
+//            return;
+//        }
 
+
+        Integer sequenceFlowIndexFromExtension = FlowableUtils.getSequenceFlowIndexFromExtension(e.getExecution().getCurrentFlowElement());
+        log.info("获取分支执行顺序：{}",sequenceFlowIndexFromExtension);
+
+        String nodeName =StrUtil.format("{}->{}",e.getSourceActivityName(),e.getTargetActivityName());
+        Integer type = NodeTypeEnum.SEQUENCE_FLOW.getValue();
 
         Map<String, Object> processVariables = runtimeService.getVariables(executionId);
 
@@ -75,9 +80,9 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
                     processInstanceId, tenantId));
 
 
-            processInstanceNodeRecordParamDto.setNodeType((node.getType()));
+            processInstanceNodeRecordParamDto.setNodeType(type);
 
-            processInstanceNodeRecordParamDto.setNodeName(node.getNodeName());
+            processInstanceNodeRecordParamDto.setNodeName(nodeName);
             processInstanceNodeRecordParamDto.setExecutionId(executionId);
             processInstanceNodeRecordParamDto.setTenantId(tenantId);
             BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto, tenantId);
@@ -87,7 +92,7 @@ public class SequenceFlowTakenEventListener implements EventListenerStrategy, In
 
             //通知节点结束了
 
-            saveNodeEndEventContent(flowId,processInstanceId,activityId,node.getNodeName(),executionId,tenantId,
+            saveNodeEndEventContent(flowId,processInstanceId,activityId,nodeName,executionId,tenantId,
                     processVariables);
         }
     }

@@ -242,14 +242,14 @@ public class ModelUtil {
                     SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeDto.getId(), nodeDto.getTailId(),
                             expression,
                             StrUtil.format("{}->{}", nodeDto.getNodeName(), nodeDto.getNodeName()),
-                            branch.getId());
+                            branch.getId(), ord-1);
                     process.addFlowElement(sequenceFlow);
                 } else {
 
                     SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeDto.getId(), branch.getChildNode().getHeadId(),
                             expression,
                             StrUtil.format("{}->{}", nodeDto.getNodeName(), branch.getChildNode().getNodeName()),
-                            branch.getId());
+                            branch.getId(), ord-1);
                     process.addFlowElement(sequenceFlow);
                 }
                 ord++;
@@ -261,14 +261,14 @@ public class ModelUtil {
                 SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeDto.getTailId(), children.getHeadId(),
                         "",
                         StrUtil.format("{}->{}", nodeDto.getNodeName(), children.getNodeName()),
-                        null);
+                        null, ord-1);
                 process.addFlowElement(sequenceFlow);
 
             } else if (StrUtil.isAllNotBlank(nodeDto.getTailId(), nextId)) {
                 SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeDto.getTailId(), nextId,
                         "",
                         StrUtil.format("{}->{}", nodeDto.getNodeName(), nextId),
-                        null);
+                        null, ord-1);
                 process.addFlowElement(sequenceFlow);
             }
 
@@ -286,7 +286,7 @@ public class ModelUtil {
                 buildAllNodeOuterSequence(process, children, nextId, tenantId);
             } else if (nodeDto.getType() != NodeTypeEnum.END.getValue().intValue()) {
                 SequenceFlow seq = buildSingleSequenceFlow(nodeDto.getTailId(), nextId, "", StrUtil.format("{}->{}",
-                        nodeDto.getNodeName(), nextId), null);
+                        nodeDto.getNodeName(), nextId), null, null);
 
                 process.addFlowElement(seq);
 
@@ -1232,7 +1232,7 @@ public class ModelUtil {
 
         SequenceFlow sequenceFlow = buildSingleSequenceFlow(parentNode.getTailId(), node.getHeadId(), expression,
                 StrUtil.format("{}->{}", parentNode.getNodeName(), node.getNodeName()),
-                null);
+                null, null);
         sequenceFlowList.add(sequenceFlow);
 
 
@@ -1780,7 +1780,7 @@ public class ModelUtil {
 
 
             {
-                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null);
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
             }
 
@@ -1793,7 +1793,7 @@ public class ModelUtil {
 
 
             {
-                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null);
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
             }
 
@@ -1806,7 +1806,7 @@ public class ModelUtil {
 
 
             {
-                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null);
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
             }
 
@@ -1819,7 +1819,7 @@ public class ModelUtil {
 
 
             {
-                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null);
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
             }
 
@@ -1832,7 +1832,7 @@ public class ModelUtil {
 
 
             {
-                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null);
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
             }
 
@@ -1845,7 +1845,7 @@ public class ModelUtil {
 
 
             {
-                SequenceFlow sequenceFlow = buildSingleSequenceFlow(gatewayId, nodeId, "${12==12}", null, null);
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(gatewayId, nodeId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
             }
 
@@ -1856,11 +1856,11 @@ public class ModelUtil {
 
 
             SequenceFlow sequenceFlow1 = buildSingleSequenceFlow(node.getId(), StrUtil.format("{}_user_task",
-                    node.getId()), "${12==12}", null, null);
+                    node.getId()), "${12==12}", null, null, null);
             sequenceFlowList.add(sequenceFlow1);
             SequenceFlow sequenceFlow2 = buildSingleSequenceFlow(StrUtil.format("{}_user_task",
                     node.getId()), StrUtil.format("{}_service_task",
-                    node.getId()), "${12==12}", null, null);
+                    node.getId()), "${12==12}", null, null, null);
             sequenceFlowList.add(sequenceFlow2);
 
 
@@ -1877,9 +1877,10 @@ public class ModelUtil {
      * @param expression 表达式
      * @param name
      * @param id
+     * @param index
      * @return
      */
-    private static SequenceFlow buildSingleSequenceFlow(String pId, String childId, String expression, String name, String id) {
+    private static SequenceFlow buildSingleSequenceFlow(String pId, String childId, String expression, String name, String id, Integer index) {
         if (StrUtil.hasBlank(pId, childId)) {
             return null;
         }
@@ -1889,6 +1890,13 @@ public class ModelUtil {
         sequenceFlow.setName(StrUtil.format("连线[{}]", RandomUtil.randomString(5)));
         if (StrUtil.isNotBlank(name)) {
             sequenceFlow.setName(name);
+        }
+        if (index != null) {
+            sequenceFlow.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateSequenceFlowIndexExtension(index)
+                    )
+            ));
         }
         sequenceFlow.setId(StrUtil.isBlank(id) ? (StrUtil.format("id_{}", IdUtil.fastSimpleUUID())) : id);
         return sequenceFlow;
