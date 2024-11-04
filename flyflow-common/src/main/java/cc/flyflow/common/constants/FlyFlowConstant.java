@@ -4,6 +4,12 @@ import lombok.Data;
 
 public class FlyFlowConstant {
     /**
+     * 是否mysql8+数据库
+     */
+    public static boolean isMysql8Plus=false;
+
+
+    /**
      * 分页最大查询数量
      */
     public static final int PAGE_MAX_COUNT = 50;

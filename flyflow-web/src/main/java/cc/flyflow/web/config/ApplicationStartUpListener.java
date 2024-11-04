@@ -1,13 +1,21 @@
 package cc.flyflow.web.config;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.ReflectionsCache;
+import cn.hutool.core.util.StrUtil;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.reflections.Reflections;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 
 /**
  * 应用启动完成
@@ -17,6 +25,7 @@ import org.springframework.stereotype.Component;
 public class ApplicationStartUpListener implements ApplicationListener<ApplicationReadyEvent> {
 
 
+    @SneakyThrows
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
 
@@ -29,9 +38,48 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
         //初始化数据
         ApiStrategyFactory.getStrategy().initData();
 
+        //检查是否是mysql8+
+        checkIsMysql8Plus();
 
     }
 
+    @Resource
+    private DataSource dataSource;
+
+    /**
+     * 检查数据库隔离级别是否是RC
+     *
+     * @return
+     */
+    @SneakyThrows
+    private void checkIsMysql8Plus() {
+
+        try (
+                Connection connection = dataSource.getConnection();
+        ) {
+
+            DatabaseMetaData metaData = connection.getMetaData();
+            String driverName = metaData.getDriverName();
+            int driverMajorVersion = metaData.getDriverMajorVersion();
+            String driverVersion = metaData.getDriverVersion();
+            int driverMinorVersion = metaData.getDriverMinorVersion();
+
+            int databaseMajorVersion = metaData.getDatabaseMajorVersion();
+            int databaseMinorVersion = metaData.getDatabaseMinorVersion();
+
+            String databaseProductName = metaData.getDatabaseProductName();
+            String databaseProductVersion = metaData.getDatabaseProductVersion();
+
+
+            if (databaseMajorVersion >= 8 && StrUtil.containsAnyIgnoreCase(databaseProductName, "mysql")) {
+                //判断是mysql8
+                FlyFlowConstant.isMysql8Plus = true;
+                log.info("当前数据库连接是mysql8+");
+            }
+        }
+
+
+    }
 
 
 }

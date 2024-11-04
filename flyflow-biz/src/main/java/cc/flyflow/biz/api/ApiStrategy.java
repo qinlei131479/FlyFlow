@@ -287,12 +287,11 @@ public interface ApiStrategy {
 
        List<DeptDto> deptDtoList = new ArrayList<>();
 
-       Boolean mysql8Plus = Convert.toBool(SpringUtil.getProperty("mysql8Plus"));
+       Boolean mysql8Plus = FlyFlowConstant.isMysql8Plus;
 
        DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
        DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
-       ILocalDeptService localDeptService = SpringUtil.getBean(ILocalDeptService.class);
 
        if (mysql8Plus) {
 
@@ -337,7 +336,7 @@ public interface ApiStrategy {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
-        Boolean mysql8Plus = Convert.toBool(SpringUtil.getProperty("mysql8Plus"));
+        Boolean mysql8Plus = FlyFlowConstant.isMysql8Plus;
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
@@ -438,7 +437,7 @@ public interface ApiStrategy {
            return deptDtoList;
        }
 
-       Boolean mysql8Plus = Convert.toBool(SpringUtil.getProperty("mysql8Plus"));
+       Boolean mysql8Plus = FlyFlowConstant.isMysql8Plus;
 
        DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
        DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);

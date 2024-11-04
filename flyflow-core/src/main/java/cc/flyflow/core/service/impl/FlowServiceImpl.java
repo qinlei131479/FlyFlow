@@ -18,7 +18,6 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.lock.annotation.Lock4j;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
 import org.flowable.bpmn.model.BpmnModel;
@@ -98,12 +97,13 @@ public class FlowServiceImpl implements IFlowService {
 
     /**
      * 发起流程
-     *
+     * 若是mysql数据库，隔离级别是RR+，则需要加锁，防止并发问题，把下方lock4j的注释打开即可
+     * 若是RC模式不用
      * @param processInstanceParamDto
      * @return
      */
-    @Lock4j(keys = {"#p0.processInstanceId"}, expire = 60000, acquireTimeout = 60000,name =
-            "startProcessInstance")
+//    @Lock4j(keys = {"#processInstanceParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000,name =
+//            "startProcess")
     @Transactional
     @Override
     public R start(ProcessInstanceParamDto processInstanceParamDto) {

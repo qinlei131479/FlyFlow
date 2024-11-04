@@ -37,9 +37,6 @@ api:
     baseUrl: http://127.0.0.1:1024/flyflow
 
 
-##  当前数据库是否是mysql8及以上  因为只有8+ 才支持递归查询
-mysql8Plus: true
-
 
 ## 是否每个用户都是所有的权限
 role:

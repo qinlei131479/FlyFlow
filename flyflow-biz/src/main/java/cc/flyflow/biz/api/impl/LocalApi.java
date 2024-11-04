@@ -1,11 +1,6 @@
 package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
-import cc.flyflow.biz.convert.DeptConvert;
-import cc.flyflow.biz.convert.UserConvert;
-import cc.flyflow.biz.local.mapper.DeptMapper;
-import cc.flyflow.biz.local.service.*;
-import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.third.MessageDto;
@@ -18,77 +13,15 @@ import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-
-import javax.annotation.Resource;
 
 @Service
 @Slf4j
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.LOCAL, matchIfMissing = false)
 public class LocalApi implements ApiStrategy, InitializingBean {
 
-    @Resource
-    private ICombinationGroupService combinationGroupService;
 
-    @Resource
-    private ILocalUserRoleService userRoleService;
-
-    @Resource
-    private ILocalUserPostService userPostService;
-
-    @Resource
-    private ILocalUserLabelService userLabelService;
-
-    @Resource
-    private ILocalUserFieldService userFieldService;
-    @Resource
-    private ILocalUserFieldDataService userFieldDataService;
-
-    @Resource
-    private ILocalDeptLeaderService deptLeaderService;
-
-    @Resource
-    private ILocalRoleService localRoleService;
-    @Resource
-    private ILocalPostService localPostService;
-    @Resource
-    private ILocalDeptService localDeptService;
-    @Resource
-    private ILocalUserService localUserService;
-
-    @Resource
-    private ILocalDeptUserService deptUserService;
-
-    @Value("${login.captcha}")
-    private Boolean captcha;
-
-
-    @Resource
-    private ILocalLabelGroupService labelGroupService;
-
-    @Resource
-    private ILocalLabelService labelService;
-    @Autowired
-    private ILocalTenantService localTenantService;
-    @Autowired
-    private ILocalDictTypeService localDictTypeService;
-    @Autowired
-    private ILocalDictService localDictService;
-    @Autowired
-    private DeptMapper deptMapper;
-
-    @Value("${mysql8Plus}")
-    private boolean mysql8Plus;
-
-
-    @Autowired
-    private DeptConvert deptConvert;
-
-
-    @Autowired
-    private UserConvert userConvert;
     /**
      * 初始化数据
      */
