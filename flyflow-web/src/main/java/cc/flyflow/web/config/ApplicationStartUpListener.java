@@ -47,7 +47,7 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
     private DataSource dataSource;
 
     /**
-     * 检查数据库隔离级别是否是RC
+     * 检查当前数据库是否是mysql8+
      *
      * @return
      */
