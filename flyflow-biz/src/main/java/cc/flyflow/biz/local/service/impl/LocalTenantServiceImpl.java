@@ -1,6 +1,7 @@
 package cc.flyflow.biz.local.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.entity.BaseEntity;
 import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.biz.local.mapper.TenantMapper;
 import cc.flyflow.biz.local.service.ILocalDeptService;
@@ -30,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author Huijun Zhao
@@ -153,5 +155,17 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
                 .set(Tenant::getStatus,tenantDto.getStatus())
                 .update(new Tenant());
         return R.success();
+    }
+
+    /**
+     * 查询所有的租户id
+     *
+     * @return
+     */
+    @Override
+    public R<List<String>> queryAllTenantIdList() {
+        List<Tenant> list = this.lambdaQuery().list();
+        List<String> collect = list.stream().map(BaseEntity::getTenantId).collect(Collectors.toList());
+        return R.success(collect);
     }
 }

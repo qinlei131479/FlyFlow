@@ -7,6 +7,8 @@ import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import com.baomidou.mybatisplus.extension.service.IService;
 
+import java.util.List;
+
 /**
  * 租户管理
  * @author Vincent
@@ -35,5 +37,10 @@ public interface ILocalTenantService extends IService<Tenant> {
      */
     R edit(TenantDto tenantDto);
 
+    /**
+     * 查询所有的租户id
+     * @return
+     */
+    R<List<String>> queryAllTenantIdList();
 
 }

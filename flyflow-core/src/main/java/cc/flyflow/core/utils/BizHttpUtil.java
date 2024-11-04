@@ -50,6 +50,19 @@ public class BizHttpUtil {
     }
 
     /**
+     * 获取所有的租户id
+     *
+     * @return
+     */
+    public static List<String> queryAllTenantIdList() {
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        R<List<String>> r = remoteService.queryAllTenantIdList();
+        HttpUtil.checkResult(r);
+        return r.getData();
+
+    }
+
+    /**
      * 节点开始事件
      *
      * @param nodeRecordParamDto
@@ -70,6 +83,7 @@ public class BizHttpUtil {
 
     /**
      * 连线执行了
+     *
      * @param nodeRecordParamDto
      * @param tenantId
      */
@@ -227,6 +241,7 @@ public class BizHttpUtil {
 
     /**
      * 激活流程实例
+     *
      * @param processInstanceId
      * @param tenantId
      */
@@ -245,6 +260,7 @@ public class BizHttpUtil {
 
     /**
      * 挂起流程实例
+     *
      * @param processInstanceId
      * @param tenantId
      */
@@ -948,7 +964,7 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static Map<String,String> saveCC(ProcessInstanceCopyDto processCopyDto, String tenantId) {
+    public static Map<String, String> saveCC(ProcessInstanceCopyDto processCopyDto, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
@@ -982,23 +998,25 @@ public class BizHttpUtil {
             }
         }
     }
+
     /**
      * 根据条件组key查询 所有内容
+     *
      * @param paramGroupKey
      * @return
      */
-   public static  List<ParamDataDto> queryParamListByGroupKey(String paramGroupKey,String tenantId){
-       boolean b = addTenantIdToThreadLocal(tenantId);
-       try {
-           IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-           R<List<ParamDataDto>> r = remoteService.queryParamListByGroupKey(paramGroupKey);
-           HttpUtil.checkResult(r);
-           return r.getData();
-       } finally {
-           if (b) {
-               TenantUtil.clear();
-           }
-       }
+    public static List<ParamDataDto> queryParamListByGroupKey(String paramGroupKey, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R<List<ParamDataDto>> r = remoteService.queryParamListByGroupKey(paramGroupKey);
+            HttpUtil.checkResult(r);
+            return r.getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**

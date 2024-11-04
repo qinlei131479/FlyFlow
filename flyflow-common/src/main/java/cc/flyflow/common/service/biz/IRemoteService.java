@@ -413,4 +413,10 @@ public interface IRemoteService {
      * @return
      */
     R<List<String>> queryAssignUserIdList(AssignUserParamDto assignUserParamDto);
+
+    /**
+     * 查询所有的租户id
+     * @return
+     */
+    R<List<String>> queryAllTenantIdList( );
 }

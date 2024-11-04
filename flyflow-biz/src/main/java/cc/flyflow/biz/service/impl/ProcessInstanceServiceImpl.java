@@ -372,6 +372,35 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 process.getUniqueId(), processInstanceParamDto.getParamMap(), processInstanceRecord.getStatus(),
                 processInstanceRecord.getResult(), new Date(), processInstanceRecord.getUserId());
 
+        //给发起人发送消息
+        //给发起人发送消息
+        if(StrUtil.isBlank(processInstanceRecord.getParentProcessInstanceId())) {
+            //不是子流程结束
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(),
+                    processInstanceRecord.getTenantId());
+            MessageDto messageDto = new MessageDto();
+            messageDto.setType(MessageTypeEnum.PROCESS_END_ALERT_STARTER.getValue());
+            messageDto.setReaded(false);
+            messageDto.setUserId(processInstanceRecord.getUserId());
+            messageDto.setBizUniqueId(processInstanceRecord.getProcessInstanceId());
+//            messageDto.setContent(StrUtil.format("[{}]提醒您审批他的[{}]:{}", userDto.getName(), processInstanceRecord.getName(),
+//                    taskParamDto.getApproveDesc()));
+//            messageDto.setTitle("催办任务");
+            messageDto.setFlowId(processInstanceRecord.getFlowId());
+            messageDto.setTenantId(processInstanceRecord.getTenantId());
+
+            messageDto.setStartUserId(processInstanceRecord.getUserId());
+            messageDto.setStartUserName(userDto.getName());
+            messageDto.setFlowName(processInstanceRecord.getName());
+            messageDto.setGroupName(processInstanceRecord.getGroupName());
+
+
+            messageDto.setProcessInstanceId(processInstanceRecord.getProcessInstanceId());
+
+
+            asyncHanler.handleMessageToSend(messageDto);
+        }
+
         return R.success();
     }
 
@@ -1081,7 +1110,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
             messageDto.setProcessInstanceId(taskParamDto.getProcessInstanceId());
 
-            remoteService.sendMessage(messageDto);
+            asyncHanler.handleMessageToSend(messageDto);
         }
 
         return R.success();

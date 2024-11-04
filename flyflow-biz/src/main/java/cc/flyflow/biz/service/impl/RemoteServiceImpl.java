@@ -6,6 +6,7 @@ import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.middle.AsyncHanler;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
@@ -79,6 +80,9 @@ public class RemoteServiceImpl implements IRemoteService {
 
     @Resource
     private AsyncHanler asyncHanler;
+
+    @Resource
+    private ILocalTenantService localTenantService;
 
     /**
      * 查询业务关联表的经办人
@@ -188,17 +192,7 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R sendMessage(MessageDto messageDto) {
 
-        if(TransactionSynchronizationManager.isActualTransactionActive()){
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                   //事务提交了
-                    asyncHanler.sendMessage(messageDto);
-                }
-            });
-        }else {
-            asyncHanler.sendMessage(messageDto);
-        }
+        asyncHanler.handleMessageToSend(messageDto);
 
 
         return R.success();
@@ -1148,5 +1142,15 @@ public class RemoteServiceImpl implements IRemoteService {
 
         }
         return R.success(userIdList);
+    }
+
+    /**
+     * 查询所有的租户id
+     *
+     * @return
+     */
+    @Override
+    public R<List<String>> queryAllTenantIdList() {
+        return localTenantService.queryAllTenantIdList();
     }
 }
