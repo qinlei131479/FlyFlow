@@ -39,8 +39,6 @@ import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -94,12 +92,12 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<List<String>> queryPeopleRelationBizHandleUserIdList(String bizCode, List<String> userIdList) {
         List<PeopleRelationDetail> list = peopleRelationDetailService.lambdaQuery().eq(PeopleRelationDetail::getBizCode, bizCode).list();
-        if(list.isEmpty()){
+        if (list.isEmpty()) {
             return R.success(new ArrayList<>());
         }
         //查询部门id
         Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
-        Set<String> deptIdSet=new LinkedHashSet<>();
+        Set<String> deptIdSet = new LinkedHashSet<>();
         for (Map.Entry<String, UserDto> entry : userDtoMap.entrySet()) {
             deptIdSet.addAll(entry.getValue().getDeptIdList());
         }
@@ -126,7 +124,7 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<List<String>> queryPeopleRelationBizJoinUserIdList(String bizCode, List<String> userIdList) {
         List<PeopleRelationDetail> list = peopleRelationDetailService.lambdaQuery().eq(PeopleRelationDetail::getBizCode, bizCode).list();
-        if(list.isEmpty()){
+        if (list.isEmpty()) {
             return R.success(new ArrayList<>());
         }
 
@@ -139,17 +137,17 @@ public class RemoteServiceImpl implements IRemoteService {
         Set<String> userIdSet = list.stream().filter(w -> StrUtil.equals(w.getBizType(),
                         PeopleRelationDetailBizTypeEnum.JOIN.getValue()))
                 .filter(w -> mainCodeList.contains(w.getMainCode()))
-                .filter(w ->StrUtil.equals(w.getType(),NodeUserTypeEnum.USER.getValue()))
+                .filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue()))
                 .map(PeopleRelationDetail::getTypeId)
                 .collect(Collectors.toSet());
         Set<String> deptIdSet = list.stream().filter(w -> StrUtil.equals(w.getBizType(),
                         PeopleRelationDetailBizTypeEnum.JOIN.getValue()))
                 .filter(w -> mainCodeList.contains(w.getMainCode()))
-                .filter(w ->StrUtil.equals(w.getType(),NodeUserTypeEnum.DEPT.getValue()))
+                .filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getValue()))
                 .map(PeopleRelationDetail::getTypeId)
                 .collect(Collectors.toSet());
 
-        if(CollUtil.isNotEmpty(deptIdSet)){
+        if (CollUtil.isNotEmpty(deptIdSet)) {
             List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(UserQueryDto.builder().deptIdList(CollUtil.newArrayList(deptIdSet)).build());
             userIdSet.addAll(userPropertyDtos.stream().map(UserPropertyDto::getUserId).collect(Collectors.toSet()));
         }
@@ -177,7 +175,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<DeptDto>> queryDeptList(List<String> deptIdList) {
-        if(CollUtil.isEmpty(deptIdList)){
+        if (CollUtil.isEmpty(deptIdList)) {
             return R.success(new ArrayList<>());
         }
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
@@ -186,6 +184,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
     /**
      * 保存待办任务
+     *
      * @param messageDto
      * @return
      */
@@ -318,7 +317,7 @@ public class RemoteServiceImpl implements IRemoteService {
         List<String> deptIdList = checkParentDto.getDeptIdList();
         //查询子级包括自己
 
-        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(parentId,null,null);
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(parentId, null, null);
 
         List<String> childrenDeptIdList = deptList.stream().map(DeptDto::getId).collect(Collectors.toList());
         childrenDeptIdList.remove(parentId);
@@ -362,7 +361,6 @@ public class RemoteServiceImpl implements IRemoteService {
         List<DeptDto> parentDeptList = ApiStrategyFactory.getStrategy().loadParentDept(childId);
 
 
-
         List<String> parentDeptIdList = parentDeptList.stream().map(w -> w.getId()).collect(Collectors.toList());
         parentDeptIdList.remove(childId);
 
@@ -383,7 +381,7 @@ public class RemoteServiceImpl implements IRemoteService {
         UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId), null);
 
 
-        Map<String, Object> map = BeanUtil.beanToMap(user, "id", "name", "deptIdList", "parentId","status"
+        Map<String, Object> map = BeanUtil.beanToMap(user, "id", "name", "deptIdList", "parentId", "status"
         );
 
         Map<String, String> fieldMap = ApiStrategyFactory.getStrategy().queryUserFieldData(String.valueOf(userId)
@@ -597,7 +595,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
         //判断是否在上级部门列表里
         boolean anyMatch = deptDtoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), targetDeptId));
-        if(!anyMatch){
+        if (!anyMatch) {
             return R.success(new ArrayList<>());
         }
 
@@ -661,7 +659,7 @@ public class RemoteServiceImpl implements IRemoteService {
 //            }
 //        }
 
-        List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadChildDept(deptId, level,null);
+        List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadChildDept(deptId, level, null);
 
 
         return R.success(deptDtos);
@@ -694,7 +692,7 @@ public class RemoteServiceImpl implements IRemoteService {
 //
 //        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
 
-        List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadChildDept(deptId, null,level);
+        List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadChildDept(deptId, null, level);
 
 
 //        List<DeptDto> deptDtoList = new ArrayList<>();
@@ -835,10 +833,11 @@ public class RemoteServiceImpl implements IRemoteService {
             String formItems = process.getFormItems();
             List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
-            ReportStrategyFactory.saveDataToDb(formItemVOList,entity,process.getUniqueId(),
+            ReportStrategyFactory.saveDataToDb(formItemVOList, entity, process.getUniqueId(),
                     JsonUtil.parseObject(processInstanceRecordParamDto.getFormData(),
-                            new JsonUtil.TypeReference<Map<String,Object>>(){})
-                    );
+                            new JsonUtil.TypeReference<Map<String, Object>>() {
+                            })
+            );
 
 
         }
