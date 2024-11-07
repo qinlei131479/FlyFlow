@@ -298,6 +298,9 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
         List<Map<String, Object>> mapList = JsonUtil.parseObject(s, new JsonUtil.TypeReference<List<Map<String, Object>>>() {
         });
+        if (mapList == null) {
+            return;
+        }
         for (Map<String, Object> map : mapList) {
             List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
             for (FormItemVO itemVO : subItemList) {
