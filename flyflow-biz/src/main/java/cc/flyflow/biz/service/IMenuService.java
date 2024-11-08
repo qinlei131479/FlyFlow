@@ -2,7 +2,7 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.Menu;
 import cc.flyflow.common.dto.R;
-import com.github.yulichang.base.MPJBaseService;
+import com.mybatisflex.core.service.IService;
 
 import java.util.Set;
 
@@ -14,7 +14,7 @@ import java.util.Set;
  * @author Vincent
  * @since 2023-06-10
  */
-public interface IMenuService extends MPJBaseService<Menu> {
+public interface IMenuService extends IService<Menu> {
 
     /**
      * 路由列表

@@ -1,7 +1,7 @@
 package cc.flyflow.biz.local.mapper;
 
 import cc.flyflow.biz.entity.DeptLeader;
-import com.github.yulichang.base.MPJBaseMapper;
+import com.mybatisflex.core.BaseMapper;
 
 /**
  * <p>
@@ -11,7 +11,7 @@ import com.github.yulichang.base.MPJBaseMapper;
  * @author xiaoge
  * @since 2023-05-05
  */
-public interface DeptLeaderMapper extends MPJBaseMapper<DeptLeader> {
+public interface DeptLeaderMapper extends BaseMapper<DeptLeader> {
 
 
 

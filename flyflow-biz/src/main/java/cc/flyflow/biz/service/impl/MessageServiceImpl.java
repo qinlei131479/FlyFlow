@@ -8,13 +8,14 @@ import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.MessageDto;
+import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -30,14 +31,7 @@ import java.util.List;
  */
 @Service
 public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements IMessageService,
-        IProcessClearService, ITenantClearService {
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
+        IProcessClearService, ITenantClearService<Message> {
 
     /**
      * 查询未读数量
@@ -58,16 +52,15 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
             }
         }
 
-        Long num = this.lambdaQuery()
-                .eq(Message::getReaded, false)
-                .eq(Message::getTenantId, TenantUtil.get())
-                .eq(Message::getUserId, userId).count();
+        Long num = this
+              .count(QueryWrapper.create()  .eq(Message::getReaded, false)
+                      .eq(Message::getTenantId, TenantUtil.get())
+                      .eq(Message::getUserId, userId));
 
-        Message message = this.lambdaQuery().eq(Message::getTenantId, TenantUtil.get())
-                .gt(lastCreateTime != null, Message::getCreateTime, lastCreateTime)
+        Message message = this.getOne(QueryWrapper.create().eq(Message::getTenantId, TenantUtil.get())
+                .gt( Message::getCreateTime, lastCreateTime,lastCreateTime != null)
                 .eq(Message::getUserId, userId)
-                .orderByDesc(Message::getCreateTime)
-                .last("limit 1").one();
+                .orderBy(Message::getCreateTime,false));
 
         Dict set = Dict.create().set("num", num)
                 .set("maxId", message == null ? null : message.getId())
@@ -97,14 +90,13 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R<Page<Message>> queryList(cc.flyflow.common.dto.MessageDto pageDto) {
-        Page<Message> messagePage = this.lambdaQuery()
-                .eq(Message::getUserId, UserUtil.getCurrentUserId())
+    public R<PageResultDto<Message>> queryList(cc.flyflow.common.dto.MessageDto pageDto) {
+        com.mybatisflex.core.paginate.Page<Message> page = this.page(new com.mybatisflex.core.paginate.Page<>(pageDto.getPageNum(), pageDto.getPageSize()), QueryWrapper.create().eq(Message::getUserId, UserUtil.getCurrentUserId())
                 .eq(Message::getTenantId, TenantUtil.get())
-                .eq(pageDto.getReaded() != null, Message::getReaded, pageDto.getReaded())
-                .orderByDesc(Message::getCreateTime)
-                .page(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()));
-        return R.success(messagePage);
+                .eq(Message::getReaded, pageDto.getReaded(), pageDto.getReaded() != null)
+                .orderBy(Message::getCreateTime, false));
+
+        return R.success(new PageResultDto<>(page.getTotalRow(),page.getRecords()));
     }
 
     /**
@@ -128,13 +120,13 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public R read(cc.flyflow.common.dto.MessageDto messageDto) {
         String userId = UserUtil.getCurrentUserId();
-        this.lambdaUpdate()
+        this.updateChain()
                 .set(Message::getReaded, true)
                 .eq(Message::getUserId, userId)
                 .eq(Message::getId, messageDto.getId())
                 .eq(Message::getReaded, false)
                 .eq(Message::getTenantId, TenantUtil.get())
-                .update(new Message());
+                .update();
         return R.success();
     }
 
@@ -147,12 +139,12 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public R readAll() {
         String userId = UserUtil.getCurrentUserId();
 
-        this.lambdaUpdate().set(Message::getReaded, true)
+        this.updateChain().set(Message::getReaded, true)
                 .eq(Message::getUserId, userId)
 
                 .eq(Message::getReaded, false)
                 .eq(Message::getTenantId, TenantUtil.get())
-                .update(new Message());
+                .update();
         return R.success();
     }
 
@@ -169,11 +161,11 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
 
-        this.lambdaUpdate()
-                .in(CollUtil.isNotEmpty(flowIdList),Message::getFlowId, flowIdList)
-                .in(CollUtil.isNotEmpty(processInstanceIdList),Message::getProcessInstanceId, processInstanceIdList)
-                .eq(Message::getTenantId, tenantId)
-                .remove();
+        this
+
+                .remove(QueryWrapper.create()  .in(Message::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                        .in(Message::getProcessInstanceId, processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                        .eq(Message::getTenantId, tenantId));
 
     }
 }

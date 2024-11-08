@@ -173,11 +173,11 @@ public abstract class AbstractTaskBaseService {
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (StrUtil.isNotBlank(mainDeptId)) {
-            processInstanceRecordService.lambdaUpdate()
+            processInstanceRecordService.updateChain()
                     .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
                     .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
                     .isNull(ProcessInstanceRecord::getMainDeptId)
-                    .update(new ProcessInstanceRecord());
+                    .update();
 
         }
 

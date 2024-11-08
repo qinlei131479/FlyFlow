@@ -1,6 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.UserCert;
 import cc.flyflow.biz.mapper.UserCertMapper;
 import cc.flyflow.biz.service.IUserCertService;

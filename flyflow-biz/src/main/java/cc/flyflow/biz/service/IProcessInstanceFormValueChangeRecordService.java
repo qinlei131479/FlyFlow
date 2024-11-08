@@ -1,6 +1,6 @@
 package cc.flyflow.biz.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
 
 /**

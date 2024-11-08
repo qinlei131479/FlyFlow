@@ -34,6 +34,7 @@ import cc.flyflow.common.utils.FlowCollUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -110,8 +111,8 @@ public interface NodeStrategy {
             buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId);
             //先查询出子级的执行id
             IProcessInstanceExecutionService processInstanceExecutionService = SpringUtil.getBean(IProcessInstanceExecutionService.class);
-            List<ProcessInstanceExecution> list = processInstanceExecutionService.lambdaQuery().eq(ProcessInstanceExecution::getParentIdExecutionId,
-                    node.getExecutionId()).list();
+            List<ProcessInstanceExecution> list = processInstanceExecutionService.list(QueryWrapper.create().eq(ProcessInstanceExecution::getParentIdExecutionId,
+                    node.getExecutionId()));
             Set<String> collect = list.stream().map(ProcessInstanceExecution::getExecutionId).collect(Collectors.toSet());
             List<String> taskIdList =new ArrayList<>();
             for (String s : collect) {
@@ -365,12 +366,12 @@ public interface NodeStrategy {
 
         IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
-                .lambdaQuery()
-                .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
-                .in(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
-                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
-                .list();
+
+
+                .list(QueryWrapper.create()  .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
+                        .in(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
+                        .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                        .orderBy(ProcessInstanceAssignUserRecord::getCreateTime,true));
 
         //处理用户评论
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {

@@ -1,7 +1,8 @@
 package cc.flyflow.biz.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessInstanceCopy;
 import cc.flyflow.biz.mapper.ProcessInstanceCopyMapper;
 import cc.flyflow.biz.service.IProcessClearService;
@@ -34,10 +35,11 @@ public class ProcessInstanceCopyServiceImpl extends ServiceImpl<ProcessInstanceC
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
-        this.lambdaUpdate()
-                .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceCopy::getFlowId, flowIdList)
-                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceCopy::getProcessInstanceId, processInstanceIdList)
-                .eq(ProcessInstanceCopy::getTenantId, tenantId)
-                .remove();
+        this
+
+                .remove(QueryWrapper.create()  .in(ProcessInstanceCopy::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                        .in(ProcessInstanceCopy::getProcessInstanceId,
+                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                        .eq(ProcessInstanceCopy::getTenantId, tenantId));
     }
 }

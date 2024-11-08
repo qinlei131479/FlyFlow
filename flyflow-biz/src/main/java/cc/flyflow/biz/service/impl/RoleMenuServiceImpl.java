@@ -1,19 +1,20 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.entity.Menu;
 import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.biz.mapper.RoleMenuMapper;
 import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollectionUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.github.yulichang.base.MPJBaseServiceImpl;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.biz.entity.table.MenuTableDef.MENU;
+import static cc.flyflow.biz.entity.table.RoleMenuTableDef.ROLE_MENU;
 
 /**
  * <p>
@@ -24,15 +25,11 @@ import java.util.stream.Collectors;
  * @since 2023-06-10
  */
 @Service
-public class RoleMenuServiceImpl extends MPJBaseServiceImpl<RoleMenuMapper, RoleMenu> implements IRoleMenuService, ITenantClearService {
+public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> implements IRoleMenuService,
+        ITenantClearService<RoleMenu> {
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
+
+
     /**
      * 获取角色的菜单ID集合
      *
@@ -42,13 +39,13 @@ public class RoleMenuServiceImpl extends MPJBaseServiceImpl<RoleMenuMapper, Role
     @Override
     public R<List<String>> getRoleMenuIds(String roleId) {
 
-        MPJLambdaWrapper<RoleMenu> lambdaWrapper = new MPJLambdaWrapper<>();
-        lambdaWrapper.select(Menu::getId)
-                .innerJoin(Menu.class, Menu::getUniqueId, RoleMenu::getMenuId)
-                .eq(RoleMenu::getRoleId, roleId);
-        List<String> longList = this.selectJoinList(String.class, lambdaWrapper);
 
-        return R.success(longList);
+        QueryWrapper queryWrapper = QueryWrapper.create().select(MENU.ID).from(ROLE_MENU.as("rm")).innerJoin(MENU).as("m").on(MENU.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
+                .where(ROLE_MENU.ROLE_ID.eq(roleId));
+        List<String> list = this.listAs(queryWrapper,String.class);
+
+
+        return R.success(list);
     }
 
     /**
@@ -61,7 +58,7 @@ public class RoleMenuServiceImpl extends MPJBaseServiceImpl<RoleMenuMapper, Role
     @Override
     public R updateRoleMenus(String roleId, List<String> menuIds) {
         // 删除角色菜单
-        this.remove(new LambdaQueryWrapper<RoleMenu>().eq(RoleMenu::getRoleId, roleId));
+        this.remove(QueryWrapper.create().eq(RoleMenu::getRoleId, roleId));
         // 新增角色菜单
         if (CollectionUtil.isNotEmpty(menuIds)) {
             List<RoleMenu> roleMenus = menuIds.stream()

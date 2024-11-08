@@ -14,6 +14,8 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -46,21 +48,29 @@ public class TenantBizServiceImpl implements ITenantBizService {
      */
     @Override
     public R<PageResultDto<TenantDto>> queryList(PageQueryDto pageQueryDto) {
-        PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto = localTenantService.queryTenantList(pageQueryDto);
-//        PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto = ApiStrategyFactory.getStrategy().queryTenantList(pageQueryDto);
 
-        List<cc.flyflow.common.dto.third.TenantDto> records = tenantDtoPageResultDto.getRecords();
 
-        List<TenantDto> tenantDtoList = new ArrayList<>();
-        if (CollUtil.isNotEmpty(records)) {
+            PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto;
+            try {
+                TenantManager.ignoreTenantCondition();
 
-            records.forEach(item -> {
-                TenantDto tenantDto = BeanUtil.copyProperties(item, TenantDto.class);
-                tenantDtoList.add(tenantDto);
-            });
-        }
-        PageResultDto<TenantDto> pageResultDto = new PageResultDto<>(tenantDtoPageResultDto.getTotal(), tenantDtoList);
-        return R.success(pageResultDto);
+                tenantDtoPageResultDto = localTenantService.queryTenantList(pageQueryDto);
+            } finally {
+                TenantManager.restoreTenantCondition();
+
+            }
+            List<cc.flyflow.common.dto.third.TenantDto> records = tenantDtoPageResultDto.getRecords();
+
+            List<TenantDto> tenantDtoList = new ArrayList<>();
+            if (CollUtil.isNotEmpty(records)) {
+                records.forEach(item -> {
+                    TenantDto tenantDto = BeanUtil.copyProperties(item, TenantDto.class);
+                    tenantDtoList.add(tenantDto);
+                });
+            }
+            PageResultDto<TenantDto> pageResultDto = new PageResultDto<>(tenantDtoPageResultDto.getTotal(), tenantDtoList);
+            return R.success(pageResultDto);
+
     }
 
     /**
@@ -71,23 +81,31 @@ public class TenantBizServiceImpl implements ITenantBizService {
     @Transactional
     @Override
     public R syncMenuToAllTenant() {
-        int page = 1;
-        int count = 50;
-        while (true) {
-            List<cc.flyflow.common.dto.third.TenantDto> list=
-                    localTenantService.queryTenantList(new PageQueryDto(page, count)).getRecords();
-//            List<cc.flyflow.common.dto.third.TenantDto> list =
-//                    ApiStrategyFactory.getStrategy().queryTenantList(new PageQueryDto(page, count)).getRecords();
-            if (list.isEmpty()) {
-                break;
-            }
-            for (cc.flyflow.common.dto.third.TenantDto tenantDto : list) {
-                menuTemplateService.copyNewTenantMenu(FlyFlowConstant.Organization.ROOT_ROLE, tenantDto.getTenantId());
-            }
 
-            page++;
-        }
-        return R.success();
+
+            int page = 1;
+            int count = 50;
+            while (true) {
+                List<cc.flyflow.common.dto.third.TenantDto> list;
+                try {
+                    TenantManager.ignoreTenantCondition();
+
+                    list = localTenantService.queryTenantList(new PageQueryDto(page, count)).getRecords();
+                } finally {
+                    TenantManager.restoreTenantCondition();
+
+                }
+                if (list.isEmpty()) {
+                    break;
+                }
+                for (cc.flyflow.common.dto.third.TenantDto tenantDto : list) {
+                    menuTemplateService.copyNewTenantMenu(FlyFlowConstant.Organization.ROOT_ROLE, tenantDto.getTenantId());
+                }
+
+                page++;
+            }
+            return R.success();
+
     }
 
     /**
@@ -114,8 +132,8 @@ public class TenantBizServiceImpl implements ITenantBizService {
     public R delMenu() {
         IMenuService menuService = SpringUtil.getBean(IMenuService.class);
         IRoleMenuService roleMenuService = SpringUtil.getBean(IRoleMenuService.class);
-        menuService.lambdaUpdate().remove();
-        roleMenuService.lambdaUpdate().remove();
+        menuService.remove(QueryWrapper.create());
+        roleMenuService.remove(QueryWrapper.create());
         return R.success();
     }
 }

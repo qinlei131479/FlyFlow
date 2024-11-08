@@ -4,7 +4,7 @@ import cc.flyflow.biz.entity.Role;
 import cc.flyflow.biz.vo.role.CreateRoleParamVo;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.RoleDto;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 
 /**
  * <p>

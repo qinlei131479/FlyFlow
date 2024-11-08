@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,6 +13,7 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "<p> 用户字段 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -22,31 +23,36 @@ public class UserField  extends BaseEntity {
     /**
      * 用户名
      */
-    @TableField("`name`")
+    @Schema(description = "用户名")
+    @com.mybatisflex.annotation.Column("name_col")
     private String name;
 
 
     /**
      * 字段类型
      */
-    @TableField("`type`")
+    @Schema(description = "字段类型")
+    @com.mybatisflex.annotation.Column("type_col")
     private String type;
 
     /**
      * 是否必填
      */
-    @TableField("`required`")
+    @Schema(description = "是否必填")
+    @com.mybatisflex.annotation.Column("required_col")
     private Boolean required;
 
     /**
      * 配置json字符串
      */
-    @TableField("`props`")
+    @Schema(description = "配置json字符串")
+    @com.mybatisflex.annotation.Column("props_col")
     private String props;
 
     /**
      * 字段
      */
-    @TableField("`key`")
+    @Schema(description = "字段")
+    @com.mybatisflex.annotation.Column("key_col")
     private String key;
 }

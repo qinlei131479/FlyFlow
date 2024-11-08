@@ -19,7 +19,8 @@ import cc.flyflow.common.dto.third.UserDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,7 +37,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class PeopleRelationDetailServiceImpl extends ServiceImpl<PeopleRelationDetailMapper, PeopleRelationDetail> implements IPeopleRelationDetailService, ITenantClearService {
+public class PeopleRelationDetailServiceImpl extends ServiceImpl<PeopleRelationDetailMapper, PeopleRelationDetail> implements IPeopleRelationDetailService, ITenantClearService<PeopleRelationDetail> {
 
     @Resource
     private IPeopleRelationMainService mainService;
@@ -115,24 +116,24 @@ public class PeopleRelationDetailServiceImpl extends ServiceImpl<PeopleRelationD
         String mainCode = editPeopleRelationDetailParamDto.getMainCode();
 
         {
-            Long count = mainService.lambdaQuery().eq(PeopleRelationMain::getBizCode, bizCode)
-                    .eq(PeopleRelationMain::getCode, mainCode)
-                    .count();
+            Long count = mainService
+                    .count(QueryWrapper.create().eq(PeopleRelationMain::getBizCode, bizCode)
+                            .eq(PeopleRelationMain::getCode, mainCode));
             if (count <= 0) {
                 return R.fail("主业务数据不存在,请刷新页面重试");
             }
         }
 
         //先删除
-        this.lambdaUpdate()
-                .eq(PeopleRelationDetail::getBizCode, bizCode)
-                .eq(PeopleRelationDetail::getMainCode, mainCode)
-                .remove();
+        this
 
-        mainService.lambdaUpdate()
-                .eq(PeopleRelationMain::getBizCode, bizCode)
-                .eq(PeopleRelationMain::getCode, mainCode)
-                .remove();
+                .remove(QueryWrapper.create()  .eq(PeopleRelationDetail::getBizCode, bizCode)
+                        .eq(PeopleRelationDetail::getMainCode, mainCode));
+
+        mainService
+
+                .remove(QueryWrapper.create()   .eq(PeopleRelationMain::getBizCode, bizCode)
+                        .eq(PeopleRelationMain::getCode, mainCode));
 
         //再准备插入
 
@@ -194,10 +195,10 @@ public class PeopleRelationDetailServiceImpl extends ServiceImpl<PeopleRelationD
     @Override
     public R<CreatePeopleRelationDetailDto> queryDetail(String bizCode, String mainCode) {
 
-        List<PeopleRelationDetail> list = this.lambdaQuery()
-                .eq(PeopleRelationDetail::getBizCode, bizCode)
-                .eq(PeopleRelationDetail::getMainCode, mainCode)
-                .list();
+        List<PeopleRelationDetail> list = this
+
+                .list(QueryWrapper.create()  .eq(PeopleRelationDetail::getBizCode, bizCode)
+                        .eq(PeopleRelationDetail::getMainCode, mainCode));
 
         if(CollUtil.isEmpty(list)){
             return R.fail("数据不存在");
@@ -290,20 +291,14 @@ public class PeopleRelationDetailServiceImpl extends ServiceImpl<PeopleRelationD
     @Transactional
     @Override
     public R delete(String bizCode, List<String> mainCodeList) {
-        this.lambdaUpdate()
-                .eq(PeopleRelationDetail::getBizCode,bizCode)
-                .in(PeopleRelationDetail::getMainCode,mainCodeList).remove();
-        mainService.lambdaUpdate()
-                .eq(PeopleRelationMain::getBizCode,bizCode)
-                .in(PeopleRelationMain::getCode,mainCodeList).remove();
+        this
+               .remove(QueryWrapper.create() .eq(PeopleRelationDetail::getBizCode,bizCode)
+                       .in(PeopleRelationDetail::getMainCode,mainCodeList));
+        mainService
+             .remove(QueryWrapper.create()   .eq(PeopleRelationMain::getBizCode,bizCode)
+                     .in(PeopleRelationMain::getCode,mainCodeList));
         return R.success();
     }
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
+
 }

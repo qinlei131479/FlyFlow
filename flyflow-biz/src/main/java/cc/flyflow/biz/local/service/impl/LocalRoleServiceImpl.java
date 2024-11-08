@@ -11,8 +11,8 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.RoleDto;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,18 +27,10 @@ import javax.annotation.Resource;
  * @since 2023-06-08
  */
 @Service
-public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements ILocalRoleService, ITenantClearService {
+public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements ILocalRoleService,
+        ITenantClearService<Role> {
     @Resource
     private ILocalUserRoleService userRoleService;
-
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
-
 
 
 
@@ -55,12 +47,12 @@ public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implemen
         String tenantId = roleDto.getTenantId();
         String key = roleDto.getId();
         Long count =
-                this.lambdaQuery().eq(Role::getKey, key).eq(StrUtil.isNotBlank(tenantId),Role::getTenantId,tenantId).count();
+                this.count(QueryWrapper.create().eq(Role::getKey, key).eq(Role::getTenantId,tenantId,StrUtil.isNotBlank(tenantId)));
         if (count > 0) {
             return R.fail("角色编码已存在");
         }
         String name = roleDto.getName();
-        count = this.lambdaQuery().eq(Role::getName, name).eq(StrUtil.isNotBlank(tenantId),Role::getTenantId,tenantId).count();
+        count = this.count(QueryWrapper.create().eq(Role::getName, name).eq(Role::getTenantId,tenantId,StrUtil.isNotBlank(tenantId)));
         if (count > 0) {
             return R.fail("角色名字已存在");
         }
@@ -84,26 +76,24 @@ public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implemen
     public R edit(RoleDto roleDto) {
         String tenantId = TenantUtil.get();
         String key = roleDto.getId();
-        Long count = this.lambdaQuery()
-                .eq(Role::getKey, key)
-                .count();
+        Long count = this
+                .count(QueryWrapper.create() .eq(Role::getKey, key));
         if (count == 0) {
             return R.fail("角色不存在");
         }
         String name = roleDto.getName();
-        count = this.lambdaQuery().ne(Role::getKey, key)
-                .eq(Role::getName, name)
-                .count();
+        count = this.count(QueryWrapper.create().ne(Role::getKey, key)
+                .eq(Role::getName, name));
         if (count > 0) {
             return R.fail("角色名字已存在");
         }
 
-        this.lambdaUpdate()
+        this.updateChain()
                 .set(Role::getName, roleDto.getName())
                 .set(Role::getStatus, roleDto.getStatus())
 //                .set(Role::getUserId, UserUtil.getCurrentUserId())
                 .eq(Role::getKey, key)
-                .update(new Role());
+                .update();
 
         return R.success();
     }
@@ -117,10 +107,8 @@ public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implemen
     @Transactional
     @Override
     public R delete(RoleDto roleDto) {
-        this.lambdaUpdate().eq(Role::getKey, roleDto.getId()).remove();
-        LambdaQueryWrapper<UserRole> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(UserRole::getRoleId, roleDto.getId());
-        userRoleService.remove(queryWrapper);
+        this.remove(QueryWrapper.create().eq(Role::getKey, roleDto.getId()));
+        userRoleService.remove(QueryWrapper.create().eq(UserRole::getRoleId, roleDto.getId()));
         return R.success();
     }
 

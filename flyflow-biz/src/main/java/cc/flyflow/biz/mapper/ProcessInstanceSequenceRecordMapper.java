@@ -1,9 +1,9 @@
 package cc.flyflow.biz.mapper;
 
 import cc.flyflow.biz.entity.ProcessInstanceSequenceRecord;
-import com.github.yulichang.base.MPJBaseMapper;
+import com.mybatisflex.core.BaseMapper;
 
 
-public interface ProcessInstanceSequenceRecordMapper extends MPJBaseMapper<ProcessInstanceSequenceRecord> {
+public interface ProcessInstanceSequenceRecordMapper extends BaseMapper<ProcessInstanceSequenceRecord> {
 
 }

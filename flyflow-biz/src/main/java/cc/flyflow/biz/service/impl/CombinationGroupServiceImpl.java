@@ -15,6 +15,7 @@ import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.constants.StringPool;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
@@ -32,10 +33,7 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.baomidou.mybatisplus.core.toolkit.StringPool;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.github.yulichang.toolkit.JoinWrappers;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +44,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.biz.entity.table.DeptUserTableDef.DEPT_USER;
+import static cc.flyflow.biz.entity.table.UserLabelTableDef.USER_LABEL;
+import static cc.flyflow.biz.entity.table.UserPostTableDef.USER_POST;
+import static cc.flyflow.biz.entity.table.UserRoleTableDef.USER_ROLE;
+import static cc.flyflow.biz.entity.table.UserTableDef.USER;
 
 @Service
 @Slf4j
@@ -92,41 +96,77 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Override
     public R<List<UserPropertyDto>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList, List<String> postIdList, List<List<String>> labelIdList) {
 
-        MPJLambdaWrapper<User> wrapper = JoinWrappers.lambda(User.class)
-                .distinct()
-                .selectAs(User::getId, UserPropertyDto::getUserId)
-                .selectAs(User::getName, UserPropertyDto::getUserName);
+
+//        MPJLambdaWrapper<User> wrapper = JoinWrappers.lambda(User.class)
+//                .distinct()
+//                .selectAs(User::getId, UserPropertyDto::getUserId)
+//                .selectAs(User::getName, UserPropertyDto::getUserName);
+//        if (CollUtil.isNotEmpty(deptIdList)) {
+//            wrapper
+//                    .selectAs(DeptUser::getDeptId, UserPropertyDto::getDeptId)
+//                    .innerJoin(DeptUser.class, DeptUser::getUserId, User::getId)
+//                    .in(DeptUser::getDeptId, deptIdList);
+//        }
+//        if (CollUtil.isNotEmpty(roleIdList)) {
+//            wrapper
+//                    .selectAs(UserRole::getRoleId, UserPropertyDto::getRoleId)
+//
+//                    .innerJoin(UserRole.class, UserRole::getUserId, User::getId)
+//                    .in(UserRole::getRoleId, roleIdList);
+//        }
+//        if (CollUtil.isNotEmpty(postIdList)) {
+//            wrapper
+//                    .selectAs(UserPost::getPostId, UserPropertyDto::getPostId)
+//
+//                    .innerJoin(UserPost.class, UserPost::getUserId, User::getId)
+//                    .in(UserPost::getPostId, postIdList);
+//        }
+//        if (CollUtil.isNotEmpty(labelIdList)) {
+//            Set<String> collect =
+//                    labelIdList.stream().map(w -> StrUtil.format("{}{}{}",w.get(0),StringPool.PIPE,w.get(1))).collect(Collectors.toSet());
+//            wrapper
+//                    .selectAs(UserLabel::getLabelKey, UserPropertyDto::getLabelId)
+//                    .selectAs(UserLabel::getLabelGroupKey, UserPropertyDto::getLabelGroupId)
+//                    .innerJoin(UserLabel.class, UserLabel::getUserId, User::getId)
+//                    .in(UserLabel::getQueryLabelKey, collect);
+//        }
+//        List<UserPropertyDto> userIdList = userService.selectJoinList(UserPropertyDto.class, wrapper);
+        //TODO 待优化
+
+        QueryWrapper queryWrapper = QueryWrapper.create().select(USER.ID.as(UserPropertyDto::getUserId), USER.NAME.as(UserPropertyDto::getUserName))
+                .from(USER.as("u"));
         if (CollUtil.isNotEmpty(deptIdList)) {
-            wrapper
-                    .selectAs(DeptUser::getDeptId, UserPropertyDto::getDeptId)
-                    .innerJoin(DeptUser.class, DeptUser::getUserId, User::getId)
-                    .in(DeptUser::getDeptId, deptIdList);
+            queryWrapper.select(DEPT_USER.DEPT_ID.as(UserPropertyDto::getDeptId))
+                    .innerJoin(DEPT_USER.as("du")).on(DEPT_USER.USER_ID.eq(USER.ID))
+                    .where(DEPT_USER.DEPT_ID.in(deptIdList));
         }
         if (CollUtil.isNotEmpty(roleIdList)) {
-            wrapper
-                    .selectAs(UserRole::getRoleId, UserPropertyDto::getRoleId)
 
-                    .innerJoin(UserRole.class, UserRole::getUserId, User::getId)
-                    .in(UserRole::getRoleId, roleIdList);
+            queryWrapper.select(USER_ROLE.ROLE_ID.as(UserPropertyDto::getRoleId))
+                    .innerJoin(USER_ROLE.as("ur")).on(USER_ROLE.USER_ID.eq(USER.ID))
+                    .where(USER_ROLE.ROLE_ID.in(roleIdList));
         }
         if (CollUtil.isNotEmpty(postIdList)) {
-            wrapper
-                    .selectAs(UserPost::getPostId, UserPropertyDto::getPostId)
 
-                    .innerJoin(UserPost.class, UserPost::getUserId, User::getId)
-                    .in(UserPost::getPostId, postIdList);
+            queryWrapper.select(USER_POST
+                            .POST_ID.as(UserPropertyDto::getPostId))
+                    .innerJoin(USER_POST.as("up")).on(USER_POST.USER_ID.eq(USER.ID))
+                    .where(USER_POST.POST_ID.in(postIdList));
         }
         if (CollUtil.isNotEmpty(labelIdList)) {
             Set<String> collect =
-                    labelIdList.stream().map(w -> StrUtil.format("{}{}{}",w.get(0),StringPool.PIPE,w.get(1))).collect(Collectors.toSet());
-            wrapper
-                    .selectAs(UserLabel::getLabelKey, UserPropertyDto::getLabelId)
-                    .selectAs(UserLabel::getLabelGroupKey, UserPropertyDto::getLabelGroupId)
-                    .innerJoin(UserLabel.class, UserLabel::getUserId, User::getId)
-                    .in(UserLabel::getQueryLabelKey, collect);
+                    labelIdList.stream().map(w -> StrUtil.format("{}{}{}",w.get(0), StringPool.PIPE,w.get(1))).collect(Collectors.toSet());
+
+            queryWrapper.select(USER_LABEL
+                            .LABEL_KEY.as(UserPropertyDto::getLabelId),
+                            USER_LABEL
+                                    .LABEL_GROUP_KEY.as(UserPropertyDto::getLabelGroupId)
+                            )
+                    .innerJoin(USER_LABEL.as("ul")).on(USER_LABEL.USER_ID.eq(USER.ID))
+                    .where(USER_LABEL.QUERY_LABEL_KEY.in(collect));
         }
-        List<UserPropertyDto> userIdList = userService.selectJoinList(UserPropertyDto.class, wrapper);
-        return R.success(userIdList);
+        List<UserPropertyDto> userPropertyDtos = userService.listAs(queryWrapper, UserPropertyDto.class);
+        return R.success(userPropertyDtos);
     }
 
     /**
@@ -140,9 +180,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<FormGroupVo> formGroupVos = new LinkedList<>();
 
-        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery()
-                .eq(ProcessGroup::getTenantId, TenantUtil.get())
-                .orderByDesc(ProcessGroup::getSort).list();
+        List<ProcessGroup> processGroupList = processGroupService
+                .list(QueryWrapper.create().eq(ProcessGroup::getTenantId, TenantUtil.get())
+                        .orderBy(ProcessGroup::getSort, false));
 
         processGroupList.forEach(group -> {
             FormGroupVo formGroupVo = FormGroupVo.builder()
@@ -152,12 +192,12 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .build();
             formGroupVos.add(formGroupVo);
 
-            List<Process> processList = processService.lambdaQuery()
-                    .eq(Process::getGroupId, group.getId())
-                    .eq(Process::getTenantId, TenantUtil.get())
-                    .eq(hidden != null, Process::getHidden, hidden)
-                    .eq(Process::getStop, false)
-                    .orderByAsc(Process::getSort).orderByDesc(Process::getCreateTime).list();
+            List<Process> processList = processService
+                    .list(QueryWrapper.create().eq(Process::getGroupId, group.getId())
+                            .eq(Process::getTenantId, TenantUtil.get())
+                            .eq(Process::getHidden, hidden, hidden != null)
+                            .eq(Process::getStop, false)
+                            .orderBy(Process::getSort, true).orderBy(Process::getCreateTime, false));
 
             processList.forEach(process -> {
 
@@ -187,10 +227,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<FormGroupVo> formGroupVos = new LinkedList<>();
 
-        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery()
+        List<ProcessGroup> processGroupList = processGroupService
 
-                .eq(ProcessGroup::getTenantId, TenantUtil.get())
-                .orderByDesc(ProcessGroup::getSort).list();
+                .list(QueryWrapper.create().eq(ProcessGroup::getTenantId, TenantUtil.get())
+                        .orderBy(ProcessGroup::getSort, false));
 
         processGroupList.forEach(group -> {
             FormGroupVo formGroupVo = FormGroupVo.builder()
@@ -200,20 +240,20 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .build();
             formGroupVos.add(formGroupVo);
 
-            List<ProcessMain> processMainList = processMainService.lambdaQuery()
-                    .eq(ProcessMain::getTenantId, TenantUtil.get())
-                    .eq(ProcessMain::getGroupId, group.getId())
-                    .eq(ProcessMain::getTenantId, TenantUtil.get())
-                    .orderByAsc(ProcessMain::getSort).orderByDesc(ProcessMain::getCreateTime).list();
+            List<ProcessMain> processMainList = processMainService
+                    .list(QueryWrapper.create().eq(ProcessMain::getTenantId, TenantUtil.get())
+                            .eq(ProcessMain::getGroupId, group.getId())
+                            .eq(ProcessMain::getTenantId, TenantUtil.get())
+                            .orderBy(ProcessMain::getSort, true).orderBy(ProcessMain::getCreateTime, false));
 
             processMainList.forEach(processMain -> {
 
-                List<Process> processList = processService.lambdaQuery()
+                List<Process> processList = processService
 
-                        .eq(Process::getUniqueId, processMain.getUniqueId())
-                        .eq(Process::getTenantId, TenantUtil.get())
-                        .eq(Process::getHidden
-                                , false).orderByDesc(Process::getUpdateTime).list();
+                        .list(QueryWrapper.create().eq(Process::getUniqueId, processMain.getUniqueId())
+                                .eq(Process::getTenantId, TenantUtil.get())
+                                .eq(Process::getHidden
+                                        , false).orderBy(Process::getUpdateTime, false));
                 Process process = null;
                 {
                     process = processList.stream().filter(w -> !w.getStop()).findAny().orElse(null);
@@ -264,22 +304,22 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Override
     public R<List<FormGroupVo.FlowVo>> searchFlowList(String word) {
 
-        List<ProcessMain> processMainList = processMainService.lambdaQuery()
-                .eq(ProcessMain::getTenantId, TenantUtil.get())
-                .like(ProcessMain::getName, word)
-                .orderByAsc(ProcessMain::getSort).orderByDesc(ProcessMain::getCreateTime).list();
+        List<ProcessMain> processMainList = processMainService
+                .list(QueryWrapper.create().eq(ProcessMain::getTenantId, TenantUtil.get())
+                        .like(ProcessMain::getName, word)
+                        .orderBy(ProcessMain::getSort, true).orderBy(ProcessMain::getCreateTime, false));
 
         List<FormGroupVo.FlowVo> flowVoList = new ArrayList<>();
 
 
         for (ProcessMain processMain : processMainList) {
 
-            List<Process> processList = processService.lambdaQuery()
+            List<Process> processList = processService
 
-                    .eq(Process::getUniqueId, processMain.getUniqueId())
-                    .eq(Process::getTenantId, TenantUtil.get())
-                    .eq(Process::getHidden
-                            , false).orderByDesc(Process::getUpdateTime).list();
+                    .list(QueryWrapper.create().eq(Process::getUniqueId, processMain.getUniqueId())
+                            .eq(Process::getTenantId, TenantUtil.get())
+                            .eq(Process::getHidden
+                                    , false).orderBy(Process::getUpdateTime, false));
 
             Process process = null;
             {
@@ -339,9 +379,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<FormGroupVo> formGroupVos = new LinkedList<>();
 
-        List<ProcessGroup> processGroupList = processGroupService.lambdaQuery()
-                .eq(ProcessGroup::getTenantId, TenantUtil.get())
-                .orderByDesc(ProcessGroup::getSort).list();
+        List<ProcessGroup> processGroupList = processGroupService
+                .list(QueryWrapper.create().eq(ProcessGroup::getTenantId, TenantUtil.get())
+                        .orderBy(ProcessGroup::getSort, false));
 
         processGroupList.forEach(group -> {
             FormGroupVo formGroupVo = FormGroupVo.builder()
@@ -351,27 +391,27 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .build();
             formGroupVos.add(formGroupVo);
 
-            List<Process> processList = processService.lambdaQuery()
-                    .eq(Process::getTenantId, TenantUtil.get())
-                    .eq(Process::getGroupId, group.getId())
-                    .eq(Process::getHidden, false)
-                    .eq(Process::getStop, false)
-                    .orderByAsc(Process::getSort)
-                    .orderByDesc(Process::getCreateTime)
-                    .list();
+            List<Process> processList = processService
+
+                    .list(QueryWrapper.create().eq(Process::getTenantId, TenantUtil.get())
+                            .eq(Process::getGroupId, group.getId())
+                            .eq(Process::getHidden, false)
+                            .eq(Process::getStop, false)
+                            .orderBy(Process::getSort, true)
+                            .orderBy(Process::getCreateTime, false));
 
             Map<String, Boolean> existMap = new ConcurrentHashMap<>();
 
             if (!processList.isEmpty()) {
                 List<String> idList = processList.stream().map(BaseEntity::getId).collect(Collectors.toList());
                 //查询发起人集合
-                List<ProcessStarter> processStarterList = processStarterService.lambdaQuery()
-                        .eq(ProcessStarter::getTenantId, TenantUtil.get())
-                        .in(ProcessStarter::getProcessId, idList).list();
+                List<ProcessStarter> processStarterList = processStarterService
+                        .list(QueryWrapper.create().eq(ProcessStarter::getTenantId, TenantUtil.get())
+                                .in(ProcessStarter::getProcessId, idList));
                 Map<String, List<ProcessStarter>> groupmap = processStarterList.stream().collect(Collectors.groupingBy(ProcessStarter::getProcessId));
 
 
-                List<CompletableFuture> completableFutureList=new ArrayList<>(processList.size());
+                List<CompletableFuture> completableFutureList = new ArrayList<>(processList.size());
                 for (Process process : processList) {
 
                     CompletableFuture<Boolean> future = CompletableFuture.supplyAsync(() -> {
@@ -418,24 +458,24 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                             return true;
                         } catch (Exception e) {
-                            log.error("ERROR",e);
-                            existMap.put(process.getId(),false);
+                            log.error("ERROR", e);
+                            existMap.put(process.getId(), false);
 
                             return false;
                         }
 
-                    },executor);
+                    }, executor);
                     completableFutureList.add(future);
 
                 }
-                CompletableFuture.allOf(ArrayUtil.toArray(completableFutureList,CompletableFuture.class)).join();
+                CompletableFuture.allOf(ArrayUtil.toArray(completableFutureList, CompletableFuture.class)).join();
 
             }
 
 
             processList.forEach(process -> {
 
-                log.debug("existMap:{}  process:{}",JsonUtil.toJSONString(existMap),JsonUtil.toJSONString(process));
+                log.debug("existMap:{}  process:{}", JsonUtil.toJSONString(existMap), JsonUtil.toJSONString(process));
 
                 if (!existMap.get(process.getId())) {
                     return;
@@ -464,15 +504,15 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Transactional
     @Override
     public R deleteProcessMain(String uniqueId) {
-        processMainService.lambdaUpdate()
-                .eq(ProcessMain::getUniqueId, uniqueId)
-                .eq(ProcessMain::getTenantId, TenantUtil.get())
-                .remove();
-        processService.lambdaUpdate().set(Process::getHidden, true)
+        processMainService
+
+                .remove(QueryWrapper.create().eq(ProcessMain::getUniqueId, uniqueId)
+                        .eq(ProcessMain::getTenantId, TenantUtil.get()));
+        processService.updateChain().set(Process::getHidden, true)
                 .eq(Process::getHidden, false)
                 .eq(Process::getUniqueId, uniqueId)
                 .eq(Process::getTenantId, TenantUtil.get())
-                .update(new Process());
+                .update();
         return R.success();
     }
 
@@ -511,33 +551,32 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     public R clear(String uniqueId) {
 
         String tenantId = TenantUtil.get();
-        List<Process> processList = processService.lambdaQuery()
-                .eq(Process::getUniqueId, uniqueId)
-                .eq(Process::getTenantId, tenantId)
-                .list();
+        List<Process> processList = processService
+
+                .list(QueryWrapper.create().eq(Process::getUniqueId, uniqueId)
+                        .eq(Process::getTenantId, tenantId));
         if (CollUtil.isEmpty(processList)) {
             return R.success();
         }
         List<String> flowIdList = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
 
         //判断是否是其他流程的子流程
-        List<ProcessSubProcess> processSubProcessList = processSubProcessService.lambdaQuery().in(ProcessSubProcess::getSubFlowId, flowIdList).list();
+        List<ProcessSubProcess> processSubProcessList = processSubProcessService.list(QueryWrapper.create().in(ProcessSubProcess::getSubFlowId, flowIdList));
         for (ProcessSubProcess processSubProcess : processSubProcessList) {
 
             String flowId = processSubProcess.getFlowId();
             Process byFlowId = processService.getByFlowId(flowId);
 
-            return R.fail(StrUtil.format("当前流程是流程【{}】的子流程，删除之后流程【{}】无法正常运行，请先修改",byFlowId.getName(),byFlowId.getName()));
+            return R.fail(StrUtil.format("当前流程是流程【{}】的子流程，删除之后流程【{}】无法正常运行，请先修改", byFlowId.getName(), byFlowId.getName()));
         }
 
         List<String> processIdList = processList.stream().map(Process::getId).collect(Collectors.toList());
 
 
-
         String userId = UserUtil.getCurrentUserId();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, tenantId);
         //删除报表
-       // DbUtil.dropTable(uniqueId);
+        // DbUtil.dropTable(uniqueId);
 
 
         //清理flowable
@@ -569,7 +608,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Override
     public R deleteProcessInstance(String processInstanceId) {
         String tenantId = TenantUtil.get();
-
 
 
         String userId = UserUtil.getCurrentUserId();
@@ -621,10 +659,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         Set<String> processInstanceIdSet = records.stream().map(TaskDto::getProcessInstanceId).collect(Collectors.toSet());
 
         //流程实例记录
-        List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.lambdaQuery()
-                .in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet)
-                .in(ProcessInstanceRecord::getTenantId, TenantUtil.get())
-                .list();
+        List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService
+
+                .list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet)
+                        .in(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
 
         //发起人
         Set<String> startUserIdSet =
@@ -637,10 +675,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
-        List<Process> processList = processService.lambdaQuery()
-                .in(Process::getFlowId, flowIdSet)
-                .eq(Process::getTenantId, TenantUtil.get())
-                .list();
+        List<Process> processList = processService
+
+                .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
+                        .eq(Process::getTenantId, TenantUtil.get()));
 
 
         for (TaskDto record : records) {
@@ -675,7 +713,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 //正则处理人
                 Set<String> taskAssign =
                         taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
-                if(CollUtil.isNotEmpty(taskAssign)){
+                if (CollUtil.isNotEmpty(taskAssign)) {
                     String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
                     UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
                     if (taskAssign.size() == 1) {
@@ -730,8 +768,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         Set<String> processInstanceIdSet = records.stream().map(TaskDto::getProcessInstanceId).collect(Collectors.toSet());
 
         //流程实例记录
-        List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.lambdaQuery().in(ProcessInstanceRecord::getProcessInstanceId,
-                processInstanceIdSet).list();
+        List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId,
+                processInstanceIdSet));
 
         //发起人
         Set<String> startUserIdSet =
@@ -744,7 +782,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
-        List<Process> processList = processService.lambdaQuery().in(Process::getFlowId, flowIdSet).list();
+        List<Process> processList = processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdSet));
 
         for (TaskDto record : records) {
 
@@ -777,8 +815,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         //正则处理人
                         Set<String> taskAssign =
                                 taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank
-                        ).collect(Collectors.toSet());
-                        if(CollUtil.isNotEmpty(taskAssign)){
+                                ).collect(Collectors.toSet());
+                        if (CollUtil.isNotEmpty(taskAssign)) {
                             String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
                             UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
                             if (taskAssign.size() == 1) {
@@ -830,28 +868,28 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             allFlowIdList.addAll(data);
         }
 
-        Page<ProcessInstanceRecord> instanceRecordPage = processInstanceRecordService.lambdaQuery()
-                .eq(ProcessInstanceRecord::getUserId, userId)
+        com.mybatisflex.core.paginate.Page<ProcessInstanceRecord> pageFlex = processInstanceRecordService.page(new com.mybatisflex.core.paginate.Page<>(pageDto.getPageNum(),
+                pageDto.getPageSize()), QueryWrapper.create().eq(ProcessInstanceRecord::getUserId, userId)
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
-                .in(CollUtil.isNotEmpty(allFlowIdList), ProcessInstanceRecord::getFlowId,
-                        allFlowIdList)
-                .in(CollUtil.isNotEmpty(pageDto.getStatusList()), ProcessInstanceRecord::getStatus,
-                        pageDto.getStatusList())
-                .orderByDesc(ProcessInstanceRecord::getCreateTime)
-                .page(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()));
+                .in(ProcessInstanceRecord::getFlowId,
+                        allFlowIdList, CollUtil.isNotEmpty(allFlowIdList))
+                .in(ProcessInstanceRecord::getStatus,
+                        pageDto.getStatusList(), CollUtil.isNotEmpty(pageDto.getStatusList()))
+                .orderBy(ProcessInstanceRecord::getCreateTime, false));
 
-        List<ProcessInstanceRecord> records = instanceRecordPage.getRecords();
+
+        List<ProcessInstanceRecord> records = pageFlex.getRecords();
         if (CollUtil.isEmpty(records)) {
-            return R.success(instanceRecordPage);
+            return R.success(new PageResultDto<>(pageFlex.getTotalRow(), records));
         }
 
 
         //流程配置
-        Set<String> flowIdSet = records.stream().map(w -> w.getFlowId()).collect(Collectors.toSet());
-        List<Process> processList = processService.lambdaQuery()
-                .in(Process::getFlowId, flowIdSet)
-                .eq(Process::getTenantId, TenantUtil.get())
-                .list();
+        Set<String> flowIdSet = records.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
+        List<Process> processList = processService
+
+                .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
+                        .eq(Process::getTenantId, TenantUtil.get()));
 
         List<ProcessInstanceRecordVO> processInstanceRecordVOList = BeanUtil.copyToList(records, ProcessInstanceRecordVO.class);
 
@@ -899,7 +937,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     //正则处理人
                     Set<String> taskAssign =
                             taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
-                    if(CollUtil.isNotEmpty(taskAssign)){
+                    if (CollUtil.isNotEmpty(taskAssign)) {
                         String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
 
                         UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
@@ -919,11 +957,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             }
 
         }
-        Page page = BeanUtil.copyProperties(instanceRecordPage, Page.class);
-        page.setRecords(processInstanceRecordVOList);
 
 
-        return R.success(page);
+        return R.success(new PageResultDto<>(pageFlex.getTotalRow(), processInstanceRecordVOList));
     }
 
     /**
@@ -938,40 +974,40 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         String userId = UserUtil.getCurrentUserId();
 
-        Page<ProcessInstanceCopy> page = processCopyService.lambdaQuery()
-                .eq(ProcessInstanceCopy::getUserId, userId)
-                .eq(ProcessInstanceCopy::getTenantId, TenantUtil.get())
-                .in(CollUtil.isNotEmpty(pageDto.getFlowIdList()), ProcessInstanceCopy::getFlowId,
-                        pageDto.getFlowIdList())
-                .orderByDesc(ProcessInstanceCopy::getNodeTime)
-                .page(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()));
+        com.mybatisflex.core.paginate.Page<ProcessInstanceCopy> pageFlex = processCopyService.page(new com.mybatisflex.core.paginate.Page<>(pageDto.getPageNum(), pageDto.getPageSize()),
+                QueryWrapper.create().eq(ProcessInstanceCopy::getUserId, userId)
+                        .eq(ProcessInstanceCopy::getTenantId, TenantUtil.get())
+                        .in(ProcessInstanceCopy::getFlowId,
+                                pageDto.getFlowIdList(), CollUtil.isNotEmpty(pageDto.getFlowIdList()))
+                        .orderBy(ProcessInstanceCopy::getNodeTime, false));
 
-        List<ProcessInstanceCopy> records = page.getRecords();
+
+        List<ProcessInstanceCopy> records = pageFlex.getRecords();
 
         List<ProcessInstanceCopyVo> processCopyVoList = BeanUtil.copyToList(records, ProcessInstanceCopyVo.class);
 
         if (CollUtil.isNotEmpty(records)) {
 
             //发起人
-            Set<String> startUserIdSet = records.stream().map(w -> w.getStartUserId()).collect(Collectors.toSet());
+            Set<String> startUserIdSet = records.stream().map(ProcessInstanceCopy::getStartUserId).collect(Collectors.toSet());
 
             List<UserDto> startUserList = new ArrayList<>();
             Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
             startUserList.addAll(stringUserDtoMap.values());
-            Set<String> processInstanceIdSet = records.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.toSet());
+            Set<String> processInstanceIdSet = records.stream().map(ProcessInstanceCopy::getProcessInstanceId).collect(Collectors.toSet());
 
             //流程实例记录
-            List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.lambdaQuery()
-                    .in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet)
-                    .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
-                    .list();
+            List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService
+
+                    .list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet)
+                            .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
 
             //流程配置
             Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
-            List<Process> processList = processService.lambdaQuery()
-                    .in(Process::getFlowId, flowIdSet)
-                    .eq(Process::getTenantId, TenantUtil.get())
-                    .list();
+            List<Process> processList = processService
+
+                    .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
+                            .eq(Process::getTenantId, TenantUtil.get()));
 
 
             for (ProcessInstanceCopyVo record : processCopyVoList) {
@@ -1007,7 +1043,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         //正则处理人
                         Set<String> taskAssign =
                                 taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
-                        if(CollUtil.isNotEmpty(taskAssign)) {
+                        if (CollUtil.isNotEmpty(taskAssign)) {
                             String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
                             UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
                             if (taskAssign.size() == 1) {
@@ -1025,11 +1061,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             }
         }
 
-        Page p = BeanUtil.copyProperties(page, Page.class);
 
-        p.setRecords(processCopyVoList);
-
-        return R.success(p);
+        return R.success(new PageResultDto<>(pageFlex.getTotalRow(), processCopyVoList));
     }
 
     /**
@@ -1049,8 +1082,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         if (StrUtil.isNotBlank(nodeId)) {
             Node node = processNodeDataService.getNode(flowId, nodeId).getData();
-            SuperUserRootNode superUserRootNode= (SuperUserRootNode) node;
-            Map<String, String> map =superUserRootNode.getFormPerms();
+            SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
+            Map<String, String> map = superUserRootNode.getFormPerms();
             formPermMap.putAll(map);
         } else {
             for (FormItemVO formItemVO : formItemVOList) {
@@ -1063,7 +1096,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         for (FormItemVO formItemVO : formItemVOList) {
             FormStrategyFactory.getStrategy(formItemVO.getType()).buildTaskListFormShow(formItemVO,
-                    JsonUtil.toJSONString(paramMap.get(formItemVO.getId())),formValueShowList, formPermMap);
+                    JsonUtil.toJSONString(paramMap.get(formItemVO.getId())), formValueShowList, formPermMap);
         }
 
         List<Dict> list = formValueShowList.size() > 3 ? (formValueShowList.subList(0, 3)) : formValueShowList;

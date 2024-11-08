@@ -1,6 +1,6 @@
 package cc.flyflow.biz.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskParamDto;

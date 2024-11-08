@@ -1,7 +1,7 @@
 package cc.flyflow.biz.local.service;
 
 import cc.flyflow.biz.entity.Label;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 
 /**
  * <p>

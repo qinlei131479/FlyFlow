@@ -4,7 +4,8 @@ import cc.flyflow.biz.entity.ProcessSubProcess;
 import cc.flyflow.biz.mapper.ProcessSubProcessMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessSubProcessService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,9 +34,9 @@ public class ProcessSubProcessServiceImpl extends ServiceImpl<ProcessSubProcessM
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
 
-        this.lambdaUpdate()
-                .in(ProcessSubProcess::getFlowId, flowIdList)
-                .eq(ProcessSubProcess::getTenantId, tenantId)
-                .remove();
+        this
+
+                .remove(QueryWrapper.create()   .in(ProcessSubProcess::getFlowId, flowIdList)
+                        .eq(ProcessSubProcess::getTenantId, tenantId));
     }
 }

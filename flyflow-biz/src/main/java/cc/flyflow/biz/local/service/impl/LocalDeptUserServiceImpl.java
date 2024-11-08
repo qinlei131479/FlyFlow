@@ -1,19 +1,18 @@
 package cc.flyflow.biz.local.service.impl;
 
-import cc.flyflow.biz.entity.Dept;
+import cc.flyflow.biz.convert.DeptConvert;
 import cc.flyflow.biz.entity.DeptUser;
 import cc.flyflow.biz.local.mapper.DeptUserMapper;
 import cc.flyflow.biz.local.service.ILocalDeptUserService;
 import cc.flyflow.biz.service.ITenantClearService;
-import cc.flyflow.common.dto.third.DeptDto;
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import com.github.yulichang.base.MPJBaseServiceImpl;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,15 +23,12 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class LocalDeptUserServiceImpl extends MPJBaseServiceImpl<DeptUserMapper, DeptUser> implements ILocalDeptUserService, ITenantClearService {
+public class LocalDeptUserServiceImpl extends ServiceImpl<DeptUserMapper, DeptUser> implements ILocalDeptUserService,
+        ITenantClearService<DeptUser> {
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
+    @Resource
+    private DeptConvert deptConvert;
+
     /**
      * 查询所有的用户id
      *
@@ -41,7 +37,8 @@ public class LocalDeptUserServiceImpl extends MPJBaseServiceImpl<DeptUserMapper,
      */
     @Override
     public List<String> queryUserIdList(String deptId) {
-        return this.lambdaQuery().eq(DeptUser::getDeptId, deptId).list().stream().map(DeptUser::getUserId).collect(Collectors.toList());
+        List<DeptUser> list = this.list(QueryWrapper.create().eq(DeptUser::getDeptId, deptId));
+        return list.stream().map(DeptUser::getUserId).collect(Collectors.toList());
     }
 
     /**
@@ -53,10 +50,11 @@ public class LocalDeptUserServiceImpl extends MPJBaseServiceImpl<DeptUserMapper,
      */
     @Override
     public List<String> queryDeptIdList(String userId, String tenantId) {
-        return this.lambdaQuery()
+        List<DeptUser> list = this.list(QueryWrapper.create()
                 .eq(DeptUser::getUserId, userId)
-                .eq(StrUtil.isNotBlank(tenantId), DeptUser::getTenantId, tenantId)
-                .list().stream().map(DeptUser::getDeptId).collect(Collectors.toList());
+                .eq(DeptUser::getTenantId, tenantId,StrUtil.isNotBlank(tenantId)));
+
+        return list.stream().map(DeptUser::getDeptId).collect(Collectors.toList());
 
     }
 
@@ -71,7 +69,7 @@ public class LocalDeptUserServiceImpl extends MPJBaseServiceImpl<DeptUserMapper,
         if (CollUtil.isEmpty(userIdList)) {
             return new HashMap<>();
         }
-        List<DeptUser> list = this.lambdaQuery().in(DeptUser::getUserId, userIdList).list();
+        List<DeptUser> list = this.list(QueryWrapper.create().in(DeptUser::getUserId, userIdList));
 
         Map<String, List<DeptUser>> collect = list.stream().collect(Collectors.groupingBy(DeptUser::getUserId));
 
@@ -86,22 +84,6 @@ public class LocalDeptUserServiceImpl extends MPJBaseServiceImpl<DeptUserMapper,
 
     }
 
-    /**
-     * 查询部门集合
-     *
-     * @param userId
-     * @return
-     */
-    @Override
-    public List<DeptDto> queryDeptList(String userId) {
 
-        MPJLambdaWrapper<DeptUser> lambdaQueryWrapper = new MPJLambdaWrapper<DeptUser>()
-                .selectAll(Dept.class)
-                .leftJoin(Dept.class, Dept::getId, DeptUser::getDeptId)
-                .eq(DeptUser::getUserId, userId);
-        List<Dept> deptList = this.selectJoinList(Dept.class, lambdaQueryWrapper);
-        List<DeptDto> deptDtoList = BeanUtil.copyToList(deptList, DeptDto.class);
 
-        return deptDtoList;
-    }
 }

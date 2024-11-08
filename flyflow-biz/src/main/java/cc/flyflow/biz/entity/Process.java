@@ -1,7 +1,6 @@
 package cc.flyflow.biz.entity;
 
 import cc.flyflow.common.constants.ValidGroup;
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -32,7 +31,7 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "表单ID")
-    @TableField("`flow_id`")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
@@ -40,8 +39,8 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "表单名称", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {cc.flyflow.common.constants.ValidGroup.Crud.Create.class},message = "表单名称不能为空")
-    @TableField("`name`")
+    @NotBlank(groups = {cc.flyflow.common.constants.ValidGroup.Crud.Create.class},message = "表单名称不能为空_col")
+    @com.mybatisflex.annotation.Column("name_col")
     private String name;
 
     /**
@@ -49,8 +48,8 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "图标配置", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "表单头像不能为空")
-    @TableField("`logo`")
+    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "表单头像不能为空_col")
+    @com.mybatisflex.annotation.Column("logo_col")
     private String logo;
 
     /**
@@ -58,8 +57,8 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "设置项", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "设置不能为空")
-    @TableField("`settings`")
+    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "设置不能为空_col")
+    @com.mybatisflex.annotation.Column("settings_col")
     private String settings;
 
     /**
@@ -67,8 +66,8 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "分组ID", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(groups = {ValidGroup.Crud.Create.class},message = "请设置分组")
-    @TableField("`group_id`")
+    @NotNull(groups = {ValidGroup.Crud.Create.class},message = "请设置分组_col")
+    @com.mybatisflex.annotation.Column("group_id_col")
     private String groupId;
 
     /**
@@ -76,14 +75,14 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "表单设置内容", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "请设置表单")
-    @TableField("`form_items`")
+    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "请设置表单_col")
+    @com.mybatisflex.annotation.Column("form_items_col")
     private String formItems;
     /**
      * pc表单内容
      */
     @Schema(description = "pc表单内容")
-    @TableField("`form_items_pc`")
+    @com.mybatisflex.annotation.Column("form_items_pc_col")
     private String formItemsPc;
 
     /**
@@ -91,8 +90,8 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "流程设置内容", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "请设置流程")
-    @TableField("`process`")
+    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "请设置流程_col")
+    @com.mybatisflex.annotation.Column("process_col")
     private String process;
 
     /**
@@ -100,12 +99,12 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "备注")
-    @TableField("`remark`")
+    @com.mybatisflex.annotation.Column("remark_col")
     private String remark;
 
 
     @Schema(hidden = true)
-    @TableField("`sort`")
+    @com.mybatisflex.annotation.Column("sort_col")
     private Integer sort;
 
     /**
@@ -113,7 +112,7 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "0 正常 1=隐藏")
-    @TableField("`is_hidden`")
+    @com.mybatisflex.annotation.Column("is_hidden_col")
     private Boolean hidden;
 
 
@@ -123,7 +122,7 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "0 正常 1=停用")
-    @TableField("`is_stop`")
+    @com.mybatisflex.annotation.Column("is_stop_col")
     private Boolean stop;
 
     /**
@@ -131,7 +130,7 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "流程管理员")
-    @TableField("`admin_id`")
+    @com.mybatisflex.annotation.Column("admin_id_col")
     private String adminId;
 
 
@@ -140,8 +139,8 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "管理员", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "管理员不能为空")
-    @TableField("`admin`")
+    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "管理员不能为空_col")
+    @com.mybatisflex.annotation.Column("admin_col")
     private String admin;
 
     /**
@@ -149,16 +148,16 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "范围描述显示")
-    @TableField("`range_show`")
+    @com.mybatisflex.annotation.Column("range_show_col")
     private String rangeShow;
 
     /**
      * 唯一性id
      */
 
-    @Schema(description = "唯一性id")
-    @TableField("`unique_id`")
-    @NotBlank(groups = {cc.flyflow.common.constants.ValidGroup.Crud.Create.class},message = "流程id不能为空")
+    @Schema(description = "唯一性id", requiredMode = Schema.RequiredMode.REQUIRED)
+    @com.mybatisflex.annotation.Column("unique_id_col")
+    @NotBlank(groups = {cc.flyflow.common.constants.ValidGroup.Crud.Create.class},message = "流程id不能为空_col")
     private String uniqueId;
 
 
@@ -167,7 +166,7 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "版本")
-    @TableField("`version`")
+    @com.mybatisflex.annotation.Column("version_col")
     private Integer version;
 
 

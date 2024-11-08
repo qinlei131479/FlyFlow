@@ -24,6 +24,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -67,10 +68,10 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     public R syncAllData() {
         //同步部门信息
 
-        localDeptService.lambdaUpdate().remove();
-        deptLeaderService.lambdaUpdate().remove();
-        localUserService.lambdaUpdate().remove();
-        localDeptUserService.lambdaUpdate().remove();
+        localDeptService.remove(QueryWrapper.create());
+        deptLeaderService.remove(QueryWrapper.create());
+        localUserService.remove(QueryWrapper.create());
+        localDeptUserService.remove(QueryWrapper.create());
 
 
 
@@ -129,7 +130,7 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
                     localDeptUserService.save(entity);
                 }
 
-                User one = localUserService.lambdaQuery().eq(User::getId, id).one();
+                User one = localUserService.getOne(QueryWrapper.create().eq(User::getId, id));
                 if (one != null) {
                     continue;
                 }
@@ -310,7 +311,7 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
     @Override
     public R createDept(String s, String s1, String s2) {
-        Long count = localDeptService.lambdaQuery().eq(Dept::getId, s).count();
+        Long count = localDeptService.count(QueryWrapper.create().eq(Dept::getId, s));
         if (count > 0) {
             return R.success();
         }
@@ -331,25 +332,25 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
     @Override
     public R deleteDept(String deptId) {
-        localDeptService.lambdaUpdate().eq(Dept::getId,
-                deptId).remove();
+        localDeptService.remove(QueryWrapper.create().eq(Dept::getId,
+                deptId));
 
-        localDeptUserService.lambdaUpdate().eq(DeptUser::getDeptId, deptId).remove();
-        deptLeaderService.lambdaUpdate().eq(DeptLeader::getDeptId, deptId).remove();
+        localDeptUserService.remove(QueryWrapper.create().eq(DeptUser::getDeptId, deptId));
+        deptLeaderService.remove(QueryWrapper.create().eq(DeptLeader::getDeptId, deptId));
         return R.success();
     }
 
     @Override
     public R modifyDept(String deptId, List<String> list, String name, String parentid) {
 
-        Dept dept = localDeptService.lambdaQuery().eq(Dept::getId, deptId).one();
+        Dept dept = localDeptService.getOne(QueryWrapper.create().eq(Dept::getId, deptId));
         dept.setName(name);
         dept.setId(deptId);
         dept.setStatus(StatusEnum.ENABLE.getValue());
         dept.setParentId(parentid);
         localDeptService.updateById(dept);
 
-        deptLeaderService.lambdaUpdate().eq(DeptLeader::getDeptId, deptId).remove();
+        deptLeaderService.remove(QueryWrapper.create().eq(DeptLeader::getDeptId, deptId));
 
         if (CollUtil.isNotEmpty(list)) {
             for (String s : list) {
@@ -388,15 +389,15 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     @Override
     public R modifyRole(String s, String s1) {
 
-        localRoleService.lambdaUpdate().set(Role::getName, s1).eq(Role::getKey, s).update(new Role());
+        localRoleService.updateChain().set(Role::getName, s1).eq(Role::getKey, s).update( );
 
         return R.success();
     }
 
     @Override
     public R deleteRole(String s) {
-        localRoleService.lambdaUpdate().eq(Role::getKey, s).remove();
-        localUserRoleService.lambdaUpdate().eq(UserRole::getRoleId, s).remove();
+        localRoleService.remove(QueryWrapper.create().eq(Role::getKey, s));
+        localUserRoleService.remove(QueryWrapper.create().eq(UserRole::getRoleId, s));
 
 
         return R.success();
@@ -407,8 +408,8 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
         {
             //删除
-            localUserService.lambdaUpdate().eq(User::getId, userId).remove();
-            localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
+            localUserService.remove(QueryWrapper.create().eq(User::getId, userId));
+            localDeptUserService.remove(QueryWrapper.create().eq(DeptUser::getUserId, userId));
 
         }
 
@@ -450,11 +451,11 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
     @Override
     public R deleteUser(String userId) {
-        localUserService.lambdaUpdate().eq(User::getId, userId).set(User::getStatus,
-                StatusEnum.DISABLE.getValue()).update(new User());
+        localUserService.updateChain().eq(User::getId, userId).set(User::getStatus,
+                StatusEnum.DISABLE.getValue()).update();
 //        localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
-        deptLeaderService.lambdaUpdate().eq(DeptLeader::getUserId, userId).remove();
-        localUserRoleService.lambdaUpdate().eq(UserRole::getUserId, userId).remove();
+        deptLeaderService.remove(QueryWrapper.create().eq(DeptLeader::getUserId, userId));
+        localUserRoleService.remove(QueryWrapper.create().eq(UserRole::getUserId, userId));
 //        locfe.lambdaUpdate().eq(UserFieldData::getUserId, userId).remove();
 
         return R.success();
@@ -476,24 +477,24 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
         List<String> deptIdList = userDto.getDeptIdList();
 
-        localUserService.lambdaUpdate()
+        localUserService.updateChain()
                 .set(User::getName, userDto.getName())
                 .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
                 .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
 // TODO  不同步手机号               .set(User::getPhone, userDto.getPhone())
                 .set(User::getParentId, managerUserId)
                 .eq(User::getId, userId)
-                .update(new User());
+                .update( );
 
         //处理部门
-        localDeptUserService.lambdaUpdate()
-                .eq(DeptUser::getUserId, userId)
-                .eq(DeptUser::getTenantId, corpId)
-                .remove();
-        deptLeaderService.lambdaUpdate()
-                .eq(DeptLeader::getUserId, userId)
-                .eq(DeptLeader::getTenantId, corpId)
-                .remove();
+        localDeptUserService
+
+                .remove(QueryWrapper.create()  .eq(DeptUser::getUserId, userId)
+                        .eq(DeptUser::getTenantId, corpId));
+        deptLeaderService
+
+                .remove(QueryWrapper.create()   .eq(DeptLeader::getUserId, userId)
+                        .eq(DeptLeader::getTenantId, corpId));
 
 
         if (CollUtil.isNotEmpty(deptIdList)) {
@@ -545,7 +546,7 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     @Override
     public R changeUserDept(String userId, List<String> list) {
 
-        localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
+        localDeptUserService.remove(QueryWrapper.create().eq(DeptUser::getUserId, userId));
 
 
         //保存部门用户

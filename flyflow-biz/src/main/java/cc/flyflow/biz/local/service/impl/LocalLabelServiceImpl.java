@@ -4,7 +4,7 @@ import cc.flyflow.biz.entity.Label;
 import cc.flyflow.biz.local.mapper.LabelMapper;
 import cc.flyflow.biz.local.service.ILocalLabelService;
 import cc.flyflow.biz.service.ITenantClearService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**
@@ -16,14 +16,8 @@ import org.springframework.stereotype.Service;
  * @since 2023-06-08
  */
 @Service
-public class LocalLabelServiceImpl extends ServiceImpl<LabelMapper, Label> implements ILocalLabelService , ITenantClearService {
+public class LocalLabelServiceImpl extends ServiceImpl<LabelMapper, Label> implements ILocalLabelService ,
+        ITenantClearService<Label> {
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
 
 }

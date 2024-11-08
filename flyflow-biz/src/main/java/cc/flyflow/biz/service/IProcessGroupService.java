@@ -1,7 +1,7 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.ProcessGroup;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 import cc.flyflow.common.dto.R;
 
 import java.util.List;

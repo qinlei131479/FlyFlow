@@ -2,7 +2,7 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.common.dto.R;
-import com.github.yulichang.base.MPJBaseService;
+import com.mybatisflex.core.service.IService;
 
 import java.util.List;
 
@@ -14,7 +14,7 @@ import java.util.List;
  * @author Vincent
  * @since 2023-06-10
  */
-public interface IRoleMenuService extends MPJBaseService<RoleMenu> {
+public interface IRoleMenuService extends IService<RoleMenu> {
     /**
      * 获取角色的菜单ID集合
      *

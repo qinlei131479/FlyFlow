@@ -1,6 +1,5 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,7 +23,7 @@ public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
      */
 
     @Schema(description = "流程id")
-    @TableField("`flow_id`")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
@@ -32,7 +31,7 @@ public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
      */
 
     @Schema(description = "表单名称")
-    @TableField("`form_name`")
+    @com.mybatisflex.annotation.Column("form_name_col")
     private String formName;
 
 
@@ -41,7 +40,7 @@ public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
      */
 
     @Schema(description = "表单id")
-    @TableField("`form_id`")
+    @com.mybatisflex.annotation.Column("form_id_col")
     private String formId;
 
 
@@ -50,7 +49,7 @@ public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
      */
 
     @Schema(description = "表单类型")
-    @TableField("`form_type`")
+    @com.mybatisflex.annotation.Column("form_type_col")
     private String formType;
 
     /**
@@ -58,14 +57,14 @@ public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
      */
 
     @Schema(description = "流程实例id")
-    @TableField("`process_instance_id`")
+    @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
     /**
      * 用户id
      */
 
     @Schema(description = "用户id")
-    @TableField("`user_id`")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
     /**
@@ -73,7 +72,7 @@ public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
      */
 
     @Schema(description = "旧值")
-    @TableField("`old_value`")
+    @com.mybatisflex.annotation.Column("old_value_col")
     private String oldValue;
 
     /**
@@ -81,7 +80,7 @@ public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
      */
 
     @Schema(description = "新值")
-    @TableField("`new_value`")
+    @com.mybatisflex.annotation.Column("new_value_col")
     private String newValue;
 
 

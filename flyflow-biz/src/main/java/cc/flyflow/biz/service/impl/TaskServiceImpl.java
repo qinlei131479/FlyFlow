@@ -30,6 +30,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.DefaultTypedTuple;
@@ -93,7 +94,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R submitComment(TaskParamDto taskParamDto) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, taskParamDto.getProcessInstanceId()).one();
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId( taskParamDto.getProcessInstanceId());
         String process = processInstanceRecord.getProcess();
         Node node = JsonUtil.parseObject(process, Node.class);
         //找到根路径的最后一个没有执行的节点
@@ -344,7 +345,8 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail("任务已结束，不能签署合同");
         }
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId()).one();
+        ProcessInstanceRecord processInstanceRecord =
+                processInstanceRecordService.getByProcessInstanceId( taskResultDto.getProcessInstanceId());
         Node rootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
         String nodeId = taskResultDto.getNodeId();
 
@@ -520,10 +522,10 @@ public class TaskServiceImpl implements ITaskService {
         String taskId = taskParamDto.getTaskId();
 
         {
-            ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processNodeRecordAssignUserService.lambdaQuery()
-                    .eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
-                    .eq(ProcessInstanceAssignUserRecord::getUserId, UserUtil.getCurrentUserId())
-                    .orderByDesc(ProcessInstanceAssignUserRecord::getCreateTime).list().get(0);
+            ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processNodeRecordAssignUserService
+                  .getOne(QueryWrapper.create()  .eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
+                          .eq(ProcessInstanceAssignUserRecord::getUserId, UserUtil.getCurrentUserId())
+                          .orderBy(ProcessInstanceAssignUserRecord::getCreateTime,false));
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
                     processInstanceAssignUserRecord.getProcessInstanceId(), null,
@@ -595,10 +597,10 @@ public class TaskServiceImpl implements ITaskService {
 
 
         {
-            ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processNodeRecordAssignUserService.lambdaQuery()
-                    .eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
-                    .eq(ProcessInstanceAssignUserRecord::getUserId, UserUtil.getCurrentUserId())
-                    .orderByDesc(ProcessInstanceAssignUserRecord::getCreateTime).list().get(0);
+            ProcessInstanceAssignUserRecord processInstanceAssignUserRecord =
+                    processNodeRecordAssignUserService.getOne(QueryWrapper.create()  .eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
+                            .eq(ProcessInstanceAssignUserRecord::getUserId, UserUtil.getCurrentUserId())
+                            .orderBy(ProcessInstanceAssignUserRecord::getCreateTime,false));
 
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
@@ -705,26 +707,22 @@ public class TaskServiceImpl implements ITaskService {
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
         //判断流程是否进行中
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
-                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getValue())
-                .one();
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create()  .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getValue()));
         if (processInstanceRecord == null) {
             return R.fail("流程已结束，不能撤回了");
         }
 
 
         //找到任务列表 这里有多个 是因为可能存在转办 委派 这样是同一个执行id 只是不同的人而已
-        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordService.lambdaQuery().eq(ProcessInstanceAssignUserRecord::getExecutionId,
-                        executionId)
-                .list().get(0);
+        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord =
+                processInstanceAssignUserRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getExecutionId,
+                        executionId));
 
 
         //已经完成的节点--用户已办任务节点
-        ProcessInstanceNodeRecord processInstanceNodeRecord = processInstanceNodeRecordService.lambdaQuery()
-                .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceNodeRecord::getExecutionId, processInstanceAssignUserRecord.getParentExecutionId())
-                .one();
+        ProcessInstanceNodeRecord processInstanceNodeRecord = processInstanceNodeRecordService.getOne(QueryWrapper.create()   .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceNodeRecord::getExecutionId, processInstanceAssignUserRecord.getParentExecutionId()));
         //如果节点还是在进行中 则应该是从当前节点把任务撤销 不是撤回节点
         if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
@@ -765,10 +763,10 @@ public class TaskServiceImpl implements ITaskService {
         List<String> executionIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toList());
 
         //根据节点的执行id 找到任务的执行id
-        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processInstanceAssignUserRecordService.lambdaQuery()
-                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdList)
-                .list();
+        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processInstanceAssignUserRecordService
+
+                .list(QueryWrapper.create() .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                        .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdList));
         List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
 
         List<String> nodeIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).collect(Collectors.toList());

@@ -25,6 +25,7 @@ import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -248,8 +249,9 @@ public class NodeFormatUtil {
             if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
                 IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
                 //查询当前节点的子流程
-                List<ProcessInstanceRecord> subProcessList = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getParentProcessNodeExecutionId,
-                        node.getExecutionId()).list();
+                List<ProcessInstanceRecord> subProcessList = processInstanceRecordService
+                        .list(QueryWrapper.create().eq(ProcessInstanceRecord::getParentProcessNodeExecutionId,
+                                node.getExecutionId()));
 
                 for (ProcessInstanceRecord processInstanceRecord : subProcessList) {
 

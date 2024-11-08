@@ -10,29 +10,31 @@
     WITH RECURSIVE r_t AS (
       SELECT
         s1.id,
-        s1.parent_id,
-        s1.`name`,
-        s1.`status`,
-        s1.`sort`,s1.tenant_id
+        s1.parent_id_col ,
+        s1.name_col  ,
+        s1.status_col  ,
+        s1.sort_col  ,s1.tenant_id
       FROM
         ${tablePrefix}dept s1
       WHERE
-        s1.id = #{deptId} and s1.del_flag = 0 UNION ALL
+        s1.id = #{deptId} and s1.del_flag = 0 and s1.tenant_id=#{tenantId} UNION ALL
       SELECT
         s2.id,
-        s2.parent_id,
-        s2.`name`,
-        s2.`status`,
-        s2.`sort`,s2.tenant_id
+        s2.parent_id_col ,
+        s2.name_col  ,
+        s2.status_col ,
+        s2.sort_col  ,s2.tenant_id
       FROM
         ${tablePrefix}dept s2
-          INNER JOIN r_t b ON b.parent_id = s2.id where   s2.del_flag = 0
+          INNER JOIN r_t b ON b.parent_id_col = s2.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
     ) SELECT
-            a.id,a.parent_id,a.name,a.status,a.sort,a.tenant_id,group_concat( dl.user_id SEPARATOR ',' ) as leaderIdStr
+            a.id,a.parent_id_col as parentId,a.name_col as name,a.status_col as
+            status,a.sort_col as sort,a.tenant_id,group_concat( dl.user_id_col SEPARATOR ',' ) as
+            leaderIdStr
     FROM
       r_t a
-        LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id=a.id and dl.del_flag=0
-    GROUP BY a.id,a.parent_id,a.name,a.status,a.sort,a.tenant_id
+        LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+    GROUP BY a.id,a.parent_id_col,a.name_col,a.status_col,a.sort_col,a.tenant_id
 
   </select>
 
@@ -41,15 +43,15 @@
     WITH RECURSIVE r_t AS (
       SELECT
         s1.id,
-        s1.parent_id,
-        s1.`name`,
-        s1.`status`,
-        s1.`sort`,
+        s1.parent_id_col,
+        s1.name_col,
+        s1.status_col,
+        s1.sort_col,
         s1.tenant_id, 1 AS level
       FROM
         ${tablePrefix}dept s1
       <where>
-        s1.del_flag = 0
+        s1.del_flag = 0 and s1.tenant_id=#{tenantId}
         <if test="deptId!=null">
           and  s1.id = #{deptId}
         </if>
@@ -65,23 +67,23 @@
     UNION ALL
       SELECT
         s2.id,
-        s2.parent_id,
-        s2.`name`,
-        s2.`status`,
-        s2.`sort`,
+        s2.parent_id_col,
+        s2.name_col,
+        s2.status_col,
+        s2.sort_col,
         s2.tenant_id, b.level + 1 AS level
       FROM
       ${tablePrefix}dept s2
-          INNER JOIN r_t b ON s2.parent_id = b.id where   s2.del_flag = 0
+          INNER JOIN r_t b ON s2.parent_id_col = b.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
     ) SELECT
     a.id,
-    a.parent_id,
-    a.`name`,
-    a.`status`,
-    a.`sort`,
-    a.tenant_id,group_concat( dl.user_id SEPARATOR ',' ) as leaderIdStr
+    a.parent_id_col as parentId,
+    a.name_col as name,
+    a.status_col as status,
+    a.sort_col as sort,
+    a.tenant_id,group_concat( dl.user_id_col SEPARATOR ',' ) as leaderIdStr
     FROM
-      r_t a  LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id=a.id and dl.del_flag=0
+      r_t a  LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
    <where>
 
     <if test="level!=null">
@@ -94,37 +96,37 @@
     </if>
     </where>
     GROUP BY 	a.id,
-    a.parent_id,
-    a.`name`,
-    a.`status`,
-    a.`sort`,
+    a.parent_id_col,
+    a.name_col,
+    a.status_col,
+    a.sort_col,
     a.tenant_id
   </select>
 <select id="list" resultType="cc.flyflow.biz.vo.DeptVO">
   SELECT
     a.id,
-    a.parent_id,
-    a.`name`,
-    a.`status`,
-    a.`sort`,
-    a.tenant_id,
-    group_concat( dl.user_id SEPARATOR ',' ) AS leaderIdStr
+    a.parent_id_col as parentId,
+    a.name_col as name,
+    a.status_col as status,
+    a.sort_col as sort,
+    a.tenant_id as tenantId,
+    group_concat( dl.user_id_col SEPARATOR ',' ) AS leaderIdStr
   FROM
-    dept a
-      LEFT JOIN  dept_leader dl ON dl.dept_id = a.id
+    flyflow_dept a
+      LEFT JOIN  flyflow_dept_leader dl ON dl.dept_id_col = a.id
       AND dl.del_flag =0
   <where>
-      a.del_flag = 0
+      a.del_flag = 0 and a.tenant_id=#{tenantId}
                                               <if test="parentDeptId!=null  and parentDeptId!=''">
-                                                and a.parent_id=#{parentDeptId}
+                                                and a.parent_id_col=#{parentDeptId}
 
                                               </if>
   </where>
   GROUP BY 	a.id,
-              a.parent_id,
-              a.`name`,
-              a.`status`,
-              a.`sort`,
+              a.parent_id_col,
+              a.name_col,
+              a.status_col,
+              a.sort_col,
               a.tenant_id
   </select>
 

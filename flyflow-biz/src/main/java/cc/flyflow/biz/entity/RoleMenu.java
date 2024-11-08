@@ -1,6 +1,7 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Table;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,21 +14,25 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "<p> 角色和菜单关联表 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table("role_menu")
 public class RoleMenu  extends BaseEntity {
 
     /**
      * 角色ID
      */
-    @TableField("`role_id`")
+    @Schema(description = "角色ID")
+    @com.mybatisflex.annotation.Column("role_id_col")
     private String roleId;
 
     /**
      * 菜单ID
      */
-    @TableField("`menu_id`")
+    @Schema(description = "菜单ID")
+    @com.mybatisflex.annotation.Column("menu_id_col")
     private String menuId;
 
 }

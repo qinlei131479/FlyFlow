@@ -15,10 +15,10 @@ import cc.flyflow.common.dto.R;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.github.yulichang.base.MPJBaseServiceImpl;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +26,11 @@ import javax.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.biz.entity.table.MenuTableDef.MENU;
+import static cc.flyflow.biz.entity.table.RoleMenuTableDef.ROLE_MENU;
 
 /**
  * <p>
@@ -37,35 +41,9 @@ import java.util.stream.Collectors;
  * @since 2023-06-10
  */
 @Service
-public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implements IMenuService, ITenantClearService {
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
-    @PostConstruct
-    public void init() {
-
-//        IMenuTemplateService service = SpringUtil.getBean(IMenuTemplateService.class);
-//        List<MenuTemplate> list = service.lambdaQuery().list();
-//        for (MenuTemplate menuTemplate : list) {
-//            Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
-//            menu.setTenantId("1");
-//            this.save(menu);
-//
-//            RoleMenu entity = new RoleMenu();
-//            entity.setRoleId("ADMIN");
-//            entity.setMenuId(menu.getId());
-//            entity.setTenantId("1");
-//
-//
-//            roleMenuService.save(entity);
-//        }
+public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IMenuService, ITenantClearService<Menu> {
 
 
-    }
 
     /**
      * 路由列表
@@ -75,26 +53,14 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
     @Override
     public R routes() {
 
-        MPJLambdaWrapper<Menu> lambdaQueryWrapper=new MPJLambdaWrapper<Menu>()
-                .select(
-                        Menu::getId,
-                        Menu::getUniqueId,
-                        Menu::getName,
-                        Menu::getParentId,
-                        Menu::getPath,
-                        Menu::getComponent,
-                        Menu::getIcon,
-                        Menu::getVisible,
-                        Menu::getRedirect,
-                        Menu::getType
-                        )
-                .select(RoleMenu::getRoleId)
-                .innerJoin(RoleMenu.class,RoleMenu::getMenuId,Menu::getUniqueId)
-                .ne(Menu::getType, MenuTypeEnum.BUTTON.getValue())
-                .orderByAsc(Menu::getSort)
-                ;
 
-        List<RouteBO> tempMenuList = this.selectJoinList(RouteBO.class,lambdaQueryWrapper);
+        QueryWrapper queryWrapper = QueryWrapper.create().select(MENU.ID, MENU.UNIQUE_ID, MENU.NAME, MENU.PARENT_ID, MENU.PATH, MENU.COMPONENT,
+                        MENU.ICON, MENU.VISIBLE, MENU.REDIRECT, MENU.TYPE, ROLE_MENU.ROLE_ID)
+                .from(MENU).innerJoin(ROLE_MENU).on(MENU.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
+                .where(MENU.TYPE.ne(MenuTypeEnum.BUTTON.getValue())).orderBy(MENU.SORT, true);
+
+        List<Menu> list = this.list(queryWrapper);
+        List<RouteBO> tempMenuList = BeanUtil.copyToList(list, RouteBO.class);
 
         List<String> collect = tempMenuList.stream().map(RouteBO::getId).distinct().collect(Collectors.toList());
 
@@ -120,18 +86,12 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
     @Override
     public R<Set<String>> listRolePerms(Set<String> roleKeySet) {
 
-        MPJLambdaWrapper<Menu> lambdaQueryWrapper=new MPJLambdaWrapper<Menu>()
-                .distinct()
-                .select(
-                        Menu::getPerm
-                )
-                .leftJoin(RoleMenu.class,RoleMenu::getMenuId,Menu::getUniqueId)
-                .eq(Menu::getType, MenuTypeEnum.BUTTON.getValue())
-                .isNotNull(Menu::getPerm)
-                .in(RoleMenu::getRoleId,roleKeySet)
-                ;
-        List<String> strings = this.selectJoinList(String.class, lambdaQueryWrapper);
-        return R.success(CollUtil.newHashSet(strings));
+        QueryWrapper queryWrapper = QueryWrapper.create().select(MENU.PERM).from(MENU.as("m"))
+                .leftJoin(ROLE_MENU.as("rm")).on(MENU.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
+                .where(MENU.TYPE.eq(MenuTypeEnum.BUTTON.getValue())).isNotNull(Menu::getPerm).in(RoleMenu::getRoleId,
+                        roleKeySet);
+        List<String> list = this.listAs(queryWrapper, String.class);
+        return R.success(CollUtil.newHashSet(list));
     }
 
     /**
@@ -142,9 +102,9 @@ public class MenuServiceImpl extends MPJBaseServiceImpl<MenuMapper, Menu> implem
     @Override
     public R treeAll(String keywords, Integer status) {
 
-        List<Menu> menus = this.list(new LambdaQueryWrapper<Menu>()
-                .like(StrUtil.isNotBlank(keywords), Menu::getName,keywords)
-                .orderByAsc(Menu::getSort)
+        List<Menu> menus = this.list(QueryWrapper.create() .like( Menu::getName,keywords,StrUtil.isNotBlank(keywords))
+                .orderBy(Menu::getSort,true)
+
         );
 
         Set<String> parentIds = menus.stream()

@@ -1,10 +1,7 @@
 package cc.flyflow.biz.local.mapper;
 
 import cc.flyflow.biz.entity.User;
-import com.github.yulichang.base.MPJBaseMapper;
-import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
+import com.mybatisflex.core.BaseMapper;
 
 /**
  * <p>
@@ -14,12 +11,7 @@ import java.util.List;
  * @author xiaoge
  * @since 2023-05-05
  */
-public interface UserMapper extends MPJBaseMapper<User> {
-    /**
-     * 根据手机号查询租户id列表
-     * @param phone 手机号
-     * @return
-     */
-    List<String> queryTenantListByPhone(@Param("phone") String phone);
+public interface UserMapper extends BaseMapper<User> {
+
 
 }

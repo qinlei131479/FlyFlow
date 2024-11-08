@@ -36,6 +36,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -91,7 +92,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<String>> queryPeopleRelationBizHandleUserIdList(String bizCode, List<String> userIdList) {
-        List<PeopleRelationDetail> list = peopleRelationDetailService.lambdaQuery().eq(PeopleRelationDetail::getBizCode, bizCode).list();
+        List<PeopleRelationDetail> list = peopleRelationDetailService.list(QueryWrapper.create().eq(PeopleRelationDetail::getBizCode, bizCode));
         if (list.isEmpty()) {
             return R.success(new ArrayList<>());
         }
@@ -123,7 +124,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<String>> queryPeopleRelationBizJoinUserIdList(String bizCode, List<String> userIdList) {
-        List<PeopleRelationDetail> list = peopleRelationDetailService.lambdaQuery().eq(PeopleRelationDetail::getBizCode, bizCode).list();
+        List<PeopleRelationDetail> list = peopleRelationDetailService.list(QueryWrapper.create().eq(PeopleRelationDetail::getBizCode, bizCode));
         if (list.isEmpty()) {
             return R.success(new ArrayList<>());
         }
@@ -256,7 +257,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<Map<String, String>> saveCC(ProcessInstanceCopyDto copyDto) {
         String processInstanceId = copyDto.getProcessInstanceId();
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId).one();
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
         //批量保存抄送
         List<ProcessInstanceCopy> processInstanceCopyList = new ArrayList<>();
@@ -275,10 +276,10 @@ public class RemoteServiceImpl implements IRemoteService {
         Map<String, String> collect = processInstanceCopyList.stream().collect(Collectors.toMap(ProcessInstanceCopy::getUserId, BaseEntity::getId));
 
         //查询出当前流程实例中有过抄送的用户
-        List<ProcessInstanceUserCopy> existUserCopyList = processInstanceUserCopyService.lambdaQuery()
-                .in(ProcessInstanceUserCopy::getUserId, copyDto.getUserIdList())
-                .eq(ProcessInstanceUserCopy::getProcessInstanceId, copyDto.getProcessInstanceId())
-                .list();
+        List<ProcessInstanceUserCopy> existUserCopyList = processInstanceUserCopyService
+
+                .list(QueryWrapper.create() .in(ProcessInstanceUserCopy::getUserId, copyDto.getUserIdList())
+                        .eq(ProcessInstanceUserCopy::getProcessInstanceId, copyDto.getProcessInstanceId()));
         List<String> existUserIdList =
                 existUserCopyList.stream().map(ProcessInstanceUserCopy::getUserId).collect(Collectors.toList());
 
@@ -361,7 +362,7 @@ public class RemoteServiceImpl implements IRemoteService {
         List<DeptDto> parentDeptList = ApiStrategyFactory.getStrategy().loadParentDept(childId);
 
 
-        List<String> parentDeptIdList = parentDeptList.stream().map(w -> w.getId()).collect(Collectors.toList());
+        List<String> parentDeptIdList = parentDeptList.stream().map(DeptDto::getId).collect(Collectors.toList());
         parentDeptIdList.remove(childId);
 
         List<String> remainIdList = CollUtil.removeAny(deptIdList, ArrayUtil.toArray(parentDeptIdList, String.class));
@@ -400,10 +401,10 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Override
     public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId) {
-        List<ProcessInstanceRecord> list = processInstanceRecordService.lambdaQuery()
-                .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
-                .eq(ProcessInstanceRecord::getParentProcessNodeExecutionId, executionId)
-                .list();
+        List<ProcessInstanceRecord> list = processInstanceRecordService
+
+                .list(QueryWrapper.create()    .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                        .eq(ProcessInstanceRecord::getParentProcessNodeExecutionId, executionId));
         List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
         return R.success(collect);
     }
@@ -882,13 +883,13 @@ public class RemoteServiceImpl implements IRemoteService {
         log.info("节点结束了：{}", JsonUtil.toJSONString(recordParamDto));
 
         //处理任务
-        ProcessInstanceNodeRecord processInstanceNodeRecord = processNodeRecordService.lambdaQuery()
+        ProcessInstanceNodeRecord processInstanceNodeRecord = processNodeRecordService.getOne(QueryWrapper.create()
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
                 .eq(ProcessInstanceNodeRecord::getTenantId, recordParamDto.getTenantId())
                 .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
-                .one();
+        );
         if (processInstanceNodeRecord != null) {
 
 
@@ -896,7 +897,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
                 //修改任务执行人员的状态
-                processNodeRecordAssignUserService.lambdaUpdate()
+                processNodeRecordAssignUserService.updateChain()
                         .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue())
                         .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())
                         .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
@@ -904,7 +905,7 @@ public class RemoteServiceImpl implements IRemoteService {
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
                         .eq(ProcessInstanceAssignUserRecord::getTenantId, recordParamDto.getTenantId())
                         .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, processInstanceNodeRecord.getExecutionId())
-                        .update(new ProcessInstanceAssignUserRecord());
+                        .update();
 
             }
 
@@ -925,20 +926,20 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
         //处理任务
-        List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = processNodeRecordService.lambdaQuery()
-                .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
-                .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
-                .eq(ProcessInstanceNodeRecord::getTenantId, recordParamDto.getTenantId())
-                .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
-                .list();
+        List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = processNodeRecordService
+
+                .list(QueryWrapper.create() .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
+                        .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
+                        .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
+                        .eq(ProcessInstanceNodeRecord::getTenantId, recordParamDto.getTenantId())
+                        .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId()));
         if (processInstanceNodeRecordList.size() > 1) {
             log.error("当前节点有多个进行中的，请查看:{}", JsonUtil.toJSONString(processInstanceNodeRecordList));
         }
         if (CollUtil.isNotEmpty(processInstanceNodeRecordList)) {
             Set<String> executionIdSet = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toSet());
             //相关的用户任务置为已撤销
-            processNodeRecordAssignUserService.lambdaUpdate()
+            processNodeRecordAssignUserService.updateChain()
                     .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue())
                     .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())
                     .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
@@ -946,7 +947,7 @@ public class RemoteServiceImpl implements IRemoteService {
                     .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
                     .eq(ProcessInstanceAssignUserRecord::getTenantId, recordParamDto.getTenantId())
                     .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdSet)
-                    .update(new ProcessInstanceAssignUserRecord());
+                    .update();
 
         }
 

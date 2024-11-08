@@ -12,8 +12,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,16 +23,11 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> implements ILocalDictTypeService , ITenantClearService {
+public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> implements ILocalDictTypeService
+        , ITenantClearService<DictType> {
 
     private final ILocalDictService dictItemService;
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
+
     /**
      * 字典分页列表
      *
@@ -44,14 +39,16 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
         // 查询参数
         String keywords = queryParams.getKeywords();
 
-        List<DictType> list = this.lambdaQuery()
-                .eq(StrUtil.isNotBlank(queryParams.getDataType()),DictType::getDataType,queryParams.getDataType())
-                .and((StrUtil.isNotBlank(keywords)),w-> w.like(StrUtil.isNotBlank(keywords), DictType::getName, keywords)
-                        .or()
-                        .like(StrUtil.isNotBlank(keywords), DictType::getCode, keywords))
+        QueryWrapper queryWrapper = QueryWrapper.create()
+                .eq(DictType::getDataType, queryParams.getDataType(), StrUtil.isNotBlank(queryParams.getDataType()))
+                .and(w->{
+                    w.like(DictType::getName, keywords).or(q->{
+                       q.like(DictType::getCode,keywords);
+                    });
+                },StrUtil.isNotBlank(keywords));
+        List<DictType> list = this.list(queryWrapper);
 
 
-                .list();
 
 
         return R.success(list);
@@ -66,9 +63,8 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
     @Override
     public R<DictType> getDictTypeForm(String code) {
         // 获取entity
-        DictType entity = this.getOne(new LambdaQueryWrapper<DictType>()
-                .eq(DictType::getCode, code)
-              );
+
+        DictType entity = this.getOne(QueryWrapper.create().eq(DictType::getCode, code));
         if (entity == null) {
             return R.fail("字典类型不存在");
         }
@@ -93,17 +89,16 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
         String name = dictTypeForm.getName();
         String code = dictTypeForm.getCode();
 
-        long count = this.lambdaQuery()
-                .eq(DictType::getName, name)
-                .ne(DictType::getCode, code)
-                .count();
+        long count = this.count(QueryWrapper.create().eq(DictType::getName, name)
+                .ne(DictType::getCode, code));
+
         if (count > 0) {
             return R.fail("名称已存在");
         }
 
 
         // 获取字典类型
-        DictType sysDictType = this.lambdaQuery().eq(DictType::getCode, code).one();
+        DictType sysDictType = this.getOne(QueryWrapper.create().eq(DictType::getCode, code));
         if (sysDictType == null) {
             return R.fail("字典类型不存在");
         }
@@ -125,11 +120,11 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
 
         String name = dictTypeForm.getName();
         String code = dictTypeForm.getCode();
-        Long count = this.lambdaQuery().eq(DictType::getCode, code).count();
+        long count = this.count(QueryWrapper.create().eq(DictType::getCode, code));
         if (count > 0) {
             return R.fail("编码已存在");
         }
-        count = this.lambdaQuery().eq(DictType::getName, name).count();
+        count = this.count(QueryWrapper.create().eq(DictType::getName, name));
         if (count > 0) {
             return R.fail("名称已存在");
         }
@@ -156,11 +151,10 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
         // 删除字典数据项
 
         if (CollectionUtil.isNotEmpty(codeList)) {
-            dictItemService.remove(new LambdaQueryWrapper<Dict>()
-                    .in(Dict::getTypeCode, codeList));
+            dictItemService.remove(QueryWrapper.create() .in(Dict::getTypeCode, codeList));
         }
         // 删除字典类型
-         this.lambdaUpdate().in(DictType::getCode,codeList).remove();
+        this.remove(QueryWrapper.create().in(DictType::getCode,codeList));
         return R.success();
     }
 

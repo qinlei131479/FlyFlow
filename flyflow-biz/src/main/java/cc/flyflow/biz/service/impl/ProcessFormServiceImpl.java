@@ -1,7 +1,8 @@
 package cc.flyflow.biz.service.impl;
 
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessForm;
 import cc.flyflow.biz.mapper.ProcessFormMapper;
 import cc.flyflow.biz.service.IProcessClearService;
@@ -29,10 +30,10 @@ public class ProcessFormServiceImpl extends ServiceImpl<ProcessFormMapper,Proces
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
         if(StrUtil.isNotBlank(uniqueId)) {
-            this.lambdaUpdate()
-                    .eq(ProcessForm::getUniqueId, uniqueId)
-                    .eq(ProcessForm::getTenantId, tenantId)
-                    .remove();
+            this
+
+                    .remove(QueryWrapper.create().clone()  .eq(ProcessForm::getUniqueId, uniqueId)
+                            .eq(ProcessForm::getTenantId, tenantId));
         }
     }
 }

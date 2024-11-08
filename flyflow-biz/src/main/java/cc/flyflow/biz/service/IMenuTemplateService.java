@@ -3,7 +3,7 @@ package cc.flyflow.biz.service;
 import cc.flyflow.biz.entity.MenuTemplate;
 import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.common.dto.R;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 
 /**
  * <p>

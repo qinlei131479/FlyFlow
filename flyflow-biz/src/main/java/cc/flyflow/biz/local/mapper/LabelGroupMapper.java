@@ -1,7 +1,7 @@
 package cc.flyflow.biz.local.mapper;
 
 import cc.flyflow.biz.entity.LabelGroup;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.mybatisflex.core.BaseMapper;
 
 /**
  * <p>

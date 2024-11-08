@@ -1,6 +1,5 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,14 +19,14 @@ public class ProcessForm extends BaseEntity {
      */
 
     @Schema(description = "流程唯一id")
-    @TableField("`unique_id`")
+    @com.mybatisflex.annotation.Column("unique_id_col")
     private String uniqueId;
     /**
      * 流程id
      */
 
     @Schema(description = "流程id")
-    @TableField("`flow_id`")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
@@ -35,7 +34,7 @@ public class ProcessForm extends BaseEntity {
      */
 
     @Schema(description = "表单名称")
-    @TableField("`form_name`")
+    @com.mybatisflex.annotation.Column("form_name_col")
     private String formName;
 
 
@@ -44,7 +43,7 @@ public class ProcessForm extends BaseEntity {
      */
 
     @Schema(description = "表单id")
-    @TableField("`form_id`")
+    @com.mybatisflex.annotation.Column("form_id_col")
     private String formId;
 
 
@@ -53,7 +52,7 @@ public class ProcessForm extends BaseEntity {
      */
 
     @Schema(description = "表单类型")
-    @TableField("`form_type`")
+    @com.mybatisflex.annotation.Column("form_type_col")
     private String formType;
 
     /**
@@ -61,7 +60,7 @@ public class ProcessForm extends BaseEntity {
      */
 
     @Schema(description = "表单属性")
-    @TableField("`props`")
+    @com.mybatisflex.annotation.Column("props_col")
     private String props;
 
 

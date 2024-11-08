@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -10,6 +10,7 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "参数数据")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -19,17 +20,20 @@ public class ParamData extends BaseEntity {
     /**
      * 参数组id
      */
-    @TableField("`param_group_key`")
+    @Schema(description = "参数组id")
+    @com.mybatisflex.annotation.Column("param_group_key_col")
     private String paramGroupKey;
 
     /**
      * 表单数据
      */
-    @TableField("`data`")
+    @Schema(description = "表单数据")
+    @com.mybatisflex.annotation.Column("data_col")
     private String data;
 
 
-    @TableField("`param_key`")
+    @Schema(hidden = true)
+    @com.mybatisflex.annotation.Column("param_key_col")
     private String paramKey;
 
 

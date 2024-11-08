@@ -6,7 +6,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
-import com.github.yulichang.base.MPJBaseService;
+import com.mybatisflex.core.service.IService;
 
 /**
  * <p>
@@ -16,7 +16,7 @@ import com.github.yulichang.base.MPJBaseService;
  * @author xiaoge
  * @since 2023-05-05
  */
-public interface ILocalUserService extends MPJBaseService<User> {
+public interface ILocalUserService extends IService<User> {
 
 
     /**

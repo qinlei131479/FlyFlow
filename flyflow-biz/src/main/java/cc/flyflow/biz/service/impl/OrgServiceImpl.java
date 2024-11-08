@@ -3,8 +3,6 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.convert.DeptConvert;
-import cc.flyflow.biz.local.mapper.DeptMapper;
 import cc.flyflow.biz.service.IOrgService;
 import cc.flyflow.biz.vo.OrgDataVo;
 import cc.flyflow.biz.vo.OrgSelectShowVo;
@@ -21,10 +19,8 @@ import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.StrUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -34,10 +30,6 @@ import java.util.Map;
 public class OrgServiceImpl implements IOrgService {
 
 
-    @Resource
-    private DeptMapper deptMapper;
-    @Autowired
-    private DeptConvert deptConvert;
 
 
     /**

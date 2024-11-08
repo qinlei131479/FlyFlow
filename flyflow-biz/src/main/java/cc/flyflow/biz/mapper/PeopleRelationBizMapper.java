@@ -1,9 +1,9 @@
 package cc.flyflow.biz.mapper;
 
 import cc.flyflow.biz.entity.PeopleRelationBiz;
-import com.github.yulichang.base.MPJBaseMapper;
+import com.mybatisflex.core.BaseMapper;
 
 
-public interface PeopleRelationBizMapper extends MPJBaseMapper<PeopleRelationBiz> {
+public interface PeopleRelationBizMapper extends BaseMapper<PeopleRelationBiz> {
 
 }

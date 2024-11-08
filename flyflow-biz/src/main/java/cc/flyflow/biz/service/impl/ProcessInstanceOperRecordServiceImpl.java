@@ -1,10 +1,5 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.common.constants.IBaseEnum;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
@@ -13,6 +8,7 @@ import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceOperRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.utils.CoreHttpUtil;
+import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.constants.OperTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskParamDto;
@@ -21,6 +17,11 @@ import cc.flyflow.common.dto.flow.UploadValue;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -176,10 +177,12 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
-        this.lambdaUpdate()
-                .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceOperRecord::getFlowId, flowIdList)
-                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceOperRecord::getProcessInstanceId, processInstanceIdList)
-                .eq(ProcessInstanceOperRecord::getTenantId, tenantId)
-                .remove();
+        this
+
+                .remove(QueryWrapper.create() .in(ProcessInstanceOperRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                        .in(ProcessInstanceOperRecord::getProcessInstanceId,
+                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                        .eq(ProcessInstanceOperRecord::getTenantId, tenantId));
+
     }
 }

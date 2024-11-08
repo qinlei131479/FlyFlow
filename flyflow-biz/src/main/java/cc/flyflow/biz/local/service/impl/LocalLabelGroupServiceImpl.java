@@ -15,8 +15,8 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
  * @since 2023-06-08
  */
 @Service
-public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, LabelGroup> implements ILocalLabelGroupService, ITenantClearService {
+public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, LabelGroup> implements ILocalLabelGroupService, ITenantClearService<LabelGroup> {
     @Resource
     private ILocalUserLabelService userLabelService;
     @Resource
@@ -43,13 +43,6 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
 
 
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
 
 
     /**
@@ -62,12 +55,12 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
     @Override
     public R create(LabelGroupDto labelGroupDto) {
         String key = labelGroupDto.getId();
-        Long count = this.lambdaQuery().eq(LabelGroup::getKey, key).count();
+        Long count = this.count(QueryWrapper.create().eq(LabelGroup::getKey, key));
         if (count > 0) {
             return R.fail("标签组编码已存在");
         }
         String name = labelGroupDto.getName();
-        count = this.lambdaQuery().eq(LabelGroup::getName, name).count();
+        count = this.count(QueryWrapper.create().eq(LabelGroup::getName, name));
         if (count > 0) {
             return R.fail("标签组名字已存在");
         }
@@ -115,16 +108,15 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
     public R edit(LabelGroupDto labelGroupDto) {
         String tenantId = TenantUtil.get();
         String key = labelGroupDto.getId();
-        Long count = this.lambdaQuery()
-                .eq(LabelGroup::getKey, key)
-                .count();
+        Long count = this
+                .count(QueryWrapper.create().eq(LabelGroup::getKey, key));
         if (count == 0) {
             return R.fail("标签组不存在");
         }
         String name = labelGroupDto.getName();
-        count = this.lambdaQuery().ne(LabelGroup::getKey, key)
-                .eq(LabelGroup::getName, name)
-                .count();
+        count = this
+                .count(QueryWrapper.create().ne(LabelGroup::getKey, key)
+                        .eq(LabelGroup::getName, name));
         if (count > 0) {
             return R.fail("标签组名字已存在");
         }
@@ -139,13 +131,10 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
                 return R.fail("标签名字不能重复");
             }
         }
+this.updateChain()  .set(LabelGroup::getName, labelGroupDto.getName())
+        .set(LabelGroup::getStatus, labelGroupDto.getStatus())
+        .eq(LabelGroup::getKey, key).update();
 
-
-        this.lambdaUpdate()
-                .set(LabelGroup::getName, labelGroupDto.getName())
-                .set(LabelGroup::getStatus, labelGroupDto.getStatus())
-                .eq(LabelGroup::getKey, key)
-                .update(new LabelGroup());
 
 
 
@@ -157,16 +146,16 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
 
 
             //要删除的标签
-            List<Label> delList = labelService.lambdaQuery().eq(Label::getLabelGroupKey, key).notIn(Label::getName, collect).list();
+            List<Label> delList = labelService.list(QueryWrapper.create().eq(Label::getLabelGroupKey, key).notIn(Label::getName, collect));
             for (Label label : delList) {
-                userLabelService.lambdaUpdate()
-                        .eq(UserLabel::getLabelKey,label.getKey())
-                        .eq(UserLabel::getLabelGroupKey,label.getLabelGroupKey())
-                        .remove();
-            }
-            labelService.lambdaUpdate().eq(Label::getLabelGroupKey,key).notIn(Label::getName, collect).remove();
+                userLabelService
 
-            List<Label> list = labelService.lambdaQuery().eq(Label::getLabelGroupKey, key).list();
+                        .remove(QueryWrapper.create()              .eq(UserLabel::getLabelKey,label.getKey())
+                                .eq(UserLabel::getLabelGroupKey,label.getLabelGroupKey()));
+            }
+            labelService.remove(QueryWrapper.create().eq(Label::getLabelGroupKey,key).notIn(Label::getName, collect));
+
+            List<Label> list = labelService.list(QueryWrapper.create().eq(Label::getLabelGroupKey, key));
             if(list.size()<labelList.size()){
                 for (LabelDto labelDto : labelList) {
                     boolean b = list.stream().anyMatch(w -> StrUtil.equals(w.getName(), labelDto.getName()));
@@ -181,10 +170,11 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
                 }
             }
         }else{
-            labelService.lambdaUpdate().eq(Label::getLabelGroupKey,key).remove();
-            userLabelService.lambdaUpdate()
-                    .eq(UserLabel::getLabelGroupKey,key)
-                    .remove();
+            labelService.remove(QueryWrapper.create().eq(Label::getLabelGroupKey,key));
+
+            userLabelService
+
+                    .remove(QueryWrapper.create().eq(UserLabel::getLabelGroupKey,key));
 
         }
         return R.success();
@@ -199,12 +189,11 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
     @Transactional
     @Override
     public R delete(LabelGroupDto labelGroupDto) {
-        this.lambdaUpdate().eq(LabelGroup::getKey, labelGroupDto.getId()).remove();
-        LambdaQueryWrapper<UserLabel> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(UserLabel::getLabelGroupKey, labelGroupDto.getId());
-        userLabelService.remove(queryWrapper);
+        this.remove(QueryWrapper.create().eq(LabelGroup::getKey, labelGroupDto.getId()));
 
-        labelService.lambdaUpdate().eq(Label::getLabelGroupKey,labelGroupDto.getId()).remove();
+        userLabelService.remove(QueryWrapper.create().eq(UserLabel::getLabelGroupKey, labelGroupDto.getId()));
+
+        labelService.remove(QueryWrapper.create().eq(Label::getLabelGroupKey,labelGroupDto.getId()));
 
         return R.success();
     }

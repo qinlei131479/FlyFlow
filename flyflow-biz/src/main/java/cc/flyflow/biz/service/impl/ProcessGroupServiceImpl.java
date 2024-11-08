@@ -6,7 +6,8 @@ import cn.hutool.core.bean.copier.CopyOptions;
 import cc.flyflow.biz.entity.ProcessGroup;
 import cc.flyflow.biz.mapper.ProcessGroupMapper;
 import cc.flyflow.biz.service.IProcessGroupService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import cc.flyflow.common.utils.TenantUtil;
 import org.springframework.stereotype.Service;
 
@@ -47,9 +48,9 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      */
     @Override
     public R<List<ProcessGroup>> queryList() {
-        List<ProcessGroup> processGroupList = this.lambdaQuery()
-                .eq(ProcessGroup::getTenantId,TenantUtil.get())
-                .orderByDesc(ProcessGroup::getSort).list();
+        List<ProcessGroup> processGroupList = this
+            .list(QueryWrapper.create()    .eq(ProcessGroup::getTenantId,TenantUtil.get())
+                    .orderBy(ProcessGroup::getSort,false));
 
         return R.success(processGroupList);
     }
@@ -62,7 +63,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      */
     @Override
     public R create(ProcessGroup processGroup) {
-        List<ProcessGroup> list = this.lambdaQuery().orderByDesc(ProcessGroup::getSort).list();
+        List<ProcessGroup> list = this.list(QueryWrapper.create().orderBy(ProcessGroup::getSort,false));
         ProcessGroup pg = new ProcessGroup();
         pg.setSort(list.isEmpty()?0:list.get(0).getSort()+1);
         pg.setGroupName(processGroup.getGroupName());
@@ -83,10 +84,10 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
         ProcessGroup pg = this.getById(processGroup.getId());
         Integer sort = pg.getSort();
 
-        List<ProcessGroup> list = this.lambdaQuery()
-                .gt(ProcessGroup::getSort, sort)
-                .eq(ProcessGroup::getTenantId,TenantUtil.get())
-                .orderByAsc(ProcessGroup::getSort).list();
+        List<ProcessGroup> list = this
+            .list(QueryWrapper.create()    .gt(ProcessGroup::getSort, sort)
+                    .eq(ProcessGroup::getTenantId,TenantUtil.get())
+                    .orderBy(ProcessGroup::getSort,true));
         ProcessGroup pg1 = list.get(0);
         Integer sort1 = pg1.getSort();
 
@@ -112,10 +113,10 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
         ProcessGroup pg = this.getById(processGroup.getId());
         Integer sort = pg.getSort();
 
-        List<ProcessGroup> list = this.lambdaQuery()
-                .lt(ProcessGroup::getSort, sort)
-                .eq(ProcessGroup::getTenantId, TenantUtil.get())
-                .orderByDesc(ProcessGroup::getSort).list();
+        List<ProcessGroup> list = this
+             .list(QueryWrapper.create()   .lt(ProcessGroup::getSort, sort)
+                     .eq(ProcessGroup::getTenantId, TenantUtil.get())
+                     .orderBy(ProcessGroup::getSort,false));
         ProcessGroup pg1 = list.get(0);
         Integer sort1 = pg1.getSort();
 

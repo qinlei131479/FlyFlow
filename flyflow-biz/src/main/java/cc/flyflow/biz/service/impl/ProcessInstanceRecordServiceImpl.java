@@ -5,7 +5,8 @@ import cc.flyflow.biz.mapper.ProcessInstanceRecordMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cn.hutool.core.collection.CollUtil;
-import com.github.yulichang.base.MPJBaseServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,7 +20,7 @@ import java.util.List;
  * @since 2023-05-07
  */
 @Service
-public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService, IProcessClearService {
+public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService, IProcessClearService {
     /**
      * 根据流程实例id查询流程记录
      *
@@ -28,7 +29,7 @@ public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<Process
      */
     @Override
     public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId) {
-        return this.lambdaQuery().eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId).one();
+        return this.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId));
     }
 
     /**
@@ -43,14 +44,15 @@ public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<Process
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
+        this
+
+                .remove(QueryWrapper.create() .in(ProcessInstanceRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                        .in(ProcessInstanceRecord::getProcessInstanceId,
+                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                        .eq(ProcessInstanceRecord::getTenantId, tenantId));
 
 
 
-        this.lambdaUpdate()
-                .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceRecord::getFlowId, flowIdList)
-                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceRecord::getProcessInstanceId, processInstanceIdList)
-                .eq(ProcessInstanceRecord::getTenantId, tenantId)
-                .remove();
     }
 
     /**
@@ -60,12 +62,12 @@ public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<Process
      */
     @Override
     public void activeProcessInstanceId(String processInstanceId) {
-        this.lambdaUpdate()
+        this.updateChain()
 
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                 .set(ProcessInstanceRecord::getSuspend, false)
                 .eq(ProcessInstanceRecord::getSuspend, true)
-                .update(new ProcessInstanceRecord());
+                .update();
     }
 
     /**
@@ -75,11 +77,11 @@ public class ProcessInstanceRecordServiceImpl extends MPJBaseServiceImpl<Process
      */
     @Override
     public void suspendProcessInstanceId(String processInstanceId) {
-        this.lambdaUpdate()
+        this.updateChain()
 
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                 .set(ProcessInstanceRecord::getSuspend, true)
                 .eq(ProcessInstanceRecord::getSuspend, false)
-                .update(new ProcessInstanceRecord());
+                .update();
     }
 }

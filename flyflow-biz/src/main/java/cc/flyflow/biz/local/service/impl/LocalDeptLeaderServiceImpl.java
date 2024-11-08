@@ -4,7 +4,8 @@ import cc.flyflow.biz.entity.DeptLeader;
 import cc.flyflow.biz.local.mapper.DeptLeaderMapper;
 import cc.flyflow.biz.local.service.ILocalDeptLeaderService;
 import cc.flyflow.biz.service.ITenantClearService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -16,15 +17,9 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class LocalDeptLeaderServiceImpl extends ServiceImpl<DeptLeaderMapper,DeptLeader> implements ILocalDeptLeaderService , ITenantClearService {
+public class LocalDeptLeaderServiceImpl extends ServiceImpl<DeptLeaderMapper,DeptLeader> implements ILocalDeptLeaderService , ITenantClearService<DeptLeader> {
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
+
     /**
      * 查询所有的主管id
      *
@@ -33,7 +28,8 @@ public class LocalDeptLeaderServiceImpl extends ServiceImpl<DeptLeaderMapper,Dep
      */
     @Override
     public List<String> queryLeaderIdList(String deptId) {
-        return this.lambdaQuery().eq(DeptLeader::getDeptId,deptId).list().stream().map(DeptLeader::getUserId).collect(Collectors.toList());
+        List<DeptLeader> list = this.list(QueryWrapper.create().eq(DeptLeader::getDeptId, deptId));
+        return list.stream().map(DeptLeader::getUserId).collect(Collectors.toList());
     }
 
     /**
@@ -44,7 +40,9 @@ public class LocalDeptLeaderServiceImpl extends ServiceImpl<DeptLeaderMapper,Dep
      */
     @Override
     public List<String> queryDeptIdList(String userId) {
-        return this.lambdaQuery().eq(DeptLeader::getUserId,userId).list().stream().map(DeptLeader::getDeptId).collect(Collectors.toList());
+        List<DeptLeader> list = this.list(QueryWrapper.create().eq(DeptLeader::getUserId, userId));
+
+        return list.stream().map(DeptLeader::getDeptId).collect(Collectors.toList());
 
     }
 }

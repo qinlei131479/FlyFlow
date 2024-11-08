@@ -154,10 +154,10 @@ public class QwApi implements ApiStrategy, InitializingBean {
         String phone = userDto.getPhone();
         if (phone != null) {
             // 获取到手机号了 修改手机号
-            localUserService.lambdaUpdate()
+            localUserService.updateChain()
                     .set(User::getPhone,userDto.getPhone())
                     .eq(User::getId,userDto.getId())
-                    .update(new User());
+                    .update();
         }
         return userDto.getId();
 

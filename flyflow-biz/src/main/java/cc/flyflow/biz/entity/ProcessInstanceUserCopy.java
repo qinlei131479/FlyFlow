@@ -1,6 +1,7 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Table;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,9 +14,11 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-10-26
  */
+@Schema(description = "<p> 流程抄送数据--用户和实例唯一值 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table("process_instance_user_copy")
 public class ProcessInstanceUserCopy extends BaseEntity {
 
 
@@ -23,37 +26,43 @@ public class ProcessInstanceUserCopy extends BaseEntity {
     /**
      * 发起人
      */
-    @TableField("`start_user_id`")
+    @Schema(description = "发起人")
+    @com.mybatisflex.annotation.Column("start_user_id_col")
     private String startUserId;
 
     /**
      * 流程id
      */
-    @TableField("`flow_id`")
+    @Schema(description = "流程id")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
      * 实例id
      */
-    @TableField("`process_instance_id`")
+    @Schema(description = "实例id")
+    @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
 
     /**
      * 分组id
      */
-    @TableField("`group_id`")
+    @Schema(description = "分组id")
+    @com.mybatisflex.annotation.Column("group_id_col")
     private String groupId;
 
     /**
      * 分组名称
      */
-    @TableField("`group_name`")
+    @Schema(description = "分组名称")
+    @com.mybatisflex.annotation.Column("group_name_col")
     private String groupName;
 
     /**
      * 流程名称
      */
-    @TableField("`process_name`")
+    @Schema(description = "流程名称")
+    @com.mybatisflex.annotation.Column("process_name_col")
     private String processName;
 
 
@@ -61,7 +70,8 @@ public class ProcessInstanceUserCopy extends BaseEntity {
     /**
      * 抄送人id
      */
-    @TableField("`user_id`")
+    @Schema(description = "抄送人id")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
 }

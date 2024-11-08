@@ -22,8 +22,9 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,23 +64,28 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
     public PageResultDto<cc.flyflow.common.dto.third.TenantDto> queryTenantList(PageQueryDto pageQueryDto) {
 
 
-        Page<Tenant> page = this.lambdaQuery()
+        try {
+            TenantManager.ignoreTenantCondition();
+            com.mybatisflex.core.paginate.Page<Tenant> page = this.page(new com.mybatisflex.core.paginate.Page<>(pageQueryDto.getPageNum(), pageQueryDto.getPageSize()),
+                    QueryWrapper.create().orderBy(Tenant::getCreateTime, false));
 
-                .orderByDesc(Tenant::getCreateTime)
-                .page(new Page<>(pageQueryDto.getPageNum(), pageQueryDto.getPageSize()));
-        List<Tenant> records = page.getRecords();
+            List<Tenant> records = page.getRecords();
 
 
-        List<cc.flyflow.common.dto.third.TenantDto> tenantDtoList = new ArrayList<>();
-        if (CollUtil.isNotEmpty(records)) {
+            List<cc.flyflow.common.dto.third.TenantDto> tenantDtoList = new ArrayList<>();
+            if (CollUtil.isNotEmpty(records)) {
 
-            records.forEach(item -> {
-                cc.flyflow.common.dto.third.TenantDto tenantDto = BeanUtil.copyProperties(item, cc.flyflow.common.dto.third.TenantDto.class);
-                tenantDtoList.add(tenantDto);
-            });
+                records.forEach(item -> {
+                    cc.flyflow.common.dto.third.TenantDto tenantDto = BeanUtil.copyProperties(item, cc.flyflow.common.dto.third.TenantDto.class);
+                    tenantDtoList.add(tenantDto);
+                });
+            }
+            PageResultDto<cc.flyflow.common.dto.third.TenantDto> pageResultDto = new PageResultDto<>(page.getTotalRow(),
+                    tenantDtoList);
+            return (pageResultDto);
+        } finally {
+            TenantManager.restoreTenantCondition();
         }
-        PageResultDto<cc.flyflow.common.dto.third.TenantDto> pageResultDto = new PageResultDto<>(page.getTotal(), tenantDtoList);
-        return (pageResultDto);
     }
 
     /**
@@ -136,10 +142,17 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
         tenant.setTenantId(tenantId);
         tenant.setAdminId(String.valueOf(entity.getId()));
         tenant.setAdminName(tenantDto.getAdminName());
-        this.save(tenant);
+        try {
 
-        menuTemplateService.copyNewTenantMenu(roleDto.getId(),tenantId);
+            TenantManager.ignoreTenantCondition();
+            this.save(tenant);
+        } finally {
+            TenantManager.restoreTenantCondition();
+        }
+
+        menuTemplateService.copyNewTenantMenu(roleDto.getId(), tenantId);
         return R.success();
+
     }
 
     /**
@@ -150,11 +163,20 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
      */
     @Override
     public R edit(TenantDto tenantDto) {
-        this.lambdaUpdate()
-                .eq(Tenant::getTenantId,tenantDto.getTenantId())
-                .set(Tenant::getStatus,tenantDto.getStatus())
-                .update(new Tenant());
-        return R.success();
+        try {
+
+            TenantManager.ignoreTenantCondition();
+
+            this.updateChain()
+                    .eq(Tenant::getTenantId, tenantDto.getTenantId())
+                    .set(Tenant::getStatus, tenantDto.getStatus())
+                    .update();
+            return R.success();
+        } finally {
+            TenantManager.restoreTenantCondition();
+
+
+        }
     }
 
     /**
@@ -164,8 +186,15 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
      */
     @Override
     public R<List<String>> queryAllTenantIdList() {
-        List<Tenant> list = this.lambdaQuery().list();
-        List<String> collect = list.stream().map(BaseEntity::getTenantId).collect(Collectors.toList());
-        return R.success(collect);
+        try {
+            TenantManager.ignoreTenantCondition();
+
+            List<Tenant> list = this.list();
+            List<String> collect = list.stream().map(BaseEntity::getTenantId).collect(Collectors.toList());
+            return R.success(collect);
+        } finally {
+            TenantManager.restoreTenantCondition();
+
+        }
     }
 }

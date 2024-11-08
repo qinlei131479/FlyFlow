@@ -15,6 +15,7 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.CopyNode;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -64,13 +65,13 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
 
     private List<NodeFormatUserVo> handleDbData(String processInstanceId, String executionId, String tenantId,
                                                 String nodeId) {
-        List<ProcessInstanceCopy> list = processInstanceCopyService.lambdaQuery()
-                .eq(ProcessInstanceCopy::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceCopy::getExecutionId, executionId)
-                .eq(ProcessInstanceCopy::getNodeId, nodeId)
-                .eq(ProcessInstanceCopy::getTenantId, tenantId)
-                .orderByAsc(ProcessInstanceCopy::getCreateTime)
-                .list();
+        List<ProcessInstanceCopy> list = processInstanceCopyService
+
+                .list(QueryWrapper.create()  .eq(ProcessInstanceCopy::getProcessInstanceId, processInstanceId)
+                        .eq(ProcessInstanceCopy::getExecutionId, executionId)
+                        .eq(ProcessInstanceCopy::getNodeId, nodeId)
+                        .eq(ProcessInstanceCopy::getTenantId, tenantId)
+                        .orderBy(ProcessInstanceCopy::getCreateTime,true));
 
         if (CollUtil.isNotEmpty(list)) {
 

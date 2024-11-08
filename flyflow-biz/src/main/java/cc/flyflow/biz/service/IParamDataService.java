@@ -4,7 +4,7 @@ import cc.flyflow.biz.entity.ParamData;
 import cc.flyflow.common.dto.ParamDataDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.Node;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 
 import java.util.List;
 

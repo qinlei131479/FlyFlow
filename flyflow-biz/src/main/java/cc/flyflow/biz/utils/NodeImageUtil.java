@@ -19,6 +19,7 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -87,14 +88,14 @@ public class NodeImageUtil {
 
         IProcessInstanceNodeRecordService processNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
         //获取所有执行的节点
-        List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.lambdaQuery()
-                .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                .in(ProcessInstanceNodeRecord::getStatus,
-                        CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue(),
-                                ProcessInstanceNodeRecordStatusEnum.YJS.getValue(),
-                                ProcessInstanceNodeRecordStatusEnum.YCX.getValue()
-                        ))
-                .list();
+        List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService
+
+                .list(QueryWrapper.create()  .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                        .in(ProcessInstanceNodeRecord::getStatus,
+                                CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue(),
+                                        ProcessInstanceNodeRecordStatusEnum.YJS.getValue(),
+                                        ProcessInstanceNodeRecordStatusEnum.YCX.getValue()
+                                )));
 
 
         List<NodeImageVO.Node> nodeShowList = getNodeShowList(node, processNodeRecordList);

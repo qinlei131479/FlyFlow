@@ -8,6 +8,7 @@ import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.constants.StringPool;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.PageResultDto;
@@ -15,16 +16,15 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.StringPool;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.github.yulichang.base.MPJBaseServiceImpl;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +35,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.biz.entity.table.DeptUserTableDef.DEPT_USER;
+import static cc.flyflow.biz.entity.table.UserTableDef.USER;
+
 /**
  * <p>
  * 用户表 服务实现类
@@ -44,7 +47,8 @@ import java.util.stream.Collectors;
  * @since 2023-05-05
  */
 @Service
-public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> implements ILocalUserService , ITenantClearService {
+public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implements ILocalUserService ,
+        ITenantClearService<User> {
     @Resource
     private ILocalUserFieldDataService userFieldDataService;
     @Resource
@@ -63,24 +67,22 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
     @Resource
     private ILocalUserLabelService userLabelService;
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
+    @Resource
+    private ILocalDeptService localDeptService;
+
+
     @PostConstruct
     public void init() {
+
 
         //设置默认头像和密码
 
         ILocalTenantService tenantService = SpringUtil.getBean(ILocalTenantService.class);
-        List<Tenant> tenantList = tenantService.lambdaQuery().list();
+        List<Tenant> tenantList = tenantService.list();
         for (Tenant tenant : tenantList) {
             TenantUtil.put(tenant.getTenantId());
             try {
-                List<User> userList = this.lambdaQuery().and(w -> w.isNull(User::getPassword).or().isNull(User::getAvatarUrl)).list();
+                List<User> userList = this.list(QueryWrapper.create().isNull(User::getAvatarUrl));
                 for (User user : userList) {
                     if (StrUtil.isBlank(user.getAvatarUrl())) {
 
@@ -88,9 +90,9 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
                         String url = fileService.generateUserNameAvatar(user.getName()).getData();
                         user.setAvatarUrl(url);
                     }
-                    if (StrUtil.isBlank(user.getPassword())) {
-                        user.setPassword(SecureUtil.md5("123456"));
-                    }
+//                    if (StrUtil.isBlank(user.getPassword())) {
+//                        user.setPassword(SecureUtil.md5("123456"));
+//                    }
 
                     this.updateById(user);
 
@@ -114,7 +116,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
     @Override
     public R password(User user) {
         String pwd = SecureUtil.md5(user.getPassword());
-        this.lambdaUpdate().set(User::getPassword, pwd).eq(User::getId, user.getId()).update(new User());
+        this.updateChain().set(User::getPassword, pwd).eq(User::getId, user.getId()).update();
         return R.success();
     }
 
@@ -126,7 +128,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
      */
     @Override
     public R status(User user) {
-        this.lambdaUpdate().set(User::getStatus, user.getStatus()).eq(User::getId, user.getId()).update(new User());
+        this.updateChain().set(User::getStatus, user.getStatus()).eq(User::getId, user.getId()).update();
 
         return R.success();
     }
@@ -148,10 +150,10 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
 
         String tenantId = userBizVO.getTenantId();
         String phone = userBizVO.getPhone();
-        Long count = this.lambdaQuery()
-                .eq(User::getPhone, phone)
-                .eq(StrUtil.isNotBlank(tenantId), User::getTenantId, tenantId)
-                .count();
+        Long count = this
+
+                .count(QueryWrapper.create()  .eq(User::getPhone, phone)
+                        .eq(User::getTenantId, tenantId,StrUtil.isNotBlank(tenantId)));
         if (count > 0) {
             return R.fail(StrUtil.format("手机号[{}]已注册", phone));
         }
@@ -185,9 +187,8 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
 
         //额外的字段
         Map<String, Object> fieldData = userBizVO.getFieldData();
-        List<UserField> userFieldList = userFieldService.lambdaQuery()
-                .eq(StrUtil.isNotBlank(tenantId), UserField::getTenantId, tenantId)
-                .list();
+        List<UserField> userFieldList = userFieldService
+                .list(QueryWrapper.create() .eq( UserField::getTenantId, tenantId,StrUtil.isNotBlank(tenantId)));
         if (CollUtil.isNotEmpty(userFieldList)) {
 
             for (UserField userField : userFieldList) {
@@ -284,7 +285,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
         }
 
         String phone = userBizVO.getPhone();
-        Long count = this.lambdaQuery().eq(User::getPhone, phone).ne(User::getId, userId).count();
+        Long count = this.count(QueryWrapper.create().eq(User::getPhone, phone).ne(User::getId, userId));
         if (count > 0) {
             return R.fail(StrUtil.format("手机号[{}]已注册", phone));
         }
@@ -293,7 +294,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
         userBizVO.setPinyin(PinYinUtil.getAllPinyin(userBizVO.getName()));
         this.updateById(userBizVO);
         //处理部门
-        deptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
+        deptUserService.remove(QueryWrapper.create().eq(DeptUser::getUserId, userId));
         for (String s : deptIdList) {
             DeptUser deptUser = new DeptUser();
             deptUser.setUserId(String.valueOf(userId));
@@ -302,13 +303,12 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
         }
 
         //删除所有的扩展字段
-        LambdaQueryWrapper<UserFieldData> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(UserFieldData::getUserId, userId);
-        userFieldDataService.remove(queryWrapper);
+
+        userFieldDataService.remove(QueryWrapper.create().eq(UserFieldData::getUserId, userId));
 
         //额外的字段
         Map<String, Object> fieldData = userBizVO.getFieldData();
-        List<UserField> userFieldList = userFieldService.lambdaQuery().list();
+        List<UserField> userFieldList = userFieldService.list();
         for (UserField userField : userFieldList) {
             String key = userField.getKey();
             String str = MapUtil.getStr(fieldData, key);
@@ -330,7 +330,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
 
         }
         //先删除用户角色
-        userRoleService.lambdaUpdate().eq(UserRole::getUserId, userId).remove();
+        userRoleService.remove(QueryWrapper.create().eq(UserRole::getUserId, userId));
 
 
         //保存角色
@@ -345,7 +345,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
 
         }
 
-        userPostService.lambdaUpdate().eq(UserPost::getUserId, userId).remove();
+        userPostService.remove(QueryWrapper.create().eq(UserPost::getUserId, userId));
 
         //保存岗位
         List<String> postIds = userBizVO.getPostIds();
@@ -359,7 +359,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
 
         }
         //处理标签
-        userLabelService.lambdaUpdate().eq(UserLabel::getUserId, userId).remove();
+        userLabelService.remove(QueryWrapper.create().eq(UserLabel::getUserId, userId));
         List<List<String>> labelIds = userBizVO.getLabelIds();
         if (CollUtil.isNotEmpty(labelIds)) {
             for (List<String> labelId : labelIds) {
@@ -389,33 +389,32 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
     @Override
     public PageResultDto<UserDto> queryLocalList(UserQueryDto userListQueryVO) {
         String queryVODeptId = userListQueryVO.getDeptId();
+
         List<String> queryVODeptIdList = userListQueryVO.getDeptIdList();
-        MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
-                .selectAll(User.class)
 
-                .like(StrUtil.isNotBlank(userListQueryVO.getName()), User::getName, userListQueryVO.getName())
-                .eq(userListQueryVO.getStatus() != null, User::getStatus, userListQueryVO.getStatus())
-                .and(StrUtil.isNotBlank(userListQueryVO.getKeywords()),
-                        k -> k.like(User::getName, userListQueryVO.getKeywords()).or().like(User::getPhone,
-                                userListQueryVO.getKeywords())
-                )
-                .orderByDesc(User::getStatus)
-                .orderByDesc(User::getCreateTime);
-
+        QueryWrapper queryWrapper =
+                QueryWrapper.create().select(USER.DEFAULT_COLUMNS).from(USER.as("u"))
+                .like(User::getName, userListQueryVO.getName(), StrUtil.isNotBlank(userListQueryVO.getName()))
+                .eq(User::getStatus, userListQueryVO.getStatus(), userListQueryVO.getStatus() != null)
+                .and(w -> {
+                    w.like(User::getName, userListQueryVO.getKeywords()).or(q -> {
+                        q.like(User::getPhone, userListQueryVO.getKeywords());
+                    });
+                }, StrUtil.isNotBlank(userListQueryVO.getKeywords()))
+                .orderBy(User::getStatus, false)
+                .orderBy(User::getCreateTime, false);
         if (StrUtil.isNotBlank(queryVODeptId) || CollUtil.isNotEmpty(queryVODeptIdList)) {
-            lambdaQueryWrapper.leftJoin(DeptUser.class, DeptUser::getUserId, User::getId);
+            queryWrapper.leftJoin(DEPT_USER.as("du")).on(DEPT_USER.USER_ID.eq(USER.ID));
             if (StrUtil.isNotBlank(queryVODeptId)) {
-                lambdaQueryWrapper.eq(DeptUser::getDeptId, queryVODeptId);
+                queryWrapper.eq(DeptUser::getDeptId, queryVODeptId);
             }
             if (CollUtil.isNotEmpty(queryVODeptIdList)) {
-                lambdaQueryWrapper.in(DeptUser::getDeptId, queryVODeptIdList);
+                queryWrapper.in(DeptUser::getDeptId, queryVODeptIdList);
+
             }
         }
-
-
-        Page<UserBizVO> objectPage = this.selectJoinListPage(new Page<>(userListQueryVO.getPageNum(),
-                userListQueryVO.getPageSize()), UserBizVO.class, lambdaQueryWrapper);
-        List<UserBizVO> records = objectPage.getRecords();
+        Page<User> pageFlex = this.page(new Page<>(userListQueryVO.getPageNum(), userListQueryVO.getPageSize()), queryWrapper);
+        List<UserBizVO> records = BeanUtil.copyToList(pageFlex.getRecords(), UserBizVO.class);
 
         List<UserDto> userDtoList = new ArrayList<>();
         for (UserBizVO record : records) {
@@ -429,7 +428,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
             userDto.setTenantId(record.getTenantId());
 
             //获取部门数据
-            List<DeptDto> deptDtoList = deptUserService.queryDeptList(userDto.getId());
+            List<DeptDto> deptDtoList = localDeptService.queryDeptList(userDto.getId());
             List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
             String deptName = deptDtoList.stream().map(DeptDto::getName).collect(Collectors.joining(","));
 
@@ -441,7 +440,7 @@ public class LocalUserServiceImpl extends MPJBaseServiceImpl<UserMapper, User> i
         }
 
         PageResultDto<UserDto> pageResultDto = new PageResultDto<>();
-        pageResultDto.setTotal(objectPage.getTotal());
+        pageResultDto.setTotal(pageFlex.getTotalRow());
         pageResultDto.setRecords(userDtoList);
 
         return pageResultDto;

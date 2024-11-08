@@ -3,13 +3,11 @@ package cc.flyflow.web.controller;
 import cc.flyflow.biz.service.IProcessInstanceService;
 import cc.flyflow.biz.service.IProcessInstanceUserCopyService;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
-import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -95,7 +93,7 @@ public class ProcessInstanceController {
 
     @Operation(summary = "发起的流程列表", description = "发起的流程列表")
     @PostMapping("queryList")
-    public R<Page<ProcessInstanceRecordVO>> queryList(@RequestBody ProcessDataQueryVO pageDto) {
+    public R<?> queryList(@RequestBody ProcessDataQueryVO pageDto) {
         return processInstanceService.queryList(pageDto);
     }
 
@@ -124,7 +122,7 @@ public class ProcessInstanceController {
     @Operation(summary = "查询抄送我的流程实例", description = "查询抄送我的流程实例")
     @SneakyThrows
     @PostMapping("queryMineCCProcessInstance")
-    public R<Page<ProcessInstanceCopyVo>> queryMineCCProcessInstance(@RequestBody ProcessDataQueryVO pageDto) {
+    public R<?> queryMineCCProcessInstance(@RequestBody ProcessDataQueryVO pageDto) {
         return processInstanceUserCopyService.queryMineCCProcessInstance(pageDto);
     }
 

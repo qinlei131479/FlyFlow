@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Column;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,8 +22,8 @@ public class Label extends BaseEntity {
      * 名字
      */
 
-    @Schema(description = "名字")
-    @TableField("`name`")
+    @Schema(description = "名字_col")
+    @Column("name_col")
     private String name;
 
 
@@ -32,13 +32,13 @@ public class Label extends BaseEntity {
      */
 
     @Schema(description = "唯一编码")
-    @TableField("`key`")
+    @Column("key_col")
     private String key;
     /**
      * 标签组key
      */
     @Schema(description = "标签组key")
-    @TableField("`label_group_key`")
+    @Column("label_group_key_col")
     private String labelGroupKey;
 
 

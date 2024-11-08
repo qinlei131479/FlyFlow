@@ -1,10 +1,10 @@
 package cc.flyflow.biz.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cc.flyflow.biz.entity.Message;
-import com.baomidou.mybatisplus.extension.service.IService;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.MessageDto;
+import cc.flyflow.common.dto.third.PageResultDto;
+import com.mybatisflex.core.service.IService;
 
 /**
  * <p>
@@ -36,7 +36,7 @@ public interface IMessageService extends IService<Message> {
      * @param pageDto
      * @return
      */
-    R<Page<Message>> queryList(cc.flyflow.common.dto.MessageDto pageDto);
+    R<PageResultDto<Message>> queryList(cc.flyflow.common.dto.MessageDto pageDto);
 
     /**
      * 删除消息

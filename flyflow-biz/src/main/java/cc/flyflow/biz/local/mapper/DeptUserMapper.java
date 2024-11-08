@@ -1,10 +1,10 @@
 package cc.flyflow.biz.local.mapper;
 
 import cc.flyflow.biz.entity.DeptUser;
-import com.github.yulichang.base.MPJBaseMapper;
+import com.mybatisflex.core.BaseMapper;
 
 
-public interface DeptUserMapper extends MPJBaseMapper<DeptUser> {
+public interface DeptUserMapper extends BaseMapper<DeptUser> {
 
 
 

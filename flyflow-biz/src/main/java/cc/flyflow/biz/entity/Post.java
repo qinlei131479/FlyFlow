@@ -1,6 +1,5 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,7 +25,7 @@ public class Post extends BaseEntity {
      */
 
     @Schema(description = "名字")
-    @TableField("`name`")
+    @com.mybatisflex.annotation.Column("name_col")
     private String name;
 
 
@@ -35,14 +34,14 @@ public class Post extends BaseEntity {
      */
 
     @Schema(description = "唯一编码")
-    @TableField("`key`")
+    @com.mybatisflex.annotation.Column("key_col")
     private String key;
     /**
      * 岗位状态 1正常2禁用
      */
 
     @Schema(description = "岗位状态 1正常2禁用")
-    @TableField("`status`")
+    @com.mybatisflex.annotation.Column("status_col")
     private Integer status;
 
 

@@ -45,6 +45,7 @@ import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -307,10 +308,10 @@ public class FormServiceImpl implements IFormService {
         Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
         if (StrUtil.isNotBlank(processInstanceId)) {
 
-            List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList = processInstanceFormValueChangeRecordService.lambdaQuery()
-                    .eq(ProcessInstanceFormValueChangeRecord::getProcessInstanceId, processInstanceId)
-                    .orderByAsc(ProcessInstanceFormValueChangeRecord::getCreateTime)
-                    .list();
+            List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList = processInstanceFormValueChangeRecordService
+
+                    .list(QueryWrapper.create()     .eq(ProcessInstanceFormValueChangeRecord::getProcessInstanceId, processInstanceId)
+                            .orderBy(ProcessInstanceFormValueChangeRecord::getCreateTime,true));
 
 
             for (FormItemVO formItemVO : formItemVOList) {
@@ -756,7 +757,7 @@ public class FormServiceImpl implements IFormService {
         Map<String,FormItemVO> dataFormMap= new HashMap<>();
         {
 
-            //此处先去查询动态表单配置下的最新数据  
+            //此处先去查询动态表单配置下的最新数据
             R<String> rs = paramDataService.getParamValue(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM,
                     processInstanceId,
                     TenantUtil.get());

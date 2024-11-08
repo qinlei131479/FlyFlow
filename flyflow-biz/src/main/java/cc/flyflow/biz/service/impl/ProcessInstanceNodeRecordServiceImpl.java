@@ -17,7 +17,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -67,17 +68,17 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
         {
             //判断是否存在同一个节点 执行中了
-            Long count = this.lambdaQuery()
-                    .eq(ProcessInstanceNodeRecord::getProcessInstanceId,
-                            processInstanceId)
-                    .eq(ProcessInstanceNodeRecord::getNodeId,
-                            processInstanceNodeRecordParamDto.getNodeId())
-                    .eq(StrUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()),
-                            ProcessInstanceNodeRecord::getTenantId,
-                            processInstanceNodeRecordParamDto.getTenantId())
-                    .eq(ProcessInstanceNodeRecord::getExecutionId,
-                            executionId)
-                    .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()).count();
+            Long count = this
+             .count(QueryWrapper.create()       .eq(ProcessInstanceNodeRecord::getProcessInstanceId,
+                             processInstanceId)
+                     .eq(ProcessInstanceNodeRecord::getNodeId,
+                             processInstanceNodeRecordParamDto.getNodeId())
+                     .eq(
+                             ProcessInstanceNodeRecord::getTenantId,
+                             processInstanceNodeRecordParamDto.getTenantId(),StrUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()))
+                     .eq(ProcessInstanceNodeRecord::getExecutionId,
+                             executionId)
+                     .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()));
             if (count > 0) {
                 log.info("有进行中的 不处理了 直接返回");
                 return R.success();
@@ -137,11 +138,11 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             //驳回前的执行id
             String parentExecutionId = null;
             {
-                List<ProcessInstanceNodeRecord> instanceNodeRecordList = this.lambdaQuery()
-                        .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceNodeRecord::getNodeId, parentNodeId)
-                        .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
-                        .list();
+                List<ProcessInstanceNodeRecord> instanceNodeRecordList = this
+
+                        .list(QueryWrapper.create()  .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                                .eq(ProcessInstanceNodeRecord::getNodeId, parentNodeId)
+                                .orderBy(ProcessInstanceNodeRecord::getCreateTime,false));
                 ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
                 parentExecutionId = processInstanceNodeRecord.getExecutionId();
             }
@@ -189,8 +190,8 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                     //包容
 
                     //找到所有的执行节点
-                    List<ProcessInstanceNodeRecord> processNodeRecordList = this.lambdaQuery().eq(ProcessInstanceNodeRecord::getProcessInstanceId,
-                            processInstanceRecord.getProcessInstanceId()).orderByDesc(ProcessInstanceNodeRecord::getCreateTime).list();
+                    List<ProcessInstanceNodeRecord> processNodeRecordList = this.list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId,
+                            processInstanceRecord.getProcessInstanceId()).orderBy(ProcessInstanceNodeRecord::getCreateTime,false));
 
                     List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtos = BeanUtil.copyToList(processNodeRecordList, ProcessInstanceNodeRecordParamDto.class);
 
@@ -224,7 +225,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
 
 
-        this.lambdaUpdate()
+        this.updateChain()
                 .set(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.YJS.getValue())
                 .set(ProcessInstanceNodeRecord::getEndTime, new Date())
                 .set(ProcessInstanceNodeRecord::getData, processInstanceNodeRecordParamDto.getData())
@@ -233,7 +234,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 .eq(ProcessInstanceNodeRecord::getNodeId, processInstanceNodeRecordParamDto.getNodeId())
                 .eq(ProcessInstanceNodeRecord::getTenantId, processInstanceNodeRecordParamDto.getTenantId())
 
-                .update(new ProcessInstanceNodeRecord());
+                .update();
 
         return R.success();
     }
@@ -249,12 +250,12 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         log.info("节点取消：{}-{}", processInstanceNodeRecordParamDto.getNodeId(), processInstanceNodeRecordParamDto.getNodeName());
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
         String nodeId = processInstanceNodeRecordParamDto.getNodeId();
-        this.lambdaUpdate().set(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.YCX.getValue())
+        this.updateChain().set(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.YCX.getValue())
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceNodeRecord::getTenantId, processInstanceNodeRecordParamDto.getTenantId())
                 .eq(ProcessInstanceNodeRecord::getNodeId, nodeId)
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
-                .update(new ProcessInstanceNodeRecord());
+                .update();
         return R.success();
     }
 
@@ -270,10 +271,12 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
-        this.lambdaUpdate()
-                .in(CollUtil.isNotEmpty(flowIdList), ProcessInstanceNodeRecord::getFlowId, flowIdList)
-                .in(CollUtil.isNotEmpty(processInstanceIdList), ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceIdList)
-                .eq(ProcessInstanceNodeRecord::getTenantId, tenantId)
-                .remove();
+
+        this
+
+                .remove(QueryWrapper.create() .in(ProcessInstanceNodeRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                        .in(ProcessInstanceNodeRecord::getProcessInstanceId,
+                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                        .eq(ProcessInstanceNodeRecord::getTenantId, tenantId));
     }
 }

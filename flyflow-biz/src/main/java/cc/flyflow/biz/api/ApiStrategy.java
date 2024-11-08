@@ -15,6 +15,7 @@ import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
+import cc.flyflow.common.constants.StringPool;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
@@ -29,8 +30,8 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
-import com.baomidou.mybatisplus.core.toolkit.StringPool;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.yomahub.tlog.context.TLogContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -39,6 +40,9 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.biz.entity.table.DeptUserTableDef.DEPT_USER;
+import static cc.flyflow.biz.entity.table.UserTableDef.USER;
 
 /**
  * API接口
@@ -105,7 +109,7 @@ public interface ApiStrategy {
 
         ILocalUserRoleService userRoleService = SpringUtil.getBean(ILocalUserRoleService.class);
 
-        List<UserRole> userRoleList = userRoleService.lambdaQuery().eq(UserRole::getUserId, userId).list();
+        List<UserRole> userRoleList = userRoleService.list(QueryWrapper.create().eq(UserRole::getUserId, userId));
         Set<String> roleIdSet = userRoleList.stream().map(UserRole::getRoleId).collect(Collectors.toSet());
         return CollUtil.newArrayList(roleIdSet);
     }
@@ -134,7 +138,7 @@ public interface ApiStrategy {
 
         ILocalUserPostService userPostService = SpringUtil.getBean(ILocalUserPostService.class);
 
-        List<UserPost> userPostList = userPostService.lambdaQuery().eq(UserPost::getUserId, userId).list();
+        List<UserPost> userPostList = userPostService.list(QueryWrapper.create().eq(UserPost::getUserId, userId));
         Set<String> postIdSet = userPostList.stream().map(UserPost::getPostId).collect(Collectors.toSet());
         return CollUtil.newArrayList(postIdSet);
     }
@@ -148,7 +152,7 @@ public interface ApiStrategy {
 
         ILocalUserLabelService userLabelService = SpringUtil.getBean(ILocalUserLabelService.class);
 
-        List<UserLabel> userLabelList = userLabelService.lambdaQuery().eq(UserLabel::getUserId, userId).list();
+        List<UserLabel> userLabelList = userLabelService.list(QueryWrapper.create().eq(UserLabel::getUserId, userId));
         List<List<String>> list = new ArrayList<>();
         for (UserLabel userLabel : userLabelList) {
             list.add(CollUtil.newArrayList(userLabel.getLabelGroupKey(), userLabel.getLabelKey()));
@@ -166,7 +170,7 @@ public interface ApiStrategy {
 
        ILocalRoleService localRoleService = SpringUtil.getBean(ILocalRoleService.class);
 
-       List<Role> roleList = localRoleService.lambdaQuery().list();
+       List<Role> roleList = localRoleService.list();
 
 
        List<RoleDto> roleDtoList = new ArrayList<>();
@@ -190,7 +194,7 @@ public interface ApiStrategy {
 
        ILocalPostService localPostService = SpringUtil.getBean(ILocalPostService.class);
 
-       List<Post> postList = localPostService.lambdaQuery().list();
+       List<Post> postList = localPostService.list();
 
 
        List<PostDto> postDtoList = new ArrayList<>();
@@ -215,8 +219,8 @@ public interface ApiStrategy {
        ILocalLabelGroupService labelGroupService = SpringUtil.getBean(ILocalLabelGroupService.class);
        ILocalLabelService labelService = SpringUtil.getBean(ILocalLabelService.class);
 
-       List<LabelGroup> labelGroupList = labelGroupService.lambdaQuery().list();
-       List<Label> labelList = labelService.lambdaQuery().list();
+       List<LabelGroup> labelGroupList = labelGroupService.list();
+       List<Label> labelList = labelService.list();
 
 
        List<LabelGroupDto> labelGroupDtoList = new ArrayList<>();
@@ -258,7 +262,7 @@ public interface ApiStrategy {
        DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
 
-       List<DeptVO> list = deptMapper.list(parentDeptId);
+       List<DeptVO> list = deptMapper.list(parentDeptId,TenantUtil.get());
        List<DeptDto> deptDtoList = new ArrayList<>();
 
        for (DeptVO dept : list) {
@@ -298,7 +302,7 @@ public interface ApiStrategy {
            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
 
 
-           List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId,tablePrefix);
+           List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId,tablePrefix,TenantUtil.get());
 
            for (DeptVO dept : deptVOS) {
                DeptDto deptDto = deptConvert.toDto(dept);
@@ -354,7 +358,7 @@ public interface ApiStrategy {
                     deptIdTemp = null;
                     deptIdList = new ArrayList<>();
 
-                    List<Dept> list = localDeptService.lambdaQuery().eq(Dept::getParentId, deptId).list();
+                    List<Dept> list = localDeptService.list(QueryWrapper.create().eq(Dept::getParentId, deptId));
                     for (Dept dept : list) {
                         deptIdList.add(dept.getId());
                     }
@@ -366,7 +370,8 @@ public interface ApiStrategy {
             }
             String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
 
-            List<DeptVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel, deptIdList,tablePrefix);
+            List<DeptVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel, deptIdList,
+                    tablePrefix,TenantUtil.get());
             for (DeptVO dept : deptList) {
                 DeptDto deptDto = deptConvert.toDto(dept);
 
@@ -445,7 +450,8 @@ public interface ApiStrategy {
        if (mysql8Plus) {
            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
 
-           List<DeptVO> deptList = deptMapper.selectChildDeptList(null, null, null, deptIdList,tablePrefix);
+           List<DeptVO> deptList = deptMapper.selectChildDeptList(null, null, null, deptIdList,tablePrefix,
+                   TenantUtil.get());
            for (DeptVO dept : deptList) {
                DeptDto deptDto = deptConvert.toDto(dept);
                String leaderIdStr = dept.getLeaderIdStr();
@@ -486,8 +492,8 @@ public interface ApiStrategy {
        ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
        UserConvert userConvert = SpringUtil.getBean(UserConvert.class);
 
-       User user = localUserService.lambdaQuery().eq(User::getId, userId).eq(StrUtil.isNotBlank(tenantId), User::getTenantId,
-               tenantId).one();
+       User user = localUserService.getOne(QueryWrapper.create().eq(User::getId, userId).eq( User::getTenantId,
+               tenantId,StrUtil.isNotBlank(tenantId)));
        if (user == null) {
            return null;
        }
@@ -504,7 +510,7 @@ public interface ApiStrategy {
    default List<String> getChildUserIdList(String userId){
        ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
 
-       List<User> list = localUserService.lambdaQuery().eq(User::getParentId, userId).list();
+       List<User> list = localUserService.list(QueryWrapper.create().eq(User::getParentId, userId));
        return list.stream().map(w -> String.valueOf(w.getId())).collect(Collectors.toList());
    }
 
@@ -525,7 +531,7 @@ public interface ApiStrategy {
         //查询数据库  key是用户id
         Map<String, List<String>> m = deptUserService.queryDeptIdList(CollUtil.newArrayList(userIdList));
 
-        List<User> list = localUserService.lambdaQuery().in(User::getId, userIdList).list();
+        List<User> list = localUserService.list(QueryWrapper.create().in(User::getId, userIdList));
 
         Map<String, UserDto> map = new HashMap<>();
 
@@ -549,12 +555,12 @@ public interface ApiStrategy {
        DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
        ILocalDeptLeaderService deptLeaderService = SpringUtil.getBean(ILocalDeptLeaderService.class);
 
-       List<Dept> deptList = localDeptService.lambdaQuery().in(Dept::getId, deptIdList).list();
+       List<Dept> deptList = localDeptService.list(QueryWrapper.create().in(Dept::getId, deptIdList));
 
 
        List<DeptDto> deptDtoList = deptConvert.toDtoList(deptList);
 
-       List<DeptLeader> deptLeaderList = deptLeaderService.lambdaQuery().in(DeptLeader::getDeptId, deptIdList).list();
+       List<DeptLeader> deptLeaderList = deptLeaderService.list(QueryWrapper.create().in(DeptLeader::getDeptId, deptIdList));
        for (DeptDto deptDto : deptDtoList) {
            List<String> userIdList = deptLeaderList.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptDto.getId()))
                    .map(DeptLeader::getUserId).collect(Collectors.toList());
@@ -575,28 +581,28 @@ public interface ApiStrategy {
      * @return
      */
     default List<UserDto> searchUser(String name, String deptId){
-        MPJLambdaWrapper<User> lambdaQueryWrapper = new MPJLambdaWrapper<User>()
-                .selectAll(User.class);
-
-        if(StrUtil.isNotBlank(deptId)){
-            lambdaQueryWrapper.leftJoin(DeptUser.class, DeptUser::getUserId, User::getId)
-
-                    .eq(DeptUser::getDeptId, deptId);
-        }
-
-        if(StrUtil.isNotBlank(name)){
-            lambdaQueryWrapper. and(k ->
-                    k.like(User::getPinyin, name)
-                            .or(w -> w.like(User::getPy, name))
-                            .or(w -> w.like(User::getName, name))
-            );
-        }
 
         ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
+        QueryWrapper queryWrapper = QueryWrapper.create().select(USER.DEFAULT_COLUMNS).from(USER.as("u"));
+        if(StrUtil.isNotBlank(deptId)){
+            queryWrapper= queryWrapper.leftJoin(DEPT_USER.as("du")).on(DEPT_USER.USER_ID.eq(USER.ID))
+                    .where(DEPT_USER.DEPT_ID.eq(deptId));
+        }
+        if(StrUtil.isNotBlank(name)){
+            queryWrapper=queryWrapper.and(w->{
+                w.like(User::getPinyin,name).or(q->{
+                    q.like(User::getPy,name).or(b->{
+                        b.like(User::getName,name).or(e->{
+                            e.like(User::getPhone,name);
+                        });
+                    });
+                });
+            });
+
+        }
+
+        List<User> userList = localUserService.list(queryWrapper);
         UserConvert userConvert = SpringUtil.getBean(UserConvert.class);
-
-
-        List<User> userList = localUserService.selectJoinList(User.class, lambdaQueryWrapper);
 
         return userConvert.toDtoList(userList);
     }
@@ -618,7 +624,7 @@ public interface ApiStrategy {
      */
    default List<UserFieldDto> queryUserFieldList(){
        ILocalUserFieldService userFieldService = SpringUtil.getBean(ILocalUserFieldService.class);
-       List<UserField> list = userFieldService.lambdaQuery().list();
+       List<UserField> list = userFieldService.list();
        return BeanUtil.copyToList(list, UserFieldDto.class);
    }
 
@@ -630,7 +636,7 @@ public interface ApiStrategy {
     default Map<String, String> queryUserFieldData(String userId){
 
         ILocalUserFieldDataService userFieldDataService = SpringUtil.getBean(ILocalUserFieldDataService.class);
-        List<UserFieldData> userFieldDataList = userFieldDataService.lambdaQuery().eq(UserFieldData::getUserId, userId).list();
+        List<UserFieldData> userFieldDataList = userFieldDataService.list(QueryWrapper.create().eq(UserFieldData::getUserId, userId));
         Map<String, String> collect = userFieldDataList.stream().collect(Collectors.toMap(UserFieldData::getKey, UserFieldData::getData));
         return collect;
     }
@@ -676,18 +682,25 @@ public interface ApiStrategy {
      * @return
      */
   default   TenantDto getTenant(String tenantId){
-      ILocalTenantService localTenantService = SpringUtil.getBean(ILocalTenantService.class);
+      try {
+          TenantManager.ignoreTenantCondition();
 
-      Tenant tenant = localTenantService.lambdaQuery().eq(Tenant::getTenantId, tenantId).one();
-      if (tenant == null) {
-          return null;
+          ILocalTenantService localTenantService = SpringUtil.getBean(ILocalTenantService.class);
+
+          Tenant tenant = localTenantService.getOne(QueryWrapper.create().eq(Tenant::getTenantId, tenantId));
+          if (tenant == null) {
+              return null;
+          }
+          TenantDto tenantDto = new TenantDto();
+          tenantDto.setTenantId(tenant.getTenantId());
+          tenantDto.setName(tenant.getName());
+          tenantDto.setStatus(tenant.getStatus());
+
+          return tenantDto;
+      } finally {
+          TenantManager.restoreTenantCondition();
+
       }
-      TenantDto tenantDto = new TenantDto();
-      tenantDto.setTenantId(tenant.getTenantId());
-      tenantDto.setName(tenant.getName());
-      tenantDto.setStatus(tenant.getStatus());
-
-      return tenantDto;
   }
 
     /**
@@ -702,14 +715,20 @@ public interface ApiStrategy {
 
        List<TenantDto> tenantDtoList = new ArrayList<>();
 
-       List<Tenant> tenantList = localTenantService.lambdaQuery().eq(Tenant::getStatus, StatusEnum.ENABLE.getValue()).list();
+       List<Tenant> tenantList = null;
+       try {
+           TenantManager.ignoreTenantCondition();
+           tenantList = localTenantService.list(QueryWrapper.create().eq(Tenant::getStatus, StatusEnum.ENABLE.getValue()));
+       }finally {
+           TenantManager.restoreTenantCondition();
+       }
        for (Tenant tenant : tenantList) {
            TenantUtil.put(tenant.getTenantId());
 
-           Long count = localUserService.lambdaQuery()
-                   .eq(User::getPhone, phone)
-                   .eq(User::getStatus, StatusEnum.ENABLE.getValue())
-                   .count();
+           Long count = localUserService
+
+                   .count(QueryWrapper.create()   .eq(User::getPhone, phone)
+                           .eq(User::getStatus, StatusEnum.ENABLE.getValue()));
            if (count > 0) {
                TenantDto tenantDto = new TenantDto();
                tenantDto.setTenantId(tenant.getTenantId());

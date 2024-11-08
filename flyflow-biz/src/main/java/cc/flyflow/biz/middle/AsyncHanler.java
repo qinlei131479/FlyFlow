@@ -9,6 +9,7 @@ import cc.flyflow.biz.strategy.message.MessageStrategyFactory;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -64,10 +65,9 @@ public class AsyncHanler {
             try {
                 log.info("------------发送消息");
                 String tenantId = messageDto.getTenantId();
-                ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.lambdaQuery()
-                        .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
-                        .eq(ProcessInstanceRecord::getTenantId, tenantId)
-                        .one();
+                ProcessInstanceRecord processInstanceRecord =
+                        processInstanceRecordService.getOne(QueryWrapper.create() .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
+                                .eq(ProcessInstanceRecord::getTenantId, tenantId));
 
 
                 //发起人

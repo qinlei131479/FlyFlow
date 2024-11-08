@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -11,6 +11,7 @@ import lombok.experimental.Accessors;
  * </p>
  *
  */
+@Schema(description = "<p> 流程实例执行id表 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -18,29 +19,34 @@ public class ProcessInstanceExecution extends BaseEntity {
     /**
      * 执行id
      */
-    @TableField("`execution_id`")
+    @Schema(description = "执行id")
+    @com.mybatisflex.annotation.Column("execution_id_col")
     private String executionId;
     /**
      * 上级的执行id
      */
-    @TableField("`parent_execution_id`")
+    @Schema(description = "上级的执行id")
+    @com.mybatisflex.annotation.Column("parent_execution_id_col")
     private String parentIdExecutionId;
     /**
      * 流程id
      */
-    @TableField("`flow_id`")
+    @Schema(description = "流程id")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
      * 实例id
      */
-    @TableField("`process_instance_id`")
+    @Schema(description = "实例id")
+    @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
 
     /**
      * 节点id
      */
-    @TableField("`node_id`")
+    @Schema(description = "节点id")
+    @com.mybatisflex.annotation.Column("node_id_col")
     private String nodeId;
 
 

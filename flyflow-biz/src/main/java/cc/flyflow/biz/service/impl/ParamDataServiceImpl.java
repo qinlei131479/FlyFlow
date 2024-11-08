@@ -11,7 +11,8 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -65,9 +66,8 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
         String paramGroupKey = paramDataDto.getParamGroupKey();
         String paramKey = paramDataDto.getParamKey();
 
-        ParamData dbData = this.lambdaQuery()
-                .eq(ParamData::getParamGroupKey, paramGroupKey)
-                .eq(ParamData::getParamKey, paramKey).one();
+        ParamData dbData = this.getOne(QueryWrapper.create()   .eq(ParamData::getParamGroupKey, paramGroupKey)
+                .eq(ParamData::getParamKey, paramKey));
         if(dbData!=null){
             //存在了
             //那就更新
@@ -101,9 +101,8 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
             paramKey = FlyFlowConstant.VariableKey.START_NODE;
         }
 
-        ParamData paramData = this.lambdaQuery()
-                .eq(ParamData::getParamGroupKey, paramGroupKey)
-                .eq(ParamData::getParamKey, paramKey).one();
+        ParamData paramData = this.getOne(QueryWrapper.create() .eq(ParamData::getParamGroupKey, paramGroupKey)
+                .eq(ParamData::getParamKey, paramKey));
 
 
         if (paramData == null) {
@@ -133,9 +132,9 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
      */
     @Override
     public R<List<ParamDataDto>> queryByGroupKey(String paramGroupKey) {
-        List<ParamData> paramDataList = this.lambdaQuery()
-                .eq(ParamData::getParamGroupKey, paramGroupKey)
-                .orderByDesc(ParamData::getCreateTime).list();
+        List<ParamData> paramDataList = this.
+            list(QueryWrapper.create()    .eq(ParamData::getParamGroupKey, paramGroupKey)
+                    .orderBy(ParamData::getCreateTime,false));
         List<ParamDataDto> paramDataDtos = BeanUtil.copyToList(paramDataList, ParamDataDto.class);
         return R.success(paramDataDtos);
     }

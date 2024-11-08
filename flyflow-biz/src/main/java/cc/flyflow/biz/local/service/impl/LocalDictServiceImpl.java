@@ -8,8 +8,8 @@ import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,15 +18,8 @@ import java.util.List;
 
 @Service
 public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ILocalDictService ,
-        ITenantClearService {
+        ITenantClearService<Dict> {
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
     /**
      * 字典数据项表单
      *
@@ -36,17 +29,8 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     @Override
     public R<Dict> getDictForm(String value) {
         // 获取entity
-        Dict entity = this.getOne(new LambdaQueryWrapper<Dict>()
-                .eq(Dict::getValue, value)
-                .select(
-                        Dict::getId,
-                        Dict::getTypeCode,
-                        Dict::getName,
-                        Dict::getValue,
-                        Dict::getStatus,
-                        Dict::getSort,
-                        Dict::getRemark
-                ));
+        Dict entity = this.getOne(QueryWrapper.create().eq(Dict::getValue, value));
+
         if (entity == null) {
             return R.fail("字典数据项不存在");
         }
@@ -63,16 +47,14 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     public R saveDict(Dict dictForm) {
         String name = dictForm.getName();
         String value = dictForm.getValue();
-        Long count = this.lambdaQuery()
-                .eq(Dict::getValue, value)
-                .eq(Dict::getTypeCode, dictForm.getTypeCode())
-                .count();
+        long count = this.count(QueryWrapper.create().eq(Dict::getValue, value).eq(Dict::getTypeCode, dictForm.getTypeCode()));
+
         if (count > 0) {
             return R.fail("值已存在");
         }
-        count = this.lambdaQuery().eq(Dict::getName, name)
-                .eq(Dict::getTypeCode, dictForm.getTypeCode())
-                .count();
+        count=this.count(QueryWrapper.create().eq(Dict::getName, name).eq(Dict::getTypeCode,
+                dictForm.getTypeCode()));
+
         if (count > 0) {
             return R.fail("名称已存在");
         }
@@ -91,7 +73,7 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     @Transactional
     @Override
     public R batchSaveDict(List<Dict> dictList, String typeCode) {
-        this.lambdaUpdate().eq(Dict::getTypeCode,typeCode).remove();
+        this.remove(QueryWrapper.create().eq(Dict::getTypeCode,typeCode));
 
         for (Dict dict : dictList) {
             dict.setTypeCode(typeCode);
@@ -113,19 +95,18 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
         String name = dictForm.getName();
         String value = dictForm.getValue();
 
-
-        long count = this.lambdaQuery().eq(Dict::getName, name)
-                .eq(Dict::getTypeCode, dictForm.getTypeCode())
+        long count = this.count(QueryWrapper.create()
+                .eq(Dict::getName, name)
                 .ne(Dict::getValue, value)
-                .count();
+                .eq(Dict::getTypeCode, dictForm.getTypeCode()));
+
         if (count > 0) {
             return R.fail("名称已存在");
         }
 
-        Dict one = this.lambdaQuery()
-                .eq(Dict::getValue, value)
-                .eq(Dict::getTypeCode, dictForm.getTypeCode())
-                .one();
+        Dict one = this.getOne(QueryWrapper.create().eq(Dict::getValue, value).eq(Dict::getTypeCode, dictForm.getTypeCode()));
+
+
         if (one == null) {
             return R.fail("字典不存在");
         }
@@ -146,7 +127,7 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
 
 
         // 删除字典数据项
-       this.lambdaUpdate().in(Dict::getValue,valueList).remove();
+       this.remove(QueryWrapper.create().in(Dict::getValue,valueList));
         return R.success();
     }
 
@@ -161,12 +142,10 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     public R<List<Dict>> listDictOptions(String typeCode, String keywords) {
         // 数据字典项
 
+        List<Dict> dictList = this.list(QueryWrapper.create().like(Dict::getName, keywords, StrUtil.isNotBlank(keywords))
+                .eq(Dict::getTypeCode, typeCode).orderBy(Dict::getSort, true));
 
-        List<Dict> dictList = this.list(new LambdaQueryWrapper<Dict>()
-                .like(StrUtil.isNotBlank(keywords), Dict::getName, keywords)
-                .eq(Dict::getTypeCode, typeCode)
-                .orderByAsc(Dict::getSort)
-        );
+
         return R.success(dictList);
     }
 }

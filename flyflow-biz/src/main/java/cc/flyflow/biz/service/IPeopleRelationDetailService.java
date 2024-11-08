@@ -4,7 +4,7 @@ import cc.flyflow.biz.entity.PeopleRelationDetail;
 import cc.flyflow.common.dto.CreatePeopleRelationDetailDto;
 import cc.flyflow.common.dto.EditPeopleRelationDetailDto;
 import cc.flyflow.common.dto.R;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 
 import java.util.List;
 

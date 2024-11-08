@@ -1,6 +1,5 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,29 +26,30 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
      * 流程id
      */
     @Schema(description = "流程id")
-    @TableField("`flow_id`")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
      * 流程实例id
      */
     @Schema(description = "流程实例id")
-    @TableField("`process_instance_id`")
+    @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
     /**
      * 节点执行id
      */
 
     @Schema(description = "节点执行id")
+    @com.mybatisflex.annotation.Column("parent_execution_id_col")
     private String parentExecutionId;
     /**
      * 表单数据
      */
     @Schema(description = "表单数据")
-    @TableField("`data`")
+    @com.mybatisflex.annotation.Column("data_col")
     private String data;
     @Schema(hidden = true)
-    @TableField("`node_id`")
+    @com.mybatisflex.annotation.Column("node_id_col")
     private String nodeId;
 
 
@@ -57,77 +57,77 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
      *  用户id
      */
     @Schema(description = "用户id")
-    @TableField("`user_id`")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
     /**
      * 节点状态
      */
     @Schema(description = "节点状态")
-    @TableField("`status`")
+    @com.mybatisflex.annotation.Column("status_col")
     private Integer status;
 
     /**
      * 开始时间
      */
     @Schema(description = "开始时间")
-    @TableField("`start_time`")
+    @com.mybatisflex.annotation.Column("start_time_col")
     private Date startTime;
 
     /**
      * 结束时间
      */
     @Schema(description = "结束时间")
-    @TableField("`end_time`")
+    @com.mybatisflex.annotation.Column("end_time_col")
     private Date endTime;
 
     /**
      * 执行id
      */
     @Schema(description = "执行id")
-    @TableField("`execution_id`")
+    @com.mybatisflex.annotation.Column("execution_id_col")
     private String executionId;
 
     /**
      *  任务id
      */
     @Schema(description = "任务id")
-    @TableField("`task_id`")
+    @com.mybatisflex.annotation.Column("task_id_col")
     private String taskId;
 
     /**
      * 审批意见
      */
     @Schema(description = "审批意见")
-    @TableField("`approve_desc`")
+    @com.mybatisflex.annotation.Column("approve_desc_col")
     private String approveDesc;
 
     /**
      *  节点名称
      */
     @Schema(description = "节点名称")
-    @TableField("`node_name`")
+    @com.mybatisflex.annotation.Column("node_name_col")
     private String nodeName;
 
     /**
      * 任务类型
      */
     @Schema(description = "任务类型")
-    @TableField("`task_type`")
+    @com.mybatisflex.annotation.Column("task_type_col")
     private String taskType;
 
     /**
      * 表单本地数据
      */
     @Schema(description = "表单本地数据")
-    @TableField("`local_data`")
+    @com.mybatisflex.annotation.Column("local_data_col")
     private String localData;
 
     /**
      * 是否是自动完成
      */
     @Schema(description = "是否是自动完成")
-    @TableField("`auto`")
+    @com.mybatisflex.annotation.Column("auto_col")
     private Boolean auto;
 
 

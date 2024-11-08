@@ -6,12 +6,6 @@
 
   <!-- EXECUTION SELECT -->
 
-  <select id="queryTenantListByPhone" resultType="string">
-
-      select tenant_id from  user where phone=#{phone}
-
-  </select>
-
 
 
 </mapper>

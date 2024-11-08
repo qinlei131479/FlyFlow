@@ -7,14 +7,13 @@ import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -24,7 +23,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizMapper, PeopleRelationBiz> implements IPeopleRelationBizService, ITenantClearService
+public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizMapper, PeopleRelationBiz> implements IPeopleRelationBizService, ITenantClearService<PeopleRelationBiz>
 {
     /**
      * 列表
@@ -48,11 +47,11 @@ public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizM
 
         String name = peopleRelationBiz.getName();
         String code = peopleRelationBiz.getCode();
-        Long count = this.lambdaQuery().eq(PeopleRelationBiz::getCode, code).count();
+        Long count = this.count(QueryWrapper.create().eq(PeopleRelationBiz::getCode, code));
         if (count > 0) {
             return R.fail("编码已存在");
         }
-        count = this.lambdaQuery().eq(PeopleRelationBiz::getName, name).count();
+        count = this.count(QueryWrapper.create().eq(PeopleRelationBiz::getName, name));
         if (count > 0) {
             return R.fail("名称已存在");
         }
@@ -74,17 +73,17 @@ public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizM
         String name = peopleRelationBiz.getName();
         String code = peopleRelationBiz.getCode();
 
-        long count = this.lambdaQuery()
-                .eq(PeopleRelationBiz::getName, name)
-                .ne(PeopleRelationBiz::getCode, code)
-                .count();
+        long count = this
+
+                .count(QueryWrapper.create() .eq(PeopleRelationBiz::getName, name)
+                        .ne(PeopleRelationBiz::getCode, code));
         if (count > 0) {
             return R.fail("名称已存在");
         }
 
 
         // 获取字典类型
-        PeopleRelationBiz one = this.lambdaQuery().eq(PeopleRelationBiz::getCode, code).one();
+        PeopleRelationBiz one = this.getOne(QueryWrapper.create().eq(PeopleRelationBiz::getCode, code));
         if (one == null) {
             return R.fail("字典类型不存在");
         }
@@ -103,8 +102,8 @@ public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizM
     @Override
     public R<PeopleRelationBiz> getOne(String code) {
         // 获取entity
-        PeopleRelationBiz entity = this.getOne(new LambdaQueryWrapper<PeopleRelationBiz>()
-                .eq(PeopleRelationBiz::getCode, code)
+        PeopleRelationBiz entity = this.getOne(QueryWrapper.create()  .eq(PeopleRelationBiz::getCode, code)
+
                 );
         if (entity == null) {
             return R.fail("数据不存在");
@@ -128,18 +127,9 @@ public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizM
         Assert.isTrue(CollUtil.isNotEmpty(idsStr), "删除数据为空");
 
 
-        List<PeopleRelationBiz> list = this.lambdaQuery().in(PeopleRelationBiz::getId, idsStr).list();
-        List<String> codeList = list.stream().map(PeopleRelationBiz::getCode).collect(Collectors.toList());
         this.removeByIds(idsStr);
 
         return R.success();
     }
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
 }

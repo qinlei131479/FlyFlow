@@ -1,13 +1,12 @@
 package cc.flyflow.biz.local.service;
 
 import cc.flyflow.biz.entity.DeptUser;
-import cc.flyflow.common.dto.third.DeptDto;
-import com.github.yulichang.base.MPJBaseService;
+import com.mybatisflex.core.service.IService;
 
 import java.util.List;
 import java.util.Map;
 
-public interface ILocalDeptUserService extends MPJBaseService<DeptUser> {
+public interface ILocalDeptUserService extends IService<DeptUser> {
     /**
      * 查询所有的用户id
      * @param deptId
@@ -32,11 +31,5 @@ public interface ILocalDeptUserService extends MPJBaseService<DeptUser> {
      */
     Map<String,List<String>> queryDeptIdList(List<String> userIdList);
 
-    /**
-     * 查询部门集合
-     * @param userId
-     * @return
-     */
-    List<DeptDto> queryDeptList(String userId);
 
 }

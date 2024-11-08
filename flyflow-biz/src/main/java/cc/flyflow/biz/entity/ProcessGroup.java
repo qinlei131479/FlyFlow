@@ -1,6 +1,5 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,7 +19,7 @@ public class ProcessGroup  extends BaseEntity {
      */
 
     @Schema(description = "分组名")
-    @TableField("`group_name`")
+    @com.mybatisflex.annotation.Column("group_name_col")
     private String groupName;
 
     /**
@@ -28,7 +27,7 @@ public class ProcessGroup  extends BaseEntity {
      */
 
     @Schema(description = "排序")
-    @TableField("`sort`")
+    @com.mybatisflex.annotation.Column("sort_col")
     private Integer sort;
 
 

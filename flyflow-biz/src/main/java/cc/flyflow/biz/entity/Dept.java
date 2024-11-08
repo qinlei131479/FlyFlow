@@ -1,6 +1,7 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -16,26 +17,27 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table("dept")
 public class Dept  extends BaseEntity {
 
     /**
      * 部门名
      */
-    @TableField("`name`")
+    @Column("name_col")
     private String name;
 
     /**
      * 上级部门id
      */
-    @TableField("`parent_id`")
+    @Column("parent_id_col")
     private String parentId;
 
 
 
 
 
-    @TableField("`status`")
+    @Column("status_col")
     private Integer status;
-    @TableField("`sort`")
+    @Column("sort_col")
     private Integer sort;
 }

@@ -5,7 +5,8 @@ import cc.flyflow.biz.mapper.PeopleRelationMainMapper;
 import cc.flyflow.biz.service.IPeopleRelationMainService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.common.dto.R;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +20,7 @@ import java.util.List;
  */
 @Service
 @Slf4j
-public class PeopleRelationMainServiceImpl extends ServiceImpl<PeopleRelationMainMapper, PeopleRelationMain> implements IPeopleRelationMainService, ITenantClearService {
+public class PeopleRelationMainServiceImpl extends ServiceImpl<PeopleRelationMainMapper, PeopleRelationMain> implements IPeopleRelationMainService, ITenantClearService<PeopleRelationMain> {
     /**
      * 查询列表
      *
@@ -28,15 +29,8 @@ public class PeopleRelationMainServiceImpl extends ServiceImpl<PeopleRelationMai
      */
     @Override
     public R<List<PeopleRelationMain>> queryList(String bizCode) {
-        List<PeopleRelationMain> list = this.lambdaQuery().eq(PeopleRelationMain::getBizCode, bizCode).list();
+        List<PeopleRelationMain> list = this.list(QueryWrapper.create().eq(PeopleRelationMain::getBizCode, bizCode));
         return R.success(list);
     }
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
 }

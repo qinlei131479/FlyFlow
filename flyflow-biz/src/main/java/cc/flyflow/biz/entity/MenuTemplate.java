@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Column;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -21,69 +21,69 @@ public class MenuTemplate extends BaseEntity {
     /**
      * 父菜单ID
      */
-    @TableField("`parent_id`")
+    @Column("parent_id_col")
     private String parentId;
 
-    @TableField("unique_id")
+    @Column("unique_id_col")
     private String uniqueId;
     /**
      * 菜单名称
      */
-    @TableField("`name`")
+    @Column("name_col")
     private String name;
 
     /**
      * 菜单类型(1:菜单；2:目录；3:外链；4:按钮)
      */
-    @TableField("`type`")
+    @Column("type_col")
     private Integer type;
 
     /**
      * 路由路径(浏览器地址栏路径)
      */
-    @TableField("`path`")
+    @Column("path_col")
     private String path;
 
     /**
      * 组件路径(vue页面完整路径，省略.vue后缀)
      */
-    @TableField("`component`")
+    @Column("component_col")
     private String component;
 
     /**
      * 权限标识
      */
-    @TableField("`perm`")
+    @Column("perm_col")
     private String perm;
 
     /**
      * 显示状态(1-显示;0-隐藏)
      */
-    @TableField("`visible`")
+    @Column("visible_col")
     private Boolean visible;
 
     /**
      * 是否可以分发给租户
      */
-    @TableField("`is_tenant`")
+    @Column("is_tenant_col")
     private Boolean tenant;
 
     /**
      * 排序
      */
-    @TableField("`sort`")
+    @Column("sort_col")
     private Integer sort;
 
     /**
      * 菜单图标
      */
-    @TableField("`icon`")
+    @Column("icon_col")
     private String icon;
 
     /**
      * 跳转路径
      */
-    @TableField("`redirect`")
+    @Column("redirect_col")
     private String redirect;
 
 }

@@ -1,6 +1,7 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -14,20 +15,21 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table("dept_user")
 public class DeptUser extends BaseEntity {
 
 
     /**
      * 部门id
      */
-    @TableField("`dept_id`")
+    @Column("dept_id_col")
     private String  deptId;
 
 
     /**
      * 主管user_id
      */
-    @TableField("`user_id`")
+    @Column("user_id_col")
     private String userId;
 
 }

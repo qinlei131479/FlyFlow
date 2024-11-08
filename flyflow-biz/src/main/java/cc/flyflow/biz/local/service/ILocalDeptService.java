@@ -3,7 +3,10 @@ package cc.flyflow.biz.local.service;
 import cc.flyflow.biz.entity.Dept;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.dto.R;
-import com.github.yulichang.base.MPJBaseService;
+import cc.flyflow.common.dto.third.DeptDto;
+import com.mybatisflex.core.service.IService;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,7 +16,7 @@ import com.github.yulichang.base.MPJBaseService;
  * @author xiaoge
  * @since 2023-05-05
  */
-public interface ILocalDeptService extends MPJBaseService<Dept> {
+public interface ILocalDeptService extends IService<Dept> {
 
     /**
      * 创建部门
@@ -31,7 +34,12 @@ public interface ILocalDeptService extends MPJBaseService<Dept> {
      */
     R updateDept(DeptVO deptVO);
 
-
+    /**
+     * 查询部门集合
+     * @param userId
+     * @return
+     */
+    List<DeptDto> queryDeptList(String userId);
 
 
 }

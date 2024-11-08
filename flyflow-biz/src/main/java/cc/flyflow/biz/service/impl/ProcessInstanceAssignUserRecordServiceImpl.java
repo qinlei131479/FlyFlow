@@ -1,16 +1,17 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceAssignUserRecordMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.common.dto.R;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -41,7 +42,7 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
         {
 
             //在委派或者转办时 会有一个任务 不同的执行人 所以要更新状态为从进行中为已结束
-            this.lambdaUpdate()
+            this.updateChain()
                     .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                     .eq(ProcessInstanceAssignUserRecord::getExecutionId, processInstanceAssignUserRecordParamDto.getExecutionId())
                     .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
@@ -50,7 +51,7 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                     .set(ProcessInstanceAssignUserRecord::getTaskType,
                             processInstanceAssignUserRecordParamDto.getTaskType())
                     .set(ProcessInstanceAssignUserRecord::getEndTime,new Date())
-                    .update(new ProcessInstanceAssignUserRecord());
+                    .update();
         }
 
         //新增一条数据
@@ -63,9 +64,9 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
             this.save(processInstanceAssignUserRecord);
         }else{
             //没有用户--说明退单了 删除该任务
-            this.lambdaUpdate().eq(ProcessInstanceAssignUserRecord::getTaskId,
-                    processInstanceAssignUserRecordParamDto.getTaskId())
-                    .remove();
+            this
+                    .remove(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getTaskId,
+                            processInstanceAssignUserRecordParamDto.getTaskId()));
         }
 
 
@@ -99,22 +100,22 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
      */
     @Override
     public R taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        this.lambdaUpdate()
+        this.updateChain()
                 .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
 
-                .set(!processInstanceAssignUserRecordParamDto.getAuto(), ProcessInstanceAssignUserRecord::getStatus,
-                        ProcessInstanceAssignUserRecordStatusEnum.YJS.getValue())
-                .set(processInstanceAssignUserRecordParamDto.getAuto(), ProcessInstanceAssignUserRecord::getStatus,
-                        ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue())
+                .set( ProcessInstanceAssignUserRecord::getStatus,
+                        ProcessInstanceAssignUserRecordStatusEnum.YJS.getValue(),!processInstanceAssignUserRecordParamDto.getAuto())
+                .set( ProcessInstanceAssignUserRecord::getStatus,
+                        ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue(),processInstanceAssignUserRecordParamDto.getAuto())
                 .set(ProcessInstanceAssignUserRecord::getEndTime, new Date())
                 .set(ProcessInstanceAssignUserRecord::getData, processInstanceAssignUserRecordParamDto.getData())
                 .set(ProcessInstanceAssignUserRecord::getLocalData, processInstanceAssignUserRecordParamDto.getLocalData())
                 .set(ProcessInstanceAssignUserRecord::getTaskType, processInstanceAssignUserRecordParamDto.getTaskType())
                 .set(ProcessInstanceAssignUserRecord::getAuto, processInstanceAssignUserRecordParamDto.getAuto())
-                .update(new ProcessInstanceAssignUserRecord());
+                .update();
 
 
         return R.success();
@@ -128,12 +129,11 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
      */
     @Override
     public R taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = this.lambdaQuery()
-                .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
+        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = this.getOne(QueryWrapper.create()  .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
-                .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
-                .one();
+                .eq(ProcessInstanceAssignUserRecord::getStatus,
+                        ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue()));
         if (processInstanceAssignUserRecord != null) {
             processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue());
             processInstanceAssignUserRecord.setEndTime(new Date());
@@ -158,11 +158,11 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
      */
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
-        this.lambdaUpdate()
-                .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceAssignUserRecord::getFlowId, flowIdList)
-                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceIdList)
-                .eq(ProcessInstanceAssignUserRecord::getTenantId, tenantId)
-                .remove();
+        this
+
+                .remove(QueryWrapper.create() .in(ProcessInstanceAssignUserRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                        .in(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                        .eq(ProcessInstanceAssignUserRecord::getTenantId, tenantId));
 
     }
 }

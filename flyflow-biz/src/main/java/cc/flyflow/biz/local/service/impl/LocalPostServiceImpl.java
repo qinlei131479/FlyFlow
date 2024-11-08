@@ -6,12 +6,11 @@ import cc.flyflow.biz.local.mapper.PostMapper;
 import cc.flyflow.biz.local.service.ILocalPostService;
 import cc.flyflow.biz.local.service.ILocalUserPostService;
 import cc.flyflow.biz.service.ITenantClearService;
-import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PostDto;
 import cc.flyflow.common.utils.TenantUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,20 +25,13 @@ import javax.annotation.Resource;
  * @since 2023-06-08
  */
 @Service
-public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implements ILocalPostService, ITenantClearService {
+public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implements ILocalPostService,
+        ITenantClearService<Post> {
     @Resource
     private ILocalUserPostService userPostService;
 
 
 
-
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
 
 
 
@@ -54,12 +46,12 @@ public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implemen
     @Override
     public R create(PostDto postDto) {
         String key = postDto.getId();
-        Long count = this.lambdaQuery().eq(Post::getKey, key).count();
+        Long count = this.count(QueryWrapper.create().eq(Post::getKey, key));
         if (count > 0) {
             return R.fail("岗位编码已存在");
         }
         String name = postDto.getName();
-        count = this.lambdaQuery().eq(Post::getName, name).count();
+        count = this.count(QueryWrapper.create().eq(Post::getName, name));
         if (count > 0) {
             return R.fail("岗位名字已存在");
         }
@@ -81,25 +73,24 @@ public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implemen
     public R edit(PostDto postDto) {
         String tenantId = TenantUtil.get();
         String key = postDto.getId();
-        Long count = this.lambdaQuery()
-                .eq(Post::getKey, key)
-                .count();
+        Long count = this
+                .count(QueryWrapper.create() .eq(Post::getKey, key));
         if (count == 0) {
             return R.fail("岗位不存在");
         }
         String name = postDto.getName();
-        count = this.lambdaQuery().ne(Post::getKey, key)
-                .eq(Post::getName, name)
-                .count();
+        count = this
+                .count(QueryWrapper.create().ne(Post::getKey, key)
+                        .eq(Post::getName, name));
         if (count > 0) {
             return R.fail("岗位名字已存在");
         }
 
-        this.lambdaUpdate()
+        this.updateChain()
                 .set(Post::getName, postDto.getName())
                 .set(Post::getStatus, postDto.getStatus())
                 .eq(Post::getKey, key)
-                .update(new Post());
+                .update();
 
         return R.success();
     }
@@ -113,10 +104,8 @@ public class LocalPostServiceImpl extends ServiceImpl<PostMapper, Post> implemen
     @Transactional
     @Override
     public R delete(PostDto postDto) {
-        this.lambdaUpdate().eq(Post::getKey, postDto.getId()).remove();
-        LambdaQueryWrapper<UserPost> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(UserPost::getPostId, postDto.getId());
-        userPostService.remove(queryWrapper);
+        this.remove(QueryWrapper.create().eq(Post::getKey, postDto.getId()));
+        userPostService.remove(QueryWrapper.create().eq(UserPost::getPostId, postDto.getId()));
         return R.success();
     }
 

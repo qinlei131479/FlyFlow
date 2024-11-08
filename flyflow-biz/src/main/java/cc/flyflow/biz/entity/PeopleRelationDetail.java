@@ -1,6 +1,5 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,14 +20,14 @@ public class PeopleRelationDetail extends BaseEntity {
      * 用户id或者部门id
      */
     @Schema(description = "用户id或者部门id")
-    @TableField("`type_id`")
+    @com.mybatisflex.annotation.Column("type_id_col")
     private String typeId;
 
     /**
      *  类型 user dept
      */
     @Schema(description = "类型 user dept")
-    @TableField("`type`")
+    @com.mybatisflex.annotation.Column("type_col")
     private String type;
 
 
@@ -36,27 +35,27 @@ public class PeopleRelationDetail extends BaseEntity {
      * 是否包含下级部门
      */
     @Schema(description = "是否包含下级部门")
-    @TableField("contain_children_dept")
+    @com.mybatisflex.annotation.Column("contain_children_dept_col")
     private Boolean containChildrenDept;
 
     /**
      * 业务类型 参与人 join 经办人 handle
      */
     @Schema(description = "业务类型 参与人 join 经办人 handle")
-    @TableField("biz_type")
+    @com.mybatisflex.annotation.Column("biz_type_col")
     private String bizType;
     /**
      * 业务关联编码
      */
     @Schema(description = "业务关联编码")
-    @TableField("main_code")
+    @com.mybatisflex.annotation.Column("main_code_col")
     private String mainCode;
 
     /**
      * 业务编码
      */
     @Schema(description = "业务编码")
-    @TableField("`biz_code`")
+    @com.mybatisflex.annotation.Column("biz_code_col")
     private String bizCode;
 
 

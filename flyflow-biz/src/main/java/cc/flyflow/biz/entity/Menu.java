@@ -1,6 +1,8 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,18 +15,22 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "<p> 菜单管理 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table("menu")
 public class Menu  extends BaseEntity {
 
     /**
      * 父菜单ID
      */
-    @TableField("`parent_id`")
+    @Schema(description = "父菜单ID")
+    @Column("parent_id_col")
     private String parentId;
 
-    @TableField("unique_id")
+    @Schema(hidden = true)
+    @Column("unique_id_col")
     private String uniqueId;
 
 
@@ -32,55 +38,69 @@ public class Menu  extends BaseEntity {
     /**
      * 菜单名称
      */
-    @TableField("`name`")
+    @Schema(description = "菜单名称")
+    @Column("name_col")
     private String name;
 
     /**
      * 菜单类型(1:菜单；2:目录；3:外链；4:按钮)
      */
-    @TableField("`type`")
+    @Schema(description = "菜单类型(1:菜单；2:目录；3:外链；4:按钮)")
+    @Column("type_col")
     private Integer type;
 
     /**
      * 路由路径(浏览器地址栏路径)
      */
-    @TableField("`path`")
+    @Schema(description = "路由路径(浏览器地址栏路径)")
+    @Column("path_col")
     private String path;
 
     /**
      * 组件路径(vue页面完整路径，省略.vue后缀)
      */
-    @TableField("`component`")
+    @Schema(description = "组件路径(vue页面完整路径，省略.vue后缀)")
+    @Column("component_col")
     private String component;
 
     /**
      * 权限标识
      */
-    @TableField("`perm`")
+    @Schema(description = "权限标识")
+    @Column("perm_col")
     private String perm;
 
     /**
      * 显示状态(1-显示;0-隐藏)
      */
-    @TableField("`visible`")
+    @Schema(description = "显示状态(1-显示;0-隐藏)")
+    @Column("visible_col")
     private Boolean visible;
 
     /**
      * 排序
      */
-    @TableField("`sort`")
+    @Schema(description = "排序")
+    @Column("sort_col")
     private Integer sort;
 
     /**
      * 菜单图标
      */
-    @TableField("`icon`")
+    @Schema(description = "菜单图标")
+    @Column("icon_col")
     private String icon;
 
     /**
      * 跳转路径
      */
-    @TableField("`redirect`")
+    @Schema(description = "跳转路径")
+    @Column("redirect_col")
     private String redirect;
+    /**
+     * 角色id
+     */
+    @Column(value = "role_id_col",ignore = true)
+    private String roleId;
 
 }

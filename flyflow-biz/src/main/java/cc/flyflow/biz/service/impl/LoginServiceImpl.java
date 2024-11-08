@@ -23,6 +23,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import cn.hutool.http.useragent.UserAgent;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -100,12 +101,9 @@ public class LoginServiceImpl implements ILoginService {
         //对接登录
         String pwd = SecureUtil.md5(password);
 
-        User u = localUserService.lambdaQuery()
-                .eq(User::getPhone, phone)
+        User u = localUserService.getOne(QueryWrapper.create() .eq(User::getPhone, phone)
                 .eq(User::getPassword, pwd)
-                .eq(User::getStatus, StatusEnum.ENABLE.getValue())
-
-                .one();
+                .eq(User::getStatus, StatusEnum.ENABLE.getValue()));
 
 
 

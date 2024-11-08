@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,32 +14,37 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "<p> 用户-标签 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table("user_label")
 public class UserLabel extends BaseEntity {
 
     /**
      * 用户id
      */
-    @TableField("`user_id`")
+    @Schema(description = "用户id")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
     /**
      * 角色id
      */
-    @TableField("`label_key`")
+    @Schema(description = "角色id")
+    @com.mybatisflex.annotation.Column("label_key_col")
     private String labelKey;
 
     /**
      * 标签组key
      */
     @Schema(description = "标签组key")
-    @TableField("`label_group_key`")
+    @com.mybatisflex.annotation.Column("label_group_key_col")
     private String labelGroupKey;
     /**
      * 用来查询的标签key
      */
-    @TableField("`query_label_key`")
+    @Schema(description = "用来查询的标签key")
+    @com.mybatisflex.annotation.Column("query_label_key_col")
     private String queryLabelKey;
 }

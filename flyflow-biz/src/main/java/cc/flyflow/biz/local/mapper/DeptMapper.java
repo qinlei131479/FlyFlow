@@ -2,7 +2,7 @@ package cc.flyflow.biz.local.mapper;
 
 import cc.flyflow.biz.entity.Dept;
 import cc.flyflow.biz.vo.DeptVO;
-import com.github.yulichang.base.MPJBaseMapper;
+import com.mybatisflex.core.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.List;
  * @author xiaoge
  * @since 2023-05-05
  */
-public interface DeptMapper extends MPJBaseMapper<Dept> {
+public interface DeptMapper extends BaseMapper<Dept> {
 
 
     /**
@@ -24,7 +24,8 @@ public interface DeptMapper extends MPJBaseMapper<Dept> {
      * @return
      */
     List<DeptVO> selectParentDeptList(@Param("deptId") String deptId,
-                                      @Param("tablePrefix") String tablePrefix
+                                      @Param("tablePrefix") String tablePrefix,
+                                      @Param("tenantId") String tenantId
                                       );
 
     /**
@@ -35,7 +36,8 @@ public interface DeptMapper extends MPJBaseMapper<Dept> {
     List<DeptVO> selectChildDeptList(@Param("deptId") String deptId, @Param("level") Integer level,
                                      @Param("maxLevel") Integer maxLevel,
                                      @Param("deptIdList") List<String> deptIdList,
-                                     @Param("tablePrefix") String tablePrefix
+                                     @Param("tablePrefix") String tablePrefix,
+                                     @Param("tenantId") String tenantId
                                      );
 
     /**
@@ -43,7 +45,7 @@ public interface DeptMapper extends MPJBaseMapper<Dept> {
      * @param parentDeptId
      * @return
      */
-    List<DeptVO> list(@Param("parentDeptId") String parentDeptId);
+    List<DeptVO> list(@Param("parentDeptId") String parentDeptId, @Param("tenantId") String tenantId);
 
 
 }

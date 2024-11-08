@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,6 +21,7 @@ import java.util.Date;
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table("process_instance_record")
 public class ProcessInstanceRecord  extends BaseEntity {
 
 
@@ -30,7 +31,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "流程名字")
-    @TableField("`name`")
+    @com.mybatisflex.annotation.Column("name_col")
     private String name;
 
     /**
@@ -38,20 +39,21 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "发起人的主部门id")
-    @TableField("`main_dept_id`")
+    @com.mybatisflex.annotation.Column("main_dept_id_col")
     private String mainDeptId;
 
     /**
      * 是否挂起了
      */
-    @TableField("`suspend`")
+    @Schema(description = "是否挂起了")
+    @com.mybatisflex.annotation.Column("suspend_col")
     private Boolean suspend;
     /**
      * 头像
      */
 
     @Schema(description = "头像")
-    @TableField("`logo`")
+    @com.mybatisflex.annotation.Column("logo_col")
     private String logo;
 
     /**
@@ -59,7 +61,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "用户id")
-    @TableField("`user_id`")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
 
@@ -68,7 +70,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "流程id")
-    @TableField("`flow_id`")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
@@ -76,7 +78,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "流程实例id")
-    @TableField("`process_instance_id`")
+    @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
 
     /**
@@ -84,7 +86,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "流程实例业务key")
-    @TableField("`process_instance_biz_key`")
+    @com.mybatisflex.annotation.Column("process_instance_biz_key_col")
     private String processInstanceBizKey;
 
     /**
@@ -92,7 +94,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "流程实例业务编码")
-    @TableField("`process_instance_biz_code`")
+    @com.mybatisflex.annotation.Column("process_instance_biz_code_col")
     private String processInstanceBizCode;
 
     /**
@@ -100,7 +102,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "表单数据")
-    @TableField("`form_data`")
+    @com.mybatisflex.annotation.Column("form_data_col")
     private String formData;
 
     /**
@@ -108,7 +110,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "组id")
-    @TableField("`group_id`")
+    @com.mybatisflex.annotation.Column("group_id_col")
     private String groupId;
 
     /**
@@ -116,7 +118,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "组名称")
-    @TableField("`group_name`")
+    @com.mybatisflex.annotation.Column("group_name_col")
     private String groupName;
 
     /**
@@ -124,7 +126,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "状态")
-    @TableField("`status`")
+    @com.mybatisflex.annotation.Column("status_col")
     private Integer status;
 
     /**
@@ -132,7 +134,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "结束时间")
-    @TableField("`end_time`")
+    @com.mybatisflex.annotation.Column("end_time_col")
     private Date endTime;
 
     /**
@@ -140,27 +142,27 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "上级流程实例id")
-    @TableField("`parent_process_instance_id`")
+    @com.mybatisflex.annotation.Column("parent_process_instance_id_col")
     private String parentProcessInstanceId;
     /**
      * 流程节点内容
      */
 
     @Schema(description = "流程节点内容")
-    @TableField("`process`")
+    @com.mybatisflex.annotation.Column("process_col")
     private String process;
     /**
      * 结果
      */
 
     @Schema(description = "结果")
-    @TableField("`result`")
+    @com.mybatisflex.annotation.Column("result_col")
     private Integer result;
     /**
      * 主流程节点执行id
      */
     @Schema(description = "主流程节点执行id")
-    @TableField("`parent_process_node_execution_id`")
+    @com.mybatisflex.annotation.Column("parent_process_node_execution_id_col")
     private String parentProcessNodeExecutionId;
 
 

@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -10,6 +10,7 @@ import java.util.Date;
 /**
  * 用户证书
  */
+@Schema(description = "用户证书")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -19,22 +20,26 @@ public class UserCert extends BaseEntity {
     /**
      * 用户id
      */
-    @TableField("`user_id`")
+    @Schema(description = "用户id")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
     /**
      * 失效日期
      */
-    @TableField("`expire_date`")
+    @Schema(description = "失效日期")
+    @com.mybatisflex.annotation.Column("expire_date_col")
     private Date expireDate;
     /**
      * 证书
      */
-    @TableField("`content`")
+    @Schema(description = "证书")
+    @com.mybatisflex.annotation.Column("content_col")
     private byte[] content;
     /**
      * 证书密码
      */
-    @TableField("`password`")
+    @Schema(description = "证书密码")
+    @com.mybatisflex.annotation.Column("password_col")
     private String password;
 }

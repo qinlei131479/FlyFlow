@@ -1,7 +1,7 @@
 package cc.flyflow.biz.constants;
 
-import com.baomidou.mybatisplus.annotation.EnumValue;
 import cc.flyflow.common.constants.IBaseEnum;
+import com.mybatisflex.annotation.EnumValue;
 import lombok.Getter;
 
 /**

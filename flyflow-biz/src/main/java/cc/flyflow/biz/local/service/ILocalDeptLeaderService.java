@@ -1,7 +1,7 @@
 package cc.flyflow.biz.local.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
 import cc.flyflow.biz.entity.DeptLeader;
+import com.mybatisflex.core.service.IService;
 
 import java.util.List;
 

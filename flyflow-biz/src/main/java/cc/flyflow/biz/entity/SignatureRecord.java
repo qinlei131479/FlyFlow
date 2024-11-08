@@ -1,6 +1,5 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,7 +27,7 @@ public class SignatureRecord extends BaseEntity {
      */
 
     @Schema(description = "签名图片url")
-    @TableField("`url`")
+    @com.mybatisflex.annotation.Column("url_col")
     private String url;
 
     /**
@@ -36,7 +35,7 @@ public class SignatureRecord extends BaseEntity {
      */
 
     @Schema(description = "用户")
-    @TableField("`user_id`")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
 

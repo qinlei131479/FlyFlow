@@ -1,7 +1,7 @@
 package cc.flyflow.biz.mapper;
 
 import cc.flyflow.biz.entity.Process;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.mybatisflex.core.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -14,6 +14,6 @@ import org.apache.ibatis.annotations.Param;
  */
 public interface ProcessMapper extends BaseMapper<Process> {
 
-    Process selectByFlowId(@Param("flowId") String flowId);
+    Process selectByFlowId(@Param("flowId") String flowId, @Param("tenantId") String tenantId);
 
 }

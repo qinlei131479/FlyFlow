@@ -1,10 +1,11 @@
 package cc.flyflow.biz.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessMain;
 import cc.flyflow.biz.mapper.ProcessMainMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessMainService;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -24,9 +25,11 @@ public class ProcessMainServiceImpl extends ServiceImpl<ProcessMainMapper, Proce
      */
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
-        this.lambdaUpdate()
-                .eq(ProcessMain::getUniqueId, uniqueId)
-                .eq(ProcessMain::getTenantId, tenantId)
-                .remove();
+
+
+        this
+
+                .remove(QueryWrapper.create()  .eq(ProcessMain::getUniqueId, uniqueId)
+                        .eq(ProcessMain::getTenantId, tenantId));
     }
 }

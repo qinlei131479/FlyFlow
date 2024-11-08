@@ -3,7 +3,7 @@ package cc.flyflow.biz.local.service;
 import cc.flyflow.biz.entity.LabelGroup;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.LabelGroupDto;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 
 /**
  * <p>

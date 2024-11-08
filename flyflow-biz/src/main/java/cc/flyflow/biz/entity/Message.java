@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,6 +13,7 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-25
  */
+@Schema(description = "<p> 通知消息 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -22,55 +23,64 @@ public class Message  extends BaseEntity {
     /**
      * 类型
      */
-    @TableField("`type`")
+    @Schema(description = "类型")
+    @com.mybatisflex.annotation.Column("type_col")
     private String type;
 
     /**
      * 是否已读
      */
-    @TableField("`readed`")
+    @Schema(description = "是否已读")
+    @com.mybatisflex.annotation.Column("readed_col")
     private Boolean readed;
 
     /**
      * 用户id
      */
-    @TableField("`user_id`")
+    @Schema(description = "用户id")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
     /**
      * 业务唯一id
      */
-    @TableField("`biz_unique_id`")
+    @Schema(description = "业务唯一id")
+    @com.mybatisflex.annotation.Column("biz_unique_id_col")
     private String bizUniqueId;
 
     /**
      * 消息参数
      */
-    @TableField("`param`")
+    @Schema(description = "消息参数")
+    @com.mybatisflex.annotation.Column("param_col")
     private String param;
 
     /**
      * 消息内容
      */
-    @TableField("`content`")
+    @Schema(description = "消息内容")
+    @com.mybatisflex.annotation.Column("content_col")
     private String content;
 
     /**
      * 消息头
      */
-    @TableField("`title`")
+    @Schema(description = "消息头")
+    @com.mybatisflex.annotation.Column("title_col")
     private String title;
 
     /**
      * 流程id
      */
-    @TableField("`flow_id`")
+    @Schema(description = "流程id")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
      * 流程实例id
      */
-    @TableField("`process_instance_id`")
+    @Schema(description = "流程实例id")
+    @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
 
 

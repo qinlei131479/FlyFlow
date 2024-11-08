@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,6 +13,7 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "<p> 租户 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -22,24 +23,29 @@ public class Tenant extends BaseEntity {
     /**
      * 名称
      */
-    @TableField("`name`")
+    @Schema(description = "名称")
+    @com.mybatisflex.annotation.Column("name_col")
     private String name;
 
 
     /**
      * 管理员id
      */
-    @TableField("`admin_id`")
+    @Schema(description = "管理员id")
+    @com.mybatisflex.annotation.Column("admin_id_col")
     private String adminId;
-    @TableField("`admin_name`")
+    @Schema(hidden = true)
+    @com.mybatisflex.annotation.Column("admin_name_col")
     private String adminName;
 
 
-    @TableField("`status`")
+    @Schema(hidden = true)
+    @com.mybatisflex.annotation.Column("status_col")
     private Integer status;
     /**
      * 管理员手机号
      */
-    @TableField("`admin_phone`")
+    @Schema(description = "管理员手机号")
+    @com.mybatisflex.annotation.Column("admin_phone_col")
     private String adminPhone;
 }

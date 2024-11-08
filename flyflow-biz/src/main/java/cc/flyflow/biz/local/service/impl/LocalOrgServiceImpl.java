@@ -13,6 +13,7 @@ import cc.flyflow.common.dto.TodoTaskQueryParamDto;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,7 +68,7 @@ public class LocalOrgServiceImpl implements ILocalOrgService {
 
         Set<String> depIdSet = deptList.stream().map(DeptDto::getId).collect(Collectors.toSet());
 
-        Long count = deptUserService.lambdaQuery().in(DeptUser::getDeptId, depIdSet).count();
+        Long count = deptUserService.count(QueryWrapper.create().in(DeptUser::getDeptId, depIdSet));
 
 
         if (count > 0) {
@@ -109,9 +110,9 @@ public class LocalOrgServiceImpl implements ILocalOrgService {
         }
         //判断是否是流程管理员
         {
-            List<Process> processList = processService.lambdaQuery().eq(Process::getAdminId, user.getId()).list();
+            List<Process> processList = processService.list(QueryWrapper.create().eq(Process::getAdminId, user.getId()));
             if (!processList.isEmpty()) {
-                return R.fail(StrUtil.format("当前用户是流程[{}]的管理员，请先修改流程管理员之后才能离职", processList.stream().map(w -> w.getName()).collect(Collectors.joining(","))));
+                return R.fail(StrUtil.format("当前用户是流程[{}]的管理员，请先修改流程管理员之后才能离职", processList.stream().map(Process::getName).collect(Collectors.joining(","))));
             }
         }
         //判断是否是部门负责人
@@ -119,9 +120,9 @@ public class LocalOrgServiceImpl implements ILocalOrgService {
             List<String> deptIdList = deptLeaderService.queryDeptIdList(String.valueOf(user.getId()));
 
             if (!deptIdList.isEmpty()) {
-                List<Dept> deptList = deptService.lambdaQuery().in(Dept::getId, deptIdList).list();
+                List<Dept> deptList = deptService.list(QueryWrapper.create().in(Dept::getId, deptIdList));
                 if (!deptList.isEmpty()) {
-                    return R.fail(StrUtil.format("当前用户是部门[{}]的负责人，请先修改部门负责人之后才能离职", deptList.stream().map(w -> w.getName()).collect(Collectors.joining(","))));
+                    return R.fail(StrUtil.format("当前用户是部门[{}]的负责人，请先修改部门负责人之后才能离职", deptList.stream().map(Dept::getName).collect(Collectors.joining(","))));
                 }
             }
 
@@ -131,11 +132,11 @@ public class LocalOrgServiceImpl implements ILocalOrgService {
         userService.removeById(user.getId());
 
         //删除用户和部门的关系
-        deptUserService.lambdaUpdate().eq(DeptUser::getUserId, user.getId()).remove();
-        userRoleService.lambdaUpdate().eq(UserRole::getUserId, user.getId()).remove();
-        userPostService.lambdaUpdate().eq(UserPost::getUserId, user.getId()).remove();
-        userLabelService.lambdaUpdate().eq(UserLabel::getUserId, user.getId()).remove();
-        userFieldDataService.lambdaUpdate().eq(UserFieldData::getUserId, user.getId()).remove();
+        deptUserService.remove(QueryWrapper.create().eq(DeptUser::getUserId, user.getId()));
+        userRoleService.remove(QueryWrapper.create().eq(UserRole::getUserId, user.getId()));
+        userPostService.remove(QueryWrapper.create().eq(UserPost::getUserId, user.getId()));
+        userLabelService.remove(QueryWrapper.create().eq(UserLabel::getUserId, user.getId()));
+        userFieldDataService.remove(QueryWrapper.create().eq(UserFieldData::getUserId, user.getId()));
 
 
         return R.success();

@@ -5,7 +5,8 @@ import cc.flyflow.biz.mapper.ProcessInstanceExecutionMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceExecutionService;
 import cn.hutool.core.collection.CollUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -32,10 +33,13 @@ public class ProcessInstanceExecutionServiceImpl extends ServiceImpl<ProcessInst
      */
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
-            this.lambdaUpdate()
-                    .in(CollUtil.isNotEmpty(flowIdList),ProcessInstanceExecution::getFlowId,flowIdList)
-                    .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceExecution::getProcessInstanceId,
-                            processInstanceIdList)
-                    .remove();
+
+
+        this
+
+                .remove(QueryWrapper.create()  .in(ProcessInstanceExecution::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                        .in(ProcessInstanceExecution::getProcessInstanceId,
+                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                        .eq(ProcessInstanceExecution::getTenantId, tenantId));
     }
 }

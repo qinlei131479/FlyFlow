@@ -1,7 +1,7 @@
 package cc.flyflow.biz.mapper;
 
 import cc.flyflow.biz.entity.ProcessStarter;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.mybatisflex.core.BaseMapper;
 
 /**
  * <p>

@@ -5,7 +5,7 @@ import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.common.config.NotWriteLogAnno;
 import cc.flyflow.common.dto.MessageDto;
 import cc.flyflow.common.dto.R;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cc.flyflow.common.dto.third.PageResultDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.SneakyThrows;
@@ -50,7 +50,7 @@ public class MessageController {
 
     @Operation(summary = "查询列表", description = "查询列表")
     @PostMapping("queryList")
-    public R<Page<Message>> queryList(@RequestBody MessageDto pageDto) {
+    public R<PageResultDto<Message>> queryList(@RequestBody MessageDto pageDto) {
         return messageService.queryList(pageDto);
     }
 

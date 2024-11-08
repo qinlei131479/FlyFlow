@@ -6,7 +6,8 @@ import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceSequenceRecordService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cn.hutool.core.collection.CollUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,7 +20,8 @@ import java.util.List;
  */
 @Service
 public class ProcessInstanceSequenceRecordServiceImpl extends ServiceImpl<ProcessInstanceSequenceRecordMapper,
-        ProcessInstanceSequenceRecord> implements IProcessInstanceSequenceRecordService, IProcessClearService, ITenantClearService {
+        ProcessInstanceSequenceRecord> implements IProcessInstanceSequenceRecordService, IProcessClearService,
+        ITenantClearService<ProcessInstanceSequenceRecord> {
     /**
      * 清理流程数据
      *
@@ -31,18 +33,14 @@ public class ProcessInstanceSequenceRecordServiceImpl extends ServiceImpl<Proces
      */
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
-        this.lambdaUpdate()
-                .in(CollUtil.isNotEmpty(flowIdList), ProcessInstanceSequenceRecord::getFlowId, flowIdList)
-                .in(CollUtil.isNotEmpty(processInstanceIdList),ProcessInstanceSequenceRecord::getProcessInstanceId, processInstanceIdList)
-                .eq(ProcessInstanceSequenceRecord::getTenantId, tenantId)
-                .remove();
+
+
+        this
+
+                .remove(QueryWrapper.create() .in(ProcessInstanceSequenceRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                        .in(ProcessInstanceSequenceRecord::getProcessInstanceId,
+                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                        .eq(ProcessInstanceSequenceRecord::getTenantId, tenantId));
     }
 
-    /**
-     * 清理租户数据
-     */
-    @Override
-    public void clearTenant() {
-        this.lambdaUpdate().remove();
-    }
 }

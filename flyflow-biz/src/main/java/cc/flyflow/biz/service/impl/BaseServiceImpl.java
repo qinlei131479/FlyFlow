@@ -34,7 +34,7 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -121,15 +121,15 @@ public class BaseServiceImpl implements IBaseService {
         String tenantId = TenantUtil.get();
 
 
-        Long coypNum = processCopyService.lambdaQuery()
-                .eq(ProcessInstanceCopy::getUserId, userId)
-                .eq(ProcessInstanceCopy::getTenantId, tenantId)
-                .count();
+        Long coypNum = processCopyService
 
-        Long startendNum = processInstanceRecordService.lambdaQuery()
-                .eq(ProcessInstanceRecord::getUserId, userId)
-                .eq(ProcessInstanceRecord::getTenantId, tenantId)
-                .count();
+                .count(QueryWrapper.create()  .eq(ProcessInstanceCopy::getUserId, userId)
+                        .eq(ProcessInstanceCopy::getTenantId, tenantId));
+
+        Long startendNum = processInstanceRecordService
+
+                .count(QueryWrapper.create()  .eq(ProcessInstanceRecord::getUserId, userId)
+                        .eq(ProcessInstanceRecord::getTenantId, tenantId));
 
         IndexPageStatistics indexPageStatistics = CoreHttpUtil.querySimpleData(userId, tenantId).getData();
         indexPageStatistics.setCopyNum(coypNum);
@@ -137,22 +137,20 @@ public class BaseServiceImpl implements IBaseService {
         indexPageStatistics.setUsualFlowList(new ArrayList());
         //常用流程
         {
-            List<ProcessInstanceRecord> list = processInstanceRecordService.lambdaQuery()
-                    .eq(ProcessInstanceRecord::getUserId, userId)
-                    .orderByDesc(ProcessInstanceRecord::getCreateTime)
-                    .last("limit 20")
-                    .list();
+
+            List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create().eq(ProcessInstanceRecord::getUserId, userId)
+                    .orderBy(ProcessInstanceRecord::getCreateTime, false).limit(20));
+
+
 
             if (CollUtil.isNotEmpty(list)) {
                 List<String> flowIdList = list.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toList());
 
-                List<Process> processList = processService.lambdaQuery()
-                        .in(Process::getFlowId, flowIdList)
+
+                List<Process> processList = processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdList)
                         .eq(Process::getStop, false)
-                        .eq(Process::getHidden, false)
-                        .orderByAsc(Process::getSort)
-                        .orderByDesc(Process::getCreateTime)
-                        .list();
+                        .eq(Process::getHidden, false).orderBy(Process::getSort, true).orderBy(Process::getCreateTime,
+                                false));
 
                 indexPageStatistics.setUsualFlowList(processList);
 
@@ -339,7 +337,7 @@ public class BaseServiceImpl implements IBaseService {
         //查询所有的节点
         List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList = new ArrayList<>();
         if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
-            List<ProcessInstanceNodeRecord> list = processNodeRecordService.lambdaQuery().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId).list();
+            List<ProcessInstanceNodeRecord> list = processNodeRecordService.list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId));
             processInstanceNodeRecordParamDtoList.addAll(BeanUtil.copyToList(list, ProcessInstanceNodeRecordParamDto.class));
         }
 
@@ -351,18 +349,19 @@ public class BaseServiceImpl implements IBaseService {
 
             //查询数据 存入线程 下次不查询数据库了
 
-            List<ProcessInstanceNodeRecord> list = processNodeRecordService.lambdaQuery()
-                    .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                    .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
-                    .list();
+            List<ProcessInstanceNodeRecord> list = processNodeRecordService
+
+                    .list(QueryWrapper.create()  .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                            .orderBy(ProcessInstanceNodeRecord::getCreateTime,false));
 
             ThreadLocalBizUtil.putProcessInstanceNodeRecordList(list);
 
+
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
-                    .lambdaQuery()
-                    .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                    .orderByAsc(ProcessInstanceAssignUserRecord::getCreateTime)
-                    .list();
+
+
+                    .list(QueryWrapper.create()  .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                            .orderBy(ProcessInstanceAssignUserRecord::getCreateTime,true));
 
             ThreadLocalBizUtil.putProcessInstanceAssignUserRecordList(processInstanceAssignUserRecordList);
 
@@ -379,9 +378,10 @@ public class BaseServiceImpl implements IBaseService {
         //开始标记当前用户任务分支
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //根据任务找到执行节点id
-            List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService.lambdaQuery().eq(ProcessInstanceAssignUserRecord::getTaskId,
-                            nodeFormatParamVo.getTaskId())
-                    .list();
+            List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
+
+                    .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getTaskId,
+                            nodeFormatParamVo.getTaskId()));
             if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.get(0);
                 String parentExecutionId = processInstanceAssignUserRecord.getParentExecutionId();
@@ -615,11 +615,11 @@ public class BaseServiceImpl implements IBaseService {
         //流程审批节点
         List approveList = new ArrayList();
 
-        List<ProcessInstanceOperRecord> processInstanceOperRecordList = processInstanceOperRecordService.lambdaQuery()
-                .eq(ProcessInstanceOperRecord::getProcessInstanceId,
-                        processInstanceId)
-                .orderByAsc(ProcessInstanceOperRecord::getCreateTime)
-                .list();
+        List<ProcessInstanceOperRecord> processInstanceOperRecordList = processInstanceOperRecordService
+
+                .list(QueryWrapper.create()     .eq(ProcessInstanceOperRecord::getProcessInstanceId,
+                                processInstanceId)
+                        .orderBy(ProcessInstanceOperRecord::getCreateTime,true));
 
 
         for (ProcessInstanceOperRecord processInstanceOperRecord : processInstanceOperRecordList) {
@@ -692,14 +692,14 @@ public class BaseServiceImpl implements IBaseService {
         String executionId = taskParamDto.getExecutionId();
 
         String processInstanceId = taskParamDto.getProcessInstanceId();
-        Page<ProcessInstanceAssignUserRecord> page = processNodeRecordAssignUserService.lambdaQuery()
-                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId)
-                .orderByDesc(ProcessInstanceAssignUserRecord::getEndTime)
-                .page(new Page<>(taskParamDto.getPageNum(), taskParamDto.getPageSize()));
+
+        com.mybatisflex.core.paginate.Page<ProcessInstanceAssignUserRecord> pageFlex =
+                processNodeRecordAssignUserService.page(new com.mybatisflex.core.paginate.Page<>(taskParamDto.getPageNum(),
+                taskParamDto.getPageSize()), QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId).orderBy(ProcessInstanceAssignUserRecord::getEndTime, false));
 
 
-        List<ProcessInstanceAssignUserRecord> records = page.getRecords();
+        List<ProcessInstanceAssignUserRecord> records = pageFlex.getRecords();
 
         ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
         String nodeId = taskParamDto.getNodeId();
@@ -709,7 +709,7 @@ public class BaseServiceImpl implements IBaseService {
 
 
         VotePageResultDto<Map<String,Object>> votePageResultDto = new VotePageResultDto<>();
-        votePageResultDto.setTotal(page.getTotal());
+        votePageResultDto.setTotal(pageFlex.getTotalRow());
 
         //表头
         List<Map<String, Object>> tableHeaderList = new ArrayList<>();
@@ -791,10 +791,10 @@ public class BaseServiceImpl implements IBaseService {
         String executionId = taskParamDto.getExecutionId();
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
-        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService.lambdaQuery()
-                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId)
-                .list();
+        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
+
+                .list(QueryWrapper.create()     .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                        .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId));
 
 
 

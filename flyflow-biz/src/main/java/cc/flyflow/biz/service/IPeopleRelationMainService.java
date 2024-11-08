@@ -2,7 +2,7 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.PeopleRelationMain;
 import cc.flyflow.common.dto.R;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.service.IService;
 
 import java.util.List;
 

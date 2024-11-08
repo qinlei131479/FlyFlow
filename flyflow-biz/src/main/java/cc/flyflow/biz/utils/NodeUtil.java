@@ -18,6 +18,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -89,12 +90,12 @@ public class NodeUtil {
 
         //如果节点id存在 找最近的执行id
 
-        List<ProcessInstanceNodeRecord> instanceNodeRecordList = processInstanceNodeRecordService.lambdaQuery()
-                .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
-                .ne(ProcessInstanceNodeRecord::getExecutionId, targetExecutionId)
-                .orderByDesc(ProcessInstanceNodeRecord::getCreateTime)
-                .list();
+        List<ProcessInstanceNodeRecord> instanceNodeRecordList = processInstanceNodeRecordService
+
+                .list(QueryWrapper.create()   .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                        .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
+                        .ne(ProcessInstanceNodeRecord::getExecutionId, targetExecutionId)
+                        .orderBy(ProcessInstanceNodeRecord::getCreateTime,false));
         ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
         return processInstanceNodeRecord.getExecutionId();
 
@@ -463,14 +464,14 @@ public class NodeUtil {
         List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = new ArrayList<>();
 
         //查询所有的父节点是参数的nodeId的节点数据
-        List<ProcessInstanceNodeRecord> list = processInstanceNodeRecordService.lambdaQuery()
-                .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                .in(
-                        ProcessInstanceNodeRecord::getParentNodeId,
-                        getFinalNodeIdList(nodeId)
-                )
-                .ge(ProcessInstanceNodeRecord::getStartTime, startTime)
-                .list();
+        List<ProcessInstanceNodeRecord> list = processInstanceNodeRecordService
+
+                .list(QueryWrapper.create()   .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                        .in(
+                                ProcessInstanceNodeRecord::getParentNodeId,
+                                getFinalNodeIdList(nodeId)
+                        )
+                        .ge(ProcessInstanceNodeRecord::getStartTime, startTime));
         if (CollUtil.isEmpty(list)) {
             nodeQueryVO.setProcessInstanceNodeRecordList(processInstanceNodeRecordList);
             return nodeQueryVO;

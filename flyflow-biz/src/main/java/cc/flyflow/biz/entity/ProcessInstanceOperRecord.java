@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,6 +13,7 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "<p> 流程操作记录 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -23,62 +24,72 @@ public class ProcessInstanceOperRecord extends BaseEntity {
     /**
      * 用户id
      */
-    @TableField("`user_id`")
+    @Schema(description = "用户id")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
 
     /**
      * 流程id
      */
-    @TableField("`flow_id`")
+    @Schema(description = "流程id")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
      * 节点id
      */
-    @TableField("`node_id`")
+    @Schema(description = "节点id")
+    @com.mybatisflex.annotation.Column("node_id_col")
     private String nodeId;
 
     /**
      * 节点名称
      */
-    @TableField("`node_name`")
+    @Schema(description = "节点名称")
+    @com.mybatisflex.annotation.Column("node_name_col")
     private String nodeName;
 
     /**
      * 流程实例id
      */
-    @TableField("`process_instance_id`")
+    @Schema(description = "流程实例id")
+    @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
 
     /**
      * 评论内容
      */
-    @TableField("`comment`")
+    @Schema(description = "评论内容")
+    @com.mybatisflex.annotation.Column("comment_col")
     private String comment;
 
     /**
      * 操作类型
      */
-    @TableField("`oper_type`")
+    @Schema(description = "操作类型")
+    @com.mybatisflex.annotation.Column("oper_type_col")
     private String operType;
 
     /**
      * 操作描述
      */
-    @TableField("`oper_desc`")
+    @Schema(description = "操作描述")
+    @com.mybatisflex.annotation.Column("oper_desc_col")
     private String operDesc;
 
     /**
      * 图片列表
      */
-    @TableField("`image_list`")
+    @Schema(description = "图片列表")
+    @com.mybatisflex.annotation.Column("image_list_col")
     private String imageList;
 
     /**
      * 文件列表
      */
-    @TableField("`file_list`")
+    @Schema(description = "文件列表")
+    @com.mybatisflex.annotation.Column("file_list_col")
     private String fileList;
 
 }

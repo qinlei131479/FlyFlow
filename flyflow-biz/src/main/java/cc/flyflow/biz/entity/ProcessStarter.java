@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,6 +13,7 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "<p> 流程发起人 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -22,37 +23,43 @@ public class ProcessStarter  extends BaseEntity {
     /**
      * 用户id或者部门id
      */
-    @TableField("`type_id`")
+    @Schema(description = "用户id或者部门id")
+    @com.mybatisflex.annotation.Column("type_id_col")
     private String typeId;
 
     /**
      *  类型 user dept
      */
-    @TableField("`type`")
+    @Schema(description = "类型 user dept")
+    @com.mybatisflex.annotation.Column("type_col")
     private String type;
 
     /**
      * 流程表id
      */
-    @TableField("`process_id`")
+    @Schema(description = "流程表id")
+    @com.mybatisflex.annotation.Column("process_id_col")
     private String processId;
 
     /**
      * 流程id
      */
-    @TableField("`flow_id`")
+    @Schema(description = "流程id")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
 
     /**
      * 数据
      */
-    @TableField("`data`")
+    @Schema(description = "数据")
+    @com.mybatisflex.annotation.Column("data_col")
     private String data;
 
     /**
      * 是否包含下级部门
      */
-    @TableField("contain_children_dept")
+    @Schema(description = "是否包含下级部门")
+    @com.mybatisflex.annotation.Column("contain_children_dept_col")
     private Boolean containChildrenDept;
 
 

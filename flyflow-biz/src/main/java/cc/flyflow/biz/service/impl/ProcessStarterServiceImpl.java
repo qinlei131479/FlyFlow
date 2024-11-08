@@ -4,7 +4,8 @@ import cc.flyflow.biz.entity.ProcessStarter;
 import cc.flyflow.biz.mapper.ProcessStarterMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessStarterService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,9 +33,9 @@ public class ProcessStarterServiceImpl extends ServiceImpl<ProcessStarterMapper,
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
-        this.lambdaUpdate()
-                .in(ProcessStarter::getProcessId, processIdList)
-                .eq(ProcessStarter::getTenantId, tenantId)
-                .remove();
+        this
+
+                .remove(QueryWrapper.create()    .in(ProcessStarter::getProcessId, processIdList)
+                        .eq(ProcessStarter::getTenantId, tenantId));
     }
 }

@@ -1,6 +1,8 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import cc.flyflow.biz.config.UserOnSetListener;
+import com.mybatisflex.annotation.Table;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,9 +15,11 @@ import lombok.experimental.Accessors;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "<p> 用户表 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table(onSet = UserOnSetListener.class,value = "user")
 public class User  extends BaseEntity {
 
 
@@ -23,25 +27,29 @@ public class User  extends BaseEntity {
     /**
      * 用户名
      */
-    @TableField("`name`")
+    @Schema(description = "用户名")
+    @com.mybatisflex.annotation.Column("name_col")
     private String name;
 
     /**
      * 拼音  全拼
      */
-    @TableField("`pinyin`")
+    @Schema(description = "拼音  全拼")
+    @com.mybatisflex.annotation.Column("pinyin_col")
     private String pinyin;
 
     /**
      * 直属领导id
      */
-    @TableField("`parent_id`")
+    @Schema(description = "直属领导id")
+    @com.mybatisflex.annotation.Column("parent_id_col")
     private String parentId;
 
     /**
      * 拼音, 首字母缩写
      */
-    @TableField("`py`")
+    @Schema(description = "拼音, 首字母缩写")
+    @com.mybatisflex.annotation.Column("py_col")
     private String py;
 
 
@@ -49,7 +57,8 @@ public class User  extends BaseEntity {
     /**
      * 头像url
      */
-    @TableField("`avatar_url`")
+    @Schema(description = "头像url")
+    @com.mybatisflex.annotation.Column("avatar_url_col")
     private String avatarUrl;
 
 
@@ -57,14 +66,17 @@ public class User  extends BaseEntity {
     /**
      * 登录密码
      */
-    @TableField(value = "`password`",select = false)
+    @Schema(description = "登录密码")
+    @com.mybatisflex.annotation.Column(value = "password_col")
     private String password;
 
     /**
      * 手机号
      */
-    @TableField("`phone`")
+    @Schema(description = "手机号")
+    @com.mybatisflex.annotation.Column("phone_col")
     private String phone;
-    @TableField("`status`")
+    @Schema(hidden = true)
+    @com.mybatisflex.annotation.Column("status_col")
     private Integer status;
 }

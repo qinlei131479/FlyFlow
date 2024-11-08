@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -15,6 +15,7 @@ import java.util.Date;
  * @author Vincent
  * @since 2023-07-06
  */
+@Schema(description = "<p> 流程抄送数据 </p>")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -25,77 +26,90 @@ public class ProcessInstanceCopy extends BaseEntity {
     /**
      *  流程发起时间
      */
-    @TableField("`start_time`")
+    @Schema(description = "流程发起时间")
+    @com.mybatisflex.annotation.Column("start_time_col")
     private Date startTime;
 
     /**
      * 当前节点时间
      */
-    @TableField("`node_time`")
+    @Schema(description = "当前节点时间")
+    @com.mybatisflex.annotation.Column("node_time_col")
     private Date nodeTime;
 
     /**
      * 发起人
      */
-    @TableField("`start_user_id`")
+    @Schema(description = "发起人")
+    @com.mybatisflex.annotation.Column("start_user_id_col")
     private String startUserId;
 
     /**
      * 流程id
      */
-    @TableField("`flow_id`")
+    @Schema(description = "流程id")
+    @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
     /**
      * 执行id
      */
-    @TableField(value = "execution_id")
+    @Schema(description = "执行id")
+    @com.mybatisflex.annotation.Column(value = "execution_id_col")
     private String executionId;
     /**
      * 实例id
      */
-    @TableField("`process_instance_id`")
+    @Schema(description = "实例id")
+    @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
 
     /**
      * 节点id
      */
-    @TableField("`node_id`")
+    @Schema(description = "节点id")
+    @com.mybatisflex.annotation.Column("node_id_col")
     private String nodeId;
 
     /**
      * 分组id
      */
-    @TableField("`group_id`")
+    @Schema(description = "分组id")
+    @com.mybatisflex.annotation.Column("group_id_col")
     private String groupId;
 
     /**
      * 分组名称
      */
-    @TableField("`group_name`")
+    @Schema(description = "分组名称")
+    @com.mybatisflex.annotation.Column("group_name_col")
     private String groupName;
 
     /**
      * 流程名称
      */
-    @TableField("`process_name`")
+    @Schema(description = "流程名称")
+    @com.mybatisflex.annotation.Column("process_name_col")
     private String processName;
 
     /**
      * 节点 名称
      */
-    @TableField("`node_name`")
+    @Schema(description = "节点 名称")
+    @com.mybatisflex.annotation.Column("node_name_col")
     private String nodeName;
 
     /**
      * 表单数据
      */
-    @TableField("`form_data`")
+    @Schema(description = "表单数据")
+    @com.mybatisflex.annotation.Column("form_data_col")
     private String formData;
 
     /**
      * 抄送人id
      */
-    @TableField("`user_id`")
+    @Schema(description = "抄送人id")
+    @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
 

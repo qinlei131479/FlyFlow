@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.mybatisflex.annotation.Column;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -20,14 +20,14 @@ public class DeptLeader extends BaseEntity {
     /**
      * 部门id
      */
-    @TableField("`dept_id`")
+    @Column("dept_id_col")
     private String  deptId;
 
 
     /**
      * 主管user_id
      */
-    @TableField("`user_id`")
+    @Column("user_id_col")
     private String userId;
 
 }
