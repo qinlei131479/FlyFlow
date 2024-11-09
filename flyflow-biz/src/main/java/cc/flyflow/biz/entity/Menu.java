@@ -1,5 +1,6 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -74,7 +75,7 @@ public class Menu  extends BaseEntity {
      * 显示状态(1-显示;0-隐藏)
      */
     @Schema(description = "显示状态(1-显示;0-隐藏)")
-    @Column("visible_col")
+    @Column(value = "visible_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean visible;
 
     /**

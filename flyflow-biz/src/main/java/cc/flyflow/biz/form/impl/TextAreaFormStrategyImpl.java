@@ -59,7 +59,7 @@ public class TextAreaFormStrategyImpl implements InitializingBean, FormStrategy 
         List<Column> list = new ArrayList<>();
 
         {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
             list.add(column);

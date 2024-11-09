@@ -4,6 +4,7 @@ import com.mybatisflex.annotation.Column;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.apache.ibatis.type.BooleanTypeHandler;
 
 /**
  * <p>
@@ -59,13 +60,13 @@ public class MenuTemplate extends BaseEntity {
     /**
      * 显示状态(1-显示;0-隐藏)
      */
-    @Column("visible_col")
+    @Column(value = "visible_col",typeHandler = BooleanTypeHandler.class)
     private Boolean visible;
 
     /**
      * 是否可以分发给租户
      */
-    @Column("is_tenant_col")
+    @Column(value = "is_tenant_col",typeHandler = BooleanTypeHandler.class)
     private Boolean tenant;
 
     /**

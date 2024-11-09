@@ -6,11 +6,17 @@
 
   <!-- EXECUTION SELECT -->
 
-  <select id="queryCompletedProcessInstanceIdList" resultType="string">
+  <select id="queryCompletedProcessInstanceIdList" databaseId="mysql" resultType="string">
     SELECT   *  FROM   (
         <include refid="queryCompletedProcessInstanceSql"></include>
                        ) a
                 LIMIT  #{pageIndex}, #{pageCount}
+  </select>
+  <select id="queryCompletedProcessInstanceIdList"  databaseId="postgres"  resultType="string">
+    SELECT   *  FROM   (
+        <include refid="queryCompletedProcessInstanceSql"></include>
+                       ) a
+                LIMIT   #{pageCount} OFFSET #{pageIndex}
   </select>
   <select id="queryCompletedProcessInstanceIdCount" resultType="long">
     SELECT   count(*)  FROM   (

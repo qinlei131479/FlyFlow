@@ -148,8 +148,8 @@ public class BaseServiceImpl implements IBaseService {
 
 
                 List<Process> processList = processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdList)
-                        .eq(Process::getStop, false)
-                        .eq(Process::getHidden, false).orderBy(Process::getSort, true).orderBy(Process::getCreateTime,
+                        .eq(Process::getStop, YesNoEnum.NO.getValue())
+                        .eq(Process::getHidden, YesNoEnum.NO.getValue()).orderBy(Process::getSort, true).orderBy(Process::getCreateTime,
                                 false));
 
                 indexPageStatistics.setUsualFlowList(processList);

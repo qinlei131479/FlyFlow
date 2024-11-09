@@ -12,9 +12,14 @@ import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.row.Db;
+import com.mybatisflex.core.row.Row;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.entity.DataRow;
@@ -69,7 +74,7 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
             index.setTable(table);
 
 
-            anylineService.ddl().add(index);
+//            anylineService.ddl().add(index);
         }
     }
 
@@ -106,13 +111,13 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
 
 
             }
-            List<Index> dbInex = FormStrategyFactory.getStrategy(formItemVO.getType()).getDbInex(formItemVO);
-            if(CollUtil.isNotEmpty(dbInex)){
-                for (Index index : dbInex) {
-                    index.setTable(table);
-                    anylineService.ddl().add(index);
-                }
-            }
+//            List<Index> dbInex = FormStrategyFactory.getStrategy(formItemVO.getType()).getDbInex(formItemVO);
+//            if(CollUtil.isNotEmpty(dbInex)){
+//                for (Index index : dbInex) {
+//                    index.setTable(table);
+//                    anylineService.ddl().add(index);
+//                }
+//            }
         }
 
     }
@@ -135,9 +140,17 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
 
 
         long snowflakeNextId = IdUtil.getSnowflakeNextId();
-        dataRow.put("id", snowflakeNextId);
+        dataRow.put("id", Convert.toStr(snowflakeNextId));
 
-        anylineService.insert(StrUtil.format("tb_{}",uniqueId), dataRow);
+        Row row=new Row();
+
+        for (Map.Entry<String, Object> entry : dataRow.entrySet()) {
+            row.put(entry.getKey(),entry.getValue());
+        }
+
+        Db.insert(StrUtil.format("tb_{}",uniqueId),row);
+
+//        anylineService.insert(StrUtil.format("tb_{}",uniqueId), dataRow);
     }
 
     /**
@@ -159,15 +172,22 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
         String tenantId = TenantUtil.get();
 
         //查询报表行数据
-        DataRow dataRow = anylineService.query(StrUtil.format("tb_{}",uniqueId),
-                StrUtil.format("process_instance_id:{}", processInstanceId),
-                StrUtil.format("tenant_id:{}", tenantId)
-        );
+        String tableName = StrUtil.format("tb_{}", uniqueId);
+//        DataRow dataRow = anylineService.query(tableName,
+//                StrUtil.format("process_instance_id:{}", processInstanceId),
+//                StrUtil.format("tenant_id:{}", tenantId)
+//        );
+        Row row = Db.selectOneByMap(tableName, Dict.create().set("process_instance_id", processInstanceId).set("tenant_id",
+                tenantId));
         FormStrategyFactory.buildUpdateSql(formItemVOList,
                 paramMap, status,
-                result, dataRow, finishTime
+                result, row, finishTime
         );
-        anylineService.update(dataRow);
+
+
+
+        Db.updateByQuery(tableName,row, QueryWrapper.create().eq("id",row.get("id")));
+//        anylineService.update(dataRow);
     }
 
     /**

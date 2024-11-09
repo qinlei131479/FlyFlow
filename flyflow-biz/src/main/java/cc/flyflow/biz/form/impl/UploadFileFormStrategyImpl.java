@@ -75,7 +75,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
         List<Column> list = new ArrayList<>();
 
         {
-            Column column = new Column(StrUtil.format("{}_url", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_url", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -84,7 +84,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
 
 
         {
-            Column column = new Column(StrUtil.format("{}_name", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_name", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -93,7 +93,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
 
 
         {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 

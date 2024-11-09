@@ -4,8 +4,9 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.row.Row;
 import org.anyline.entity.DataRow;
-import org.anyline.entity.OriginalDataRow;
+import org.anyline.entity.OriginRow;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 import org.anyline.metadata.Table;
@@ -150,7 +151,7 @@ public class FormStrategyFactory {
 
         Table table = new Table(StrUtil.format("tb_{}", uniqueId));
         table.setComment(processName);
-        table.addColumn("id", "bigint").setPrimaryKey(true).setComment("id主键");
+        table.addColumn("id", "varchar").setPrecision(100).setPrimaryKey(true).setComment("id主键");
         table.addColumn("create_time", "datetime").setComment("创建时间");
         table.addColumn("update_time", "datetime").setComment("修改时间");
         table.addColumn("finish_time", "datetime").setComment("结束时间");
@@ -218,7 +219,7 @@ public class FormStrategyFactory {
     public static DataRow buildInsertSql(List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                          Map<String, Object> paramMap, String tenantId, int processInstanceStatus,
                                          String userId) {
-        DataRow dataRow = new OriginalDataRow();
+        DataRow dataRow = new OriginRow();
 
         for (FormItemVO formItemVO : formItemVOList) {
             Object value = paramMap.get(formItemVO.getId());
@@ -254,7 +255,7 @@ public class FormStrategyFactory {
         dataRow.put("user_id", userId);
         dataRow.put("status", processInstanceStatus);
         dataRow.put("create_time", new Date());
-        dataRow.put("update_time", new Date());
+        dataRow.put("update_time",new Date());
 
 
         return dataRow;
@@ -273,6 +274,60 @@ public class FormStrategyFactory {
     public static void buildUpdateSql(List<FormItemVO> formItemVOList,
                                       Map<String, Object> paramMap, Integer processInstanceStatus, Integer result,
                                       DataRow dataRow, Date finishTime) {
+
+        for (FormItemVO formItemVO : formItemVOList) {
+            Object value = paramMap.get(formItemVO.getId());
+            if (value == null || StrUtil.isBlankIfStr(value)) {
+                continue;
+            }
+
+            FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+            if (strategy == null) {
+                continue;
+            }
+            List<String> fieldList = strategy.getDbInsertField(formItemVO);
+            List<Object> valueList = strategy.getDbInsertValue(formItemVO,
+                    value);
+
+            if (CollUtil.isEmpty(valueList)) {
+                continue;
+            }
+
+            int index = 0;
+            for (String s : fieldList) {
+                Object value1 = valueList.get(index);
+                dataRow.set(s, value1);
+                index++;
+            }
+
+
+        }
+        if (processInstanceStatus != null) {
+            dataRow.set("status", processInstanceStatus);
+        }
+        if (result != null) {
+            dataRow.set("result", result);
+        }
+        dataRow.set("update_time", new Date());
+        if (finishTime != null) {
+            dataRow.set("finish_time", finishTime);
+        }
+
+    }
+
+    /**
+     * 构建修改的sql'语句
+     *
+     * @param formItemVOList
+     * @param paramMap
+     * @param processInstanceStatus
+     * @param result
+     * @param finishTime
+     * @return
+     */
+    public static void buildUpdateSql(List<FormItemVO> formItemVOList,
+                                      Map<String, Object> paramMap, Integer processInstanceStatus, Integer result,
+                                      Row dataRow, Date finishTime) {
 
         for (FormItemVO formItemVO : formItemVOList) {
             Object value = paramMap.get(formItemVO.getId());

@@ -11,6 +11,7 @@ import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -18,7 +19,6 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.mybatisflex.core.keygen.impl.SnowFlakeIDKeyGenerator;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -148,7 +148,8 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                 list = this
 
                         .list(QueryWrapper.create()   .eq(
-                                MenuTemplate::getTenant, true,!StrUtil.equals(tenantId, FlyFlowConstant.Organization.DEFAULT_TENANT_ID)));
+                                MenuTemplate::getTenant, YesNoEnum.YES.getValue(),!StrUtil.equals(tenantId,
+                                        FlyFlowConstant.Organization.DEFAULT_TENANT_ID)));
             } finally {
                 TenantManager.restoreTenantCondition();
 
@@ -166,10 +167,9 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
 
                 }
 
-                SnowFlakeIDKeyGenerator snowFlakeIDKeyGenerator = new SnowFlakeIDKeyGenerator();
-                Long id = snowFlakeIDKeyGenerator.nextId();
+                long snowflakeNextId = IdUtil.getSnowflakeNextId();
 
-                menuIdMapping.put(menuTemplate.getId(), String.valueOf(id));
+                menuIdMapping.put(menuTemplate.getId(), String.valueOf(snowflakeNextId));
 
 
             }

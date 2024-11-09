@@ -75,7 +75,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
         List<Column> list = new ArrayList<>();
 
         {
-            Column column = new Column(StrUtil.format("{}_key", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_key", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -84,7 +84,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
 
 
         {
-            Column column = new Column(StrUtil.format("{}_value", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_value", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -93,7 +93,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
 
 
         {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 

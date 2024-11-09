@@ -1,5 +1,6 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import cc.flyflow.common.constants.ValidGroup;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -112,7 +113,7 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "0 正常 1=隐藏")
-    @com.mybatisflex.annotation.Column("is_hidden_col")
+    @com.mybatisflex.annotation.Column(value = "is_hidden_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean hidden;
 
 
@@ -122,7 +123,7 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "0 正常 1=停用")
-    @com.mybatisflex.annotation.Column("is_stop_col")
+    @com.mybatisflex.annotation.Column(value = "is_stop_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean stop;
 
     /**

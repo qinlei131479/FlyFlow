@@ -6,10 +6,10 @@ import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
@@ -53,13 +53,14 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         }
 
         Long num = this
-              .count(QueryWrapper.create()  .eq(Message::getReaded, false)
-                      .eq(Message::getTenantId, TenantUtil.get())
+              .count(QueryWrapper.create()  .eq(Message::getReaded, YesNoEnum.NO.getValue())
+
                       .eq(Message::getUserId, userId));
 
-        Message message = this.getOne(QueryWrapper.create().eq(Message::getTenantId, TenantUtil.get())
+        Message message = this.getOne(QueryWrapper.create()
                 .gt( Message::getCreateTime, lastCreateTime,lastCreateTime != null)
                 .eq(Message::getUserId, userId)
+                .ne(Message::getId, lastId,StrUtil.isNotBlank(lastId))
                 .orderBy(Message::getCreateTime,false));
 
         Dict set = Dict.create().set("num", num)
@@ -92,8 +93,9 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public R<PageResultDto<Message>> queryList(cc.flyflow.common.dto.MessageDto pageDto) {
         com.mybatisflex.core.paginate.Page<Message> page = this.page(new com.mybatisflex.core.paginate.Page<>(pageDto.getPageNum(), pageDto.getPageSize()), QueryWrapper.create().eq(Message::getUserId, UserUtil.getCurrentUserId())
-                .eq(Message::getTenantId, TenantUtil.get())
-                .eq(Message::getReaded, pageDto.getReaded(), pageDto.getReaded() != null)
+
+                .eq(Message::getReaded,YesNoEnum.convertFromBoolean(pageDto.getReaded()),
+                        pageDto.getReaded() != null)
                 .orderBy(Message::getCreateTime, false));
 
         return R.success(new PageResultDto<>(page.getTotalRow(),page.getRecords()));
@@ -124,8 +126,8 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
                 .set(Message::getReaded, true)
                 .eq(Message::getUserId, userId)
                 .eq(Message::getId, messageDto.getId())
-                .eq(Message::getReaded, false)
-                .eq(Message::getTenantId, TenantUtil.get())
+                .eq(Message::getReaded, YesNoEnum.NO.getValue())
+
                 .update();
         return R.success();
     }
@@ -142,8 +144,8 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         this.updateChain().set(Message::getReaded, true)
                 .eq(Message::getUserId, userId)
 
-                .eq(Message::getReaded, false)
-                .eq(Message::getTenantId, TenantUtil.get())
+                .eq(Message::getReaded, YesNoEnum.NO.getValue())
+
                 .update();
         return R.success();
     }

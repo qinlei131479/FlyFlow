@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cc.flyflow.biz.local.mapper.DeptMapper">
+
+  <!-- EXECUTION SELECT -->
+
+  <select id="selectParentDeptList" databaseId="mysql" resultType="cc.flyflow.biz.vo.DeptVO">
+    WITH RECURSIVE r_t AS (
+      SELECT
+        s1.id,
+        s1.parent_id_col ,
+        s1.name_col  ,
+        s1.status_col  ,
+        s1.sort_col  ,s1.tenant_id
+      FROM
+        ${tablePrefix}dept s1
+      WHERE
+        s1.id = #{deptId} and s1.del_flag = 0 and s1.tenant_id=#{tenantId} UNION ALL
+      SELECT
+        s2.id,
+        s2.parent_id_col ,
+        s2.name_col  ,
+        s2.status_col ,
+        s2.sort_col  ,s2.tenant_id
+      FROM
+        ${tablePrefix}dept s2
+          INNER JOIN r_t b ON b.parent_id_col = s2.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
+    ) SELECT
+            a.id,a.parent_id_col as parentId,a.name_col as name,a.status_col as
+            status,a.sort_col as sort,a.tenant_id,group_concat( dl.user_id_col SEPARATOR ',' ) as
+            leaderIdStr
+    FROM
+      r_t a
+        LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+    GROUP BY a.id,a.parent_id_col,a.name_col,a.status_col,a.sort_col,a.tenant_id
+
+  </select>
+  <select id="selectParentDeptList" databaseId="postgres" resultType="cc.flyflow.biz.vo.DeptVO">
+    WITH RECURSIVE r_t AS (
+      SELECT
+        s1.id,
+        s1.parent_id_col ,
+        s1.name_col  ,
+        s1.status_col  ,
+        s1.sort_col  ,s1.tenant_id
+      FROM
+        ${tablePrefix}dept s1
+      WHERE
+        s1.id = #{deptId} and s1.del_flag = 0 and s1.tenant_id=#{tenantId} UNION ALL
+      SELECT
+        s2.id,
+        s2.parent_id_col ,
+        s2.name_col  ,
+        s2.status_col ,
+        s2.sort_col  ,s2.tenant_id
+      FROM
+        ${tablePrefix}dept s2
+          INNER JOIN r_t b ON b.parent_id_col = s2.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
+    ) SELECT
+            a.id,a.parent_id_col as parentId,a.name_col as name,a.status_col as
+            status,a.sort_col as sort,a.tenant_id, array_to_string(array_agg(dl.user_id_col),',') as leaderIdStr
+    FROM
+      r_t a
+        LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+    GROUP BY a.id,a.parent_id_col,a.name_col,a.status_col,a.sort_col,a.tenant_id
+
+  </select>
+
+
+  <select id="selectChildDeptList" databaseId="mysql" resultType="cc.flyflow.biz.vo.DeptVO">
+    WITH RECURSIVE r_t AS (
+      SELECT
+        s1.id,
+        s1.parent_id_col,
+        s1.name_col,
+        s1.status_col,
+        s1.sort_col,
+        s1.tenant_id, 1 AS level
+      FROM
+        ${tablePrefix}dept s1
+      <where>
+        s1.del_flag = 0 and s1.tenant_id=#{tenantId}
+        <if test="deptId!=null">
+          and  s1.id = #{deptId}
+        </if>
+        <if test="deptIdList!=null">
+          and  s1.id in
+
+          <foreach item="item" collection="deptIdList" separator="," open="(" close=")" index="">
+                   #{item}
+                </foreach>
+
+        </if>
+      </where>
+    UNION ALL
+      SELECT
+        s2.id,
+        s2.parent_id_col,
+        s2.name_col,
+        s2.status_col,
+        s2.sort_col,
+        s2.tenant_id, b.level + 1 AS level
+      FROM
+      ${tablePrefix}dept s2
+          INNER JOIN r_t b ON s2.parent_id_col = b.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
+    ) SELECT
+    a.id,
+    a.parent_id_col as parentId,
+    a.name_col as name,
+    a.status_col as status,
+    a.sort_col as sort,
+    a.tenant_id,group_concat( dl.user_id_col SEPARATOR ',' ) as leaderIdStr
+    FROM
+      r_t a  LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+   <where>
+
+    <if test="level!=null">
+      and a.level=#{level}
+    </if>
+    <if test="maxLevel!=null">
+    <![CDATA[
+      and a.level<=#{maxLevel}
+    ]]>
+    </if>
+    </where>
+    GROUP BY 	a.id,
+    a.parent_id_col,
+    a.name_col,
+    a.status_col,
+    a.sort_col,
+    a.tenant_id
+  </select>
+  <select id="selectChildDeptList" databaseId="postgres" resultType="cc.flyflow.biz.vo.DeptVO">
+    WITH RECURSIVE r_t AS (
+      SELECT
+        s1.id,
+        s1.parent_id_col,
+        s1.name_col,
+        s1.status_col,
+        s1.sort_col,
+        s1.tenant_id, 1 AS level
+      FROM
+        ${tablePrefix}dept s1
+      <where>
+        s1.del_flag = 0 and s1.tenant_id=#{tenantId}
+        <if test="deptId!=null">
+          and  s1.id = #{deptId}
+        </if>
+        <if test="deptIdList!=null">
+          and  s1.id in
+
+          <foreach item="item" collection="deptIdList" separator="," open="(" close=")" index="">
+                   #{item}
+                </foreach>
+
+        </if>
+      </where>
+    UNION ALL
+      SELECT
+        s2.id,
+        s2.parent_id_col,
+        s2.name_col,
+        s2.status_col,
+        s2.sort_col,
+        s2.tenant_id, b.level + 1 AS level
+      FROM
+      ${tablePrefix}dept s2
+          INNER JOIN r_t b ON s2.parent_id_col = b.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
+    ) SELECT
+    a.id,
+    a.parent_id_col as parentId,
+    a.name_col as name,
+    a.status_col as status,
+    a.sort_col as sort,
+    a.tenant_id,
+
+      array_to_string(array_agg(dl.user_id_col),',') as leaderIdStr
+    FROM
+      r_t a  LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+   <where>
+
+    <if test="level!=null">
+      and a.level=#{level}
+    </if>
+    <if test="maxLevel!=null">
+    <![CDATA[
+      and a.level<=#{maxLevel}
+    ]]>
+    </if>
+    </where>
+    GROUP BY 	a.id,
+    a.parent_id_col,
+    a.name_col,
+    a.status_col,
+    a.sort_col,
+    a.tenant_id
+  </select>
+<select id="list" resultType="cc.flyflow.biz.vo.DeptVO" databaseId="mysql">
+  SELECT
+    a.id,
+    a.parent_id_col as parentId,
+    a.name_col as name,
+    a.status_col as status,
+    a.sort_col as sort,
+    a.tenant_id as tenantId,
+    group_concat( dl.user_id_col SEPARATOR ',' ) AS leaderIdStr
+  FROM
+    flyflow_dept a
+      LEFT JOIN  flyflow_dept_leader dl ON dl.dept_id_col = a.id
+      AND dl.del_flag =0
+  <where>
+      a.del_flag = 0 and a.tenant_id=#{tenantId}
+                                              <if test="parentDeptId!=null  and parentDeptId!=''">
+                                                and a.parent_id_col=#{parentDeptId}
+
+                                              </if>
+  </where>
+  GROUP BY 	a.id,
+              a.parent_id_col,
+              a.name_col,
+              a.status_col,
+              a.sort_col,
+              a.tenant_id
+  </select>
+
+<select id="list" resultType="cc.flyflow.biz.vo.DeptVO" databaseId="postgres">
+  SELECT
+    a.id,
+    a.parent_id_col as parentId,
+    a.name_col as name,
+    a.status_col as status,
+    a.sort_col as sort,
+    a.tenant_id as tenantId,
+    array_to_string(array_agg(dl.user_id_col),',') as leaderIdStr
+  FROM
+    flyflow_dept a
+      LEFT JOIN  flyflow_dept_leader dl ON dl.dept_id_col = a.id
+      AND dl.del_flag =0
+  <where>
+      a.del_flag = 0 and a.tenant_id=#{tenantId}
+                                              <if test="parentDeptId!=null  and parentDeptId!=''">
+                                                and a.parent_id_col=#{parentDeptId}
+
+                                              </if>
+  </where>
+  GROUP BY 	a.id,
+              a.parent_id_col,
+              a.name_col,
+              a.status_col,
+              a.sort_col,
+              a.tenant_id
+  </select>
+
+
+</mapper>

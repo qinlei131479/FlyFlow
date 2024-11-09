@@ -61,7 +61,7 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
 
 
         {
-            Column column = new Column(StrUtil.format("{}_text", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_text", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -70,14 +70,14 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
 
 
         {
-            Column column = new Column(StrUtil.format("{}_html", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_html", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
             list.add(column);
         }
         {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
             list.add(column);

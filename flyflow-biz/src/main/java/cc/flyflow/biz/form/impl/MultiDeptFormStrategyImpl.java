@@ -80,7 +80,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
         List<Column> list = new ArrayList<>();
 
         {
-            Column column = new Column(StrUtil.format("{}_id", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_id", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -89,7 +89,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
 
 
         {
-            Column column = new Column(StrUtil.format("{}_name", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_name", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -97,7 +97,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
         }
 
         {
-            Column column = new Column(StrUtil.format("{}_type", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}_type", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -105,7 +105,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
         }
 
         {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "longtext", 0);
+            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 

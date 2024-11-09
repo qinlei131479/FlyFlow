@@ -1,5 +1,6 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -59,7 +60,7 @@ public class ProcessStarter  extends BaseEntity {
      * 是否包含下级部门
      */
     @Schema(description = "是否包含下级部门")
-    @com.mybatisflex.annotation.Column("contain_children_dept_col")
+    @com.mybatisflex.annotation.Column(value = "contain_children_dept_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean containChildrenDept;
 
 

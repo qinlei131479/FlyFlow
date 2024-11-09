@@ -4,9 +4,9 @@ import lombok.Data;
 
 public class FlyFlowConstant {
     /**
-     * 是否mysql8+数据库
+     * 判断数据库是否支持数据库层的sql递归
      */
-    public static boolean isMysql8Plus=false;
+    public static boolean supportRecursionAtDb =false;
 
 
     /**

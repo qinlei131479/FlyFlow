@@ -1,5 +1,6 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -127,7 +128,7 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
      * 是否是自动完成
      */
     @Schema(description = "是否是自动完成")
-    @com.mybatisflex.annotation.Column("auto_col")
+    @com.mybatisflex.annotation.Column(value = "auto_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean auto;
 
 

@@ -1,5 +1,6 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -31,7 +32,7 @@ public class Message  extends BaseEntity {
      * 是否已读
      */
     @Schema(description = "是否已读")
-    @com.mybatisflex.annotation.Column("readed_col")
+    @com.mybatisflex.annotation.Column(value = "readed_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean readed;
 
     /**

@@ -132,13 +132,25 @@
         </dependency>
         <!--mysq驱动以下两个都需要 如果是pg换成pg相应的依赖-->
         <!-- https://mvnrepository.com/artifact/org.anyline/anyline-data-jdbc-mysql -->
+<!--        <dependency>-->
+<!--            <groupId>org.anyline</groupId>-->
+<!--            <artifactId>anyline-data-jdbc-mysql</artifactId>-->
+<!--            <version>8.7.2-20241107</version>-->
+<!--        </dependency>-->
+
+
+        <!-- https://mvnrepository.com/artifact/org.anyline/anyline-data-jdbc-postgresql -->
         <dependency>
             <groupId>org.anyline</groupId>
-            <artifactId>anyline-data-jdbc-mysql</artifactId>
+            <artifactId>anyline-environment-spring-data-jdbc</artifactId>
+            <version>8.7.2-20241107</version>
         </dependency>
 
-
-
+        <dependency>
+            <groupId>org.anyline</groupId>
+            <artifactId>anyline-data-jdbc-postgresql</artifactId>
+            <version>8.7.2-20241107</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aop</artifactId>
@@ -212,6 +224,12 @@
         <dependency>
             <groupId>mysql</groupId>
             <artifactId>mysql-connector-java</artifactId>
+        </dependency>
+        <!-- https://mvnrepository.com/artifact/org.postgresql/postgresql -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.4</version>
         </dependency>
 
 <!--        <dependency>-->

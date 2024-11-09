@@ -16,6 +16,7 @@ import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.StringPool;
+import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
@@ -195,8 +196,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             List<Process> processList = processService
                     .list(QueryWrapper.create().eq(Process::getGroupId, group.getId())
                             .eq(Process::getTenantId, TenantUtil.get())
-                            .eq(Process::getHidden, hidden, hidden != null)
-                            .eq(Process::getStop, false)
+                            .eq(Process::getHidden,YesNoEnum.convertFromBoolean(hidden), hidden != null)
+                            .eq(Process::getStop, YesNoEnum.NO.getValue())
                             .orderBy(Process::getSort, true).orderBy(Process::getCreateTime, false));
 
             processList.forEach(process -> {
@@ -253,7 +254,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         .list(QueryWrapper.create().eq(Process::getUniqueId, processMain.getUniqueId())
                                 .eq(Process::getTenantId, TenantUtil.get())
                                 .eq(Process::getHidden
-                                        , false).orderBy(Process::getUpdateTime, false));
+                                        , YesNoEnum.NO.getValue()).orderBy(Process::getUpdateTime, false));
                 Process process = null;
                 {
                     process = processList.stream().filter(w -> !w.getStop()).findAny().orElse(null);
@@ -319,7 +320,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .list(QueryWrapper.create().eq(Process::getUniqueId, processMain.getUniqueId())
                             .eq(Process::getTenantId, TenantUtil.get())
                             .eq(Process::getHidden
-                                    , false).orderBy(Process::getUpdateTime, false));
+                                    , YesNoEnum.NO.getValue()).orderBy(Process::getUpdateTime, false));
 
             Process process = null;
             {
@@ -395,8 +396,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                     .list(QueryWrapper.create().eq(Process::getTenantId, TenantUtil.get())
                             .eq(Process::getGroupId, group.getId())
-                            .eq(Process::getHidden, false)
-                            .eq(Process::getStop, false)
+                            .eq(Process::getHidden, YesNoEnum.NO.getValue())
+                            .eq(Process::getStop, YesNoEnum.NO.getValue())
                             .orderBy(Process::getSort, true)
                             .orderBy(Process::getCreateTime, false));
 
@@ -509,7 +510,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 .remove(QueryWrapper.create().eq(ProcessMain::getUniqueId, uniqueId)
                         .eq(ProcessMain::getTenantId, TenantUtil.get()));
         processService.updateChain().set(Process::getHidden, true)
-                .eq(Process::getHidden, false)
+                .eq(Process::getHidden, YesNoEnum.NO.getValue())
                 .eq(Process::getUniqueId, uniqueId)
                 .eq(Process::getTenantId, TenantUtil.get())
                 .update();

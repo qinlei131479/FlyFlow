@@ -9,6 +9,7 @@ import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessVO;
+import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
@@ -72,7 +73,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
                 this
                       .list(QueryWrapper.create()  .eq(Process::getUniqueId, uniqueId)
                               .eq(Process::getTenantId, TenantUtil.get())
-                              .eq(Process::getHidden, false)
+                              .eq(Process::getHidden, YesNoEnum.NO.getValue())
                               .orderBy(Process::getCreateTime,false));
 
         List<ProcessVO> processVOS = BeanUtil.copyToList(processList, ProcessVO.class);
@@ -180,8 +181,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     @Override
     public Process getByUniqueId(String uniqueId) {
         return this.getOne(QueryWrapper.create() .eq(Process::getUniqueId, uniqueId)
-                .eq(Process::getHidden, false)
-                .eq(Process::getStop, false));
+                .eq(Process::getHidden, YesNoEnum.NO.getValue())
+                .eq(Process::getStop, YesNoEnum.NO.getValue()));
     }
 
     @Override
@@ -222,7 +223,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
                     .list(QueryWrapper.create()  .eq(Process::getName, name)
                             .eq(Process::getTenantId, tenantId)
-                            .eq(Process::getHidden, false));
+                            .eq(Process::getHidden, YesNoEnum.NO.getValue()));
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
                 Process process = this.getByFlowId(processVO.getFlowId());
                 if (process == null || process.getHidden()||process.getStop()) {
@@ -239,8 +240,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
                             .count(QueryWrapper.create()    .eq(Process::getTenantId, tenantId)
                                     .eq(Process::getUniqueId, uniqueId)
-                                    .eq(Process::getStop, false)
-                                    .eq(Process::getHidden, false));
+                                    .eq(Process::getStop, YesNoEnum.NO.getValue())
+                                    .eq(Process::getHidden, YesNoEnum.NO.getValue()));
                     if (count > 0) {
                         return R.fail("流程状态已变更，请退出流程重新打开编辑");
                     }

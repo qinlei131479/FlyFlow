@@ -4,6 +4,7 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceRecordMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
+import cc.flyflow.common.constants.YesNoEnum;
 import cn.hutool.core.collection.CollUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -66,7 +67,7 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
 
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                 .set(ProcessInstanceRecord::getSuspend, false)
-                .eq(ProcessInstanceRecord::getSuspend, true)
+                .eq(ProcessInstanceRecord::getSuspend, YesNoEnum.YES.getValue())
                 .update();
     }
 
@@ -81,7 +82,7 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
 
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                 .set(ProcessInstanceRecord::getSuspend, true)
-                .eq(ProcessInstanceRecord::getSuspend, false)
+                .eq(ProcessInstanceRecord::getSuspend, YesNoEnum.NO.getValue())
                 .update();
     }
 }

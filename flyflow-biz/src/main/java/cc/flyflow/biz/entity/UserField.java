@@ -1,5 +1,6 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -39,7 +40,7 @@ public class UserField  extends BaseEntity {
      * 是否必填
      */
     @Schema(description = "是否必填")
-    @com.mybatisflex.annotation.Column("required_col")
+    @com.mybatisflex.annotation.Column(value = "required_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean required;
 
     /**

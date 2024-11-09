@@ -70,11 +70,12 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
             String databaseProductName = metaData.getDatabaseProductName();
             String databaseProductVersion = metaData.getDatabaseProductVersion();
 
+            log.info("数据库名称：{}",databaseProductName);
 
-            if (databaseMajorVersion >= 8 && StrUtil.containsAnyIgnoreCase(databaseProductName, "mysql")) {
-                //判断是mysql8
-                FlyFlowConstant.isMysql8Plus = true;
-                log.info("当前数据库连接是mysql8+");
+            if ((databaseMajorVersion >= 8 && StrUtil.containsAnyIgnoreCase(databaseProductName, "mysql"))||StrUtil.equalsAnyIgnoreCase(databaseProductName,"PostgreSQL")) {
+                //判断是否支持数据库层的sql递归
+                FlyFlowConstant.supportRecursionAtDb = true;
+                log.info("当前数据库支持SQL递归");
             }
         }
 
