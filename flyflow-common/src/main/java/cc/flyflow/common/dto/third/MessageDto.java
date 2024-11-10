@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.io.Serializable;
+import java.util.Map;
 
 /**
  * <p>
@@ -115,5 +116,22 @@ public class MessageDto   implements Serializable {
      * 备注
      */
     private String remark;
+
+    /**
+     * pc参数
+     */
+    private RedirectParams pcRedirectParams;
+    /**
+     * h5 参数
+     */
+    private RedirectParams h5RedirectParams;
+
+    @Data
+    public static class RedirectParams {
+        private String url;
+        private Map<String,String> paramMap;
+
+        private String redirectParamKey;
+    }
 
 }

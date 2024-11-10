@@ -134,6 +134,8 @@ public class QwApi implements ApiStrategy, InitializingBean {
     @Override
     public void sendMsg(MessageDto messageDto) {
         MessageApi messageApi = SpringUtil.getBean(MessageApi.class);
+
+
         messageApi.sendMsg(messageDto);
     }
 

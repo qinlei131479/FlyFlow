@@ -4,12 +4,14 @@ import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.api.DdSyncServiceImpl;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.sync.api.third.MessageApi;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -64,7 +67,7 @@ public class DdApi implements ApiStrategy, InitializingBean {
     @Transactional
     @Override
     public R loadRemoteUser(String phone) {
-        if(StrUtil.isNotBlank(phone)){
+        if (StrUtil.isNotBlank(phone)) {
 
             return ddSyncService.syncUser(phone);
 
@@ -74,7 +77,6 @@ public class DdApi implements ApiStrategy, InitializingBean {
         ddSyncService.syncUser(deptIdList);
         return R.success();
     }
-
 
 
     /**
@@ -88,9 +90,6 @@ public class DdApi implements ApiStrategy, InitializingBean {
 
         return rootId;
     }
-
-
-
 
 
     /**
@@ -135,6 +134,30 @@ public class DdApi implements ApiStrategy, InitializingBean {
     @Override
     public void sendMsg(MessageDto messageDto) {
         MessageApi messageApi = SpringUtil.getBean(MessageApi.class);
+
+        MessageDto.RedirectParams h5RedirectParams = new MessageDto.RedirectParams();
+
+        HashMap<String, String> map = MapUtil.newHashMap();
+
+        h5RedirectParams.setUrl("/detail");
+
+        String type = messageDto.getType();
+        if (StrUtil.equals(type, MessageTypeEnum.COPY_TASK.getValue())) {
+            map.put("cid", messageDto.getBizUniqueId());
+            h5RedirectParams.setRedirectParamKey("cid");
+        } else if (StrUtil.equals(type, MessageTypeEnum.PROCESS_END_ALERT_STARTER.getValue())) {
+            map.put("pid", messageDto.getBizUniqueId());
+            h5RedirectParams.setRedirectParamKey("pid");
+
+        } else {
+            map.put("tid", messageDto.getBizUniqueId());
+            h5RedirectParams.setRedirectParamKey("tid");
+
+        }
+
+
+        h5RedirectParams.setParamMap(map);
+        messageDto.setH5RedirectParams(h5RedirectParams);
         messageApi.sendMsg(messageDto);
 
     }

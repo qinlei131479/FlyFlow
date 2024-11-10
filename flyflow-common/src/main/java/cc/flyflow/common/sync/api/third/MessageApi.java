@@ -11,6 +11,7 @@ import cc.flyflow.common.dto.third.MessageDto;
 public interface MessageApi {
     /**
      * 发送消息
+     *
      * @param messageDto
      */
     void sendMsg(MessageDto messageDto);
