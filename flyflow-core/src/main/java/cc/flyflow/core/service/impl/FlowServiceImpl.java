@@ -22,6 +22,7 @@ import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.common.engine.impl.identity.Authentication;
 import org.flowable.engine.*;
 import org.flowable.engine.history.HistoricProcessInstance;
+import org.flowable.engine.history.HistoricProcessInstanceQuery;
 import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.engine.runtime.ProcessInstanceQuery;
@@ -380,15 +381,18 @@ public class FlowServiceImpl implements IFlowService {
         String tenantId = TenantUtil.get();
         List<String> flowIdList = processQueryParamDto.getFlowIdList();
 
-        List<HistoricProcessInstance> historicProcessInstanceList = historyService.createHistoricProcessInstanceQuery().involvedUser(assign)
+        HistoricProcessInstanceQuery historicProcessInstanceQuery = historyService.createHistoricProcessInstanceQuery().involvedUser(assign)
                 .processInstanceTenantId(tenantId)
-                .variableValueNotEquals(STARTER_USER_ID, assign)
+                .variableValueNotEquals(STARTER_USER_ID, assign);
+        if(CollUtil.isNotEmpty(flowIdList)){
+            historicProcessInstanceQuery=historicProcessInstanceQuery.processDefinitionKeyIn(flowIdList);
+        }
+        List<HistoricProcessInstance> historicProcessInstanceList = historicProcessInstanceQuery
+
                 .orderByProcessInstanceEndTime().desc()
                 .listPage(pageNum - 1, pageSize);
 
-        long count = historyService.createHistoricProcessInstanceQuery().involvedUser(assign)
-                .processInstanceTenantId(tenantId)
-                .variableValueNotEquals(STARTER_USER_ID, assign)
+        long count = historicProcessInstanceQuery
                 .count();
 //
 //        CustomSqlExecution<CustomMapper, List<String>> listExecution =
