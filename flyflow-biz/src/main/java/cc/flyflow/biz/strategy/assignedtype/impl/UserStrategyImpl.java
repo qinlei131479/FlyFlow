@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 指定成员
  * @author zhj
  */
 @Component

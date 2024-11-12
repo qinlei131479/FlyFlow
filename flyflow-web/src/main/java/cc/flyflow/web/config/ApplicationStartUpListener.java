@@ -72,7 +72,8 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
 
             log.info("数据库名称：{}",databaseProductName);
 
-            if ((databaseMajorVersion >= 8 && StrUtil.containsAnyIgnoreCase(databaseProductName, "mysql"))||StrUtil.equalsAnyIgnoreCase(databaseProductName,"PostgreSQL")) {
+            if ((databaseMajorVersion >= 8 && StrUtil.containsAnyIgnoreCase(databaseProductName, "mysql"))||
+                    StrUtil.equalsAnyIgnoreCase(databaseProductName,"DM DBMS","Oracle","PostgreSQL")) {
                 //判断是否支持数据库层的sql递归
                 FlyFlowConstant.supportRecursionAtDb = true;
                 log.info("当前数据库支持SQL递归");

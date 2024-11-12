@@ -13,9 +13,9 @@
         s1.parent_id_col ,
         s1.name_col  ,
         s1.status_col  ,
-        s1.sort_col  ,s1.tenant_id
+        s1.sort_col  ,s1.tenant_id,1 as le
       FROM
-        ${tablePrefix}dept s1
+        flyflow_dept s1
       WHERE
         s1.id = #{deptId} and s1.del_flag = 0 and s1.tenant_id=#{tenantId} UNION ALL
       SELECT
@@ -23,19 +23,20 @@
         s2.parent_id_col ,
         s2.name_col  ,
         s2.status_col ,
-        s2.sort_col  ,s2.tenant_id
+        s2.sort_col  ,s2.tenant_id,
+        b.le+1 as le
       FROM
-        ${tablePrefix}dept s2
+        flyflow_dept s2
           INNER JOIN r_t b ON b.parent_id_col = s2.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
     ) SELECT
             a.id,a.parent_id_col as parentId,a.name_col as name,a.status_col as
             status,a.sort_col as sort,a.tenant_id,group_concat( dl.user_id_col SEPARATOR ',' ) as
-            leaderIdStr
+            leaderIdStr ,a.le
     FROM
       r_t a
-        LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
-    GROUP BY a.id,a.parent_id_col,a.name_col,a.status_col,a.sort_col,a.tenant_id
-
+        LEFT JOIN flyflow_dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+    GROUP BY a.id,a.parent_id_col,a.name_col,a.status_col,a.sort_col,a.tenant_id,a.le
+    ORDER BY a.le desc
   </select>
   <select id="selectParentDeptList" databaseId="postgres" resultType="cc.flyflow.biz.vo.DeptVO">
     WITH RECURSIVE r_t AS (
@@ -44,9 +45,9 @@
         s1.parent_id_col ,
         s1.name_col  ,
         s1.status_col  ,
-        s1.sort_col  ,s1.tenant_id
+        s1.sort_col  ,s1.tenant_id,1 as le
       FROM
-        ${tablePrefix}dept s1
+        flyflow_dept s1
       WHERE
         s1.id = #{deptId} and s1.del_flag = 0 and s1.tenant_id=#{tenantId} UNION ALL
       SELECT
@@ -54,17 +55,57 @@
         s2.parent_id_col ,
         s2.name_col  ,
         s2.status_col ,
-        s2.sort_col  ,s2.tenant_id
+        s2.sort_col  ,s2.tenant_id,b.le+1 as le
       FROM
-        ${tablePrefix}dept s2
+        flyflow_dept s2
           INNER JOIN r_t b ON b.parent_id_col = s2.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
     ) SELECT
             a.id,a.parent_id_col as parentId,a.name_col as name,a.status_col as
-            status,a.sort_col as sort,a.tenant_id, array_to_string(array_agg(dl.user_id_col),',') as leaderIdStr
+            status,a.sort_col as sort,a.tenant_id, array_to_string(array_agg(dl.user_id_col),',') as leaderIdStr,
+        a.le
     FROM
       r_t a
-        LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
-    GROUP BY a.id,a.parent_id_col,a.name_col,a.status_col,a.sort_col,a.tenant_id
+        LEFT JOIN flyflow_dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+    GROUP BY a.id,a.parent_id_col,a.name_col,a.status_col,a.sort_col,a.tenant_id,a.le
+    ORDER BY a.le desc
+  </select>
+  <select id="selectParentDeptList" databaseId="dm" resultType="cc.flyflow.biz.vo.DeptVO">
+      WITH RECURSIVE
+          h (id, name_col, parent_id_col,status_col,sort_col,tenant_id,le) AS (
+              SELECT
+                  s1.id,
+                  s1.name_col,
+                  s1.parent_id_col,
+                  s1.status_col,
+                  s1.sort_col,
+                  s1.tenant_id,1 as le
+              FROM
+                  flyflow_dept s1
+              WHERE
+                  s1.id = #{deptId} and s1.del_flag = 0 and s1.tenant_id=#{tenantId}
+              UNION ALL
+              SELECT
+                  s2.id,
+                  s2.name_col,
+                  s2.parent_id_col,
+                  s2.status_col,
+                  s2.sort_col,
+                  s2.tenant_id,
+                  eh.le+1 as le
+              FROM
+                  flyflow_dept s2
+                      INNER JOIN h eh ON eh.parent_id_col = s2.id
+              where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
+          )
+      SELECT
+          a.id,a.parent_id_col as parentId,a.name_col as name,a.status_col as
+                                  status,a.sort_col as sort,a.tenant_id,wm_concat( dl.user_id_col  ) as
+                                  leaderIdStr ,a.le
+      FROM
+          h a
+              LEFT JOIN  flyflow_dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+      GROUP BY a.id,a.parent_id_col,a.name_col,a.status_col,a.sort_col,a.tenant_id,a.le
+      order by a.le desc;
 
   </select>
 
@@ -79,7 +120,7 @@
         s1.sort_col,
         s1.tenant_id, 1 AS level
       FROM
-        ${tablePrefix}dept s1
+        flyflow_dept s1
       <where>
         s1.del_flag = 0 and s1.tenant_id=#{tenantId}
         <if test="deptId!=null">
@@ -103,7 +144,7 @@
         s2.sort_col,
         s2.tenant_id, b.level + 1 AS level
       FROM
-      ${tablePrefix}dept s2
+      flyflow_dept s2
           INNER JOIN r_t b ON s2.parent_id_col = b.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
     ) SELECT
     a.id,
@@ -113,7 +154,7 @@
     a.sort_col as sort,
     a.tenant_id,group_concat( dl.user_id_col SEPARATOR ',' ) as leaderIdStr
     FROM
-      r_t a  LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+      r_t a  LEFT JOIN flyflow_dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
    <where>
 
     <if test="level!=null">
@@ -130,7 +171,9 @@
     a.name_col,
     a.status_col,
     a.sort_col,
-    a.tenant_id
+    a.tenant_id,
+    a.level
+      order by level asc
   </select>
   <select id="selectChildDeptList" databaseId="postgres" resultType="cc.flyflow.biz.vo.DeptVO">
     WITH RECURSIVE r_t AS (
@@ -142,7 +185,7 @@
         s1.sort_col,
         s1.tenant_id, 1 AS level
       FROM
-        ${tablePrefix}dept s1
+        flyflow_dept s1
       <where>
         s1.del_flag = 0 and s1.tenant_id=#{tenantId}
         <if test="deptId!=null">
@@ -166,7 +209,7 @@
         s2.sort_col,
         s2.tenant_id, b.level + 1 AS level
       FROM
-      ${tablePrefix}dept s2
+      flyflow_dept s2
           INNER JOIN r_t b ON s2.parent_id_col = b.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
     ) SELECT
     a.id,
@@ -178,7 +221,7 @@
 
       array_to_string(array_agg(dl.user_id_col),',') as leaderIdStr
     FROM
-      r_t a  LEFT JOIN ${tablePrefix}dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+      r_t a  LEFT JOIN flyflow_dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
    <where>
 
     <if test="level!=null">
@@ -195,7 +238,76 @@
     a.name_col,
     a.status_col,
     a.sort_col,
-    a.tenant_id
+    a.tenant_id,
+    a.level
+      order by level asc
+  </select>
+  <select id="selectChildDeptList" databaseId="dm" resultType="cc.flyflow.biz.vo.DeptVO">
+    WITH RECURSIVE r_t(id,parent_id_col,name_col,status_col,sort_col,tenant_id,level) AS (
+      SELECT
+        s1.id,
+        s1.parent_id_col,
+        s1.name_col,
+        s1.status_col,
+        s1.sort_col,
+        s1.tenant_id, 1 AS level
+      FROM
+        flyflow_dept s1
+      <where>
+        s1.del_flag = 0 and s1.tenant_id=#{tenantId}
+        <if test="deptId!=null">
+          and  s1.id = #{deptId}
+        </if>
+        <if test="deptIdList!=null">
+          and  s1.id in
+
+          <foreach item="item" collection="deptIdList" separator="," open="(" close=")" index="">
+                   #{item}
+                </foreach>
+
+        </if>
+      </where>
+    UNION ALL
+      SELECT
+        s2.id,
+        s2.parent_id_col,
+        s2.name_col,
+        s2.status_col,
+        s2.sort_col,
+        s2.tenant_id, b.level + 1 AS level
+      FROM
+      flyflow_dept s2
+          INNER JOIN r_t b ON s2.parent_id_col = b.id where   s2.del_flag = 0 and s2.tenant_id=#{tenantId}
+    ) SELECT
+    a.id,
+    a.parent_id_col as parentId,
+    a.name_col as name,
+    a.status_col as status,
+    a.sort_col as sort,
+    a.tenant_id,
+
+      wm_concat(dl.user_id_col) as leaderIdStr
+    FROM
+      r_t a  LEFT JOIN flyflow_dept_leader dl on dl.dept_id_col=a.id and dl.del_flag=0
+   <where>
+
+    <if test="level!=null">
+      and a.level=#{level}
+    </if>
+    <if test="maxLevel!=null">
+    <![CDATA[
+      and a.level<=#{maxLevel}
+    ]]>
+    </if>
+    </where>
+    GROUP BY 	a.id,
+    a.parent_id_col,
+    a.name_col,
+    a.status_col,
+    a.sort_col,
+    a.tenant_id,
+    a.level
+      order by level asc
   </select>
 <select id="list" resultType="cc.flyflow.biz.vo.DeptVO" databaseId="mysql">
   SELECT
@@ -240,6 +352,36 @@
       AND dl.del_flag =0
   <where>
       a.del_flag = 0 and a.tenant_id=#{tenantId}
+                                              <if test="parentDeptId!=null  and parentDeptId!=''">
+                                                and a.parent_id_col=#{parentDeptId}
+
+                                              </if>
+  </where>
+  GROUP BY 	a.id,
+              a.parent_id_col,
+              a.name_col,
+              a.status_col,
+              a.sort_col,
+              a.tenant_id
+  </select>
+
+
+<select id="list" resultType="cc.flyflow.biz.vo.DeptVO" databaseId="dm">
+  SELECT
+    a.id,
+    a.parent_id_col as parentId,
+    a.name_col as name,
+    a.status_col as status,
+    a.sort_col as sort,
+    a.tenant_id as tenantId,
+    wm_concat(dl.user_id_col) as leaderIdStr
+
+  FROM
+    flyflow_dept a
+      LEFT JOIN  flyflow_dept_leader dl ON dl.dept_id_col = a.id
+      AND dl.del_flag =0
+  <where>
+      a.DEL_FLAG = 0 and a.tenant_id=#{tenantId}
                                               <if test="parentDeptId!=null  and parentDeptId!=''">
                                                 and a.parent_id_col=#{parentDeptId}
 

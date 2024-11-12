@@ -297,18 +297,16 @@ public interface ApiStrategy {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
-        Boolean mysql8Plus = FlyFlowConstant.supportRecursionAtDb;
+        Boolean supportRecursionAtDb = FlyFlowConstant.supportRecursionAtDb;
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
 
-        if (mysql8Plus) {
-
-            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+        if (supportRecursionAtDb) {
 
 
-            List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId, tablePrefix, TenantUtil.get());
+            List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId,   TenantUtil.get());
 
             for (DeptVO dept : deptVOS) {
                 DeptDto deptDto = deptConvert.toDto(dept);
@@ -347,14 +345,14 @@ public interface ApiStrategy {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
-        Boolean mysql8Plus = FlyFlowConstant.supportRecursionAtDb;
+        Boolean supportRecursionAtDb = FlyFlowConstant.supportRecursionAtDb;
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
         ILocalDeptService localDeptService = SpringUtil.getBean(ILocalDeptService.class);
 
-        if (mysql8Plus) {
+        if (supportRecursionAtDb) {
 
             String deptIdTemp = null;
             List<String> deptIdList = null;
@@ -375,10 +373,9 @@ public interface ApiStrategy {
                 }
 
             }
-            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
 
             List<DeptVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel, deptIdList,
-                    tablePrefix, TenantUtil.get());
+                     TenantUtil.get());
             for (DeptVO dept : deptList) {
                 DeptDto deptDto = deptConvert.toDto(dept);
 
@@ -450,15 +447,14 @@ public interface ApiStrategy {
             return deptDtoList;
         }
 
-        Boolean mysql8Plus = FlyFlowConstant.supportRecursionAtDb;
+        Boolean supportRecursionAtDb = FlyFlowConstant.supportRecursionAtDb;
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
-        if (mysql8Plus) {
-            String tablePrefix = SpringUtil.getProperty("mybatis-plus.global-config.db-config.table-prefix");
+        if (supportRecursionAtDb) {
 
-            List<DeptVO> deptList = deptMapper.selectChildDeptList(null, null, null, deptIdList, tablePrefix,
+            List<DeptVO> deptList = deptMapper.selectChildDeptList(null, null, null, deptIdList,
                     TenantUtil.get());
             for (DeptVO dept : deptList) {
                 DeptDto deptDto = deptConvert.toDto(dept);

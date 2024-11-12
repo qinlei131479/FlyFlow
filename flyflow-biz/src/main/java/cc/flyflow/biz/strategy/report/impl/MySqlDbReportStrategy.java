@@ -185,8 +185,13 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
         );
 
 
-
-        Db.updateByQuery(tableName,row, QueryWrapper.create().eq("id",row.get("id")));
+        String key="id";
+        Object id = row.get("id");
+        if (id == null) {
+            id=row.get("ID");
+            key="ID";
+        }
+        Db.updateByQuery(tableName,row, QueryWrapper.create().eq(key, id));
 //        anylineService.update(dataRow);
     }
 

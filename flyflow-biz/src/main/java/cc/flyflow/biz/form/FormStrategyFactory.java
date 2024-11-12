@@ -350,21 +350,59 @@ public class FormStrategyFactory {
             int index = 0;
             for (String s : fieldList) {
                 Object value1 = valueList.get(index);
-                dataRow.set(s, value1);
+
+                if(dataRow.get(s.toUpperCase())!=null){
+                    dataRow.set(s.toUpperCase(), value1);
+
+                }else{
+                    dataRow.set(s, value1);
+                }
+
                 index++;
             }
 
 
         }
         if (processInstanceStatus != null) {
-            dataRow.set("status", processInstanceStatus);
+            String s="status";
+
+            if(dataRow.get(s.toUpperCase())!=null){
+                dataRow.set(s.toUpperCase(), processInstanceStatus);
+
+            }else{
+                dataRow.set(s, processInstanceStatus);
+            }
         }
         if (result != null) {
-            dataRow.set("result", result);
+
+            String s="result";
+
+            if(dataRow.get(s.toUpperCase())!=null){
+                dataRow.set(s.toUpperCase(), result);
+
+            }else{
+                dataRow.set(s, result);
+            }
+
         }
-        dataRow.set("update_time", new Date());
+        {
+            String s="update_time";
+
+            if(dataRow.get(s.toUpperCase())!=null){
+                dataRow.set(s.toUpperCase(), new Date());
+
+            }else{
+                dataRow.set(s, new Date());
+            }
+        }
         if (finishTime != null) {
-            dataRow.set("finish_time", finishTime);
+            String s="finish_time";
+            if(dataRow.get(s.toUpperCase())!=null){
+                dataRow.set(s.toUpperCase(), finishTime);
+
+            }else{
+                dataRow.set(s, finishTime);
+            }
         }
 
     }

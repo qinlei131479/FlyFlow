@@ -25,12 +25,12 @@ spring:
     name: FlyFlow
   datasource:
     ##数据库地址
-    url: jdbc:postgresql://localhost:15432/flyflow_pro
-    driver-class-name: org.postgresql.Driver
+    url: jdbc:dm://127.0.0.1:30236?zeroDateTimeBehavior=convertToNull&useUnicode=true&characterEncoding=utf-8
+    driver-class-name: dm.jdbc.driver.DmDriver
     ##数据库账号
-    username: postgres
+    username: SYSDBA
     ##数据库密码
-    password: 123456
+    password: SYSDBA001
     hikari:
       connection-timeout: 10000
       validation-timeout: 3000

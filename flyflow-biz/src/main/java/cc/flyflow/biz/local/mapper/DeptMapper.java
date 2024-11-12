@@ -24,7 +24,7 @@ public interface DeptMapper extends BaseMapper<Dept> {
      * @return
      */
     List<DeptVO> selectParentDeptList(@Param("deptId") String deptId,
-                                      @Param("tablePrefix") String tablePrefix,
+
                                       @Param("tenantId") String tenantId
                                       );
 
@@ -36,7 +36,7 @@ public interface DeptMapper extends BaseMapper<Dept> {
     List<DeptVO> selectChildDeptList(@Param("deptId") String deptId, @Param("level") Integer level,
                                      @Param("maxLevel") Integer maxLevel,
                                      @Param("deptIdList") List<String> deptIdList,
-                                     @Param("tablePrefix") String tablePrefix,
+
                                      @Param("tenantId") String tenantId
                                      );
 
