@@ -22,13 +22,11 @@
     <dependencies>
         <dependency>
             <groupId>com.mybatis-flex</groupId>
-            <artifactId>mybatis-flex-spring-boot-starter</artifactId>
-            <version>1.10.0</version>
+            <artifactId>mybatis-flex-spring-boot3-starter</artifactId>
         </dependency>
         <dependency>
             <groupId>com.mybatis-flex</groupId>
             <artifactId>mybatis-flex-processor</artifactId>
-            <version>1.10.0</version>
             <scope>provided</scope>
         </dependency>
 <!--        引入es-->
@@ -74,16 +72,10 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- https://mvnrepository.com/artifact/com.baomidou/dynamic-datasource-spring-boot-starter -->
-<!--        <dependency>-->
-<!--            <groupId>com.baomidou</groupId>-->
-<!--            <artifactId>dynamic-datasource-spring-boot-starter</artifactId>-->
-<!--            <version>4.3.1</version>-->
-<!--        </dependency>-->
+
         <dependency>
             <groupId>com.dameng</groupId>
             <artifactId>DmJdbcDriver18</artifactId>
-            <version>8.1.3.140</version>
         </dependency>
 
         <!--        飞书对接-->
@@ -116,34 +108,23 @@
             <artifactId>lock4j-redis-template-spring-boot-starter</artifactId>
         </dependency>
 
-<!--        <dependency>-->
-<!--            <groupId>cn.langpy</groupId>-->
-<!--            <artifactId>ko-time</artifactId>-->
-<!--            <version>2.4.2</version>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>com.yomahub</groupId>-->
-<!--            <artifactId>akali</artifactId>-->
-<!--            <version>1.0.0</version>-->
-<!--        </dependency>-->
+
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
         </dependency>
         <!--mysq驱动以下两个都需要 如果是pg换成pg相应的依赖-->
         <!-- https://mvnrepository.com/artifact/org.anyline/anyline-data-jdbc-mysql -->
-<!--        <dependency>-->
-<!--            <groupId>org.anyline</groupId>-->
-<!--            <artifactId>anyline-data-jdbc-mysql</artifactId>-->
-<!--            <version>8.7.2-20241107</version>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>org.anyline</groupId>
+            <artifactId>anyline-data-jdbc-mysql</artifactId>
+        </dependency>
 
 
         <!-- https://mvnrepository.com/artifact/org.anyline/anyline-data-jdbc-postgresql -->
         <dependency>
             <groupId>org.anyline</groupId>
             <artifactId>anyline-environment-spring-data-jdbc</artifactId>
-            <version>8.7.2-20241107</version>
         </dependency>
 
 <!--        <dependency>-->
@@ -152,11 +133,10 @@
 <!--            <version>8.7.2-20241107</version>-->
 <!--        </dependency>       -->
 
-        <dependency>
-            <groupId>org.anyline</groupId>
-            <artifactId>anyline-data-jdbc-dm</artifactId>
-            <version>8.7.2-20241107</version>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>org.anyline</groupId>-->
+<!--            <artifactId>anyline-data-jdbc-dm</artifactId>-->
+<!--        </dependency>-->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aop</artifactId>
@@ -189,14 +169,9 @@
         <dependency>
             <groupId>cc.flyflow</groupId>
             <artifactId>flyflow-common</artifactId>
+            <version>${common.version}</version>
         </dependency>
 
-        <!-- https://mvnrepository.com/artifact/com.github.yulichang/mybatis-plus-join-boot-starter -->
-<!--        <dependency>-->
-<!--            <groupId>com.github.yulichang</groupId>-->
-<!--            <artifactId>mybatis-plus-join-boot-starter</artifactId>-->
-<!--            <version>1.4.11</version>-->
-<!--        </dependency>-->
         <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->
         <dependency>
             <groupId>cn.dev33</groupId>
@@ -235,14 +210,8 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.7.4</version>
         </dependency>
 
-<!--        <dependency>-->
-<!--            <groupId>com.baomidou</groupId>-->
-<!--            <artifactId>mybatis-plus-boot-starter</artifactId>-->
-<!--            <version>3.5.4</version>-->
-<!--        </dependency>-->
 
     </dependencies>
 
@@ -292,7 +261,8 @@
 
                                 <groupId>com.mybatis-flex</groupId>
                                 <artifactId>mybatis-flex-processor</artifactId>
-                                <version>1.10.0</version>
+                            <version>${mybatis-flex.version}</version>
+
 
                         </path>
                         <path>

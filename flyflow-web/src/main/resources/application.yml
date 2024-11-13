@@ -24,13 +24,12 @@ spring:
   application:
     name: FlyFlow
   datasource:
-    ##数据库地址
-    url: jdbc:dm://127.0.0.1:30236?zeroDateTimeBehavior=convertToNull&useUnicode=true&characterEncoding=utf-8
-    driver-class-name: dm.jdbc.driver.DmDriver
+    url: jdbc:mysql://localhost:3307/flyflow_pro_sp3?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
     ##数据库账号
-    username: SYSDBA
+    username: root
     ##数据库密码
-    password: SYSDBA001
+    password: 123456
     hikari:
       connection-timeout: 10000
       validation-timeout: 3000
