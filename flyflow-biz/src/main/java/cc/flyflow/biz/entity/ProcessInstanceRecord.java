@@ -1,11 +1,11 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import org.apache.ibatis.type.BooleanTypeHandler;
 
 import java.util.Date;
 
@@ -47,7 +47,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      * 是否挂起了
      */
     @Schema(description = "是否挂起了")
-    @com.mybatisflex.annotation.Column(value = "suspend_col",typeHandler = BooleanTypeHandler.class)
+    @com.mybatisflex.annotation.Column(value = "suspend_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean suspend;
     /**
      * 头像

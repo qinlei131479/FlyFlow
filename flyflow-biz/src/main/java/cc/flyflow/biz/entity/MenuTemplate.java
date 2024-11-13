@@ -1,10 +1,10 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import com.mybatisflex.annotation.Column;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import org.apache.ibatis.type.BooleanTypeHandler;
 
 /**
  * <p>
@@ -60,13 +60,13 @@ public class MenuTemplate extends BaseEntity {
     /**
      * 显示状态(1-显示;0-隐藏)
      */
-    @Column(value = "visible_col",typeHandler = BooleanTypeHandler.class)
+    @Column(value = "visible_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean visible;
 
     /**
      * 是否可以分发给租户
      */
-    @Column(value = "is_tenant_col",typeHandler = BooleanTypeHandler.class)
+    @Column(value = "is_tenant_col",typeHandler = BoolFieldTypeHandler.class)
     private Boolean tenant;
 
     /**
