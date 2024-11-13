@@ -16,9 +16,9 @@ import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.row.Row;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.anyline.entity.DataRow;
 import org.frameworkset.elasticsearch.boot.BBossESStarter;
 import org.frameworkset.elasticsearch.client.ClientInterface;
 import org.frameworkset.elasticsearch.entity.ESDatas;
@@ -88,19 +88,17 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
      */
     @Override
     public void saveDataToDb(List<FormItemVO> formItemVOList, ProcessInstanceRecord processInstanceRecord, String uniqueId, Map<String, Object> paramMap) {
-        DataRow dataRow = FormStrategyFactory.buildInsertSql(formItemVOList, processInstanceRecord.getFlowId(),
+        Row dataRow = FormStrategyFactory.buildInsertSql(formItemVOList, processInstanceRecord.getFlowId(),
                 processInstanceRecord.getProcessInstanceId(),
                 paramMap, processInstanceRecord.getTenantId(),
                 processInstanceRecord.getStatus(), processInstanceRecord.getUserId());
-        List<String> keys = dataRow.keys();
+
 
         Map map = new HashMap();
-        for (String key : keys) {
-            Object o = dataRow.get(key);
-
-            map.put(key, o);
-
+        for (Map.Entry<String, Object> entry : dataRow.entrySet()) {
+            map.put(entry.getKey(), entry.getValue());
         }
+
 
 
         log.info("es添加数据参数：{}", JsonUtil.toJSONString(map));
@@ -129,18 +127,17 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
     @Override
     public void updateDataToDb(List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                String uniqueId, Map<String, Object> paramMap, Integer status, Integer result, Date finishTime, String userId) {
-
-        DataRow dataRow = FormStrategyFactory.buildInsertSql(formItemVOList, flowId,
+        Row row = FormStrategyFactory.buildInsertSql(formItemVOList, flowId,
                 processInstanceId,
                 paramMap, TenantUtil.get(),
                 status, userId);
-        List<String> keys = dataRow.keys();
 
         Map map = new HashMap();
-        for (String key : keys) {
-            Object o = dataRow.get(key);
-            map.put(key, o);
+        for (Map.Entry<String, Object> entry : row.entrySet()) {
+            map.put(entry.getKey(), entry.getValue());
         }
+
+
         if (result != null) {
             map.put("result", result);
         }

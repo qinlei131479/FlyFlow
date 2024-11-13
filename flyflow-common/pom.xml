@@ -6,7 +6,7 @@
     <parent>
         <groupId>cc.flyflow</groupId>
         <artifactId>pro-server</artifactId>
-        <version>V1.0.1</version>
+        <version>V2.0.1</version>
     </parent>
 
     <artifactId>flyflow-common</artifactId>
