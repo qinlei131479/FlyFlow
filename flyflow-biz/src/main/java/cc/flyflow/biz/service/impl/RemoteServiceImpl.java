@@ -824,6 +824,7 @@ public class RemoteServiceImpl implements IRemoteService {
         Node node = JsonUtil.parseObject(processStr, Node.class);
         NodeUtil.addEndNode(node);
         entity.setProcess(JsonUtil.toJSONString(node));
+        entity.setSuspend(false);
 
         processInstanceRecordService.save(entity);
 
