@@ -1969,6 +1969,6 @@ COMMENT ON COLUMN "FLYFLOW_PROCESS_INSTANCE_RECORD"."USER_ID_COL" IS '发起人�
 
 
 
---修改表
+--修改表 为了存储流程da的json字符串
 alter table flyflow_process enable using long row ;
 alter table flyflow_process_instance_record enable using long row ;

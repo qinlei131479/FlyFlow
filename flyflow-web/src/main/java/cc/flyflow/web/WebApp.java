@@ -17,17 +17,6 @@ public class WebApp {
     public static void main(String[] args) throws Exception{
 
 
-        //-------------初始化达梦
-//        FlowableAdaptDmDatabaseUtils adaptDmUtils = new FlowableAdaptDmDatabaseUtils();
-//        //动态修改AbstractEngineConfiguration注入达梦数据库配置，需要在流程引擎配置加载之前完成
-//        adaptDmUtils.injectDmToProcessEngineConfiguration();
-//        //拷贝并修改sql脚本文件
-//        adaptDmUtils.copySqlFiles();
-//        //拷贝并修改数据库分页语法配置资源文件
-//        adaptDmUtils.copyPaginationProperties();
-//        //拷贝并修改Java SPI配置文件
-//        adaptDmUtils.copyLiquibaseFile();
-        //-------------初始化达梦
 
         SpringApplication.run(WebApp.class, args);
         String port = SpringUtil.getProperty("server.port");

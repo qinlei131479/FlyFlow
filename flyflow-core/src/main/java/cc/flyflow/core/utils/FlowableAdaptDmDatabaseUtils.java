@@ -43,7 +43,7 @@ public class FlowableAdaptDmDatabaseUtils {
             //将CtClass实例转换为java类并实际加载到当前线程的ClassLoader中
             ctClass.toClass();
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
     }
 
