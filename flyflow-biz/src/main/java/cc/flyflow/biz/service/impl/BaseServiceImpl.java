@@ -438,6 +438,9 @@ public class BaseServiceImpl implements IBaseService {
 
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        if (processInstanceRecord == null) {
+            return R.fail("流程实例不存在");
+        }
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId);
 

@@ -217,7 +217,9 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
             for (Map.Entry<String, Object> entry : row.entrySet()) {
 
                 //默认去小写 mysql8返回了大写
-                map.put(entry.getKey().toLowerCase(), entry.getValue());
+                Object value = entry.getValue();
+                log.debug("报表数据类型：{}",value==null?null:value.getClass().getCanonicalName());
+                map.put(entry.getKey().toLowerCase(), value);
             }
             records.add(map);
 
