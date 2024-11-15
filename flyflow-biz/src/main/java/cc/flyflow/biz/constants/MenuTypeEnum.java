@@ -20,7 +20,7 @@ public enum MenuTypeEnum implements IBaseEnum<Integer> {
     BUTTON(4, "按钮");
 
     @Getter
-    @EnumValue //  Mybatis-Plus 提供注解表示插入数据库时插入该值
+    @EnumValue //  提供注解表示插入数据库时插入该值
     private Integer value;
 
     @Getter
