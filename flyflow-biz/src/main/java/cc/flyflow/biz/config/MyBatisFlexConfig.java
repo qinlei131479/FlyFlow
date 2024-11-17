@@ -1,10 +1,11 @@
 package cc.flyflow.biz.config;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cn.hutool.core.util.StrUtil;
-import com.mybatisflex.core.audit.AuditManager;
-import com.mybatisflex.core.audit.MessageCollector;
+import com.mybatisflex.core.FlexGlobalConfig;
 import com.mybatisflex.core.table.DynamicTableProcessor;
 import com.mybatisflex.core.tenant.TenantFactory;
+import com.mybatisflex.spring.boot.MyBatisFlexCustomizer;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
 import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
 import org.springframework.context.annotation.Bean;
@@ -20,18 +21,11 @@ import java.util.Properties;
  * @date 2024/11/6 9:23
  */
 @Configuration
-public class MyBatisFlexConfig {
+public class MyBatisFlexConfig implements MyBatisFlexCustomizer {
 
     @PostConstruct
     public void init(){
-        //开启审计功能
-        AuditManager.setAuditEnable(true);
 
-//设置 SQL 审计收集器
-        MessageCollector collector = new MyMessageCollector();
-        AuditManager.setMessageCollector(collector);
-//        MessageReporter reporter = new ConsoleMessageReporter();
-//        AuditManager.setMessageReporter(reporter);
     }
 
     @Bean
@@ -68,4 +62,8 @@ public class MyBatisFlexConfig {
         return databaseIdProvider;
     }
 
+    @Override
+    public void customize(FlexGlobalConfig flexGlobalConfig) {
+        flexGlobalConfig.setDefaultMaxPageSize(FlyFlowConstant.PAGE_MAX_COUNT);
+    }
 }

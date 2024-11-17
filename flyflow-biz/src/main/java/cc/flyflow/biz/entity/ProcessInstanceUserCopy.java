@@ -1,5 +1,7 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.InsertEntityListener;
+import cc.flyflow.biz.config.UpdateEntityListener;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -18,7 +20,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table("process_instance_user_copy")
+@Table(value="process_instance_user_copy",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceUserCopy extends BaseEntity {
 
 

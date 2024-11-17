@@ -1,5 +1,8 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.InsertEntityListener;
+import cc.flyflow.biz.config.UpdateEntityListener;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,6 +17,7 @@ import java.util.Date;
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table(value = "user_cert",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class UserCert extends BaseEntity {
 
 

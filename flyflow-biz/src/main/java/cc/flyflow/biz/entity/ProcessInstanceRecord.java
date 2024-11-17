@@ -1,6 +1,8 @@
 package cc.flyflow.biz.entity;
 
 import cc.flyflow.biz.config.BoolFieldTypeHandler;
+import cc.flyflow.biz.config.InsertEntityListener;
+import cc.flyflow.biz.config.UpdateEntityListener;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -22,7 +24,7 @@ import java.util.Date;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table("process_instance_record")
+@Table(value = "process_instance_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceRecord  extends BaseEntity {
 
 

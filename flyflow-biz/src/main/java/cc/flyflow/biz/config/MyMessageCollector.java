@@ -1,7 +1,6 @@
 package cc.flyflow.biz.config;
 
 import com.mybatisflex.core.audit.AuditMessage;
-import com.mybatisflex.core.audit.ConsoleMessageCollector;
 import com.mybatisflex.core.audit.MessageCollector;
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,7 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class MyMessageCollector implements MessageCollector {
 
-    private ConsoleMessageCollector.SqlDebugPrinter printer = (sql, tookTimeMillis) -> {
+    private  SqlDebugPrinter printer = (sql, tookTimeMillis) -> {
         if (tookTimeMillis != null) {
            log.info("Flex exec sql took " + tookTimeMillis + " ms >>>  " + sql);
         } else {
@@ -25,7 +24,7 @@ public class MyMessageCollector implements MessageCollector {
     public MyMessageCollector() {
     }
 
-    public MyMessageCollector(ConsoleMessageCollector.SqlDebugPrinter printer) {
+    public MyMessageCollector(MyMessageCollector.SqlDebugPrinter printer) {
         this.printer = printer;
     }
 

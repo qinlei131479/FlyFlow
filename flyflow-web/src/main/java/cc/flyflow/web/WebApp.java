@@ -1,8 +1,11 @@
 package cc.flyflow.web;
 
+import cc.flyflow.biz.config.MyMessageCollector;
 import cn.hutool.core.lang.Console;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.mybatisflex.core.audit.AuditManager;
+import com.mybatisflex.core.audit.MessageCollector;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
@@ -16,6 +19,12 @@ import org.springframework.cache.annotation.EnableCaching;
 public class WebApp {
     public static void main(String[] args) throws Exception{
 
+        //开启审计功能
+        AuditManager.setAuditEnable(true);
+
+//设置 SQL 审计收集器
+        MessageCollector collector = new MyMessageCollector();
+        AuditManager.setMessageCollector(collector);
 
 
         SpringApplication.run(WebApp.class, args);

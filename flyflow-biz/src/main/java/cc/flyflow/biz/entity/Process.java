@@ -1,7 +1,10 @@
 package cc.flyflow.biz.entity;
 
 import cc.flyflow.biz.config.BoolFieldTypeHandler;
+import cc.flyflow.biz.config.InsertEntityListener;
+import cc.flyflow.biz.config.UpdateEntityListener;
 import cc.flyflow.common.constants.ValidGroup;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,6 +26,7 @@ import jakarta.validation.constraints.NotNull;
 @Getter
 @Setter
 @Accessors(chain = true)
+@Table(value = "process",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class Process  extends BaseEntity {
 
 

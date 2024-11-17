@@ -1,5 +1,7 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.InsertEntityListener;
+import cc.flyflow.biz.config.UpdateEntityListener;
 import cc.flyflow.biz.config.UserOnSetListener;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -19,7 +21,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(onSet = UserOnSetListener.class,value = "user")
+@Table(onSet = UserOnSetListener.class,value = "user",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class User  extends BaseEntity {
 
 

@@ -42,7 +42,6 @@ public class BaseEntity {
      */
 
     @Schema(description = "创建时间")
-    @Column(onInsertValue = "now()")
     private Date createTime;
 
     /**
@@ -50,7 +49,6 @@ public class BaseEntity {
      */
 
     @Schema(description = "更新时间")
-    @Column(onInsertValue = "now()",onUpdateValue = "now()")
     private Date updateTime;
 
 }
