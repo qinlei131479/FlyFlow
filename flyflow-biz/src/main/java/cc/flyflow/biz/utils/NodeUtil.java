@@ -57,7 +57,8 @@ public class NodeUtil {
         boolean containBranchNode = false;
         for (Node node : parentNodeUntilRoot) {
             //找到驳回的节点了
-            if (StrUtil.equals(node.getId(), targetNodeId)) {
+            if (StrUtil.equals(node.getId(), targetNodeId)|| cc.flyflow.common.utils.NodeUtil.isSameNode(node.getId()
+                    ,targetNodeId)) {
                 match = true;
                 if (NodeTypeEnum.getByValue(node.getType()).getBranch() && Convert.toBool(node.getMarkIsBranchNode(), false)) {
                     //是分支
