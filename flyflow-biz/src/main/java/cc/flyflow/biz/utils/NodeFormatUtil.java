@@ -303,6 +303,9 @@ public class NodeFormatUtil {
                         branchShowList.add(p);
                         continue;
                     }
+                    if (children == null) {
+                        continue;
+                    }
 
 
                     //子级的数量
