@@ -1,5 +1,6 @@
 package cc.flyflow.biz.vo.org;
 
+import cc.flyflow.common.dto.flow.node.FromOtherNodeScope;
 import lombok.Data;
 
 /**
@@ -14,4 +15,6 @@ public class SelectOrgTreeVo {
     private String deptId;
 
     private String type;
+
+    private FromOtherNodeScope scopeConfig;
 }

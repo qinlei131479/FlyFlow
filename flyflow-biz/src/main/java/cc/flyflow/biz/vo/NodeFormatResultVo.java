@@ -1,6 +1,7 @@
 package cc.flyflow.biz.vo;
 
 import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.common.dto.node.SelectUserNodeConfigDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -34,5 +35,9 @@ public class NodeFormatResultVo {
 
     @Schema(description = "要选择用户的节点集合")
     private List<String> selectUserNodeIdList;
+    /**
+     * 选择用户的节点配置
+     */
+    private List<SelectUserNodeConfigDto> selectUserNodeConfigList;
 
 }

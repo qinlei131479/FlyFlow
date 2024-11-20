@@ -46,10 +46,7 @@ public class HandleNode extends SuperUserNode {
     @Schema(description = "审批节点--审批人是来自其他审批节点指定 此处存储的就是可以指定的其他审批节点id")
     private List<Node> fromOtherNodeList;
 
-    /**
-     * 其他节点指定的人员选择范围
-     */
-    private FromOtherNodeScope fromOtherNodeScope;
+
 
 
 

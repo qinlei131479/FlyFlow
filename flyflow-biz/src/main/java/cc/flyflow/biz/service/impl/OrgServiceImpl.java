@@ -8,9 +8,11 @@ import cc.flyflow.biz.vo.OrgDataVo;
 import cc.flyflow.biz.vo.OrgSelectShowVo;
 import cc.flyflow.biz.vo.UserDetailVO;
 import cc.flyflow.biz.vo.UserFieldDataVo;
+import cc.flyflow.biz.vo.org.SelectOrgTreeVo;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.node.FromOtherNodeScope;
 import cc.flyflow.common.dto.third.*;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -21,15 +23,11 @@ import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.StrUtil;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class OrgServiceImpl implements IOrgService {
-
-
 
 
     /**
@@ -41,12 +39,91 @@ public class OrgServiceImpl implements IOrgService {
      * @return 组织架构树数据
      */
     @Override
-    public R<OrgSelectShowVo> getOrgTreeData(String deptId, String type, Boolean showLeave) {
+    public R<OrgSelectShowVo> getOrgTreeData(SelectOrgTreeVo selectOrgTreeVo) {
+
+        String deptId = selectOrgTreeVo.getDeptId();
+        String type = selectOrgTreeVo.getType();
+        FromOtherNodeScope scopeConfig = selectOrgTreeVo.getScopeConfig();
 
         String rootId = ApiStrategyFactory.getStrategy().getDeptRootId();
 
         if (StrUtil.isBlank(deptId)) {
             deptId = rootId;
+        }
+        if (scopeConfig != null) {
+            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
+                    new ArrayList<>(), new ArrayList<>());
+
+            //现在人员范围不为null
+            if (scopeConfig.getType() == 2) {
+                //限制具体人员
+                List<NodeUser> options = scopeConfig.getOptions();
+                Set<String> userIdList = options.stream().map(NodeUser::getId).collect(Collectors.toSet());
+                Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdList);
+
+                List<OrgDataVo> userVoList = new ArrayList();
+
+                for (Map.Entry<String, UserDto> stringUserDtoEntry : stringUserDtoMap.entrySet()) {
+                    UserDto user = stringUserDtoEntry.getValue();
+
+                    OrgDataVo orgTreeDataVo = new OrgDataVo();
+                    orgTreeDataVo.setId(user.getId());
+                    orgTreeDataVo.setName(user.getName());
+                    orgTreeDataVo.setType(NodeUserTypeEnum.USER.getValue());
+                    orgTreeDataVo.setSelected(false);
+                    orgTreeDataVo.setStatus(user.getStatus());
+                    orgTreeDataVo.setAvatar(user.getAvatarUrl());
+                    userVoList.add(orgTreeDataVo);
+
+                }
+                orgSelectShowVo.setEmployees(userVoList);
+                return R.success(orgSelectShowVo);
+
+            }
+
+            if (scopeConfig.getType() == 3) {
+
+                //限制具体部门
+                List<NodeUser> options = scopeConfig.getOptions();
+                List<String> deptIdList = options.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+                if (StrUtil.equals(deptId, rootId)) {
+                    //第一级 只显示部门列表
+                    List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
+                    List<OrgDataVo> deptVoList = new ArrayList();
+                    for (DeptDto dept : deptList) {
+                        OrgDataVo orgTreeDataVo = new OrgDataVo();
+                        orgTreeDataVo.setId(dept.getId());
+                        orgTreeDataVo.setName(dept.getName());
+                        orgTreeDataVo.setType(NodeUserTypeEnum.DEPT.getValue());
+                        orgTreeDataVo.setSelected(false);
+                        orgTreeDataVo.setStatus(dept.getStatus());
+                        deptVoList.add(orgTreeDataVo);
+                    }
+                    orgSelectShowVo.setChildDepartments(deptVoList);
+                    return R.success(orgSelectShowVo);
+                } else {
+                    //点击了某个部门了 只显示这个部门下的人员
+                    List<UserDto> userDtos = ApiStrategyFactory.getStrategy().searchUser(null, deptId);
+
+
+                    List<OrgDataVo> userVoList = new ArrayList();
+                    for (UserDto user : userDtos) {
+                        OrgDataVo orgTreeDataVo = new OrgDataVo();
+                        orgTreeDataVo.setId(user.getId());
+                        orgTreeDataVo.setName(user.getName());
+                        orgTreeDataVo.setType(NodeUserTypeEnum.USER.getValue());
+                        orgTreeDataVo.setSelected(false);
+                        orgTreeDataVo.setStatus(user.getStatus());
+                        orgTreeDataVo.setAvatar(user.getAvatarUrl());
+                        userVoList.add(orgTreeDataVo);
+
+                    }
+                    orgSelectShowVo.setEmployees(userVoList);
+                    return R.success(orgSelectShowVo);
+                }
+
+            }
         }
 
         if (StrUtil.equals(type, NodeUserTypeEnum.ROLE.getValue())) {
@@ -120,7 +197,7 @@ public class OrgServiceImpl implements IOrgService {
             List<OrgDataVo> userVoList = new ArrayList();
 
 
-            List<UserDto> userList = ApiStrategyFactory.getStrategy().searchUser(null,deptId);
+            List<UserDto> userList = ApiStrategyFactory.getStrategy().searchUser(null, deptId);
 
             for (UserDto user : userList) {
                 OrgDataVo orgTreeDataVo = new OrgDataVo();
@@ -137,9 +214,6 @@ public class OrgServiceImpl implements IOrgService {
         }
 
         if (StrUtil.isNotBlank(deptId)) {
-//            List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//            List<DeptDto> depts = DeptUtil.selectParentByDept(deptId, allDept);
-
             List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
             orgSelectShowVo.setTitleDepartments(CollUtil.reverse(deptDtos));
 
@@ -158,7 +232,6 @@ public class OrgServiceImpl implements IOrgService {
     public R getOrgTreeDataAll(String keywords, Integer status) {
 
         List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadAllDept(null);
-
 
 
         if (StrUtil.isNotBlank(keywords) || status != null) {
@@ -270,7 +343,6 @@ public class OrgServiceImpl implements IOrgService {
 
         return R.success(orgTreeDataVoList);
     }
-
 
 
     /**

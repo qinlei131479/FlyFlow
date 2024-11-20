@@ -3,6 +3,7 @@ package cc.flyflow.web.controller;
 import cc.flyflow.biz.service.IOrgService;
 import cc.flyflow.biz.vo.OrgDataVo;
 import cc.flyflow.biz.vo.OrgSelectShowVo;
+import cc.flyflow.biz.vo.org.SelectOrgTreeVo;
 import cc.flyflow.common.dto.R;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -10,10 +11,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -54,11 +52,9 @@ public class OrgController {
             @Parameter(name = "showLeave", description = "是否显示离职员工", in = ParameterIn.QUERY, required = true)
     })
     @Operation(summary = "按层级查询组织架构树", description = "按层级查询组织架构树")
-    @GetMapping("tree")
-    public R<OrgSelectShowVo> getOrgTreeData( String deptId,
-                                                                    String type,
-                                                                    @RequestParam(defaultValue = "false") Boolean showLeave){
-        return orgService.getOrgTreeData(deptId, type, showLeave);
+    @PostMapping("tree")
+    public R<OrgSelectShowVo> getOrgTreeData( @RequestBody SelectOrgTreeVo selectOrgTreeVo){
+        return orgService.getOrgTreeData(selectOrgTreeVo);
     }
 
 

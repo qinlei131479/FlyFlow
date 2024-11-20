@@ -2,6 +2,7 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.OrgDataVo;
 import cc.flyflow.biz.vo.OrgSelectShowVo;
+import cc.flyflow.biz.vo.org.SelectOrgTreeVo;
 import cc.flyflow.common.dto.R;
 
 import java.util.List;
@@ -20,7 +21,7 @@ public interface IOrgService {
      * @param showLeave 是否显示离职员工
      * @return 组织架构树数据
      */
-    R<OrgSelectShowVo> getOrgTreeData(String deptId, String type, Boolean showLeave);
+    R<OrgSelectShowVo> getOrgTreeData(SelectOrgTreeVo selectOrgTreeVo);
 
 
     /**

@@ -1,10 +1,11 @@
 package cc.flyflow.common.utils;
 
-import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.*;
+import cc.flyflow.common.dto.node.SelectUserNodeConfigDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
@@ -786,8 +787,8 @@ public class NodeUtil {
      * @param node
      * @return map key:其他节点 value：可以指定人员的节点
      */
-    public static Map<String, List<String>> selectUserNodeId(Node node) {
-        Map<String, List<String>> map = new HashMap<>();
+    public static Map<String, List<SelectUserNodeConfigDto>> selectUserNodeId(Node node) {
+        Map<String, List<SelectUserNodeConfigDto>> map = new HashMap<>();
 
         if (!isNode(node)) {
             return map;
@@ -799,11 +800,13 @@ public class NodeUtil {
         if (type == NodeTypeEnum.APPROVAL.getValue().intValue() || type == NodeTypeEnum.HANDLE.getValue().intValue() || type == NodeTypeEnum.CLAIM.getValue().intValue()) {
             List<Node> fromOtherNodeList = null;
             Integer assignedType = null;
+             FromOtherNodeScope fromOtherNodeScope =null;
             if (node instanceof HandleNode) {
                 HandleNode handleNode = (HandleNode) node;
 
                 fromOtherNodeList = handleNode.getFromOtherNodeList();
                 assignedType = handleNode.getAssignedType();
+                  fromOtherNodeScope = handleNode.getFromOtherNodeScope();
             }
 
             if (node instanceof ClaimNode) {
@@ -811,6 +814,8 @@ public class NodeUtil {
 
                 fromOtherNodeList = claimNode.getFromOtherNodeList();
                 assignedType = claimNode.getAssignedType();
+                  fromOtherNodeScope = claimNode.getFromOtherNodeScope();
+
             }
 
 
@@ -818,11 +823,14 @@ public class NodeUtil {
                     assignedType == FlyFlowConstant.AssignedTypeClass.OTHER_NODE_SELECT;
             if (selfSelect) {
                 for (Node s : fromOtherNodeList) {
-                    List<String> list = map.get(s.getId());
+                    List<SelectUserNodeConfigDto> list = map.get(s.getId());
                     if (list == null) {
                         list = new ArrayList<>();
                     }
-                    list.add(node.getId());
+                    SelectUserNodeConfigDto selectUserNodeConfigDto=new SelectUserNodeConfigDto();
+                    selectUserNodeConfigDto.setNodeId(node.getId());
+                    selectUserNodeConfigDto.setScopeConfig(fromOtherNodeScope);
+                    list.add(selectUserNodeConfigDto );
                     map.put(s.getId(), list);
                 }
             }
@@ -837,15 +845,15 @@ public class NodeUtil {
             List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 Node children = branch.getChildNode();
-                Map<String, List<String>> cMap = selectUserNodeId(children);
+                Map<String, List<SelectUserNodeConfigDto>> cMap = selectUserNodeId(children);
 
-                for (Map.Entry<String, List<String>> entry : cMap.entrySet()) {
+                for (Map.Entry<String, List<SelectUserNodeConfigDto>> entry : cMap.entrySet()) {
                     String key = entry.getKey();
-                    List<String> value = entry.getValue();
+                    List<SelectUserNodeConfigDto> value = entry.getValue();
                     if (CollUtil.isEmpty(value)) {
                         continue;
                     }
-                    List<String> list = map.get(key);
+                    List<SelectUserNodeConfigDto> list = map.get(key);
                     if (list == null) {
                         map.put(key, value);
                     } else {
@@ -858,14 +866,14 @@ public class NodeUtil {
             }
         }
 
-        Map<String, List<String>> cMap = selectUserNodeId(node.getChildNode());
-        for (Map.Entry<String, List<String>> entry : cMap.entrySet()) {
+        Map<String, List<SelectUserNodeConfigDto>> cMap = selectUserNodeId(node.getChildNode());
+        for (Map.Entry<String, List<SelectUserNodeConfigDto>> entry : cMap.entrySet()) {
             String key = entry.getKey();
-            List<String> value = entry.getValue();
+            List<SelectUserNodeConfigDto> value = entry.getValue();
             if (CollUtil.isEmpty(value)) {
                 continue;
             }
-            List<String> list = map.get(key);
+            List<SelectUserNodeConfigDto> list = map.get(key);
             if (list == null) {
                 map.put(key, value);
             } else {

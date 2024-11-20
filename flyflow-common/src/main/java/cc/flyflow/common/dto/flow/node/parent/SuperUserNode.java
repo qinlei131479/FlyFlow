@@ -4,6 +4,7 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.PeopleRelation;
+import cc.flyflow.common.dto.flow.node.FromOtherNodeScope;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -31,7 +32,10 @@ public class SuperUserNode extends SuperUserRootNode {
      * 业务管理设置
      */
     private PeopleRelation peopleRelation;
-
+    /**
+     * 其他节点指定的人员选择范围
+     */
+    private FromOtherNodeScope fromOtherNodeScope;
     /**
      * 部门主管级别
      */

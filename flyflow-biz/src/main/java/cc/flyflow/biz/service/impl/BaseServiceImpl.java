@@ -16,6 +16,7 @@ import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.flow.node.VoteNode;
+import cc.flyflow.common.dto.node.SelectUserNodeConfigDto;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.VotePageResultDto;
@@ -282,8 +283,8 @@ public class BaseServiceImpl implements IBaseService {
         Node nodeDto = JsonUtil.parseObject(process, Node.class);
 
         //要指定人员的
-        Map<String, List<String>> selectUserNodeIdMap = NodeUtil.selectUserNodeId(nodeDto);
-        List<String> selectUserNodeIdList = new ArrayList<>();
+        Map<String, List<SelectUserNodeConfigDto>> selectUserNodeConfig = NodeUtil.selectUserNodeId(nodeDto);
+        List<SelectUserNodeConfigDto> selectUserNodeIdList = new ArrayList<>();
 
         //禁止指定审批人
         boolean disableSelectUser = true;
@@ -309,9 +310,9 @@ public class BaseServiceImpl implements IBaseService {
                                 ||
                                 (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));//!
 
-                List<String> list = selectUserNodeIdMap.get(nodeId);
+                List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(nodeId);
                 if (CollUtil.isEmpty(list) && StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
-                    list = selectUserNodeIdMap.get(FlyFlowConstant.VariableKey.START_NODE);
+                    list = selectUserNodeConfig.get(FlyFlowConstant.VariableKey.START_NODE);
                 }
                 if (CollUtil.isNotEmpty(list)) {
 
@@ -325,7 +326,7 @@ public class BaseServiceImpl implements IBaseService {
         } else {
             //发起节点
 
-            List<String> list = selectUserNodeIdMap.get(FlyFlowConstant.VariableKey.START_NODE);
+            List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(FlyFlowConstant.VariableKey.START_NODE);
             if (CollUtil.isNotEmpty(list)) {
                 disableSelectUser = list.isEmpty();
                 selectUserNodeIdList.addAll(list);
@@ -373,7 +374,8 @@ public class BaseServiceImpl implements IBaseService {
         //开始构建节点显示
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
-                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, TenantUtil.get());
+                processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
+                TenantUtil.get());
 
         //开始标记当前用户任务分支
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
@@ -401,7 +403,9 @@ public class BaseServiceImpl implements IBaseService {
 
         NodeFormatResultVo nodeFormatResultVo = NodeFormatResultVo.builder()
                 .processNodeShowDtoList(processNodeShowDtos)
-                .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)
+                .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() :
+                        selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()))
+                .selectUserNodeConfigList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)
                 .disableSelectUser(disableSelectUser)
                 .build();
 
