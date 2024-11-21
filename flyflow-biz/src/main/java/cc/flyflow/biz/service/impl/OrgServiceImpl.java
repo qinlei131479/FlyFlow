@@ -4,16 +4,20 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.service.IOrgService;
+import cc.flyflow.biz.strategy.selectorg.OrgStrategyFactory;
 import cc.flyflow.biz.vo.OrgDataVo;
 import cc.flyflow.biz.vo.OrgSelectShowVo;
 import cc.flyflow.biz.vo.UserDetailVO;
 import cc.flyflow.biz.vo.UserFieldDataVo;
 import cc.flyflow.biz.vo.org.SelectOrgTreeVo;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.FromOtherNodeScope;
-import cc.flyflow.common.dto.third.*;
+import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.dto.third.UserFieldDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
@@ -23,8 +27,9 @@ import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.StrUtil;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class OrgServiceImpl implements IOrgService {
@@ -50,174 +55,15 @@ public class OrgServiceImpl implements IOrgService {
         if (StrUtil.isBlank(deptId)) {
             deptId = rootId;
         }
-        if (scopeConfig != null) {
-            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
-                    new ArrayList<>(), new ArrayList<>());
+        if (scopeConfig != null && scopeConfig.getType() != FlyFlowConstant.SelectOrgScopeTypeClass.ALL) {
 
-            //现在人员范围不为null
-            if (scopeConfig.getType() == 2) {
-                //限制具体人员
-                List<NodeUser> options = scopeConfig.getOptions();
-                Set<String> userIdList = options.stream().map(NodeUser::getId).collect(Collectors.toSet());
-                Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdList);
-
-                List<OrgDataVo> userVoList = new ArrayList();
-
-                for (Map.Entry<String, UserDto> stringUserDtoEntry : stringUserDtoMap.entrySet()) {
-                    UserDto user = stringUserDtoEntry.getValue();
-
-                    OrgDataVo orgTreeDataVo = new OrgDataVo();
-                    orgTreeDataVo.setId(user.getId());
-                    orgTreeDataVo.setName(user.getName());
-                    orgTreeDataVo.setType(NodeUserTypeEnum.USER.getValue());
-                    orgTreeDataVo.setSelected(false);
-                    orgTreeDataVo.setStatus(user.getStatus());
-                    orgTreeDataVo.setAvatar(user.getAvatarUrl());
-                    userVoList.add(orgTreeDataVo);
-
-                }
-                orgSelectShowVo.setEmployees(userVoList);
-                return R.success(orgSelectShowVo);
-
-            }
-
-            if (scopeConfig.getType() == 3) {
-
-                //限制具体部门
-                List<NodeUser> options = scopeConfig.getOptions();
-                List<String> deptIdList = options.stream().map(NodeUser::getId).collect(Collectors.toList());
-
-                if (StrUtil.equals(deptId, rootId)) {
-                    //第一级 只显示部门列表
-                    List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
-                    List<OrgDataVo> deptVoList = new ArrayList();
-                    for (DeptDto dept : deptList) {
-                        OrgDataVo orgTreeDataVo = new OrgDataVo();
-                        orgTreeDataVo.setId(dept.getId());
-                        orgTreeDataVo.setName(dept.getName());
-                        orgTreeDataVo.setType(NodeUserTypeEnum.DEPT.getValue());
-                        orgTreeDataVo.setSelected(false);
-                        orgTreeDataVo.setStatus(dept.getStatus());
-                        deptVoList.add(orgTreeDataVo);
-                    }
-                    orgSelectShowVo.setChildDepartments(deptVoList);
-                    return R.success(orgSelectShowVo);
-                } else {
-                    //点击了某个部门了 只显示这个部门下的人员
-                    List<UserDto> userDtos = ApiStrategyFactory.getStrategy().searchUser(null, deptId);
-
-
-                    List<OrgDataVo> userVoList = new ArrayList();
-                    for (UserDto user : userDtos) {
-                        OrgDataVo orgTreeDataVo = new OrgDataVo();
-                        orgTreeDataVo.setId(user.getId());
-                        orgTreeDataVo.setName(user.getName());
-                        orgTreeDataVo.setType(NodeUserTypeEnum.USER.getValue());
-                        orgTreeDataVo.setSelected(false);
-                        orgTreeDataVo.setStatus(user.getStatus());
-                        orgTreeDataVo.setAvatar(user.getAvatarUrl());
-                        userVoList.add(orgTreeDataVo);
-
-                    }
-                    orgSelectShowVo.setEmployees(userVoList);
-                    return R.success(orgSelectShowVo);
-                }
-
-            }
-        }
-
-        if (StrUtil.equals(type, NodeUserTypeEnum.ROLE.getValue())) {
-            //角色
-
-            List<RoleDto> roleList = ApiStrategyFactory.getStrategy().loadAllRole();
-
-            List<OrgDataVo> orgs = new LinkedList<>();
-
-            for (RoleDto role : roleList) {
-                OrgDataVo orgTreeDataVo = new OrgDataVo();
-                orgTreeDataVo.setId(role.getId());
-                orgTreeDataVo.setName(role.getName());
-                orgTreeDataVo.setStatus(role.getStatus());
-                orgTreeDataVo.setType(NodeUserTypeEnum.ROLE.getValue());
-                orgTreeDataVo.setSelected(false);
-                orgs.add(orgTreeDataVo);
-            }
-            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(), orgs, new ArrayList<>(), orgs, new ArrayList<>());
-
-
-            return R.success(orgSelectShowVo);
+            OrgSelectShowVo build = OrgStrategyFactory.getScopeStrategy(scopeConfig.getType()).build(scopeConfig, deptId);
+            return R.success(build);
 
         }
 
-        if (StrUtil.equals(type, NodeUserTypeEnum.POST.getValue())) {
-            //岗位
 
-            List<PostDto> roleList = ApiStrategyFactory.getStrategy().loadAllPost();
-
-            List<OrgDataVo> orgs = new LinkedList<>();
-
-            for (PostDto role : roleList) {
-                OrgDataVo orgTreeDataVo = new OrgDataVo();
-                orgTreeDataVo.setId(role.getId());
-                orgTreeDataVo.setName(role.getName());
-                orgTreeDataVo.setStatus(role.getStatus());
-                orgTreeDataVo.setType(NodeUserTypeEnum.POST.getValue());
-                orgTreeDataVo.setSelected(false);
-                orgs.add(orgTreeDataVo);
-            }
-            OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(), new ArrayList<>(), orgs, orgs,
-                    new ArrayList<>());
-
-
-            return R.success(orgSelectShowVo);
-
-        }
-        OrgSelectShowVo orgSelectShowVo = new OrgSelectShowVo(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
-                new ArrayList<>(), new ArrayList<>());
-
-
-        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadAllDept(deptId);
-
-        //查询所有部门及员工
-        {
-            List<OrgDataVo> deptVoList = new ArrayList();
-            for (DeptDto dept : deptList) {
-                OrgDataVo orgTreeDataVo = new OrgDataVo();
-                orgTreeDataVo.setId(dept.getId());
-                orgTreeDataVo.setName(dept.getName());
-                orgTreeDataVo.setType(NodeUserTypeEnum.DEPT.getValue());
-                orgTreeDataVo.setSelected(false);
-                orgTreeDataVo.setStatus(dept.getStatus());
-                deptVoList.add(orgTreeDataVo);
-            }
-            orgSelectShowVo.setChildDepartments(deptVoList);
-        }
-        if (!StrUtil.equals(type, NodeUserTypeEnum.DEPT.getValue())) {
-
-            List<OrgDataVo> userVoList = new ArrayList();
-
-
-            List<UserDto> userList = ApiStrategyFactory.getStrategy().searchUser(null, deptId);
-
-            for (UserDto user : userList) {
-                OrgDataVo orgTreeDataVo = new OrgDataVo();
-                orgTreeDataVo.setId(user.getId());
-                orgTreeDataVo.setName(user.getName());
-                orgTreeDataVo.setType(NodeUserTypeEnum.USER.getValue());
-                orgTreeDataVo.setSelected(false);
-                orgTreeDataVo.setStatus(user.getStatus());
-                orgTreeDataVo.setAvatar(user.getAvatarUrl());
-                userVoList.add(orgTreeDataVo);
-
-            }
-            orgSelectShowVo.setEmployees(userVoList);
-        }
-
-        if (StrUtil.isNotBlank(deptId)) {
-            List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
-            orgSelectShowVo.setTitleDepartments(CollUtil.reverse(deptDtos));
-
-        }
+        OrgSelectShowVo orgSelectShowVo = OrgStrategyFactory.getStrategy(type).build(deptId);
 
         return R.success(orgSelectShowVo);
     }

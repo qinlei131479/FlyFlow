@@ -32,6 +32,24 @@ public class FlyFlowConstant {
     public static final String MERGE_GATEWAY_FLAG = "_merge_gateway";
 
     /**
+     * 选择人员的时候  设置选择范围
+     */
+    public static class SelectOrgScopeTypeClass{
+        /**
+         * 不限制
+         */
+        public static final int ALL=1;
+        /**
+         * 限制到具体的人员
+         */
+        public static final int USER=2;
+        /**
+         * 限制到具体的部门
+         */
+        public static final int DEPT=3;
+    }
+
+    /**
      * 用户任务没有执行人的策略
      */
     public static class UserTaskNobodyStrategyClass {
@@ -253,6 +271,24 @@ public class FlyFlowConstant {
         public static final String MENU_ROOT_ID = "0";
         //字典的树形跟节点id
         public static final String DICT_TREE_ROOT_ID = "0";
+
+    }
+
+    /**
+     * 选人的类型
+     */
+    public static class SelectOrgType {
+
+        //人员和部门
+        public static final String ORG = "org";
+        //人员
+        public static final String USER = "user";
+        //部门
+        public static final String DEPT = "dept";
+        //角色
+        public static final String ROLE = "role";
+        //岗位
+        public static final String POST = "post";
 
     }
 
