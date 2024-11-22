@@ -52,6 +52,12 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public boolean containDynamicForm(FormItemVO formItemVO) {
 
+        //先判断本身是否是动态表单
+        boolean self = FormStrategy.super.containDynamicForm(formItemVO);
+        if(self){
+            return true;
+        }
+
 
         Object oriForm = formItemVO.getProps().getOriForm();
 
