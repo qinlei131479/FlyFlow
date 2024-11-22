@@ -318,6 +318,16 @@ public class FormUtil {
 
 
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
+
+                    {
+            List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
+            if (CollUtil.isEmpty(dynamicFormConfig1)) {
+                return;
+            }
+
+            handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1);
+
+        }
             //
             Object value = formItemVO.getProps().getValue();
             List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
@@ -493,6 +503,7 @@ public class FormUtil {
 
                     String contentConfig = config.getContentConfig();
                     if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
+                        log.info("{}={} 表单值：{}",contentConfig,value,JsonUtil.toJSONString(paramMap));
                         ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
 
                     } else if (StrUtil.equals(contentConfig, "remoteUrl")) {
