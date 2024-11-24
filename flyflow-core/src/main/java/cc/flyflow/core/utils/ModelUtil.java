@@ -418,7 +418,7 @@ public class ModelUtil {
         if (node.getType() == NodeTypeEnum.SUB_PROCESS.getValue().intValue()) {
 
 
-            flowElementList.addAll(buildCallActivityNode(node));
+            flowElementList.addAll(buildCallActivityNode(node, flowId));
         }
         //条件分支
         if (node.getType() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue().intValue()) {
@@ -1498,9 +1498,10 @@ public class ModelUtil {
      * 构建子流程节点
      *
      * @param node
+     * @param flowId
      * @return
      */
-    private static List<FlowElement> buildCallActivityNode(Node node) {
+    private static List<FlowElement> buildCallActivityNode(Node node, String flowId) {
 
         SubProcessNode subProcessNode = (SubProcessNode) node;
 
@@ -1585,9 +1586,18 @@ public class ModelUtil {
 
                 //来自表单
                 if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.FORM) {
+//                    ExtensionAttribute e1 = new ExtensionAttribute();
+//                    e1.setName("source");
+//                    e1.setValue(subProcessNode.getStarterValue());
+//                    value1.add(e1);
+
                     ExtensionAttribute e1 = new ExtensionAttribute();
-                    e1.setName("source");
-                    e1.setValue(subProcessNode.getStarterValue());
+                    e1.setName("sourceExpression");
+
+                    e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,2,\"{}\")}",
+                            StrUtil.format("{}", subProcessNode.getStarterValue()),subProcessNode.getSubFlowId()));
+
+
                     value1.add(e1);
                 }
 

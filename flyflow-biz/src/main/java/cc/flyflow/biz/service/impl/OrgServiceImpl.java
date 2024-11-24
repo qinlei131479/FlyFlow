@@ -62,6 +62,11 @@ public class OrgServiceImpl implements IOrgService {
 
         }
 
+        //选择用户 也是选择组织 包含部门的 只是前端要处理 不能选择部门而已
+        if(type.equals(FlyFlowConstant.SelectOrgType.USER)){
+            type=FlyFlowConstant.SelectOrgType.ORG;
+        }
+
 
         OrgSelectShowVo orgSelectShowVo = OrgStrategyFactory.getStrategy(type).build(deptId);
 

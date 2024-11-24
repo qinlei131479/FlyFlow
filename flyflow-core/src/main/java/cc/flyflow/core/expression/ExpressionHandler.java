@@ -6,6 +6,7 @@ import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.EmptyNode;
+import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
@@ -124,8 +125,6 @@ public class ExpressionHandler {
     }
 
     public boolean areaHandler(String key, String symbol, Object param, Object value) {
-
-
 
 
         log.debug("表单值：key={} value={}", key, JsonUtil.toJSONString(value));
@@ -292,7 +291,7 @@ public class ExpressionHandler {
 
     public boolean selectHandler(String key, Map<String, Object> execution, String param, String symbol) {
         List<SelectValue> paramObjList = JsonUtil.parseArray(EscapeUtil.unescape(param), SelectValue.class);
-        List<String> paramList =paramObjList==null?new ArrayList<>():
+        List<String> paramList = paramObjList == null ? new ArrayList<>() :
                 paramObjList.stream().map(SelectValue::getKey).collect(Collectors.toList());
         Object value = execution.get(key);
 
@@ -837,7 +836,7 @@ public class ExpressionHandler {
 
             List<NodeUser> nodeUserList = new ArrayList<>();
             for (String s : deptIdList) {
-                NodeUser n=new NodeUser();
+                NodeUser n = new NodeUser();
                 n.setId(s);
                 n.setType(NodeUserTypeEnum.DEPT.getValue());
                 nodeUserList.add(n);
@@ -981,6 +980,51 @@ public class ExpressionHandler {
             //处理发起人
             Object variable = execution.getVariable(key);
             return CollUtil.newArrayList(variable);
+
+        }
+
+        if (flag == 2) {
+            //当子流程发起人是来自表单时，处理为空的场景
+            Object variable = execution.getVariable(key);
+            if (variable == null || CollUtil.isEmpty((List) variable)) {
+
+                String processDefinitionId = execution.getProcessDefinitionId();
+                String flowId = FlowableUtils.getFlowId(processDefinitionId, execution.getTenantId());
+
+                //发起人为空
+                SubProcessNode subProcessNode = (SubProcessNode) ParamDataStoreFactory.getInstance().getNode(flowId,
+                        execution.getCurrentActivityId(),
+                        execution.getTenantId());
+
+                Integer starterModeEmptyMode = subProcessNode.getStarterModeEmptyMode();
+                if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_STARTER) {
+                    //同主流程发起人
+                    Object v = execution.getVariable(STARTER_USER);
+                    return v;
+                }
+                if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_SUB_ADMIN) {
+                    //子流程管理员
+                    String adminId = BizHttpUtil.queryProcessAdmin(param1, execution.getTenantId()).getData();
+
+                    Map<String, Object> data = BizHttpUtil.queryUserInfo(adminId, execution.getTenantId()).getData();
+
+                    NodeUser nodeUser = BeanUtil.mapToBean(data, NodeUser.class, CopyOptions.create());
+                    nodeUser.setType(NodeUserTypeEnum.USER.getValue());
+                    return CollUtil.newArrayList(nodeUser);
+                }
+                if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_ADMIN) {
+                    //主流程管理员
+                    String adminId = BizHttpUtil.queryProcessAdmin(flowId, execution.getTenantId()).getData();
+
+                    Map<String, Object> data = BizHttpUtil.queryUserInfo(adminId, execution.getTenantId()).getData();
+
+                    NodeUser nodeUser = BeanUtil.mapToBean(data, NodeUser.class, CopyOptions.create());
+                    nodeUser.setType(NodeUserTypeEnum.USER.getValue());
+                    return CollUtil.newArrayList(nodeUser);
+                }
+
+            }
+            return variable;
 
         }
         if (flag == 4) {

@@ -273,6 +273,19 @@ public class FlyFlowConstant {
         public static final String DICT_TREE_ROOT_ID = "0";
 
     }
+    /**
+     * 子流程中 发起人为空的处理类型
+     */
+    public static class SubProcessStarterEmptyMode {
+
+        //同主流程发起人
+        public static final int SAME_AS_MAIN_STARTER = 1;
+        //子流程管理员
+        public static final int SAME_AS_SUB_ADMIN = 2;
+        //主流程管理员
+        public static final int SAME_AS_MAIN_ADMIN = 3;
+
+    }
 
     /**
      * 选人的类型

@@ -30,7 +30,7 @@ public class SubProcessNode extends Node {
      * 是否自动跳过子流程发起人节点
      */
     @Schema(description = "是否自动跳过子流程发起人节点")
-    private Boolean autoSkipRootNode=false;
+    private Boolean autoSkipRootNode = false;
 
     /**
      * 父子流程传递映射
@@ -60,10 +60,15 @@ public class SubProcessNode extends Node {
      * 子流程中发起人来源{@link FlyFlowConstant.SubProcessStarterMode}
      */
 
-    @Schema(description = "子流程中发起人来源{@link ProcessInstanceConstant.SubProcessStarterMode}")
+    @Schema(description = "子流程中发起人来源{@link FlyFlowConstant.SubProcessStarterMode}")
     private Integer starterMode;
-
-
+    /**
+     * 子流程发起人为空时，设置默认发起人
+     * <p>
+     * 默认为主流程发起人
+     */
+    @Schema(description = "子流程发起人为空时，设置默认发起人")
+    private Integer starterModeEmptyMode = FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_STARTER;
 
 
     @Schema(hidden = true)
