@@ -28,6 +28,7 @@
         <easy-captcha.version>1.6.2</easy-captcha.version>
         <flowable-version>7.1.0</flowable-version>
         <mybatis-flex.version>1.10.1</mybatis-flex.version>
+        <weixin-java-cp.version>4.5.0</weixin-java-cp.version>
 
         <anyline.version>8.7.2-20241107</anyline.version>
 
@@ -79,6 +80,18 @@
     <dependencyManagement>
 
     <dependencies>
+        <!--        对接钉钉-->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>alibaba-dingtalk-service-sdk</artifactId>
+            <version>2.0.0</version>
+        </dependency>
+        <!--        对接企微-->
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>weixin-java-cp</artifactId>
+            <version>${weixin-java-cp.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.mybatis-flex</groupId>
             <artifactId>mybatis-flex-spring-boot3-starter</artifactId>
