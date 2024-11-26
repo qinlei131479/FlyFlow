@@ -1,17 +1,17 @@
-package cc.flyflow.common.dto;
+package cc.flyflow.biz.vo.message;
 
+import cc.flyflow.common.dto.PageQueryDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * @author Huijun Zhao
- * @description
- * @date 2023-07-25 17:20
+ * @author zhj
+ * @version 1.0
+ * @description: TODO
+ * @date 2024/11/26 13:54
  */
-
-@Schema(description = "")
 @Data
-public class MessageDto extends PageQueryDto {
+public class MessageQueryVO extends PageQueryDto {
     /**
      * 是否已读
      */

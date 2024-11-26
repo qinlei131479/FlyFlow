@@ -2,8 +2,8 @@ package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.entity.Message;
 import cc.flyflow.biz.service.IMessageService;
+import cc.flyflow.biz.vo.message.MessageQueryVO;
 import cc.flyflow.common.config.NotWriteLogAnno;
-import cc.flyflow.common.dto.MessageDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -50,7 +50,7 @@ public class MessageController {
 
     @Operation(summary = "查询列表", description = "查询列表")
     @PostMapping("queryList")
-    public R<PageResultDto<Message>> queryList(@RequestBody MessageDto pageDto) {
+    public R<PageResultDto<Message>> queryList(@RequestBody MessageQueryVO pageDto) {
         return messageService.queryList(pageDto);
     }
 
@@ -66,7 +66,7 @@ public class MessageController {
 
     @Operation(summary = "删除消息", description = "删除消息")
     @DeleteMapping("delete")
-    public R delete(@RequestBody MessageDto messageDto) {
+    public R delete(@RequestBody MessageQueryVO messageDto) {
         return messageService.delete(messageDto);
     }
 
@@ -82,7 +82,7 @@ public class MessageController {
 
     @Operation(summary = "置为已读", description = "置为已读")
     @PostMapping("read")
-    public R read(@RequestBody MessageDto messageDto) {
+    public R read(@RequestBody MessageQueryVO messageDto) {
         return messageService.read(messageDto);
     }
 

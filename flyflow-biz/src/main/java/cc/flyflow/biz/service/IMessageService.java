@@ -1,6 +1,7 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.Message;
+import cc.flyflow.biz.vo.message.MessageQueryVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.PageResultDto;
@@ -36,7 +37,7 @@ public interface IMessageService extends IService<Message> {
      * @param pageDto
      * @return
      */
-    R<PageResultDto<Message>> queryList(cc.flyflow.common.dto.MessageDto pageDto);
+    R<PageResultDto<Message>> queryList(MessageQueryVO pageDto);
 
     /**
      * 删除消息
@@ -44,7 +45,7 @@ public interface IMessageService extends IService<Message> {
      * @param messageDto
      * @return
      */
-    R delete(cc.flyflow.common.dto.MessageDto messageDto);
+    R delete(MessageQueryVO messageDto);
 
     /**
      * 置为已读
@@ -52,7 +53,7 @@ public interface IMessageService extends IService<Message> {
      * @param messageDto
      * @return
      */
-    R read(cc.flyflow.common.dto.MessageDto messageDto);
+    R read(MessageQueryVO messageDto);
 
     /**
      * 全部已读

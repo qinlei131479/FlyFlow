@@ -6,6 +6,7 @@ import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.biz.vo.message.MessageQueryVO;
 import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.MessageDto;
@@ -91,7 +92,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R<PageResultDto<Message>> queryList(cc.flyflow.common.dto.MessageDto pageDto) {
+    public R<PageResultDto<Message>> queryList(MessageQueryVO pageDto) {
         com.mybatisflex.core.paginate.Page<Message> page = this.page(new com.mybatisflex.core.paginate.Page<>(pageDto.getPageNum(), pageDto.getPageSize()), QueryWrapper.create().eq(Message::getUserId, UserUtil.getCurrentUserId())
 
                 .eq(Message::getReaded,YesNoEnum.convertFromBoolean(pageDto.getReaded()),
@@ -108,7 +109,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R delete(cc.flyflow.common.dto.MessageDto messageDto) {
+    public R delete(MessageQueryVO messageDto) {
         this.removeById(messageDto.getId());
         return R.success();
     }
@@ -120,7 +121,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R read(cc.flyflow.common.dto.MessageDto messageDto) {
+    public R read(MessageQueryVO messageDto) {
         String userId = UserUtil.getCurrentUserId();
         this.updateChain()
                 .set(Message::getReaded, true)
