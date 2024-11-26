@@ -49,28 +49,32 @@ public class QwThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
     @Override
     public void sendMessage(MessageDto messageDto) {
 
-        String userId = messageDto.getUserId();
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
-        String phone = user.getPhone();
+        try {
+            String userId = messageDto.getUserId();
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
+            String phone = user.getPhone();
 
-        //根据手机号获取企微对应的id
-        String wxCpUserId = cpBizMsgServiceApp.getUserService().getUserId(phone);
-        log.info("获取用户：{} 的企微对应的用户id：{}",userId,wxCpUserId);
-        if(StrUtil.isBlank(wxCpUserId)){
-            return;
+            //根据手机号获取企微对应的id
+            String wxCpUserId = cpBizMsgServiceApp.getUserService().getUserId(phone);
+            log.info("获取用户：{} 的企微对应的用户id：{}",userId,wxCpUserId);
+            if(StrUtil.isBlank(wxCpUserId)){
+                return;
+            }
+
+
+            WxCpMessageService messageService = cpBizMsgServiceApp.getMessageService();
+            WxCpMessage message = new WxCpMessage();
+            message.setToUser(wxCpUserId);
+            message.setMsgType("text");
+            message.setAgentId(agentId);
+            message.setTitle(messageDto.getTitle());
+            message.setContent(messageDto.getContent());
+
+            WxCpMessageSendResult send = messageService.send(message);
+            log.info("发送企微消息 返回值：{}", JsonUtil.toJSONString(send));
+        } catch (Exception e) {
+            log.error("发送企微消息异常:",e);
         }
-
-
-        WxCpMessageService messageService = cpBizMsgServiceApp.getMessageService();
-        WxCpMessage message = new WxCpMessage();
-        message.setToUser(wxCpUserId);
-        message.setMsgType("text");
-        message.setAgentId(agentId);
-        message.setTitle(messageDto.getTitle());
-        message.setContent(messageDto.getContent());
-
-        WxCpMessageSendResult send = messageService.send(message);
-        log.info("发送企微消息 返回值：{}", JsonUtil.toJSONString(send));
     }
 
     /**
