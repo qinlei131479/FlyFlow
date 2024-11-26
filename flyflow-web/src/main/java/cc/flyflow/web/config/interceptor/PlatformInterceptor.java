@@ -58,7 +58,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
 
                         ThreadLocalUtil.putUserAgent(agent);
                         ThreadLocalUtil.putUserAgentStr(userAgent);
-                        ThreadLocalUtil.putIp(ServletUtil.getClientIP(request));
+                        ThreadLocalUtil.putIp(JakartaServletUtil.getClientIP(request));
 
                         return true;
                     }
