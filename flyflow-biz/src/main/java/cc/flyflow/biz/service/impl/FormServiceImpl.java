@@ -322,6 +322,8 @@ public class FormServiceImpl implements IFormService {
         }
 
 
+        //查询动态表单触发的表单id集合
+        Map<String, List<String>> dynamicFormRelatedFormIdList = FormUtil.getDynamicFormRelatedFormIdList(formItemVOList);
 
 
         Dict set = Dict.create()
@@ -329,6 +331,7 @@ public class FormServiceImpl implements IFormService {
                 .set("processName", process.getName())
                 .set("processRemark", process.getRemark())
                 .set("taskId", taskId)
+                .set("dynamicFormRelatedFormIdList", dynamicFormRelatedFormIdList)
                 .set("processInstanceId", processInstanceId)
                 .set("nodeId", taskResultDto == null ? null : taskResultDto.getNodeId())
                 .set("executionId", taskResultDto == null ? null : taskResultDto.getExecutionId())

@@ -531,6 +531,20 @@ public class FormUtil {
     }
 
     /**
+     * 计算每个表单变化因为受影响的表单id 即上方的表单id
+     * 谁会影响当前表单
+     * @param formItemVOList
+     * @return
+     */
+    public static Map<String,List<String>> getDynamicFormRelatedFormIdList( List<FormItemVO> formItemVOList){
+        Map<String,List<String>> resultMap =new HashMap<>();
+        for (FormItemVO formItemVO : formItemVOList) {
+            FormStrategyFactory.getStrategy(formItemVO.getType()).handleDynamicParentFormId(formItemVO,resultMap);
+        }
+        return resultMap;
+    }
+
+    /**
      * 是否包含动态表单
      * @param rootNode
      * @param formItemVOList

@@ -259,6 +259,30 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
     }
 
     /**
+     * 获取当前表单受影响的上级表单id
+     *
+     * @param formItemVO
+     * @param resultMap
+     * @return
+     */
+    @Override
+    public void handleDynamicParentFormId(FormItemVO formItemVO, Map<String, List<String>> resultMap) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+
+
+        List<FormItemVO> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<FormItemVO>>() {
+                });
+
+        for (FormItemVO itemVO : list) {
+
+            FormStrategyFactory.getStrategy(itemVO.getType()).handleDynamicParentFormId(itemVO,resultMap);
+
+
+        }
+    }
+
+    /**
      * 获取表单排序索引
      *
      * @param formItemVO

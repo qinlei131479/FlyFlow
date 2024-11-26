@@ -5,7 +5,9 @@ import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.flow.Condition;
 import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.flow.GroupCondition;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -197,6 +199,36 @@ public interface FormStrategy {
 
         }
         return false;
+    }
+    /**
+     * 获取当前表单受影响的上级表单id
+     *
+     * @param formItemVO
+     * @return
+     */
+    default void handleDynamicParentFormId(FormItemVO formItemVO,Map<String,List<String>> resultMap) {
+
+        List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
+        if (CollUtil.isEmpty(dynamicFormConfig1)) {
+            return;
+        }
+        List<String> list=new ArrayList<>();
+        for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
+            if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
+                continue;
+            }
+            List<GroupCondition> groupConditionList = formConfig.getCondition().getConditionList();
+            for (GroupCondition groupCondition : groupConditionList) {
+                List<Condition> conditionList = groupCondition.getConditionList();
+                for (Condition condition : conditionList) {
+                    String key = condition.getKey();
+                    list.add(key);
+                }
+            }
+
+
+        }
+        resultMap.put(formItemVO.getId(),list);
     }
 
     /**

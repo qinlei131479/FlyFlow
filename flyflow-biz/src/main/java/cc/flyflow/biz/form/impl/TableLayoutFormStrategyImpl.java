@@ -285,6 +285,34 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
     }
 
     /**
+     * 获取当前表单受影响的上级表单id
+     *
+     * @param formItemVO
+     * @param resultMap
+     * @return
+     */
+    @Override
+    public void handleDynamicParentFormId(FormItemVO formItemVO, Map<String, List<String>> resultMap) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+
+
+        List<List<List<FormItemVO>>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                });
+        for (List<List<FormItemVO>> formItemVOS : list) {
+            for (List<FormItemVO> itemVO : formItemVOS) {
+
+                for (FormItemVO vo : itemVO) {
+                  FormStrategyFactory.getStrategy(vo.getType()).handleDynamicParentFormId(vo,resultMap);
+
+
+                }
+
+            }
+        }
+    }
+
+    /**
      * 处理表单的变更记录
      *
      * @param formItemVO
