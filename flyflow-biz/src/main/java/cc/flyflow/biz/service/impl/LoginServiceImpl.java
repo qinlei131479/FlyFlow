@@ -4,6 +4,7 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.ILoginService;
+import cc.flyflow.biz.utils.ApiLogUtil;
 import cc.flyflow.biz.utils.DdHttpUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.biz.vo.auth.LoginToken;
@@ -110,6 +111,10 @@ public class LoginServiceImpl implements ILoginService {
         if (u==null) {
             return R.fail("账号或者密码错误");
         }
+
+        //记录API日志
+        ApiLogUtil.write(null,null,null,u.getId(),null,null,"用户登录", "账号密码登录成功",true);
+
         StpUtil.login(u.getId(), platform.getValue());
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
@@ -157,6 +162,9 @@ public class LoginServiceImpl implements ILoginService {
             StpUtil.login(userId, LoginPlatEnum.ADMIN.getValue());
         }
 
+        //记录API日志
+        ApiLogUtil.write(null,null,null,userId,null,null,"用户登录", "通过Token登录成功",true);
+
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
@@ -187,15 +195,16 @@ public class LoginServiceImpl implements ILoginService {
     @Override
     public R loginAtDingTalk(String authCode) {
 
-        //ddsass
-//        String userId = ApiStrategyFactory.getStrategy().getUserIdByToken(authCode);
-//钉钉企业内部应用
+        //钉钉企业内部应用
         String userId = DdHttpUtil.getUserIdByCodeAtMiniApp(authCode).getData();
 
 
         StpUtil.login(userId, LoginPlatEnum.DING_TALK.getValue());
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
+
+        //记录API日志
+        ApiLogUtil.write(null,null,null,userId,null,null,"用户登录", "钉钉授权码登录成功",true);
 
         return R.success(getLoginTokenInfo(tokenInfo));
     }

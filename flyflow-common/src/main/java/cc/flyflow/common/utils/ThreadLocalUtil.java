@@ -50,6 +50,17 @@ public class ThreadLocalUtil {
 
 
 
+    public static void putIp(String userAgent) {
+        Dict dict = THREAD_LOCAL.get();
+        if (dict == null) {
+            dict = new Dict();
+        }
+        dict.set("clientIp", userAgent);
+        THREAD_LOCAL.set(dict);
+    }
+
+
+
     public static UserAgent getUserAgent() {
         Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
@@ -60,6 +71,20 @@ public class ThreadLocalUtil {
             return null;
         }
         return (UserAgent) o;
+    }
+
+
+
+    public static String getClientIp() {
+        Dict dict = THREAD_LOCAL.get();
+        if (dict == null) {
+            return null;
+        }
+        Object o = dict.get("clientIp");
+        if (o == null) {
+            return null;
+        }
+        return  Convert.toStr(o);
     }
 
 

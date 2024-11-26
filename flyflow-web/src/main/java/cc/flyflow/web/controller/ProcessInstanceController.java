@@ -5,6 +5,7 @@ import cc.flyflow.biz.service.IProcessInstanceUserCopyService;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
+import cc.flyflow.common.config.ApiLogAnno;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cn.dev33.satoken.annotation.SaCheckPermission;
@@ -58,10 +59,11 @@ public class ProcessInstanceController {
     @Operation(summary = "启动流程", description = "启动流程")
     @SneakyThrows
     @PostMapping("startProcessInstance")
+    @ApiLogAnno(title = "发起流程",desc = "发起了一个流程实例",flowId = "#processInstanceParamDto.flowId",uniqueId =
+            "#processInstanceParamDto" +
+            ".uniqueId")
     public R startProcessInstance(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
-
         return processInstanceService.startProcessInstance(processInstanceParamDto);
-
     }
 
 
