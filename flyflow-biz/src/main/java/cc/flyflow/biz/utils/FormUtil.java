@@ -573,5 +573,23 @@ public class FormUtil {
 
         return dynamic;
     }
+    /**
+     * 是否包含远程动态表单
+     * @param rootNode
+     * @return
+     */
+    public static boolean containRemoteDynamicFormConfig(RootNode rootNode){
+
+        HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
+        if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
+                !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
+
+            return false;
+
+        } else {
+            return true;
+        }
+
+    }
 
 }

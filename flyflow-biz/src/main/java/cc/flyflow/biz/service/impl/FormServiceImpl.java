@@ -303,6 +303,8 @@ public class FormServiceImpl implements IFormService {
 
         //是否包含动态表单
         Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode,formItemVOList);
+        //是否包含远程动态表单
+        Boolean dynamicOfRemote = FormUtil.containRemoteDynamicFormConfig(rootNode);
 
         //处理流程里表单变更记录
         Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
@@ -337,9 +339,11 @@ public class FormServiceImpl implements IFormService {
                 .set("executionId", taskResultDto == null ? null : taskResultDto.getExecutionId())
                 .set("formList", formItemVOList)
                 .set("dynamic", dynamic)
+                .set("dynamicOfRemote", dynamicOfRemote)
                 .set("formChangeRecord", formChangeRecordMap)
                 .set("selectStartDept", false)
                 .set("startUserDeptList", new ArrayList<>());
+
         //如果是发起表单 选择当前发起流程的部门
         if (StrUtil.equals("start", taskDto.getFrom())) {
             String loginIdAsString = UserUtil.getCurrentUserId();
