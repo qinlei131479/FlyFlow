@@ -6,9 +6,11 @@ import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.message.MessageStrategy;
 import cc.flyflow.biz.strategy.message.MessageStrategyFactory;
+import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -16,6 +18,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.annotation.Resource;
+import java.util.Map;
 import java.util.concurrent.Executor;
 
 /**
@@ -91,6 +94,12 @@ public class AsyncHanler {
 
 
                 ApiStrategyFactory.getStrategy().sendMsg(messageDto);
+
+                //对接第三方发送消息
+                Map<String, ThirdMessageStrategy> thirdMessageStrategyMap = SpringUtil.getBeansOfType(ThirdMessageStrategy.class);
+                for (Map.Entry<String, ThirdMessageStrategy> thirdMessageStrategyEntry : thirdMessageStrategyMap.entrySet()) {
+                    thirdMessageStrategyEntry.getValue().sendMessage(messageDto);
+                }
             } catch (Exception e) {
                 log.error("Error:",e);
             }

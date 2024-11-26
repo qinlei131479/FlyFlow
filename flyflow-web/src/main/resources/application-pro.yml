@@ -49,3 +49,14 @@ role:
     - sys:role:delete
     - sys:menu:delete
     - sys:menu:edit
+##企微消息配置
+qw:
+  config:
+    agent-id: 1000002
+    app-secret: rP06fektO4Md-jpsb_KtKXk1G3nd3g4SLdlbZnGmLNw
+    app-corp-id: ww0b4383a00317ed38
+dd:
+  config:
+    app-secret: DNnvjUmkfyKQazJPXNmFiVgD33naFIHeZVkY9UY16tjYq0mTMCXrMuXZKA7_ar9b
+    app-key: dingysysmu1zutr1sziv
+    agent-id: 2938153255
