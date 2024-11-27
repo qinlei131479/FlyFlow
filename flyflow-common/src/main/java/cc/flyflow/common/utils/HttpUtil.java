@@ -166,7 +166,7 @@ public class HttpUtil {
                 }
                 if (httpSettingData.getValueMode()) {
                     headerParamMap.put(field, httpSettingData.getValue());
-                } else {
+                } else if(paramMap!=null){
                     Object object = paramMap.get(httpSettingData.getValue());
                     headerParamMap.put(field, object == null ? null : (object instanceof String ? Convert.toStr(object) : JsonUtil.toJSONString(object)));
                 }
@@ -197,7 +197,7 @@ public class HttpUtil {
                 }
                 if (httpSettingData.getValueMode()) {
                     bodyMap.put(field, httpSettingData.getValue());
-                } else {
+                } else if(paramMap!=null){
                     Object object = paramMap.get(httpSettingData.getValue());
                     bodyMap.put(field, object == null ? null : (object instanceof String ?
                             Convert.toStr(object) : JsonUtil.toJSONString(object)));
