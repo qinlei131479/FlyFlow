@@ -10,8 +10,6 @@ import cn.hutool.http.useragent.Platform;
 import cn.hutool.http.useragent.UserAgent;
 import com.yomahub.tlog.context.TLogContext;
 
-import java.util.concurrent.Executor;
-
 /**
  * @author zhj
  * @version 1.0
@@ -22,6 +20,7 @@ public class ApiLogUtil {
 
     /**
      * 记录日志入库
+     *
      * @param flowId
      * @param processInstanceId
      * @param nodeId
@@ -32,12 +31,12 @@ public class ApiLogUtil {
      * @param desc
      * @param success
      */
-    public static void write(String flowId,String processInstanceId,String nodeId,
-                             String userId,String taskId,String flowUniqueId,
-                             String title,String desc,
+    public static void write(String flowId, String processInstanceId, String nodeId,
+                             String userId, String taskId, String flowUniqueId,
+                             String title, String desc,
 
                              Boolean success
-    ){
+    ) {
 
 
         UserAgent userAgent = ThreadLocalUtil.getUserAgent();
@@ -48,7 +47,7 @@ public class ApiLogUtil {
 
         Platform platform = userAgent.getPlatform();
 
-        ApiLog apiLog=new ApiLog();
+        ApiLog apiLog = new ApiLog();
         apiLog.setFlowId(flowId);
         apiLog.setProcessInstanceId(processInstanceId);
         apiLog.setNodeId(nodeId);
@@ -64,11 +63,10 @@ public class ApiLogUtil {
         apiLog.setSuccess(success);
         apiLog.setTraceId(TLogContext.getTraceId());
         apiLog.setPlatformName(platform.getName());
-        Executor executor = SpringUtil.getBean("flyflowThreadPoolConfig", Executor.class);
-        executor.execute(()->{
-            IApiLogService apiLogService = SpringUtil.getBean(IApiLogService.class);
-            apiLogService.save(apiLog);
-        });
+
+        //这里是同步的 因为要修改结果
+        IApiLogService apiLogService = SpringUtil.getBean(IApiLogService.class);
+        apiLogService.save(apiLog);
 
 
     }

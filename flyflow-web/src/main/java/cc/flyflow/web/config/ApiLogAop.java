@@ -1,9 +1,12 @@
 package cc.flyflow.web.config;
 
+import cc.flyflow.biz.entity.ApiLog;
+import cc.flyflow.biz.service.IApiLogService;
 import cc.flyflow.biz.utils.ApiLogUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.config.ApiLogAnno;
 import cn.hutool.core.util.StrUtil;
+import com.yomahub.tlog.context.TLogContext;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -18,6 +21,7 @@ import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,6 +31,8 @@ import java.util.Map;
 @Component
 public class ApiLogAop {
 
+    @Resource
+    private IApiLogService apiLogService;
 
     @Around("@annotation(cc.flyflow.common.config.ApiLogAnno)")
     @SneakyThrows
@@ -109,13 +115,19 @@ public class ApiLogAop {
             }
 
 
+
+            //记录日志
             ApiLogUtil.write(flowId, processInstanceId,nodeId,currentUserId,taskId,flowUniqueId,title,desc,
-                   null
+                   true
                     );
 
-            return point.proceed(args);
+            Object proceeded = point.proceed(args);
+            return proceeded;
         } catch (Throwable throwable) {
-
+            //异常了
+            apiLogService.updateChain().eq(ApiLog::getTraceId, TLogContext.getTraceId())
+                    .set(ApiLog::getSuccess,false)
+                    .update();
             throw new RuntimeException(throwable);
         }
     }
