@@ -38,7 +38,8 @@ public class ThreadPoolConfig {
 
 
         //虚拟线程 占用资源小
-        return Executors.newVirtualThreadPerTaskExecutor();
+        ThreadFactory factory = Thread.ofVirtual().name("flyflow-inner-",0).factory();
+        return Executors.newFixedThreadPool(100,factory);
     }
 
     /**
@@ -48,7 +49,8 @@ public class ThreadPoolConfig {
      */
     @Bean
     public TomcatProtocolHandlerCustomizer<?> protocolHandlerVirtualThreadExecutorCustomizer() {
-        return protocolHandler -> protocolHandler.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
+        ThreadFactory factory = Thread.ofVirtual().name("flyflow-tomcat-",0).factory();
+        return protocolHandler -> protocolHandler.setExecutor(Executors.newFixedThreadPool(1000,factory));
     }
 
 }
