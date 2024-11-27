@@ -1,14 +1,11 @@
 package cc.flyflow.web.config;
 
-import cn.hutool.core.thread.NamedThreadFactory;
+import org.springframework.boot.web.embedded.tomcat.TomcatProtocolHandlerCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
-import java.util.concurrent.Executor;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 /**
  * @author zhj
@@ -31,14 +28,27 @@ public class ThreadPoolConfig {
 
     @Bean("flyflowThreadPoolConfig")
     @Primary
-    public Executor getAsyncExecutor() {
+    public Executor buildAsyncExecutorPool() {
+        //此处引入虚拟线程
+        ThreadFactory factory = Thread.ofVirtual().name("flyflow-virtual-thread-",0).factory();
         ThreadPoolExecutor threadPoolTaskExecutor = new ThreadPoolExecutor(corePoolSize,maxPoolSize,keepAliveTime,
-                TimeUnit.SECONDS,new LinkedBlockingQueue<Runnable>(workQueue),new NamedThreadFactory("flyflow-thread" +
-                "-pool-",false),
+                TimeUnit.SECONDS,new LinkedBlockingQueue<>(workQueue),factory,
                 new ThreadPoolExecutor.CallerRunsPolicy());
 
 
 
         return threadPoolTaskExecutor;
     }
+
+    /**
+     * 此处是为了让tomcat启用虚拟线程接收数据
+     * https://blog.csdn.net/m0_53928179/article/details/136785009
+     * @param flyflowThreadPoolConfig
+     * @return
+     */
+    @Bean
+    public TomcatProtocolHandlerCustomizer<?> protocolHandlerVirtualThreadExecutorCustomizer(Executor flyflowThreadPoolConfig) {
+        return protocolHandler -> protocolHandler.setExecutor(flyflowThreadPoolConfig);
+    }
+
 }
