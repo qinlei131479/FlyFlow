@@ -2,6 +2,7 @@ package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.entity.ProcessGroup;
 import cc.flyflow.biz.service.IProcessGroupService;
+import cc.flyflow.common.config.ApiLogAnno;
 import cc.flyflow.common.dto.R;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
@@ -50,6 +51,7 @@ public class ProcessGroupController {
     @SaCheckPermission({"flow:group:add"})
     @Operation(summary = "新增流程分组", description = "新增流程分组")
     @PostMapping("create")
+    @ApiLogAnno(title = "流程分组", desc = "'新增分组:'+#processGroup.groupName")
     public R create(@RequestBody ProcessGroup processGroup) {
         return processGroupService.create(processGroup);
     }
@@ -66,6 +68,7 @@ public class ProcessGroupController {
     @SaCheckPermission({"flow:group:sort"})
     @Operation(summary = "上移排序", description = "上移排序")
     @PostMapping("topSort")
+    @ApiLogAnno(title = "流程分组", desc = "'上移排序:'+#processGroup.id")
     public R topSort(@RequestBody ProcessGroup processGroup) {
         return processGroupService.topSort(processGroup);
     }
@@ -81,6 +84,7 @@ public class ProcessGroupController {
     @SaCheckPermission({"flow:group:sort"})
     @Operation(summary = "下移排序", description = "下移排序")
     @PostMapping("bottomSort")
+    @ApiLogAnno(title = "流程分组", desc = "'下移排序:'+#processGroup.id")
     public R bottomSort(@RequestBody ProcessGroup processGroup) {
         return processGroupService.bottomSort(processGroup);
     }
@@ -97,6 +101,7 @@ public class ProcessGroupController {
     @SaCheckPermission({"flow:group:edit"})
     @Operation(summary = "修改流程分组", description = "修改流程分组")
     @PostMapping("edit")
+    @ApiLogAnno(title = "流程分组", desc = "'修改分组:'+#processGroup.groupName")
     public R edit(@RequestBody ProcessGroup processGroup) {
         return processGroupService.edit(processGroup);
     }
@@ -114,6 +119,7 @@ public class ProcessGroupController {
     @Parameter(name = "id", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "删除分组", description = "删除分组")
     @DeleteMapping("delete/{id}")
+    @ApiLogAnno(title = "流程分组", desc = "'删除分组:'+#id")
     public R delete(@PathVariable String id){
         return processGroupService.delete(id);
     }

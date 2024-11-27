@@ -59,7 +59,9 @@ public class ProcessInstanceController {
     @Operation(summary = "启动流程", description = "启动流程")
     @SneakyThrows
     @PostMapping("startProcessInstance")
-    @ApiLogAnno(title = "发起流程",desc = "发起了一个流程实例",flowId = "#processInstanceParamDto.flowId",uniqueId =
+    @ApiLogAnno(title = "发起流程",desc = "'发起了一个流程实例:'+#processInstanceParamDto.uniqueId",flowId =
+            "#processInstanceParamDto" +
+            ".flowId",uniqueId =
             "#processInstanceParamDto" +
             ".uniqueId")
     public R startProcessInstance(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {

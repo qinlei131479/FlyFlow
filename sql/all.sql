@@ -11,11 +11,44 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 08/11/2024 22:08:25
+ Date: 27/11/2024 21:28:38
 */
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for flyflow_api_log
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_api_log`;
+CREATE TABLE `flyflow_api_log`  (
+                                    `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                    `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                    `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                    `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
+                                    `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程id',
+                                    `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程实例id',
+                                    `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点id',
+                                    `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 用户id',
+                                    `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 任务id',
+                                    `flow_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程唯一标识',
+                                    `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                                    `title_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '标题',
+                                    `desc_col` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '描述',
+                                    `platform_name_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '平台',
+                                    `ip_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '接口请求ip地址',
+                                    `os_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '操作系统',
+                                    `os_version_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '操作系统版本',
+                                    `browser_name_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '浏览器版本',
+                                    `success_col` tinyint(1) NULL DEFAULT NULL COMMENT '是否成功了',
+                                    `trace_id_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '链路追踪id',
+                                    PRIMARY KEY (`id`) USING BTREE,
+                                    INDEX `idx_tenant_id20241126`(`tenant_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = 'api记录日志' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_api_log
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for flyflow_dept
@@ -303,6 +336,7 @@ INSERT INTO `flyflow_menu` VALUES ('1806857594174107656', '1806857594174107653',
 INSERT INTO `flyflow_menu` VALUES ('1852717816352260098', '1796746735800197126', '同步远程部门数据', 4, '', NULL, 'sys:dept:sync', '979f3f3b325e4a37b29dd5f0c32f105a', 1, 1, '', NULL, '2024-11-02 22:21:34.454', '2024-11-02 22:32:10.300', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES ('1852718828735619074', '1796746735800197123', '同步远程的用户数据', 4, '', NULL, 'sys:user:sync', 'ce97ba0802af4cbdb6efc08467e7f8ad', 1, 1, '', NULL, '2024-11-02 22:25:41.851', '2024-11-02 22:32:10.304', 0, '-1');
 INSERT INTO `flyflow_menu` VALUES ('1852720359224565762', '1796746735800197122', '同步远程数据', 4, '', NULL, 'sys:remote:sync', '454a654df07f43279b6acfaaaad99b50', 1, 1, '', NULL, '2024-11-02 22:32:10.306', '2024-11-02 22:32:10.306', 0, '-1');
+INSERT INTO `flyflow_menu` VALUES ('1861761015972544512', '1796746735800197122', '访问日志', 1, '/system/api-log', 'flyflow/views/apilog/list', NULL, 'ce7e911b475d4fe693e9f908f66d1dd2', 1, 1, 'document', NULL, '2024-11-27 21:16:23.940', '2024-11-27 21:23:12.234', 0, '-1');
 
 -- ----------------------------
 -- Table structure for flyflow_menu_template
@@ -380,6 +414,7 @@ INSERT INTO `flyflow_menu_template` VALUES ('1852718730471464961', '2', '同步�
 INSERT INTO `flyflow_menu_template` VALUES ('1852720339846881282', '1', '同步远程数据', 4, '', NULL, 'sys:remote:sync', '454a654df07f43279b6acfaaaad99b50', 1, 1, '', NULL, '2024-11-02 22:32:05.556', '2024-11-02 22:32:05.556', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('1f65962477ffd3a5f2881b2e009d6a12', 'e8204d0cb14a49b69f49b2fc1df775f4', '设为主流程', 4, '', NULL, 'flowmain:setmain', '0b6fffe87c4841a182e705fbbbd94870', 1, 1, '', NULL, '2024-06-20 10:58:11.000', '2024-06-20 10:58:11.000', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('2', '1', '用户管理', 1, 'user', 'system/user/index', NULL, 'a1c1761e2b1f469f9610f4b753f3fd3e', 1, 1, 'user', NULL, '2021-08-28 09:12:21.000', '2024-06-01 11:30:44.000', 0, NULL, 1);
+INSERT INTO `flyflow_menu_template` VALUES ('219369329919442944', '1', '访问日志', 1, '/system/api-log', 'flyflow/views/apilog/list', NULL, 'ce7e911b475d4fe693e9f908f66d1dd2', 1, 1, 'document', NULL, '2024-11-27 21:16:23.940', '2024-11-27 21:22:57.136', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('3', '1', '角色管理', 1, 'role', 'system/role/index', NULL, '688c55a7733543e4bff4cdf2e68284ef', 1, 2, 'role', NULL, '2021-08-28 09:12:21.000', '2024-06-01 11:30:44.000', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('31', '2', '用户新增', 4, '', NULL, 'sys:user:add', 'c8bf47cc2d6f4c9db00f55b13115f1b8', 1, 1, '', '', '2022-10-23 11:04:08.000', '2024-06-01 11:30:44.000', 0, NULL, 1);
 INSERT INTO `flyflow_menu_template` VALUES ('32', '2', '用户编辑', 4, '', NULL, 'sys:user:edit', '6943b97336544b4780cdad12ee3f40dc', 1, 2, '', '', '2022-10-23 11:04:08.000', '2024-06-01 11:30:44.000', 0, NULL, 1);
@@ -1122,6 +1157,7 @@ INSERT INTO `flyflow_role_menu` VALUES ('1852717817639911425', 'ROOT', '979f3f3b
 INSERT INTO `flyflow_role_menu` VALUES ('1852718830023270401', 'ROOT', 'ce97ba0802af4cbdb6efc08467e7f8ad', 0, '2024-11-02 22:26:05.590', '2024-11-02 22:26:05.590', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('1852720359740465154', 'ROOT', '454a654df07f43279b6acfaaaad99b50', 0, '2024-11-02 22:32:10.309', '2024-11-02 22:32:10.309', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('1edeafe1d9935ebbf45ab9bf528811a2', 'ROOT', 'fe29763fa3e84bf1b660aafee668bfd5', 0, '2024-06-29 09:09:55.418', '2024-06-29 09:09:55.418', '-1');
+INSERT INTO `flyflow_role_menu` VALUES ('219369358881112064', 'ROOT', 'ce7e911b475d4fe693e9f908f66d1dd2', 0, '2024-11-27 21:16:30.842', '2024-11-27 21:16:30.842', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('2800f7b7d99034ef395bd039a24c01fc', 'ROOT', '475c6f94703e4f0f8d898386a5304b64', 0, '2024-06-29 09:09:55.392', '2024-06-29 09:09:55.392', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('28cce96bdf9c44a1ec68f086b6c25d54', 'ROOT', '63ff96be35f64f0bbfa78af3ed1dcc7c', 0, '2024-06-18 14:22:05.000', '2024-06-18 14:22:05.000', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('34605232c1f9c774316e13c7d6588568', 'ROOT', '6e27f8094b1b423f821abca94aee8641', 0, '2024-06-29 09:09:55.403', '2024-06-29 09:09:55.403', '-1');
@@ -1355,28 +1391,4 @@ INSERT INTO `flyflow_user_role` VALUES ('44', 0, '2023-06-20 22:01:09.000', '202
 INSERT INTO `flyflow_user_role` VALUES ('65', 0, '2023-07-30 00:51:57.000', '2023-07-30 00:51:57.000', '12', 'ts', '-1');
 INSERT INTO `flyflow_user_role` VALUES ('67', 0, '2023-08-13 20:54:06.000', '2023-08-13 20:54:06.000', '15', 'ts', '-1');
 
-CREATE TABLE `flyflow_api_log` (
-                                   `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                   `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                   `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                   `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
-                                   `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流程id',
-                                   `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流程实例id',
-                                   `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '节点id',
-                                   `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT ' 用户id',
-                                   `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT ' 任务id',
-                                   `flow_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流程唯一标识',
-                                   `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
-                                   `title_col` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '标题',
-                                   `desc_col` varchar(1000) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '描述',
-                                   `platform_name_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '平台',
-                                   `ip_col` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '接口请求ip地址',
-                                   `os_col` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '操作系统',
-                                   `os_version_col` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '操作系统版本',
-                                   `browser_name_col` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '浏览器版本',
-                                   `success_col` tinyint(1) DEFAULT NULL COMMENT '是否成功了',
-                                   `trace_id_col` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '链路追踪id',
-                                   PRIMARY KEY (`id`) USING BTREE,
-                                   KEY `idx_tenant_id20241126` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='api记录日志';
 SET FOREIGN_KEY_CHECKS = 1;

@@ -53,7 +53,6 @@ public class ApiLogAop {
             Method method = methodSignature.getMethod();
             ApiLogAnno apiLogAnno = method.getAnnotation(ApiLogAnno.class);
 
-            String desc = apiLogAnno.desc();
             String title = apiLogAnno.title();
 
             String currentUserId = UserUtil.getCurrentUserId();
@@ -114,6 +113,12 @@ public class ApiLogAop {
                 flowUniqueId = expression.getValue(ctx, String.class);
             }
 
+            String desc = "";
+            if(StrUtil.isNotBlank(apiLogAnno.desc())){
+                // 解析出一个表达式
+                Expression expression = parser.parseExpression(apiLogAnno.desc());
+                desc = expression.getValue(ctx, String.class);
+            }
 
 
             //记录日志
