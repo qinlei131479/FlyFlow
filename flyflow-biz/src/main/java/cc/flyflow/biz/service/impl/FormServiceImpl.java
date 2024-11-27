@@ -17,13 +17,11 @@ import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskResultDto;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.HttpSetting;
-import cc.flyflow.common.dto.flow.HttpSettingData;
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.CopyNode;
 import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.flow.node.VoteNode;
@@ -569,10 +567,21 @@ public class FormServiceImpl implements IFormService {
             //没有任务id 只有流程实例id 说明是我的发起
             return;
         }
+        Map<String, Object> pmap = new HashMap<>();
+        if (StrUtil.isNotBlank(processInstanceId)) {
+            //先处理流程变量
+            Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
+            pmap.putAll(data);
+        } else {
+            String userId = UserUtil.getCurrentUserId();
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
+            NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
+            pmap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
 
-
+        }
+        pmap.putAll(paramMap);
         String result = HttpUtil.flowExtensionHttpRequest(dynamicFormConfig,
-                paramMap,
+                pmap,
                 flowId,
                 processInstanceId, null, null, null, TenantUtil.get(), null, null, null);
         if (StrUtil.isBlank(result)) {
