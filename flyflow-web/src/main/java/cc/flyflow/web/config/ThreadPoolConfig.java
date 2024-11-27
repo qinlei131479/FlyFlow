@@ -30,25 +30,25 @@ public class ThreadPoolConfig {
     @Primary
     public Executor buildAsyncExecutorPool() {
         //此处引入虚拟线程
-        ThreadFactory factory = Thread.ofVirtual().name("flyflow-virtual-thread-",0).factory();
-        ThreadPoolExecutor threadPoolTaskExecutor = new ThreadPoolExecutor(corePoolSize,maxPoolSize,keepAliveTime,
-                TimeUnit.SECONDS,new LinkedBlockingQueue<>(workQueue),factory,
-                new ThreadPoolExecutor.CallerRunsPolicy());
+//        ThreadFactory factory = Thread.ofVirtual().name("flyflow-virtual-thread-",0).factory();
+//        ThreadPoolExecutor threadPoolTaskExecutor = new ThreadPoolExecutor(corePoolSize,maxPoolSize,keepAliveTime,
+//                TimeUnit.SECONDS,new LinkedBlockingQueue<>(workQueue),factory,
+//                new ThreadPoolExecutor.CallerRunsPolicy());
 
 
 
-        return threadPoolTaskExecutor;
+        //虚拟线程 占用资源小
+        return Executors.newVirtualThreadPerTaskExecutor();
     }
 
     /**
      * 此处是为了让tomcat启用虚拟线程接收数据
      * https://blog.csdn.net/m0_53928179/article/details/136785009
-     * @param flyflowThreadPoolConfig
      * @return
      */
     @Bean
-    public TomcatProtocolHandlerCustomizer<?> protocolHandlerVirtualThreadExecutorCustomizer(Executor flyflowThreadPoolConfig) {
-        return protocolHandler -> protocolHandler.setExecutor(flyflowThreadPoolConfig);
+    public TomcatProtocolHandlerCustomizer<?> protocolHandlerVirtualThreadExecutorCustomizer() {
+        return protocolHandler -> protocolHandler.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
     }
 
 }
