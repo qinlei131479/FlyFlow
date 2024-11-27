@@ -118,10 +118,14 @@ public class ApiLogAop {
 
             //记录日志
             ApiLogUtil.write(flowId, processInstanceId,nodeId,currentUserId,taskId,flowUniqueId,title,desc,
-                   true
+                   null
                     );
 
             Object proceeded = point.proceed(args);
+            //接口请求成功了
+            apiLogService.updateChain().eq(ApiLog::getTraceId, TLogContext.getTraceId())
+                    .set(ApiLog::getSuccess,true)
+                    .update();
             return proceeded;
         } catch (Throwable throwable) {
             //异常了
