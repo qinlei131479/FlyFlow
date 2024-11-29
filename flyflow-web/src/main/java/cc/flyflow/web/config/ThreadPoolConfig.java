@@ -5,7 +5,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
-import java.util.concurrent.*;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
  * @author zhj
@@ -29,20 +30,26 @@ public class ThreadPoolConfig {
     @Bean("flyflowThreadPoolConfig")
     @Primary
     public Executor buildAsyncExecutorPool() {
-        //此处引入虚拟线程
-//        ThreadFactory factory = Thread.ofVirtual().name("flyflow-virtual-thread-",0).factory();
+
+        //jdk17 启用如下代码
+        //----------------------------------------------------------------
 //        ThreadPoolExecutor threadPoolTaskExecutor = new ThreadPoolExecutor(corePoolSize,maxPoolSize,keepAliveTime,
-//                TimeUnit.SECONDS,new LinkedBlockingQueue<>(workQueue),factory,
+//                TimeUnit.SECONDS,new LinkedBlockingQueue<Runnable>(workQueue),new NamedThreadFactory("flyflow-thread" +
+//                "-pool-",false),
 //                new ThreadPoolExecutor.CallerRunsPolicy());
+//
+//
+//
+//        return threadPoolTaskExecutor;
+        //----------------------------------------------------------------
 
-
-
-        //虚拟线程 占用资源小
+        //虚拟线程 占用资源小 jdk21
         return Executors.newVirtualThreadPerTaskExecutor();
     }
 
     /**
      * 此处是为了让tomcat启用虚拟线程接收数据
+     * 如果是jdk17 删除此方法即可
      * https://blog.csdn.net/m0_53928179/article/details/136785009
      * @return
      */
