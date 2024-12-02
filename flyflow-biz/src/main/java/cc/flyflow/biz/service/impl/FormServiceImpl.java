@@ -441,6 +441,7 @@ public class FormServiceImpl implements IFormService {
         String ccId = queryFormListParamVo.getCcId();
         String randomId = queryFormListParamVo.getRandomId();
         String userId = UserUtil.getCurrentUserId();
+        String nodeId = queryFormListParamVo.getNodeId();
 
         if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
@@ -478,8 +479,28 @@ public class FormServiceImpl implements IFormService {
 
         log.info("动态表单当前变化的值的顺序索引：{}", JsonUtil.toJSONString(diffFormValueIndex));
 
+
+        //当前节点配置的默认权限
+        Map<String, String> formPerms =null;
+        {
+
+
+                Node node =
+                        paramDataService.getNode(flowId,
+                                StrUtil.blankToDefault(nodeId,FlyFlowConstant.VariableKey.START_NODE)).getData();
+                if (node instanceof RootNode) {
+                    RootNode rootNode = (RootNode) node;
+                    formPerms = rootNode.getFormPerms();
+                }
+
+                if (node instanceof SuperUserNode) {
+                    SuperUserNode rootNode = (SuperUserNode) node;
+                    formPerms = rootNode.getFormPerms();
+                }
+
+        }
         handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
-                taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex(), randomId);
+                taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex(), randomId,formPerms);
 
 
         //找出所有的小于等于变化的表单id的表单列表
@@ -532,7 +553,7 @@ public class FormServiceImpl implements IFormService {
                                    List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                    String taskId,
                                    int afterFormIndex, Integer layoutFormIndex,
-                                   String randomId) {
+                                   String randomId,Map<String, String> formPerms) {
 
         Node node = JsonUtil.parseObject(process, Node.class);
 
@@ -547,7 +568,7 @@ public class FormServiceImpl implements IFormService {
             for (FormItemVO formItemVO : formItemVOList) {
 
                 FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap, afterFormIndex,
-                        layoutFormIndex, randomId);
+                        layoutFormIndex, randomId,formPerms);
 
             }
 

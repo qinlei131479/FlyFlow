@@ -458,6 +458,8 @@ public class FlyFlowConstant {
         public static final String READ = "R";
         //编辑
         public static final String EDIT = "E";
+        //，默认权限
+        public static final String DEFAULT = "D";
     }
 
     /**

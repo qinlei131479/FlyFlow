@@ -13,6 +13,8 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
@@ -273,7 +275,8 @@ public class FormUtil {
      * @param randomId
      */
     public static void handPageDynamicFormData(FormItemVO formItemVO, String processInstanceId,
-                                               Map<String, Object> paramMap, int afterFormIndex, Integer layoutFormIndex, String randomId) {
+                                               Map<String, Object> paramMap, int afterFormIndex,
+                                               Integer layoutFormIndex, String randomId,Map<String, String> formPerms) {
 
 
         if (formItemVO.getType().equals(FormTypeEnum.CARD_LAYOUT.getValue())) {
@@ -282,7 +285,8 @@ public class FormUtil {
             });
 
             for (FormItemVO itemVO : lists) {
-                handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex, randomId);
+                handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex,
+                        randomId,formPerms);
             }
 
             formItemVO.getProps().setValue(lists);
@@ -294,7 +298,8 @@ public class FormUtil {
             });
             for (List<FormItemVO> list : lists) {
                 for (FormItemVO itemVO : list) {
-                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex, randomId);
+                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex,
+                            randomId,formPerms);
                 }
             }
             formItemVO.getProps().setValue(lists);
@@ -307,7 +312,8 @@ public class FormUtil {
             for (List<List<FormItemVO>> list : lists) {
                 for (List<FormItemVO> itemVO : list) {
                     for (FormItemVO vo : itemVO) {
-                        handPageDynamicFormData(vo, processInstanceId, paramMap, afterFormIndex, layoutFormIndex, randomId);
+                        handPageDynamicFormData(vo, processInstanceId, paramMap, afterFormIndex, layoutFormIndex,
+                                randomId,formPerms);
 
                     }
                 }
@@ -330,7 +336,7 @@ public class FormUtil {
                     return;
                 }
 
-                handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1,randomId);
+                handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1,randomId,formPerms);
 
             }
             //
@@ -359,7 +365,8 @@ public class FormUtil {
                 Map<String, Object> map = paramListNew.get(index);
                 for (FormItemVO itemVO : list) {
                     paramMap.put(StrUtil.format("{}$${}", formItemVO.getId(), itemVO.getId()), map.get(itemVO.getId()));
-                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex, randomId);
+                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex,
+                            randomId,formPerms);
                 }
             }
             formItemVO.getProps().setValue(lists);
@@ -373,7 +380,7 @@ public class FormUtil {
                 return;
             }
 
-            handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1,randomId);
+            handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1,randomId,formPerms);
 
         }
 
@@ -467,7 +474,7 @@ public class FormUtil {
     public static void handlyDynamicConfigData(FormItemVO formItemVO, String processInstanceId,
                                                Map<String, Object> paramMap,
                                                List<FormItemVO.DynamicFormConfig> dynamicFormConfig1,
-                                               String randomId) {
+                                               String randomId,Map<String, String> formPerms) {
         //处理条件是否匹配
         for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
             if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
@@ -511,13 +518,36 @@ public class FormUtil {
                     String contentConfig = config.getContentConfig();
                     if (StrUtil.equalsAny(contentConfig, "perm")) {
                         log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
-                        ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
 
-                        //要存下来 后面详情会用到权限处理
-                        StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
-                        stringRedisTemplate.opsForHash().put(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
-                                        StrUtil.blankToDefault(processInstanceId,randomId)),
-                                formItemVO.getId(), value);
+                        if(StrUtil.equals(Convert.toStr(value), FlyFlowConstant.FormPermClass.DEFAULT)){
+                            //设置为节点配置的表单的默认权限
+
+                            if (formPerms != null) {
+                                String str = MapUtil.getStr(formPerms, formItemVO.getId());
+                                if(StrUtil.isNotBlank(str)){
+                                    ReflectUtil.setFieldValue(formItemVO, contentConfig, str);
+                                    //如果是切换到了默认权限 则要删除存储到redis的数据
+                                    StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
+                                    stringRedisTemplate.opsForHash().delete(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
+                                                    StrUtil.blankToDefault(processInstanceId,randomId)),
+                                            formItemVO.getId());
+
+
+                                }
+                            }
+
+
+                        }else{
+                            ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
+
+                            //要存下来 后面详情会用到权限处理
+                            StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
+                            stringRedisTemplate.opsForHash().put(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
+                                            StrUtil.blankToDefault(processInstanceId,randomId)),
+                                    formItemVO.getId(), value);
+                        }
+
+
 
                     } else if (StrUtil.equalsAny(contentConfig, "required")) {
                         log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
