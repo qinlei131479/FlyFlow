@@ -16,11 +16,15 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 
 @Slf4j
 public class FormUtil {
@@ -49,7 +53,7 @@ public class FormUtil {
         return SecureUtil.md5(sb.toString());
     }
 
-    private static void handMarkFormIndex(Map<String, Integer> formIdIndexMap,List<FormItemVO> formItemVOPcList){
+    private static void handMarkFormIndex(Map<String, Integer> formIdIndexMap, List<FormItemVO> formItemVOPcList) {
         for (FormItemVO formItemVO : formItemVOPcList) {
             formItemVO.setFormIndex(formIdIndexMap.get(formItemVO.getId()));
 
@@ -59,7 +63,7 @@ public class FormUtil {
                         new JsonUtil.TypeReference<List<FormItemVO>>() {
                         });
 
-                handMarkFormIndex(formIdIndexMap,list);
+                handMarkFormIndex(formIdIndexMap, list);
 
                 formItemVO.getProps().setOriForm(list);
 
@@ -71,7 +75,7 @@ public class FormUtil {
                         });
                 for (List<FormItemVO> formItemVOS : list) {
 
-                    handMarkFormIndex(formIdIndexMap,formItemVOS);
+                    handMarkFormIndex(formIdIndexMap, formItemVOS);
 
                 }
                 formItemVO.getProps().setOriForm(list);
@@ -83,7 +87,7 @@ public class FormUtil {
                 for (List<List<FormItemVO>> formItemVOS : list) {
                     for (List<FormItemVO> itemVO : formItemVOS) {
 
-                        handMarkFormIndex(formIdIndexMap,itemVO);
+                        handMarkFormIndex(formIdIndexMap, itemVO);
                     }
                 }
                 formItemVO.getProps().setOriForm(list);
@@ -119,7 +123,7 @@ public class FormUtil {
      * @param formItemVOPcList 这是电脑端的
      */
     public static void calcIdIndexAndMarkFormIndex(List<FormItemVO> formItemVOList,
-                                                    List<FormItemVO> formItemVOPcList) {
+                                                   List<FormItemVO> formItemVOPcList) {
         int index = 0;
         Map<String, Integer> formIdIndexMap = new HashMap<>();
         for (FormItemVO formItemVO : formItemVOList) {
@@ -149,7 +153,7 @@ public class FormUtil {
             }
 
         }
-        handMarkFormIndex(formIdIndexMap,formItemVOPcList);
+        handMarkFormIndex(formIdIndexMap, formItemVOPcList);
     }
 
 
@@ -171,7 +175,7 @@ public class FormUtil {
                 });
 
                 DynamicFormIndexVo diffFormValueIndex = getDiffFormValueIndex(lists, paramMap, oldparamMap);
-                if(diffFormValueIndex.getFormIndex()>=0){
+                if (diffFormValueIndex.getFormIndex() >= 0) {
                     return diffFormValueIndex;
                 }
 
@@ -182,7 +186,7 @@ public class FormUtil {
                 });
                 for (List<FormItemVO> list : lists) {
                     DynamicFormIndexVo diffFormValueIndex = getDiffFormValueIndex(list, paramMap, oldparamMap);
-                    if(diffFormValueIndex.getFormIndex()>=0){
+                    if (diffFormValueIndex.getFormIndex() >= 0) {
                         return diffFormValueIndex;
                     }
                 }
@@ -195,7 +199,7 @@ public class FormUtil {
                     for (List<FormItemVO> a : list) {
 
                         DynamicFormIndexVo diffFormValueIndex = getDiffFormValueIndex(a, paramMap, oldparamMap);
-                        if(diffFormValueIndex.getFormIndex()>=0){
+                        if (diffFormValueIndex.getFormIndex() >= 0) {
                             return diffFormValueIndex;
                         }
 
@@ -266,9 +270,10 @@ public class FormUtil {
      * @param processInstanceId
      * @param paramMap          变量集合
      * @param afterFormIndex    表单顺序索引  这是为了某个表单只能被上面的表单影响
+     * @param randomId
      */
     public static void handPageDynamicFormData(FormItemVO formItemVO, String processInstanceId,
-                                               Map<String, Object> paramMap, int afterFormIndex, Integer layoutFormIndex) {
+                                               Map<String, Object> paramMap, int afterFormIndex, Integer layoutFormIndex, String randomId) {
 
 
         if (formItemVO.getType().equals(FormTypeEnum.CARD_LAYOUT.getValue())) {
@@ -277,7 +282,7 @@ public class FormUtil {
             });
 
             for (FormItemVO itemVO : lists) {
-                handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex);
+                handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex, randomId);
             }
 
             formItemVO.getProps().setValue(lists);
@@ -289,7 +294,7 @@ public class FormUtil {
             });
             for (List<FormItemVO> list : lists) {
                 for (FormItemVO itemVO : list) {
-                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex);
+                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex, randomId);
                 }
             }
             formItemVO.getProps().setValue(lists);
@@ -302,7 +307,7 @@ public class FormUtil {
             for (List<List<FormItemVO>> list : lists) {
                 for (List<FormItemVO> itemVO : list) {
                     for (FormItemVO vo : itemVO) {
-                        handPageDynamicFormData(vo, processInstanceId, paramMap, afterFormIndex, layoutFormIndex);
+                        handPageDynamicFormData(vo, processInstanceId, paramMap, afterFormIndex, layoutFormIndex, randomId);
 
                     }
                 }
@@ -319,15 +324,15 @@ public class FormUtil {
 
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
 
-                    {
-            List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
-            if (CollUtil.isEmpty(dynamicFormConfig1)) {
-                return;
+            {
+                List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
+                if (CollUtil.isEmpty(dynamicFormConfig1)) {
+                    return;
+                }
+
+                handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1,randomId);
+
             }
-
-            handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1);
-
-        }
             //
             Object value = formItemVO.getProps().getValue();
             List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
@@ -354,7 +359,7 @@ public class FormUtil {
                 Map<String, Object> map = paramListNew.get(index);
                 for (FormItemVO itemVO : list) {
                     paramMap.put(StrUtil.format("{}$${}", formItemVO.getId(), itemVO.getId()), map.get(itemVO.getId()));
-                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex);
+                    handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex, randomId);
                 }
             }
             formItemVO.getProps().setValue(lists);
@@ -368,7 +373,7 @@ public class FormUtil {
                 return;
             }
 
-            handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1);
+            handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1,randomId);
 
         }
 
@@ -460,7 +465,9 @@ public class FormUtil {
 
 
     public static void handlyDynamicConfigData(FormItemVO formItemVO, String processInstanceId,
-                                               Map<String, Object> paramMap, List<FormItemVO.DynamicFormConfig> dynamicFormConfig1) {
+                                               Map<String, Object> paramMap,
+                                               List<FormItemVO.DynamicFormConfig> dynamicFormConfig1,
+                                               String randomId) {
         //处理条件是否匹配
         for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
             if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
@@ -502,8 +509,18 @@ public class FormUtil {
 
 
                     String contentConfig = config.getContentConfig();
-                    if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
-                        log.info("{}={} 表单值：{}",contentConfig,value,JsonUtil.toJSONString(paramMap));
+                    if (StrUtil.equalsAny(contentConfig, "perm")) {
+                        log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
+                        ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
+
+                        //要存下来 后面详情会用到权限处理
+                        StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
+                        stringRedisTemplate.opsForHash().put(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
+                                        StrUtil.blankToDefault(processInstanceId,randomId)),
+                                formItemVO.getId(), value);
+
+                    } else if (StrUtil.equalsAny(contentConfig, "required")) {
+                        log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
                         ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
 
                     } else if (StrUtil.equals(contentConfig, "remoteUrl")) {
@@ -533,24 +550,26 @@ public class FormUtil {
     /**
      * 计算每个表单变化因为受影响的表单id 即上方的表单id
      * 谁会影响当前表单
+     *
      * @param formItemVOList
      * @return
      */
-    public static Map<String,List<String>> getDynamicFormRelatedFormIdList( List<FormItemVO> formItemVOList){
-        Map<String,List<String>> resultMap =new HashMap<>();
+    public static Map<String, List<String>> getDynamicFormRelatedFormIdList(List<FormItemVO> formItemVOList) {
+        Map<String, List<String>> resultMap = new HashMap<>();
         for (FormItemVO formItemVO : formItemVOList) {
-            FormStrategyFactory.getStrategy(formItemVO.getType()).handleDynamicParentFormId(formItemVO,resultMap);
+            FormStrategyFactory.getStrategy(formItemVO.getType()).handleDynamicParentFormId(formItemVO, resultMap);
         }
         return resultMap;
     }
 
     /**
      * 是否包含动态表单
+     *
      * @param rootNode
      * @param formItemVOList
      * @return
      */
-    public static boolean containDynamicFormConfig(RootNode rootNode, List<FormItemVO> formItemVOList){
+    public static boolean containDynamicFormConfig(RootNode rootNode, List<FormItemVO> formItemVOList) {
         Boolean dynamic = false;
 
         HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
@@ -573,12 +592,14 @@ public class FormUtil {
 
         return dynamic;
     }
+
     /**
      * 是否包含远程动态表单
+     *
      * @param rootNode
      * @return
      */
-    public static boolean containRemoteDynamicFormConfig(RootNode rootNode){
+    public static boolean containRemoteDynamicFormConfig(RootNode rootNode) {
 
         HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||

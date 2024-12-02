@@ -38,6 +38,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -45,6 +46,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +54,7 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_GROUP_ID;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
 
@@ -79,6 +82,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     private IProcessInstanceNodeRecordService processNodeRecordService;
     @Resource
     private RedisTemplate redisTemplate;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
 
     @Resource
@@ -126,7 +132,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         //校验人员范围
         {
             List<ProcessStarter> processStarterList = processStarterService
-                   .list(QueryWrapper.create().create() .eq(ProcessStarter::getFlowId, process.getFlowId()));
+                    .list(QueryWrapper.create().create().eq(ProcessStarter::getFlowId, process.getFlowId()));
             boolean match = false;
             if (CollUtil.isEmpty(processStarterList)) {
                 match = true;
@@ -228,9 +234,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
 
         RootNode rootNode = (RootNode) node;
-        Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode,formItemVOS);
+        Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode, formItemVOS);
 
-        if(dynamic) {
+        if (dynamic) {
             ParamDataDto paramDataDto = new ParamDataDto();
             paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
             paramDataDto.setParamKey(processInstanceId);
@@ -238,6 +244,20 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             paramDataDto.setTenantId(TenantUtil.get());
 
             paramDataService.saveParamData(paramDataDto);
+
+            //处理动态表单  修改的权限数据
+            String randomId = processInstanceParamDto.getRandomId();
+            StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
+            Map<Object, Object> entries = stringRedisTemplate.opsForHash().entries(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
+                    randomId));
+            if (CollUtil.isNotEmpty(entries)) {
+                for (Map.Entry<Object, Object> entry : entries.entrySet()) {
+                    stringRedisTemplate.opsForHash().put(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY, processInstanceId),
+                            entry.getKey(), entry.getValue());
+                }
+            }
+            //删除临时数据
+            stringRedisTemplate.delete(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY, randomId));
         }
 
         return R.success(processInstanceId);
@@ -336,19 +356,20 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     @Override
     public R processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
-
+        //删除临时数据--动态表单的权限数据
+        stringRedisTemplate.delete(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
+                processInstanceParamDto.getProcessInstanceId()));
         processInstanceRecordService.updateChain()
                 .set(ProcessInstanceRecord::getEndTime, new Date())
-                .set( ProcessInstanceRecord::getStatus,
-                        ProcessInstanceRecordStatusEnum.YJS.getValue(),!processInstanceParamDto.getCancel())
-                .set( ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.YCX.getValue(),processInstanceParamDto.getCancel())
-                .set( ProcessInstanceRecord::getResult, ApproveResultEnum.CANCEL.getValue(),processInstanceParamDto.getCancel())
-                .set(  ProcessInstanceRecord::getResult, processInstanceParamDto.getResult(),!processInstanceParamDto.getCancel())
+                .set(ProcessInstanceRecord::getStatus,
+                        ProcessInstanceRecordStatusEnum.YJS.getValue(), !processInstanceParamDto.getCancel())
+                .set(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.YCX.getValue(), processInstanceParamDto.getCancel())
+                .set(ProcessInstanceRecord::getResult, ApproveResultEnum.CANCEL.getValue(), processInstanceParamDto.getCancel())
+                .set(ProcessInstanceRecord::getResult, processInstanceParamDto.getResult(), !processInstanceParamDto.getCancel())
                 .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceRecord::getTenantId, processInstanceParamDto.getTenantId())
                 .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getValue())
                 .update();
-
 
 
         // 流程结束 修改状态
@@ -371,7 +392,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //给发起人发送消息
         //给发起人发送消息
-        if(StrUtil.isBlank(processInstanceRecord.getParentProcessInstanceId())) {
+        if (StrUtil.isBlank(processInstanceRecord.getParentProcessInstanceId())) {
             //不是子流程结束
             UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(),
                     processInstanceRecord.getTenantId());
@@ -409,7 +430,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     @Override
     public R variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create()   .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceVariableDto.getProcessInstanceId())
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceVariableDto.getProcessInstanceId())
                 .eq(ProcessInstanceRecord::getTenantId, processInstanceVariableDto.getTenantId()));
         if (processInstanceRecord == null) {
             return R.success();
@@ -517,7 +538,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         List<ProcessInstanceRecord> records = pageFlex.getRecords();
         if (CollUtil.isEmpty(records)) {
-            return R.success(new PageResultDto<>(pageFlex.getTotalRow(),records));
+            return R.success(new PageResultDto<>(pageFlex.getTotalRow(), records));
         }
 
 
@@ -539,7 +560,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
 
 
-        return R.success(new PageResultDto<>(pageFlex.getTotalRow(),processInstanceRecordVOList));
+        return R.success(new PageResultDto<>(pageFlex.getTotalRow(), processInstanceRecordVOList));
     }
 
     /**
@@ -552,7 +573,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     public R queryDetailByProcessInstanceId(String processInstanceId) {
 
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create()  .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
 
         Process process = processService.getByFlowId(processInstanceRecord.getFlowId());
@@ -624,7 +645,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R showImg(String procInsId) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create()  .eq(ProcessInstanceRecord::getProcessInstanceId, procInsId)
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, procInsId)
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
         if (processInstanceRecord == null) {
             return R.fail("流程不存在");
@@ -641,7 +662,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         imageVO.setNode(node);
 
         //获取所有执行的节点
-        List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.list(QueryWrapper.create()    .eq(ProcessInstanceNodeRecord::getProcessInstanceId, procInsId)
+        List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, procInsId)
                 .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
                 .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue(),
                         ProcessInstanceNodeRecordStatusEnum.YJS.getValue(),
@@ -721,13 +742,13 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         //查询变量参数
         Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService. getOne(QueryWrapper.create()  .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
 
 
         //审批记录
         List<ProcessInstanceOperRecord> processInstanceOperRecordList =
-                processInstanceOperRecordService.list(QueryWrapper.create()    .eq(ProcessInstanceOperRecord::getProcessInstanceId, processInstanceId)
+                processInstanceOperRecordService.list(QueryWrapper.create().eq(ProcessInstanceOperRecord::getProcessInstanceId, processInstanceId)
                         .eq(ProcessInstanceOperRecord::getTenantId, TenantUtil.get()));
 
         String operDesc = processInstanceOperRecordList.stream().map(ProcessInstanceOperRecord::getOperDesc).collect(Collectors.joining("\r\n\r\n\r\n"));
@@ -959,7 +980,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                     CoreHttpUtil.queryTaskAssignee(null, processInstanceId, null, null, false).getData();
             Set<String> userIdSet =
                     taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
-            if(CollUtil.isNotEmpty(userIdSet)){
+            if (CollUtil.isNotEmpty(userIdSet)) {
                 List<String> userNameList = new ArrayList<>();
 
                 Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
@@ -997,7 +1018,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         {
             //查询流程信息
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create()  .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                     .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
             if (processInstanceRecord.getStatus() != ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
                 return R.fail("流程已结束，不允许撤销");
@@ -1035,7 +1056,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     }
 
     private List<String> getAllStopProcessInstanceIdList(String processInstanceId) {
-        List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create()  .eq(ProcessInstanceRecord::getParentProcessInstanceId, processInstanceId));
+        List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create().eq(ProcessInstanceRecord::getParentProcessInstanceId, processInstanceId));
 
         List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
 
@@ -1066,12 +1087,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         String loginIdAsString = UserUtil.getCurrentUserId();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString, null);
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create()     .eq(ProcessInstanceRecord::getProcessInstanceId, taskParamDto.getProcessInstanceId())
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, taskParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
 
         for (TaskDto taskDto : taskDtoList) {
             String assign = taskDto.getAssign();
-            if(StrUtil.isBlank(assign)){
+            if (StrUtil.isBlank(assign)) {
                 continue;
             }
             if (StrUtil.equals(assign, loginIdAsString)) {
@@ -1120,7 +1141,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         Set<String> userIdSet = taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank
         ).collect(Collectors.toSet());
-        if(CollUtil.isNotEmpty(userIdSet)) {
+        if (CollUtil.isNotEmpty(userIdSet)) {
             Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
             for (TaskDto taskDto : taskDtoList) {
                 UserDto userDto = userDtoMap.get(taskDto.getAssign());
@@ -1141,7 +1162,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     public R<List<FormItemVO>> queryFormValue(String processInstanceId) {
 
         ProcessInstanceRecord processInstanceRecord =
-                processInstanceRecordService.getOne(QueryWrapper.create() .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId));
+                processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId));
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId);
         String formItems = process.getFormItems();

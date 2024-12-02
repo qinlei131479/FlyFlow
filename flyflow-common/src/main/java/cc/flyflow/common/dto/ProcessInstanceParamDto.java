@@ -28,6 +28,10 @@ public class ProcessInstanceParamDto {
     @Schema(description = "流程主id")
     private String uniqueId;
     /**
+     * 随机id
+     */
+    private String randomId;
+    /**
      * 业务key
      */
 

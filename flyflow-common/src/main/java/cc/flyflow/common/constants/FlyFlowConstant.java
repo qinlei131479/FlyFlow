@@ -111,6 +111,10 @@ public class FlyFlowConstant {
          * 系统版本号 redis key
          */
         public static final String VERSION_REDIS_KEY = "version_key";
+        /**
+         * 动态表单修改了表单的权限
+         */
+        public static final String DYNAMIC_CHANGE_PERM_KEY = "dynamic_change_perm_key_{}";
 
         //flowuniqueid的redis key
 //        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id_{}";
