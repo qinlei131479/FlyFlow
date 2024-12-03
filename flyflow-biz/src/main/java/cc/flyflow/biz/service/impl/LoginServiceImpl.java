@@ -4,8 +4,10 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.ILoginService;
+import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.utils.ApiLogUtil;
 import cc.flyflow.biz.utils.DdHttpUtil;
+import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.biz.vo.auth.LoginToken;
 import cc.flyflow.common.constants.FlyFlowConstant;
@@ -19,7 +21,7 @@ import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
@@ -31,7 +33,10 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Component
 @Slf4j
@@ -46,6 +51,12 @@ public class LoginServiceImpl implements ILoginService {
 
     @Resource
     private ILocalUserService localUserService;
+
+    @Resource
+    private RolePermissionConfigVO rolePermissionConfigVO;
+
+    @Resource
+    private IMenuService menuService;
 
     /**
      * 登录
@@ -124,14 +135,41 @@ public class LoginServiceImpl implements ILoginService {
     }
 
     private LoginToken getLoginTokenInfo(SaTokenInfo saTokenInfo){
+
+        Set<String> roleKeySet = null;
+        if (rolePermissionConfigVO.getAllPermission()) {
+//            List<RoleDto> roleDtos = ApiStrategyFactory.getStrategy().loadAllRole();
+            roleKeySet = CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE);
+        } else {
+            List<String> strings =
+                    ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(Convert.toStr(saTokenInfo.getLoginId()));
+            roleKeySet = CollUtil.newHashSet(strings);
+        }
+        LoginToken loginToken = new LoginToken();
+
+
+
+        loginToken.setRoles(roleKeySet);
+        if (CollUtil.isNotEmpty(roleKeySet)) {
+            Set<String> data = menuService.listRolePerms(roleKeySet).getData();
+            List<String> disablePermission = rolePermissionConfigVO.getDisablePermission();
+            if(CollUtil.isNotEmpty(disablePermission)){
+                data.removeAll(disablePermission);
+            }
+            loginToken.setPermissions(data);
+
+        } else {
+            loginToken.setPermissions(new HashSet<>());
+        }
+
         Object loginId = saTokenInfo.getLoginId();
         //获取用户信息
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(Convert.toStr(loginId), null);
-        LoginToken loginToken = BeanUtil.toBean(saTokenInfo, LoginToken.class);
-        loginToken.setAvatarUrl(userDto.getAvatarUrl());
-        loginToken.setName(userDto.getName());
-        loginToken.setPhone(userDto.getPhone());
+        loginToken.setAvatar(userDto.getAvatarUrl());
+        loginToken.setNickname(userDto.getName());
+        loginToken.setUsername(userDto.getPhone());
         loginToken.setTenantId(userDto.getTenantId());
+        loginToken.setAccessToken(saTokenInfo.getTokenValue());
         return loginToken;
     }
 

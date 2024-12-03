@@ -1,7 +1,8 @@
 package cc.flyflow.biz.vo.auth;
 
-import cn.dev33.satoken.stp.SaTokenInfo;
 import lombok.Data;
+
+import java.util.Set;
 
 /**
  * @author zhj
@@ -10,19 +11,22 @@ import lombok.Data;
  * @date 2024/10/18 11:25
  */
 @Data
-public class LoginToken extends SaTokenInfo {
+public class LoginToken {
     /**
      * 头像地址
      */
-    private String avatarUrl;
+    private String avatar;
     /**
      * 用户姓名
      */
-    private String name;
+    private String nickname;
+    private String username;
+    private Set<String> roles;
+    private Set<String> permissions;
     /**
-     * 手机号
+     * 登录token
      */
-    private String phone;
+    private String accessToken;
     /**
      * 租户id
      */
