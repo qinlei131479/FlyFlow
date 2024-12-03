@@ -43,6 +43,7 @@ import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +57,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 
 @Service
 @Slf4j
@@ -435,7 +438,9 @@ public class FormServiceImpl implements IFormService {
         String processInstanceId = queryFormListParamVo.getProcessInstanceId();
         String taskId = queryFormListParamVo.getTaskId();
         String ccId = queryFormListParamVo.getCcId();
+        String randomId = queryFormListParamVo.getRandomId();
         String userId = UserUtil.getCurrentUserId();
+        String nodeId = queryFormListParamVo.getNodeId();
 
         if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
@@ -473,8 +478,28 @@ public class FormServiceImpl implements IFormService {
 
         log.info("动态表单当前变化的值的顺序索引：{}", JsonUtil.toJSONString(diffFormValueIndex));
 
+
+        //当前节点配置的默认权限
+        Map<String, String> formPerms =null;
+        {
+
+
+                Node node =
+                        paramDataService.getNode(flowId,
+                                StrUtil.blankToDefault(nodeId,FlyFlowConstant.VariableKey.START_NODE)).getData();
+                if (node instanceof RootNode) {
+                    RootNode rootNode = (RootNode) node;
+                    formPerms = rootNode.getFormPerms();
+                }
+
+                if (node instanceof SuperUserNode) {
+                    SuperUserNode rootNode = (SuperUserNode) node;
+                    formPerms = rootNode.getFormPerms();
+                }
+
+        }
         handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
-                taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex());
+                taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex(), randomId,formPerms);
 
 
         //找出所有的小于等于变化的表单id的表单列表
@@ -502,9 +527,6 @@ public class FormServiceImpl implements IFormService {
             Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
             paramMap.put(formItemVO.getId(),formMapValue);
         }
-//        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, queryFormListParamVo.getRandomId());
-//
-//        stringRedisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
 
 
         log.info("动态表单渲染后的数据:{}",JsonUtil.toJSONString(formItemVOList));
@@ -524,12 +546,13 @@ public class FormServiceImpl implements IFormService {
      * @param formItemVOList
      * @param flowId
      * @param processInstanceId
+     * @param randomId
      */
     private void handleDynamicForm(String process, Map<String, Object> paramMap,
                                    List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                    String taskId,
-                                   int afterFormIndex, Integer layoutFormIndex
-    ) {
+                                   int afterFormIndex, Integer layoutFormIndex,
+                                   String randomId,Map<String, String> formPerms) {
 
         Node node = JsonUtil.parseObject(process, Node.class);
 
@@ -543,7 +566,8 @@ public class FormServiceImpl implements IFormService {
             //查看本地是否配置了
             for (FormItemVO formItemVO : formItemVOList) {
 
-                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex);
+                FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap, afterFormIndex,
+                        layoutFormIndex, randomId,formPerms);
 
             }
 
@@ -779,9 +803,29 @@ public class FormServiceImpl implements IFormService {
                     TenantUtil.get());
 
             if(rs.isOk()) {
+
+                //找出受影响的动态表单上级id集合
+                Map<String,List<String>> relatedFormIdList = new HashMap<>();
+
                 List<FormItemVO> formItemVOList = JsonUtil.parseArray(rs.getData(), FormItemVO.class);
                 for (FormItemVO formItemVO : formItemVOList) {
-                    FormStrategyFactory.getStrategy(formItemVO.getType()).putDataFormToMap(formItemVO, dataFormMap);
+                    FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+                    strategy.putDataFormToMap(formItemVO, dataFormMap);
+                    strategy.handleDynamicParentFormId(formItemVO,relatedFormIdList);
+                }
+                //只有受影响的才会被修改权限
+
+                StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
+                Map<Object, Object> entries = stringRedisTemplate.opsForHash().entries(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
+                        processInstanceId));
+                for (Map.Entry<String, FormItemVO> entry : dataFormMap.entrySet()) {
+                    String formId = entry.getKey();
+                    if(relatedFormIdList.containsKey(formId)) {
+                        Object o = entries.get(formId);
+                        if(o!=null) {
+                            formPerms.put(formId, Convert.toStr(o));
+                        }
+                    }
                 }
             }
         }
@@ -809,6 +853,7 @@ public class FormServiceImpl implements IFormService {
                 props.setMinLength(p.getMinLength());
                 //是否必填
                 formItemVO.setRequired(f.getRequired());
+                formItemVO.setPerm(f.getPerm());
                 //字典id  远程url
                 props.setDictType(p.getDictType());
                 HttpSetting remoteConfig = props.getRemoteConfig();
