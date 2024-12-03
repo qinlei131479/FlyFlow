@@ -33,7 +33,6 @@ import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanPath;
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
@@ -832,11 +831,6 @@ public class FormServiceImpl implements IFormService {
         }
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
-            //已经提交的流程实例下的表单
-            FormItemVO f = dataFormMap.get(formItemVO.getId());
-            if (f != null) {
-                BeanUtil.copyProperties(f, formItemVO);
-            }
 
             //处理表单权限
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
@@ -846,26 +840,27 @@ public class FormServiceImpl implements IFormService {
                             null
             );
             //已经提交的流程实例下的表单
+            FormItemVO f = dataFormMap.get(formItemVO.getId());
             if (f != null) {
 
-//                FormItemVO.Props p = f.getProps();
-//                //要处理大小值
-//                FormItemVO.Props props = formItemVO.getProps();
-//                props.setMax(p.getMax());
-//                props.setMin(p.getMin());
-//                //最大长度最小长度
-//                props.setMaxLength(p.getMaxLength());
-//                props.setMinLength(p.getMinLength());
-//                //是否必填
-//                formItemVO.setRequired(f.getRequired());
-//                formItemVO.setPerm(f.getPerm());
-//                //字典id  远程url
-//                props.setDictType(p.getDictType());
-//                HttpSetting remoteConfig = props.getRemoteConfig();
-//                HttpSetting re = p.getRemoteConfig();
-//                if (remoteConfig != null&&re!=null) {
-//                    remoteConfig.setUrl(re.getUrl());
-//                }
+                FormItemVO.Props p = f.getProps();
+                //要处理大小值
+                FormItemVO.Props props = formItemVO.getProps();
+                props.setMax(p.getMax());
+                props.setMin(p.getMin());
+                //最大长度最小长度
+                props.setMaxLength(p.getMaxLength());
+                props.setMinLength(p.getMinLength());
+                //是否必填
+                formItemVO.setRequired(f.getRequired());
+                formItemVO.setPerm(f.getPerm());
+                //字典id  远程url
+                props.setDictType(p.getDictType());
+                HttpSetting remoteConfig = props.getRemoteConfig();
+                HttpSetting re = p.getRemoteConfig();
+                if (remoteConfig != null&&re!=null) {
+                    remoteConfig.setUrl(re.getUrl());
+                }
 
             }
 
