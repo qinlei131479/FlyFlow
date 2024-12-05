@@ -1,6 +1,7 @@
 package cc.flyflow.core.cmd;
 
 
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.Process;
@@ -26,7 +27,7 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
 
     private String gatewayId;
 
-    public InjectRevokeGatewayCmd(String processInstanceId, DynamicUserTaskBuilder dynamicUserTaskBuilder,String targetNodeId,String gatewayId) {
+    public InjectRevokeGatewayCmd(String processInstanceId, DynamicUserTaskBuilder dynamicUserTaskBuilder, String targetNodeId, String gatewayId) {
         super(processInstanceId, dynamicUserTaskBuilder);
 
 
@@ -42,7 +43,7 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
                                      ProcessDefinitionEntity originalProcessDefinitionEntity, DeploymentEntity newDeploymentEntity) {
 
 
-        log.info("创建临时节点撤回合并网关：{}",gatewayId);
+        log.info("创建临时节点撤回合并网关：{}", gatewayId);
 
         //合并网关
         InclusiveGateway gateway = new InclusiveGateway();
@@ -58,6 +59,8 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
         newFlow.setSourceRef(gatewayId);
         newFlow.setTargetRef(targetNodeId);
         newFlow.setTargetFlowElement(userTask);
+        newFlow.setId((StrUtil.format("id_{}", IdUtil.fastSimpleUUID())));
+
         process.addFlowElement(newFlow);
 
 
@@ -68,6 +71,7 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
 
     /**
      * https://blog.csdn.net/zhuzhoulin/article/details/105516564
+     *
      * @param commandContext
      * @param processDefinitionEntity
      * @param processInstance
@@ -75,14 +79,14 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
      */
     @Override
     protected void updateExecutions(CommandContext commandContext, ProcessDefinitionEntity processDefinitionEntity, ExecutionEntity processInstance, List<ExecutionEntity> childExecutions) {
-       // ExecutionEntityManager executionEntityManager = CommandContextUtil.getExecutionEntityManager(commandContext);
-       // ExecutionEntity execution = executionEntityManager.createChildExecution(processInstance);
+        // ExecutionEntityManager executionEntityManager = CommandContextUtil.getExecutionEntityManager(commandContext);
+        // ExecutionEntity execution = executionEntityManager.createChildExecution(processInstance);
 
-       // BpmnModel bpmnModel = ProcessDefinitionUtil.getBpmnModel(processDefinitionEntity.getId());
-      //  InclusiveGateway flowElement = (InclusiveGateway) bpmnModel.getProcessById(processDefinitionEntity.getKey()).getFlowElement(gatewayId);
+        // BpmnModel bpmnModel = ProcessDefinitionUtil.getBpmnModel(processDefinitionEntity.getId());
+        //  InclusiveGateway flowElement = (InclusiveGateway) bpmnModel.getProcessById(processDefinitionEntity.getKey()).getFlowElement(gatewayId);
         //execution.setCurrentFlowElement(flowElement);
 
-     //   Context.getAgenda().planContinueProcessOperation(execution);
+        //   Context.getAgenda().planContinueProcessOperation(execution);
     }
 
 }
