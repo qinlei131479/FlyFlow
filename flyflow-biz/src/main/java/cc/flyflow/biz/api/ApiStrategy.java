@@ -6,7 +6,7 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.mapper.DeptMapper;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.ICombinationGroupService;
-import cc.flyflow.biz.service.IMenuService;
+import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.biz.utils.UserUtil;
@@ -127,8 +127,8 @@ public interface ApiStrategy {
         if (CollUtil.isEmpty(roleIdList)) {
             return new ArrayList<>();
         }
-        IMenuService menuService = SpringUtil.getBean(IMenuService.class);
-        Set<String> data = menuService.listRolePerms(CollUtil.newHashSet(roleIdList)).getData();
+        IRoleMenuService roleMenuService = SpringUtil.getBean(IRoleMenuService.class);
+        Set<String> data = roleMenuService.listRolePerms(CollUtil.newHashSet(roleIdList)).getData();
         return CollUtil.newArrayList(data);
     }
 

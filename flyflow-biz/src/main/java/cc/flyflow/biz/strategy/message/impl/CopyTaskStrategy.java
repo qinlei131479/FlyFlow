@@ -30,7 +30,7 @@ public class CopyTaskStrategy implements MessageStrategy, InitializingBean {
      */
     @Override
     public String buildTitle(ProcessInstanceRecord processInstanceRecord, UserDto receiverUser, UserDto startUser, String remark) {
-        String format = StrUtil.format("[{}]提交的“{}”抄送给您", startUser.getName(), processInstanceRecord.getName());
+        String format = StrUtil.format("{} 提交的 “{}” 抄送给您", startUser.getName(), processInstanceRecord.getName());
 
 
         return format;
@@ -47,7 +47,7 @@ public class CopyTaskStrategy implements MessageStrategy, InitializingBean {
      */
     @Override
     public String buildContent(ProcessInstanceRecord processInstanceRecord, UserDto receiverUser, UserDto startUser, String remark) {
-        String format = StrUtil.format("[{}]提交的任务[{}]抄送给您，请及时查看", startUser.getName(),
+        String format = StrUtil.format("{} 提交的任务 “{}” 抄送给您，请及时查看", startUser.getName(),
                 processInstanceRecord.getName());
 
         return format;

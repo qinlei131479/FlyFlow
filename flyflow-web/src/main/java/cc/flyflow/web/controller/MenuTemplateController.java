@@ -58,4 +58,14 @@ public class MenuTemplateController {
     public R delete(@RequestBody MenuVO menuVO){
         return menuService.delete(menuVO);
     }
+
+    /**
+     * 路由列表
+     *
+     * @return
+     */
+    @GetMapping("routes")
+    public R routes() {
+        return menuService.routes();
+    }
 }

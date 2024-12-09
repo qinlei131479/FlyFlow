@@ -88,7 +88,7 @@ public class CombinationGroupController {
 
 
 
-    @SaCheckPermission({"flowmain:stop"})
+    @SaCheckPermission({"flowmain:delete"})
     @Parameter(name = "uniqueId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "删除主流程", description = "删除主流程")
     @DeleteMapping("deleteProcessMain/{uniqueId}")

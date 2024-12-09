@@ -94,6 +94,22 @@ public class RoleController {
       return roleMenuService.updateRoleMenus(roleId,menuIds);
 
     }
+
+    /**
+     * 修改租户的权限
+     * @param tenantId
+     * @param menuIds
+     * @return
+     */
+    @SaCheckPermission({"sys:tenant:perm"})
+    @PutMapping("/tenant/{tenantId}/menus")
+    public R updateTenantMenus(
+            @PathVariable String tenantId,
+            @RequestBody List<String> menuIds
+    ) {
+      return roleMenuService.updateTenantMenus(tenantId,menuIds);
+
+    }
     /**
      * 获取角色详细信息
      * @param user

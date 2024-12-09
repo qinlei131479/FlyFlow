@@ -1,0 +1,60 @@
+spring:
+  data:
+    redis:
+      host: host.docker.internal
+      port: 6379
+      database: 5
+      password:
+  datasource:
+    url: jdbc:mysql://host.docker.internal:3306/flyflow_pro3_ui?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+
+
+logging:
+  config: classpath:logback-pro3-ui.xml
+
+##允许端口
+server:
+  port: 46880
+
+file:
+  dir: /home/flyflow/static
+  showUrl: https://pro3.flyflow.cc/api/file/show
+
+
+sa-token:
+  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
+  is-concurrent: true
+
+
+
+##流程的数据api开关
+api:
+  ori: local
+
+
+
+
+## 是否每个用户都是所有的权限
+role:
+  allPermission: false
+  #  被禁用的权限
+  disablePermission:
+    - sys:user:delete
+    - sys:user:reset_pwd
+    - sys:role:delete
+    - sys:menu:delete
+    - sys:menu:edit
+##企微消息配置
+qw:
+  config:
+    agent-id: 1000002
+    app-secret: rP06fektO4Md-jpsb_KtKXk1G3nd3g4SLdlbZnGmLNw
+    app-corp-id: ww0b4383a00317ed38
+dd:
+  config:
+    app-secret: DNnvjUmkfyKQazJPXNmFiVgD33naFIHeZVkY9UY16tjYq0mTMCXrMuXZKA7_ar9b
+    app-key: dingysysmu1zutr1sziv
+    agent-id: 2938153255

@@ -2,7 +2,7 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.local.service.ILocalUserService;
-import cc.flyflow.biz.service.IMenuService;
+import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.service.IUserBizService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.RolePermissionConfigVO;
@@ -37,7 +37,7 @@ public class UserBizServiceImpl implements IUserBizService {
 
 
     @Resource
-    private IMenuService menuService;
+    private IRoleMenuService roleMenuService;
 
 
     @Resource
@@ -99,7 +99,7 @@ public class UserBizServiceImpl implements IUserBizService {
 
         userDtoExtension.setRoles(roleKeySet);
         if (CollUtil.isNotEmpty(roleKeySet)) {
-            Set<String> data = menuService.listRolePerms(roleKeySet).getData();
+            Set<String> data = roleMenuService.listRolePerms(roleKeySet).getData();
             List<String> disablePermission = rolePermissionConfigVO.getDisablePermission();
             if(CollUtil.isNotEmpty(disablePermission)){
                 data.removeAll(disablePermission);

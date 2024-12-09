@@ -439,25 +439,7 @@ public class RemoteController {
         return remoteService.getParamValue(flowId, nodeId);
     }
 
-    /**
-     * 同步菜单到指定租户
-     *
-     * @return
-     */
-    @PostMapping("syncMenuToTenant")
-    public R syncMenuToTenant() {
-        return tenantBizService.syncMenuToTenant();
-    }
 
-    /**
-     * 删除指定租户的菜单
-     *
-     * @return
-     */
-    @PostMapping("delTenantMenu")
-    public R delTenantMenu() {
-        return tenantBizService.delMenu();
-    }
     /**
      * 自动登录
      * @param autoLoginDto

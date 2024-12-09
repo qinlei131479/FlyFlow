@@ -4,12 +4,13 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.ILoginService;
-import cc.flyflow.biz.service.IMenuService;
+import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.ApiLogUtil;
 import cc.flyflow.biz.utils.DdHttpUtil;
 import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.biz.vo.auth.LoginToken;
+import cc.flyflow.biz.vo.auth.LoginTokenV1;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.LoginPlatEnum;
 import cc.flyflow.common.constants.StatusEnum;
@@ -21,6 +22,7 @@ import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
@@ -51,12 +53,12 @@ public class LoginServiceImpl implements ILoginService {
 
     @Resource
     private ILocalUserService localUserService;
-
     @Resource
     private RolePermissionConfigVO rolePermissionConfigVO;
 
+
     @Resource
-    private IMenuService menuService;
+    private IRoleMenuService roleMenuService;
 
     /**
      * 登录
@@ -138,23 +140,21 @@ public class LoginServiceImpl implements ILoginService {
 
         Set<String> roleKeySet = null;
         if (rolePermissionConfigVO.getAllPermission()) {
-//            List<RoleDto> roleDtos = ApiStrategyFactory.getStrategy().loadAllRole();
             roleKeySet = CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE);
         } else {
             List<String> strings =
                     ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(Convert.toStr(saTokenInfo.getLoginId()));
             roleKeySet = CollUtil.newHashSet(strings);
         }
-        LoginToken loginToken = new LoginToken();
-
+        LoginTokenV1 loginToken = BeanUtil.toBean(saTokenInfo, LoginTokenV1.class);
 
 
         loginToken.setRoles(roleKeySet);
         if (CollUtil.isNotEmpty(roleKeySet)) {
-            Set<String> data = menuService.listRolePerms(roleKeySet).getData();
+            Set<String> data = roleMenuService.listRolePerms(roleKeySet).getData();
             List<String> disablePermission = rolePermissionConfigVO.getDisablePermission();
             if(CollUtil.isNotEmpty(disablePermission)){
-                data.removeAll(disablePermission);
+                disablePermission.forEach(data::remove);
             }
             loginToken.setPermissions(data);
 
@@ -163,15 +163,27 @@ public class LoginServiceImpl implements ILoginService {
         }
 
         Object loginId = saTokenInfo.getLoginId();
+
+
+
+
         //获取用户信息
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(Convert.toStr(loginId), null);
+        loginToken.setAvatarUrl(userDto.getAvatarUrl());
         loginToken.setAvatar(userDto.getAvatarUrl());
+
+        loginToken.setName(userDto.getName());
         loginToken.setNickname(userDto.getName());
+
+        loginToken.setPhone(userDto.getPhone());
         loginToken.setUsername(userDto.getPhone());
-        loginToken.setTenantId(userDto.getTenantId());
+        loginToken.setUserId(userDto.getId());
         loginToken.setAccessToken(saTokenInfo.getTokenValue());
+
+        loginToken.setTenantId(userDto.getTenantId());
         return loginToken;
     }
+
 
     /**
      * token登录

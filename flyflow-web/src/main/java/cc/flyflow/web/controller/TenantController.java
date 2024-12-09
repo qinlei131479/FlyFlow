@@ -8,12 +8,10 @@ import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * 租户管理控制器
@@ -42,15 +40,7 @@ public class TenantController {
         return tenantBizService.queryList(pageQueryDto);
     }
 
-    /**
-     * 同步所有的最新菜单到租户
-     * @return
-     */
-    @SaCheckPermission({"sys:tenant:syncmenu"})
-    @PostMapping("syncMenuToAllTenant")
-    public R syncMenuToAllTenant() {
-        return tenantBizService.syncMenuToAllTenant();
-    }
+
 
     /**
      * 创建租户
@@ -73,5 +63,13 @@ public class TenantController {
     public R edit(@RequestBody TenantDto tenantDto) {
         return tenantService.edit(tenantDto);
     }
-
+    /**
+     * 获取租户的菜单ID集合
+     *
+     * @return 菜单ID集合(包括按钮权限ID)
+     */
+    @GetMapping("getTenantMenuIds")
+    public R<List<String>> getTenantMenuIds(String tenantId){
+        return tenantService.getTenantMenuIds(tenantId);
+    }
 }

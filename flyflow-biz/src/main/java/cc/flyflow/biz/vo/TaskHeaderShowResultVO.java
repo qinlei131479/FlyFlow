@@ -60,6 +60,10 @@ public class TaskHeaderShowResultVO {
     @Schema(description = "列出结果 {@link  ApproveResultEnum}")
     private Integer processInstanceResult;
     /**
+     * 流程状态
+     */
+    private Integer processInstanceStatus;
+    /**
      * 流程业务key
      */
 
@@ -71,6 +75,9 @@ public class TaskHeaderShowResultVO {
 
     @Schema(description = "流程业务编码")
     private String processInstanceBizCode;
-
+    /**
+     * 发起人部门 从根部门到直接部门依次显示
+     */
+    private String startUserDeptNameShow;
 
 }

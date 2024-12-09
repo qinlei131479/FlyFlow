@@ -37,6 +37,17 @@ public class MessageController {
     public R queryUnreadNum(String lastId) {
         return messageService.queryUnreadNum(lastId);
     }
+    /**
+     * 获取未读数据
+     */
+
+    @Operation(summary = "获取未读数据", description = "获取未读数据")
+    @NotWriteLogAnno(printResultLog = false,exclude = true)
+    @SneakyThrows
+    @GetMapping("/unreadData")
+    public R queryUnreadData(String lastId) {
+        return messageService.queryUnreadData(lastId);
+    }
 
     /**
      * 查询列表

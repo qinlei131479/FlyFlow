@@ -42,5 +42,11 @@ public interface ILocalTenantService extends IService<Tenant> {
      * @return
      */
     R<List<String>> queryAllTenantIdList();
+    /**
+     * 获取租户的菜单ID集合
+     *
+     * @return 菜单ID集合(包括按钮权限ID)
+     */
+    R<List<String>> getTenantMenuIds(String tenantId);
 
 }

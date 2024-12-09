@@ -21,7 +21,7 @@ public class CaptchaConfig {
     /**
      * 验证码类型
      */
-    private CaptchaTypeEnum type = CaptchaTypeEnum.ARITHMETIC;
+    private CaptchaTypeEnum type = CaptchaTypeEnum.GIF;
 
 
     /**

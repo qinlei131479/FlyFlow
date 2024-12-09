@@ -21,13 +21,7 @@ public interface IMenuTemplateService extends IService<MenuTemplate> {
      */
     R treeAll(String keywords,Integer status);
 
-    /**
-     * 复制新租户的菜单
-     * @param roleId
-     * @param tenantId
-     * @return
-     */
-    R copyNewTenantMenu(String roleId,String tenantId);
+
     /**
      * 创建菜单
      * @param menuVO
@@ -49,5 +43,10 @@ public interface IMenuTemplateService extends IService<MenuTemplate> {
      */
     R delete(MenuVO menuVO);
 
+    /**
+     * 路由列表
+     * @return
+     */
+    R routes();
 
 }

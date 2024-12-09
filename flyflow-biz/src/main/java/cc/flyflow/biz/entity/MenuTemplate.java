@@ -32,10 +32,15 @@ public class MenuTemplate extends BaseEntity {
     @Column("unique_id_col")
     private String uniqueId;
     /**
-     * 菜单名称
+     * 菜单唯一标识
      */
     @Column("name_col")
     private String name;
+    /**
+     * 菜单名称
+     */
+    @Column("title_col")
+    private String title;
 
     /**
      * 菜单类型(1:菜单；2:目录；3:外链；4:按钮)
@@ -90,5 +95,9 @@ public class MenuTemplate extends BaseEntity {
      */
     @Column("redirect_col")
     private String redirect;
-
+    /**
+     * 角色id
+     */
+    @Column(value = "role_id_col",ignore = true)
+    private String roleId;
 }

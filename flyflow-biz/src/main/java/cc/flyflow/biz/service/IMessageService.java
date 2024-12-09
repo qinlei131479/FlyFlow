@@ -24,6 +24,13 @@ public interface IMessageService extends IService<Message> {
     R queryUnreadNum(String lastId);
 
     /**
+     * 查询未读数据 并返回消息数据
+     * @param lastId
+     * @return
+     */
+    R queryUnreadData(String lastId);
+
+    /**
      * 保存消息
      *
      * @param messageDto

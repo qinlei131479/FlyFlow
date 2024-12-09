@@ -1,7 +1,7 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.service.IMenuService;
+import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cn.dev33.satoken.stp.StpInterface;
@@ -23,7 +23,7 @@ import java.util.Set;
 public class StpInterfaceImpl implements StpInterface {
 
     @Resource
-    private IMenuService menuService;
+    private IRoleMenuService roleMenuService;
 
 
     @Resource
@@ -39,7 +39,7 @@ public class StpInterfaceImpl implements StpInterface {
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
         if(rolePermissionConfigVO.getAllPermission()){
-            Set<String> data = menuService.listRolePerms(CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE)).getData();
+            Set<String> data = roleMenuService.listRolePerms(CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE)).getData();
             return CollUtil.newArrayList(data);
         }
         List<String> list = ApiStrategyFactory.getStrategy().loadPermissionIdListByUserId(Convert.toStr(loginId));

@@ -21,9 +21,13 @@ public class RouteBO {
     private String parentId;
 
     /**
-     * 菜单名称
+     * 菜单唯一标识
      */
     private String name;
+    /**
+     * 菜单名称
+     */
+    private String title;
 
     /**
      * 菜单类型(1-菜单；2-目录；3-外链；4-按钮权限)

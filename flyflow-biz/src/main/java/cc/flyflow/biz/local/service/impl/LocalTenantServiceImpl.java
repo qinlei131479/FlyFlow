@@ -34,6 +34,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.biz.entity.table.MenuTemplateTableDef.MENU_TEMPLATE;
+import static cc.flyflow.biz.entity.table.RoleMenuTableDef.ROLE_MENU;
+
 /**
  * @author Huijun Zhao
  * @description
@@ -143,14 +146,12 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
         tenant.setAdminId(String.valueOf(entity.getId()));
         tenant.setAdminName(tenantDto.getAdminName());
         try {
-
             TenantManager.ignoreTenantCondition();
             this.save(tenant);
         } finally {
             TenantManager.restoreTenantCondition();
         }
 
-        menuTemplateService.copyNewTenantMenu(roleDto.getId(), tenantId);
         return R.success();
 
     }
@@ -196,5 +197,32 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
             TenantManager.restoreTenantCondition();
 
         }
+    }
+
+    /**
+     * 获取租户的菜单ID集合
+     *
+     * @param tenantId 角色ID
+     * @return 菜单ID集合(包括按钮权限ID)
+     */
+    @Override
+    public R<List<String>> getTenantMenuIds(String tenantId) {
+
+        List<String> list;
+        try {
+            TenantManager.ignoreTenantCondition();
+
+            QueryWrapper queryWrapper = QueryWrapper.create()
+                    .select(MENU_TEMPLATE.ID).from(ROLE_MENU.as("rm")).innerJoin(MENU_TEMPLATE).as("m").on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
+                    .where(ROLE_MENU.TENANT_ID.eq(tenantId))
+                    ;
+            list = this.listAs(queryWrapper, String.class);
+        } finally {
+            TenantManager.restoreTenantCondition();
+
+        }
+
+
+        return R.success(list);
     }
 }

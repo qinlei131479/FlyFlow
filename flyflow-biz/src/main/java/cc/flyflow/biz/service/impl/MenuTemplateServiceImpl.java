@@ -1,24 +1,23 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.bo.RouteBO;
 import cc.flyflow.biz.constants.MenuTypeEnum;
-import cc.flyflow.biz.entity.Menu;
 import cc.flyflow.biz.entity.MenuTemplate;
 import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.biz.mapper.MenuTemplateMapper;
-import cc.flyflow.biz.service.IMenuService;
 import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.vo.MenuVO;
+import cc.flyflow.biz.vo.RouteVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.YesNoEnum;
+import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -28,8 +27,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.biz.entity.table.MenuTemplateTableDef.MENU_TEMPLATE;
+import static cc.flyflow.biz.entity.table.RoleMenuTableDef.ROLE_MENU;
 
 /**
  * @author Huijun Zhao
@@ -73,9 +77,10 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
         try {
             TenantManager.ignoreTenantCondition();
 
-            List<MenuTemplate> menus = this.list(QueryWrapper.create()  .like( MenuTemplate::getName, keywords,StrUtil.isNotBlank(keywords))
-                    .orderBy(MenuTemplate::getSort,true)
-                    .orderBy(MenuTemplate::getCreateTime,true)
+            List<MenuTemplate> menus = this.list(QueryWrapper.create().like(MenuTemplate::getTitle, keywords,
+                            StrUtil.isNotBlank(keywords))
+                    .orderBy(MenuTemplate::getSort, true)
+                    .orderBy(MenuTemplate::getCreateTime, true)
 
             );
 
@@ -119,103 +124,6 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                 }).collect(Collectors.toList());
     }
 
-    /**
-     * 复制新租户的菜单
-     *
-     * @param roleId
-     * @param tenantId
-     * @return
-     */
-    @Transactional
-    @Override
-    public R copyNewTenantMenu(String roleId, String tenantId) {
-
-        TenantUtil.put(tenantId);
-
-        try {
-
-
-            IMenuService menuService = SpringUtil.getBean(IMenuService.class);
-            //先删除
-
-
-            List<Menu> menuList = menuService.list();
-
-            List<MenuTemplate> list;
-            try {
-                TenantManager.ignoreTenantCondition();
-
-                list = this
-
-                        .list(QueryWrapper.create()   .eq(
-                                MenuTemplate::getTenant, YesNoEnum.YES.getValue(),!StrUtil.equals(tenantId,
-                                        FlyFlowConstant.Organization.DEFAULT_TENANT_ID)));
-            } finally {
-                TenantManager.restoreTenantCondition();
-
-            }
-
-            Map<String, String> menuIdMapping = new HashMap<>();
-            for (MenuTemplate menuTemplate : list) {
-
-                Menu menu =
-                        menuList.stream().filter(w -> menuTemplate.getUniqueId().equals(w.getUniqueId())).findFirst().orElse(null);
-                if (menu != null) {
-                    menuIdMapping.put(menuTemplate.getId(), menu.getId());
-
-                    continue;
-
-                }
-
-                long snowflakeNextId = IdUtil.getSnowflakeNextId();
-
-                menuIdMapping.put(menuTemplate.getId(), String.valueOf(snowflakeNextId));
-
-
-            }
-            for (MenuTemplate menuTemplate : list) {
-
-                Menu oriMenu = menuList.stream().filter(w -> menuTemplate.getUniqueId().equals(w.getUniqueId())).findFirst().orElse(null);
-                if (oriMenu != null) {
-                    //修改
-
-                    Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
-
-                    menu.setTenantId(tenantId);
-                    menu.setId(menuIdMapping.get(menuTemplate.getId()));
-                    if (!menu.getParentId().equals(FlyFlowConstant.Organization.MENU_ROOT_ID)) {
-                        menu.setParentId(menuIdMapping.get(menu.getParentId()));
-                    }
-                    menu.setId(oriMenu.getId());
-                    menuService.updateById(menu);
-                    continue;
-                }
-
-
-                Menu menu = BeanUtil.copyProperties(menuTemplate, Menu.class);
-                menu.setTenantId(tenantId);
-                menu.setId(menuIdMapping.get(menuTemplate.getId()));
-                if (!menu.getParentId().equals(FlyFlowConstant.Organization.MENU_ROOT_ID)) {
-                    menu.setParentId(menuIdMapping.get(menu.getParentId()));
-                }
-
-                menuService.save(menu);
-
-                RoleMenu entity = new RoleMenu();
-                entity.setRoleId(roleId);
-                entity.setMenuId(menu.getUniqueId());
-                entity.setTenantId(tenantId);
-
-
-                roleMenuService.save(entity);
-            }
-        } finally {
-            TenantUtil.clear();
-
-        }
-
-        return R.success();
-    }
 
 
     /**
@@ -377,5 +285,79 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
         } finally {
             TenantManager.restoreTenantCondition();
         }
+    }
+
+    /**
+     * 路由列表
+     *
+     * @return
+     */
+    @Override
+    public R routes() {
+        try {
+            TenantManager.ignoreTenantCondition();
+            QueryWrapper queryWrapper = QueryWrapper.create().select(MENU_TEMPLATE.ID, MENU_TEMPLATE.UNIQUE_ID, MENU_TEMPLATE.NAME, MENU_TEMPLATE.PARENT_ID, MENU_TEMPLATE.PATH, MENU_TEMPLATE.COMPONENT,
+                            MENU_TEMPLATE.ICON, MENU_TEMPLATE.VISIBLE, MENU_TEMPLATE.REDIRECT, MENU_TEMPLATE.TYPE,
+                            MENU_TEMPLATE.TITLE, ROLE_MENU.ROLE_ID)
+                    .from(MENU_TEMPLATE).innerJoin(ROLE_MENU).on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
+                    .where(MENU_TEMPLATE.TYPE.ne(MenuTypeEnum.BUTTON.getValue()))
+                    .eq(RoleMenu::getTenantId, TenantUtil.get())
+                    .orderBy(MENU_TEMPLATE.SORT, true);
+
+            List<MenuTemplate> list = this.list(queryWrapper);
+            List<RouteBO> tempMenuList = BeanUtil.copyToList(list, RouteBO.class);
+
+            List<String> collect = tempMenuList.stream().map(RouteBO::getId).distinct().toList();
+
+            List<RouteBO> menuList = new ArrayList<>();
+            for (String aLong : collect) {
+                List<RouteBO> collect1 = tempMenuList.stream().filter(w -> w.getId().equals(aLong)).toList();
+                RouteBO routeBO = collect1.get(0);
+                List<String> collect2 = collect1.stream().map(RouteBO::getRoleId).filter(StrUtil::isNotBlank
+                ).collect(Collectors.toList());
+                routeBO.setRoles(collect2);
+                menuList.add(routeBO);
+            }
+
+            List<RouteVO> routeVOS = recurRoutes(FlyFlowConstant.Organization.MENU_ROOT_ID, menuList);
+            return R.success(routeVOS);
+        } finally {
+            TenantManager.restoreTenantCondition();
+        }
+    }
+
+    /**
+     * 递归生成菜单路由层级列表
+     *
+     * @param parentId 父级ID
+     * @param menuList 菜单列表
+     * @return
+     */
+    private List<RouteVO> recurRoutes(String parentId, List<RouteBO> menuList) {
+        return CollectionUtil.emptyIfNull(menuList).stream()
+                .filter(menu -> menu.getParentId().equals(parentId))
+                .map(menu -> {
+                    RouteVO routeVO = new RouteVO();
+                    MenuTypeEnum menuTypeEnum = menu.getType();
+                    if (MenuTypeEnum.MENU.equals(menuTypeEnum)) {
+                        routeVO.setName(menu.getName()); //  根据name路由跳转 this.$router.push({name:xxx})
+                    }
+                    routeVO.setPath(menu.getPath()); // 根据path路由跳转 this.$router.push({path:xxx})
+                    routeVO.setRedirect(menu.getRedirect());
+                    routeVO.setComponent(menu.getComponent());
+
+                    RouteVO.Meta meta = new RouteVO.Meta();
+                    meta.setTitle(menu.getTitle());
+                    meta.setIcon(menu.getIcon());
+                    meta.setRoles(menu.getRoles());
+                    meta.setRank(menu.getSort());
+                    meta.setShowLink(!StatusEnum.DISABLE.getValue().equals(menu.getVisible()));
+                    meta.setKeepAlive(false);
+                    routeVO.setMeta(meta);
+
+                    List<RouteVO> children = recurRoutes(menu.getId(), menuList);
+                    routeVO.setChildren(children);
+                    return routeVO;
+                }).collect(Collectors.toList());
     }
 }

@@ -32,7 +32,8 @@ public class RouteVO {
 
         private String icon;
 
-        private Boolean hidden;
+        private Integer rank;
+        private Boolean showLink;
 
         private List<String> roles;
 

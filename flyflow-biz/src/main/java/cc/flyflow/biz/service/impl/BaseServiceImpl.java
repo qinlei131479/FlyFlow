@@ -460,9 +460,14 @@ public class BaseServiceImpl implements IBaseService {
         taskHeaderShowResultVO.setProcessName(processInstanceRecord.getName());
         taskHeaderShowResultVO.setStartTime(processInstanceRecord.getCreateTime());
         taskHeaderShowResultVO.setProcessInstanceResult(processInstanceRecord.getResult());
+        taskHeaderShowResultVO.setProcessInstanceStatus(processInstanceRecord.getStatus());
         taskHeaderShowResultVO.setProcessInstanceBizKey(processInstanceRecord.getProcessInstanceBizKey());
         taskHeaderShowResultVO.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
+        String mainDeptId = processInstanceRecord.getMainDeptId();
+
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(mainDeptId);
+        taskHeaderShowResultVO.setStartUserDeptNameShow(deptDtoList.stream().map(DeptDto::getName).collect(Collectors.joining(" / ")));
 
         return R.success(taskHeaderShowResultVO);
     }

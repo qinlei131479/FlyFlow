@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.R;
 import com.mybatisflex.core.service.IService;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * <p>
@@ -31,4 +32,21 @@ public interface IRoleMenuService extends IService<RoleMenu> {
      * @return
      */
     R updateRoleMenus(String roleId, List<String> menuIds);
+
+    /**
+     * 处理租户的菜单权限
+     * @param tenantId
+     * @param menuIds
+     * @return
+     */
+    R updateTenantMenus(String tenantId, List<String> menuIds);
+
+    /**
+     * 根据角色id集合查询权限集合
+     * @param roleKeySet
+     * @return
+     */
+    R<Set<String>> listRolePerms(Set<String> roleKeySet);
+
+
 }
