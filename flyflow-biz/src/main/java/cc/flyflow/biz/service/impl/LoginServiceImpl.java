@@ -101,7 +101,7 @@ public class LoginServiceImpl implements ILoginService {
                 return R.fail("验证码已过期，请重新输入");
             } else {
                 // 验证码比对
-                if (!StrUtil.equals(userBizVO.getVerifyCode(), Convert.toStr(cacheVerifyCode))) {
+                if (!StrUtil.equalsIgnoreCase(userBizVO.getVerifyCode(), Convert.toStr(cacheVerifyCode))) {
                     return R.fail("验证码错误");
 
                 }
