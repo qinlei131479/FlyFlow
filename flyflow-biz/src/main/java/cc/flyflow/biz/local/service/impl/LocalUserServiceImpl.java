@@ -5,6 +5,7 @@ import cc.flyflow.biz.local.mapper.UserMapper;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.service.ITenantClearService;
+import cc.flyflow.biz.utils.PasswordUtil;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.common.constants.FormTypeEnum;
@@ -19,12 +20,13 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,8 +48,9 @@ import static cc.flyflow.biz.entity.table.UserTableDef.USER;
  * @author xiaoge
  * @since 2023-05-05
  */
+@Slf4j
 @Service
-public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implements ILocalUserService ,
+public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implements ILocalUserService,
         ITenantClearService<User> {
     @Resource
     private ILocalUserFieldDataService userFieldDataService;
@@ -73,8 +76,6 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
 
     @PostConstruct
     public void init() {
-
-
         //设置默认头像和密码
 
         ILocalTenantService tenantService = SpringUtil.getBean(ILocalTenantService.class);
@@ -90,9 +91,8 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
                         String url = fileService.generateUserNameAvatar(user.getName()).getData();
                         user.setAvatarUrl(url);
                     }
-//                    if (StrUtil.isBlank(user.getPassword())) {
-//                        user.setPassword(SecureUtil.md5("123456"));
-//                    }
+
+
 
                     this.updateById(user);
 
@@ -115,8 +115,16 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
      */
     @Override
     public R password(User user) {
-        String pwd = SecureUtil.md5(user.getPassword());
-        this.updateChain().set(User::getPassword, pwd).eq(User::getId, user.getId()).update();
+        String password = user.getPassword();
+
+
+        String passwordKey = IdUtil.fastSimpleUUID();
+        user.setPasswordKey(passwordKey);
+        user.setPassword(PasswordUtil.produceFinalPassword(password,passwordKey));
+        this.updateChain()
+                .set(User::getPassword, user.getPassword())
+                .set(User::getPasswordKey, user.getPasswordKey())
+                .eq(User::getId, user.getId()).update();
         return R.success();
     }
 
@@ -144,16 +152,14 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
     @Override
     public R createUser(UserBizVO userBizVO) {
         String password = userBizVO.getPassword();
-        if(StrUtil.isBlank(password)){
-            password="123456";
-        }
+
 
         String tenantId = userBizVO.getTenantId();
         String phone = userBizVO.getPhone();
         Long count = this
 
-                .count(QueryWrapper.create()  .eq(User::getPhone, phone)
-                        .eq(User::getTenantId, tenantId,StrUtil.isNotBlank(tenantId)));
+                .count(QueryWrapper.create().eq(User::getPhone, phone)
+                        .eq(User::getTenantId, tenantId, StrUtil.isNotBlank(tenantId)));
         if (count > 0) {
             return R.fail(StrUtil.format("手机号[{}]已注册", phone));
         }
@@ -164,11 +170,16 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
         userBizVO.setPy(PinYinUtil.getFirstPinYin(userBizVO.getName()));
         userBizVO.setPinyin(PinYinUtil.getAllPinyin(userBizVO.getName()));
 
-        String pwd = SecureUtil.md5(password);
-        userBizVO.setPassword(pwd);
+        if (StrUtil.isNotBlank(password)) {
+            String passwordKey = IdUtil.fastSimpleUUID();
+            userBizVO.setPasswordKey(passwordKey);
+
+            userBizVO.setPassword(PasswordUtil.produceFinalPassword(password,passwordKey));
+        }
+
 
         //没有头像 默认生成一个头像
-        if(StrUtil.isBlank(userBizVO.getAvatarUrl())){
+        if (StrUtil.isBlank(userBizVO.getAvatarUrl())) {
             IFileService fileService = SpringUtil.getBean(IFileService.class);
             String avatarUrl = fileService.generateUserNameAvatar(userBizVO.getName()).getData();
             userBizVO.setAvatarUrl(avatarUrl);
@@ -188,7 +199,7 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
         //额外的字段
         Map<String, Object> fieldData = userBizVO.getFieldData();
         List<UserField> userFieldList = userFieldService
-                .list(QueryWrapper.create() .eq( UserField::getTenantId, tenantId,StrUtil.isNotBlank(tenantId)));
+                .list(QueryWrapper.create().eq(UserField::getTenantId, tenantId, StrUtil.isNotBlank(tenantId)));
         if (CollUtil.isNotEmpty(userFieldList)) {
 
             for (UserField userField : userFieldList) {
@@ -394,15 +405,15 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
 
         QueryWrapper queryWrapper =
                 QueryWrapper.create().select(USER.DEFAULT_COLUMNS).from(USER.as("u"))
-                .like(User::getName, userListQueryVO.getName(), StrUtil.isNotBlank(userListQueryVO.getName()))
-                .eq(User::getStatus, userListQueryVO.getStatus(), userListQueryVO.getStatus() != null)
-                .and(w -> {
-                    w.like(User::getName, userListQueryVO.getKeywords()).or(q -> {
-                        q.like(User::getPhone, userListQueryVO.getKeywords());
-                    });
-                }, StrUtil.isNotBlank(userListQueryVO.getKeywords()))
-                .orderBy(User::getStatus, false)
-                .orderBy(User::getCreateTime, false);
+                        .like(User::getName, userListQueryVO.getName(), StrUtil.isNotBlank(userListQueryVO.getName()))
+                        .eq(User::getStatus, userListQueryVO.getStatus(), userListQueryVO.getStatus() != null)
+                        .and(w -> {
+                            w.like(User::getName, userListQueryVO.getKeywords()).or(q -> {
+                                q.like(User::getPhone, userListQueryVO.getKeywords());
+                            });
+                        }, StrUtil.isNotBlank(userListQueryVO.getKeywords()))
+                        .orderBy(User::getStatus, false)
+                        .orderBy(User::getCreateTime, false);
         if (StrUtil.isNotBlank(queryVODeptId) || CollUtil.isNotEmpty(queryVODeptIdList)) {
             queryWrapper.leftJoin(DEPT_USER.as("du")).on(DEPT_USER.USER_ID.eq(USER.ID));
             if (StrUtil.isNotBlank(queryVODeptId)) {

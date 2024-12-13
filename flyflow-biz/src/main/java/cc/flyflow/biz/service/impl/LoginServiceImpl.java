@@ -7,6 +7,7 @@ import cc.flyflow.biz.service.ILoginService;
 import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.ApiLogUtil;
 import cc.flyflow.biz.utils.DdHttpUtil;
+import cc.flyflow.biz.utils.PasswordUtil;
 import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.biz.vo.auth.LoginToken;
@@ -26,7 +27,6 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.SecureUtil;
 import cn.hutool.http.useragent.UserAgent;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
@@ -108,25 +108,37 @@ public class LoginServiceImpl implements ILoginService {
             }
         }
 
-
         String phone = userBizVO.getPhone();
-        String password = userBizVO.getPassword();
 
-        //对接登录
-        String pwd = SecureUtil.md5(password);
 
-        User u = localUserService.getOne(QueryWrapper.create() .eq(User::getPhone, phone)
-                .eq(User::getPassword, pwd)
+        User u = localUserService.getOne(QueryWrapper.create().eq(User::getPhone, phone)
+
                 .eq(User::getStatus, StatusEnum.ENABLE.getValue()));
+        if (u == null) {
+            return R.fail("账号或者密码错误");
+        }
+        //对接登录
+
+        String password = userBizVO.getPassword();
+        log.info("最终密码：{}",PasswordUtil.produceFinalPassword(password,u.getPasswordKey()));
+
+        {
+            long count = localUserService.count(QueryWrapper.create()
+                    .eq(User::getPassword, PasswordUtil.produceFinalPassword(password,u.getPasswordKey()))
+                    .eq(User::getId,u.getId()));
+
+            if (count<1) {
+                return R.fail("账号或者密码错误");
+            }
+        }
 
 
-
-        if (u==null) {
+        if (u == null) {
             return R.fail("账号或者密码错误");
         }
 
         //记录API日志
-        ApiLogUtil.write(null,null,null,u.getId(),null,null,"用户登录", "账号密码登录成功",true);
+        ApiLogUtil.write(null, null, null, u.getId(), null, null, "用户登录", "账号密码登录成功", true);
 
         StpUtil.login(u.getId(), platform.getValue());
 
@@ -136,7 +148,7 @@ public class LoginServiceImpl implements ILoginService {
         return R.success(getLoginTokenInfo(tokenInfo));
     }
 
-    private LoginToken getLoginTokenInfo(SaTokenInfo saTokenInfo){
+    private LoginToken getLoginTokenInfo(SaTokenInfo saTokenInfo) {
 
         Set<String> roleKeySet = null;
         if (rolePermissionConfigVO.getAllPermission()) {
@@ -153,7 +165,7 @@ public class LoginServiceImpl implements ILoginService {
         if (CollUtil.isNotEmpty(roleKeySet)) {
             Set<String> data = roleMenuService.listRolePerms(roleKeySet).getData();
             List<String> disablePermission = rolePermissionConfigVO.getDisablePermission();
-            if(CollUtil.isNotEmpty(disablePermission)){
+            if (CollUtil.isNotEmpty(disablePermission)) {
                 disablePermission.forEach(data::remove);
             }
             loginToken.setPermissions(data);
@@ -163,8 +175,6 @@ public class LoginServiceImpl implements ILoginService {
         }
 
         Object loginId = saTokenInfo.getLoginId();
-
-
 
 
         //获取用户信息
@@ -213,7 +223,7 @@ public class LoginServiceImpl implements ILoginService {
         }
 
         //记录API日志
-        ApiLogUtil.write(null,null,null,userId,null,null,"用户登录", "通过Token登录成功",true);
+        ApiLogUtil.write(null, null, null, userId, null, null, "用户登录", "通过Token登录成功", true);
 
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
@@ -254,7 +264,7 @@ public class LoginServiceImpl implements ILoginService {
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
         //记录API日志
-        ApiLogUtil.write(null,null,null,userId,null,null,"用户登录", "钉钉授权码登录成功",true);
+        ApiLogUtil.write(null, null, null, userId, null, null, "用户登录", "钉钉授权码登录成功", true);
 
         return R.success(getLoginTokenInfo(tokenInfo));
     }

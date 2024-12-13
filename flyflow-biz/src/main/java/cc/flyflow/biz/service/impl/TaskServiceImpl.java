@@ -81,8 +81,6 @@ public class TaskServiceImpl implements ITaskService {
     @Resource
     private RedisTemplate redisTemplate;
 
-    @Resource
-    private IUserCertService userCertService;
 
     /**
      * 提交评论

@@ -20,7 +20,7 @@ public class UserOnSetListener implements SetListener {
      */
     @Override
     public Object onSet(Object entity, String property, Object value) {
-        if (StrUtil.containsIgnoreCase(property, "password")){
+        if (StrUtil.equalsAnyIgnoreCase(property, "password")){
             //查询到密码了 不返回
 
             return null;

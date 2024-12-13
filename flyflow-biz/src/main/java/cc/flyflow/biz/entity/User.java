@@ -71,6 +71,12 @@ public class User  extends BaseEntity {
     @Schema(description = "登录密码")
     @com.mybatisflex.annotation.Column(value = "password_col")
     private String password;
+    /**
+     * 登录密码校验key
+     */
+    @Schema(description = "登录密码校验key")
+    @com.mybatisflex.annotation.Column(value = "password_key_col")
+    private String passwordKey;
 
     /**
      * 手机号
