@@ -22,7 +22,6 @@ import cc.flyflow.common.utils.AvatarUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -224,7 +223,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         entity.setPinyin(PinYinUtil.getAllPinyin(userDtoName));
 
 
-        entity.setPassword(IdUtil.fastSimpleUUID());
+//        entity.setPassword(IdUtil.fastSimpleUUID());
         entity.setPhone(mobile);
         entity.setStatus(status);
         if (StrUtil.isBlank(avatar)) {

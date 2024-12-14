@@ -108,10 +108,10 @@
 <!--            <artifactId>flyflow-wxcp</artifactId>-->
 <!--        </dependency>-->
 <!--        钉钉对接-->
-                <dependency>
-                    <groupId>cc.flyflow</groupId>
-                    <artifactId>flyflow-dd</artifactId>
-                </dependency>
+<!--                <dependency>-->
+<!--                    <groupId>cc.flyflow</groupId>-->
+<!--                    <artifactId>flyflow-dd</artifactId>-->
+<!--                </dependency>-->
 
 <!--为了支持jdk17 如果使用jdk17 请引入-->
         <dependency>

@@ -22,7 +22,6 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -311,7 +310,6 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         }
 
 
-        entity.setPassword(IdUtil.fastSimpleUUID());
         //TODO 不同步手机号
 //        entity.setPhone(mobile);
         entity.setStatus(status);
