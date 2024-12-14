@@ -166,14 +166,12 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
             for (UserDto userDto : userDtoList) {
                 String id = userDto.getId();
-                List<String> deptIdList = userDto.getDeptIdList();
 
-                for (String s : deptIdList) {
                     DeptUser entity = new DeptUser();
                     entity.setUserId(id);
-                    entity.setDeptId(s);
+                    entity.setDeptId(s1);
                     localDeptUserService.save(entity);
-                }
+
 
                 User one = localUserService.getOne(QueryWrapper.create().eq(User::getId, id));
                 if (one != null) {
