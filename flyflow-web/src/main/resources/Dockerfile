@@ -1,5 +1,5 @@
 # 使用官方的Java运行时作为父镜像
-FROM openjdk:17
+FROM openjdk:21
 #定义时区参数
 ENV TZ=Asia/Shanghai
 #设置时区
@@ -18,7 +18,7 @@ COPY simsun.ttc /usr/share/fonts/
 RUN   fc-cache -vf
 
 # 设置容器启动时执行的命令
-ENTRYPOINT ["java","-jar","/app/app.jar","-Dfile.encoding=utf-8","--spring.profiles.active=pro3"]
+ENTRYPOINT ["java","-jar","/app/app.jar","-Dfile.encoding=utf-8","--spring.profiles.active=pro3-ui"]
 
 # 暴露应用端口
 EXPOSE 8080

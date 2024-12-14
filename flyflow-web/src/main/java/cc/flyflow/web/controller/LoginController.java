@@ -70,7 +70,7 @@ public class LoginController {
 
     @Operation(summary = "用户登录", description = "用户登录")
     @SneakyThrows
-    @PostMapping("login")
+    @PostMapping("index")
     public R login(@RequestBody UserBizVO user) {
 
         return loginService.login(user);
@@ -87,7 +87,7 @@ public class LoginController {
 
     @Operation(summary = "h5用户登录", description = "h5用户登录")
     @SneakyThrows
-    @PostMapping("loginAtH5")
+    @PostMapping("h5")
     public R<SaTokenInfo> loginAtH5(@RequestBody UserBizVO user) {
 
         return loginService.loginAtH5(user);
@@ -103,7 +103,7 @@ public class LoginController {
 
     @Operation(summary = "用户token自动登录", description = "用户token自动登录")
     @SneakyThrows
-    @GetMapping("loginByToken")
+    @GetMapping("token")
     public R<SaTokenInfo> loginByToken(String token) {
 
         return loginService.loginByToken(token);
@@ -131,7 +131,7 @@ public class LoginController {
      */
 
     @Operation(summary = "钉钉登录", description = "钉钉登录")
-    @GetMapping("/loginAtDingTalk")
+    @GetMapping("/dd")
     public R<SaTokenInfo> loginAtDingTalk(String authCode) {
         return loginService.loginAtDingTalk(authCode);
     }

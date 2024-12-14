@@ -180,7 +180,7 @@
                         <dependency>
                             <groupId>cc.flyflow</groupId>
                             <artifactId>flyflow-dd</artifactId>
-                            <version>3.0.1</version>
+                            <version>3.0.2</version>
                         </dependency>
         <dependency>
             <groupId>com.belerweb</groupId>

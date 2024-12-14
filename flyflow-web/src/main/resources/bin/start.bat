@@ -1,1 +1,4 @@
-docker run -d  -p 26880:26880   -v /E/home/flyflow/static:/home/flyflow/static -v /E/home/flyflow/logs/:/home/flyflow/logs/ --restart always  --name flyflow-pro3 flyflow-pro3:1.0.1
+
+docker build -t flyflow_pro3_ui:1.0.1 .
+
+docker run -it --name flyflow_pro3_ui  -p 46880:46880 -v /e/home/flyflow:/home/flyflow  -d flyflow_pro3_ui:1.0.1

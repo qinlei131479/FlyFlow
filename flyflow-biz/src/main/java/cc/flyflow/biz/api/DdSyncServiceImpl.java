@@ -16,7 +16,6 @@ import cc.flyflow.common.sync.api.biz.DeptSyncEventApi;
 import cc.flyflow.common.sync.api.biz.RoleSyncEventApi;
 import cc.flyflow.common.sync.api.biz.UserSyncEventApi;
 import cc.flyflow.common.sync.api.third.DeptApi;
-import cc.flyflow.common.sync.api.third.RoleApi;
 import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.AvatarUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -51,8 +50,6 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
 
 
-    @Resource
-    private RoleApi roleApi;
 
     private List<DeptDto> listDept(String deptId){
         List<DeptDto> temp = new ArrayList<>();
@@ -307,8 +304,15 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         entity.setPy(PinYinUtil.getFirstPinYin(userDtoName));
         entity.setPinyin(PinYinUtil.getAllPinyin(userDtoName));
 
+        if(StrUtil.isBlank(avatar)){
+            IFileService fileService = SpringUtil.getBean(IFileService.class);
+            String url = fileService.generateUserNameAvatar(entity.getName()).getData();
+            entity.setAvatarUrl(url);
+        }else{
+            entity.setAvatarUrl(avatar);
+        }
 
-        entity.setAvatarUrl(avatar);
+
         entity.setPassword(IdUtil.fastSimpleUUID());
         //TODO 不同步手机号
 //        entity.setPhone(mobile);
