@@ -1,12 +1,14 @@
 package cc.flyflow.web.config;
 
-import org.springframework.boot.web.embedded.tomcat.TomcatProtocolHandlerCustomizer;
+import cn.hutool.core.thread.NamedThreadFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
 import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author zhj
@@ -33,30 +35,17 @@ public class ThreadPoolConfig {
 
         //jdk17 启用如下代码
         //----------------------------------------------------------------
-//        ThreadPoolExecutor threadPoolTaskExecutor = new ThreadPoolExecutor(corePoolSize,maxPoolSize,keepAliveTime,
-//                TimeUnit.SECONDS,new LinkedBlockingQueue<Runnable>(workQueue),new NamedThreadFactory("flyflow-thread" +
-//                "-pool-",false),
-//                new ThreadPoolExecutor.CallerRunsPolicy());
-//
-//
-//
-//        return threadPoolTaskExecutor;
+        ThreadPoolExecutor threadPoolTaskExecutor = new ThreadPoolExecutor(corePoolSize,maxPoolSize,keepAliveTime,
+                TimeUnit.SECONDS,new LinkedBlockingQueue<Runnable>(workQueue),new NamedThreadFactory("flyflow-thread" +
+                "-pool-",false),
+                new ThreadPoolExecutor.CallerRunsPolicy());
+
+
+
+        return threadPoolTaskExecutor;
         //----------------------------------------------------------------
 
-        //虚拟线程 占用资源小 jdk21
-        return Executors.newVirtualThreadPerTaskExecutor();
-    }
 
-    /**
-     * 此处是为了让tomcat启用虚拟线程接收数据
-     * 如果是jdk17 删除此方法即可
-     * https://blog.csdn.net/m0_53928179/article/details/136785009
-     * @return
-     */
-    @Bean
-    public TomcatProtocolHandlerCustomizer<?> protocolHandlerVirtualThreadExecutorCustomizer() {
-
-        return protocolHandler -> protocolHandler.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
     }
 
 }
