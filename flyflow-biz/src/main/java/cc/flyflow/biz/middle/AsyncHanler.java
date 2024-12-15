@@ -12,6 +12,7 @@ import cc.flyflow.common.dto.third.UserDto;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -20,6 +21,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import javax.annotation.Resource;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import java.util.concurrent.LinkedBlockingQueue;
 
 /**
  * @author zhj
@@ -40,10 +42,33 @@ public class AsyncHanler {
     @Resource
     private Executor flyflowThreadPoolConfig;
 
+    //TODO 发送mq队列  排队  为了第三方接口有qps 建议对接第三方接口时使用mq限流
+    private static final LinkedBlockingQueue<MessageDto> THIRD_MSG_QUEUE = new LinkedBlockingQueue<>();
+
+
+    @PostConstruct
+    public void init() {
+        flyflowThreadPoolConfig.execute(() -> {
+            while (true) {
+                try {
+                    MessageDto messageDto = THIRD_MSG_QUEUE.take();
+                    //对接第三方发送消息
+                    Map<String, ThirdMessageStrategy> thirdMessageStrategyMap = SpringUtil.getBeansOfType(ThirdMessageStrategy.class);
+                    for (Map.Entry<String, ThirdMessageStrategy> thirdMessageStrategyEntry : thirdMessageStrategyMap.entrySet()) {
+                        thirdMessageStrategyEntry.getValue().sendMessage(messageDto);
+                    }
+                } catch (Exception e) {
+                    log.warn("发送第三方消息异常", e);
+                }
+            }
+        });
+
+    }
+
 
     public void handleMessageToSend(MessageDto messageDto) {
-        AsyncHanler asyncHanler=this;
-        if(TransactionSynchronizationManager.isActualTransactionActive()){
+        AsyncHanler asyncHanler = this;
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
@@ -51,7 +76,7 @@ public class AsyncHanler {
                     asyncHanler.sendMessage(messageDto);
                 }
             });
-        }else {
+        } else {
             this.sendMessage(messageDto);
         }
 
@@ -60,16 +85,17 @@ public class AsyncHanler {
     /**
      * 异步发送消息
      * //TODO  建议改成mq等第三方中间件来处理
+     *
      * @param messageDto
      */
-    public void sendMessage(MessageDto messageDto){
+    public void sendMessage(MessageDto messageDto) {
 
-        flyflowThreadPoolConfig.execute(()->{
+        flyflowThreadPoolConfig.execute(() -> {
             try {
                 log.info("------------发送消息");
                 String tenantId = messageDto.getTenantId();
                 ProcessInstanceRecord processInstanceRecord =
-                        processInstanceRecordService.getOne(QueryWrapper.create() .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
+                        processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
                                 .eq(ProcessInstanceRecord::getTenantId, tenantId));
 
 
@@ -79,13 +105,13 @@ public class AsyncHanler {
 
                 //收件人
                 String userId = messageDto.getUserId();
-                if(StrUtil.isBlank(userId)){
+                if (StrUtil.isBlank(userId)) {
                     return;
                 }
                 UserDto receiverUserDto = ApiStrategyFactory.getStrategy().getUser(userId, tenantId);
                 MessageStrategy messageStrategy = MessageStrategyFactory.getStrategy(messageDto.getType());
-                messageDto.setTitle(messageStrategy.buildTitle(processInstanceRecord,receiverUserDto,startUserDto, messageDto.getRemark()));
-                messageDto.setContent(messageStrategy.buildContent(processInstanceRecord,receiverUserDto,startUserDto, messageDto.getRemark()));
+                messageDto.setTitle(messageStrategy.buildTitle(processInstanceRecord, receiverUserDto, startUserDto, messageDto.getRemark()));
+                messageDto.setContent(messageStrategy.buildContent(processInstanceRecord, receiverUserDto, startUserDto, messageDto.getRemark()));
                 messageDto.setStartUserId(startUserId);
                 messageDto.setStartUserName(startUserDto.getName());
                 messageDto.setFlowName(processInstanceRecord.getName());
@@ -95,13 +121,11 @@ public class AsyncHanler {
 
                 ApiStrategyFactory.getStrategy().sendMsg(messageDto);
 
-                //对接第三方发送消息
-                Map<String, ThirdMessageStrategy> thirdMessageStrategyMap = SpringUtil.getBeansOfType(ThirdMessageStrategy.class);
-                for (Map.Entry<String, ThirdMessageStrategy> thirdMessageStrategyEntry : thirdMessageStrategyMap.entrySet()) {
-                    thirdMessageStrategyEntry.getValue().sendMessage(messageDto);
-                }
+                THIRD_MSG_QUEUE.put(messageDto);
+
+
             } catch (Exception e) {
-                log.error("Error:",e);
+                log.error("Error:", e);
             }
         });
 
