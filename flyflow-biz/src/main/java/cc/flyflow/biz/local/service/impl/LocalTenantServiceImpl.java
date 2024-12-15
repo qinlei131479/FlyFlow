@@ -18,10 +18,13 @@ import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
 import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -66,29 +69,24 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
     @Override
     public PageResultDto<cc.flyflow.common.dto.third.TenantDto> queryTenantList(PageQueryDto pageQueryDto) {
 
-
-        try {
-            TenantManager.ignoreTenantCondition();
-            com.mybatisflex.core.paginate.Page<Tenant> page = this.page(new com.mybatisflex.core.paginate.Page<>(pageQueryDto.getPageNum(), pageQueryDto.getPageSize()),
+        Page<Tenant> page = TenantManager.withoutTenantCondition(() -> {
+            return this.page(new Page<>(pageQueryDto.getPageNum(), pageQueryDto.getPageSize()),
                     QueryWrapper.create().orderBy(Tenant::getCreateTime, false));
+        });
+        List<Tenant> records = page.getRecords();
 
-            List<Tenant> records = page.getRecords();
+        List<cc.flyflow.common.dto.third.TenantDto> tenantDtoList = new ArrayList<>();
+        if (CollUtil.isNotEmpty(records)) {
 
-
-            List<cc.flyflow.common.dto.third.TenantDto> tenantDtoList = new ArrayList<>();
-            if (CollUtil.isNotEmpty(records)) {
-
-                records.forEach(item -> {
-                    cc.flyflow.common.dto.third.TenantDto tenantDto = BeanUtil.copyProperties(item, cc.flyflow.common.dto.third.TenantDto.class);
-                    tenantDtoList.add(tenantDto);
-                });
-            }
-            PageResultDto<cc.flyflow.common.dto.third.TenantDto> pageResultDto = new PageResultDto<>(page.getTotalRow(),
-                    tenantDtoList);
-            return (pageResultDto);
-        } finally {
-            TenantManager.restoreTenantCondition();
+            records.forEach(item -> {
+                cc.flyflow.common.dto.third.TenantDto tenantDto = BeanUtil.copyProperties(item, cc.flyflow.common.dto.third.TenantDto.class);
+                tenantDtoList.add(tenantDto);
+            });
         }
+        PageResultDto<cc.flyflow.common.dto.third.TenantDto> pageResultDto = new PageResultDto<>(page.getTotalRow(),
+                tenantDtoList);
+        return (pageResultDto);
+
     }
 
     /**
@@ -103,7 +101,6 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
 
 
         String tenantId = IdUtil.fastSimpleUUID();
-
 
         //创建部门
         DeptVO deptVO = new DeptVO();
@@ -141,16 +138,13 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
 
         localUserService.createUser(entity);
 
+
         Tenant tenant = BeanUtil.copyProperties(tenantDto, Tenant.class);
         tenant.setTenantId(tenantId);
         tenant.setAdminId(String.valueOf(entity.getId()));
         tenant.setAdminName(tenantDto.getAdminName());
-        try {
-            TenantManager.ignoreTenantCondition();
-            this.save(tenant);
-        } finally {
-            TenantManager.restoreTenantCondition();
-        }
+        this.save(tenant);
+
 
         return R.success();
 
@@ -164,20 +158,22 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
      */
     @Override
     public R edit(TenantDto tenantDto) {
-        try {
 
-            TenantManager.ignoreTenantCondition();
+        if (StrUtil.equals(tenantDto.getTenantId(), TenantUtil.get())) {
+            return R.fail("不允许编辑您所属的租户");
+        }
 
+
+        TenantManager.withoutTenantCondition(() -> {
             this.updateChain()
                     .eq(Tenant::getTenantId, tenantDto.getTenantId())
                     .set(Tenant::getStatus, tenantDto.getStatus())
                     .update();
-            return R.success();
-        } finally {
-            TenantManager.restoreTenantCondition();
+        });
 
 
-        }
+        return R.success();
+
     }
 
     /**
@@ -187,16 +183,16 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
      */
     @Override
     public R<List<String>> queryAllTenantIdList() {
-        try {
-            TenantManager.ignoreTenantCondition();
 
-            List<Tenant> list = this.list();
-            List<String> collect = list.stream().map(BaseEntity::getTenantId).collect(Collectors.toList());
-            return R.success(collect);
-        } finally {
-            TenantManager.restoreTenantCondition();
 
-        }
+        List<Tenant> list = TenantManager.withoutTenantCondition(() -> {
+            return this.list();
+        });
+
+
+        List<String> collect = list.stream().map(BaseEntity::getTenantId).collect(Collectors.toList());
+        return R.success(collect);
+
     }
 
     /**
@@ -208,19 +204,13 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
     @Override
     public R<List<String>> getTenantMenuIds(String tenantId) {
 
-        List<String> list;
-        try {
-            TenantManager.ignoreTenantCondition();
 
+        List<String> list = TenantManager.withoutTenantCondition(() -> {
             QueryWrapper queryWrapper = QueryWrapper.create()
                     .select(MENU_TEMPLATE.ID).from(ROLE_MENU.as("rm")).innerJoin(MENU_TEMPLATE).as("m").on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
-                    .where(ROLE_MENU.TENANT_ID.eq(tenantId))
-                    ;
-            list = this.listAs(queryWrapper, String.class);
-        } finally {
-            TenantManager.restoreTenantCondition();
-
-        }
+                    .where(ROLE_MENU.TENANT_ID.eq(tenantId));
+            return this.listAs(queryWrapper, String.class);
+        });
 
 
         return R.success(list);

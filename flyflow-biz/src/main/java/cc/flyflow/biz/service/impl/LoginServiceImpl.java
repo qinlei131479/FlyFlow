@@ -133,10 +133,6 @@ public class LoginServiceImpl implements ILoginService {
         }
 
 
-        if (u == null) {
-            return R.fail("账号或者密码错误");
-        }
-
         //记录API日志
         ApiLogUtil.write(null, null, null, u.getId(), null, null, "用户登录", "账号密码登录成功", true);
 

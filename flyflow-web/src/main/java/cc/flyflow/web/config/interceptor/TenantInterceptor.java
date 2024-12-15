@@ -47,7 +47,7 @@ public class TenantInterceptor implements WebMvcConfigurer {
                                 TenantDto tenant = ApiStrategyFactory.getStrategy().getTenant(tenantId);
 
                                 if (tenant == null || tenant.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
-
+                                    response.setContentType("text/html; charset=UTF-8");
                                     R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getLabel());
                                     fail.setCode(ResultCode.TENANT_FORBIDDEN.getValue());
                                     fail.setTraceId(TLogContext.getTraceId());

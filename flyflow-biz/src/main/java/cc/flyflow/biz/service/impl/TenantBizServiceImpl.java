@@ -39,26 +39,23 @@ public class TenantBizServiceImpl implements ITenantBizService {
     public R<PageResultDto<TenantDto>> queryList(PageQueryDto pageQueryDto) {
 
 
-            PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto;
-            try {
-                TenantManager.ignoreTenantCondition();
-
-                tenantDtoPageResultDto = localTenantService.queryTenantList(pageQueryDto);
-            } finally {
-                TenantManager.restoreTenantCondition();
-
-            }
-            List<cc.flyflow.common.dto.third.TenantDto> records = tenantDtoPageResultDto.getRecords();
-
-            List<TenantDto> tenantDtoList = new ArrayList<>();
-            if (CollUtil.isNotEmpty(records)) {
-                records.forEach(item -> {
-                    TenantDto tenantDto = BeanUtil.copyProperties(item, TenantDto.class);
-                    tenantDtoList.add(tenantDto);
+        PageResultDto<cc.flyflow.common.dto.third.TenantDto> tenantDtoPageResultDto =
+                TenantManager.withoutTenantCondition(() -> {
+                    return localTenantService.queryTenantList(pageQueryDto);
                 });
-            }
-            PageResultDto<TenantDto> pageResultDto = new PageResultDto<>(tenantDtoPageResultDto.getTotal(), tenantDtoList);
-            return R.success(pageResultDto);
+
+
+        List<cc.flyflow.common.dto.third.TenantDto> records = tenantDtoPageResultDto.getRecords();
+
+        List<TenantDto> tenantDtoList = new ArrayList<>();
+        if (CollUtil.isNotEmpty(records)) {
+            records.forEach(item -> {
+                TenantDto tenantDto = BeanUtil.copyProperties(item, TenantDto.class);
+                tenantDtoList.add(tenantDto);
+            });
+        }
+        PageResultDto<TenantDto> pageResultDto = new PageResultDto<>(tenantDtoPageResultDto.getTotal(), tenantDtoList);
+        return R.success(pageResultDto);
 
     }
 

@@ -47,16 +47,12 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
     public R<List<String>> getRoleMenuIds(String roleId) {
 
 
-        List<String> list;
-        try {
-            TenantManager.ignoreTenantCondition();
+        List<String> list = TenantManager.withoutTenantCondition(() -> {
             QueryWrapper queryWrapper =
                     QueryWrapper.create().select(MENU_TEMPLATE.ID).from(ROLE_MENU.as("rm")).innerJoin(MENU_TEMPLATE).as("m").on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
                             .where(ROLE_MENU.ROLE_ID.eq(roleId));
-            list = this.listAs(queryWrapper, String.class);
-        } finally {
-            TenantManager.restoreTenantCondition();
-        }
+            return this.listAs(queryWrapper, String.class);
+        });
 
 
         return R.success(list);
@@ -98,8 +94,8 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
     @Transactional
     @Override
     public R updateTenantMenus(String tenantId, List<String> menuIds) {
-        try {
-            TenantManager.ignoreTenantCondition();
+
+        TenantManager.withoutTenantCondition(() -> {
             // 删除该租户下 没有指定菜单id的数据
             this.remove(QueryWrapper.create().notIn(RoleMenu::getMenuId, menuIds).eq(RoleMenu::getTenantId, tenantId));
             //删除超级管理员的所有权限
@@ -118,9 +114,9 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
                         .collect(Collectors.toList());
                 this.saveBatch(roleMenus);
             }
-        } finally {
-            TenantManager.restoreTenantCondition();
-        }
+        });
+
+
         return R.success();
     }
 
@@ -132,18 +128,16 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
      */
     @Override
     public R<Set<String>> listRolePerms(Set<String> roleKeySet) {
-        List<String> list;
-        try {
-            TenantManager.ignoreTenantCondition();
+        List<String> list = TenantManager.withoutTenantCondition(() -> {
             QueryWrapper queryWrapper = QueryWrapper.create().select(MENU_TEMPLATE.PERM).from(MENU_TEMPLATE.as("m"))
                     .leftJoin(ROLE_MENU.as("rm")).on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
                     .where(MENU_TEMPLATE.TYPE.eq(MenuTypeEnum.BUTTON.getValue())).isNotNull(MenuTemplate::getPerm).in(RoleMenu::getRoleId,
                             roleKeySet).in(RoleMenu::getTenantId,
                             TenantUtil.get());
-            list = this.listAs(queryWrapper, String.class);
-        } finally {
-            TenantManager.restoreTenantCondition();
-        }
+            return this.listAs(queryWrapper, String.class);
+        });
+
+
         return R.success(CollUtil.newHashSet(list));
     }
 }

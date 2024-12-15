@@ -50,18 +50,16 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
 
     @PostConstruct
     public void init() {
-        try {
-            TenantManager.ignoreTenantCondition();
 
+        TenantManager.withoutTenantCondition(() -> {
             List<MenuTemplate> list = this.list(QueryWrapper.create().isNull(MenuTemplate::getUniqueId));
             for (MenuTemplate menuTemplate : list) {
                 menuTemplate.setUniqueId(IdUtil.fastSimpleUUID());
                 this.updateById(menuTemplate);
             }
-        } finally {
-            TenantManager.restoreTenantCondition();
+        });
 
-        }
+
     }
 
 
@@ -74,9 +72,8 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
      */
     @Override
     public R treeAll(String keywords, Integer status) {
-        try {
-            TenantManager.ignoreTenantCondition();
 
+        List<MenuVO> menuVOS = TenantManager.withoutTenantCondition(() -> {
             List<MenuTemplate> menus = this.list(QueryWrapper.create().like(MenuTemplate::getTitle, keywords,
                             StrUtil.isNotBlank(keywords))
                     .orderBy(MenuTemplate::getSort, true)
@@ -98,11 +95,12 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
             for (String rootId : rootIds) {
                 list.addAll(recurMenus(rootId, menus)); // 递归
             }
-            return R.success(list);
-        } finally {
-            TenantManager.restoreTenantCondition();
+            return list;
+        });
 
-        }
+
+        return R.success(menuVOS);
+
     }
 
     /**
@@ -125,7 +123,6 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
     }
 
 
-
     /**
      * 创建菜单
      *
@@ -135,8 +132,10 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
     @Override
     public R create(MenuVO menuVO) {
 
-        try {
-            TenantManager.ignoreTenantCondition();
+
+        return TenantManager.withoutTenantCondition(() -> {
+
+
             //权限标识
             if (StrUtil.isNotBlank(menuVO.getPerm())) {
                 Long count = this.count(QueryWrapper.create().eq(MenuTemplate::getPerm, menuVO.getPerm()));
@@ -187,9 +186,8 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
             menu.setUniqueId(IdUtil.fastSimpleUUID());
             this.save(menu);
             return R.success();
-        } finally {
-            TenantManager.restoreTenantCondition();
-        }
+        });
+
     }
 
     /**
@@ -201,8 +199,9 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
     @Override
     public R edit(MenuVO menuVO) {
 
-        try {
-            TenantManager.ignoreTenantCondition();
+
+        return TenantManager.withoutTenantCondition(() -> {
+
 
             if (menuVO.getId().equals(menuVO.getParentId())) {
                 return R.fail("不能修改上级为自己");
@@ -257,9 +256,8 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
 
             this.updateById(menu);
             return R.success();
-        } finally {
-            TenantManager.restoreTenantCondition();
-        }
+        });
+
     }
 
     /**
@@ -272,8 +270,8 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
     @Override
     public R delete(MenuVO menuVO) {
 
-        try {
-            TenantManager.ignoreTenantCondition();
+
+        TenantManager.withoutTenantCondition(() -> {
             List<MenuTemplate> menuList = DataUtil.selectChildrenByMenu(menuVO.getId(), this.list());
 
 
@@ -281,10 +279,10 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
             this.removeByIds(menuIdSet);
 
 
-            return R.success();
-        } finally {
-            TenantManager.restoreTenantCondition();
-        }
+        });
+
+        return R.success();
+
     }
 
     /**
@@ -294,8 +292,8 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
      */
     @Override
     public R routes() {
-        try {
-            TenantManager.ignoreTenantCondition();
+
+        return TenantManager.withoutTenantCondition(() -> {
             QueryWrapper queryWrapper = QueryWrapper.create().select(MENU_TEMPLATE.ID, MENU_TEMPLATE.UNIQUE_ID, MENU_TEMPLATE.NAME, MENU_TEMPLATE.PARENT_ID, MENU_TEMPLATE.PATH, MENU_TEMPLATE.COMPONENT,
                             MENU_TEMPLATE.ICON, MENU_TEMPLATE.VISIBLE, MENU_TEMPLATE.REDIRECT, MENU_TEMPLATE.TYPE,
                             MENU_TEMPLATE.TITLE, ROLE_MENU.ROLE_ID)
@@ -321,9 +319,9 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
 
             List<RouteVO> routeVOS = recurRoutes(FlyFlowConstant.Organization.MENU_ROOT_ID, menuList);
             return R.success(routeVOS);
-        } finally {
-            TenantManager.restoreTenantCondition();
-        }
+        });
+
+
     }
 
     /**

@@ -57,15 +57,15 @@ public interface ApiStrategy {
     /**
      * 初始化部门
      */
-    default void loadRemoteDept(){
+    default void loadRemoteDept() {
 
     }
 
     /**
      * 初始化用户
      */
-    default R loadRemoteUser(String phone){
-            return R.success();
+    default R loadRemoteUser(String phone) {
+        return R.success();
     }
 
 
@@ -306,7 +306,7 @@ public interface ApiStrategy {
         if (supportRecursionAtDb) {
 
 
-            List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId,   TenantUtil.get());
+            List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId, TenantUtil.get());
 
             for (DeptVO dept : deptVOS) {
                 DeptDto deptDto = deptConvert.toDto(dept);
@@ -375,7 +375,7 @@ public interface ApiStrategy {
             }
 
             List<DeptVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel, deptIdList,
-                     TenantUtil.get());
+                    TenantUtil.get());
             for (DeptVO dept : deptList) {
                 DeptDto deptDto = deptConvert.toDto(dept);
 
@@ -684,9 +684,8 @@ public interface ApiStrategy {
      * @return
      */
     default TenantDto getTenant(String tenantId) {
-        try {
-            TenantManager.ignoreTenantCondition();
 
+        return TenantManager.withoutTenantCondition(() -> {
             ILocalTenantService localTenantService = SpringUtil.getBean(ILocalTenantService.class);
 
             Tenant tenant = localTenantService.getOne(QueryWrapper.create().eq(Tenant::getTenantId, tenantId));
@@ -699,10 +698,9 @@ public interface ApiStrategy {
             tenantDto.setStatus(tenant.getStatus());
 
             return tenantDto;
-        } finally {
-            TenantManager.restoreTenantCondition();
+        });
 
-        }
+
     }
 
     /**
@@ -718,13 +716,11 @@ public interface ApiStrategy {
 
         List<TenantDto> tenantDtoList = new ArrayList<>();
 
-        List<Tenant> tenantList = null;
-        try {
-            TenantManager.ignoreTenantCondition();
-            tenantList = localTenantService.list(QueryWrapper.create().eq(Tenant::getStatus, StatusEnum.ENABLE.getValue()));
-        } finally {
-            TenantManager.restoreTenantCondition();
-        }
+        List<Tenant> tenantList = TenantManager.withoutTenantCondition(() -> {
+            return localTenantService.list(QueryWrapper.create().eq(Tenant::getStatus,
+                    StatusEnum.ENABLE.getValue()));
+        });
+
         for (Tenant tenant : tenantList) {
             TenantUtil.put(tenant.getTenantId());
 
@@ -853,7 +849,7 @@ public interface ApiStrategy {
 
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
         if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
-            StaticLog.info("已登录 未查询到用户 地址:{}", request.getServletPath());
+            StaticLog.info("已登录 未查询到用户 地址:{} 租户id:{} 用户id:{}", request.getServletPath(),TenantUtil.get(),currentUserId);
             //退出登录
             StpUtil.logout();
             loginError(response, "通过登录的用户id未查询到数据库相对应的用户");
