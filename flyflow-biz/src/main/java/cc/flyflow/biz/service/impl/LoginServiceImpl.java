@@ -10,7 +10,6 @@ import cc.flyflow.biz.utils.DdHttpUtil;
 import cc.flyflow.biz.utils.PasswordUtil;
 import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.biz.vo.UserBizVO;
-import cc.flyflow.biz.vo.auth.LoginToken;
 import cc.flyflow.biz.vo.auth.LoginTokenV1;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.LoginPlatEnum;
@@ -141,10 +140,10 @@ public class LoginServiceImpl implements ILoginService {
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
 
-        return R.success(getLoginTokenInfo(tokenInfo));
+        return (getLoginTokenInfo(tokenInfo));
     }
 
-    private LoginToken getLoginTokenInfo(SaTokenInfo saTokenInfo) {
+    private R getLoginTokenInfo(SaTokenInfo saTokenInfo) {
 
         Set<String> roleKeySet = null;
         if (rolePermissionConfigVO.getAllPermission()) {
@@ -175,6 +174,9 @@ public class LoginServiceImpl implements ILoginService {
 
         //获取用户信息
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(Convert.toStr(loginId), null);
+        if (userDto == null) {
+            return R.fail("用户不存在");
+        }
         loginToken.setAvatarUrl(userDto.getAvatarUrl());
         loginToken.setAvatar(userDto.getAvatarUrl());
 
@@ -187,7 +189,7 @@ public class LoginServiceImpl implements ILoginService {
         loginToken.setAccessToken(saTokenInfo.getTokenValue());
 
         loginToken.setTenantId(userDto.getTenantId());
-        return loginToken;
+        return R.success(loginToken);
     }
 
 
@@ -224,7 +226,7 @@ public class LoginServiceImpl implements ILoginService {
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
-        return R.success(getLoginTokenInfo(tokenInfo));
+        return (getLoginTokenInfo(tokenInfo));
     }
 
     /**
@@ -255,6 +257,8 @@ public class LoginServiceImpl implements ILoginService {
         String userId = DdHttpUtil.getUserIdByCodeAtMiniApp(authCode).getData();
 
 
+
+
         StpUtil.login(userId, LoginPlatEnum.DING_TALK.getValue());
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
@@ -262,7 +266,7 @@ public class LoginServiceImpl implements ILoginService {
         //记录API日志
         ApiLogUtil.write(null, null, null, userId, null, null, "用户登录", "钉钉授权码登录成功", true);
 
-        return R.success(getLoginTokenInfo(tokenInfo));
+        return (getLoginTokenInfo(tokenInfo));
     }
 
     /**

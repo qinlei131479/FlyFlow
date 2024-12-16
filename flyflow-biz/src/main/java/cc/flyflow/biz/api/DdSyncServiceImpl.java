@@ -480,7 +480,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         String tenantId = TenantUtil.get();
 //        UserDto userDto = userRequestService.queryUserDetail(userId, tenantId);
         UserDto userDto = userApi.queryDetail(userId);
-        log.info("新增用户信息：{}", userDto);
+        log.info("新增用户信息：{}", JsonUtil.toJSONString(userDto));
 
 
         //处理扩展字段
