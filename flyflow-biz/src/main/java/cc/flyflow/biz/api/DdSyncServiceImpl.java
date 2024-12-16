@@ -24,6 +24,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.baomidou.lock.LockTemplate;
+import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -234,7 +236,8 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
     @Resource
     private UserApi userApi;
-
+    @Resource
+    private LockTemplate lockTemplate;
     /**
      * 根据部门id同步搜易的用户
      *
@@ -467,6 +470,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         return R.success();
     }
 
+    @Lock4j(name = "syncUser",keys = "#userId",expire = 30000,acquireTimeout = 60000)
     @Override
     public R createUser(String userId) {
 
@@ -525,6 +529,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         return R.success();
     }
 
+    @Lock4j(name = "syncUser",keys = "#userId",expire = 30000,acquireTimeout = 60000)
     @Override
     public R modifyUser(String userId) {
 
@@ -542,6 +547,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         List<String> deptIdList = userDto.getDeptIdList();
 
         localUserService.updateChain()
+                .set(User::getStatus, userDto.getStatus(),userDto.getStatus()!=null)
                 .set(User::getName, userDto.getName())
                 .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
                 .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
