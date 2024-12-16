@@ -467,7 +467,10 @@ public class BaseServiceImpl implements IBaseService {
         String mainDeptId = processInstanceRecord.getMainDeptId();
 
         List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(mainDeptId);
-        taskHeaderShowResultVO.setStartUserDeptNameShow(deptDtoList.stream().map(DeptDto::getName).collect(Collectors.joining(" / ")));
+
+
+
+        taskHeaderShowResultVO.setStartUserDeptNameShow(CollUtil.reverseNew(deptDtoList).stream().map(DeptDto::getName).collect(Collectors.joining(" / ")));
 
         return R.success(taskHeaderShowResultVO);
     }
