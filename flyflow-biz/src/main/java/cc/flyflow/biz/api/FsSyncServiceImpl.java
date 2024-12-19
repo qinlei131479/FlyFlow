@@ -5,6 +5,7 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.utils.PinYinUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
@@ -44,13 +45,10 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.FS, matchIfMissing = false)
-public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
+public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
 
 
-
-
-
-    private List<DeptDto> listDept(String deptId){
+    private List<DeptDto> listDept(String deptId) {
         List<DeptDto> temp = new ArrayList<>();
         List<DeptDto> deptDtoList = deptApi.queryDeptList(deptId);
         temp.addAll(deptDtoList);
@@ -60,6 +58,7 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 //        }
         return temp;
     }
+
     /**
      * 同步所有的数据
      *
@@ -67,16 +66,17 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
      */
     public R syncAllData() {
         //同步部门信息
+        String currentUserId = UserUtil.getCurrentUserId();
 
         localDeptService.remove(QueryWrapper.create());
         deptLeaderService.remove(QueryWrapper.create());
-        localUserService.remove(QueryWrapper.create());
+        localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));
+
         localDeptUserService.remove(QueryWrapper.create());
 
 
-
         //递归查询所有的部门
-        List<DeptDto> deptDtoList =listDept(null);
+        List<DeptDto> deptDtoList = listDept(null);
 
 
         String deptRootId = ApiStrategyFactory.getStrategy().getDeptRootId();
@@ -114,21 +114,19 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         }
 
 
-
         List<String> allDeptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
         for (String s1 : allDeptIdList) {
             List<UserDto> userDtoList = userApi.queryUserListByDept(s1);
 
             for (UserDto userDto : userDtoList) {
                 String id = userDto.getId();
-                List<String> deptIdList = userDto.getDeptIdList();
 
-                for (String s : deptIdList) {
-                    DeptUser entity = new DeptUser();
-                    entity.setUserId(id);
-                    entity.setDeptId(s);
-                    localDeptUserService.save(entity);
-                }
+
+                DeptUser entity = new DeptUser();
+                entity.setUserId(id);
+                entity.setDeptId(s1);
+                localDeptUserService.save(entity);
+
 
                 User one = localUserService.getOne(QueryWrapper.create().eq(User::getId, id));
                 if (one != null) {
@@ -171,7 +169,6 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 
         return R.success();
     }
-
 
 
     @Resource
@@ -256,17 +253,12 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     }
 
 
-
-
-
-
     @Resource
     private ILocalRoleService localRoleService;
 
 
     @Resource
     private ILocalUserRoleService localUserRoleService;
-
 
 
     @Resource
@@ -389,7 +381,7 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     @Override
     public R modifyRole(String s, String s1) {
 
-        localRoleService.updateChain().set(Role::getName, s1).eq(Role::getKey, s).update( );
+        localRoleService.updateChain().set(Role::getName, s1).eq(Role::getKey, s).update();
 
         return R.success();
     }
@@ -484,16 +476,16 @@ public class FsSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
 // TODO  不同步手机号               .set(User::getPhone, userDto.getPhone())
                 .set(User::getParentId, managerUserId)
                 .eq(User::getId, userId)
-                .update( );
+                .update();
 
         //处理部门
         localDeptUserService
 
-                .remove(QueryWrapper.create()  .eq(DeptUser::getUserId, userId)
+                .remove(QueryWrapper.create().eq(DeptUser::getUserId, userId)
                         .eq(DeptUser::getTenantId, corpId));
         deptLeaderService
 
-                .remove(QueryWrapper.create()   .eq(DeptLeader::getUserId, userId)
+                .remove(QueryWrapper.create().eq(DeptLeader::getUserId, userId)
                         .eq(DeptLeader::getTenantId, corpId));
 
 

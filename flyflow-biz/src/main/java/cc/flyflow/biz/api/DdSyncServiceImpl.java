@@ -5,6 +5,7 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.utils.PinYinUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
@@ -46,13 +47,10 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.DD, matchIfMissing = false)
-public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
+public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, UserSyncEventApi {
 
 
-
-
-
-    private List<DeptDto> listDept(String deptId){
+    private List<DeptDto> listDept(String deptId) {
         List<DeptDto> temp = new ArrayList<>();
         List<DeptDto> deptDtoList = deptApi.queryDeptList(deptId);
         temp.addAll(deptDtoList);
@@ -63,13 +61,13 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         return temp;
     }
 
-    public  List<DeptDto> syncDept(){
+    public List<DeptDto> syncDept() {
         localDeptService.remove(QueryWrapper.create());
         deptLeaderService.remove(QueryWrapper.create());
 
 
         //递归查询所有的部门
-        List<DeptDto> deptDtoList =listDept("1");
+        List<DeptDto> deptDtoList = listDept("1");
 
         {
 
@@ -118,11 +116,11 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         return deptDtoList;
     }
 
-    public R syncUser(String phone){
+    public R syncUser(String phone) {
 
         UserApi userApi = SpringUtil.getBean(UserApi.class);
         String userIdByPhone = userApi.getUserIdByPhone(phone);
-        if(StrUtil.isBlank(userIdByPhone)){
+        if (StrUtil.isBlank(userIdByPhone)) {
             return R.fail("根据手机号未查询到用户");
         }
 
@@ -156,9 +154,12 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         return R.success();
     }
 
-    public void syncUser( List<String> allDeptIdList){
+    public void syncUser(List<String> allDeptIdList) {
 
-        localUserService.remove(QueryWrapper.create());
+        String currentUserId = UserUtil.getCurrentUserId();
+
+        //删除用户 但是若当前用户登录了 不要删除 否则就会退出
+        localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));
         localDeptUserService.remove(QueryWrapper.create());
 
 
@@ -168,10 +169,10 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
             for (UserDto userDto : userDtoList) {
                 String id = userDto.getId();
 
-                    DeptUser entity = new DeptUser();
-                    entity.setUserId(id);
-                    entity.setDeptId(s1);
-                    localDeptUserService.save(entity);
+                DeptUser entity = new DeptUser();
+                entity.setUserId(id);
+                entity.setDeptId(s1);
+                localDeptUserService.save(entity);
 
 
                 User one = localUserService.getOne(QueryWrapper.create().eq(User::getId, id));
@@ -233,11 +234,11 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     }
 
 
-
     @Resource
     private UserApi userApi;
     @Resource
     private LockTemplate lockTemplate;
+
     /**
      * 根据部门id同步搜易的用户
      *
@@ -304,11 +305,11 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         entity.setPy(PinYinUtil.getFirstPinYin(userDtoName));
         entity.setPinyin(PinYinUtil.getAllPinyin(userDtoName));
 
-        if(StrUtil.isBlank(avatar)){
+        if (StrUtil.isBlank(avatar)) {
             IFileService fileService = SpringUtil.getBean(IFileService.class);
             String url = fileService.generateUserNameAvatar(entity.getName()).getData();
             entity.setAvatarUrl(url);
-        }else{
+        } else {
             entity.setAvatarUrl(avatar);
         }
 
@@ -323,17 +324,12 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
     }
 
 
-
-
-
-
     @Resource
     private ILocalRoleService localRoleService;
 
 
     @Resource
     private ILocalUserRoleService localUserRoleService;
-
 
 
     @Resource
@@ -470,7 +466,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         return R.success();
     }
 
-    @Lock4j(name = "syncUser",keys = "#userId",expire = 30000,acquireTimeout = 60000)
+    @Lock4j(name = "syncUser", keys = "#userId", expire = 30000, acquireTimeout = 60000)
     @Override
     public R createUser(String userId) {
 
@@ -529,7 +525,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         return R.success();
     }
 
-    @Lock4j(name = "syncUser",keys = "#userId",expire = 30000,acquireTimeout = 60000)
+    @Lock4j(name = "syncUser", keys = "#userId", expire = 30000, acquireTimeout = 60000)
     @Override
     public R modifyUser(String userId) {
 
@@ -547,7 +543,7 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         List<String> deptIdList = userDto.getDeptIdList();
 
         localUserService.updateChain()
-                .set(User::getStatus, userDto.getStatus(),userDto.getStatus()!=null)
+                .set(User::getStatus, userDto.getStatus(), userDto.getStatus() != null)
                 .set(User::getName, userDto.getName())
                 .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
                 .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
@@ -559,11 +555,11 @@ public class DdSyncServiceImpl implements  DeptSyncEventApi, RoleSyncEventApi, U
         //处理部门
         localDeptUserService
 
-                .remove(QueryWrapper.create() .eq(DeptUser::getUserId, userId)
+                .remove(QueryWrapper.create().eq(DeptUser::getUserId, userId)
                         .eq(DeptUser::getTenantId, corpId));
         deptLeaderService
 
-                .remove(QueryWrapper.create()  .eq(DeptLeader::getUserId, userId)
+                .remove(QueryWrapper.create().eq(DeptLeader::getUserId, userId)
                         .eq(DeptLeader::getTenantId, corpId));
 
 

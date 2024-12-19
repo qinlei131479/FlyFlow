@@ -5,6 +5,7 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.utils.PinYinUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
@@ -122,9 +123,11 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     public void syncUser() {
 
+        String currentUserId = UserUtil.getCurrentUserId();
 
         //同步用户信息
-        localUserService.remove(QueryWrapper.create());
+        localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));
+
         localDeptUserService.remove(QueryWrapper.create());
 
         String cursor = null;
