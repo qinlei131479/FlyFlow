@@ -970,7 +970,7 @@ public class TaskServiceImpl implements ITaskService {
 
         runtimeService.createChangeActivityStateBuilder()
                 .processInstanceId(taskParamDto.getProcessInstanceId())
-                .moveActivityIdTo(taskParamDto.getNodeId(), targetKey)
+                .moveExecutionToActivityId(task.getExecutionId(),targetKey)
                 .changeState();
         return R.success();
     }
