@@ -25,12 +25,13 @@ import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
+@Slf4j
 @Service
 public class OrgServiceImpl implements IOrgService {
 
@@ -136,6 +137,10 @@ public class OrgServiceImpl implements IOrgService {
 
             for (String s : leaderIdList) {
                 UserDto user = userDtoMap.get(s);
+                if (user == null) {
+                    log.error("查询部门主管：{} 未找到用户对象",s);
+                    continue;
+                }
 
                 NodeUser nodeUser = new NodeUser();
                 nodeUser.setId(s);
