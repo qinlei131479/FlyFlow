@@ -180,7 +180,7 @@
                 <dependency>
                     <groupId>cc.flyflow</groupId>
                     <artifactId>flyflow-feishu</artifactId>
-                    <version>V3.0.1</version>
+                    <version>V3.0.2</version>
                 </dependency>
         <!--        钉钉对接-->
                         <dependency>
