@@ -654,17 +654,53 @@ public class NodeUtil {
         return false;
     }
 
+    private static boolean checkMatch(Node rootNode,String parentNodeId,String parentExecutionId){
+        log.info("-------------------------------BEGIN--------------------------------");
+
+        log.info("rootNodeId:{} rootNodeName:{} parentNodeId:{} parentExecutionId:{}",rootNode.getId(),rootNode.getNodeName(),
+                parentNodeId,
+                parentExecutionId);
+
+        try {
+            boolean b = !(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false));
+            log.info("rootNode.isRemarkedAtNodeShow:{}",rootNode.isRemarkedAtNodeShow());
+            if(!b){
+                return false;
+            }
+            boolean sameNode = isSameNode(parentNodeId, rootNode.getId());
+            log.info("sameNode:{}",sameNode);
+            if(!sameNode){
+                return false;
+            }
+            boolean sameExecution = StrUtil.equals(rootNode.getExecutionId(), parentExecutionId);
+            log.info("sameExecution:{}  {}",sameExecution,rootNode.getExecutionId());
+
+            if(!sameExecution){
+                return false;
+            }
+            Node childNode = rootNode.getChildNode();
+            boolean childNodeEmpty = !isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId());
+
+            log.info("childNodeEmptye:{}  isNode(childNode) {}  childNodeExecutionId:{}" ,childNodeEmpty,
+                    isNode(childNode),childNode.getExecutionId());
+
+            return childNodeEmpty;
+        } finally {
+            log.info("-------------------------------END--------------------------------");
+        }
+    }
+
     /**
      * 节点跳转之后处理子级
      *
      * @param rootNode           根节点  被驳回节点
-     * @param parentId           上级节点id
+     * @param parentNodeId           上级节点id
      * @param parentExecutionId
      * @param currentNode        当前节点  要驳回的节点
      * @param revoked            是否撤回
      * @param gatewayExecutionId 要设置下级节点的网关节点 主要是针对跨网关驳回的情况 比如 条件分支
      */
-    public static void handleChildrenAfterJump(Node rootNode, String parentId, String parentExecutionId,
+    public static void handleChildrenAfterJump(Node rootNode, String parentNodeId, String parentExecutionId,
                                                Node currentNode, boolean revoked,
                                                final String gatewayExecutionId) {
         if (!isNode(rootNode)) {
@@ -674,10 +710,7 @@ public class NodeUtil {
 
 
         //不是被标记的 （是root节点 或者节点id完全一致）
-        if (!(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false)) &&
-                isSameNode(parentId, rootNode.getId())
-                && StrUtil.equals(rootNode.getExecutionId(), parentExecutionId)
-                && (!isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId()))) {
+        if (checkMatch(rootNode, parentNodeId, parentExecutionId)) {
             if (revoked) {
                 //如果是撤回 则需要将c下面的所有节点标记getChildrenNodeList()
                 setChildNodeRemarkdNodeShow(rootNode);
@@ -710,7 +743,7 @@ public class NodeUtil {
                 for (Node branch : branchs) {
 
                     Node children = branch.getChildNode();
-                    handleChildrenAfterJump(children, parentId, parentExecutionId, currentNode, revoked, gatewayExecutionId);
+                    handleChildrenAfterJump(children, parentNodeId, parentExecutionId, currentNode, revoked, gatewayExecutionId);
 
                 }
             }
@@ -724,7 +757,7 @@ public class NodeUtil {
             }
         }
 
-        handleChildrenAfterJump(childNode, parentId, parentExecutionId, currentNode, revoked, gatewayExecutionId);
+        handleChildrenAfterJump(childNode, parentNodeId, parentExecutionId, currentNode, revoked, gatewayExecutionId);
 
     }
 

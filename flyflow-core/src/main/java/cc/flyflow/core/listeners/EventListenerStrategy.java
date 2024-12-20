@@ -128,14 +128,15 @@ public interface EventListenerStrategy {
      * @param tenantId
      * @param parentExecutionId
      * @param nodeType
+     * @param fromMultiInstanceActivity
      */
     default void saveNodeStartEventContent(String flowId, String processInstanceId,
                                            String activityId, String activityName, String executionId, String tenantId,
-                                           String parentExecutionId, Integer nodeType) {
+                                           String parentExecutionId, Integer nodeType, boolean fromMultiInstanceActivity) {
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY);
-        StaticLog.info("节点：{} {} 是否是开始节点：{}", activityId, activityName, isStartNode);
+        StaticLog.info("节点：{} {} 是否是开始节点：{} 是否来自多实例:{}", activityId, activityName, isStartNode,fromMultiInstanceActivity);
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
         Map<String, Object> processVariables = runtimeService.getVariables(executionId);
