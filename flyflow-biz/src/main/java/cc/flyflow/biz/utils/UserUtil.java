@@ -1,9 +1,6 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.biz.vo.AuthConfiguration;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 
 /**
  * @author zhj
@@ -15,17 +12,21 @@ public class UserUtil {
 
     public static String getCurrentUserId() {
 
-        AuthConfiguration authConfiguration = SpringUtil.getBean(AuthConfiguration.class);
         String threadUserId = ThreadLocalBizUtil.getUserId();
-        if(StrUtil.isNotBlank(threadUserId)){
-            return threadUserId;
-        }
-        if (!StpUtil.isLogin()) {
-            return null;
-        }
+//        if(StrUtil.isNotBlank(threadUserId)){
+//            return threadUserId;
+//        }
+//        if (!StpUtil.isLogin()) {
+//            return null;
+//        }
+//
+//        String userId = StpUtil.getLoginIdAsString();
+        return threadUserId;
+    }
+    public static String getCurrentUserIdWithoutTokenCheck() {
 
-        String userId = StpUtil.getLoginIdAsString();
-        return userId;
+        return ThreadLocalBizUtil.getUserId();
+
     }
 
     public static Object getUserIdByToken(String token) {

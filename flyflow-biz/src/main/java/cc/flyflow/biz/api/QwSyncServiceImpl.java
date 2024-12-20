@@ -123,7 +123,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     public void syncUser() {
 
-        String currentUserId = UserUtil.getCurrentUserId();
+        String currentUserId = UserUtil.getCurrentUserIdWithoutTokenCheck();
 
         //同步用户信息
         localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));

@@ -156,7 +156,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     public void syncUser(List<String> allDeptIdList) {
 
-        String currentUserId = UserUtil.getCurrentUserId();
+        String currentUserId = UserUtil.getCurrentUserIdWithoutTokenCheck();
 
         //删除用户 但是若当前用户登录了 不要删除 否则就会退出
         localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));

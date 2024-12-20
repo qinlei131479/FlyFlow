@@ -66,7 +66,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
      */
     public R syncAllData() {
         //同步部门信息
-        String currentUserId = UserUtil.getCurrentUserId();
+        String currentUserId = UserUtil.getCurrentUserIdWithoutTokenCheck();
 
         localDeptService.remove(QueryWrapper.create());
         deptLeaderService.remove(QueryWrapper.create());
