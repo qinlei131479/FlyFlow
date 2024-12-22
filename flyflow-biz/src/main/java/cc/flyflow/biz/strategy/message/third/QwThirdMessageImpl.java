@@ -2,10 +2,12 @@ package cc.flyflow.biz.strategy.message.third;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
+import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -52,6 +54,9 @@ public class QwThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
         try {
             String userId = messageDto.getUserId();
             UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
+            if (user == null || Convert.toInt(user.getQwAccount(), YesNoEnum.NO.getValue()) == YesNoEnum.NO.getValue().intValue()) {
+                return;
+            }
             String phone = user.getPhone();
 
             //根据手机号获取企微对应的id

@@ -9,6 +9,7 @@ import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
+import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDetailDto;
@@ -248,6 +249,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         entity.setStatus(status);
 //        entity.setStatus(active ? StatusEnum.ENABLE.getValue() : StatusEnum.DISABLE.getValue());
 
+        entity.setFsAccount(YesNoEnum.YES.getValue());
 
         localUserService.save(entity);
     }
@@ -470,6 +472,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         List<String> deptIdList = userDto.getDeptIdList();
 
         localUserService.updateChain()
+                .set(User::getFsAccount, YesNoEnum.YES.getValue())
                 .set(User::getName, userDto.getName())
                 .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
                 .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))

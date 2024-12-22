@@ -2,10 +2,12 @@ package cc.flyflow.biz.strategy.message.third;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
+import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.dingtalk.api.DefaultDingTalkClient;
 import com.dingtalk.api.DingTalkClient;
@@ -41,7 +43,6 @@ import java.util.concurrent.TimeUnit;
 public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBean {
 
 
-
     @Value("${dd.config.agent-id}")
     private Long agentId;
     @Value("${dd.config.app-key}")
@@ -53,18 +54,19 @@ public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
     private RedisTemplate redisTemplate;
 
     @SneakyThrows
-    private String getUserIdByPhone(String phone){
+    private String getUserIdByPhone(String phone) {
         DingTalkClient client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/v2/user/getbymobile");
         OapiV2UserGetbymobileRequest req = new OapiV2UserGetbymobileRequest();
         req.setMobile(phone);
         OapiV2UserGetbymobileResponse rsp = client.execute(req, getAccessToken());
         OapiV2UserGetbymobileResponse.UserGetByMobileResponse result = rsp.getResult();
-        log.info("根据手机号：{} 查询钉钉的用户id返回值：{}",phone, JsonUtil.toJSONString(rsp));
-        if(rsp.getErrcode()==0){
+        log.info("根据手机号：{} 查询钉钉的用户id返回值：{}", phone, JsonUtil.toJSONString(rsp));
+        if (rsp.getErrcode() == 0) {
             return result.getUserid();
         }
         return null;
     }
+
     /**
      * 发送消息
      *
@@ -76,9 +78,12 @@ public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
 
         String userId = messageDto.getUserId();
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
+        if (user == null || Convert.toInt(user.getDdAccount(), YesNoEnum.NO.getValue()) == YesNoEnum.NO.getValue().intValue()) {
+            return;
+        }
         String phone = user.getPhone();
         String userIdByPhone = getUserIdByPhone(phone);
-        if(StrUtil.isBlank(userIdByPhone)){
+        if (StrUtil.isBlank(userIdByPhone)) {
             return;
         }
 
@@ -86,7 +91,7 @@ public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
         DingTalkClient client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/message/corpconversation/asyncsend_v2");
         OapiMessageCorpconversationAsyncsendV2Request request = new OapiMessageCorpconversationAsyncsendV2Request();
         request.setAgentId(agentId);
-        request.setUseridList( userIdByPhone);
+        request.setUseridList(userIdByPhone);
         request.setToAllUser(false);
 
         OapiMessageCorpconversationAsyncsendV2Request.Msg msg = new OapiMessageCorpconversationAsyncsendV2Request.Msg();
@@ -95,7 +100,6 @@ public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
         //oa消息
         msg.setMsgtype("oa");
         OapiMessageCorpconversationAsyncsendV2Request.OA oa = new OapiMessageCorpconversationAsyncsendV2Request.OA();
-
 
 
         OapiMessageCorpconversationAsyncsendV2Request.Head head = new OapiMessageCorpconversationAsyncsendV2Request.Head();
@@ -179,6 +183,6 @@ public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
      */
     @Override
     public void afterPropertiesSet() throws Exception {
-            afterPropertiesSet("ddThirdMessage");
+        afterPropertiesSet("ddThirdMessage");
     }
 }

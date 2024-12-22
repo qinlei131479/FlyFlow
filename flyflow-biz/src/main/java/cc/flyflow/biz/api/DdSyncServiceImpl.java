@@ -9,6 +9,7 @@ import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
+import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDetailDto;
@@ -319,6 +320,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         entity.setStatus(status);
 //        entity.setStatus(active ? StatusEnum.ENABLE.getValue() : StatusEnum.DISABLE.getValue());
 
+        entity.setDdAccount(YesNoEnum.YES.getValue());
 
         localUserService.save(entity);
     }
@@ -545,6 +547,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         localUserService.updateChain()
                 .set(User::getStatus, userDto.getStatus(), userDto.getStatus() != null)
                 .set(User::getName, userDto.getName())
+                .set(User::getDdAccount, YesNoEnum.YES.getValue())
                 .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
                 .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
 // TODO  不同步手机号               .set(User::getPhone, userDto.getPhone())

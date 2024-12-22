@@ -51,5 +51,16 @@ public class UserDto {
      */
     private String tenantId;
 
-
+    /**
+     * 是否是飞书账号，只有飞书账号才会给飞书发消息
+     */
+    private Integer fsAccount;
+    /**
+     * 是否是钉钉账号，只有钉钉账号才会给钉钉发消息
+     */
+    private Integer ddAccount;
+    /**
+     * 是否是企微账号，只有企微账号才会给企微发消息
+     */
+    private Integer qwAccount;
 }
