@@ -154,6 +154,9 @@ public interface FormStrategy {
      */
     default void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList,
                                        Map<String, String> permMap) {
+        if(StrUtil.isBlank(s)){
+            return;
+        }
         String perm = permMap.get(formItemVO.getId());
         if (StrUtil.isBlank(perm) || FlyFlowConstant.FormPermClass.HIDE.equals(perm)) {
             return;

@@ -1096,8 +1096,12 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         List<Dict> formValueShowList = new ArrayList<>();
 
         for (FormItemVO formItemVO : formItemVOList) {
+            Object obj = paramMap.get(formItemVO.getId());
+            if (obj == null) {
+                continue;
+            }
             FormStrategyFactory.getStrategy(formItemVO.getType()).buildTaskListFormShow(formItemVO,
-                    JsonUtil.toJSONString(paramMap.get(formItemVO.getId())), formValueShowList, formPermMap);
+                    JsonUtil.toJSONString(obj), formValueShowList, formPermMap);
         }
 
         List<Dict> list = formValueShowList.size() > 3 ? (formValueShowList.subList(0, 3)) : formValueShowList;
