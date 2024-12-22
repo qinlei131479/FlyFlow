@@ -2,12 +2,14 @@ package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -15,8 +17,10 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
@@ -162,7 +166,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
             return selectValueList.stream().map(w -> w.getValue()).collect(Collectors.joining(","));
         }
         String collect = selectValueList.subList(0, 3).stream().map(w -> w.getValue()).collect(Collectors.joining(","));
-        return StrUtil.format("{}等{}个",collect,selectValueList.size());
+        return StrUtil.format("{}等{}个", collect, selectValueList.size());
     }
 
     /**
@@ -201,9 +205,42 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
     @Override
     public String getProcessInstanceExcelShow(String s) {
         List<SelectValue> list = JsonUtil.parseArray(s, SelectValue.class);
+        if (CollUtil.isEmpty(list)) {
+            return "";
+        }
 
-        return list.stream().map(SelectValue::getValue).collect(Collectors.joining(","));
+        return list.stream().filter(Objects::nonNull).map(SelectValue::getValue).collect(Collectors.joining(","));
 
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public R checkValue(Object value, FormItemVO formItemVO) {
+
+        if (value == null) {
+            return R.fail("字段值不能为空");
+        }
+        List<SelectValue> list = JsonUtil.parseArray(JsonUtil.toJSONString(value), SelectValue.class);
+        if (CollUtil.isEmpty(list)) {
+            return R.success();
+        }
+
+        long count = list.stream().filter(Objects::isNull).count();
+        if (count > 0) {
+            return R.fail("字段值不能为空");
+        }
+        long count1 = list.stream().filter(w -> StrUtil.isBlank(w.getKey())).count();
+        if (count1 > 0) {
+            return R.fail("字段值不能为空");
+        }
+
+        return R.success();
     }
 
     /**
@@ -216,7 +253,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
         List<SelectValue> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), SelectValue.class);

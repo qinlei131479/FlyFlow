@@ -1,14 +1,14 @@
 package cc.flyflow.biz.form.impl;
 
-import cc.flyflow.biz.utils.FormUtil;
+import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.biz.form.FormStrategy;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.SelectValue;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -220,11 +221,43 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public String getProcessInstanceExcelShow(String s) {
         List<SelectValue> list = JsonUtil.parseArray(s, SelectValue.class);
+        if (CollUtil.isEmpty(list)) {
+            return "";
+        }
 
-        return list.stream().map(SelectValue::getValue).collect(Collectors.joining(","));
+        return list.stream().filter(Objects::nonNull).map(SelectValue::getValue).collect(Collectors.joining(","));
 
     }
 
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public R checkValue(Object value, FormItemVO formItemVO) {
+
+        if (value == null) {
+            return R.fail("字段值不能为空");
+        }
+        List<SelectValue> list = JsonUtil.parseArray(JsonUtil.toJSONString(value), SelectValue.class);
+        if (CollUtil.isEmpty(list)) {
+            return R.success();
+        }
+
+        long count = list.stream().filter(Objects::isNull).count();
+        if (count > 0) {
+            return R.fail("字段值不能为空");
+        }
+        long count1 = list.stream().filter(w -> StrUtil.isBlank(w.getKey())).count();
+        if (count1 > 0) {
+            return R.fail("字段值不能为空");
+        }
+
+        return R.success();
+    }
     /**
      * 判断是否为空
      *
