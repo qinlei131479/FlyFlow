@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -180,17 +181,25 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
      */
     @Override
     public R checkValue(Object value, FormItemVO formItemVO) {
-        try {
-            List<NodeUser> nodeUserList = BeanUtil.copyToList(JsonUtil.toList(value), NodeUser.class);
-            if (nodeUserList.size() > 1) {
-                return R.fail("字段格式错误");
-            }
+        if (value == null) {
             return R.success();
-
-        } catch (Exception e) {
-
         }
-        return R.fail("字段格式错误");
+        List<NodeUser> nodeUserList =  JsonUtil.toList(NodeUser.class,value);
+        if(CollUtil.isEmpty(nodeUserList)){
+            return R.success();
+        }
+        if(nodeUserList.size()>1){
+            return R.fail("数量不能超过1个");
+        }
+        long count = nodeUserList.stream().filter(Objects::isNull).count();
+        if (count > 0) {
+            return R.fail("字段值不能为空");
+        }
+        count = nodeUserList.stream().filter(w->StrUtil.hasBlank(w.getId())).count();
+        if (count > 0) {
+            return R.fail("字段值不能为空");
+        }
+        return R.success();
     }
 
     /**

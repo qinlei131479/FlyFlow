@@ -1,7 +1,9 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.common.constants.FormTypeEnum;
@@ -46,6 +48,22 @@ public class NumberFormStrategyImpl implements InitializingBean, FormStrategy {
 
 
         return Convert.toBigDecimal(v1).compareTo(Convert.toBigDecimal(v2))==0;
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public R checkValue(Object value, FormItemVO formItemVO) {
+        boolean validNumber = NumberUtil.isNumber(Convert.toStr(value));
+        if(validNumber){
+            return R.success();
+        }
+        return R.fail("非数字类型");
     }
 
     /**

@@ -211,7 +211,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //判断字段格式
         String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOS = JsonUtil.parseArray(process.getFormItemsPc(), FormItemVO.class);
         R checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
         if (!checkValueResult.isOk()) {
             return R.fail(checkValueResult.getMsg());

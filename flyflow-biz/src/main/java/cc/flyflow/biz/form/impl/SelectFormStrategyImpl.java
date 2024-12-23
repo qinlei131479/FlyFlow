@@ -246,6 +246,9 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         if (CollUtil.isEmpty(list)) {
             return R.success();
         }
+        if(list.size()>1){
+            return R.fail("数量不能超过1个");
+        }
 
         long count = list.stream().filter(Objects::isNull).count();
         if (count > 0) {

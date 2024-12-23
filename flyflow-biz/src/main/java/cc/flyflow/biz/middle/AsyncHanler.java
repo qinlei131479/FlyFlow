@@ -92,7 +92,7 @@ public class AsyncHanler {
 
         flyflowThreadPoolConfig.execute(() -> {
             try {
-                log.info("------------发送消息");
+                log.info("------------发送消息 --{}",messageDto.getType());
                 String tenantId = messageDto.getTenantId();
                 ProcessInstanceRecord processInstanceRecord =
                         processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())

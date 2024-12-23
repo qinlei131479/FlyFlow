@@ -2,10 +2,12 @@ package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.common.constants.FormTypeEnum;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
@@ -46,6 +48,22 @@ public class FormulaFormStrategyImpl implements InitializingBean, FormStrategy {
 
 
         return Convert.toBigDecimal(v1).compareTo(Convert.toBigDecimal(v2))==0;
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public R checkValue(Object value, FormItemVO formItemVO) {
+        boolean validNumber = NumberUtil.isNumber(Convert.toStr(value));
+        if(validNumber){
+            return R.success();
+        }
+        return R.fail("非数字类型");
     }
 
     /**

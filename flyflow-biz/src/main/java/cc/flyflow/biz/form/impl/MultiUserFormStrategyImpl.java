@@ -5,6 +5,7 @@ import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.UserDto;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -66,6 +68,34 @@ public class MultiUserFormStrategyImpl implements InitializingBean, FormStrategy
 
 
         return true;
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public R checkValue(Object value, FormItemVO formItemVO) {
+        if (value == null) {
+            return R.success();
+        }
+        List<NodeUser> nodeUserList =  JsonUtil.toList(NodeUser.class,value);
+
+        if(CollUtil.isEmpty(nodeUserList)){
+            return R.success();
+        }
+        long count = nodeUserList.stream().filter(Objects::isNull).count();
+        if (count > 0) {
+            return R.fail("字段值不能为空");
+        }
+        count = nodeUserList.stream().filter(w->StrUtil.hasBlank(w.getId())).count();
+        if (count > 0) {
+            return R.fail("字段值不能为空");
+        }
+        return R.success();
     }
 
     /**

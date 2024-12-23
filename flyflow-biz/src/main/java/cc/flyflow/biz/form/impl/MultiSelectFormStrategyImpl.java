@@ -235,9 +235,9 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
         if (count > 0) {
             return R.fail("字段值不能为空");
         }
-        long count1 = list.stream().filter(w -> StrUtil.isBlank(w.getKey())).count();
+        long count1 = list.stream().filter(w -> StrUtil.hasBlank(w.getKey())).count();
         if (count1 > 0) {
-            return R.fail("字段值不能为空");
+            return R.fail("字段key不能为空");
         }
 
         return R.success();

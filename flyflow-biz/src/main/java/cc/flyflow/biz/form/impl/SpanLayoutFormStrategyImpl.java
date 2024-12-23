@@ -6,6 +6,7 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.FormChangeRecordDto;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.lang.Dict;
@@ -63,6 +64,44 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
 
 
         return list;
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public R checkValue(Object value, FormItemVO formItemVO) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<FormItemVO>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+
+        List<Map<String, Object>> valueMapList = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                new JsonUtil.TypeReference<List<Map<String,
+                Object>>>() {
+        });
+
+        int x=0;
+        for (List<FormItemVO> formItemVOS : formList) {
+            Map<String, Object> map = valueMapList.get(x);
+            for (FormItemVO vo : formItemVOS) {
+                Object o = map.get(vo.getId());
+                if (o == null || StrUtil.isBlankIfStr(o)) {
+                    continue;
+                }
+                R r = FormStrategyFactory.getStrategy(vo.getType()).checkValue(o, vo);
+                if(!r.isOk()){
+                    return r;
+                }
+
+            }
+            x++;
+        }
+        return R.success();
     }
 
     /**
