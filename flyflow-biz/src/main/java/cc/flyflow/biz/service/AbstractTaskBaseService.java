@@ -115,6 +115,16 @@ public abstract class AbstractTaskBaseService {
 
         //发起人提交任务  前置检查
         Process process = processService.getByFlowIdContainDeleted(flowId);
+        {
+            //检查参数
+            String formItems = process.getFormItems();
+            List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+            R checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
+            if (!checkValueResult.isOk()) {
+                return R.fail(checkValueResult.getMsg());
+            }
+
+        }
 
         {
             if(StrUtil.startWith(nodeId,FlyFlowConstant.VariableKey.START_NODE)){

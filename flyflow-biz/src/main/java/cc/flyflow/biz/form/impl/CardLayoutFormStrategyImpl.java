@@ -6,8 +6,10 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.FormChangeRecordDto;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
@@ -62,6 +64,39 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
 
 
         return list;
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public R checkValue(Object value, FormItemVO formItemVO) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
+
+
+        List<Object> valueList = JsonUtil.toList(Object.class, value);
+        for (Object o1 : valueList) {
+            Map<String, Object> map = Convert.toMap(String.class, Object.class, o1);
+
+            for (FormItemVO itemVO : subList) {
+                Object o = map.get(itemVO.getId());
+                if(o==null||StrUtil.isBlankIfStr(o)){
+                    continue;
+                }
+                R r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(o, itemVO);
+                if (!r.isOk()) {
+                    return r;
+                }
+            }
+        }
+
+
+        return R.success();
     }
 
     /**

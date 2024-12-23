@@ -6,6 +6,7 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.FormChangeRecordDto;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.lang.Dict;
@@ -66,6 +67,54 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
 
 
         return list;
+    }
+
+    /**
+     * 检查字段格式
+     *
+     * @param value
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public R checkValue(Object value, FormItemVO formItemVO) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                });
+
+
+        List<List<Map<String, Object>>> valueMapList = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                new JsonUtil.TypeReference<List<List<Map<String, Object>>>>() {
+                });
+
+
+        int y = 0;
+//只要有一个不为空 就是不为空
+        for (List<List<FormItemVO>> formItemVOS : formList) {
+
+            List<Map<String, Object>> mapList = valueMapList.get(y);
+
+            int x = 0;
+            for (List<FormItemVO> itemVO : formItemVOS) {
+                Map<String, Object> map = mapList.get(x);
+                for (FormItemVO vo : itemVO) {
+                    Object o = map.get(vo.getId());
+                    if (o == null || StrUtil.isBlankIfStr(o)) {
+                        continue;
+                    }
+                    R r = FormStrategyFactory.getStrategy(vo.getType()).checkValue(o, vo);
+                    if(!r.isOk()){
+                        return r;
+                    }
+                }
+                x++;
+
+            }
+            y++;
+        }
+
+        return R.success();
     }
 
     /**
@@ -191,7 +240,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
                 Map<String, Object> map = mapList.get(x);
                 for (FormItemVO vo : itemVO) {
                     FormStrategyFactory.getStrategy(vo.getType()).buildTaskListFormShow(vo,
-                            JsonUtil.toJSONString(map.get(vo.getId())),formValueShowList, permMap);
+                            JsonUtil.toJSONString(map.get(vo.getId())), formValueShowList, permMap);
                 }
                 x++;
 
@@ -303,7 +352,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
             for (List<FormItemVO> itemVO : formItemVOS) {
 
                 for (FormItemVO vo : itemVO) {
-                  FormStrategyFactory.getStrategy(vo.getType()).handleDynamicParentFormId(vo,resultMap);
+                    FormStrategyFactory.getStrategy(vo.getType()).handleDynamicParentFormId(vo, resultMap);
 
 
                 }
@@ -339,7 +388,6 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
                             formValueChangeRecordList);
                     formChangeRecordMap.putAll(stringListMap);
                 }
-
 
 
             }
@@ -434,7 +482,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         for (List<List<FormItemVO>> formItemVOS : list) {
             for (List<FormItemVO> itemVO : formItemVOS) {
                 for (FormItemVO vo : itemVO) {
-                    FormStrategyFactory.getStrategy(vo.getType()).handleFormPermAtCreateNode(vo,formPerms,
+                    FormStrategyFactory.getStrategy(vo.getType()).handleFormPermAtCreateNode(vo, formPerms,
                             defaultPerm);
 
                 }
@@ -532,7 +580,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
     @Override
     public Map<String, Integer> getFormIndex(FormItemVO formItemVO) {
 
-        Map<String, Integer> map=new HashMap<>();
+        Map<String, Integer> map = new HashMap<>();
 
         Object oriForm = formItemVO.getProps().getOriForm();
 
@@ -566,18 +614,19 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         FormItemVO.Props props = formItemVO.getProps();
         Object value = props.getValue();
 
-        List<List<List<FormItemVO>>> vList= JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>(){});
+        List<List<List<FormItemVO>>> vList = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                });
 
-        List<List<Map<String,Object>>> l=new ArrayList<>();
+        List<List<Map<String, Object>>> l = new ArrayList<>();
         for (List<List<FormItemVO>> lists : vList) {
-            List<Map<String,Object>> list=new ArrayList<>();
+            List<Map<String, Object>> list = new ArrayList<>();
 
             for (List<FormItemVO> formItemVOS : lists) {
-                Map<String,Object> m=new HashMap<>();
+                Map<String, Object> m = new HashMap<>();
                 for (FormItemVO itemVO : formItemVOS) {
                     Object formMapValue = FormStrategyFactory.getStrategy(itemVO.getType()).getFormMapValue(itemVO);
-                    m.put(itemVO.getId(),formMapValue);
+                    m.put(itemVO.getId(), formMapValue);
                 }
                 list.add(m);
             }
@@ -598,16 +647,17 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         FormItemVO.Props props = formItemVO.getProps();
         Object value = props.getValue();
 
-        List<List<List<FormItemVO>>> vList= JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>(){});
+        List<List<List<FormItemVO>>> vList = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                });
         for (List<List<FormItemVO>> lists : vList) {
             for (List<FormItemVO> formItemVOS : lists) {
                 for (FormItemVO itemVO : formItemVOS) {
-                     FormStrategyFactory.getStrategy(itemVO.getType()).putDataFormToMap(itemVO,formItemVOMap);
+                    FormStrategyFactory.getStrategy(itemVO.getType()).putDataFormToMap(itemVO, formItemVOMap);
                 }
             }
         }
-        formItemVOMap.put(formItemVO.getId(),formItemVO);
+        formItemVOMap.put(formItemVO.getId(), formItemVO);
 
     }
 }
