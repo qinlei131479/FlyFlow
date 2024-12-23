@@ -168,6 +168,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         String tenantId = TenantUtil.get();
         ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
+        if (processInstance == null) {
+            return R.fail("流程实例不存在");
+        }
         if(processInstance.isSuspended()){
             return R.fail("当前流程已挂起");
         }

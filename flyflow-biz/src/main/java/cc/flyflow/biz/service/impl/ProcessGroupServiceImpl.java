@@ -6,6 +6,7 @@ import cn.hutool.core.bean.copier.CopyOptions;
 import cc.flyflow.biz.entity.ProcessGroup;
 import cc.flyflow.biz.mapper.ProcessGroupMapper;
 import cc.flyflow.biz.service.IProcessGroupService;
+import cn.hutool.core.collection.CollUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import cc.flyflow.common.utils.TenantUtil;
@@ -26,7 +27,7 @@ import java.util.List;
 public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, ProcessGroup> implements IProcessGroupService {
 
     @PostConstruct
-    public void init(){
+    public void init() {
 //        int index=0;
 //        List<ProcessGroup> processGroupList = this.lambdaQuery()
 //                .eq(ProcessGroup::getTenantId,TenantUtil.get())
@@ -49,8 +50,8 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
     @Override
     public R<List<ProcessGroup>> queryList() {
         List<ProcessGroup> processGroupList = this
-            .list(QueryWrapper.create()    .eq(ProcessGroup::getTenantId,TenantUtil.get())
-                    .orderBy(ProcessGroup::getSort,false));
+                .list(QueryWrapper.create().eq(ProcessGroup::getTenantId, TenantUtil.get())
+                        .orderBy(ProcessGroup::getSort, false));
 
         return R.success(processGroupList);
     }
@@ -63,9 +64,9 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      */
     @Override
     public R create(ProcessGroup processGroup) {
-        List<ProcessGroup> list = this.list(QueryWrapper.create().orderBy(ProcessGroup::getSort,false));
+        List<ProcessGroup> list = this.list(QueryWrapper.create().orderBy(ProcessGroup::getSort, false));
         ProcessGroup pg = new ProcessGroup();
-        pg.setSort(list.isEmpty()?0:list.get(0).getSort()+1);
+        pg.setSort(list.isEmpty() ? 0 : list.get(0).getSort() + 1);
         pg.setGroupName(processGroup.getGroupName());
         pg.setTenantId(TenantUtil.get());
 
@@ -85,9 +86,9 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
         Integer sort = pg.getSort();
 
         List<ProcessGroup> list = this
-            .list(QueryWrapper.create()    .gt(ProcessGroup::getSort, sort)
-                    .eq(ProcessGroup::getTenantId,TenantUtil.get())
-                    .orderBy(ProcessGroup::getSort,true));
+                .list(QueryWrapper.create().gt(ProcessGroup::getSort, sort)
+                        .eq(ProcessGroup::getTenantId, TenantUtil.get())
+                        .orderBy(ProcessGroup::getSort, true));
         ProcessGroup pg1 = list.get(0);
         Integer sort1 = pg1.getSort();
 
@@ -96,7 +97,6 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
 
         pg1.setSort(sort);
         this.updateById(pg1);
-
 
 
         return R.success();
@@ -114,9 +114,12 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
         Integer sort = pg.getSort();
 
         List<ProcessGroup> list = this
-             .list(QueryWrapper.create()   .lt(ProcessGroup::getSort, sort)
-                     .eq(ProcessGroup::getTenantId, TenantUtil.get())
-                     .orderBy(ProcessGroup::getSort,false));
+                .list(QueryWrapper.create().lt(ProcessGroup::getSort, sort)
+                        .eq(ProcessGroup::getTenantId, TenantUtil.get())
+                        .orderBy(ProcessGroup::getSort, false));
+        if(CollUtil.isEmpty(list)){
+            return R.fail("已经是最下方了，不能移动了");
+        }
         ProcessGroup pg1 = list.get(0);
         Integer sort1 = pg1.getSort();
 
@@ -140,7 +143,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
 
         pg.setGroupName(processGroup.getGroupName());
 
-        BeanUtil.copyProperties(processGroup,pg, CopyOptions.create().setIgnoreNullValue(true));
+        BeanUtil.copyProperties(processGroup, pg, CopyOptions.create().setIgnoreNullValue(true));
 
         this.updateById(pg);
         return R.success();
