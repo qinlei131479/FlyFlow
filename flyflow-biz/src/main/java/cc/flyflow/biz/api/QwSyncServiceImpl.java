@@ -3,7 +3,6 @@ package cc.flyflow.biz.api;
 
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
-import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
@@ -20,10 +19,8 @@ import cc.flyflow.common.sync.api.biz.RoleSyncEventApi;
 import cc.flyflow.common.sync.api.biz.UserSyncEventApi;
 import cc.flyflow.common.sync.api.third.DeptApi;
 import cc.flyflow.common.sync.api.third.UserApi;
-import cc.flyflow.common.utils.AvatarUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -32,7 +29,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.io.File;
 import java.util.List;
 
 /**
@@ -230,9 +226,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 //        entity.setPassword(IdUtil.fastSimpleUUID());
         entity.setPhone(mobile);
         entity.setStatus(status);
-        if (StrUtil.isBlank(avatar)) {
-            avatar = fileService.generateUserNameAvatar(userDtoName).getData();
-        }
+
         entity.setAvatarUrl(avatar);
 
 //        entity.setStatus(active ? StatusEnum.ENABLE.getValue() : StatusEnum.DISABLE.getValue());
@@ -263,8 +257,6 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Resource
     private ILocalUserService localUserService;
 
-    @Resource
-    private IFileService fileService;
 
     @Resource
     private DeptApi deptApi;
@@ -435,11 +427,6 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
         String avatar = userDto.getAvatarUrl();
-        if (StrUtil.isBlank(avatar)) {
-            File file = AvatarUtil.generateImg(userDto.getName());
-            avatar = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
-            file.delete();
-        }
 
         saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), avatar);
 

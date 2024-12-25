@@ -178,12 +178,6 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
         }
 
 
-        //没有头像 默认生成一个头像
-        if (StrUtil.isBlank(userBizVO.getAvatarUrl())) {
-            IFileService fileService = SpringUtil.getBean(IFileService.class);
-            String avatarUrl = fileService.generateUserNameAvatar(userBizVO.getName()).getData();
-            userBizVO.setAvatarUrl(avatarUrl);
-        }
 
         this.save(userBizVO);
         //保存部门

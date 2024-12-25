@@ -3,7 +3,6 @@ package cc.flyflow.biz.api;
 
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
-import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
@@ -19,11 +18,9 @@ import cc.flyflow.common.sync.api.biz.RoleSyncEventApi;
 import cc.flyflow.common.sync.api.biz.UserSyncEventApi;
 import cc.flyflow.common.sync.api.third.DeptApi;
 import cc.flyflow.common.sync.api.third.UserApi;
-import cc.flyflow.common.utils.AvatarUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.lock.LockTemplate;
@@ -32,9 +29,9 @@ import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -281,12 +278,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
             String avatar = userDto.getAvatarUrl();
-            if (StrUtil.isBlank(avatar)) {
-                File file = AvatarUtil.generateImg(userDto.getName());
-                avatar = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
-                file.delete();
-            }
-
 
             saveUserToDb(u.getStatus(), userDto.getName(), userid, u.getPhone(), u.getParentId(), avatar);
 
@@ -305,14 +296,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         entity.setPy(PinYinUtil.getFirstPinYin(userDtoName));
         entity.setPinyin(PinYinUtil.getAllPinyin(userDtoName));
-
-        if (StrUtil.isBlank(avatar)) {
-            IFileService fileService = SpringUtil.getBean(IFileService.class);
-            String url = fileService.generateUserNameAvatar(entity.getName()).getData();
-            entity.setAvatarUrl(url);
-        } else {
-            entity.setAvatarUrl(avatar);
-        }
+        entity.setAvatarUrl(avatar);
 
 
         //TODO 不同步手机号
@@ -346,8 +330,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Resource
     private ILocalUserService localUserService;
 
-    @Resource
-    private IFileService fileService;
 
     @Resource
     private DeptApi deptApi;
@@ -492,11 +474,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
         String avatar = userDto.getAvatarUrl();
-        if (StrUtil.isBlank(avatar)) {
-            File file = AvatarUtil.generateImg(userDto.getName());
-            avatar = fileService.save(FileUtil.readBytes(file), file.getName()).getData();
-            file.delete();
-        }
 
         saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), avatar);
 
@@ -527,33 +504,41 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         return R.success();
     }
 
+    @Transactional
     @Lock4j(name = "syncUser", keys = "#userId", expire = 30000, acquireTimeout = 60000)
     @Override
     public R modifyUser(String userId) {
 
         String corpId = TenantUtil.get();
 
-//        UserDto userDto = userRequestService.queryUserDetail(userId, corpId);
         UserDetailDto userDto = userApi.queryDetail(userId);
+        List<String> deptIdList = userDto.getDeptIdList();
 
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
+
+        if (user == null) {
+            saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), userDto.getAvatarUrl());
+
+        }else{
+            String managerUserId = userDto.getParentId();
+
+
+            localUserService.updateChain()
+                    .set(User::getStatus, userDto.getStatus(), userDto.getStatus() != null)
+                    .set(User::getName, userDto.getName())
+                    .set(User::getDdAccount, YesNoEnum.YES.getValue())
+                    .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
+                    .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
+// TODO  不同步手机号               .set(User::getPhone, userDto.getPhone())
+                    .set(User::getParentId, managerUserId)
+                    .eq(User::getId, userId)
+                    .update();
+        }
 
 //处理扩展字段
 //        userFieldDataService.handle(userDto, corpId);
 
-        String managerUserId = userDto.getParentId();
 
-        List<String> deptIdList = userDto.getDeptIdList();
-
-        localUserService.updateChain()
-                .set(User::getStatus, userDto.getStatus(), userDto.getStatus() != null)
-                .set(User::getName, userDto.getName())
-                .set(User::getDdAccount, YesNoEnum.YES.getValue())
-                .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
-                .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
-// TODO  不同步手机号               .set(User::getPhone, userDto.getPhone())
-                .set(User::getParentId, managerUserId)
-                .eq(User::getId, userId)
-                .update();
 
         //处理部门
         localDeptUserService
@@ -591,23 +576,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             deptLeaderService.save(deptLeader);
 
         }
-
-
-///处理角色
-//        localUserRoleService.lambdaUpdate()
-//                .eq(UserRole::getUserId, userId)
-//                .remove();
-//        List<String> roleIdList = userDto.getRoleIdList();
-//        if (CollUtil.isNotEmpty(roleIdList)) {
-//            for (String s : roleIdList) {
-//
-//                UserRole roleUser = new UserRole();
-//                roleUser.setUserId(userId);
-//                roleUser.setRoleId(s);
-//                roleUser.setTenantId(corpId);
-//                localUserRoleService.save(roleUser);
-//            }
-//        }
 
         return R.success();
     }

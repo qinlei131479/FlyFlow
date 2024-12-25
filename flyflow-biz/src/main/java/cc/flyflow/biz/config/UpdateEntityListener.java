@@ -1,6 +1,9 @@
 package cc.flyflow.biz.config;
 
 import cc.flyflow.biz.entity.BaseEntity;
+import cc.flyflow.biz.service.IFileService;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.annotation.UpdateListener;
 
 import java.util.Date;
@@ -25,5 +28,16 @@ public class UpdateEntityListener implements UpdateListener {
     public void onUpdate(Object entity) {
         BaseEntity baseEntity= (BaseEntity) entity;
         baseEntity.setUpdateTime(new Date());
+        //如果是用户对象 默认设置值
+        if (entity instanceof cc.flyflow.biz.entity.User) {
+            cc.flyflow.biz.entity.User u = (cc.flyflow.biz.entity.User) entity;
+            //用户没有头像
+            if(StrUtil.isBlank(u.getAvatarUrl())){
+                //自动生成名字头像
+                IFileService fileService = SpringUtil.getBean(IFileService.class);
+                String url = fileService.generateUserNameAvatar(u.getName()).getData();
+                u.setAvatarUrl(url);
+            }
+        }
     }
 }

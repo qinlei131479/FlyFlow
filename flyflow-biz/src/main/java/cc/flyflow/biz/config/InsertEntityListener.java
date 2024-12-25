@@ -1,7 +1,10 @@
 package cc.flyflow.biz.config;
 
 import cc.flyflow.biz.entity.BaseEntity;
+import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.common.constants.YesNoEnum;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.annotation.InsertListener;
 
 import java.util.Date;
@@ -39,6 +42,13 @@ public class InsertEntityListener implements InsertListener {
             }
             if (u.getDdAccount() == null) {
                 u.setDdAccount(YesNoEnum.NO.getValue());
+            }
+            //用户没有头像
+            if(StrUtil.isBlank(u.getAvatarUrl())){
+                //自动生成名字头像
+                IFileService fileService = SpringUtil.getBean(IFileService.class);
+                String url = fileService.generateUserNameAvatar(u.getName()).getData();
+                u.setAvatarUrl(url);
             }
         }
 
