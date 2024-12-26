@@ -21,6 +21,7 @@ import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.lock.LockTemplate;
@@ -299,10 +300,12 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         entity.setAvatarUrl(avatar);
 
 
-        //TODO 不同步手机号
-//        entity.setPhone(mobile);
+        //根据配置项是否同步存储手机号
+        String storePhone = SpringUtil.getProperty("dd.store-phone");
+        if (Convert.toBool(storePhone, false)) {
+            entity.setPhone(mobile);
+        }
         entity.setStatus(status);
-//        entity.setStatus(active ? StatusEnum.ENABLE.getValue() : StatusEnum.DISABLE.getValue());
 
         entity.setDdAccount(YesNoEnum.YES.getValue());
 
@@ -519,7 +522,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         if (user == null) {
             saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), userDto.getAvatarUrl());
 
-        }else{
+        } else {
             String managerUserId = userDto.getParentId();
 
 
@@ -537,7 +540,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 //处理扩展字段
 //        userFieldDataService.handle(userDto, corpId);
-
 
 
         //处理部门
