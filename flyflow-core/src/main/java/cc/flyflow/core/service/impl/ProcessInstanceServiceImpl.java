@@ -3,12 +3,14 @@ package cc.flyflow.core.service.impl;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.service.core.IProcessInstanceService;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
 import org.flowable.engine.HistoryService;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.history.HistoricActivityInstanceQuery;
+import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.variable.api.history.HistoricVariableInstance;
@@ -193,5 +195,43 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
         runtimeService.activateProcessInstanceById(processInstanceId);
         return R.success();
+    }
+
+    /**
+     * 查询流程实例参数
+     *
+     * @param processInstanceId
+     * @param tenantId
+     * @return
+     */
+    @Override
+    public R<ProcessInstanceRecordParamDto> queryProcessInstanceRecord(String processInstanceId, String tenantId) {
+
+        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
+        if (processInstance != null) {
+            String businessStatus = processInstance.getBusinessStatus();
+            ProcessInstanceRecordParamDto processInstanceRecordParamDto=new ProcessInstanceRecordParamDto();
+            String startUserId = processInstance.getStartUserId();
+            processInstanceRecordParamDto.setUserId(startUserId);
+            processInstanceRecordParamDto.setFlowId(FlowableUtils.getFlowId(processInstance.getProcessDefinitionId(),
+                    tenantId));
+//            processInstanceRecordParamDto.setMainDeptId();
+            processInstanceRecordParamDto.setProcessInstanceBizKey(processInstance.getBusinessKey());
+            processInstanceRecordParamDto.setProcessInstanceId(processInstanceId);
+            return R.success(processInstanceRecordParamDto);
+        }
+        HistoricProcessInstance historicProcessInstance = historyService.createHistoricProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
+        if (historicProcessInstance != null) {
+            ProcessInstanceRecordParamDto processInstanceRecordParamDto=new ProcessInstanceRecordParamDto();
+            String startUserId = historicProcessInstance.getStartUserId();
+            processInstanceRecordParamDto.setUserId(startUserId);
+            processInstanceRecordParamDto.setFlowId(FlowableUtils.getFlowId(historicProcessInstance.getProcessDefinitionId(),
+                    tenantId));
+//            processInstanceRecordParamDto.setMainDeptId();
+            processInstanceRecordParamDto.setProcessInstanceBizKey(historicProcessInstance.getBusinessKey());
+            processInstanceRecordParamDto.setProcessInstanceId(processInstanceId);
+            return R.success(processInstanceRecordParamDto);
+        }
+        return R.fail("流程实例不存在");
     }
 }

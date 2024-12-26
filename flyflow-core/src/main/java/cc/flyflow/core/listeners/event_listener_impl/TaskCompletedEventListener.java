@@ -123,7 +123,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                                 .set("taskId", task.getId());
                         HttpUtil.flowExtensionHttpRequest(complete,variables,flowId,processInstanceId,null,null,
                                 set,
-                                tenantId, null, null, null);
+                                tenantId, null, null, null, null);
                     }
                 }
             }

@@ -97,7 +97,7 @@ public class FormServiceImpl implements IFormService {
                 HttpUtil.flowExtensionHttpRequest(httpSetting,
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
-                        TenantUtil.get(), null, null, null);
+                        TenantUtil.get(), null, null, null, null);
         if(StrUtil.isBlank(s)){
             return R.fail("选项下载失败");
         }
@@ -152,7 +152,7 @@ public class FormServiceImpl implements IFormService {
                 HttpUtil.flowExtensionHttpRequest(httpSetting,
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
-                        TenantUtil.get(), null, null, null);
+                        TenantUtil.get(), null, null, null, null);
         if(StrUtil.isBlank(s)){
             return R.fail("获取选项失败");
         }
@@ -608,7 +608,7 @@ public class FormServiceImpl implements IFormService {
         String result = HttpUtil.flowExtensionHttpRequest(dynamicFormConfig,
                 pmap,
                 flowId,
-                processInstanceId, null, null, null, TenantUtil.get(), null, null, null);
+                processInstanceId, null, null, null, TenantUtil.get(), null, null, null, null);
         if (StrUtil.isBlank(result)) {
             throw new BusinessException("网络请求异常");
         }

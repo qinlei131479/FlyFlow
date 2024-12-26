@@ -689,7 +689,7 @@ public class BaseServiceImpl implements IBaseService {
         HashMap<String, Object> extraMap = new HashMap<>();
         extraMap.put("currentUserId", userId);
         String s = HttpUtil.flowExtensionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
-                taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get(), null, null, null);
+                taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get(), null, null, null, null);
 
         Object object = JsonUtil.toObject(s);
 

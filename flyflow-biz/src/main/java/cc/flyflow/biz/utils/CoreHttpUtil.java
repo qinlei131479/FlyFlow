@@ -207,6 +207,18 @@ public class CoreHttpUtil {
     }
 
     /**
+     * 查询流程实例对象
+     *
+     * @param processInstanceId
+     * @return
+     */
+    public static R<ProcessInstanceRecordParamDto> queryProcessInstanceRecord(String processInstanceId,
+                                                                              String tenantId) {
+        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        return service.queryProcessInstanceRecord(processInstanceId, tenantId);
+    }
+
+    /**
      * 创建流程
      *
      * @param node

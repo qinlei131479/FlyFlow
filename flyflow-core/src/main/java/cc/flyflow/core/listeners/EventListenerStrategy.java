@@ -96,7 +96,7 @@ public interface EventListenerStrategy {
                 extraMap.put("oriNodeId", oriNodeId);
                 String result = HttpUtil.flowExtensionHttpRequest(backNodeNotify, variables, flowId, processInstanceId, null, null, extraMap,
                         tenantId, activityId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE),
-                        cc.flyflow.common.utils.FlowUtil.getBizDefineUniqueId(variables));
+                        cc.flyflow.common.utils.FlowUtil.getBizDefineUniqueId(variables), null);
 
                 if (StrUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
@@ -153,7 +153,7 @@ public interface EventListenerStrategy {
 
                 String result = HttpUtil.flowExtensionHttpRequest(frontNodeNotify, processVariables, flowId, processInstanceId, null,
                         null, extraMap,
-                        tenantId, activityId, nodeType, FlowUtil.getBizDefineUniqueId(processVariables));
+                        tenantId, activityId, nodeType, FlowUtil.getBizDefineUniqueId(processVariables), null);
 
                 if (StrUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {

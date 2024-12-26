@@ -949,7 +949,7 @@ public class ExpressionHandler {
                 execution.getTenantId(),
                 null, null,
                 null,
-                tenantId, execution.getCurrentActivityId(), MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), null);
+                tenantId, execution.getCurrentActivityId(), MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), null, null);
 
 
         return Convert.toBool(result, false);

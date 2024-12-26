@@ -1,16 +1,29 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.entity.Process;
+import cc.flyflow.biz.entity.ProcessGroup;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceRecordMapper;
 import cc.flyflow.biz.service.IProcessClearService;
+import cc.flyflow.biz.service.IProcessGroupService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
+import cc.flyflow.biz.service.IProcessService;
+import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.common.constants.YesNoEnum;
+import cc.flyflow.common.dto.ProcessInstanceRecordParamDto;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
+
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_INSTANCE_CODE;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY;
 
 /**
  * <p>
@@ -22,6 +35,12 @@ import java.util.List;
  */
 @Service
 public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanceRecordMapper, ProcessInstanceRecord> implements IProcessInstanceRecordService, IProcessClearService {
+
+    @Resource
+    private IProcessService processService;
+    @Resource
+    private IProcessGroupService processGroupService;
+
     /**
      * 根据流程实例id查询流程记录
      *
@@ -84,5 +103,32 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
                 .set(ProcessInstanceRecord::getSuspend, true)
                 .eq(ProcessInstanceRecord::getSuspend, YesNoEnum.NO.getValue())
                 .update();
+    }
+
+    /**
+     * 从核心引擎构建流程实例
+     *
+     * @param processInstanceId
+     * @param tenantId
+     * @return
+     */
+    @Override
+    public ProcessInstanceRecord buildFromCoreEngine(String processInstanceId, String tenantId) {
+        //查询变量
+        Map<String, Object> variables = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
+
+        ProcessInstanceRecordParamDto processInstanceRecordParamDto = CoreHttpUtil.queryProcessInstanceRecord(processInstanceId, tenantId).getData();
+
+        Process process = processService.getByFlowId(processInstanceRecordParamDto.getFlowId());
+        ProcessGroup processGroup = processGroupService.getById(process.getGroupId());
+
+        ProcessInstanceRecord processInstanceRecord = BeanUtil.copyProperties(processInstanceRecordParamDto, ProcessInstanceRecord.class);
+        processInstanceRecord.setMainDeptId(MapUtil.getStr(variables,
+                START_USER_MAIN_DEPTID_KEY));
+        processInstanceRecord.setProcessInstanceBizCode(MapUtil.getStr(variables,PROCESS_INSTANCE_CODE));
+        processInstanceRecord.setName(process.getName());
+        processInstanceRecord.setGroupName(processGroup.getGroupName());
+
+        return processInstanceRecord;
     }
 }

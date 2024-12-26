@@ -63,4 +63,13 @@ public interface IProcessInstanceService {
      * @return
      */
     R active(String processInstanceId);
+
+    /**
+     * 查询流程实例参数
+     *
+     * @param processInstanceId
+     * @param tenantId
+     * @return
+     */
+    R<ProcessInstanceRecordParamDto> queryProcessInstanceRecord(String processInstanceId, String tenantId);
 }

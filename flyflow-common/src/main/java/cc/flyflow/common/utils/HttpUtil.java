@@ -147,12 +147,13 @@ public class HttpUtil {
      * @param nodeId
      * @param nodeType
      * @param processUniqueId
+     * @param parentProcessInstanceId
      * @return
      */
     public static String flowExtensionHttpRequest(HttpSetting httpSetting, Map<String, Object> paramMap, String flowId,
                                                   String processInstanceId, String messageNotifyId, Boolean cancel,
                                                   Map<String, Object> extraMap, String tenantId, String nodeId,
-                                                  Integer nodeType, String processUniqueId) {
+                                                  Integer nodeType, String processUniqueId, String parentProcessInstanceId) {
         Map<String, String> headerParamMap = new HashMap<>();
         {
             List<HttpSettingData> headerSetting = httpSetting.getHeader();
@@ -177,6 +178,7 @@ public class HttpUtil {
         {
             //存入默认值
             bodyMap.put("flowId", flowId);
+            bodyMap.put("parentProcessInstanceId", parentProcessInstanceId);
             bodyMap.put("processInstanceId", processInstanceId);
             bodyMap.put("messageNotifyId", messageNotifyId);
             bodyMap.put("nodeId", nodeId);

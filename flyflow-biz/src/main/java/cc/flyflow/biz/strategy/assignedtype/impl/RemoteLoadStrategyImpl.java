@@ -52,7 +52,7 @@ public class RemoteLoadStrategyImpl implements ApprovalNodeAssignedTypeStrategy,
                 null, null,
                 null,
                tenantId, node.getId(), MapUtil.getInt(paramMap,
-                        FlyFlowConstant.VariableKey.NODE_TYPE), null);
+                        FlyFlowConstant.VariableKey.NODE_TYPE), null, null);
 
 
         //岗位

@@ -31,4 +31,12 @@ public interface IProcessInstanceRecordService extends IService<ProcessInstanceR
      * @param processInstanceId
      */
     void suspendProcessInstanceId(String processInstanceId);
+
+    /**
+     * 从核心引擎构建流程实例
+     * @param processInstanceId
+     * @param tenantId
+     * @return
+     */
+    ProcessInstanceRecord buildFromCoreEngine(String processInstanceId,String tenantId);
 }

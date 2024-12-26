@@ -69,7 +69,7 @@ public class HandleCreateListener implements TaskListener {
                             .set("taskId", taskId);
                     HttpUtil.flowExtensionHttpRequest(create, variables, flowId, processInstanceId, null, null,
                             set,
-                            tenantId, null, null, null);
+                            tenantId, null, null, null, null);
                 }
             }
         }

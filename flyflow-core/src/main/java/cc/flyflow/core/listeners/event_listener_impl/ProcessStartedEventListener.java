@@ -172,7 +172,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
                     String result = HttpUtil.flowExtensionHttpRequest(frontNotify, variables, flowId,
                             processInstanceId, null, null, Dict.create().set(STARTER_USER, startUserId), tenantId, null,
-                            null, FlowUtil.getBizDefineUniqueId(variables));
+                            null, FlowUtil.getBizDefineUniqueId(variables), nestedProcessInstanceId);
 
 
                     if (StrUtil.isNotBlank(result)) {

@@ -191,7 +191,7 @@ public class SignContractServiceTask implements JavaDelegate {
 
                     }
                     HttpUtil.flowExtensionHttpRequest(notifySetting, runtimeService.getVariables(processInstanceId),
-                            flowId, processInstanceId, null, null, extraMap, tenantId, null, null, null);
+                            flowId, processInstanceId, null, null, extraMap, tenantId, null, null, null, null);
 
                 }
             }

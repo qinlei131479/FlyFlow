@@ -366,7 +366,7 @@ public class TaskServiceImpl implements ITaskService {
         if (!fileFromUpload) {
             String s = HttpUtil.flowExtensionHttpRequest(signContractNode.getFileFromRemoteSetting(), taskResultDto.getVariableAll(),
                     taskResultDto.getFlowId(),
-                    taskResultDto.getProcessInstanceId(), null, null, null, TenantUtil.get(), null, null, null);
+                    taskResultDto.getProcessInstanceId(), null, null, null, TenantUtil.get(), null, null, null, null);
             if (StrUtil.isBlank(s)) {
                 return R.fail("获取合同失败，请联系管理员");
             }
