@@ -11,6 +11,7 @@ import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.bean.BeanPath;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -19,14 +20,13 @@ import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RESULT;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PARENT_PROCESS_INSTANCE_ID;
 
 /**
  * 流程取消了
@@ -38,8 +38,6 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RE
 @Component
 public class ProcessCancelEventListener implements EventListenerStrategy, InitializingBean {
 
-    @Resource
-    private RedisTemplate redisTemplate;
     /**
      * 处理数据
      *
@@ -86,7 +84,7 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
 
                         String result = HttpUtil.flowExtensionHttpRequest(backNotify, variables, flowId,
                                 processInstanceId, null, processInstanceParamDto.getCancel(), null, tenantId, null, null,
-                                FlowUtil.getBizDefineUniqueId(variables), null);
+                                FlowUtil.getBizDefineUniqueId(variables), MapUtil.getStr(variables,PARENT_PROCESS_INSTANCE_ID));
 
 
 

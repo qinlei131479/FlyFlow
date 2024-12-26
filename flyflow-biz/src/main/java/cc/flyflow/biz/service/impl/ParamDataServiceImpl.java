@@ -14,8 +14,6 @@ import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -58,8 +56,6 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
      * @param paramDataDto
      * @return
      */
-    @CacheEvict(key = "#p0.tenantId+':'+#p0.paramGroupKey+':'+#p0.paramKey",cacheNames = {
-            "PARAM_DATA_CACHE"})
     @Override
     public R saveOrUpdateParamData(ParamDataDto paramDataDto) {
 
@@ -92,8 +88,6 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
      * @param tenantId
      * @return
      */
-    @Cacheable(key = "#p2+':'+#p0+':'+#p1",cacheNames = {"PARAM_DATA_CACHE"},unless = "#result" +
-            ".data == null")
     @Override
     public R<String> getParamValue(String paramGroupKey, String paramKey, String tenantId) {
         //发起人用户任务

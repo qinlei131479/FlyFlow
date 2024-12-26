@@ -14,6 +14,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 public class FlowSettingDto {
+    /**
+     * 是否只能自动发起流程
+     */
+    private Boolean onlyAutoInitiate = false;
 
     /**
      * 节点前置通知

@@ -419,6 +419,17 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
                         try {
+
+                            //判断是否只能主流程发起
+                            String settings = process.getSettings();
+                            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+
+                            if(flowSettingDto.getOnlyAutoInitiate()){
+                                existMap.put(process.getId(), false);
+                                return true;
+                            }
+
+
                             List<ProcessStarter> processStarters = groupmap.get(process.getId());
                             if (processStarters == null) {
                                 existMap.put(process.getId(), true);

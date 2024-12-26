@@ -11,6 +11,7 @@ import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -25,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RESULT;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PARENT_PROCESS_INSTANCE_ID;
 
 /**
  * 流程结束了
@@ -79,7 +81,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                         String result = HttpUtil.flowExtensionHttpRequest(backNotify, variables, flowId,
                                 processInstanceId, null, processInstanceParamDto.getCancel(), Dict.create().set(
                                         APPROVE_RESULT,finalResult), tenantId, null, null,
-                                FlowUtil.getBizDefineUniqueId(variables), null);
+                                FlowUtil.getBizDefineUniqueId(variables), MapUtil.getStr(variables,PARENT_PROCESS_INSTANCE_ID));
 
 
 
