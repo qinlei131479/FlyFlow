@@ -6,7 +6,7 @@
     <parent>
         <groupId>cc.flyflow</groupId>
         <artifactId>pro-server</artifactId>
-        <version>V2.0.1</version>
+        <version>V3.0.1</version>
     </parent>
 
     <artifactId>flyflow-web</artifactId>
@@ -64,8 +64,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
-
-
     </dependencies>
 
     <build>
