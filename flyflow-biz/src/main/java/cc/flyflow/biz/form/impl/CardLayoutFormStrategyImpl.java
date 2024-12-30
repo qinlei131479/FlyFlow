@@ -9,7 +9,6 @@ import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
@@ -80,21 +79,18 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
 
 
         List<Object> valueList = JsonUtil.toList(Object.class, value);
-        for (Object o1 : valueList) {
-            Map<String, Object> map = Convert.toMap(String.class, Object.class, o1);
-
-            for (FormItemVO itemVO : subList) {
-                Object o = map.get(itemVO.getId());
-                if(o==null||StrUtil.isBlankIfStr(o)){
-                    continue;
-                }
-                R r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(o, itemVO);
-                if (!r.isOk()) {
-                    return r;
-                }
+        int index = -1;
+        for (FormItemVO itemVO : subList) {
+            index++;
+            Object o = valueList.get(index);
+            if (o == null || StrUtil.isBlankIfStr(o)) {
+                continue;
+            }
+            R r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(o, itemVO);
+            if (!r.isOk()) {
+                return r;
             }
         }
-
 
         return R.success();
     }
@@ -311,7 +307,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
 
         for (FormItemVO itemVO : list) {
 
-            FormStrategyFactory.getStrategy(itemVO.getType()).handleDynamicParentFormId(itemVO,resultMap);
+            FormStrategyFactory.getStrategy(itemVO.getType()).handleDynamicParentFormId(itemVO, resultMap);
 
 
         }
