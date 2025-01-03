@@ -98,29 +98,29 @@ public class FormServiceImpl implements IFormService {
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
                         TenantUtil.get(), null, null, null, null);
-        if(StrUtil.isBlank(s)){
+        if (StrUtil.isBlank(s)) {
             return R.fail("选项下载失败");
         }
 
         String resultKey = httpSetting.getResultKey();
 
-        List<?> list=new ArrayList<>();
-        if(StrUtil.isNotBlank(resultKey)) {
+        List<?> list = new ArrayList<>();
+        if (StrUtil.isNotBlank(resultKey)) {
 
             Map<Object, Object> jsonObject = JsonUtil.parseObject(s);
 
             BeanPath beanPath = new BeanPath(resultKey);
             Object o = beanPath.get(jsonObject);
-            list=JsonUtil.toList(o);
-        }else{
+            list = JsonUtil.toList(o);
+        } else {
             list = JsonUtil.parseArray(s, Object.class);
         }
 
-        List finalList=new ArrayList();
+        List finalList = new ArrayList();
         List<HttpSettingData> result = httpSetting.getResult();
-        if(CollUtil.isNotEmpty(result)){
+        if (CollUtil.isNotEmpty(result)) {
             for (Object o : list) {
-                Map m=new HashMap();
+                Map m = new HashMap();
                 for (HttpSettingData httpSettingData : result) {
                     String field = httpSettingData.getField();
                     String value = httpSettingData.getValue();
@@ -128,11 +128,11 @@ public class FormServiceImpl implements IFormService {
 
                     BeanPath beanPath = new BeanPath(value);
                     Object t = beanPath.get(o);
-                    m.put(field,t);
+                    m.put(field, t);
                 }
                 finalList.add(m);
             }
-        }else{
+        } else {
             return R.success(list);
         }
 
@@ -153,39 +153,39 @@ public class FormServiceImpl implements IFormService {
                         formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
                         formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
                         TenantUtil.get(), null, null, null, null);
-        if(StrUtil.isBlank(s)){
+        if (StrUtil.isBlank(s)) {
             return R.fail("获取选项失败");
         }
 
         String resultKey = httpSetting.getResultKey();
 
-        List<?> list=new ArrayList<>();
-        if(StrUtil.isNotBlank(resultKey)) {
+        List<?> list = new ArrayList<>();
+        if (StrUtil.isNotBlank(resultKey)) {
 
             Map<Object, Object> jsonObject = JsonUtil.parseObject(s);
 
             BeanPath beanPath = new BeanPath(resultKey);
             Object o = beanPath.get(jsonObject);
-            list=JsonUtil.toList(o);
-        }else{
+            list = JsonUtil.toList(o);
+        } else {
             list = JsonUtil.parseArray(s, Object.class);
         }
 
-        List finalList=new ArrayList();
+        List finalList = new ArrayList();
         List<HttpSettingData> result = httpSetting.getResult();
-        if(CollUtil.isNotEmpty(result)){
+        if (CollUtil.isNotEmpty(result)) {
             for (Object o : list) {
-                Map m=new HashMap();
+                Map m = new HashMap();
                 for (HttpSettingData httpSettingData : result) {
                     String field = httpSettingData.getField();
                     String value = httpSettingData.getValue();
                     BeanPath beanPath = new BeanPath(value);
                     Object t = beanPath.get(o);
-                    m.put(field,t);
+                    m.put(field, t);
                 }
                 finalList.add(m);
             }
-        }else{
+        } else {
             finalList.addAll(list);
         }
 
@@ -304,7 +304,7 @@ public class FormServiceImpl implements IFormService {
         RootNode rootNode = (RootNode) node;
 
         //是否包含动态表单
-        Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode,formItemVOList);
+        Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode, formItemVOList);
         //是否包含远程动态表单
         Boolean dynamicOfRemote = FormUtil.containRemoteDynamicFormConfig(rootNode);
 
@@ -314,8 +314,8 @@ public class FormServiceImpl implements IFormService {
 
             List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList = processInstanceFormValueChangeRecordService
 
-                    .list(QueryWrapper.create()     .eq(ProcessInstanceFormValueChangeRecord::getProcessInstanceId, processInstanceId)
-                            .orderBy(ProcessInstanceFormValueChangeRecord::getCreateTime,true));
+                    .list(QueryWrapper.create().eq(ProcessInstanceFormValueChangeRecord::getProcessInstanceId, processInstanceId)
+                            .orderBy(ProcessInstanceFormValueChangeRecord::getCreateTime, true));
 
 
             for (FormItemVO formItemVO : formItemVOList) {
@@ -353,7 +353,8 @@ public class FormServiceImpl implements IFormService {
             List<String> deptIdList = userDto.getDeptIdList();
 
             List<DeptDto> deptList = ApiStrategyFactory.getStrategy().getDeptList(deptIdList);
-
+            //设置发起人头像
+            set.set("starterAvatarUrl", userDto.getAvatarUrl());
             //说明是重新发起的
             if (StrUtil.isBlank(processInstanceId)) {
                 set.put("startUserDeptList", deptList);
@@ -390,15 +391,15 @@ public class FormServiceImpl implements IFormService {
         }
 
         //如果是投票表单 需要将投票的表单传递过去
-        if(taskResultDto!=null){
+        if (taskResultDto != null) {
             Integer nodeType = taskResultDto.getNodeType();
-            if (nodeType != null&&nodeType== NodeTypeEnum.VOTE.getValue().intValue()) {
+            if (nodeType != null && nodeType == NodeTypeEnum.VOTE.getValue().intValue()) {
                 VoteNode voteNode = (VoteNode) paramDataService.getNode(flowId, taskResultDto.getNodeId()).getData();
                 List<FormItemVO> formList = voteNode.getFormList();
                 for (FormItemVO formItemVO : formList) {
                     //全部置为可编辑
-                    FormStrategyFactory.getStrategy(formItemVO.getType()).handFormPerm(formItemVO,new HashMap<>(),
-                            FlyFlowConstant.FormPermClass.EDIT,FlyFlowConstant.FormPermClass.EDIT);
+                    FormStrategyFactory.getStrategy(formItemVO.getType()).handFormPerm(formItemVO, new HashMap<>(),
+                            FlyFlowConstant.FormPermClass.EDIT, FlyFlowConstant.FormPermClass.EDIT);
                 }
                 set.put("voteFormList", formList);
 
@@ -409,16 +410,16 @@ public class FormServiceImpl implements IFormService {
         //添加表单随机数 在完成任务的时候会校验是否一致 如果不一致 说明别人先提交了 需要重新刷新页面提交
         String randomedString = RandomUtil.randomString(32);
         set.put("randomId", randomedString);
-        if(StrUtil.isNotBlank(processInstanceId)) {
+        if (StrUtil.isNotBlank(processInstanceId)) {
             stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID, processInstanceId), randomedString,
                     Duration.ofDays(1));
         }
 
         //存入缓存--用来解决动态表单第一次变化的的数据对比
-        Map paramMap=new HashMap();
+        Map paramMap = new HashMap();
         for (FormItemVO formItemVO : formItemVOList) {
             Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
-            paramMap.put(formItemVO.getId(),formMapValue);
+            paramMap.put(formItemVO.getId(), formMapValue);
         }
 //        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, randomedString);
 //
@@ -472,35 +473,35 @@ public class FormServiceImpl implements IFormService {
 
         DynamicFormListParamVo.PageChangeData pageChangeData = queryFormListParamVo.getPageChangeData();
         DynamicFormIndexVo diffFormValueIndex = new DynamicFormIndexVo(pageChangeData.getForm().getFormIndex(),
-                pageChangeData.getLayoutIndex()<0?null:pageChangeData.getLayoutIndex()
-                , pageChangeData.getForm().getId(), CollUtil.isEmpty(pageChangeData.getParentFormIdArray())?null:
-                pageChangeData.getParentFormIdArray().get(pageChangeData.getParentFormIdArray().size()-1));
+                pageChangeData.getLayoutIndex() < 0 ? null : pageChangeData.getLayoutIndex()
+                , pageChangeData.getForm().getId(), CollUtil.isEmpty(pageChangeData.getParentFormIdArray()) ? null :
+                pageChangeData.getParentFormIdArray().get(pageChangeData.getParentFormIdArray().size() - 1));
 
 
         log.info("动态表单当前变化的值的顺序索引：{}", JsonUtil.toJSONString(diffFormValueIndex));
 
 
         //当前节点配置的默认权限
-        Map<String, String> formPerms =null;
+        Map<String, String> formPerms = null;
         {
 
 
-                Node node =
-                        paramDataService.getNode(flowId,
-                                StrUtil.blankToDefault(nodeId,FlyFlowConstant.VariableKey.START_NODE)).getData();
-                if (node instanceof RootNode) {
-                    RootNode rootNode = (RootNode) node;
-                    formPerms = rootNode.getFormPerms();
-                }
+            Node node =
+                    paramDataService.getNode(flowId,
+                            StrUtil.blankToDefault(nodeId, FlyFlowConstant.VariableKey.START_NODE)).getData();
+            if (node instanceof RootNode) {
+                RootNode rootNode = (RootNode) node;
+                formPerms = rootNode.getFormPerms();
+            }
 
-                if (node instanceof SuperUserNode) {
-                    SuperUserNode rootNode = (SuperUserNode) node;
-                    formPerms = rootNode.getFormPerms();
-                }
+            if (node instanceof SuperUserNode) {
+                SuperUserNode rootNode = (SuperUserNode) node;
+                formPerms = rootNode.getFormPerms();
+            }
 
         }
         handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
-                taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex(), randomId,formPerms);
+                taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex(), randomId, formPerms);
 
 
         //找出所有的小于等于变化的表单id的表单列表
@@ -511,7 +512,7 @@ public class FormServiceImpl implements IFormService {
                 Map<String, Integer> formIndexMap =
                         FormStrategyFactory.getStrategy(formItemVO.getType()).getFormIndex(formItemVO);
                 for (Map.Entry<String, Integer> entry : formIndexMap.entrySet()) {
-                    if(entry.getValue()==null){
+                    if (entry.getValue() == null) {
                         continue;
                     }
                     if (entry.getValue() <= diffFormValueIndex.getFormIndex()) {
@@ -526,11 +527,11 @@ public class FormServiceImpl implements IFormService {
         //存入缓存
         for (FormItemVO formItemVO : formItemVOList) {
             Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
-            paramMap.put(formItemVO.getId(),formMapValue);
+            paramMap.put(formItemVO.getId(), formMapValue);
         }
 
 
-        log.info("动态表单渲染后的数据:{}",JsonUtil.toJSONString(formItemVOList));
+        log.info("动态表单渲染后的数据:{}", JsonUtil.toJSONString(formItemVOList));
         return R.success(Dict.create()
                 .set("afterFormIndex", diffFormValueIndex.getFormIndex())
                 .set("lessThanFormIdList", lessThanFormIdList)
@@ -553,7 +554,7 @@ public class FormServiceImpl implements IFormService {
                                    List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                    String taskId,
                                    int afterFormIndex, Integer layoutFormIndex,
-                                   String randomId,Map<String, String> formPerms) {
+                                   String randomId, Map<String, String> formPerms) {
 
         Node node = JsonUtil.parseObject(process, Node.class);
 
@@ -568,7 +569,7 @@ public class FormServiceImpl implements IFormService {
             for (FormItemVO formItemVO : formItemVOList) {
 
                 FormUtil.handPageDynamicFormData(formItemVO, processInstanceId, paramMap, afterFormIndex,
-                        layoutFormIndex, randomId,formPerms);
+                        layoutFormIndex, randomId, formPerms);
 
             }
 
@@ -660,7 +661,6 @@ public class FormServiceImpl implements IFormService {
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
             strategy.handFormPerm(formItemVO, formPerms, FlyFlowConstant.FormPermClass.HIDE,
                     FlyFlowConstant.FormPermClass.READ);
-
 
 
             //处理表单值
@@ -795,7 +795,7 @@ public class FormServiceImpl implements IFormService {
 //            formItemString = oaForms.getFormItems();
 //        }
         // 数据表单集合
-        Map<String,FormItemVO> dataFormMap= new HashMap<>();
+        Map<String, FormItemVO> dataFormMap = new HashMap<>();
         {
 
             //此处先去查询动态表单配置下的最新数据
@@ -803,16 +803,16 @@ public class FormServiceImpl implements IFormService {
                     processInstanceId,
                     TenantUtil.get());
 
-            if(rs.isOk()) {
+            if (rs.isOk()) {
 
                 //找出受影响的动态表单上级id集合
-                Map<String,List<String>> relatedFormIdList = new HashMap<>();
+                Map<String, List<String>> relatedFormIdList = new HashMap<>();
 
                 List<FormItemVO> formItemVOList = JsonUtil.parseArray(rs.getData(), FormItemVO.class);
                 for (FormItemVO formItemVO : formItemVOList) {
                     FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
                     strategy.putDataFormToMap(formItemVO, dataFormMap);
-                    strategy.handleDynamicParentFormId(formItemVO,relatedFormIdList);
+                    strategy.handleDynamicParentFormId(formItemVO, relatedFormIdList);
                 }
                 //只有受影响的才会被修改权限
 
@@ -821,9 +821,9 @@ public class FormServiceImpl implements IFormService {
                         processInstanceId));
                 for (Map.Entry<String, FormItemVO> entry : dataFormMap.entrySet()) {
                     String formId = entry.getKey();
-                    if(relatedFormIdList.containsKey(formId)) {
+                    if (relatedFormIdList.containsKey(formId)) {
                         Object o = entries.get(formId);
-                        if(o!=null) {
+                        if (o != null) {
                             formPerms.put(formId, Convert.toStr(o));
                         }
                     }
@@ -835,7 +835,7 @@ public class FormServiceImpl implements IFormService {
             //已经提交的流程实例下的表单
             FormItemVO f = dataFormMap.get(formItemVO.getId());
             if (f != null) {
-                BeanUtil.copyProperties(f,formItemVO);
+                BeanUtil.copyProperties(f, formItemVO);
             }
             //处理表单权限
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());

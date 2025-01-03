@@ -129,9 +129,6 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
     public R checkValue(Object value, FormItemVO formItemVO) {
         try {
             AreaFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), AreaFormValue.class);
-            if(StrUtil.hasBlank(areaFormValue.getCode(),areaFormValue.getName())){
-                return R.fail("字段内容格式错误");
-            }
             return R.success();
         } catch (Exception e) {
 
