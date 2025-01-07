@@ -6,7 +6,6 @@ import cc.flyflow.biz.entity.MenuTemplate;
 import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.biz.mapper.MenuTemplateMapper;
 import cc.flyflow.biz.service.IMenuTemplateService;
-import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.biz.vo.RouteVO;
@@ -25,8 +24,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -43,24 +40,6 @@ import static cc.flyflow.biz.entity.table.RoleMenuTableDef.ROLE_MENU;
 @Slf4j
 @Service
 public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, MenuTemplate> implements IMenuTemplateService {
-
-    @Resource
-    private IRoleMenuService roleMenuService;
-
-
-    @PostConstruct
-    public void init() {
-
-        TenantManager.withoutTenantCondition(() -> {
-            List<MenuTemplate> list = this.list(QueryWrapper.create().isNull(MenuTemplate::getUniqueId));
-            for (MenuTemplate menuTemplate : list) {
-                menuTemplate.setUniqueId(IdUtil.fastSimpleUUID());
-                this.updateById(menuTemplate);
-            }
-        });
-
-
-    }
 
 
     /**

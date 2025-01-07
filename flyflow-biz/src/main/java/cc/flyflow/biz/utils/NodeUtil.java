@@ -19,6 +19,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -31,6 +32,7 @@ import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategy
 /**
  * 节点格式化显示工具
  */
+@Slf4j
 public class NodeUtil {
 
     /**
@@ -57,8 +59,8 @@ public class NodeUtil {
         boolean containBranchNode = false;
         for (Node node : parentNodeUntilRoot) {
             //找到驳回的节点了
-            if (StrUtil.equals(node.getId(), targetNodeId)|| cc.flyflow.common.utils.NodeUtil.isSameNode(node.getId()
-                    ,targetNodeId)) {
+            if (StrUtil.equals(node.getId(), targetNodeId) || cc.flyflow.common.utils.NodeUtil.isSameNode(node.getId()
+                    , targetNodeId)) {
                 match = true;
                 if (NodeTypeEnum.getByValue(node.getType()).getBranch() && Convert.toBool(node.getMarkIsBranchNode(), false)) {
                     //是分支
@@ -93,10 +95,10 @@ public class NodeUtil {
 
         List<ProcessInstanceNodeRecord> instanceNodeRecordList = processInstanceNodeRecordService
 
-                .list(QueryWrapper.create()   .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                         .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
                         .ne(ProcessInstanceNodeRecord::getExecutionId, targetExecutionId)
-                        .orderBy(ProcessInstanceNodeRecord::getCreateTime,false));
+                        .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
         ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
         return processInstanceNodeRecord.getExecutionId();
 
@@ -224,10 +226,14 @@ public class NodeUtil {
         if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
             return;
         }
+        log.info("添加评论节点：{} - {} ", node.getId(), node.getNodeName());
+
         Node childNode = node.getChildNode();
         if (!cc.flyflow.common.utils.NodeUtil.isNode(childNode)) {
             return;
         }
+        log.info("添加评论下级节点：{} - {} ", childNode.getId(), childNode.getNodeName());
+
         if (childNode.getType() != NodeTypeEnum.END.getValue().intValue() && (NodeTypeEnum.COMMENT.getValue().intValue() == childNode.getType() || StrUtil.isNotBlank(childNode.getExecutionId()))) {
             addCommentNode(childNode, userId, value);
             return;
@@ -467,7 +473,7 @@ public class NodeUtil {
         //查询所有的父节点是参数的nodeId的节点数据
         List<ProcessInstanceNodeRecord> list = processInstanceNodeRecordService
 
-                .list(QueryWrapper.create()   .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                         .in(
                                 ProcessInstanceNodeRecord::getParentNodeId,
                                 getFinalNodeIdList(nodeId)

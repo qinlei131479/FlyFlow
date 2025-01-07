@@ -655,25 +655,17 @@ public class NodeUtil {
     }
 
     private static boolean checkMatch(Node rootNode,String parentNodeId,String parentExecutionId){
-        log.info("-------------------------------BEGIN--------------------------------");
 
-        log.info("rootNodeId:{} rootNodeName:{} parentNodeId:{} parentExecutionId:{}",rootNode.getId(),rootNode.getNodeName(),
-                parentNodeId,
-                parentExecutionId);
 
-        try {
             boolean b = !(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false));
-            log.info("rootNode.isRemarkedAtNodeShow:{}",rootNode.isRemarkedAtNodeShow());
             if(!b){
                 return false;
             }
             boolean sameNode = isSameNode(parentNodeId, rootNode.getId());
-            log.info("sameNode:{}",sameNode);
             if(!sameNode){
                 return false;
             }
             boolean sameExecution = StrUtil.equals(rootNode.getExecutionId(), parentExecutionId);
-            log.info("sameExecution:{}  {}",sameExecution,rootNode.getExecutionId());
 
             if(!sameExecution){
                 return false;
@@ -681,13 +673,9 @@ public class NodeUtil {
             Node childNode = rootNode.getChildNode();
             boolean childNodeEmpty = !isNode(childNode) || StrUtil.isBlank(childNode.getExecutionId());
 
-            log.info("childNodeEmptye:{}  isNode(childNode) {}  childNodeExecutionId:{}" ,childNodeEmpty,
-                    isNode(childNode),childNode.getExecutionId());
 
             return childNodeEmpty;
-        } finally {
-            log.info("-------------------------------END--------------------------------");
-        }
+
     }
 
     /**
