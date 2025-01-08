@@ -34,9 +34,12 @@ public class QwMsgConfiguration {
     @ConditionalOnMissingBean(name = "cpServiceApp") //此处是为了排除对接企微里的初始化bean
     public WxCpServiceImpl wxCpService() {
         WxCpDefaultConfigImpl config = new WxCpDefaultConfigImpl();
-        config.setCorpId(appCorpId);      // 设置微信企业号的appid
-        config.setCorpSecret(appSecret);  // 设置微信企业号的app corpSecret
-        config.setAgentId(agentId);     // 设置微信企业号应用ID
+        // 设置微信企业号的appid
+        config.setCorpId(appCorpId);
+        // 设置微信企业号的app corpSecret
+        config.setCorpSecret(appSecret);
+        // 设置微信企业号应用ID
+        config.setAgentId(agentId);
 
         WxCpServiceImpl wxCpService = new WxCpServiceImpl();
         wxCpService.setWxCpConfigStorage(config);

@@ -42,7 +42,7 @@ public class EasyCaptchaProducer {
                 captcha.setLen(length);
                 break;
             case GIF:
-                captcha = new GifCaptcha(width, height);//最后一位是位数
+                captcha = new GifCaptcha(width, height);
                 captcha.setLen(length);
                 break;
             case SPEC:

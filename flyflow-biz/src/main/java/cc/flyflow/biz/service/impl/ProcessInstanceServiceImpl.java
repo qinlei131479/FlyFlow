@@ -132,7 +132,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         //校验人员范围
         {
             List<ProcessStarter> processStarterList = processStarterService
-                    .list(QueryWrapper.create().create().eq(ProcessStarter::getFlowId, process.getFlowId()));
+                    .list(QueryWrapper.create().eq(ProcessStarter::getFlowId, process.getFlowId()));
             boolean match = false;
             if (CollUtil.isEmpty(processStarterList)) {
                 match = true;

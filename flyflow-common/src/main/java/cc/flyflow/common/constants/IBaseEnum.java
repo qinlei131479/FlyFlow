@@ -30,7 +30,8 @@ public interface IBaseEnum<T> {
      */
     static <E extends Enum<E> & IBaseEnum> E getEnumByValue(Object value, Class<E> clazz) {
         Objects.requireNonNull(value);
-        EnumSet<E> allEnums = EnumSet.allOf(clazz); // 获取类型下的所有枚举
+        // 获取类型下的所有枚举
+        EnumSet<E> allEnums = EnumSet.allOf(clazz);
         E matchEnum = allEnums.stream()
                 .filter(e -> ObjectUtil.equal(e.getValue(), value))
                 .findFirst()
@@ -40,7 +41,8 @@ public interface IBaseEnum<T> {
 
     //查询所有的value
     static <E extends Enum<E> & IBaseEnum<T>, T> List<T> getAllValueList(Class<E> clazz) {
-        EnumSet<E> allEnums = EnumSet.allOf(clazz); // 获取类型下的所有枚举
+        // 获取类型下的所有枚举
+        EnumSet<E> allEnums = EnumSet.allOf(clazz);
         List<T> collect = new ArrayList<>();
         for (E allEnum : allEnums) {
             collect.add(allEnum.getValue());
@@ -58,7 +60,8 @@ public interface IBaseEnum<T> {
      */
     static <E extends Enum<E> & IBaseEnum> String getLabelByValue(Object value, Class<E> clazz) {
         Objects.requireNonNull(value);
-        EnumSet<E> allEnums = EnumSet.allOf(clazz); // 获取类型下的所有枚举
+        // 获取类型下的所有枚举
+        EnumSet<E> allEnums = EnumSet.allOf(clazz);
         E matchEnum = allEnums.stream()
                 .filter(e -> ObjectUtil.equal(e.getValue(), value))
                 .findFirst()
@@ -82,7 +85,8 @@ public interface IBaseEnum<T> {
      */
     static <E extends Enum<E> & IBaseEnum> Object getValueByLabel(String label, Class<E> clazz) {
         Objects.requireNonNull(label);
-        EnumSet<E> allEnums = EnumSet.allOf(clazz); // 获取类型下的所有枚举
+        // 获取类型下的所有枚举
+        EnumSet<E> allEnums = EnumSet.allOf(clazz);
         String finalLabel = label;
         E matchEnum = allEnums.stream()
                 .filter(e -> ObjectUtil.equal(e.getLabel(), finalLabel))

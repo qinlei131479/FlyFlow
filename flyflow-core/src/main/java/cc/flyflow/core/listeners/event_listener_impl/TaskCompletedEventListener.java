@@ -118,8 +118,10 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                                 .set("userId", assignee)
                                 .set("nodeId", nodeId)
                                 .set("taskType", taskType)
-                                .set("autoComplete", processInstanceAssignUserRecordParamDto.getAuto())//是否自动完成
-                                .set("approveResult", approveResult) //true同意  false拒绝
+                                //是否自动完成
+                                .set("autoComplete", processInstanceAssignUserRecordParamDto.getAuto())
+                                //true同意  false拒绝
+                                .set("approveResult", approveResult)
                                 .set("taskId", task.getId());
                         HttpUtil.flowExtensionHttpRequest(complete,variables,flowId,processInstanceId,null,null,
                                 set,

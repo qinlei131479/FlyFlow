@@ -17,7 +17,7 @@ public class TLogConfig {
     public FilterRegistrationBean<TLogFilter> loggingFilter() {
         FilterRegistrationBean<TLogFilter> registrationBean = new FilterRegistrationBean<>();
         registrationBean.setFilter(new TLogFilter());
-        registrationBean.addUrlPatterns("/*"); // 拦截所有请求路径
+        registrationBean.addUrlPatterns("/*");
         return registrationBean;
     }
 

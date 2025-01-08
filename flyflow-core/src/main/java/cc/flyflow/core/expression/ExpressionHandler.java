@@ -1008,7 +1008,7 @@ public class ExpressionHandler {
 
                     Map<String, Object> data = BizHttpUtil.queryUserInfo(adminId, execution.getTenantId()).getData();
 
-                    NodeUser nodeUser = BeanUtil.mapToBean(data, NodeUser.class, CopyOptions.create());
+                    NodeUser nodeUser = BeanUtil.toBean(data, NodeUser.class, CopyOptions.create());
                     nodeUser.setType(NodeUserTypeEnum.USER.getValue());
                     return CollUtil.newArrayList(nodeUser);
                 }
@@ -1018,7 +1018,7 @@ public class ExpressionHandler {
 
                     Map<String, Object> data = BizHttpUtil.queryUserInfo(adminId, execution.getTenantId()).getData();
 
-                    NodeUser nodeUser = BeanUtil.mapToBean(data, NodeUser.class, CopyOptions.create());
+                    NodeUser nodeUser = BeanUtil.toBean(data, NodeUser.class, CopyOptions.create());
                     nodeUser.setType(NodeUserTypeEnum.USER.getValue());
                     return CollUtil.newArrayList(nodeUser);
                 }

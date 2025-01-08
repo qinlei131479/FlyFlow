@@ -404,7 +404,7 @@ public interface ApiStrategy {
             Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
 
             for (Map.Entry<String, Integer> entry : map.entrySet()) {
-                if (entry.getValue() == level) {
+                if (entry.getValue() == level.intValue()) {
                     DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
 
                     deptDtoList.add(deptDto);

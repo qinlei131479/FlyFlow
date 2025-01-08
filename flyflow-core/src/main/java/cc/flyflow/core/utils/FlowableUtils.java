@@ -204,8 +204,8 @@ public class FlowableUtils {
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
         RepositoryService repositoryService = SpringUtil.getBean(RepositoryService.class);
-
-        String definitionld = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult().getProcessDefinitionId();        //获取bpm（模型）对象
+        //获取bpm（模型）对象
+        String definitionld = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult().getProcessDefinitionId();
         BpmnModel bpmnModel = repositoryService.getBpmnModel(definitionld);
         //传节点定义key获取当前节点
         FlowElement flowElement = bpmnModel.getFlowElement(nodeId);

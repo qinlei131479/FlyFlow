@@ -32,9 +32,10 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.ASSIGNEE_L
 public class AddMultiInstanceAfterCmd implements Command {
 
 
-
-    private String taskId;                //当前任务编号
-    private List<String> addUserTaskAssign;     //被加签人
+    //当前任务编号
+    private String taskId;
+    //被加签人
+    private List<String> addUserTaskAssign;
 
     public AddMultiInstanceAfterCmd(String taskId,
                                     List<String> addUserTaskAssign) {

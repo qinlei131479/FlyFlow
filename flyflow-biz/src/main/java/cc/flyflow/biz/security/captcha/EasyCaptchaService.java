@@ -36,8 +36,10 @@ public class EasyCaptchaService {
     public R<CaptchaResult> getCaptcha() {
         // 获取验证码
         Captcha captcha = easyCaptchaProducer.getCaptcha();
-        String captchaText = captcha.text(); // 验证码文本
-        String captchaBase64 = captcha.toBase64(); // 验证码图片Base64字符串
+        // 验证码文本
+        String captchaText = captcha.text();
+        // 验证码图片Base64字符串
+        String captchaBase64 = captcha.toBase64();
 
         // 验证码文本缓存至Redis，用于登录校验
         String verifyCodeKey = IdUtil.fastSimpleUUID();

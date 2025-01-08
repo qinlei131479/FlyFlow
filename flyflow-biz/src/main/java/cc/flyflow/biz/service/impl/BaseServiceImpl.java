@@ -306,9 +306,10 @@ public class BaseServiceImpl implements IBaseService {
                         paramMap.get(FlyFlowConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
                 Object rejectStarterNode = paramMap.get(FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE);
                 disableSelectUser =
-                        (!StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) //不是发起人节点
+                        //不是发起人节点
+                        (!StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE))
                                 ||
-                                (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));//!
+                                (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));
 
                 List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(nodeId);
                 if (CollUtil.isEmpty(list) && StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
