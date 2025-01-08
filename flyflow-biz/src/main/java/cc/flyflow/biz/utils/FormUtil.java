@@ -329,14 +329,11 @@ public class FormUtil {
 
 
         if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
+            List<FormItemVO.DynamicFormConfig> layoutDynamicConfigList = formItemVO.getDynamicFormConfig();
 
-            {
-                List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
-                if (CollUtil.isEmpty(dynamicFormConfig1)) {
-                    return;
-                }
+            if (CollUtil.isNotEmpty(layoutDynamicConfigList)){
 
-                handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1,randomId,formPerms);
+                handlyDynamicConfigData(formItemVO, processInstanceId, paramMap, layoutDynamicConfigList,randomId,formPerms);
 
             }
             //
