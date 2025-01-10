@@ -74,7 +74,10 @@ public class FileServiceImpl implements IFileService {
     public R<String> generateUserNameAvatar(String name) {
         File file = AvatarUtil.generateImg(name);
         String url = save(FileUtil.readBytes(file), file.getName()).getData();
-        file.delete();
+        boolean delete = file.delete();
+        if (!delete) {
+            log.error("生成头像之后，源文件删除失败：" + file.getAbsolutePath());
+        }
         return R.success(url);
     }
 }

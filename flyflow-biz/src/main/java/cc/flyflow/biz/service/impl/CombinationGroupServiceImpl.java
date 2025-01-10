@@ -574,8 +574,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         //判断是否是其他流程的子流程
         List<ProcessSubProcess> processSubProcessList = processSubProcessService.list(QueryWrapper.create().in(ProcessSubProcess::getSubFlowId, flowIdList));
-        for (ProcessSubProcess processSubProcess : processSubProcessList) {
 
+        if(CollUtil.isNotEmpty(processSubProcessList)){
+            ProcessSubProcess processSubProcess = processSubProcessList.get(0);
             String flowId = processSubProcess.getFlowId();
             Process byFlowId = processService.getByFlowId(flowId);
 

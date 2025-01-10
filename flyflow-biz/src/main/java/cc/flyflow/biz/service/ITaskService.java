@@ -75,13 +75,6 @@ public interface ITaskService {
      */
     R unclaimTask(TaskParamDto taskParamDto);
 
-    /**
-     * 查询待签署的合同
-     * @param taskId
-     * @return
-     */
-    R querySignContractInfo(String taskId);
-
 
     /**
      * 前加签

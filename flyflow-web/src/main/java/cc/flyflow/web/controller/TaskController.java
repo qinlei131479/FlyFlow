@@ -5,7 +5,6 @@ import cc.flyflow.common.config.ApiLogAnno;
 import cc.flyflow.common.constants.ValidGroup;
 import cc.flyflow.common.dto.AdminHandOverDto;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.SignContractInfoDto;
 import cc.flyflow.common.dto.TaskParamDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
@@ -161,32 +160,6 @@ public class TaskController {
 
     }
 
-    /**
-     * 完成签署合同任务
-     *
-     * @param completeParamDto
-     * @return
-     */
-
-
-
-
-
-    /**
-     * 获取待签署的合同
-     *
-     * @param taskId
-     * @return
-     */
-
-    @Operation(summary = "获取待签署的合同", description = "获取待签署的合同")
-    @SneakyThrows
-    @GetMapping("querySignContractInfo")
-    public R<SignContractInfoDto> querySignContractInfo(String taskId) {
-
-        return taskService.querySignContractInfo(taskId);
-
-    }
 
 
 

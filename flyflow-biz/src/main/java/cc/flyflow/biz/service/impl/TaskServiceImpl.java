@@ -11,29 +11,21 @@ import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
 import cc.flyflow.common.constants.ApproveDescTypeEnum;
-import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.OperTypeEnum;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.UploadValue;
-import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.exception.BusinessException;
-import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.NodeUtil;
-import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.DefaultTypedTuple;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -92,7 +84,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R submitComment(TaskParamDto taskParamDto) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId( taskParamDto.getProcessInstanceId());
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(taskParamDto.getProcessInstanceId());
         String process = processInstanceRecord.getProcess();
         Node node = JsonUtil.parseObject(process, Node.class);
         //找到根路径的最后一个没有执行的节点
@@ -121,6 +113,7 @@ public class TaskServiceImpl implements ITaskService {
     /**
      * 完成任务
      * 加锁是为了防止同时提交任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -137,6 +130,7 @@ public class TaskServiceImpl implements ITaskService {
 
     /**
      * 拒绝任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -156,7 +150,6 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail(re.getMsg());
         }
         TaskResultDto taskResultDto = re.getData();
-
 
 
         String nodeId = taskResultDto.getNodeId();
@@ -195,7 +188,7 @@ public class TaskServiceImpl implements ITaskService {
     @Transactional
     @Override
     public R completeHandleTask(TaskParamDto taskParamDto) {
-       return  handleTaskServiceImpl.completeTask(taskParamDto);
+        return handleTaskServiceImpl.completeTask(taskParamDto);
     }
 
     /**
@@ -247,14 +240,13 @@ public class TaskServiceImpl implements ITaskService {
         TaskResultDto taskResultDto = re.getData();
 
 
-
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
         String processInstanceId = taskResultDto.getProcessInstanceId();
         Node node = paramDataService.getNode(flowId, nodeId).getData();
         if (node != null) {
             Integer type = node.getType();
-            if (type != NodeTypeEnum.VOTE.getValue().intValue() ) {
+            if (type != NodeTypeEnum.VOTE.getValue().intValue()) {
                 return R.fail("非投票节点，禁止提交");
             }
         }
@@ -292,9 +284,8 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setProcessInstanceId(taskResultDto.getProcessInstanceId());
 
 
-
         R r = CoreHttpUtil.claimTask(taskParamDto);
-        if(r.isOk()){
+        if (r.isOk()) {
             processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.CLAIM.getValue(), "抢单成功");
 
         }
@@ -314,118 +305,11 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setUserId(userId);
 
 
-
         R r = CoreHttpUtil.unclaimTask(taskParamDto);
-        if(r.isOk()){
+        if (r.isOk()) {
             processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.UN_CLAIM.getValue(), "退单成功");
         }
         return r;
-    }
-
-
-    /**
-     * 查询待签署的合同
-     *
-     * @param taskId
-     * @return
-     */
-    @SneakyThrows
-    @Override
-    public R querySignContractInfo(String taskId) {
-        String userId = UserUtil.getCurrentUserId();
-        R<TaskResultDto> taskResultDtoR = CoreHttpUtil.queryTask(taskId, userId);
-        if (!taskResultDtoR.isOk()) {
-            return taskResultDtoR;
-        }
-        TaskResultDto taskResultDto = taskResultDtoR.getData();
-        String flowUniqueId = taskResultDto.getFlowUniqueId();
-        if (!taskResultDto.getCurrentTask()) {
-            return R.fail("任务已结束，不能签署合同");
-        }
-
-        ProcessInstanceRecord processInstanceRecord =
-                processInstanceRecordService.getByProcessInstanceId( taskResultDto.getProcessInstanceId());
-        Node rootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
-        String nodeId = taskResultDto.getNodeId();
-
-
-        Node node = NodeUtil.getNode(rootNode, nodeId, true);
-        if (node.getType() != NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
-            return R.fail("非合同节点，不能查询");
-        }
-
-        SignContractNode signContractNode = (SignContractNode) node;
-
-        //判断是否来自上传
-        Boolean fileFromUpload = signContractNode.getFileFromUpload();
-
-        String url = null;
-
-        List<UploadValue> fileList = signContractNode.getFileList();
-
-        if (!fileFromUpload) {
-            String s = HttpUtil.flowExtensionHttpRequest(signContractNode.getFileFromRemoteSetting(), taskResultDto.getVariableAll(),
-                    taskResultDto.getFlowId(),
-                    taskResultDto.getProcessInstanceId(), null, null, null, TenantUtil.get(), null, null, null, null);
-            if (StrUtil.isBlank(s)) {
-                return R.fail("获取合同失败，请联系管理员");
-            }
-            SignContractInfoDto signContractInfoDto = JsonUtil.parseObject(s, SignContractInfoDto.class);
-            url = signContractInfoDto.getUrl();
-        } else {
-            url = fileList.get(0).getUrl();
-        }
-
-
-        String processInstanceId = taskResultDto.getProcessInstanceId();
-
-        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.SIGN_CONTRACT_KEY, processInstanceId, nodeId, flowUniqueId);
-
-        Set range = redisTemplate.opsForZSet().rangeByScoreWithScores(redisKey, 0, Long.MAX_VALUE);
-        if (signContractNode.getSignType().intValue() == FlyFlowConstant.SignContractSignTypeClass.DIFFERENT_FILE) {
-            //每个人不同文件
-
-            SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
-            signContractInfoDto.setUrl(url);
-//            signContractInfoDto.setImgUrlList(PdfUtil.toImgUrlList(url));
-            signContractInfoDto.setIndex(range.size());
-            signContractInfoDto.setRefuseAble(signContractNode.getRefuseAble());
-            return R.success(signContractInfoDto);
-        }
-
-
-        if (range.isEmpty()) {
-            SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
-            signContractInfoDto.setUrl(url);
-//            signContractInfoDto.setImgUrlList(PdfUtil.toImgUrlList(url));
-
-
-            signContractInfoDto.setIndex(0);
-            signContractInfoDto.setRefuseAble(signContractNode.getRefuseAble());
-            return R.success(signContractInfoDto);
-        }
-        for (Object o : range) {
-            DefaultTypedTuple<String> v = (DefaultTypedTuple<String>) o;
-            String value = v.getValue();
-
-            SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
-            signContractInfoDto.setUrl(value);
-//            signContractInfoDto.setImgUrlList(PdfUtil.toImgUrlList(value));
-
-
-            signContractInfoDto.setIndex(Convert.toInt(v.getScore()));
-            signContractInfoDto.setRefuseAble(signContractNode.getRefuseAble());
-
-            return R.success(signContractInfoDto);
-        }
-        SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
-        signContractInfoDto.setUrl(url);
-//        signContractInfoDto.setImgUrlList(PdfUtil.toImgUrlList(url));
-
-
-        signContractInfoDto.setIndex(0);
-        signContractInfoDto.setRefuseAble(signContractNode.getRefuseAble());
-        return R.success(signContractInfoDto);
     }
 
 
@@ -521,9 +405,9 @@ public class TaskServiceImpl implements ITaskService {
 
         {
             ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processNodeRecordAssignUserService
-                  .getOne(QueryWrapper.create()  .eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
-                          .eq(ProcessInstanceAssignUserRecord::getUserId, UserUtil.getCurrentUserId())
-                          .orderBy(ProcessInstanceAssignUserRecord::getCreateTime,false));
+                    .getOne(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
+                            .eq(ProcessInstanceAssignUserRecord::getUserId, UserUtil.getCurrentUserId())
+                            .orderBy(ProcessInstanceAssignUserRecord::getCreateTime, false));
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
                     processInstanceAssignUserRecord.getProcessInstanceId(), null,
@@ -596,9 +480,9 @@ public class TaskServiceImpl implements ITaskService {
 
         {
             ProcessInstanceAssignUserRecord processInstanceAssignUserRecord =
-                    processNodeRecordAssignUserService.getOne(QueryWrapper.create()  .eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
+                    processNodeRecordAssignUserService.getOne(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getTaskId, taskId)
                             .eq(ProcessInstanceAssignUserRecord::getUserId, UserUtil.getCurrentUserId())
-                            .orderBy(ProcessInstanceAssignUserRecord::getCreateTime,false));
+                            .orderBy(ProcessInstanceAssignUserRecord::getCreateTime, false));
 
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
@@ -705,7 +589,7 @@ public class TaskServiceImpl implements ITaskService {
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
         //判断流程是否进行中
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create()  .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getValue()));
         if (processInstanceRecord == null) {
             return R.fail("流程已结束，不能撤回了");
@@ -719,7 +603,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //已经完成的节点--用户已办任务节点
-        ProcessInstanceNodeRecord processInstanceNodeRecord = processInstanceNodeRecordService.getOne(QueryWrapper.create()   .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+        ProcessInstanceNodeRecord processInstanceNodeRecord = processInstanceNodeRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceNodeRecord::getExecutionId, processInstanceAssignUserRecord.getParentExecutionId()));
         //如果节点还是在进行中 则应该是从当前节点把任务撤销 不是撤回节点
         if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
@@ -745,7 +629,7 @@ public class TaskServiceImpl implements ITaskService {
         for (ProcessInstanceNodeRecord instanceNodeRecord : processInstanceNodeRecordList) {
             //如果不是用户任务 直接不能撤回
             Integer nodeType = instanceNodeRecord.getNodeType();
-            if (nodeType != NodeTypeEnum.APPROVAL.getValue().intValue() && nodeType != NodeTypeEnum.HANDLE.getValue().intValue()&& nodeType != NodeTypeEnum.VOTE.getValue().intValue()) {
+            if (nodeType != NodeTypeEnum.APPROVAL.getValue().intValue() && nodeType != NodeTypeEnum.HANDLE.getValue().intValue() && nodeType != NodeTypeEnum.VOTE.getValue().intValue()) {
                 return R.fail("下级节点非审批/办理节点，不能撤回");
             }
             //判断是否进行中
@@ -763,7 +647,7 @@ public class TaskServiceImpl implements ITaskService {
         //根据节点的执行id 找到任务的执行id
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processInstanceAssignUserRecordService
 
-                .list(QueryWrapper.create() .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                         .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdList));
         List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
 
