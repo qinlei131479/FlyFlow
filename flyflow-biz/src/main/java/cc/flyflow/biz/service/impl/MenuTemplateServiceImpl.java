@@ -4,9 +4,11 @@ import cc.flyflow.biz.bo.RouteBO;
 import cc.flyflow.biz.constants.MenuTypeEnum;
 import cc.flyflow.biz.entity.MenuTemplate;
 import cc.flyflow.biz.entity.RoleMenu;
+import cc.flyflow.biz.entity.UserRole;
 import cc.flyflow.biz.mapper.MenuTemplateMapper;
 import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.utils.DataUtil;
+import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.biz.vo.RouteVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
@@ -31,6 +33,7 @@ import java.util.stream.Collectors;
 
 import static cc.flyflow.biz.entity.table.MenuTemplateTableDef.MENU_TEMPLATE;
 import static cc.flyflow.biz.entity.table.RoleMenuTableDef.ROLE_MENU;
+import static cc.flyflow.biz.entity.table.UserRoleTableDef.USER_ROLE;
 
 /**
  * @author Huijun Zhao
@@ -276,9 +279,12 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
             QueryWrapper queryWrapper = QueryWrapper.create().select(MENU_TEMPLATE.ID, MENU_TEMPLATE.UNIQUE_ID, MENU_TEMPLATE.NAME, MENU_TEMPLATE.PARENT_ID, MENU_TEMPLATE.PATH, MENU_TEMPLATE.COMPONENT,
                             MENU_TEMPLATE.ICON, MENU_TEMPLATE.VISIBLE, MENU_TEMPLATE.REDIRECT, MENU_TEMPLATE.TYPE,
                             MENU_TEMPLATE.TITLE, ROLE_MENU.ROLE_ID)
-                    .from(MENU_TEMPLATE).innerJoin(ROLE_MENU).on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
+                    .from(MENU_TEMPLATE)
+                    .innerJoin(ROLE_MENU).on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
+                    .innerJoin(USER_ROLE).on(ROLE_MENU.ROLE_ID.eq(USER_ROLE.ROLE_ID))
                     .where(MENU_TEMPLATE.TYPE.ne(MenuTypeEnum.BUTTON.getValue()))
                     .eq(RoleMenu::getTenantId, TenantUtil.get())
+                    .eq(UserRole::getUserId, UserUtil.getCurrentUserId())
                     .orderBy(MENU_TEMPLATE.SORT, true);
 
             List<MenuTemplate> list = this.list(queryWrapper);
