@@ -17,7 +17,6 @@ import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.List;
 
@@ -42,24 +41,6 @@ public class LocalDeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implemen
     @Resource
     private DeptConvert deptConvert;
 
-    @PostConstruct
-    public void init(){
-//        List<Dept> list = this.lambdaQuery().list();
-//        List<String> idList = list.stream().map(Dept::getId).collect(Collectors.toList());
-//
-//        //初始化10000个部门
-//        for (int i = 0; i < 300; i++) {
-//            String id = String.valueOf(i + 10);
-//            Dept dept = new Dept();
-//            dept.setId(id);
-//            dept.setName("部门" + i);
-//            dept.setParentId(idList.get(RandomUtil.randomInt(idList.size() - 1)));
-//            dept.setSort(i);
-//            this.save(dept);
-//
-//            idList.add(id);
-//        }
-    }
 
     /**
      * 创建部门

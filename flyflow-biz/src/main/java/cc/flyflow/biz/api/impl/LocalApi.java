@@ -1,6 +1,11 @@
 package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
+import cc.flyflow.biz.entity.Tenant;
+import cc.flyflow.biz.entity.User;
+import cc.flyflow.biz.local.service.ILocalTenantService;
+import cc.flyflow.biz.local.service.ILocalUserService;
+import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.third.MessageDto;
@@ -10,17 +15,23 @@ import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
+import java.util.List;
+
 @Service
 @Slf4j
 @ConditionalOnProperty(name = "api.ori", havingValue = FlyFlowConstant.AppPlatformClass.LOCAL, matchIfMissing = false)
 public class LocalApi implements ApiStrategy, InitializingBean {
 
+    @Resource
+    private ILocalUserService localUserService;
 
     /**
      * 初始化数据
@@ -28,6 +39,25 @@ public class LocalApi implements ApiStrategy, InitializingBean {
     @Override
     public void initData() {
 
+        ILocalTenantService tenantService = SpringUtil.getBean(ILocalTenantService.class);
+        List<Tenant> tenantList = tenantService.list();
+        for (Tenant tenant : tenantList) {
+            TenantUtil.put(tenant.getTenantId());
+            try {
+                List<User> userList = localUserService.list(QueryWrapper.create().isNull(User::getAvatarUrl));
+                for (User user : userList) {
+                    if (StrUtil.isBlank(user.getAvatarUrl())) {
+                        IFileService fileService = SpringUtil.getBean(IFileService.class);
+                        String url = fileService.generateUserNameAvatar(user.getName()).getData();
+                        localUserService.updateChain().set(User::getAvatarUrl, url).eq(User::getId, user.getId()).update();
+                    }
+
+
+                }
+            } finally {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**

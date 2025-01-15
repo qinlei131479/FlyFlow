@@ -1,18 +1,17 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.common.dto.R;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.bean.copier.CopyOptions;
 import cc.flyflow.biz.entity.ProcessGroup;
 import cc.flyflow.biz.mapper.ProcessGroupMapper;
 import cc.flyflow.biz.service.IProcessGroupService;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.collection.CollUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
-import cc.flyflow.common.utils.TenantUtil;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
 import java.util.List;
 
 /**
@@ -26,21 +25,7 @@ import java.util.List;
 @Service
 public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, ProcessGroup> implements IProcessGroupService {
 
-    @PostConstruct
-    public void init() {
-//        int index=0;
-//        List<ProcessGroup> processGroupList = this.lambdaQuery()
-//                .eq(ProcessGroup::getTenantId,TenantUtil.get())
-//                .orderByAsc(ProcessGroup::getSort).list();
-//        for (ProcessGroup processGroup : processGroupList) {
-//
-//            this.lambdaUpdate().set(ProcessGroup::getSort,index)
-//                    .eq(ProcessGroup::getId,processGroup.getId())
-//                    .update();
-//
-//            index++;
-//        }
-    }
+
 
     /**
      * 组列表

@@ -32,7 +32,7 @@ public class UpdateEntityListener implements UpdateListener {
         if (entity instanceof cc.flyflow.biz.entity.User) {
             cc.flyflow.biz.entity.User u = (cc.flyflow.biz.entity.User) entity;
             //用户没有头像
-            if(StrUtil.isBlank(u.getAvatarUrl())){
+            if(StrUtil.isBlank(u.getAvatarUrl())&&StrUtil.isNotBlank(u.getName())){
                 //自动生成名字头像
                 IFileService fileService = SpringUtil.getBean(IFileService.class);
                 String url = fileService.generateUserNameAvatar(u.getName()).getData();

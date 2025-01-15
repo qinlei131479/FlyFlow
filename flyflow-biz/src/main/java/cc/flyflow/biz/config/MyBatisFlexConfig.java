@@ -11,7 +11,6 @@ import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import javax.annotation.PostConstruct;
 import java.util.Properties;
 
 /**
@@ -23,10 +22,7 @@ import java.util.Properties;
 @Configuration
 public class MyBatisFlexConfig implements MyBatisFlexCustomizer {
 
-    @PostConstruct
-    public void init(){
 
-    }
 
     @Bean
     public TenantFactory tenantFactory(){
