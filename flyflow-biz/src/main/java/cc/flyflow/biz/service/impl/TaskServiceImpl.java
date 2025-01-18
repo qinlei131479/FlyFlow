@@ -242,7 +242,6 @@ public class TaskServiceImpl implements ITaskService {
 
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
-        String processInstanceId = taskResultDto.getProcessInstanceId();
         Node node = paramDataService.getNode(flowId, nodeId).getData();
         if (node != null) {
             Integer type = node.getType();

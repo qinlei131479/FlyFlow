@@ -473,15 +473,7 @@ public class MultiInstanceHandler {
 
 
 
-        int okNum = 0;
-        List<? extends DelegateExecution> executionList = execution.getExecutions();
 
-        for (DelegateExecution delegateExecution : executionList) {
-            Boolean variableLocal = delegateExecution.getVariableLocal(VOTE_RESULT, Boolean.class);
-            if (variableLocal != null && variableLocal) {
-                okNum++;
-            }
-        }
 
 
         //完成比例
@@ -496,12 +488,12 @@ public class MultiInstanceHandler {
 
 
             //会签
-            if (Convert.toBigDecimal(okNum * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
+            if (Convert.toBigDecimal(nrOfCompletedInstances * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
 
                 return true;
             } else {
                 //如果剩余的数量不可能达到比例 也结束了
-                if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + okNum) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
+                if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + nrOfCompletedInstances) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
 
 
                     return true;
