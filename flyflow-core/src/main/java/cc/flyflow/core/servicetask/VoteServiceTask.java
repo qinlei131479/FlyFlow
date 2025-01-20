@@ -74,7 +74,8 @@ public class VoteServiceTask implements JavaDelegate {
                 StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
                 //主节点的执行id
                 String mainExecutionId = stringRedisTemplate.opsForValue().get(StrUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY, nodeId));
-                List<String> childExecutionIdList = ExecutionUtil.getChildExecutionIdList(mainExecutionId);
+                List<String> childExecutionIdList = ExecutionUtil.getChildExecutionIdList(mainExecutionId,
+                        processInstanceId,tenantId);
 
                 //userList 投票人列表
                 //totalNum  总人数

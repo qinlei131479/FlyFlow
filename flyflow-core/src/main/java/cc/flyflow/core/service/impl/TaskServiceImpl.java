@@ -1760,7 +1760,8 @@ public class TaskServiceImpl implements ITaskService {
         List<String> executionIdList = null;
         //查询下级的执行id集合
         if (StrUtil.isNotBlank(parentExecutionId)) {
-            executionIdList = ExecutionUtil.getChildExecutionIdList(parentExecutionId);
+            executionIdList = ExecutionUtil.getChildExecutionIdList(parentExecutionId,
+                    taskParamDto.getProcessInstanceId(),TenantUtil.get());
             if (CollUtil.isEmpty(executionIdList)) {
                 return R.success(new ArrayList<>());
             }

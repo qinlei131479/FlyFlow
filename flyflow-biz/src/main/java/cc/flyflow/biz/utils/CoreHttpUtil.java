@@ -638,6 +638,17 @@ public class CoreHttpUtil {
 
 
     }
+    /**
+     * 查询下级执行id集合
+     *
+     * @param processInstanceId
+     * @param executionId
+     * @return
+     */
+    public static R<List<String>> queryChildrenExecutionIdList(String processInstanceId, String executionId) {
+        IExecutionService bean = SpringUtil.getBean(IExecutionService.class);
+        return bean.queryChildrenExecutionIdList(processInstanceId, executionId);
+    }
 
 
     /**

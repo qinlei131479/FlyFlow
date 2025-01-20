@@ -1,11 +1,9 @@
 
 package cc.flyflow.common.service.biz;
 
-import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
-import cc.flyflow.common.dto.node.ProcessInstanceSequenceRecordDto;
+import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.third.*;
-import cc.flyflow.common.dto.third.MessageDto;
 
 import java.util.List;
 import java.util.Map;
@@ -269,12 +267,6 @@ public interface IRemoteService {
      */
     R startNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto);
 
-    /**
-     * 执行连线事件
-     * @param sequenceRecordDto
-     * @return
-     */
-    R executSequenceEvent(ProcessInstanceSequenceRecordDto sequenceRecordDto);
 
 
     /**
@@ -400,12 +392,7 @@ public interface IRemoteService {
      */
     R<String> getParamValue(String flowId, String nodeId);
 
-    /**
-     * 保存执行数据
-     * @param processInstanceExecutionDto
-     * @return
-     */
-    R saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto);
+
 
     /**
      * 查询执行人id --审批节点策略里用到了

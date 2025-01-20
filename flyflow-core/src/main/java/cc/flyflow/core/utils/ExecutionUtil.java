@@ -83,12 +83,13 @@ public class ExecutionUtil {
      * @param executionId
      * @return
      */
-    public static List<String> getChildExecutionIdList(String executionId) {
+    public static List<String> getChildExecutionIdList(String executionId,String processInstanceId,String tenantId) {
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
 
-        List<Execution> executionList = runtimeService.createExecutionQuery().parentId(executionId).list();
+        List<Execution> executionList =
+                runtimeService.createExecutionQuery().processInstanceId(processInstanceId).executionTenantId(tenantId).parentId(executionId).list();
 
         List<String> collect = executionList.stream().map(Execution::getId).collect(Collectors.toList());
 

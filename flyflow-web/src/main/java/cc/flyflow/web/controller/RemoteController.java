@@ -411,19 +411,7 @@ public class RemoteController {
         return remoteService.saveParamData(paramDataDto);
     }
 
-    /**
-     * 保存执行数据
-     *
-     * @param processInstanceExecutionDto
-     * @return
-     */
 
-
-    @Operation(summary = "保存执行数据", description = "保存执行数据")
-    @PostMapping("saveExecution")
-    public R saveExecution(@RequestBody ProcessInstanceExecutionDto processInstanceExecutionDto) {
-        return remoteService.saveExecution(processInstanceExecutionDto);
-    }
 
     /**
      * 获取节点数据

@@ -25,8 +25,6 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.node.ProcessInstanceSequenceRecordDto;
-import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
@@ -67,12 +65,8 @@ public class RemoteServiceImpl implements IRemoteService {
     private IProcessGroupService processGroupService;
 
     @Resource
-    private IProcessInstanceSequenceRecordService processInstanceSequenceRecordService;
-    @Resource
     private IParamDataService processNodeDataService;
 
-    @Resource
-    private IProcessInstanceExecutionService processInstanceExecutionService;
 
     @Resource
     private IPeopleRelationDetailService peopleRelationDetailService;
@@ -778,18 +772,6 @@ public class RemoteServiceImpl implements IRemoteService {
         return processNodeRecordService.startNodeEvent(recordParamDto);
     }
 
-    /**
-     * 执行连线事件
-     *
-     * @param sequenceRecordDto
-     * @return
-     */
-    @Override
-    public R executSequenceEvent(ProcessInstanceSequenceRecordDto sequenceRecordDto) {
-        processInstanceSequenceRecordService.save(BeanUtil.copyProperties(sequenceRecordDto,
-                ProcessInstanceSequenceRecord.class));
-        return R.success();
-    }
 
     /**
      * 流程创建了
@@ -1100,22 +1082,7 @@ public class RemoteServiceImpl implements IRemoteService {
         return processNodeDataService.getParamValue(paramGroupKey, paramKey, TenantUtil.get());
     }
 
-    /**
-     * 保存执行数据
-     *
-     * @param processInstanceExecutionDto
-     * @return
-     */
-    @Override
-    public R saveExecution(ProcessInstanceExecutionDto processInstanceExecutionDto) {
 
-        ProcessInstanceExecution entity = BeanUtil.copyProperties(processInstanceExecutionDto,
-                ProcessInstanceExecution.class);
-
-        processInstanceExecutionService.save(entity);
-
-        return R.success();
-    }
 
     /**
      * 查询执行人id --审批节点策略里用到了
