@@ -649,31 +649,7 @@ CREATE TABLE `flyflow_process_instance_copy`  (
 -- Records of flyflow_process_instance_copy
 -- ----------------------------
 
--- ----------------------------
--- Table structure for flyflow_process_instance_execution
--- ----------------------------
-DROP TABLE IF EXISTS `flyflow_process_instance_execution`;
-CREATE TABLE `flyflow_process_instance_execution`  (
-                                                       `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                                       `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                       `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                                       `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
-                                                       `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                                       `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
-                                                       `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点id',
-                                                       `execution_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '执行id',
-                                                       `parent_execution_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '上级执行id',
-                                                       `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
-                                                       PRIMARY KEY (`id`) USING BTREE,
-                                                       INDEX `idx_flow_id10`(`flow_id_col` ASC) USING BTREE,
-                                                       INDEX `idx_process_instance_id10`(`process_instance_id_col` ASC) USING BTREE,
-                                                       INDEX `idx_node_id10`(`node_id_col` ASC) USING BTREE,
-                                                       INDEX `idx_tenant_id10`(`tenant_id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程执行id数据' ROW_FORMAT = DYNAMIC;
 
--- ----------------------------
--- Records of flyflow_process_instance_execution
--- ----------------------------
 
 -- ----------------------------
 -- Table structure for flyflow_process_instance_form_value_change_record
