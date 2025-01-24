@@ -104,13 +104,13 @@ public abstract class AbstractTaskBaseService {
             }
         }
         //判断是否是最新的详情 只针对审批通过的
-        {
-            String s = stringRedisTemplate.opsForValue().get(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID
-                    , taskResultDto.getProcessInstanceId()));
-            if(StrUtil.isNotBlank(s)&&!StrUtil.equals(s,taskParamDto.getRandomId())){
-                return R.fail("当前流程已变化，请刷新页面重新提交");
-            }
-        }
+//        {
+//            String s = stringRedisTemplate.opsForValue().get(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID
+//                    , taskResultDto.getProcessInstanceId()));
+//            if(StrUtil.isNotBlank(s)&&!StrUtil.equals(s,taskParamDto.getRandomId())){
+//                return R.fail("当前流程已变化，请刷新页面重新提交");
+//            }
+//        }
         Map<String, Object> paramMap = taskParamDto.getParamMap();
 
         //发起人提交任务  前置检查

@@ -13,7 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cache.annotation.EnableCaching;
 
 @Slf4j
-@MapperScan(basePackages = {"cc.flyflow.biz.mapper","cc.flyflow.biz.local.mapper"})
+@MapperScan(basePackages = {"cc.flyflow.biz.mapper","cc.flyflow.biz.local.mapper","cc.flyflow.core.flowable.mapper"})
 @SpringBootApplication(scanBasePackages = {"cc.flyflow.biz","cc.flyflow.core","cc.flyflow.web"})
 @EnableCaching
 public class WebApp {
