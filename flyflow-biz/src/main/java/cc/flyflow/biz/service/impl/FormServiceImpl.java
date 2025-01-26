@@ -42,7 +42,6 @@ import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeNodeConfig;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -52,7 +51,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -408,23 +406,12 @@ public class FormServiceImpl implements IFormService {
         }
 
         //添加表单随机数 在完成任务的时候会校验是否一致 如果不一致 说明别人先提交了 需要重新刷新页面提交
-        String randomedString = RandomUtil.randomString(32);
+        String randomedString = String.valueOf(System.currentTimeMillis());
         set.put("randomId", randomedString);
-        if (StrUtil.isNotBlank(processInstanceId)) {
-            stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID, processInstanceId), randomedString,
-                    Duration.ofDays(1));
-        }
-
-        //存入缓存--用来解决动态表单第一次变化的的数据对比
-        Map paramMap = new HashMap();
-        for (FormItemVO formItemVO : formItemVOList) {
-            Object formMapValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getFormMapValue(formItemVO);
-            paramMap.put(formItemVO.getId(), formMapValue);
-        }
-//        String rediskey = StrUtil.format(FlyFlowConstant.RedisKeyClass.DYNAMIC_FORM_KEY, flowId, randomedString);
-//
-//        stringRedisTemplate.opsForValue().set(rediskey, JsonUtil.toJSONString(paramMap), Duration.ofDays(2));
-
+//        if (StrUtil.isNotBlank(processInstanceId)) {
+//            stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID, processInstanceId), randomedString,
+//                    Duration.ofDays(1));
+//        }
         return R.success(set);
     }
 

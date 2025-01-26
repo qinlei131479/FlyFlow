@@ -3,10 +3,8 @@ package cc.flyflow.biz.strategy.node;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.NodeFormatUserVoStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
-import cc.flyflow.biz.entity.ProcessInstanceExecution;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
-import cc.flyflow.biz.service.IProcessInstanceExecutionService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
@@ -110,12 +108,9 @@ public interface NodeStrategy {
             //当前是抢单节点 没有办理人
             buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId);
             //先查询出子级的执行id
-            IProcessInstanceExecutionService processInstanceExecutionService = SpringUtil.getBean(IProcessInstanceExecutionService.class);
-            List<ProcessInstanceExecution> list = processInstanceExecutionService.list(QueryWrapper.create().eq(ProcessInstanceExecution::getParentIdExecutionId,
-                    node.getExecutionId()));
-            Set<String> collect = list.stream().map(ProcessInstanceExecution::getExecutionId).collect(Collectors.toSet());
+            List<String> childrenExecutionIdList = CoreHttpUtil.queryChildrenExecutionIdList(processInstanceId, node.getExecutionId()).getData();
             List<String> taskIdList =new ArrayList<>();
-            for (String s : collect) {
+            for (String s : childrenExecutionIdList) {
                 //根据执行id去查询任务id
                 List<String> tempList = CoreHttpUtil.queryTaskIdListByExecutionId(s).getData();
                 if(CollUtil.isNotEmpty(tempList)){

@@ -2,7 +2,6 @@ package cc.flyflow.core.listeners;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.FlowSettingDto;
-import cc.flyflow.common.dto.ProcessInstanceExecutionDto;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
@@ -223,15 +222,7 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
         BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
-        //保存执行信息
-        ProcessInstanceExecutionDto processInstanceExecutionDto = new ProcessInstanceExecutionDto();
-        processInstanceExecutionDto.setExecutionId(executionId);
-        processInstanceExecutionDto.setParentIdExecutionId(parentExecutionId);
-        processInstanceExecutionDto.setProcessInstanceId(processInstanceId);
-        processInstanceExecutionDto.setNodeId(activityId);
-        processInstanceExecutionDto.setTenantId(tenantId);
-        processInstanceExecutionDto.setFlowId(flowId);
-        BizHttpUtil.saveExecution(processInstanceExecutionDto, tenantId);
+
         StaticLog.info("节点开始了： {} {}  {} ", flowId, executionId, activityName);
 
         //设置到流程执行本地变量里

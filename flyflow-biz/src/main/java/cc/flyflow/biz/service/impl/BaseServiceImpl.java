@@ -75,9 +75,6 @@ public class BaseServiceImpl implements IBaseService {
     private StringRedisTemplate redisTemplate;
 
 
-    @Autowired
-    private IProcessInstanceExecutionService processInstanceExecutionService;
-
 
     /**
      * 修改前端版本号

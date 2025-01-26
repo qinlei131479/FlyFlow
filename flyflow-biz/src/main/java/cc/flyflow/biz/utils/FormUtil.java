@@ -569,6 +569,8 @@ public class FormUtil {
                         }
                     }
                 }
+
+                break;
             }
 
         }

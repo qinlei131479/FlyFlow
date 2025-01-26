@@ -38,20 +38,6 @@ public class ActivityCanceledEventListener implements EventListenerStrategy, Ini
         log.info("取消的节点：{}   {} {}  {}", activityId, activityName, processInstanceId, executionId);
         DelegateExecution execution = activityCancelledEvent.getExecution();
 
-//        {
-//            DelegateExecution parent = execution.getParent();
-//            if (parent.isMultiInstanceRoot() && !execution.isMultiInstanceRoot()) {
-//                List<String> childExecutionIdList = parent.getExecutions().stream().map(w -> w.getId()).collect(Collectors.toList());
-//                if (childExecutionIdList.contains(execution.getId())) {
-//
-//                    return;
-//                }
-//            }
-//
-//
-//        }
-
-
         {
             //节点取消了
             ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
