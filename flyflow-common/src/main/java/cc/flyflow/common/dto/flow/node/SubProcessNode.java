@@ -1,9 +1,9 @@
 package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.flow.FlowDelayTimeConfig;
 import cc.flyflow.common.dto.flow.FormMappingData;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.SubProcessTimeOutConfig;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -26,7 +26,7 @@ public class SubProcessNode extends Node {
      */
 
     @Schema(description = "过期中断设置")
-    private FlowDelayTimeConfig timeoutSetting;
+    private SubProcessTimeOutConfig timeoutSetting;
 
     /**
      * 超时了目标节点

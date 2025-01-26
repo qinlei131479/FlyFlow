@@ -3,10 +3,7 @@ package cc.flyflow.core.utils;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessDto;
-import cc.flyflow.common.dto.flow.ExpireSetting;
-import cc.flyflow.common.dto.flow.FlowDelayTimeConfig;
-import cc.flyflow.common.dto.flow.FormMappingData;
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.*;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
@@ -1805,20 +1802,42 @@ public class ModelUtil {
 
 
         //子流程后面跟着的服务任务
-        ServiceTask serviceTask = new ServiceTask();
-        serviceTask.setId(node.getTailId());
-        serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
-        serviceTask.setImplementationType("class");
-        serviceTask.setImplementation(SubProcessServiceTask.class.getCanonicalName());
-        serviceTask.setAsynchronous(false);
+        {
+            ServiceTask serviceTask = new ServiceTask();
+            serviceTask.setId(node.getTailId());
+            serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
+            serviceTask.setImplementationType("class");
+            serviceTask.setImplementation(SubProcessServiceTask.class.getCanonicalName());
+            serviceTask.setAsynchronous(false);
 
-        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
-                CollUtil.newArrayList(
-                        FlowableUtils.generateFlowNodeIdExtension(node.getId())
-                )
-        ));
-        flowElementList.add(serviceTask);
+            serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId())
+                    )
+            ));
+            flowElementList.add(serviceTask);
+        }
         flowElementList.add(callActivity);
+
+
+        //判断是否有跳转的节点
+        SubProcessTimeOutConfig timeoutSetting = subProcessNode.getTimeoutSetting();
+        if(timeoutSetting.getEnable()&&timeoutSetting.getRedirectNode()){
+            String targetNodeId = StrUtil.format("id_redirect_{}", node.getId());
+            ServiceTask serviceTask = new ServiceTask();
+            serviceTask.setId(targetNodeId);
+            serviceTask.setName(StrUtil.format("{}_跳转服务任务", node.getNodeName()));
+            serviceTask.setImplementationType("class");
+            serviceTask.setImplementation(SubProcessTimeOutServiceTask.class.getCanonicalName());
+            serviceTask.setAsynchronous(false);
+
+            serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId())
+                    )
+            ));
+            flowElementList.add(serviceTask);
+        }
         return flowElementList;
     }
 
@@ -1866,13 +1885,18 @@ public class ModelUtil {
             }
 
             SubProcessNode subProcessNode= (SubProcessNode) node;
-            FlowDelayTimeConfig expireSetting = subProcessNode.getTimeoutSetting();
+            SubProcessTimeOutConfig expireSetting = subProcessNode.getTimeoutSetting();
             if (expireSetting != null && expireSetting.getEnable()) {
 
+                Boolean redirectNode = expireSetting.getRedirectNode();
 
                 String fromNodeId = StrUtil.format("id_boundary_{}", node.getId());
-                if(StrUtil.isNotBlank(subProcessNode.getTimeoutTargetNodeId())){
-                    SequenceFlow sequenceFlow = buildSingleSequenceFlow(fromNodeId, subProcessNode.getTimeoutTargetNodeId(), "${12==12}",
+                if(redirectNode){
+
+                    String targetNodeId = StrUtil.format("id_redirect_{}", node.getId());
+
+
+                    SequenceFlow sequenceFlow = buildSingleSequenceFlow(fromNodeId,targetNodeId, "${12==12}",
                             "子流程超时处理[跳转节点]", null, null);
                     sequenceFlowList.add(sequenceFlow);
                 }else{

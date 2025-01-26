@@ -2,6 +2,7 @@ package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.SubProcessTimeOutConfig;
 import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
@@ -53,10 +54,11 @@ public class SubProcessTimeOutServiceTask implements JavaDelegate {
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
+        SubProcessTimeOutConfig timeoutSetting = subProcessNode.getTimeoutSetting();
 
 
         //判断发起人
-        String targetKey = subProcessNode.getTimeoutTargetNodeId();
+        String targetKey = timeoutSetting.getTargetNodeId();
         if (StrUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
             targetKey = StrUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(execution.getId(),
