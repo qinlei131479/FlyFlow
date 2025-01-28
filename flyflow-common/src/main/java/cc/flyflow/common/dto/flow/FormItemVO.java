@@ -35,25 +35,33 @@ public class FormItemVO {
     /**
      * 是否显示表单标题
      */
-    private Boolean showTitle=true;
+    private Boolean showTitle = true;
+    /**
+     * 标题位置  left right top
+     */
+    private String labelPosition = "top";
+    /**
+     * 标题居左或者居右  标签的宽度
+     */
+    private int labelWidth = 150;
     /**
      * 禁用打印选项
      */
-    private Boolean disablePrint=false;
+    private Boolean disablePrint = false;
     /**
      * 禁止标题选项
      */
-    private Boolean disableTitle=false;
+    private Boolean disableTitle = false;
     /**
      * 是否显示表单提示语表单
      */
-    private Boolean showPlaceholder=true;
+    private Boolean showPlaceholder = true;
     /**
      * 是否显示必填
      */
-    private Boolean showRequiredConfig=true;
+    private Boolean showRequiredConfig = true;
     /**
-     *  标题图标
+     * 标题图标
      */
 
     @Schema(description = "标题图标")
@@ -107,7 +115,6 @@ public class FormItemVO {
     private Integer colSpan;
     /**
      * 表格表单中用过的  占用的行数
-     *
      */
     private Integer rowSpan;
     /**
@@ -136,7 +143,7 @@ public class FormItemVO {
 
     @Schema(description = "动态表单配置")
     @Data
-    public static class DynamicFormConfig{
+    public static class DynamicFormConfig {
 
         /**
          * 表单配置
@@ -149,7 +156,7 @@ public class FormItemVO {
          */
 
         @Schema(description = "节点条件")
-        @JsonTypeInfo(use = JsonTypeInfo.Id.NAME,property = "type",defaultImpl = EmptyNode.class)
+        @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", defaultImpl = EmptyNode.class)
         private EmptyNode condition;
 
         /**
@@ -195,7 +202,7 @@ public class FormItemVO {
 
     @Schema(description = "表单属性")
     @Data
-    public static class Props{
+    public static class Props {
         /**
          * 位置 left center right
          * 标题表单用到了
@@ -259,7 +266,7 @@ public class FormItemVO {
          */
 
         @Schema(description = "数据是否是空的")
-        private Boolean isBlank=false;
+        private Boolean isBlank = false;
         /**
          * 表单选项
          */
