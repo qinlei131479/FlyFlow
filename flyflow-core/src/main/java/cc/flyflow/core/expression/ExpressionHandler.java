@@ -1,9 +1,6 @@
 package cc.flyflow.core.expression;
 
-import cc.flyflow.common.constants.ApproveResultEnum;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.dto.flow.node.SubProcessNode;
@@ -1054,6 +1051,24 @@ public class ExpressionHandler {
         Object variable = execution.getVariable(key);
         log.info("调用活动 变量key:{} value:{} 子级映射关系:{}", key, variable, StrUtil.isBlankIfStr(param1) ? null :
                 Base64.decodeStr(param1));
+
+        if(StrUtil.equals(key,APPROVE_RESULT)){
+            Integer finalResult = execution.getVariable(StrUtil.format("{}_{}",
+                            FlowableUtils.getFlowId(execution.getProcessDefinitionId(),execution.getTenantId()),
+                            key),
+                    Integer.class);
+            if (finalResult == null) {
+                //没有结果
+                return new ArrayList<>();
+            }
+            SelectValue selectValue = new SelectValue();
+            selectValue.setKey(String.valueOf(finalResult));
+            selectValue.setValue(IBaseEnum.getLabelByValue(finalResult, ApproveResultEnum.class));
+
+            return CollUtil.newArrayList(selectValue);
+
+        }
+
         if (variable == null) {
             return "";
         }

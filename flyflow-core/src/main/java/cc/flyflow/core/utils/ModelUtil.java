@@ -1532,7 +1532,7 @@ public class ModelUtil {
             MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
             loopCharacteristics.setSequential(subProcessNode.getSequential());
 
-            if (FlyFlowConstant.SubProcessMultipleMode.FIX == multipleMode.intValue()) {
+            if (FlyFlowConstant.SubProcessMultipleMode.FIX == multipleMode) {
                 loopCharacteristics.setLoopCardinality(subProcessNode.getMultipleModeValue().toString());
             } else {
                 String inputDataItem = StrUtil.format("${multiInstanceHandler.resolveCallActivity(execution,\"{}\")}", node.getId());
