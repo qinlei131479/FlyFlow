@@ -225,6 +225,10 @@ public class MultiInstanceHandler {
         Integer multipleMode = superUserRootNode.getMultipleMode();
         BigDecimal completeRate = superUserRootNode.getCompleteRate();
 
+        Boolean completeType = superUserRootNode.getCompleteType();
+
+        Integer completeNum = superUserRootNode.getCompleteNum();
+
 
         //实例总数
         int nrOfInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
@@ -268,7 +272,27 @@ public class MultiInstanceHandler {
 
                 return true;
             }
+
+            if (completeType) {
+                //按比例
+                if (Convert.toBigDecimal(failNum * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
+                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                            ApproveResultEnum.REFUSE.getValue());
+                    return true;
+                }
+            } else {
+                //按数量
+                if (failNum >= completeNum) {
+                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                            ApproveResultEnum.REFUSE.getValue());
+                    return true;
+                }
+
+
+            }
+
             if (nrOfCompletedInstances == nrOfInstances) {
+                //未满足条件
                 entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                         ApproveResultEnum.REFUSE.getValue());
 
@@ -302,35 +326,42 @@ public class MultiInstanceHandler {
                 multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME
 
         ) {
-
-
-            //会签
-            if (Convert.toBigDecimal(okNum * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
+            if (failNum >= 0) {
+                //有拒绝的
                 entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
-                        ApproveResultEnum.PASS.getValue());
+                        ApproveResultEnum.REFUSE.getValue());
                 return true;
-            } else {
-                //如果剩余的数量不可能达到比例 也结束了
-                if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + okNum) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
-
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
-                            ApproveResultEnum.REFUSE.getValue());
-
-                    return true;
-                }
-
-                if (nrOfCompletedInstances == nrOfInstances) {
-                    //未满足条件
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
-                            ApproveResultEnum.REFUSE.getValue());
-
-
-                    return true;
-                }
-
-
-                return false;
             }
+            //会签
+            if (completeType) {
+                //按比例
+
+
+                if (Convert.toBigDecimal(okNum * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
+                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                            ApproveResultEnum.PASS.getValue());
+                    return true;
+                }
+            } else {
+                //按数量
+
+                if (okNum >= completeNum) {
+                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                            ApproveResultEnum.PASS.getValue());
+                    return true;
+                }
+            }
+            if (nrOfCompletedInstances == nrOfInstances) {
+                //未满足条件
+                entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                        ApproveResultEnum.REFUSE.getValue());
+
+
+                return true;
+            }
+
+
+            return false;
 
         }
 
@@ -440,6 +471,7 @@ public class MultiInstanceHandler {
 
     /**
      * 投票节点完成条件
+     *
      * @param execution
      * @return
      */
@@ -472,10 +504,6 @@ public class MultiInstanceHandler {
         }
 
 
-
-
-
-
         //完成比例
         BigDecimal modePercentage = BigDecimal.valueOf(100);
         if (completeRate != null) {
@@ -484,26 +512,20 @@ public class MultiInstanceHandler {
         log.info("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
 
 
+        //会签
+        if (Convert.toBigDecimal(nrOfCompletedInstances * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
 
+            return true;
+        } else {
+            //如果剩余的数量不可能达到比例 也结束了
+            if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + nrOfCompletedInstances) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
 
-
-            //会签
-            if (Convert.toBigDecimal(nrOfCompletedInstances * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
 
                 return true;
-            } else {
-                //如果剩余的数量不可能达到比例 也结束了
-                if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + nrOfCompletedInstances) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
-
-
-                    return true;
-                }
-
-
-
-
             }
 
+
+        }
 
 
         return false;
@@ -516,8 +538,6 @@ public class MultiInstanceHandler {
      * @return
      */
     public boolean completionConditionOfClaim(DelegateExecution execution) {
-
-
 
 
         //实例总数

@@ -30,6 +30,14 @@ public class SuperUserRootNode extends Node {
     @Schema(description = "会签完成比例")
     private BigDecimal completeRate;
     /**
+     * 完成数量
+     */
+    private Integer completeNum = 100;
+    /**
+     * 完成类型 true表示比例 false表示数量
+     */
+    private Boolean completeType = true;
+    /**
      * 多人审批方式
      */
 
