@@ -49,6 +49,7 @@ public class MultiInstanceHandler {
 
 
     }
+
     /**
      * 处理办理节点的人员
      *
@@ -326,6 +327,7 @@ public class MultiInstanceHandler {
                 multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME
 
         ) {
+            //会签
             if (failNum >= 0) {
                 //有拒绝的
                 entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
@@ -348,6 +350,58 @@ public class MultiInstanceHandler {
                 if (okNum >= completeNum) {
                     entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.PASS.getValue());
+                    return true;
+                }
+            }
+            if (nrOfCompletedInstances == nrOfInstances) {
+                //未满足条件
+                entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                        ApproveResultEnum.REFUSE.getValue());
+
+
+                return true;
+            }
+
+
+            return false;
+
+        }
+
+
+        if (multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_PART_SAME) {
+            //并签
+            if (completeType) {
+                //按比例
+
+
+                if (Convert.toBigDecimal(okNum * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
+                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                            ApproveResultEnum.PASS.getValue());
+                    return true;
+                }
+                //判断 如果后面不可能达到设置的标准 就结束了
+                if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + okNum) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
+
+                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                            ApproveResultEnum.REFUSE.getValue());
+
+                    return true;
+                }
+            } else {
+                //按数量
+
+                if (okNum >= completeNum) {
+                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                            ApproveResultEnum.PASS.getValue());
+                    return true;
+                }
+
+                //剩余数量不可能达到设置的标准了
+                //比如一共100个人审批 设置54个人审批通过即可，现在审批了50个人了 只有3个人通过 其他拒绝  那加上后面的50个人也不可能达到标准了 就直接结束吧
+                if (nrOfInstances - nrOfCompletedInstances + okNum < completeNum) {
+                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                            ApproveResultEnum.REFUSE.getValue());
+
                     return true;
                 }
             }
