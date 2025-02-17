@@ -391,7 +391,8 @@ public class MultiInstanceHandler {
         SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
         Integer multipleMode = superUserRootNode.getMultipleMode();
         BigDecimal completeRate = superUserRootNode.getCompleteRate();
-
+        Boolean completeType = superUserRootNode.getCompleteType();
+        Integer completeNum = superUserRootNode.getCompleteNum();
 
         //实例总数
         int nrOfInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
@@ -407,9 +408,7 @@ public class MultiInstanceHandler {
         log.info("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
 
 
-        if (
-                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE
-        ) {
+        if (multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE) {
             //或签
             if (nrOfCompletedInstances > 0) {
 
@@ -439,29 +438,26 @@ public class MultiInstanceHandler {
 
         ) {
 
+            if (completeType) {
+                //按比例
+                if (Convert.toBigDecimal(nrOfCompletedInstances * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
 
-            //会签
-            if (Convert.toBigDecimal(nrOfCompletedInstances * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
+                    return true;
+                }
+            } else {
+                if (nrOfCompletedInstances >= completeNum) {
+                    return true;
+                }
+            }
+            if (nrOfCompletedInstances == nrOfInstances) {
+                //未满足条件
+
 
                 return true;
-            } else {
-                //如果剩余的数量不可能达到比例 也结束了
-                if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + nrOfCompletedInstances) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
-
-
-                    return true;
-                }
-
-                if (nrOfCompletedInstances == nrOfInstances) {
-                    //未满足条件
-
-
-                    return true;
-                }
-
-
-                return false;
             }
+
+
+            return false;
 
         }
 
