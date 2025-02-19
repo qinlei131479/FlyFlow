@@ -595,8 +595,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
 
 
-            String settings = process.getSettings();
-            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+            FlowSettingDto flowSettingDto = process.getSettings();
 
             FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
             if (cancel != null && cancel.getEnable()) {
@@ -1025,8 +1024,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             }
             String flowId = processInstanceRecord.getFlowId();
             Process process = processService.getByFlowId(flowId);
-            String settings = process.getSettings();
-            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+            FlowSettingDto flowSettingDto = process.getSettings();
+
             FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
             if (cancel == null || !cancel.getEnable()) {
                 return R.fail("流程不允许撤销");

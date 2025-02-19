@@ -1029,11 +1029,12 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<FlowSettingDto> queryProcessSetting(String flowId, String tenantId) {
         Process process = processService.getByFlowId(flowId);
-        String settings = process.getSettings();
-        if (StrUtil.isBlank(settings)) {
+        FlowSettingDto flowSettingDto = process.getSettings();
+
+        if (flowSettingDto==null) {
             return R.fail("该流程没有设置");
         }
-        return R.success(JsonUtil.parseObject(settings, FlowSettingDto.class));
+        return R.success(flowSettingDto);
     }
 
     /**

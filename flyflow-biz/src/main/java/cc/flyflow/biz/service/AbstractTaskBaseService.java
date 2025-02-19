@@ -114,7 +114,7 @@ public abstract class AbstractTaskBaseService {
         Map<String, Object> paramMap = taskParamDto.getParamMap();
 
         //发起人提交任务  前置检查
-        Process process = processService.getByFlowIdContainDeleted(flowId);
+        Process process = processService.getByFlowId(flowId);
         {
             //检查参数
             String formItems = process.getFormItems();
@@ -129,7 +129,7 @@ public abstract class AbstractTaskBaseService {
         {
             if(StrUtil.startWith(nodeId,FlyFlowConstant.VariableKey.START_NODE)){
 
-                FlowSettingDto flowSettingDto = JsonUtil.parseObject(process.getSettings(), FlowSettingDto.class);
+                FlowSettingDto flowSettingDto = process.getSettings();
                 R r = FlowUtil.frontCheck(flowId, paramMap, flowSettingDto, taskResultDto.getProcessInstanceId(),
                         taskResultDto.getNodeId());
                 if(!r.isOk()){
