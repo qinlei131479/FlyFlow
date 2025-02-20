@@ -19,7 +19,7 @@ public class ProcessDto {
      */
 
     @Schema(description = "设置项")
-    private String settings;
+    private FlowSettingDto settings;
     /**
      * 流程组id
      */
