@@ -218,6 +218,10 @@ public class BaseServiceImpl implements IBaseService {
 
         String flowId = nodeFormatParamVo.getFlowId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
+        if(StrUtil.equals(nodeFormatParamVo.getFrom(),"start")){
+            //发起人节点 没有流程实例id
+            processInstanceId=null;
+        }
 
         String taskId = nodeFormatParamVo.getTaskId();
         String ccId = nodeFormatParamVo.getCcId();
