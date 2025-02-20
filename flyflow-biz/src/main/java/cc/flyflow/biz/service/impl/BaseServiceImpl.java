@@ -654,8 +654,8 @@ public class BaseServiceImpl implements IBaseService {
 
         printDataResultVO.setPrintTemplateEnable(false);
         //判断是否是自定义
-        String settings = process.getSettings();
-        FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+        FlowSettingDto flowSettingDto = process.getSettings();
+
         FlowSettingDto.PrintTemplate printTemplate = flowSettingDto.getPrintTemplate();
         if (printTemplate != null) {
             Boolean enable = printTemplate.getEnable();

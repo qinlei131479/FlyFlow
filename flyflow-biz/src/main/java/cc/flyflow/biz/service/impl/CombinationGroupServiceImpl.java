@@ -263,8 +263,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     }
                 }
 
-                String settings = process.getSettings();
-                FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+                FlowSettingDto flowSettingDto = process.getSettings();
+
                 Boolean reportEnable = false;
 
                 if (flowSettingDto != null) {
@@ -330,8 +330,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 }
             }
 
-            String settings = process.getSettings();
-            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+            FlowSettingDto flowSettingDto = process.getSettings();
+
             Boolean reportEnable = false;
 
             if (flowSettingDto != null) {
@@ -421,8 +421,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         try {
 
                             //判断是否只能主流程发起
-                            String settings = process.getSettings();
-                            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+                            FlowSettingDto flowSettingDto = process.getSettings();
+
 
                             if(flowSettingDto.getOnlyAutoInitiate()){
                                 existMap.put(process.getId(), false);
@@ -914,8 +914,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().get();
 
 
-            String settings = process.getSettings();
-            FlowSettingDto flowSettingDto = JsonUtil.parseObject(settings, FlowSettingDto.class);
+            FlowSettingDto flowSettingDto = process.getSettings();
+
 
             record.setFormData(null);
             record.setProcess(null);

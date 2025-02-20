@@ -13,7 +13,8 @@
         <result property="flowId" column="flow_id_col" jdbcType="VARCHAR"/>
         <result property="name" column="name_col" jdbcType="VARCHAR"/>
         <result property="logo" column="logo_col" jdbcType="VARCHAR"/>
-        <result property="settings" column="settings_col" jdbcType="OTHER"/>
+        <result property="settings" column="settings_col" jdbcType="OTHER"
+                typeHandler="cc.flyflow.biz.config.ProcessSettingFieldTypeHandler"/>
         <result property="groupId" column="group_id_col" jdbcType="VARCHAR"/>
         <result property="formItems" column="form_items_col" jdbcType="OTHER"/>
         <result property="process" column="process_col" jdbcType="OTHER"/>

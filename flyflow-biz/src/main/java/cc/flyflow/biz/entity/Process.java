@@ -2,16 +2,17 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import cc.flyflow.biz.config.InsertEntityListener;
+import cc.flyflow.biz.config.ProcessSettingFieldTypeHandler;
 import cc.flyflow.biz.config.UpdateEntityListener;
 import cc.flyflow.common.constants.ValidGroup;
+import cc.flyflow.common.dto.FlowSettingDto;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * <p>
@@ -62,9 +63,9 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "设置项", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "设置不能为空_col")
-    @com.mybatisflex.annotation.Column("settings_col")
-    private String settings;
+    @NotNull(groups = {ValidGroup.Crud.Create.class},message = "设置不能为空_col")
+    @com.mybatisflex.annotation.Column(value = "settings_col",typeHandler = ProcessSettingFieldTypeHandler.class)
+    private FlowSettingDto settings;
 
     /**
      * 分组ID
