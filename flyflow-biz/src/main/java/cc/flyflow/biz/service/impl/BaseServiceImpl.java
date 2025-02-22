@@ -42,10 +42,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.TASK_TYPE;
@@ -390,7 +387,15 @@ public class BaseServiceImpl implements IBaseService {
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.get(0);
                 String parentExecutionId = processInstanceAssignUserRecord.getParentExecutionId();
                 //根据节点执行id去标记节点是否默认的分支
-                NodeFormatUtil.markIsCurrentBranchByTaskNodeExecutionId(processNodeShowDtos, parentExecutionId);
+                Set<String>  currentMatchBranchExecutionIdList=new LinkedHashSet<>();
+                NodeFormatUtil.markIsCurrentBranchOfBeforeByTaskNodeExecutionId(processNodeShowDtos, parentExecutionId,
+                        currentMatchBranchExecutionIdList);
+                log.info("currentMatchBranchExecutionIdList={}",currentMatchBranchExecutionIdList);
+                NodeFormatUtil.markIsCurrentBranchOfAfterByTaskNodeExecutionId(processNodeShowDtos,  flowId,paramMap,
+                        TenantUtil.get(),currentMatchBranchExecutionIdList);
+            }else{
+                NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
+                        false);
             }
 
         } else if ((StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) && StrUtil.isBlank(ccId)) {
@@ -398,6 +403,9 @@ public class BaseServiceImpl implements IBaseService {
             UserDto user = ApiStrategyFactory.getStrategy().getUser(currentUserId, TenantUtil.get());
             NodeUser rootUser = NodeUser.builder().id(currentUserId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
             paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
+            NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
+                    false);
+        }else{
             NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                     false);
         }

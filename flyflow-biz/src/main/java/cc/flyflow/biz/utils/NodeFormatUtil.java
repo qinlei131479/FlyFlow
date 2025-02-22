@@ -31,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -41,7 +42,7 @@ public class NodeFormatUtil {
 
     public static void markIsCurrentBranch(List<NodeShowVo> nodeShowVoList, Integer branchNumAtSameLevel, String tenantId,
                                            boolean parentIsBranch, Boolean parentIsCurrent, String flowId, Map<String
-            , Object> paramMap, boolean needCheck) {
+                    , Object> paramMap, boolean needCheck) {
 
         boolean hasOk = false;
         int index = 0;
@@ -109,32 +110,75 @@ public class NodeFormatUtil {
         }
     }
 
+    public static void markIsCurrentBranchOfAfterByTaskNodeExecutionId(List<NodeShowVo> nodeShowVoList,
+                                                                       String flowId,
+                                                                       Map<String, Object> paramMap,
+                                                                       String tenantId,
+                                                                       Set<String> executionIdSet) {
+        boolean find = false;
+        for (NodeShowVo nodeShowVo : nodeShowVoList) {
+            if (!find && CollUtil.contains(executionIdSet, nodeShowVo.getNodeExecutionId())) {
+                find = true;
+            }
+            if (!find) {
+                continue;
+            }
+            List<NodeShowVo> branch = nodeShowVo.getBranch();
+            List<NodeShowVo> children = nodeShowVo.getChildren();
+            if (CollUtil.isNotEmpty(branch)) {
+               //是分支
+                markIsCurrentBranch(branch, branch.size(), tenantId, true, null, flowId, paramMap, true);
+
+            }
+            if(CollUtil.isNotEmpty(children)){
+                markIsCurrentBranch(children, null, tenantId, false, null, flowId, paramMap, false);
+
+            }
+
+        }
+    }
+
     /**
      * 根据执行的任务标记是否是默认分支
+     * 从指定的执行id向上查找的 标记的
      *
      * @param nodeShowVoList
      * @param currentNodeExecutionId 节点id
      */
-    public static boolean markIsCurrentBranchByTaskNodeExecutionId(List<NodeShowVo> nodeShowVoList, String currentNodeExecutionId) {
+    public static boolean markIsCurrentBranchOfBeforeByTaskNodeExecutionId(List<NodeShowVo> nodeShowVoList,
+                                                                           String currentNodeExecutionId,
+                                                                           Set<String> executionIdSet) {
         for (NodeShowVo nodeShowVo : nodeShowVoList) {
             if (StrUtil.equals(nodeShowVo.getNodeExecutionId(), currentNodeExecutionId)) {
                 nodeShowVo.setCurrentBranch(true);
+                if (StrUtil.isNotBlank(nodeShowVo.getNodeExecutionId())) {
+                    executionIdSet.add(nodeShowVo.getNodeExecutionId());
+                }
                 return true;
             }
 
             List<NodeShowVo> branch = nodeShowVo.getBranch();
             if (CollUtil.isNotEmpty(branch)) {
-                boolean b = markIsCurrentBranchByTaskNodeExecutionId(branch, currentNodeExecutionId);
+                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(branch, currentNodeExecutionId,
+                        executionIdSet);
                 nodeShowVo.setCurrentBranch(b);
                 if (b) {
+                    if (StrUtil.isNotBlank(nodeShowVo.getNodeExecutionId())) {
+                        executionIdSet.add(nodeShowVo.getNodeExecutionId());
+                    }
+
                     return b;
                 }
             }
             List<NodeShowVo> children = nodeShowVo.getChildren();
             if (CollUtil.isNotEmpty(children)) {
-                boolean b = markIsCurrentBranchByTaskNodeExecutionId(children, currentNodeExecutionId);
+                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(children, currentNodeExecutionId,
+                        executionIdSet);
                 nodeShowVo.setCurrentBranch(b);
                 if (b) {
+                    if (StrUtil.isNotBlank(nodeShowVo.getNodeExecutionId())) {
+                        executionIdSet.add(nodeShowVo.getNodeExecutionId());
+                    }
                     return b;
                 }
             }
@@ -294,7 +338,7 @@ public class NodeFormatUtil {
 
                 for (Node branch : branchList) {
                     Node children = branch.getChildNode();
-                    if (children == null&&!executed) {
+                    if (children == null && !executed) {
                         //空分支
                         NodeShowVo p = new NodeShowVo();
                         p.setChildren(null);
