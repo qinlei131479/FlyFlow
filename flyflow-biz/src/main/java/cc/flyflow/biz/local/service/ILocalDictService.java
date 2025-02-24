@@ -14,10 +14,11 @@ public interface ILocalDictService extends IService<Dict> {
     /**
      * 字典数据项表单
      *
-     * @param value 字典数据项ID
+     * @param value    字典数据项ID
+     * @param typeCode
      * @return
      */
-    R<Dict> getDictForm(String value);
+    R<Dict> getDictForm(String value, String typeCode);
 
     /**
      * 新增字典数据项

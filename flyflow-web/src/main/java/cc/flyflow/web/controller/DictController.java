@@ -77,8 +77,8 @@ public class DictController {
      * @return
      */
     @GetMapping("detail")
-    public R<Dict> getDictTypeForm(String value) {
-        return localDictService.getDictForm(value);
+    public R<Dict> getDictTypeForm(String value,String typeCode) {
+        return localDictService.getDictForm(value, typeCode);
     }
 
     /**

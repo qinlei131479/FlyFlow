@@ -23,13 +23,17 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     /**
      * 字典数据项表单
      *
-     * @param value 字典数据项ID
+     * @param value    字典数据项ID
+     * @param typeCode
      * @return
      */
     @Override
-    public R<Dict> getDictForm(String value) {
+    public R<Dict> getDictForm(String value, String typeCode) {
         // 获取entity
-        Dict entity = this.getOne(QueryWrapper.create().eq(Dict::getValue, value));
+        Dict entity = this.getOne(QueryWrapper.create()
+                .eq(Dict::getValue, value)
+                .eq(Dict::getTypeCode, typeCode)
+        );
 
         if (entity == null) {
             return R.fail("字典数据项不存在");
