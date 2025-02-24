@@ -3,9 +3,7 @@ package cc.flyflow.core.utils;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.ProcessDto;
-import cc.flyflow.common.dto.flow.ExpireSetting;
-import cc.flyflow.common.dto.flow.FormMappingData;
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.*;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
@@ -82,7 +80,6 @@ public class ModelUtil {
         buildAllNodeInnerSequence(process, nodeDto, flowId);
         //创建节点间连线
         buildAllNodeOuterSequence(process, nodeDto, null, tenantId);
-        //处理分支和下级连线
 
 
         bpmnModel.addProcess(process);
@@ -590,11 +587,13 @@ public class ModelUtil {
 
             BoundaryEvent boundaryEvent = new BoundaryEvent();
             boundaryEvent.setId(StrUtil.format("id_boundary_{}", node.getId()));
+            //不中断任务
             boundaryEvent.setCancelActivity(false);
             boundaryEvent.setAttachedToRef(userTask);
             TimerEventDefinition eventDefinition = new TimerEventDefinition();
             eventDefinition.setTimeDuration(userTask.getDueDate());
             if (!expireSetting.getOnce()) {
+                //非一次
                 eventDefinition.setTimeCycle("R10/" + userTask.getDueDate());
             }
             boundaryEvent.addEventDefinition(eventDefinition);
@@ -1504,6 +1503,7 @@ public class ModelUtil {
     private static List<FlowElement> buildCallActivityNode(Node node, String flowId) {
 
         SubProcessNode subProcessNode = (SubProcessNode) node;
+        node.setTailId(StrUtil.format("sub_process_service_task_{}", node.getId()));
 
 
         List<FlowElement> flowElementList = new ArrayList<>();
@@ -1532,7 +1532,7 @@ public class ModelUtil {
             MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
             loopCharacteristics.setSequential(subProcessNode.getSequential());
 
-            if (FlyFlowConstant.SubProcessMultipleMode.FIX == multipleMode.intValue()) {
+            if (FlyFlowConstant.SubProcessMultipleMode.FIX == multipleMode) {
                 loopCharacteristics.setLoopCardinality(subProcessNode.getMultipleModeValue().toString());
             } else {
                 String inputDataItem = StrUtil.format("${multiInstanceHandler.resolveCallActivity(execution,\"{}\")}", node.getId());
@@ -1758,7 +1758,86 @@ public class ModelUtil {
         }
         callActivity.setExtensionElements(extensionElements);
 
+        //判断是否有设置子流程过期时间 若设置了 则过期之后中断子流程执行
+        FlowDelayTimeConfig flowDelayTimeConfig = subProcessNode.getTimeoutSetting();
+        if (flowDelayTimeConfig != null && flowDelayTimeConfig.getEnable()) {
+
+            //定时器边界事件
+            BoundaryEvent boundaryEvent = new BoundaryEvent();
+            boundaryEvent.setId(StrUtil.format("id_boundary_{}", node.getId()));
+            //中断
+            boundaryEvent.setCancelActivity(true);
+            //绑定的节点
+            boundaryEvent.setAttachedToRef(callActivity);
+            TimerEventDefinition eventDefinition = new TimerEventDefinition();
+
+
+            if (flowDelayTimeConfig.getMode()) {
+                if (flowDelayTimeConfig.getDelayUnit().length() == 1) {
+                    //年月日
+                    eventDefinition.setTimeDuration(StrUtil.format("P{}{}", flowDelayTimeConfig.getValue().toString(), flowDelayTimeConfig.getDelayUnit()));
+                } else {
+                    //时分秒
+                    eventDefinition.setTimeDuration(StrUtil.format("PT{}{}", flowDelayTimeConfig.getValue().toString(),
+                            StrUtil.subAfter(flowDelayTimeConfig.getDelayUnit(), "T", true)));
+
+                }
+            } else {
+                //具体时间点
+                DateTime dateTime = DateUtil.parseDateTime(flowDelayTimeConfig.getValue().toString());
+                eventDefinition.setTimeDate(DateUtil.format(dateTime, DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+
+            }
+
+            boundaryEvent.addEventDefinition(eventDefinition);
+
+            ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
+
+            boundaryEvent.addExtensionElement(extensionElement);
+            flowElementList.add(boundaryEvent);
+
+        }
+
+
+
+
+        //子流程后面跟着的服务任务
+        {
+            ServiceTask serviceTask = new ServiceTask();
+            serviceTask.setId(node.getTailId());
+            serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
+            serviceTask.setImplementationType("class");
+            serviceTask.setImplementation(SubProcessServiceTask.class.getCanonicalName());
+            serviceTask.setAsynchronous(false);
+
+            serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId())
+                    )
+            ));
+            flowElementList.add(serviceTask);
+        }
         flowElementList.add(callActivity);
+
+
+        //判断是否有跳转的节点
+        SubProcessTimeOutConfig timeoutSetting = subProcessNode.getTimeoutSetting();
+        if(timeoutSetting.getEnable()&&timeoutSetting.getRedirectNode()){
+            String targetNodeId = StrUtil.format("id_redirect_{}", node.getId());
+            ServiceTask serviceTask = new ServiceTask();
+            serviceTask.setId(targetNodeId);
+            serviceTask.setName(StrUtil.format("{}_跳转服务任务", node.getNodeName()));
+            serviceTask.setImplementationType("class");
+            serviceTask.setImplementation(SubProcessTimeOutServiceTask.class.getCanonicalName());
+            serviceTask.setAsynchronous(false);
+
+            serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId())
+                    )
+            ));
+            flowElementList.add(serviceTask);
+        }
         return flowElementList;
     }
 
@@ -1792,6 +1871,40 @@ public class ModelUtil {
             {
                 SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
+            }
+
+
+        }
+        if (node.getType() == NodeTypeEnum.SUB_PROCESS.getValue().intValue()) {
+            //子流程 要处理 定时器边界事件连线
+            String serviceId = StrUtil.format("sub_process_service_task_{}", node.getId());
+
+            {
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, serviceId, "${12==12}", null, null, null);
+                sequenceFlowList.add(sequenceFlow);
+            }
+
+            SubProcessNode subProcessNode= (SubProcessNode) node;
+            SubProcessTimeOutConfig expireSetting = subProcessNode.getTimeoutSetting();
+            if (expireSetting != null && expireSetting.getEnable()) {
+
+                Boolean redirectNode = expireSetting.getRedirectNode();
+
+                String fromNodeId = StrUtil.format("id_boundary_{}", node.getId());
+                if(redirectNode){
+
+                    String targetNodeId = StrUtil.format("id_redirect_{}", node.getId());
+
+
+                    SequenceFlow sequenceFlow = buildSingleSequenceFlow(fromNodeId,targetNodeId, "${12==12}",
+                            "子流程超时处理[跳转节点]", null, null);
+                    sequenceFlowList.add(sequenceFlow);
+                }else{
+                    SequenceFlow sequenceFlow = buildSingleSequenceFlow(fromNodeId, serviceId , "${12==12}",
+                            "子流程超时处理[不跳转继续流转]", null, null);
+                    sequenceFlowList.add(sequenceFlow);
+                }
+
             }
 
 

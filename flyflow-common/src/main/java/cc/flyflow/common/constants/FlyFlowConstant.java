@@ -27,6 +27,10 @@ public class FlyFlowConstant {
      */
     public static final int MULTIPLE_MODE_ALL_SORT = 3;
     /**
+     * 并签
+     */
+    public static final int MULTIPLE_MODE_PART_SAME = 4;
+    /**
      * 聚合网关标识
      */
     public static final String MERGE_GATEWAY_FLAG = "_merge_gateway";

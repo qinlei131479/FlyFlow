@@ -1,15 +1,19 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.flow.FormMappingData;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +36,8 @@ import javax.annotation.Resource;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RESULT;
 
 /**
  * 多实例节点结束了
@@ -138,6 +144,22 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                                     list.stream().collect(Collectors.toMap(HistoricVariableInstance::getVariableName,
                                             HistoricVariableInstance::getValue,(a,b)->b));
 
+                            //设置变量：子流程审批结果
+                            {
+                                Integer finalResult = MapUtil.getInt(processVariables,StrUtil.format("{}_{}",
+                                        subProcessNode.getSubFlowId(),
+                                                APPROVE_RESULT));
+                                if (finalResult == null) {
+                                    //没有结果
+                                    processVariables.put(APPROVE_RESULT,new ArrayList<>());
+                                }else{
+                                    SelectValue selectValue = new SelectValue();
+                                    selectValue.setKey(String.valueOf(finalResult));
+                                    selectValue.setValue(IBaseEnum.getLabelByValue(finalResult, ApproveResultEnum.class));
+                                    processVariables.put(APPROVE_RESULT,CollUtil.newArrayList(selectValue));
+
+                                }
+                            }
 
                             Map<String, Object> map = new HashMap<>();
                             for (FormMappingData formMappingData : cpFormList) {
@@ -156,6 +178,21 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                             if (subProcessInstance != null) {
                                 //这说明是最后一个子流程实例 事务还未提交  获取其变量存储
                                 Map<String, Object> processVariables = subProcessInstance.getVariables();
+                                {
+                                    Integer finalResult = MapUtil.getInt(processVariables,StrUtil.format("{}_{}",
+                                             subProcessInstance.getProcessDefinitionKey(),
+                                            APPROVE_RESULT));
+                                    if (finalResult == null) {
+                                        //没有结果
+                                        processVariables.put(APPROVE_RESULT,new ArrayList<>());
+                                    }else{
+                                        SelectValue selectValue = new SelectValue();
+                                        selectValue.setKey(String.valueOf(finalResult));
+                                        selectValue.setValue(IBaseEnum.getLabelByValue(finalResult, ApproveResultEnum.class));
+                                        processVariables.put(APPROVE_RESULT,CollUtil.newArrayList(selectValue));
+
+                                    }
+                                }
 
                                 Map<String, Object> map = new HashMap<>();
 

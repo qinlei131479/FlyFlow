@@ -3,6 +3,7 @@ package cc.flyflow.common.dto.flow.node;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.FormMappingData;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.SubProcessTimeOutConfig;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -20,6 +21,24 @@ import java.util.List;
 @JsonTypeName("9")
 @Data
 public class SubProcessNode extends Node {
+    /**
+     * 过期中断设置
+     */
+
+    @Schema(description = "过期中断设置")
+    private SubProcessTimeOutConfig timeoutSetting;
+
+    /**
+     * 超时了目标节点
+     */
+    @Schema(description = "超时了目标节点")
+    private String timeoutTargetNodeId;
+    /**
+     * 超时了 目标节点名称
+     */
+    @Schema(description = "超时了 目标节点名称")
+    private String timeoutTargetNodeName;
+
     /**
      * 子流程发起人值
      */
@@ -67,7 +86,7 @@ public class SubProcessNode extends Node {
      * <p>
      * 默认为主流程发起人
      */
-    @Schema(description = "子流程发起人为空时，设置默认发起人")
+    @Schema(description = "子流程发起人为空时，设置默认发起人 <p> 默认为主流程发起人")
     private Integer starterModeEmptyMode = FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_STARTER;
 
 
