@@ -39,5 +39,9 @@ public class NodeFormatResultVo {
      * 选择用户的节点配置
      */
     private List<SelectUserNodeConfigDto> selectUserNodeConfigList;
+    /**
+     * 当前匹配的分支的所有节点id
+     */
+    private  List<String> currentMatchBranchNodeIdList;
 
 }

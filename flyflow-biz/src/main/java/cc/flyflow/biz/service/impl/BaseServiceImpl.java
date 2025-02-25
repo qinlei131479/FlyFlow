@@ -369,6 +369,7 @@ public class BaseServiceImpl implements IBaseService {
             ThreadLocalBizUtil.putProcessInstanceRecord(processInstanceRecord);
         }
 
+        List<String> matchNodeIdList=new ArrayList<>();
 
         //开始构建节点显示
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
@@ -397,6 +398,8 @@ public class BaseServiceImpl implements IBaseService {
                 NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                         false);
             }
+            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto,matchNodeIdList,true, TenantUtil.get(),
+                    paramMap);
 
         } else if ((StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) && StrUtil.isBlank(ccId)) {
             //存入发起人
@@ -405,14 +408,21 @@ public class BaseServiceImpl implements IBaseService {
             paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
             NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                     false);
+            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto,matchNodeIdList,true, TenantUtil.get(),
+                    paramMap);
         }else{
             NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                     false);
+            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto,matchNodeIdList,true, TenantUtil.get(),
+                    paramMap);
         }
+        //找出所有需要匹配的 当前激活的分支的节点 用来选择审批人
+
 
 
         NodeFormatResultVo nodeFormatResultVo = NodeFormatResultVo.builder()
                 .processNodeShowDtoList(processNodeShowDtos)
+                .currentMatchBranchNodeIdList(matchNodeIdList)
                 .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() :
                         selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()))
                 .selectUserNodeConfigList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)

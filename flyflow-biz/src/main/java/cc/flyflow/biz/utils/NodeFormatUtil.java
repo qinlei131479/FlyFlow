@@ -36,10 +36,21 @@ import java.util.stream.Collectors;
 
 /**
  * 节点格式化显示工具
+ * @author zhj
  */
 @Slf4j
 public class NodeFormatUtil {
-
+    /**
+     * 标记是否是当前分支
+     * @param nodeShowVoList
+     * @param branchNumAtSameLevel
+     * @param tenantId
+     * @param parentIsBranch
+     * @param parentIsCurrent
+     * @param flowId
+     * @param paramMap
+     * @param needCheck
+     */
     public static void markIsCurrentBranch(List<NodeShowVo> nodeShowVoList, Integer branchNumAtSameLevel, String tenantId,
                                            boolean parentIsBranch, Boolean parentIsCurrent, String flowId, Map<String
                     , Object> paramMap, boolean needCheck) {

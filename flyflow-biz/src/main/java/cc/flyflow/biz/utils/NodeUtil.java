@@ -8,10 +8,12 @@ import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.dto.CheckConditionMatchDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.*;
+import cc.flyflow.common.service.core.IBaseService;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -34,6 +36,91 @@ import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategy
  */
 @Slf4j
 public class NodeUtil {
+    /**
+     * 找出当前匹配的分支的所有节点id
+     *
+     * @param node
+     * @param matchNodeIdList
+     */
+    public static void findCurrentMatchNodeId(Node node, List<String> matchNodeIdList, boolean parentMatch,
+                                              String tenantId, Map<String, Object> paramMap) {
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+        if (!parentMatch) {
+            return;
+        }
+        matchNodeIdList.add(node.getId());
+        if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
+            //当前是分支
+            if (node.getType().intValue() == NodeTypeEnum.PARALLEL_GATEWAY.getValue()) {
+                //并行分支
+                ParallelGatewayNode parallelGatewayNode = (ParallelGatewayNode) node;
+                List<Node> conditionNodes = parallelGatewayNode.getConditionNodes();
+                for (Node conditionNode : conditionNodes) {
+                    findCurrentMatchNodeId(conditionNode, matchNodeIdList, true, tenantId, paramMap);
+                }
+            }
+            if (node.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue()) {
+                //条件分支
+                ExclusiveGatewayNode exclusiveGatewayNode = (ExclusiveGatewayNode) node;
+                List<Node> conditionNodes = exclusiveGatewayNode.getConditionNodes();
+                int index = 0;
+                boolean findMatch = false;
+                for (Node conditionNode : conditionNodes) {
+                    if (index >= conditionNodes.size()-1) {
+                        break;
+                    }
+                    EmptyNode emptyNode = (EmptyNode) conditionNode;
+                    IBaseService baseService = SpringUtil.getBean(IBaseService.class);
+                    CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
+                    conditionMatchDto.setNode(emptyNode);
+                    conditionMatchDto.setParamMap(paramMap);
+                    Boolean match = baseService.checkConditionMatch(conditionMatchDto, tenantId).getData();
+                    if (match) {
+                        findCurrentMatchNodeId(conditionNode, matchNodeIdList, true, tenantId, paramMap);
+                        break;
+                    }
+                    index++;
+                }
+                if (!findMatch) {
+                    findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size()-1), matchNodeIdList, true, tenantId,
+                            paramMap);
+
+                }
+            }
+            if (node.getType().intValue() == NodeTypeEnum.INCLUSIVE_GATEWAY.getValue()) {
+                //包容分支
+                InclusiveGatewayNode inclusiveGatewayNode = (InclusiveGatewayNode) node;
+                List<Node> conditionNodes = inclusiveGatewayNode.getConditionNodes();
+                int index = 0;
+                boolean findMatch = false;
+                for (Node conditionNode : conditionNodes) {
+                    if (index >= conditionNodes.size()-1) {
+                        break;
+                    }
+                    EmptyNode emptyNode = (EmptyNode) conditionNode;
+                    IBaseService baseService = SpringUtil.getBean(IBaseService.class);
+                    CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
+                    conditionMatchDto.setNode(emptyNode);
+                    conditionMatchDto.setParamMap(paramMap);
+                    Boolean match = baseService.checkConditionMatch(conditionMatchDto, tenantId).getData();
+                    if (match) {
+                        findMatch = true;
+                        findCurrentMatchNodeId(conditionNode, matchNodeIdList, true, tenantId, paramMap);
+                    }
+                    index++;
+                }
+                if (!findMatch) {
+                    findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size()-1), matchNodeIdList, true, tenantId,
+                            paramMap);
+
+                }
+            }
+        }
+        findCurrentMatchNodeId(node.getChildNode(), matchNodeIdList, true, tenantId, paramMap);
+
+    }
 
     /**
      * 找出来跳转节点之前的实际赋值的节点id  比如跳出分支 那分支实际是赋值的节点
