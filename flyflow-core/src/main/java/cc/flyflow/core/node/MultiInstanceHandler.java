@@ -328,7 +328,7 @@ public class MultiInstanceHandler {
 
         ) {
             //会签
-            if (failNum >= 0) {
+            if (failNum > 0) {
                 //有拒绝的
                 entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                         ApproveResultEnum.REFUSE.getValue());
