@@ -77,11 +77,13 @@ public class NodeUtil {
                     conditionMatchDto.setNode(emptyNode);
                     conditionMatchDto.setParamMap(paramMap);
                     Boolean match = baseService.checkConditionMatch(conditionMatchDto, tenantId).getData();
+                    index++;
                     if (match) {
+                        findMatch=true;
                         findCurrentMatchNodeId(conditionNode, matchNodeIdList, true, tenantId, paramMap);
                         break;
                     }
-                    index++;
+
                 }
                 if (!findMatch) {
                     findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size()-1), matchNodeIdList, true, tenantId,
