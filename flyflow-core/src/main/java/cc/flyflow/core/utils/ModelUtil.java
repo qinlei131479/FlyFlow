@@ -593,8 +593,8 @@ public class ModelUtil {
             TimerEventDefinition eventDefinition = new TimerEventDefinition();
             eventDefinition.setTimeDuration(userTask.getDueDate());
             if (!expireSetting.getOnce()) {
-                //非一次
-                eventDefinition.setTimeCycle("R10/" + userTask.getDueDate());
+                //非一次--永远重复
+                eventDefinition.setTimeCycle("R/" + userTask.getDueDate());
             }
             boundaryEvent.addEventDefinition(eventDefinition);
 
