@@ -664,6 +664,7 @@ public class BaseServiceImpl implements IBaseService {
             approve.setNodeName(processInstanceOperRecord.getNodeName());
             approve.setDesc(processInstanceOperRecord.getOperDesc());
             approve.setOperType(processInstanceOperRecord.getOperType());
+            approve.setSignUrl(processInstanceOperRecord.getSignUrl());
 
 
             approveList.add(approve);

@@ -159,6 +159,11 @@ public class PrintDataResultVO {
 
         @Schema(description = "评论")
         private String desc;
+        /**
+         * 签名图片url
+         */
+        @Schema(description = "签名图片url")
+        private String signUrl;
     }
 
 }

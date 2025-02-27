@@ -87,7 +87,9 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
                         ,"")
 
         ));
-
+        String signUrl = taskParamDto.getSignUrl();
+        processInstanceOperRecord.setSignUrl(signUrl);
+        processInstanceOperRecord.setTaskId(taskParamDto.getTaskId());
 
         this.save(processInstanceOperRecord);
         return R.success();

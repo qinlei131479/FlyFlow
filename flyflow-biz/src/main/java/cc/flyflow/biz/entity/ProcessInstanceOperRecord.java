@@ -95,5 +95,18 @@ public class ProcessInstanceOperRecord extends BaseEntity {
     @Schema(description = "文件列表")
     @com.mybatisflex.annotation.Column("file_list_col")
     private String fileList;
+    /**
+     * 签名的url
+     */
+    @Schema(description = "签名的url")
+    @com.mybatisflex.annotation.Column("sign_url_col")
+    private String  signUrl;
+
+    /**
+     * 任务id
+     */
+    @Schema(description = "任务id")
+    @com.mybatisflex.annotation.Column("task_id_col")
+    private String  taskId;
 
 }

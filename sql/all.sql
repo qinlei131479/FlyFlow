@@ -11,7 +11,7 @@
  Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 08/01/2025 14:11:33
+ Date: 27/02/2025 20:42:08
 */
 
 SET NAMES utf8mb4;
@@ -649,8 +649,6 @@ CREATE TABLE `flyflow_process_instance_copy`  (
 -- Records of flyflow_process_instance_copy
 -- ----------------------------
 
-
-
 -- ----------------------------
 -- Table structure for flyflow_process_instance_form_value_change_record
 -- ----------------------------
@@ -732,9 +730,11 @@ CREATE TABLE `flyflow_process_instance_oper_record`  (
                                                          `comment_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '评论',
                                                          `oper_type_col` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '操作类型',
                                                          `oper_desc_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '操作描述',
-                                                         `image_list_col` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '图片列表',
-                                                         `file_list_col` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '文件列表',
+                                                         `image_list_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '图片列表',
+                                                         `file_list_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '文件列表',
+                                                         `sign_url_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '签名的url',
                                                          `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                                                         `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 任务id',
                                                          PRIMARY KEY (`id`) USING BTREE,
                                                          INDEX `idx_user_id13`(`user_id_col` ASC) USING BTREE,
                                                          INDEX `idx_flow_id13`(`flow_id_col` ASC) USING BTREE,
@@ -785,7 +785,6 @@ CREATE TABLE `flyflow_process_instance_record`  (
 -- ----------------------------
 -- Records of flyflow_process_instance_record
 -- ----------------------------
-
 
 -- ----------------------------
 -- Table structure for flyflow_process_instance_user_copy

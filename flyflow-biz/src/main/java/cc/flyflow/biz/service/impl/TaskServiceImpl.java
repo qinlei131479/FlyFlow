@@ -171,7 +171,8 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         {
-            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE.getValue(), "拒绝任务");
+            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE.getValue(), "拒绝任务"
+            );
         }
 
 
