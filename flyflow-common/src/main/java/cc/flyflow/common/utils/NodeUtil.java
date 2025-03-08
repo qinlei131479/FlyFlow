@@ -589,7 +589,7 @@ public class NodeUtil {
             Node end = new EndNode();
             end.setId(FlyFlowConstant.VariableKey.END_NODE_ID);
             end.setType(NodeTypeEnum.END.getValue());
-            end.setNodeName("结束节点");
+            end.setNodeName(NodeTypeEnum.END.getLabel());
             end.setParentId(node.getId());
             node.setChildNode(end);
         }

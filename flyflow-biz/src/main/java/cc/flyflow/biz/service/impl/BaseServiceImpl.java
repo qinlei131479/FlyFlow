@@ -2,8 +2,8 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.*;
@@ -416,9 +416,16 @@ public class BaseServiceImpl implements IBaseService {
             cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto,matchNodeIdList,true, TenantUtil.get(),
                     paramMap);
         }
-        //找出所有需要匹配的 当前激活的分支的节点 用来选择审批人
 
-
+        //判断最后一个是否是结束节点 如果不是 加上
+        NodeShowVo finalEndNode = processNodeShowDtos.get(processNodeShowDtos.size() - 1);
+        if (!finalEndNode.getType().equals(NodeTypeEnum.END.getValue())) {
+            NodeShowVo endNode=new NodeShowVo();
+            endNode.setType(NodeTypeEnum.END.getValue());
+            endNode.setId(FlyFlowConstant.VariableKey.END_NODE_ID);
+            endNode.setName(NodeTypeEnum.END.getLabel());
+            processNodeShowDtos.add(endNode);
+        }
 
         NodeFormatResultVo nodeFormatResultVo = NodeFormatResultVo.builder()
                 .processNodeShowDtoList(processNodeShowDtos)
