@@ -322,7 +322,7 @@ public class BaseServiceImpl implements IBaseService {
             }
 
 
-        } else {
+        } else  if (StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")){
             //发起节点
 
             List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(FlyFlowConstant.VariableKey.START_NODE);
