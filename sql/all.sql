@@ -343,9 +343,7 @@ INSERT INTO `flyflow_menu_template` VALUES ('91', '89', 'flowGroup', 1, '/flow/g
 INSERT INTO `flyflow_menu_template` VALUES ('920', '89', 'report', 1, '/report/index', 'flyflow/views/report/index', NULL, 'a8a25b842a164e1886bc702c2a6aee06', 0, 3, '', '', '2023-06-09 23:35:14.000', '2024-06-01 11:30:44.000', 0, NULL, 1, '流程报表');
 INSERT INTO `flyflow_menu_template` VALUES ('95', '0', 'task', 2, '/task', 'Layout', NULL, '065e772414ca4d79af29128e35ee7ec0', 1, 3, 'flyflow:list', '', '2023-06-17 23:14:09.000', '2025-01-07 22:21:51.060', 0, NULL, 1, '任务管理');
 INSERT INTO `flyflow_menu_template` VALUES ('96', '95', 'taskPending', 1, '/task/pending', 'flyflow/views/task/pending', NULL, '1c8bfba8eb7c41c4a7a3e52c02be6173', 1, 1, 'flyflow:file-editing', NULL, '2023-06-18 15:01:34.000', '2025-01-07 22:30:59.854', 0, NULL, 1, '待办任务');
-INSERT INTO `flyflow_menu_template` VALUES ('966', '95', 'taskShow', 1, '/task/show', 'flyflow/views/task/show',
-                                            NULL, '1c8bfba8eb7c41c4a7a3e52c03be6173', 0, 100, '', NULL, '2023-06-18
-15:01:34.000', '2024-06-01 11:30:44.000', 0, NULL, 1, '任务显示');
+
 INSERT INTO `flyflow_menu_template` VALUES ('97', '95', 'taskStarted', 1, '/task/started', 'flyflow/views/task/started', NULL, 'bd7490f33c7748a29ff651a20b204345', 1, 2, 'flyflow:folder-success-one', NULL, '2023-06-18 22:07:38.000', '2025-01-07 22:32:32.360', 0, NULL, 1, '我的发起');
 INSERT INTO `flyflow_menu_template` VALUES ('98', '95', 'taskCC', 1, '/task/cc', 'flyflow/views/task/cc', NULL, '433234e2db04462cb7226b2d0dc0b70e', 1, 3, 'flyflow:send', NULL, '2023-06-22 23:38:52.000', '2025-01-07 22:33:00.703', 0, NULL, 1, '抄送给我');
 INSERT INTO `flyflow_menu_template` VALUES ('99', '95', 'taskCompleted', 1, '/task/completed', 'flyflow/views/task/completed', NULL, '0e58d537ef3543e29ed2575f288fae5f', 1, 4, 'flyflow:file-success', NULL, '2023-06-23 10:19:04.000', '2025-01-07 22:31:37.078', 0, NULL, 1, '我的已办');
@@ -934,7 +932,6 @@ CREATE TABLE `flyflow_role_menu`  (
 INSERT INTO `flyflow_role_menu` VALUES ('02b68544480bd1b331071491a3577899', 'ROOT', '45fdfaa0c84844eb8f6b5bd9ed2f2555', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('03d92ca19da3a6e8d8505bba3031a979', 'ROOT', 'ef153859d6cd424ba939d31fdce9dab6', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('06bca8f6ab8d36430d4bb519f1dcf74e', 'ROOT', '6b631408043845ef9c9735b633165bbe', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '-1');
-INSERT INTO `flyflow_role_menu` VALUES ('0a9c19e27ca559bb45d4814844933a36', 'ROOT', '1c8bfba8eb7c41c4a7a3e52c03be6173', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('0e9cbf5e0b6932a0028f1c6392dd7aae', 'ROOT', 'c70425a044994d5e9aee94ba4f2ff52e', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('1452f266e0641a8bc4b26d540ad23896', 'ROOT', 'fea6715b201d44d4adcecddb5d48ba18', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '-1');
 INSERT INTO `flyflow_role_menu` VALUES ('172eb2d0d15db695925bc5d3ffc2267d', 'ROOT', '619d60464c704e12aeeb3bbeb7fed52b', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '-1');
