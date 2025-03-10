@@ -37,19 +37,19 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if(StrUtil.isAllBlank(jsonString1,jsonString2)){
+        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if(StrUtil.isBlank(jsonString1)||StrUtil.isBlank(jsonString2)){
+        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
             return false;
         }
         //都不为空
         CascadeFormValue areaFormValue1 = JsonUtil.parseObject(jsonString1, CascadeFormValue.class);
         CascadeFormValue areaFormValue2 = JsonUtil.parseObject(jsonString2, CascadeFormValue.class);
 
-        return StrUtil.equals(areaFormValue1.getKey(),areaFormValue2.getKey());
+        return StrUtil.equals(areaFormValue1.getKey(), areaFormValue2.getKey());
     }
 
     /**
@@ -129,7 +129,8 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
     public R checkValue(Object value, FormItemVO formItemVO) {
         try {
             CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
-            if(StrUtil.hasBlank(areaFormValue.getKey(),areaFormValue.getLabel())){
+            if (StrUtil.hasBlank(areaFormValue.getKey(), areaFormValue.getLabel()) && !StrUtil.isAllBlank(areaFormValue.getKey(),
+                    areaFormValue.getLabel())) {
                 return R.fail("字段内容格式错误");
             }
             return R.success();
@@ -212,7 +213,7 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
         CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
