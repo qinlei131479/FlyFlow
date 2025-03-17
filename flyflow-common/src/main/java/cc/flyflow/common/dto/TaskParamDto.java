@@ -198,6 +198,10 @@ public class TaskParamDto {
      * 表单列表
      */
     private List<FormItemVO> formList;
+    /**
+     * 抄送id
+     */
+    private String ccId;
 
     /**
      * 签署合同签章图片信息

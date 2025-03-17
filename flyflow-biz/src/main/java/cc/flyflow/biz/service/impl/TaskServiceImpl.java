@@ -4,6 +4,7 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
+import cc.flyflow.biz.entity.ProcessInstanceCopy;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.*;
@@ -26,8 +27,6 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,13 +37,7 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class TaskServiceImpl implements ITaskService {
-    @Resource
-    private IFileService fileService;
 
-    @Resource
-    private IProcessInstanceFormValueChangeRecordService processInstanceFormValueChangeRecordService;
-    @Resource
-    private IProcessService processService;
     @Resource
     private IProcessInstanceNodeRecordService processInstanceNodeRecordService;
     @Resource
@@ -57,8 +50,6 @@ public class TaskServiceImpl implements ITaskService {
     private IProcessInstanceAssignUserRecordService processInstanceAssignUserRecordService;
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
 
     @Resource
     private AbstractTaskBaseService handleTaskServiceImpl;
@@ -71,7 +62,7 @@ public class TaskServiceImpl implements ITaskService {
     private AbstractTaskBaseService approveTaskServiceImpl;
 
     @Resource
-    private RedisTemplate redisTemplate;
+    private IProcessInstanceCopyService processInstanceCopyService;
 
 
     /**
@@ -84,7 +75,19 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R submitComment(TaskParamDto taskParamDto) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(taskParamDto.getProcessInstanceId());
+        String processInstanceId = taskParamDto.getProcessInstanceId();
+        String taskId = taskParamDto.getTaskId();
+        String ccId = taskParamDto.getCcId();
+        if (StrUtil.isBlank(processInstanceId)) {
+            if (StrUtil.isNotBlank(ccId)) {
+                ProcessInstanceCopy processInstanceCopy = processInstanceCopyService.getById(ccId);
+                processInstanceId = processInstanceCopy.getProcessInstanceId();
+            }
+        }
+        if (StrUtil.isBlank(processInstanceId)) {
+            return R.fail("流程实例id不能为空");
+        }
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
         String process = processInstanceRecord.getProcess();
         Node node = JsonUtil.parseObject(process, Node.class);
         //找到根路径的最后一个没有执行的节点
