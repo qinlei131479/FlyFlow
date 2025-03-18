@@ -1,7 +1,7 @@
 package cc.flyflow.core.utils;
 
-import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.HttpUtil;
@@ -9,6 +9,7 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -717,6 +718,25 @@ public class BizHttpUtil {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
             return remoteService.getParamValue(paramGroupKey, paramKey);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+    }
+
+    /**
+     * 获取结束日期，只包含工作日
+     * @param day 几天之后
+     * @return
+     */
+    public static Date getDueDateOnlyWorkDate(int day,String tenantId){
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+            return remoteService.getDueDateFromNow(day).getData();
         } finally {
             if (b) {
                 TenantUtil.clear();

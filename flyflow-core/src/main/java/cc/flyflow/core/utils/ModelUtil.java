@@ -9,6 +9,7 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionStrategyFactory;
+import cc.flyflow.core.flowable.ChinaWorkDayBusinessCalendar;
 import cc.flyflow.core.listeners.*;
 import cc.flyflow.core.param.IDataStoreHandler;
 import cc.flyflow.core.param.ParamDataStoreFactory;
@@ -1044,7 +1045,11 @@ public class ModelUtil {
         TimerEventDefinition timerEventDefinition = new TimerEventDefinition();
 
         if (delayNode.getMode()) {
-            if (delayNode.getDelayUnit().length() == 1) {
+            if (delayNode.getDelayUnit().equals("WD")) {
+                //工作日
+                timerEventDefinition.setTimeDuration(StrUtil.format("P{}{}", delayNode.getValue().toString(), delayNode.getDelayUnit()));
+                timerEventDefinition.setCalendarName(ChinaWorkDayBusinessCalendar.NAME);
+            } else  if (delayNode.getDelayUnit().length() == 1) {
                 //年月日
                 timerEventDefinition.setTimeDuration(StrUtil.format("P{}{}", delayNode.getValue().toString(), delayNode.getDelayUnit()));
             } else {

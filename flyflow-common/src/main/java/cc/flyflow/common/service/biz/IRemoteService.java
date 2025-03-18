@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.third.*;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -406,4 +407,12 @@ public interface IRemoteService {
      * @return
      */
     R<List<String>> queryAllTenantIdList( );
+    /**
+     * 根据当前日期计算多少个工作日之后的日期
+     * @param day
+     * @return
+     */
+    R<Date> getDueDateFromNow(int day);
+
+
 }

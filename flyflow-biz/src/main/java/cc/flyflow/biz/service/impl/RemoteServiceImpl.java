@@ -76,6 +76,8 @@ public class RemoteServiceImpl implements IRemoteService {
 
     @Resource
     private ILocalTenantService localTenantService;
+    @Resource
+    private IWorkDateService workDateService;
 
     /**
      * 查询业务关联表的经办人
@@ -1121,5 +1123,16 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<List<String>> queryAllTenantIdList() {
         return localTenantService.queryAllTenantIdList();
+    }
+
+    /**
+     * 根据当前日期计算多少个工作日之后的日期
+     *
+     * @param day
+     * @return
+     */
+    @Override
+    public R<Date> getDueDateFromNow(int day) {
+        return workDateService.getDueDateFromNow(day);
     }
 }
