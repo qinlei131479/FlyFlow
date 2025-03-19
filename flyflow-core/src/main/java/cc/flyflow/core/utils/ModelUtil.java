@@ -1,7 +1,7 @@
 package cc.flyflow.core.utils;
 
-import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.ProcessDto;
 import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.*;
@@ -9,21 +9,23 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionStrategyFactory;
-import cc.flyflow.core.flowable.ChinaWorkDayBusinessCalendar;
+import cc.flyflow.core.flowable.ChinaWorkDayCycleBusinessCalendar;
+import cc.flyflow.core.flowable.ChinaWorkDayDurationBusinessCalendar;
 import cc.flyflow.core.listeners.*;
 import cc.flyflow.core.param.IDataStoreHandler;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.servicetask.*;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.Process;
 import org.flowable.bpmn.model.*;
+import org.flowable.bpmn.model.Process;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -573,14 +575,11 @@ public class ModelUtil {
         if (expireSetting != null && expireSetting.getEnable()) {
             Integer value = expireSetting.getValue();
             String valueUnit = expireSetting.getValueUnit();
-            if (valueUnit.length() == 1) {
-                //年月日
-                userTask.setDueDate(StrUtil.format("P{}{}", value, valueUnit));
-            } else {
-                //时分秒
-                userTask.setDueDate(StrUtil.format("PT{}{}", value,
-                        StrUtil.subAfter(valueUnit, "T", true)));
-
+            String iso8601BPMN = cc.flyflow.core.utils.DateUtil.buildISO8601BPMN(value, valueUnit);
+            userTask.setDueDate(iso8601BPMN);
+            if (valueUnit.equals("WD")) {
+                //工作日
+                userTask.setBusinessCalendarName(ChinaWorkDayDurationBusinessCalendar.NAME);
             }
 
 
@@ -595,7 +594,15 @@ public class ModelUtil {
             eventDefinition.setTimeDuration(userTask.getDueDate());
             if (!expireSetting.getOnce()) {
                 //非一次--永远重复
-                eventDefinition.setTimeCycle("R/" + userTask.getDueDate());
+                eventDefinition.setCalendarName(ChinaWorkDayCycleBusinessCalendar.NAME);
+                eventDefinition.setTimeCycle("R5/PT13S");
+//                eventDefinition.setTimeCycle(StrUtil.format("R{}/{}/{}",expireSetting.getAlertTimes(),
+//                        userTask.getDueDate(),
+//                        cc.flyflow.core.utils.DateUtil.buildISO8601BPMN(expireSetting.getAlertValue(),
+//                                expireSetting.getAlertValueUnit())
+//
+//                       ));
+
             }
             boundaryEvent.addEventDefinition(eventDefinition);
 
@@ -1045,18 +1052,12 @@ public class ModelUtil {
         TimerEventDefinition timerEventDefinition = new TimerEventDefinition();
 
         if (delayNode.getMode()) {
+            String iso8601BPMN = cc.flyflow.core.utils.DateUtil.buildISO8601BPMN(Convert.toInt(delayNode.getValue()),
+                    delayNode.getDelayUnit());
+            timerEventDefinition.setTimeDuration(iso8601BPMN);
             if (delayNode.getDelayUnit().equals("WD")) {
                 //工作日
-                timerEventDefinition.setTimeDuration(StrUtil.format("P{}{}", delayNode.getValue().toString(), delayNode.getDelayUnit()));
-                timerEventDefinition.setCalendarName(ChinaWorkDayBusinessCalendar.NAME);
-            } else  if (delayNode.getDelayUnit().length() == 1) {
-                //年月日
-                timerEventDefinition.setTimeDuration(StrUtil.format("P{}{}", delayNode.getValue().toString(), delayNode.getDelayUnit()));
-            } else {
-                //时分秒
-                timerEventDefinition.setTimeDuration(StrUtil.format("PT{}{}", delayNode.getValue().toString(),
-                        StrUtil.subAfter(delayNode.getDelayUnit(), "T", true)));
-
+                timerEventDefinition.setCalendarName(ChinaWorkDayDurationBusinessCalendar.NAME);
             }
         } else {
             DateTime dateTime = DateUtil.parseDateTime(delayNode.getValue().toString());

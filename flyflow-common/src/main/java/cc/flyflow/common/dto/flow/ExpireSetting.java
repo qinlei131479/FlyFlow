@@ -40,5 +40,17 @@ public class ExpireSetting {
 
     @Schema(description = "一次提醒还是循环")
     private Boolean once;
+    /**
+     * 提醒次数
+     */
+    private Integer alertTimes;
+    /**
+     * 提醒间隔
+     */
+    private Integer alertValue;
+    /**
+     * 提醒间隔单位
+     */
+    private String alertValueUnit;
 
 }

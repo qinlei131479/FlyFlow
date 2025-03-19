@@ -17,10 +17,10 @@ import java.util.Date;
  * @description: TODO
  * @date 2025/3/17 14:45
  */
-public class ChinaWorkDayBusinessCalendar extends BusinessCalendarImpl {
-    public static final String NAME = "china-work-day";
+public class ChinaWorkDayDurationBusinessCalendar extends BusinessCalendarImpl {
+    public static final String NAME = "china-work-day-duration";
 
-    public ChinaWorkDayBusinessCalendar(ClockReader clockReader) {
+    public ChinaWorkDayDurationBusinessCalendar(ClockReader clockReader) {
         super(clockReader);
     }
 

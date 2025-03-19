@@ -4,7 +4,8 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.ReflectionsCache;
-import cc.flyflow.core.flowable.ChinaWorkDayBusinessCalendar;
+import cc.flyflow.core.flowable.ChinaWorkDayCycleBusinessCalendar;
+import cc.flyflow.core.flowable.ChinaWorkDayDurationBusinessCalendar;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.SneakyThrows;
@@ -49,8 +50,10 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
         //Flowable添加工作日日历配置
         SpringProcessEngineConfiguration springProcessEngineConfiguration = SpringUtil.getBean(SpringProcessEngineConfiguration.class);
         MapBusinessCalendarManager businessCalendarManager = (MapBusinessCalendarManager) springProcessEngineConfiguration.getBusinessCalendarManager();
-        businessCalendarManager.addBusinessCalendar(ChinaWorkDayBusinessCalendar.NAME,
-                new ChinaWorkDayBusinessCalendar(springProcessEngineConfiguration.getClock()));
+        businessCalendarManager.addBusinessCalendar(ChinaWorkDayDurationBusinessCalendar.NAME,
+                new ChinaWorkDayDurationBusinessCalendar(springProcessEngineConfiguration.getClock()));
+        businessCalendarManager.addBusinessCalendar(ChinaWorkDayCycleBusinessCalendar.NAME,
+                new ChinaWorkDayCycleBusinessCalendar(springProcessEngineConfiguration.getClock()));
     }
 
     @Resource
