@@ -1,12 +1,18 @@
 package cc.flyflow.core.flowable;
 
+import cc.flyflow.core.utils.BizHttpUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.FlowableException;
 import org.flowable.common.engine.impl.calendar.BusinessCalendarImpl;
 import org.flowable.common.engine.impl.calendar.CronExpression;
 import org.flowable.common.engine.impl.runtime.ClockReader;
 
+import java.time.Period;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 配置中国工作日
@@ -26,6 +32,7 @@ public class ChinaWorkDayCycleBusinessCalendar extends BusinessCalendarImpl {
 
     /**
      * R5/过期时间/重试间隔
+     *
      * @param duedateDescription
      * @param maxIterations
      * @return
@@ -33,9 +40,25 @@ public class ChinaWorkDayCycleBusinessCalendar extends BusinessCalendarImpl {
     @Override
     public Date resolveDuedate(String duedateDescription, int maxIterations) {
         try {
-            log.info("过期时间表达式：{},maxIterations:{}",duedateDescription,maxIterations);
+            log.info("过期时间表达式：{},maxIterations:{}", duedateDescription, maxIterations);
             if (duedateDescription != null && duedateDescription.startsWith("R")) {
-                Date dateAfter = new DurationHelper(duedateDescription, maxIterations, clockReader).getDateAfter();
+                //先转换日期
+
+                List<String> expression = Arrays.asList(duedateDescription.split("/"));
+                if (expression.size() == 2) {
+                    String s = expression.get(1);
+                    List<String> split = StrUtil.split(s, "|");
+                    Date date = parseDueDate(split.get(0));
+                    log.info("计算的过期日期：{}", DateUtil.formatDateTime(date));
+                    return date;
+                }
+
+
+                Date dateAfter =
+                        new FlyFlowDurationHelper(duedateDescription, maxIterations,
+                                clockReader).getDateAfter();
+
+                log.info("计算下一个过期日期：{}",DateUtil.formatDateTime(dateAfter));
                 return dateAfter;
             } else {
                 CronExpression ce = new CronExpression(duedateDescription, clockReader);
@@ -48,23 +71,19 @@ public class ChinaWorkDayCycleBusinessCalendar extends BusinessCalendarImpl {
 
     }
 
-    @Override
-    public Boolean validateDuedate(String duedateDescription, int maxIterations, Date endDate, Date newTimer) {
-        if (endDate != null) {
-            return super.validateDuedate(duedateDescription, maxIterations, endDate, newTimer);
+    protected Date parseDueDate(String expression) throws Exception {
+        if (expression.endsWith("WD")) {
+            //工作日处理
+            String duedate = StrUtil.replace(expression, "W", "");
+            Period period = Period.parse(duedate);
+            int days = period.getDays();
+            return BizHttpUtil.getDueDateOnlyWorkDate(days, null,null);
+        } else {
+            org.flowable.common.engine.impl.calendar.DurationHelper dh =
+                    new org.flowable.common.engine.impl.calendar.DurationHelper(expression, clockReader);
+            return dh.getDateAfter();
         }
-        // end date could be part of the cron expression
-        try {
-            if (duedateDescription != null && duedateDescription.startsWith("R")) {
-                return new DurationHelper(duedateDescription, maxIterations, clockReader).isValidDate(newTimer);
-            } else {
-                return true;
-            }
-
-        } catch (Exception e) {
-            throw new FlowableException("Failed to parse cron expression: " + duedateDescription, e);
-        }
-
     }
+
 
 }

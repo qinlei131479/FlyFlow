@@ -25,14 +25,18 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
      * 根据当前日期计算多少个工作日之后的日期
      *
      * @param day
+     * @param startDate
      * @return
      */
     @Override
-    public R<Date> getDueDateFromNow(int day) {
+    public R<Date> getDueDateFromNow(int day, Date startDate) {
         return TenantManager.withoutTenantCondition(() -> {
 
 
             Date current = new Date();
+            if (startDate != null) {
+                current = startDate;
+            }
             List<WorkDate> workDateList = this.queryChain()
                     .orderBy(WorkDate::getDate, true)
                     .ge(WorkDate::getDate, DateUtil.offsetDay(current, -1))
@@ -41,7 +45,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
                     workDateList.stream().collect(Collectors.toMap(w -> DateUtil.formatDate(w.getDate()),
                             WorkDate::getType));
             int num = 0;
-            int index = 0;
+            int index = 1;
             while (true) {
                 if (num >= day) {
                     break;
@@ -70,7 +74,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
 
             }
 
-            return R.success(DateUtil.offsetDay(current, index));
+            return R.success(DateUtil.offsetDay(current, index - 1));
         });
     }
 }

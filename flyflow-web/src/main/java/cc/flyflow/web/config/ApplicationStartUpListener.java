@@ -4,14 +4,9 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.ReflectionsCache;
-import cc.flyflow.core.flowable.ChinaWorkDayCycleBusinessCalendar;
-import cc.flyflow.core.flowable.ChinaWorkDayDurationBusinessCalendar;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.common.engine.impl.calendar.MapBusinessCalendarManager;
-import org.flowable.spring.SpringProcessEngineConfiguration;
 import org.reflections.Reflections;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
@@ -47,13 +42,6 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
         //检查是否是mysql8+
         checkIsMysql8Plus();
 
-        //Flowable添加工作日日历配置
-        SpringProcessEngineConfiguration springProcessEngineConfiguration = SpringUtil.getBean(SpringProcessEngineConfiguration.class);
-        MapBusinessCalendarManager businessCalendarManager = (MapBusinessCalendarManager) springProcessEngineConfiguration.getBusinessCalendarManager();
-        businessCalendarManager.addBusinessCalendar(ChinaWorkDayDurationBusinessCalendar.NAME,
-                new ChinaWorkDayDurationBusinessCalendar(springProcessEngineConfiguration.getClock()));
-        businessCalendarManager.addBusinessCalendar(ChinaWorkDayCycleBusinessCalendar.NAME,
-                new ChinaWorkDayCycleBusinessCalendar(springProcessEngineConfiguration.getClock()));
     }
 
     @Resource

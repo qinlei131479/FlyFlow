@@ -1,13 +1,15 @@
 package cc.flyflow.core.config;
 
-import cc.flyflow.core.mapper.CustomMapper;
-import cn.hutool.core.collection.CollUtil;
+import cc.flyflow.core.flowable.ChinaWorkDayCycleBusinessCalendar;
+import cc.flyflow.core.flowable.ChinaWorkDayDurationBusinessCalendar;
+import org.flowable.common.engine.impl.calendar.CycleBusinessCalendar;
+import org.flowable.common.engine.impl.calendar.DueDateBusinessCalendar;
+import org.flowable.common.engine.impl.calendar.DurationBusinessCalendar;
+import org.flowable.common.engine.impl.calendar.MapBusinessCalendarManager;
+import org.flowable.common.engine.impl.util.DefaultClockImpl;
 import org.flowable.spring.SpringProcessEngineConfiguration;
 import org.flowable.spring.boot.EngineConfigurationConfigurer;
 import org.springframework.context.annotation.Configuration;
-
-import java.util.HashSet;
-import java.util.Set;
 
 /**
  * @author zhj
@@ -19,11 +21,22 @@ import java.util.Set;
 public class FlowableConfig implements EngineConfigurationConfigurer<SpringProcessEngineConfiguration> {
     @Override
     public void configure(SpringProcessEngineConfiguration springProcessEngineConfiguration) {
-        //自定义sql
-        Set<Class<?>> customMybatisMappers = new HashSet<>();
-        customMybatisMappers.add(CustomMapper.class);
-        springProcessEngineConfiguration.setCustomMybatisMappers(customMybatisMappers);
-        springProcessEngineConfiguration.setCustomMybatisXMLMappers(CollUtil.newHashSet("mapper/core/CustomMapper" +
-                ".xml"));
+        //初始化时钟
+        springProcessEngineConfiguration.setClock(new DefaultClockImpl());
+        //修改业务日历
+        MapBusinessCalendarManager mapBusinessCalendarManager = new MapBusinessCalendarManager();
+        mapBusinessCalendarManager.addBusinessCalendar(DurationBusinessCalendar.NAME,
+                new DurationBusinessCalendar(springProcessEngineConfiguration.getClock()));
+        mapBusinessCalendarManager.addBusinessCalendar(DueDateBusinessCalendar.NAME,
+                new DueDateBusinessCalendar(springProcessEngineConfiguration.getClock()));
+        mapBusinessCalendarManager.addBusinessCalendar(CycleBusinessCalendar.NAME,
+                new CycleBusinessCalendar(springProcessEngineConfiguration.getClock()));
+
+        mapBusinessCalendarManager.addBusinessCalendar(ChinaWorkDayDurationBusinessCalendar.NAME,
+                new ChinaWorkDayDurationBusinessCalendar(springProcessEngineConfiguration.getClock()));
+        mapBusinessCalendarManager.addBusinessCalendar(ChinaWorkDayCycleBusinessCalendar.NAME,
+                new ChinaWorkDayCycleBusinessCalendar(springProcessEngineConfiguration.getClock()));
+
+        springProcessEngineConfiguration.setBusinessCalendarManager(mapBusinessCalendarManager);
     }
 }

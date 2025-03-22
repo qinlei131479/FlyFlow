@@ -1132,7 +1132,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<Date> getDueDateFromNow(int day) {
-        return workDateService.getDueDateFromNow(day);
+    public R<Date> getDueDateFromNow(int day,Date startDate) {
+        return workDateService.getDueDateFromNow(day, startDate);
     }
 }

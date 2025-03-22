@@ -591,18 +591,18 @@ public class ModelUtil {
             boundaryEvent.setCancelActivity(false);
             boundaryEvent.setAttachedToRef(userTask);
             TimerEventDefinition eventDefinition = new TimerEventDefinition();
-            eventDefinition.setTimeDuration(userTask.getDueDate());
             if (!expireSetting.getOnce()) {
                 //非一次--永远重复
                 eventDefinition.setCalendarName(ChinaWorkDayCycleBusinessCalendar.NAME);
-                eventDefinition.setTimeCycle("R5/PT13S");
-//                eventDefinition.setTimeCycle(StrUtil.format("R{}/{}/{}",expireSetting.getAlertTimes(),
-//                        userTask.getDueDate(),
-//                        cc.flyflow.core.utils.DateUtil.buildISO8601BPMN(expireSetting.getAlertValue(),
-//                                expireSetting.getAlertValueUnit())
-//
-//                       ));
+                eventDefinition.setTimeCycle(StrUtil.format("R{}/{}|{}",expireSetting.getAlertTimes(),
+                        userTask.getDueDate(),
+                        cc.flyflow.core.utils.DateUtil.buildISO8601BPMN(expireSetting.getAlertValue(),
+                                expireSetting.getAlertValueUnit())
 
+                       ));
+
+            }else{
+                eventDefinition.setTimeDuration(userTask.getDueDate());
             }
             boundaryEvent.addEventDefinition(eventDefinition);
 
@@ -1779,14 +1779,12 @@ public class ModelUtil {
 
 
             if (flowDelayTimeConfig.getMode()) {
-                if (flowDelayTimeConfig.getDelayUnit().length() == 1) {
-                    //年月日
-                    eventDefinition.setTimeDuration(StrUtil.format("P{}{}", flowDelayTimeConfig.getValue().toString(), flowDelayTimeConfig.getDelayUnit()));
-                } else {
-                    //时分秒
-                    eventDefinition.setTimeDuration(StrUtil.format("PT{}{}", flowDelayTimeConfig.getValue().toString(),
-                            StrUtil.subAfter(flowDelayTimeConfig.getDelayUnit(), "T", true)));
-
+                String iso8601BPMN = cc.flyflow.core.utils.DateUtil.buildISO8601BPMN(Convert.toInt(flowDelayTimeConfig.getValue()),
+                        flowDelayTimeConfig.getDelayUnit());
+                eventDefinition.setTimeDuration(iso8601BPMN);
+                if (flowDelayTimeConfig.getDelayUnit().equals("WD")) {
+                    //工作日
+                    eventDefinition.setCalendarName(ChinaWorkDayDurationBusinessCalendar.NAME);
                 }
             } else {
                 //具体时间点

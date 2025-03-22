@@ -412,7 +412,7 @@ public interface IRemoteService {
      * @param day
      * @return
      */
-    R<Date> getDueDateFromNow(int day);
+    R<Date> getDueDateFromNow(int day,Date startDate);
 
 
 }

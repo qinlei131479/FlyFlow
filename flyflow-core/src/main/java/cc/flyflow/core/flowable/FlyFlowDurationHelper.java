@@ -4,6 +4,7 @@ package cc.flyflow.core.flowable;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.FlowableIllegalArgumentException;
 import org.flowable.common.engine.impl.runtime.ClockReader;
 import org.flowable.common.engine.impl.util.TimeZoneUtil;
@@ -20,17 +21,21 @@ import java.util.*;
 /**
  * Helper class for parsing ISO8601 duration format (also recurring) and computing next timer date.
  */
-public class DurationHelper {
+@Slf4j
+public class FlyFlowDurationHelper {
 
     protected static DateFormat DATE_FORMAT = new SimpleDateFormat("EEE MMM dd kk:mm:ss z yyyy");
 
     private Calendar start;
     private Calendar end;
     private Duration period;
+    private Duration firstDuration;
+    private String periodS;
     private boolean isRepeat;
     private int times;
     private int maxIterations = -1;
     private boolean repeatWithNoBounds;
+
 
     private DatatypeFactory datatypeFactory;
 
@@ -56,7 +61,7 @@ public class DurationHelper {
 
     protected ClockReader clockReader;
 
-    public DurationHelper(String expressionS, int maxIterations, ClockReader clockReader) throws Exception {
+    public FlyFlowDurationHelper(String expressionS, int maxIterations, ClockReader clockReader) throws Exception {
         this.clockReader = clockReader;
         this.maxIterations = maxIterations;
         List<String> expression = Arrays.asList(expressionS.split("/"));
@@ -76,22 +81,28 @@ public class DurationHelper {
             expression = expression.subList(1, expression.size());
         }
 
-        if (expression.size() == 2 && isDuration(expression.get(1)) && isDuration(expression.get(0))) {
-            //第一个是到期日期 第二个是间隔
-            start = parseDateFromISO(expression.get(0));
-            period = parsePeriod(expression.get(1));
-
-        } else if (isDuration(expression.get(0))) {
-            period = parsePeriod(expression.get(0));
+        if (isDuration(expression.get(0))) {
+            String s = expression.get(0);
+            List<String> split = StrUtil.split(s, "|");
+            period = parsePeriod(split.get(1));
+            periodS = split.get(1);
+            firstDuration = parsePeriod(split.get(0));
             end = expression.size() == 1 ? null : parseDate(expression.get(1));
         } else {
             start = parseDate(expression.get(0));
+
+            List<String> split = StrUtil.split(expression.get(1), "|");
+            firstDuration = parsePeriod(split.get(0));
+
             if (isDuration(expression.get(1))) {
-                period = parsePeriod(expression.get(1));
+                period = parsePeriod(split.get(1));
+                periodS = split.get(1);
+
             } else {
                 end = parseDate(expression.get(1));
                 period = datatypeFactory.newDuration(end.getTimeInMillis() - start.getTimeInMillis());
             }
+            log.info("period={}",period);
         }
         if (start == null) {
             start = clockReader.getCurrentCalendar();
@@ -99,7 +110,7 @@ public class DurationHelper {
 
     }
 
-    public DurationHelper(String expressionS, ClockReader clockReader) throws Exception {
+    public FlyFlowDurationHelper(String expressionS, ClockReader clockReader) throws Exception {
         this(expressionS, -1, clockReader);
     }
 
@@ -129,9 +140,13 @@ public class DurationHelper {
     }
 
     private Calendar getDateAfterRepeat(Calendar date) {
+
+        log.info("开始计算重复日期 参数：{} repeatWithNoBounds:{}",DateUtil.formatDateTime(date.getTime()),repeatWithNoBounds);
         Calendar current = TimeZoneUtil.convertToTimeZone(start, date.getTimeZone());
 
+
         if (repeatWithNoBounds) {
+            //一直循环
 
             while (current.before(date) || current.equals(date)) { // As long as current date is not past the engine date, we keep looping
                 Calendar newTime = add(current, period);
@@ -142,22 +157,54 @@ public class DurationHelper {
             }
 
         } else {
+            //有循环次数
+
 
             int maxLoops = times;
             if (maxIterations > 0) {
                 maxLoops = maxIterations - times;
             }
-            for (int i = 0; i < maxLoops + 1 && !current.after(date); i++) {
-                current = add(current, period);
+            log.info("循环次数：{} period:{} firstDuration:{}",maxLoops,period,firstDuration);
+
+            if(StrUtil.endWith(periodS,"WD")){
+                //工作日
+                current = add(current, firstDuration);
+                Date workDate = BizHttpUtil.getDueDateOnlyWorkDate(maxLoops, null, current.getTime());
+                log.info("工作日循环了{}次，最终计算时间：{}",maxLoops,DateUtil.formatDateTime(workDate));
+                Calendar c = Calendar.getInstance();
+                c.setTime(workDate);
+                return c;
+
+            }else{
+                for (int i = 0; i < maxLoops + 1 && !current.after(date); i++) {
+                    current = add(current, period);
+                    if(i==0){
+                        current = add(current, firstDuration);
+                    }
+                    log.info("第{}次循环之后的时间：{}",i,DateUtil.formatDateTime(current.getTime()));
+                }
             }
 
+
+
         }
+        log.info("最终current={}",DateUtil.formatDateTime(current.getTime()));
         return current.before(date) ? date : TimeZoneUtil.convertToTimeZone(current, clockReader.getCurrentTimeZone());
 
     }
 
     protected Calendar add(Calendar date, Duration duration) {
         Calendar calendar = (Calendar) date.clone();
+        log.info("计算的开始日期：{}",DateUtil.formatDateTime(date.getTime()));
+        log.info("second:{} minute:{} hours:{} days:{} months:{} years:{} sign:{}",duration.getSeconds(),
+                duration.getMinutes(),
+                duration.getHours(),
+                duration.getDays(),
+                duration.getMonths(),
+                duration.getYears(),
+                duration.getSign()
+                );
+
 
         // duration.addTo does not account for daylight saving time (xerces),
         // reversing order of addition fixes the problem
@@ -185,29 +232,19 @@ public class DurationHelper {
 
         return dateCalendar;
     }
-    protected Calendar parseDateFromISO(String expression) throws Exception {
-
-        String date=null;
-
-        if(expression.endsWith("WD")){
-            String duedate = StrUtil.replace(expression, "W", "");
-            Period period = Period.parse(duedate);
-            int days = period.getDays();
-            Date dueDateOnlyWorkDate = BizHttpUtil.getDueDateOnlyWorkDate(days, null);
-            date = DateUtil.format(dueDateOnlyWorkDate, "yyyy-MM-dd'T'HH:mm:ss.SSS+08:00");
-        }else{
-            org.flowable.common.engine.impl.calendar.DurationHelper dh =
-                    new org.flowable.common.engine.impl.calendar.DurationHelper(expression, clockReader);
-            Date dateAfter = dh.getDateAfter();
-            date = DateUtil.format(dateAfter, "yyyy-MM-dd'T'HH:mm:ss.SSS+08:00");
-
-
-        }
-
-        return parseDate(date);
-    }
 
     protected Duration parsePeriod(String period) throws Exception {
+        //WD转D
+        if(period.endsWith("WD")){
+            String duedate = StrUtil.replace(period, "W", "");
+            Period p = Period.parse(duedate);
+            int days = p.getDays();
+//            Date endDate = BizHttpUtil.getDueDateOnlyWorkDate(days, null);
+//            long l = DateUtil.betweenDay(new Date(), endDate, true);
+//            log.info("结束日期：{} 与当前日期相差天数：{}",DateUtil.formatDateTime(endDate),l);
+            return datatypeFactory.newDuration(StrUtil.format("P{}D",days));
+
+        }
         return datatypeFactory.newDuration(period);
     }
 

@@ -730,13 +730,13 @@ public class BizHttpUtil {
      * @param day 几天之后
      * @return
      */
-    public static Date getDueDateOnlyWorkDate(int day,String tenantId){
+    public static Date getDueDateOnlyWorkDate(int day,String tenantId,Date startDate){
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
 
-            return remoteService.getDueDateFromNow(day).getData();
+            return remoteService.getDueDateFromNow(day,startDate).getData();
         } finally {
             if (b) {
                 TenantUtil.clear();

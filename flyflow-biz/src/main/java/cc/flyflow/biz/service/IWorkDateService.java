@@ -13,10 +13,12 @@ public interface IWorkDateService extends IService<WorkDate> {
 
     /**
      * 根据当前日期计算多少个工作日之后的日期
+     *
      * @param day
+     * @param startDate
      * @return
      */
-    R<Date> getDueDateFromNow(int day);
+    R<Date> getDueDateFromNow(int day, Date startDate);
 
 
 }
