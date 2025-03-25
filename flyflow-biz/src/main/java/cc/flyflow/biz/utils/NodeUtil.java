@@ -85,7 +85,7 @@ public class NodeUtil {
                     }
 
                 }
-                if (!findMatch) {
+                if (!findMatch&&CollUtil.isNotEmpty(conditionNodes)) {
                     findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size()-1), matchNodeIdList, true, tenantId,
                             paramMap);
 
