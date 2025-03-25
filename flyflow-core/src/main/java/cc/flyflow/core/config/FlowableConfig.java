@@ -21,6 +21,8 @@ import org.springframework.context.annotation.Configuration;
 public class FlowableConfig implements EngineConfigurationConfigurer<SpringProcessEngineConfiguration> {
     @Override
     public void configure(SpringProcessEngineConfiguration springProcessEngineConfiguration) {
+        //全局任务锁  防止集群模式下 同时执行任务
+        springProcessEngineConfiguration.getAsyncExecutorConfiguration().setGlobalAcquireLockEnabled(true);
         //初始化时钟
         springProcessEngineConfiguration.setClock(new DefaultClockImpl());
         //修改业务日历
