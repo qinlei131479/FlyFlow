@@ -9,6 +9,7 @@ import cc.flyflow.biz.strategy.message.MessageStrategyFactory;
 import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -94,6 +95,7 @@ public class AsyncHanler {
             try {
                 log.info("------------发送消息 --{}", messageDto.getType());
                 String tenantId = messageDto.getTenantId();
+                TenantUtil.put(tenantId);
                 ProcessInstanceRecord processInstanceRecord =
                         processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
                                 .eq(ProcessInstanceRecord::getTenantId, tenantId));
@@ -131,6 +133,8 @@ public class AsyncHanler {
 
             } catch (Exception e) {
                 log.error("Error:", e);
+            }finally {
+                TenantUtil.clear();
             }
         });
 
