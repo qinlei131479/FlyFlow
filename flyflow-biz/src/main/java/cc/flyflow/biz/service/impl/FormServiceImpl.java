@@ -668,6 +668,8 @@ public class FormServiceImpl implements IFormService {
     /**
      * 我发起的流程表单
      *
+     * 只有流程实例id 则查看所有的表单
+     *
      * @param processInstanceId
      * @return
      */
@@ -683,32 +685,16 @@ public class FormServiceImpl implements IFormService {
 
         //发起人变量数据
         Map<String, Object> variableMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
-        //发起人表单权限
-        String process = oaForms.getProcess();
-        Node nodeDto = JsonUtil.parseObject(process, Node.class);
-        Map<String, String> formPerms1 = null;
-
-        if (nodeDto instanceof RootNode) {
-            RootNode rootNode = (RootNode) nodeDto;
-            formPerms1 = rootNode.getFormPerms();
-        }
-
-        if (nodeDto instanceof SuperUserNode) {
-            SuperUserNode rootNode = (SuperUserNode) nodeDto;
-            formPerms1 = rootNode.getFormPerms();
-        }
 
 
         String formItemString = oaForms.getFormItemsPc();
-//        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-//        if (mobile) {
-//            formItemString = oaForms.getFormItems();
-//        }
+
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
-            strategy.handFormPerm(formItemVO, formPerms1, FlyFlowConstant.FormPermClass.READ, FlyFlowConstant.FormPermClass.READ);
+            strategy.handFormPerm(formItemVO, new HashMap<>(), FlyFlowConstant.FormPermClass.READ,
+                    FlyFlowConstant.FormPermClass.READ);
 
             //处理表单值
             strategy.handFormValue(formItemVO, variableMap);
