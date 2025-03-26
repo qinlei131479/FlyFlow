@@ -6,6 +6,7 @@ import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceNodeRecordMapper;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.R;
@@ -170,10 +171,13 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             }
 
             //设置executionId
-            cc.flyflow.biz.utils.NodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
-                    nodeId,
-                    executionId
-            );
+            if(!FlyFlowConstant.VariableKey.START_NODE.equals(nodeId)) {
+                //不是发起节点  即不是root节点 才设置执行id
+                cc.flyflow.biz.utils.NodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
+                        nodeId,
+                        executionId
+                );
+            }
             processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 
             //判断是聚合网关--处理条件分支和包容分支 删除没用执行的
