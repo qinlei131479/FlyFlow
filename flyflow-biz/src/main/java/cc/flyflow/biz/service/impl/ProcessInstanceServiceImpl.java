@@ -3,8 +3,8 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.middle.AsyncHanler;
@@ -41,9 +41,13 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
+import com.baomidou.lock.LockInfo;
+import com.baomidou.lock.LockTemplate;
+import com.baomidou.lock.executor.RedisTemplateLockExecutor;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -55,6 +59,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
+import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.START_PROCESS_LIMIT_KEY;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_GROUP_ID;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
 
@@ -86,7 +91,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
-
+    @Autowired
+    private LockTemplate lockTemplate;
     @Resource
     private AsyncHanler asyncHanler;
 
@@ -119,6 +125,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         if (process == null) {
             return R.fail("流程不存在");
         }
+
+
         if (process.getHidden() || process.getStop()) {
             return R.fail("流程被禁用");
         }
@@ -127,6 +135,32 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 return R.fail("流程不存在");
             }
         }
+
+        FlowSettingDto settings = process.getSettings();
+        Boolean limitStartProcess = settings.getLimitStartProcess();
+
+        if(limitStartProcess){
+            //获取锁
+            final LockInfo lockInfo = lockTemplate.lock(StrUtil.format(START_PROCESS_LIMIT_KEY, process.getFlowId()),
+                    60000L, 30000L,
+                    RedisTemplateLockExecutor.class);
+            if (null == lockInfo) {
+               return R.fail("有业务处理中，请稍后再试");
+            }
+            try {
+                log.info("获取到锁发起流程");
+                return start(processInstanceParamDto, process);
+            } finally {
+                lockTemplate.releaseLock(lockInfo);
+                log.info("释放锁");
+            }
+
+        }
+
+        return start(processInstanceParamDto, process);
+    }
+
+    private R start(ProcessInstanceParamDto processInstanceParamDto, Process process) {
         String userId = UserUtil.getCurrentUserId();
 
         //校验人员范围
