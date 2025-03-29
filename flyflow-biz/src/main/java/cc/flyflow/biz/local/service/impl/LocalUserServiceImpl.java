@@ -3,6 +3,7 @@ package cc.flyflow.biz.local.service.impl;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.mapper.UserMapper;
 import cc.flyflow.biz.local.service.*;
+import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.PasswordUtil;
 import cc.flyflow.biz.utils.PinYinUtil;
@@ -15,14 +16,18 @@ import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,6 +74,38 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
     @Resource
     private ILocalDeptService localDeptService;
 
+    @PostConstruct
+    public void init() {
+        //设置默认头像和密码
+
+        ILocalTenantService tenantService = SpringUtil.getBean(ILocalTenantService.class);
+        List<Tenant> tenantList = TenantManager.withoutTenantCondition(() -> tenantService.list());
+        for (Tenant tenant : tenantList) {
+            TenantUtil.put(tenant.getTenantId());
+            try {
+                List<User> userList = this.list(QueryWrapper.create().isNull(User::getAvatarUrl));
+                for (User user : userList) {
+                    if (StrUtil.isBlank(user.getAvatarUrl())) {
+
+                        IFileService fileService = SpringUtil.getBean(IFileService.class);
+                        String url = fileService.generateUserNameAvatar(user.getName()).getData();
+                        user.setAvatarUrl(url);
+                    }
+
+
+
+                    this.updateById(user);
+
+                }
+            } finally {
+                TenantUtil.clear();
+            }
+        }
+
+
+        //设置默认密码
+
+    }
 
 
     /**
