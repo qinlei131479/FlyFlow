@@ -31,6 +31,7 @@ public enum NodeTypeEnum implements IBaseEnum<Integer> {
     ROUTE( "路由",10,false),
     ASYN_TRIGGER( "异步触发器",11,false),
     COMMENT( "评论",-3,false),
+    EMPTY_EXEC( "空节点",19,false),
 
     ;
 

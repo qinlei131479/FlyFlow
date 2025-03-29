@@ -384,6 +384,10 @@ public class ModelUtil {
 
             flowElementList.add(buildTriggerNode(node));
         }
+        //空执行节点
+        if (node.getType() == NodeTypeEnum.EMPTY_EXEC.getValue().intValue()) {
+            flowElementList.add(buildEmptyExecNode(node));
+        }
         //编辑数据
         if (node.getType() == NodeTypeEnum.EDIT_DATA.getValue().intValue()) {
 
@@ -1320,6 +1324,34 @@ public class ModelUtil {
 
         }
 //        serviceTask.addExtensionElement(e);
+
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true"),
+                        e
+                )
+        ));
+
+        return serviceTask;
+    }
+
+    /**
+     * 构造空执行节点
+     * @param node
+     * @return
+     */
+    private static FlowElement buildEmptyExecNode(Node node) {
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(node.getId());
+        serviceTask.setName(node.getNodeName());
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(EmptyExecServiceTask.class.getCanonicalName());
+        serviceTask.setAsynchronous(false);
+        ExtensionElement e = new ExtensionElement();
+
 
         serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                 CollUtil.newArrayList(
