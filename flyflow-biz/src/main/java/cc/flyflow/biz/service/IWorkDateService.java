@@ -20,5 +20,33 @@ public interface IWorkDateService extends IService<WorkDate> {
      */
     R<Date> getDueDateFromNow(int day, Date startDate);
 
+    /**
+     * 查询所有的工作日配置
+     *
+     * @param year
+     * @return
+     */
+    R queryAll(int year);
 
+    /**
+     * 新增日期
+     *
+     * @param workDate
+     * @return
+     */
+    R create(WorkDate workDate);
+
+    /**
+     * 修改
+     * @param workDate
+     * @return
+     */
+    R edit(WorkDate workDate);
+
+    /**
+     * 删除
+     * @param workDate
+     * @return
+     */
+    R delete(WorkDate workDate);
 }
