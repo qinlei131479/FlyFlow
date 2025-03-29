@@ -251,6 +251,14 @@ public class BaseServiceImpl implements IBaseService {
         if (paramMap == null) {
             paramMap = new HashMap<>();
         }
+        //判断是否是发起的节点 要设置默认发起人
+        if(StrUtil.isBlank(processInstanceId)){
+            String userId = UserUtil.getCurrentUserId();
+            UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
+
+            NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
+            paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
+        }
 
         String process = null;
         if (StrUtil.isNotBlank(processInstanceId)) {
