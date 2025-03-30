@@ -1,5 +1,6 @@
 package cc.flyflow.common.dto.flow.node;
 
+import cc.flyflow.common.dto.flow.ExceptionHandlerConfig;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -21,4 +22,7 @@ public class TriggerNode extends Node {
      */
     @Schema(description = "触发器或者异步触发器 http配置")
     private HttpSetting httpSetting;
+
+    //配置异常
+    private ExceptionHandlerConfig exceptionHandler;
 }

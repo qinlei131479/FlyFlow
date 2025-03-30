@@ -57,6 +57,13 @@ public class R<T> implements Serializable {
         r.setMsg(msg);
         return r;
     }
+    public static R fail(int code,String msg) {
+        R<?> r = new R<>();
+        r.setOk(false);
+        r.setMsg(msg);
+        r.setCode(code);
+        return r;
+    }
 
     public static R fail(String msg,Object ...params) {
         R<?> r = new R<>();

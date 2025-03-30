@@ -483,6 +483,22 @@ public class FlyFlowConstant {
     }
 
     /**
+     * 触发器节点 异常模式处理规则
+     */
+    public static class TriggerNodeExceptionRule {
+        //抛出异常
+        public static final int THORW_EXCEPTION = 1;
+        //忽略
+        public static final int IGNORE = 2;
+        //结束
+        public static final int END = 3;
+        /**
+         * 跳转节点
+         */
+        public static final int JUMP_NODE = 4;
+    }
+
+    /**
      * 子流程多实例类型
      */
     public static class SubProcessMultipleMode {
