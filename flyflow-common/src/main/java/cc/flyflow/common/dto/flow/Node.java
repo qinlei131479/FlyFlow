@@ -31,11 +31,14 @@ public class Node implements Cloneable, Serializable {
      * 节点的顺序
      *
      */
+    @Schema(description = "节点的顺序")
     private Integer ord;
     /**
      * 标记前缀 用来区分分支的
      * 同一个分支下的节点 前缀一样
+     * 如果a的节点前缀包含b的节点前缀，则b是a的分支外的上级节点
      */
+    @Schema(description = "标记前缀 用来区分分支的 同一个分支下的节点 前缀一样 如果a的节点前缀包含b的节点前缀，则b是a的分支外的上级节点")
     private String nodePrefix;
 
 
@@ -124,11 +127,16 @@ public class Node implements Cloneable, Serializable {
 
 
     //以下几个字段 是配置logicflow流程图使用的 非业务字段
+    @Schema(description = "以下几个字段 是配置logicflow流程图使用的 非业务字段")
     private Integer xPosition;
+    @Schema(hidden = true)
     private Integer yPosition;
+    @Schema(hidden = true)
     private Integer containBranchNum;
+    @Schema(hidden = true)
     private Integer containNodeNum;
 
     //是否是分支节点
+    @Schema(description = "是否是分支节点")
     private Boolean markIsBranchNode;
 }

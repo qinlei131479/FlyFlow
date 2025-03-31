@@ -1,5 +1,8 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.chain.node.NodeChain;
+import cc.flyflow.biz.chain.node.impl.NodeOrderHandler;
+import cc.flyflow.biz.chain.node.impl.NodePrefixHandler;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.mapper.ProcessMapper;
@@ -283,10 +286,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         cc.flyflow.biz.utils.NodeUtil.handleHandleNode(node,formItemVOList);
         cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
 
-        //标记顺序
-        cc.flyflow.biz.utils.NodeUtil.markNodeOrder(node,0);
-        //标记节点前缀 用来判断是否是一个分支的
-        cc.flyflow.biz.utils.NodeUtil.markNodePrefix(node, "0");
+        //添加责任链处理数据
+        NodeChain nodeChain = new NodeChain();
+        nodeChain.addHandler(new NodeOrderHandler()).addHandler(new NodePrefixHandler());
+        nodeChain.handle(node, nodeChain,formItemVOList);
+
 
 
         R<String> r = CoreHttpUtil.createFlow(node, UserUtil.getCurrentUserId(), processVO.getName(), tenantId);

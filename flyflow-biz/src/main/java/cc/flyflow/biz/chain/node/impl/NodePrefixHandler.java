@@ -1,0 +1,25 @@
+package cc.flyflow.biz.chain.node.impl;
+
+import cc.flyflow.biz.chain.node.NodeChain;
+import cc.flyflow.biz.chain.node.NodeHandler;
+import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.flow.Node;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+
+/**
+ * @author zhj
+ * @version 1.0
+ * @description: TODO
+ * @date 2025/3/31 23:46
+ */
+@Slf4j
+public class NodePrefixHandler implements NodeHandler {
+    @Override
+    public void initNode(Node node, NodeChain nodeChain, List<FormItemVO> formItemVOList) {
+        log.info("开始标记节点的前缀");
+        cc.flyflow.biz.utils.NodeUtil.markNodePrefix(node,"P");
+        nodeChain.handle(node, nodeChain,formItemVOList);
+    }
+}
