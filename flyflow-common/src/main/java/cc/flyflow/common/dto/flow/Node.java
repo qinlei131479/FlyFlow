@@ -27,6 +27,16 @@ public class Node implements Cloneable, Serializable {
 
     @Schema(description = "节点唯一id")
     private String id;
+    /**
+     * 节点的顺序
+     *
+     */
+    private Integer ord;
+    /**
+     * 标记前缀 用来区分分支的
+     * 同一个分支下的节点 前缀一样
+     */
+    private String nodePrefix;
 
 
     /**

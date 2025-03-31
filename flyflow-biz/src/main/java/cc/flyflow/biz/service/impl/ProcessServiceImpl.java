@@ -1,7 +1,7 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.mapper.ProcessMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
@@ -282,6 +282,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         cc.flyflow.biz.utils.NodeUtil.handleApproveNode(node,formItemVOList);
         cc.flyflow.biz.utils.NodeUtil.handleHandleNode(node,formItemVOList);
         cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
+
+        //标记顺序
+        cc.flyflow.biz.utils.NodeUtil.markNodeOrder(node,0);
+        //标记节点前缀 用来判断是否是一个分支的
+        cc.flyflow.biz.utils.NodeUtil.markNodePrefix(node, "0");
 
 
         R<String> r = CoreHttpUtil.createFlow(node, UserUtil.getCurrentUserId(), processVO.getName(), tenantId);

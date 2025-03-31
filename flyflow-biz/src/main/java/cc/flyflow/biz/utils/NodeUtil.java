@@ -37,6 +37,63 @@ import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategy
 @Slf4j
 public class NodeUtil {
     /**
+     * 给节点标记顺序
+     *
+     * @param node
+     * @param parentOrd 上级的顺序
+     */
+    public static int markNodeOrder(Node node, final int parentOrd) {
+
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+            return parentOrd;
+        }
+        node.setOrd(parentOrd + 1);
+
+        int maxOrder = node.getOrd();
+        if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
+            //分支
+            GatewayNode gatewayNode = (GatewayNode) node;
+            List<Node> conditionNodes = gatewayNode.getConditionNodes();
+            for (Node conditionNode : conditionNodes) {
+                int i = markNodeOrder(conditionNode, node.getOrd());
+                if (i > maxOrder) {
+                    maxOrder = i;
+                }
+            }
+        }
+        log.info("名称：{} 顺序：{}",node.getNodeName(),maxOrder);
+        Node childNode = node.getChildNode();
+        return markNodeOrder(childNode, maxOrder);
+    }
+
+    /**
+     * 标记节点的前缀
+     * @param node 节点
+     * @param parentPrefix 上级节点的前缀
+     */
+    public static void markNodePrefix(Node node, final String parentPrefix) {
+
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+            return ;
+        }
+        node.setNodePrefix(parentPrefix);
+
+        if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
+            //分支
+            GatewayNode gatewayNode = (GatewayNode) node;
+            List<Node> conditionNodes = gatewayNode.getConditionNodes();
+            int index=0;
+            for (Node conditionNode : conditionNodes) {
+               markNodePrefix(conditionNode, StrUtil.format("{}:{}",parentPrefix,index));
+               index++;
+            }
+        }
+        Node childNode = node.getChildNode();
+        markNodePrefix(childNode, parentPrefix);
+
+    }
+
+    /**
      * 找出当前匹配的分支的所有节点id
      *
      * @param node
@@ -68,7 +125,7 @@ public class NodeUtil {
                 int index = 0;
                 boolean findMatch = false;
                 for (Node conditionNode : conditionNodes) {
-                    if (index >= conditionNodes.size()-1) {
+                    if (index >= conditionNodes.size() - 1) {
                         break;
                     }
                     EmptyNode emptyNode = (EmptyNode) conditionNode;
@@ -79,14 +136,14 @@ public class NodeUtil {
                     Boolean match = baseService.checkConditionMatch(conditionMatchDto, tenantId).getData();
                     index++;
                     if (match) {
-                        findMatch=true;
+                        findMatch = true;
                         findCurrentMatchNodeId(conditionNode, matchNodeIdList, true, tenantId, paramMap);
                         break;
                     }
 
                 }
-                if (!findMatch&&CollUtil.isNotEmpty(conditionNodes)) {
-                    findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size()-1), matchNodeIdList, true, tenantId,
+                if (!findMatch && CollUtil.isNotEmpty(conditionNodes)) {
+                    findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size() - 1), matchNodeIdList, true, tenantId,
                             paramMap);
 
                 }
@@ -98,7 +155,7 @@ public class NodeUtil {
                 int index = 0;
                 boolean findMatch = false;
                 for (Node conditionNode : conditionNodes) {
-                    if (index >= conditionNodes.size()-1) {
+                    if (index >= conditionNodes.size() - 1) {
                         break;
                     }
                     EmptyNode emptyNode = (EmptyNode) conditionNode;
@@ -114,7 +171,7 @@ public class NodeUtil {
                     index++;
                 }
                 if (!findMatch) {
-                    findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size()-1), matchNodeIdList, true, tenantId,
+                    findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size() - 1), matchNodeIdList, true, tenantId,
                             paramMap);
 
                 }
