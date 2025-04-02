@@ -570,6 +570,10 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public void putFormConfigToMap(FormItemVO formItemVO, Map<String, FormItemVO> formItemVOMap, List<String> formIdList) {
+        formItemVOMap.put(formItemVO.getId(),formItemVO);
+        formIdList.add(formItemVO.getId());
+
+
         Object oriForm = formItemVO.getProps().getOriForm();
         List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
 
