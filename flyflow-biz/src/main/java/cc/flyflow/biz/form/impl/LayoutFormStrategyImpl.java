@@ -559,4 +559,23 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         }
         return list;
     }
+
+    /**
+     * 将表单配置抽离到map中
+     * 原始配置 不包含表单数据
+     *
+     * @param formItemVO
+     * @param formItemVOMap
+     * @param formIdList    表单id集合
+     */
+    @Override
+    public void putFormConfigToMap(FormItemVO formItemVO, Map<String, FormItemVO> formItemVOMap, List<String> formIdList) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
+
+        for (FormItemVO itemVO : subList) {
+            FormStrategyFactory.getStrategy(itemVO.getType()).putFormConfigToMap(itemVO, formItemVOMap, formIdList);
+        }
+
+    }
 }

@@ -660,4 +660,29 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         formItemVOMap.put(formItemVO.getId(), formItemVO);
 
     }
+
+    /**
+     * 将表单配置抽离到map中
+     * 原始配置 不包含表单数据
+     *
+     * @param formItemVO
+     * @param formItemVOMap
+     * @param formIdList    表单id集合
+     */
+    @Override
+    public void putFormConfigToMap(FormItemVO formItemVO, Map<String, FormItemVO> formItemVOMap, List<String> formIdList) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                });
+
+        for (List<List<FormItemVO>> formItemVOS : formList) {
+            for (List<FormItemVO> itemVO : formItemVOS) {
+                for (FormItemVO vo : itemVO) {
+                      FormStrategyFactory.getStrategy(vo.getType()).putFormConfigToMap(vo,formItemVOMap,formIdList);
+                }
+
+            }
+        }
+    }
 }
