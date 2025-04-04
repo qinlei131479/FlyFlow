@@ -5,6 +5,7 @@ import cc.flyflow.biz.chain.node.impl.NodeOrderHandler;
 import cc.flyflow.biz.chain.node.impl.NodePrefixHandler;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
+import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.mapper.ProcessMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
@@ -33,9 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -273,17 +272,28 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //校验表单同一个key是否和之前的表单类型一致
         //比如同一个key V1版本是单行文本 V2版本是单选  这样不行的  报表数据错了
         if (StrUtil.isNotBlank(paramUniqueId)) {
-            List<Process> processList = this
-                    .list(QueryWrapper.create().eq(Process::getUniqueId, paramUniqueId)
-                            .eq(Process::getTenantId, tenantId));
-            for (Process process : processList) {
-                List<FormItemVO> formItemVOListOld = JsonUtil.toList(FormItemVO.class, process.getFormItems());
 
-                R r = FormUtil.checkFormConfigAtCreate(formItemVOList, formItemVOListOld,process.getVersion());
-                if(!r.isOk()){
-                    return r;
+            List<ProcessForm> processFormList = processFormService.queryChain()
+                    .eq(ProcessForm::getUniqueId, paramUniqueId)
+                    .list();
+
+            //查询所有的表单
+            Map<String, FormItemVO> formItemVOMap1 = new HashMap<>();
+            List<String> formIdList1 = new ArrayList<>();
+            for (FormItemVO formItemVO : formItemVOList) {
+                FormStrategyFactory.getStrategy(formItemVO.getType()).putFormConfigToMap(formItemVO, formItemVOMap1, formIdList1);
+            }
+            for (Map.Entry<String, FormItemVO> entry : formItemVOMap1.entrySet()) {
+                String formId = entry.getKey();
+                String formType = entry.getValue().getType();
+                boolean b = processFormList.stream().filter(w -> w.getFormId().equals(formId))
+                        .anyMatch(w -> !w.getFormType().equals(formType));
+                if(b){
+                    return R.fail("表单id：[{}]在不同版本的表单类型不一致，请重新打开编辑",formId);
                 }
             }
+
+
 
         }
 
