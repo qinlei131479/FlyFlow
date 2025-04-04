@@ -7,6 +7,7 @@ import cc.flyflow.biz.local.service.ILocalRoleService;
 import cc.flyflow.biz.local.service.ILocalUserRoleService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.vo.role.CreateRoleParamVo;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.RoleDto;
 import cc.flyflow.common.utils.TenantUtil;
@@ -107,6 +108,9 @@ public class LocalRoleServiceImpl extends ServiceImpl<RoleMapper, Role> implemen
     @Transactional
     @Override
     public R delete(RoleDto roleDto) {
+        if(StrUtil.equals(roleDto.getId(), FlyFlowConstant.Organization.ROOT_ROLE)){
+            return R.fail("不允许删除超级管理员角色");
+        }
         this.remove(QueryWrapper.create().eq(Role::getKey, roleDto.getId()));
         userRoleService.remove(QueryWrapper.create().eq(UserRole::getRoleId, roleDto.getId()));
         return R.success();

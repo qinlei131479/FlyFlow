@@ -403,4 +403,16 @@ public interface FormStrategy {
     default void putDataFormToMap(FormItemVO formItemVO,Map<String,FormItemVO> formItemVOMap){
         formItemVOMap.put(formItemVO.getId(),formItemVO);
     }
+
+    /**
+     * 将表单配置抽离到map中
+     * 原始配置 不包含表单数据
+     * @param formItemVO
+     * @param formItemVOMap
+     * @param  formIdList 表单id集合
+     */
+    default void putFormConfigToMap(FormItemVO formItemVO,Map<String,FormItemVO> formItemVOMap,List<String> formIdList){
+        formItemVOMap.put(formItemVO.getId(),formItemVO);
+        formIdList.add(formItemVO.getId());
+    }
 }

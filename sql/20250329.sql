@@ -4,11 +4,4 @@ INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_co
 INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('263471963441696768', '263448477419651072', '', 4, '', NULL, 'sys:workdate:delete', '6665a262e97745a980935acc2a621801', 1, 1, '', NULL, '2025-03-29 14:04:31.156', '2025-03-29 14:04:31.156', 0, NULL, 1, '删除日期');
 
 
-INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('263472055418589186', 'ROOT', '8ad8169ff91442deb8586fa00b262be8', 0, '2025-03-29 14:04:53.085', '2025-03-29 14:04:53.085', '1');
-INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('263472055422783488', 'ROOT', '942e899c442949e78b58991b9b7b50dd', 0, '2025-03-29 14:04:53.086', '2025-03-29 14:04:53.086', '1');
-INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('263472055422783490', 'ROOT', '6665a262e97745a980935acc2a621801', 0, '2025-03-29 14:04:53.086', '2025-03-29 14:04:53.086', '1');
-
-
-INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('263472055422783489', 'ROOT', 'b6ffecf439704f5a984ddcee983bc856', 0, '2025-03-29 14:04:53.086', '2025-03-29 14:04:53.086', '1');
-
-
+ ## 创建完菜单 记得要给角色赋权

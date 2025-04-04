@@ -599,4 +599,29 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         }
         formItemVOProps.setValue(list);
     }
+
+    /**
+     * 将表单配置抽离到map中
+     * 原始配置 不包含表单数据
+     *
+     * @param formItemVO
+     * @param formItemVOMap
+     * @param formIdList    表单id集合
+     */
+    @Override
+    public void putFormConfigToMap(FormItemVO formItemVO, Map<String, FormItemVO> formItemVOMap, List<String> formIdList) {
+
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<List<FormItemVO>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
+
+        for (List<FormItemVO> formItemVOS : formList) {
+            for (FormItemVO itemVO : formItemVOS) {
+                 FormStrategyFactory.getStrategy(itemVO.getType()).putFormConfigToMap(itemVO,formItemVOMap,formIdList);
+
+            }
+        }
+
+    }
 }
