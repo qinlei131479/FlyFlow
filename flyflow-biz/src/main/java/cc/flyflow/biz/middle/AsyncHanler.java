@@ -3,23 +3,28 @@ package cc.flyflow.biz.middle;
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IMessageService;
+import cc.flyflow.biz.service.IMessageTemplateService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
-import cc.flyflow.biz.strategy.message.MessageStrategy;
-import cc.flyflow.biz.strategy.message.MessageStrategyFactory;
 import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
+import cc.flyflow.biz.vo.message_template.MessageTemplateResultVO;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.expression.*;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
+import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -42,6 +47,9 @@ public class AsyncHanler {
 
     @Resource
     private Executor flyflowThreadPoolConfig;
+
+    @Resource
+    private IMessageTemplateService messageTemplateService;
 
     //TODO 发送mq队列  排队  为了第三方接口有qps 建议对接第三方接口时使用mq限流
     private static final LinkedBlockingQueue<MessageDto> THIRD_MSG_QUEUE = new LinkedBlockingQueue<>();
@@ -115,10 +123,81 @@ public class AsyncHanler {
                 if (StrUtil.isBlank(userId)) {
                     return;
                 }
+
+
+                List<MessageTemplateResultVO> messageTemplateResultVOList =
+                        messageTemplateService.queryCurrentList(messageDto.getType()).getData();
+
+                if(messageTemplateResultVOList.isEmpty()){
+                    log.info("未找到消息模板:{}",messageDto);
+                   return;
+                }
                 UserDto receiverUserDto = ApiStrategyFactory.getStrategy().getUser(userId, tenantId);
-                MessageStrategy messageStrategy = MessageStrategyFactory.getStrategy(messageDto.getType());
-                messageDto.setTitle(messageStrategy.buildTitle(processInstanceRecord, receiverUserDto, startUserDto, messageDto.getRemark()));
-                messageDto.setContent(messageStrategy.buildContent(processInstanceRecord, receiverUserDto, startUserDto, messageDto.getRemark()));
+
+                ExpressionParser parser = new SpelExpressionParser();
+                ParserContext parserContext = new ParserContext() {
+                    @Override
+                    public boolean isTemplate() {
+                        return true;
+                    }
+
+                    @Override
+                    public String getExpressionPrefix() {
+                        return "${";
+                    }
+
+                    @Override
+                    public String getExpressionSuffix() {
+                        return "}";
+                    }
+                };
+
+
+                MessageTemplateResultVO messageTemplateResultVO = messageTemplateResultVOList.get(0);
+                Dict params = Dict.create()
+                        .set("startUser",startUserDto)
+                        .set("receiverUser",receiverUserDto)
+                        .set("remark",messageDto.getRemark())
+                        .set("processInstanceRecord",
+                        processInstanceRecord);
+
+                StandardEvaluationContext context = new StandardEvaluationContext(params);
+                context.addPropertyAccessor(new PropertyAccessor() {
+                    @Override
+                    public boolean canRead(EvaluationContext context, Object target, String name) throws AccessException {
+                        return true;
+                    }
+
+                    @Override
+                    public TypedValue read(EvaluationContext context, Object target, String name) throws AccessException {
+                        Map<?, ?> map = (Map<?, ?>) target;
+                        Object value = map.get(name);
+                        return new TypedValue(value);
+                    }
+
+                    @Override
+                    public boolean canWrite(EvaluationContext context, Object target, String name) throws AccessException {
+                        return false;
+                    }
+
+                    @Override
+                    public void write(EvaluationContext context, Object target, String name, Object newValue) throws AccessException {
+
+                    }
+
+                    @Override
+                    public Class<?>[] getSpecificTargetClasses() {
+                        return new Class[]{Map.class};
+                    }
+                });
+
+                String title =
+                        (String) parser.parseExpression(messageTemplateResultVO.getTitle(),parserContext).getValue(context);
+                String content =
+                        (String) parser.parseExpression(messageTemplateResultVO.getContent(),parserContext).getValue(context);
+
+                messageDto.setTitle(title);
+                messageDto.setContent(content);
                 messageDto.setStartUserId(startUserId);
                 messageDto.setStartUserName(startUserDto.getName());
                 messageDto.setFlowName(processInstanceRecord.getName());
