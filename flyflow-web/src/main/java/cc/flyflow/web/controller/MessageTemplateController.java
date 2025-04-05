@@ -3,6 +3,7 @@ package cc.flyflow.web.controller;
 import cc.flyflow.biz.service.IMessageTemplateService;
 import cc.flyflow.biz.vo.message_template.MessageTemplateEditParamVO;
 import cc.flyflow.common.dto.R;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -35,6 +36,7 @@ public class MessageTemplateController {
      * @param messageTemplate
      * @return
      */
+    @SaCheckPermission({"sys:message_template:edit"})
     @PutMapping("edit")
     public R edit(@RequestBody MessageTemplateEditParamVO messageTemplate) {
         return service.edit(messageTemplate);
