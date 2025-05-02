@@ -212,11 +212,68 @@ public class ReportStrategyFactory {
 
 
                 }
+                if (formItemVO.getType().equals(FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
+                    //明细
+                    Object oriForm = formItemVO.getProps().getOriForm();
+                   List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),new JsonUtil.TypeReference<>(){});
+
+                    List<FormItemVO> subFormItemVoList=new ArrayList<>();
+
+                    for (List<List<FormItemVO>> lists : formList) {
+                        for (List<FormItemVO> list : lists) {
+                            for (FormItemVO itemVO : list) {
+                                if(!itemVO.getType().equals(FormTypeEnum.EMPTY.getValue())){
+                                    subFormItemVoList.add(itemVO);
+                                }
+                            }
+                        }
+                    }
+                    List headList = new ArrayList();
+                    {
+                        headList.add(Dict.create()
+                                .set("id", "index")
+                                .set("name", "序号")
+                                .set("type", "index")
+                        );
+                    }
+                    for (FormItemVO formItemVOSub : subFormItemVoList) {
+                        Dict set = Dict.create()
+                                .set("id", formItemVOSub.getId())
+                                .set("name", formItemVOSub.getName())
+                                .set("type", formItemVOSub.getType());
+                        headList.add(set);
+                    }
+                    Object v = row.get(formItemVO.getId());
+                    List<Map<Object, Object>> jsonArray = v == null ? new ArrayList<>() :
+                            (v instanceof String ? JsonUtil.parseArrayOfMap(v.toString()) : JsonUtil.parseArrayOfMap(JsonUtil.toJSONString(v)));
+
+                    int subIndex = 1;
+                    for (Map<Object, Object> jsonObject : jsonArray) {
+
+                        jsonObject.put("index", subIndex);
+                        for (Map.Entry<Object, Object> entry : jsonObject.entrySet()) {
+                            Object key = entry.getKey();
+                            Object value1 = entry.getValue();
+                            if (value1 == null || value1 instanceof String) {
+                                continue;
+                            }
+                            jsonObject.put(key, JsonUtil.toJSONString(value1));
+                        }
+                        subIndex++;
+                    }
+
+                    Dict set = Dict.create().set("headList", headList).set("dataList", jsonArray);
+                    dict.set(formItemVO.getId(), set);
+
+
+                }
             }
             Date createTime = MapUtil.getDate(row,"create_time");
             Date finishTime = MapUtil.getDate(row,"finish_time");
             String userId = MapUtil.getStr(row,"user_id");
+            String processInstanceId = MapUtil.getStr(row,"process_instance_id");
             dict.set("userId",userId);
+            dict.set("processInstanceId",processInstanceId);
             dict.set("createTime", DateUtil.formatDateTime(createTime));
             dict.set("finishTime", DateUtil.formatDateTime(finishTime));
             UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);

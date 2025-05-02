@@ -648,7 +648,7 @@ public class FormServiceImpl implements IFormService {
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
             strategy.handFormPerm(formItemVO, formPerms, FlyFlowConstant.FormPermClass.HIDE,
                     FlyFlowConstant.FormPermClass.READ);
-
+            strategy.handleOriForm(formItemVO);
 
             //处理表单值
             strategy.handFormValue(formItemVO, variableMap);
@@ -695,6 +695,9 @@ public class FormServiceImpl implements IFormService {
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
             strategy.handFormPerm(formItemVO, new HashMap<>(), FlyFlowConstant.FormPermClass.READ,
                     FlyFlowConstant.FormPermClass.READ);
+
+            //处理原始数据
+            strategy.handleOriForm(formItemVO);
 
             //处理表单值
             strategy.handFormValue(formItemVO, variableMap);
@@ -818,6 +821,7 @@ public class FormServiceImpl implements IFormService {
                             null
             );
 
+            strategy.handleOriForm(formItemVO);
             //处理表单值
             strategy.handFormValue(formItemVO, paramMap);
 
@@ -882,7 +886,9 @@ public class FormServiceImpl implements IFormService {
             String perm = MapUtil.getStr(formPerms, formItemVO.getId(), FlyFlowConstant.FormPermClass.EDIT);
             formItemVO.setPerm(perm);
 
-            FormStrategyFactory.getStrategy(formItemVO.getType()).handleStartNodeForm(formItemVO, processParamMap,
+            FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
+            strategy.handleOriForm(formItemVO);
+            strategy.handleStartNodeForm(formItemVO, processParamMap,
                     flowId, processInstanceId, formPerms);
 
 

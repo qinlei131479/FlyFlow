@@ -12,7 +12,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import jakarta.validation.constraints.NotBlank;
 
 /**
  * 基础的控制器接口
@@ -164,8 +163,8 @@ public class BaseController {
 
     @Operation(summary = "查询打印数据", description = "查询打印数据")
     @GetMapping("queryPrintData")
-    public R<PrintDataResultVO> queryPrintData(@NotBlank(message = "流程实例id不能为空") String processInstanceId) {
-        return baseService.queryPrintData(processInstanceId);
+    public R<PrintDataResultVO> queryPrintData(String processInstanceId,String ccId) {
+        return baseService.queryPrintData(processInstanceId, ccId);
     }
 
     /**

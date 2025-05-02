@@ -231,7 +231,8 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
                         .set("formValue", value1);
                 //处理表单显示
                 String printShow = FormStrategyFactory.getStrategy(itemVO.getType()).printShow(formItemVO, value1);
-                formItem.set("formValueShow", printShow);
+                formItem.set("formValueShow", Convert.toStr(printShow,""));
+
                 l.add(formItem);
 
             }

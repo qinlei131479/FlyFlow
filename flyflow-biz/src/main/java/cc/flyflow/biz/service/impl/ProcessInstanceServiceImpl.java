@@ -139,13 +139,13 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         FlowSettingDto settings = process.getSettings();
         Boolean limitStartProcess = settings.getLimitStartProcess();
 
-        if(limitStartProcess){
+        if (limitStartProcess) {
             //获取锁
             final LockInfo lockInfo = lockTemplate.lock(StrUtil.format(START_PROCESS_LIMIT_KEY, process.getFlowId()),
                     60000L, 30000L,
                     RedisTemplateLockExecutor.class);
             if (null == lockInfo) {
-               return R.fail("有业务处理中，请稍后再试");
+                return R.fail("有业务处理中，请稍后再试");
             }
             try {
                 log.info("获取到锁发起流程");
@@ -802,7 +802,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Set<Integer> brColList = new LinkedHashSet<>();
 
         //找出明细
-        List<FormItemVO> layoutFormList = formItemVOList.stream().filter(w -> StrUtil.equals(w.getType(), FormTypeEnum.LAYOUT.getValue())).collect(Collectors.toList());
+        List<FormItemVO> layoutFormList = formItemVOList.stream().filter(w -> StrUtil.equalsAny(w.getType(), FormTypeEnum.LAYOUT.getValue(), FormTypeEnum.CHILD_FORM_LAYOUT.getValue())).collect(Collectors.toList());
         if (layoutFormList.isEmpty()) {
             Dict set = createExcelCommonContent(processInstanceRecord, user, deptList, operDesc);
             int colIndex = 0;
@@ -867,6 +867,76 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                 colIndex++;
                                 List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class,
                                         formItemVO.getProps().getOriForm());
+
+                                for (FormItemVO itemVO : subItemList) {
+                                    String name = StrUtil.format("[{}]{}", formItemVO.getName(), itemVO.getName());
+                                    set.put(name, "");
+
+                                    if (StrUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue())) {
+                                        brColList.add(colIndex);
+                                    }
+                                    colIndex++;
+
+                                }
+                            }
+
+                        } else if (StrUtil.equals(formItemVO.getType(), FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
+                            if (formItemVO.getId().equals(layoutFormItem.getId())) {
+                                set.put(formItemVO.getName(), StrUtil.format("{}{}", formItemVO.getName(), index));
+                                colIndex++;
+                                Map<String, Object> map = BeanUtil.beanToMap(object);
+                                List<FormItemVO> subItemList = new ArrayList<>();
+
+
+                                List<List<List<FormItemVO>>> f = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()), new JsonUtil.TypeReference<>() {
+                                });
+                                for (List<List<FormItemVO>> lists : f) {
+                                    for (List<FormItemVO> formItemVOS : lists) {
+                                        for (FormItemVO t : formItemVOS) {
+                                            if(!StrUtil.equals(t.getType(), FormTypeEnum.EMPTY.getValue())) {
+                                                subItemList.add(t);
+                                            }
+                                        }
+                                    }
+                                }
+
+                                for (FormItemVO itemVO : subItemList) {
+                                    Object value = map.get(itemVO.getId());
+                                    String v = value == null ? "" :
+                                            FormStrategyFactory.getStrategy(itemVO.getType()).getProcessInstanceExcelShow(JsonUtil.toJSONString(value));
+                                    String name = StrUtil.format("[{}]{}", formItemVO.getName(), itemVO.getName());
+                                    set.put(name, v);
+
+
+                                    if (StrUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue())) {
+
+                                        if (StrUtil.isNotBlank(v)) {
+                                            set.put(name, new XSSFRichTextString(v));
+
+                                        }
+
+                                        brColList.add(colIndex);
+                                    }
+                                    colIndex++;
+                                }
+
+                            } else {
+                                set.put(formItemVO.getName(), "");
+                                colIndex++;
+                                List<FormItemVO> subItemList = new ArrayList<>();
+
+
+                                List<List<List<FormItemVO>>> f = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()), new JsonUtil.TypeReference<>() {
+                                });
+                                for (List<List<FormItemVO>> lists : f) {
+                                    for (List<FormItemVO> formItemVOS : lists) {
+                                        for (FormItemVO t : formItemVOS) {
+                                            if(!StrUtil.equals(t.getType(), FormTypeEnum.EMPTY.getValue())) {
+                                                subItemList.add(t);
+                                            }
+                                        }
+                                    }
+                                }
 
                                 for (FormItemVO itemVO : subItemList) {
                                     String name = StrUtil.format("[{}]{}", formItemVO.getName(), itemVO.getName());

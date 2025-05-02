@@ -82,9 +82,10 @@ public interface IBaseService {
      * 查询打印数据
      *
      * @param processInstanceId
+     * @param ccId
      * @return
      */
-    R<PrintDataResultVO> queryPrintData(String processInstanceId);
+    R<PrintDataResultVO> queryPrintData(String processInstanceId, String ccId);
 
     /**
      * 获取用户默认的所有签署合同的印章url

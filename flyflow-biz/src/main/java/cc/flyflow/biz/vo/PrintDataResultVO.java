@@ -1,5 +1,6 @@
 package cc.flyflow.biz.vo;
 
+import cc.flyflow.common.dto.flow.FormItemVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -94,6 +95,7 @@ public class PrintDataResultVO {
 
     @Schema(description = "表单集合")
     private List<Form> formList;
+    private List<FormItemVO> formItemVOList;
     /**
      * 审批集合
      */
@@ -132,6 +134,10 @@ public class PrintDataResultVO {
 
         @Schema(description = "表单值显示")
         private String formValueShow;
+
+        private FormItemVO formItemVO;
+
+
     }
 
     /**

@@ -35,6 +35,7 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,6 +72,8 @@ public class BaseServiceImpl implements IBaseService {
     @Autowired
     private StringRedisTemplate redisTemplate;
 
+    @Autowired
+    private IProcessInstanceCopyService processInstanceCopyService;
 
 
     /**
@@ -118,12 +121,12 @@ public class BaseServiceImpl implements IBaseService {
 
         Long coypNum = processCopyService
 
-                .count(QueryWrapper.create()  .eq(ProcessInstanceCopy::getUserId, userId)
+                .count(QueryWrapper.create().eq(ProcessInstanceCopy::getUserId, userId)
                         .eq(ProcessInstanceCopy::getTenantId, tenantId));
 
         Long startendNum = processInstanceRecordService
 
-                .count(QueryWrapper.create()  .eq(ProcessInstanceRecord::getUserId, userId)
+                .count(QueryWrapper.create().eq(ProcessInstanceRecord::getUserId, userId)
                         .eq(ProcessInstanceRecord::getTenantId, tenantId));
 
         IndexPageStatistics indexPageStatistics = CoreHttpUtil.querySimpleData(userId, tenantId).getData();
@@ -135,7 +138,6 @@ public class BaseServiceImpl implements IBaseService {
 
             List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create().eq(ProcessInstanceRecord::getUserId, userId)
                     .orderBy(ProcessInstanceRecord::getCreateTime, false).limit(20));
-
 
 
             if (CollUtil.isNotEmpty(list)) {
@@ -215,9 +217,9 @@ public class BaseServiceImpl implements IBaseService {
 
         String flowId = nodeFormatParamVo.getFlowId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
-        if(StrUtil.equals(nodeFormatParamVo.getFrom(),"start")){
+        if (StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
             //发起人节点 没有流程实例id
-            processInstanceId=null;
+            processInstanceId = null;
         }
 
         String taskId = nodeFormatParamVo.getTaskId();
@@ -252,7 +254,7 @@ public class BaseServiceImpl implements IBaseService {
             paramMap = new HashMap<>();
         }
         //判断是否是发起的节点 要设置默认发起人
-        if(StrUtil.isBlank(processInstanceId)){
+        if (StrUtil.isBlank(processInstanceId)) {
             String userId = UserUtil.getCurrentUserId();
             UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
@@ -330,7 +332,7 @@ public class BaseServiceImpl implements IBaseService {
             }
 
 
-        } else  if (StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")){
+        } else if (StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
             //发起节点
 
             List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(FlyFlowConstant.VariableKey.START_NODE);
@@ -359,8 +361,8 @@ public class BaseServiceImpl implements IBaseService {
 
             List<ProcessInstanceNodeRecord> list = processNodeRecordService
 
-                    .list(QueryWrapper.create()  .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                            .orderBy(ProcessInstanceNodeRecord::getCreateTime,false));
+                    .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                            .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
 
             ThreadLocalBizUtil.putProcessInstanceNodeRecordList(list);
 
@@ -368,8 +370,8 @@ public class BaseServiceImpl implements IBaseService {
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
 
 
-                    .list(QueryWrapper.create()  .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                            .orderBy(ProcessInstanceAssignUserRecord::getCreateTime,true));
+                    .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                            .orderBy(ProcessInstanceAssignUserRecord::getCreateTime, true));
 
             ThreadLocalBizUtil.putProcessInstanceAssignUserRecordList(processInstanceAssignUserRecordList);
 
@@ -377,7 +379,7 @@ public class BaseServiceImpl implements IBaseService {
             ThreadLocalBizUtil.putProcessInstanceRecord(processInstanceRecord);
         }
 
-        List<String> matchNodeIdList=new ArrayList<>();
+        List<String> matchNodeIdList = new ArrayList<>();
 
         //开始构建节点显示
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
@@ -396,17 +398,17 @@ public class BaseServiceImpl implements IBaseService {
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.get(0);
                 String parentExecutionId = processInstanceAssignUserRecord.getParentExecutionId();
                 //根据节点执行id去标记节点是否默认的分支
-                Set<String>  currentMatchBranchExecutionIdList=new LinkedHashSet<>();
+                Set<String> currentMatchBranchExecutionIdList = new LinkedHashSet<>();
                 NodeFormatUtil.markIsCurrentBranchOfBeforeByTaskNodeExecutionId(processNodeShowDtos, parentExecutionId,
                         currentMatchBranchExecutionIdList);
-                log.info("currentMatchBranchExecutionIdList={}",currentMatchBranchExecutionIdList);
-                NodeFormatUtil.markIsCurrentBranchOfAfterByTaskNodeExecutionId(processNodeShowDtos,  flowId,paramMap,
-                        TenantUtil.get(),currentMatchBranchExecutionIdList);
-            }else{
+                log.info("currentMatchBranchExecutionIdList={}", currentMatchBranchExecutionIdList);
+                NodeFormatUtil.markIsCurrentBranchOfAfterByTaskNodeExecutionId(processNodeShowDtos, flowId, paramMap,
+                        TenantUtil.get(), currentMatchBranchExecutionIdList);
+            } else {
                 NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                         false);
             }
-            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto,matchNodeIdList,true, TenantUtil.get(),
+            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
                     paramMap);
 
         } else if ((StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) && StrUtil.isBlank(ccId)) {
@@ -416,19 +418,19 @@ public class BaseServiceImpl implements IBaseService {
             paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
             NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                     false);
-            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto,matchNodeIdList,true, TenantUtil.get(),
+            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
                     paramMap);
-        }else{
+        } else {
             NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                     false);
-            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto,matchNodeIdList,true, TenantUtil.get(),
+            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
                     paramMap);
         }
 
         //判断最后一个是否是结束节点 如果不是 加上
         NodeShowVo finalEndNode = processNodeShowDtos.get(processNodeShowDtos.size() - 1);
         if (!finalEndNode.getType().equals(NodeTypeEnum.END.getValue())) {
-            NodeShowVo endNode=new NodeShowVo();
+            NodeShowVo endNode = new NodeShowVo();
             endNode.setType(NodeTypeEnum.END.getValue());
             endNode.setId(FlyFlowConstant.VariableKey.END_NODE_ID);
             endNode.setName(NodeTypeEnum.END.getLabel());
@@ -502,7 +504,6 @@ public class BaseServiceImpl implements IBaseService {
         String mainDeptId = processInstanceRecord.getMainDeptId();
 
         List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(mainDeptId);
-
 
 
         taskHeaderShowResultVO.setStartUserDeptNameShow(CollUtil.reverseNew(deptDtoList).stream().map(DeptDto::getName).collect(Collectors.joining(" / ")));
@@ -598,11 +599,16 @@ public class BaseServiceImpl implements IBaseService {
      * 查询打印数据
      *
      * @param processInstanceId
+     * @param ccId
      * @return
      */
     @Override
-    public R<PrintDataResultVO> queryPrintData(String processInstanceId) {
+    public R<PrintDataResultVO> queryPrintData(String processInstanceId, String ccId) {
 
+        if(StrUtil.isNotBlank(ccId)&&StrUtil.isBlank(processInstanceId)){
+            ProcessInstanceCopy processInstanceCopy = processInstanceCopyService.getById(ccId);
+            processInstanceId=processInstanceCopy.getProcessInstanceId();
+        }
 
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
         if (processInstanceRecord == null) {
@@ -636,13 +642,17 @@ public class BaseServiceImpl implements IBaseService {
         //查询所有的变量
         Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
 
+        IFormService formService = SpringUtil.getBean(IFormService.class);
+        QueryFormListParamVo queryFormListParamVo = new QueryFormListParamVo();
+        queryFormListParamVo.setProcessInstanceId(processInstanceId);
+        List<FormItemVO> formItemVOList = formService.getFormList(queryFormListParamVo).getData();
+
 
         //表单
         List formList = new ArrayList();
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId);
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+
         for (FormItemVO formItemVO : formItemVOList) {
             if (formItemVO.getPrintable() != null && !formItemVO.getPrintable()) {
                 continue;
@@ -653,23 +663,25 @@ public class BaseServiceImpl implements IBaseService {
             f.setFormType(formItemVO.getType());
             f.setFormValue(paramMap.get(formItemVO.getId()));
 
+            f.setFormItemVO(formItemVO);
 
             //处理表单显示
             String printShow = FormStrategyFactory.getStrategy(formItemVO.getType()).printShow(formItemVO, paramMap.get(formItemVO.getId()));
 
-            f.setFormValueShow(printShow);
+            f.setFormValueShow(Convert.toStr(printShow, ""));
             formList.add(f);
         }
         printDataResultVO.setFormList(formList);
+        printDataResultVO.setFormItemVOList(formItemVOList);
 
         //流程审批节点
         List approveList = new ArrayList();
 
         List<ProcessInstanceOperRecord> processInstanceOperRecordList = processInstanceOperRecordService
 
-                .list(QueryWrapper.create()     .eq(ProcessInstanceOperRecord::getProcessInstanceId,
+                .list(QueryWrapper.create().eq(ProcessInstanceOperRecord::getProcessInstanceId,
                                 processInstanceId)
-                        .orderBy(ProcessInstanceOperRecord::getCreateTime,true));
+                        .orderBy(ProcessInstanceOperRecord::getCreateTime, true));
 
 
         for (ProcessInstanceOperRecord processInstanceOperRecord : processInstanceOperRecordList) {
@@ -746,8 +758,8 @@ public class BaseServiceImpl implements IBaseService {
 
         com.mybatisflex.core.paginate.Page<ProcessInstanceAssignUserRecord> pageFlex =
                 processNodeRecordAssignUserService.page(new com.mybatisflex.core.paginate.Page<>(taskParamDto.getPageNum(),
-                taskParamDto.getPageSize()), QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId).orderBy(ProcessInstanceAssignUserRecord::getEndTime, false));
+                        taskParamDto.getPageSize()), QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                        .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId).orderBy(ProcessInstanceAssignUserRecord::getEndTime, false));
 
 
         List<ProcessInstanceAssignUserRecord> records = pageFlex.getRecords();
@@ -759,7 +771,7 @@ public class BaseServiceImpl implements IBaseService {
         List<FormItemVO> formList = voteNode.getFormList();
 
 
-        VotePageResultDto<Map<String,Object>> votePageResultDto = new VotePageResultDto<>();
+        VotePageResultDto<Map<String, Object>> votePageResultDto = new VotePageResultDto<>();
         votePageResultDto.setTotal(pageFlex.getTotalRow());
 
         //表头
@@ -771,7 +783,7 @@ public class BaseServiceImpl implements IBaseService {
             tableHeaderList.add(map);
         }
 
-        List<Map<String,Object>> dataList=new ArrayList<>();
+        List<Map<String, Object>> dataList = new ArrayList<>();
 
         for (ProcessInstanceAssignUserRecord record : records) {
 
@@ -787,17 +799,16 @@ public class BaseServiceImpl implements IBaseService {
             map.put("status", record.getStatus());
 
             String localData = record.getLocalData();
-            if(StrUtil.isNotBlank(localData)){
+            if (StrUtil.isNotBlank(localData)) {
                 //表单数据
                 Map<Object, Object> localDataMap = JsonUtil.parseObject(localData);
                 String taskType = MapUtil.getStr(localDataMap, TASK_TYPE);
-                if(StrUtil.equals(taskType, TaskTypeEnum.ABSTAIN_VOTE.getValue())){
-                    map.put("voteStatus","abstain");
+                if (StrUtil.equals(taskType, TaskTypeEnum.ABSTAIN_VOTE.getValue())) {
+                    map.put("voteStatus", "abstain");
 
                 }
-                if(StrUtil.equals(taskType,TaskTypeEnum.VOTE.getValue())){
-                    map.put("voteStatus","completed");
-
+                if (StrUtil.equals(taskType, TaskTypeEnum.VOTE.getValue())) {
+                    map.put("voteStatus", "completed");
 
 
                 }
@@ -807,8 +818,6 @@ public class BaseServiceImpl implements IBaseService {
                         });
 
                 if (voteValueMap != null) {
-
-
 
 
                     for (FormItemVO formItemVO : formList) {
@@ -844,9 +853,8 @@ public class BaseServiceImpl implements IBaseService {
 
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
 
-                .list(QueryWrapper.create()     .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                         .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId));
-
 
 
         ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
@@ -862,7 +870,7 @@ public class BaseServiceImpl implements IBaseService {
         for (ProcessInstanceAssignUserRecord processInstanceAssignUserRecord : processInstanceAssignUserRecordList) {
 
             String localData = processInstanceAssignUserRecord.getLocalData();
-            if(StrUtil.isBlank(localData)){
+            if (StrUtil.isBlank(localData)) {
                 continue;
             }
             Map<Object, Object> localDataMap = JsonUtil.parseObject(localData);
@@ -890,25 +898,24 @@ public class BaseServiceImpl implements IBaseService {
 
                         Map<String, Integer> integerMap = numMap.get(formItemVO.getId());
                         if (integerMap == null) {
-                            integerMap=new HashMap<>();
+                            integerMap = new HashMap<>();
                         }
                         for (SelectValue selectValue : selectValueList) {
                             Integer i = integerMap.get(selectValue.getKey());
                             if (i == null) {
-                                i=0;
+                                i = 0;
                             }
                             i++;
 
-                            integerMap.put(selectValue.getKey(),i);
+                            integerMap.put(selectValue.getKey(), i);
                         }
-                        numMap.put(formItemVO.getId(),integerMap);
+                        numMap.put(formItemVO.getId(), integerMap);
                     }
                 }
             }
 
 
         }
-
 
 
         //表头
@@ -926,7 +933,7 @@ public class BaseServiceImpl implements IBaseService {
 
                 Map<String, Integer> integerMap = numMap.get(formItemVO.getId());
                 if (integerMap == null) {
-                    integerMap=new HashMap<>();
+                    integerMap = new HashMap<>();
                 }
 
                 int total = integerMap.values().stream().mapToInt(Integer::intValue).sum();
@@ -940,8 +947,8 @@ public class BaseServiceImpl implements IBaseService {
                     Dict set = Dict.create()
                             .set("key", selectValue.getKey())
                             .set("value", selectValue.getValue())
-                            .set("num", MapUtil.getInt(integerMap,selectValue.getKey(),0))
-                            .set("rate", total==0?0:(MapUtil.getInt(integerMap,selectValue.getKey(),0)*100/total));
+                            .set("num", MapUtil.getInt(integerMap, selectValue.getKey(), 0))
+                            .set("rate", total == 0 ? 0 : (MapUtil.getInt(integerMap, selectValue.getKey(), 0) * 100 / total));
 
                     selectOptionList.add(set);
                 }

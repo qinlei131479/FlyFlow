@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -298,6 +299,15 @@ public class FormItemVO {
         @Schema(description = "旧的表单")
         private Object oriForm;
         /**
+         * 列宽度比例
+         * 现在用到了子表单中 是为了保证多个子表单 列宽度一致 保持形状
+         */
+        private List<Integer> colWidthRate = new ArrayList<>();
+        /**
+         * 表格表单中 计算的宽度比例 是个百分比 比如宽度是20%
+         */
+        private Integer colWidth;
+        /**
          * 最小长度
          */
 
@@ -312,6 +322,7 @@ public class FormItemVO {
         /**
          * 数量
          * 分栏表单里用到了
+         * 表格表单的列数
          */
 
         @Schema(description = "数量 分栏表单里用到了")

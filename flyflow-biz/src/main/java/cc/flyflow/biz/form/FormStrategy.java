@@ -289,6 +289,14 @@ public interface FormStrategy {
     }
 
     /**
+     * 处理原始数据
+     * @param formItemVO
+     */
+    default void handleOriForm(FormItemVO formItemVO) {
+
+    }
+
+    /**
      * 处理发起节点表单
      *
      * @param formItemVO

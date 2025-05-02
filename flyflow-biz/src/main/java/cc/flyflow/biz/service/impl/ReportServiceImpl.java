@@ -5,6 +5,7 @@ import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.IFileService;
+import cc.flyflow.biz.service.IProcessInstanceService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.service.IReportService;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
@@ -12,6 +13,7 @@ import cc.flyflow.biz.vo.ExcelPicVo;
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.constants.IBaseEnum;
+import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.SelectValue;
@@ -25,6 +27,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import lombok.SneakyThrows;
@@ -38,6 +41,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.PAGE_MAX_COUNT;
 
@@ -350,6 +354,33 @@ public class ReportServiceImpl implements IReportService {
         Map<Integer, Map<Integer, Integer>> mergeMapList = new HashMap();
 
         List<ExcelPicVo> excelPicVoList = new ArrayList<>();
+
+        if(true){
+
+            List<String> processInstanceIdList = new ArrayList<>();
+
+            while (true) {
+
+                PageResultDto<Map<String, Object>> pageResultDto = ReportStrategyFactory.queryDataList(param, process,
+                        page, PAGE_MAX_COUNT).getData();
+                List<Map<String, Object>> dataList = pageResultDto.getRecords();
+
+                if (CollUtil.isEmpty(dataList)) {
+                    break;
+                }
+
+                List<String> collect = dataList.stream().map(w -> MapUtil.getStr(w, "processInstanceId")).collect(Collectors.toList());
+                processInstanceIdList.addAll(collect);
+                page++;
+            }
+
+            IProcessInstanceService bean = SpringUtil.getBean(IProcessInstanceService.class);
+            ProcessInstanceParamDto processInstanceParamDto = new ProcessInstanceParamDto();
+            processInstanceParamDto.setProcessInstanceIdList(processInstanceIdList);
+            return bean.exportBatch(processInstanceParamDto);
+
+
+        }
 
         while (true) {
 
