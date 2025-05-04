@@ -53,7 +53,7 @@ public class TableLayoutFormUtil {
     public static Map<String, String> getPositionObj(FormItemVO formItemVO) {
         FormItemVO.Props props = formItemVO.getProps();
         Object oriForm = props.getOriForm();
-        List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<>() {
+        List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
         });
         List<FormItemVO> fList = new ArrayList<>();
         for (List<List<FormItemVO>> lists : listOri) {
@@ -76,17 +76,17 @@ public class TableLayoutFormUtil {
         }
 
         int fidx = 0;
-        for (var y = 0; y < yLength; y++) {
-            var fx = 0;
-            for (var x = 0; x < xLength; x++) {
+        for (int y = 0; y < yLength; y++) {
+            int fx = 0;
+            for (int x = 0; x < xLength; x++) {
                 String element = positionObj.get(x + "," + y);
                 if (StrUtil.isNotBlank(element)) {
                     //标记过了
                     continue;
                 }
                 FormItemVO itemVO = fList.get(fidx);
-                for (var i = 0; i < itemVO.getColSpan(); i++) {
-                    for (var j = 0; j < itemVO.getRowSpan(); j++) {
+                for (int i = 0; i < itemVO.getColSpan(); i++) {
+                    for (int j = 0; j < itemVO.getRowSpan(); j++) {
                         positionObj.put(x + i + "," + (y + j), fx + "," + y);
                     }
                 }

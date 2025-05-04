@@ -215,7 +215,7 @@ public class ReportStrategyFactory {
                 if (formItemVO.getType().equals(FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
                     //明细
                     Object oriForm = formItemVO.getProps().getOriForm();
-                   List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),new JsonUtil.TypeReference<>(){});
+                   List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>(){});
 
                     List<FormItemVO> subFormItemVoList=new ArrayList<>();
 

@@ -159,7 +159,7 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         List<List<FormItemVO>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
 
         });
-        List<Map<String, Object>> mapList = JsonUtil.parseObject(cc.flyflow.common.utils.JsonUtil.toJSONString(value), new JsonUtil.TypeReference<>() {
+        List<Map<String, Object>> mapList = JsonUtil.parseObject(cc.flyflow.common.utils.JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<Map<String, Object>>>() {
         });
 
         Map<String, Object> map = new HashMap<>();

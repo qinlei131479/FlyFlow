@@ -888,7 +888,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                 List<FormItemVO> subItemList = new ArrayList<>();
 
 
-                                List<List<List<FormItemVO>>> f = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()), new JsonUtil.TypeReference<>() {
+                                List<List<List<FormItemVO>>> f = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
                                 });
                                 for (List<List<FormItemVO>> lists : f) {
                                     for (List<FormItemVO> formItemVOS : lists) {
@@ -926,7 +926,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                 List<FormItemVO> subItemList = new ArrayList<>();
 
 
-                                List<List<List<FormItemVO>>> f = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()), new JsonUtil.TypeReference<>() {
+                                List<List<List<FormItemVO>>> f = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
                                 });
                                 for (List<List<FormItemVO>> lists : f) {
                                     for (List<FormItemVO> formItemVOS : lists) {

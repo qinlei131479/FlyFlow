@@ -174,7 +174,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         if (value == null) {
             return null;
         }
-         List<List<Map<String, Object>>> mapList = JsonUtil.parseObject(cc.flyflow.common.utils.JsonUtil.toJSONString(value),new JsonUtil.TypeReference<>(){});
+         List<List<Map<String, Object>>> mapList = JsonUtil.parseObject(cc.flyflow.common.utils.JsonUtil.toJSONString(value),new JsonUtil.TypeReference<List<List<Map<String, Object>>>>(){});
 
         Map<String, Object> map = new HashMap<>();
         for (List<Map<String, Object>> maps : mapList) {
@@ -190,7 +190,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         {
 
             List<FormItemVO> subItemList = new ArrayList<>();
-            List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<>() {
+            List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
             });
             for (List<List<FormItemVO>> lists : listOri) {
                 for (List<FormItemVO> formItemVOS : lists) {
@@ -231,7 +231,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
 
         List<FormItemVO> subItemList = new ArrayList<>();
 
-        List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<>() {
+        List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
         });
         for (List<List<FormItemVO>> lists : listOri) {
             for (List<FormItemVO> formItemVOS : lists) {
@@ -689,7 +689,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
     @Override
     public void handleOriForm(FormItemVO formItemVO) {
         List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()),
-                new JsonUtil.TypeReference<>() {
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
                 });
         int y = 0;
         for (List<List<FormItemVO>> lists : formList) {

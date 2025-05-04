@@ -172,7 +172,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
         for (Map map : jsonArray) {
             List<Dict> l = new ArrayList();
             List<FormItemVO> subItemList = new ArrayList<>();
-            List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<>() {
+            List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
             });
             for (List<List<FormItemVO>> lists : listOri) {
                 for (List<FormItemVO> formItemVOS : lists) {
@@ -221,7 +221,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
 
         List<FormItemVO> subItemList = new ArrayList<>();
 
-        List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<>() {
+        List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
         });
         for (List<List<FormItemVO>> lists : listOri) {
             for (List<FormItemVO> formItemVOS : lists) {
@@ -343,7 +343,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
     @Override
     public void handleOriForm(FormItemVO formItemVO) {
         List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()),
-                new JsonUtil.TypeReference<>() {
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
                 });
         int y = 0;
         for (List<List<FormItemVO>> lists : formList) {
@@ -502,7 +502,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
 
 
         List<List<List<FormItemVO>>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                new JsonUtil.TypeReference<>() {
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
                 });
         for (List<List<FormItemVO>> formItemVOS : list) {
             for (List<FormItemVO> itemVO : formItemVOS) {
@@ -660,7 +660,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
     public void markFormIsBlank(FormItemVO formItemVO) {
         Object value = formItemVO.getProps().getValue();
 
-        List<List<List<List<FormItemVO>>>> listsa = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<>() {
+        List<List<List<List<FormItemVO>>>> listsa = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<List<List<FormItemVO>>>>>() {
         });
         for (List<List<List<FormItemVO>>> lists : listsa) {
             for (List<List<FormItemVO>> list : lists) {
@@ -758,7 +758,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
         Object value = props.getValue();
 
         List<List<List<List<FormItemVO>>>> vList = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                new JsonUtil.TypeReference<>() {
+                new JsonUtil.TypeReference<List<List<List<List<FormItemVO>>>>>() {
                 });
         List<List<Map<String, Object>>> l = new ArrayList<>();
 

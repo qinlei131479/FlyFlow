@@ -147,7 +147,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
             return null;
         }
         List<FormItemVO> oriForm = JsonUtil.toList(FormItemVO.class, JsonUtil.toJSONString(formItemVO.getProps().getOriForm()));
-        Map<String, Object> map = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<>() {
+        Map<String, Object> map = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<Map<String, Object>>() {
         });
 
         List<Dict> dicts = new ArrayList();
