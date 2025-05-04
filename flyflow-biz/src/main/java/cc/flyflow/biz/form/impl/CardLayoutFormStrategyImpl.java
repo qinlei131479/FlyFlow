@@ -9,8 +9,10 @@ import cc.flyflow.common.dto.FormChangeRecordDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
@@ -78,11 +80,10 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
 
 
-        List<Object> valueList = JsonUtil.toList(Object.class, value);
-        int index = -1;
+        Map<Object, Object> valueList = JsonUtil.parseObject(JsonUtil.toJSONString(value));
         for (FormItemVO itemVO : subList) {
-            index++;
-            Object o = valueList.get(index);
+
+            Object o = valueList.get(itemVO.getId());
             if (o == null || StrUtil.isBlankIfStr(o)) {
                 continue;
             }
@@ -145,8 +146,70 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         if (value == null) {
             return null;
         }
+        List<FormItemVO> oriForm = JsonUtil.toList(FormItemVO.class, JsonUtil.toJSONString(formItemVO.getProps().getOriForm()));
+        Map<String, Object> map = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<>() {
+        });
 
-        return "";
+        List<Dict> dicts = new ArrayList();
+
+        {
+
+
+            for (FormItemVO itemVO : oriForm) {
+
+                if (itemVO.getPrintable() != null && !itemVO.getPrintable()) {
+                    continue;
+                }
+
+
+                Object value1 = map.get(itemVO.getId());
+
+                FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, map);
+
+
+                Dict formItem = Dict.create()
+                        .set("formId", itemVO.getId())
+                        .set("formName", itemVO.getName())
+                        .set("formType", itemVO.getType())
+                        .set("formValue", value1);
+                //处理表单显示
+                String printShow = FormStrategyFactory.getStrategy(itemVO.getType()).printShow(itemVO, value1);
+                formItem.set("formValueShow", Convert.toStr(printShow, ""));
+                dicts.add(formItem);
+
+            }
+
+        }
+
+
+        //构建显示表单
+
+        StrBuilder divBuilder = new StrBuilder();
+        for (FormItemVO itemVO : oriForm) {
+            StrBuilder innerSb = new StrBuilder();
+
+
+            {
+
+                if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
+                    innerSb.append("");
+                } else {
+                    String id = itemVO.getId();
+                    Dict d = dicts.stream().filter(w -> StrUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
+//                            innerSb.append(itemVO.getName()+":<br/>");
+                    innerSb.append(StrUtil.format("<h5>{}：</h5>", itemVO.getName()));
+//                            innerSb.append(d == null ? "" : d.getStr("formValueShow"));
+                    innerSb.append(StrUtil.format("<div>{}</div>", d == null ? "" : d.getStr("formValueShow")));
+                }
+
+
+            }
+            String formatTd = StrUtil.format("<div>{}</div>", innerSb.toString());
+            divBuilder.append(formatTd);
+
+
+        }
+        return divBuilder.toString();
     }
 
     /**
@@ -597,7 +660,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
 
 
         for (FormItemVO itemVO : formList) {
-             FormStrategyFactory.getStrategy(itemVO.getType()).putFormConfigToMap(itemVO,formItemVOMap,formIdList);
+            FormStrategyFactory.getStrategy(itemVO.getType()).putFormConfigToMap(itemVO, formItemVOMap, formIdList);
 
         }
 
