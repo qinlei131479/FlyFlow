@@ -41,4 +41,11 @@ public interface IProcessInstanceOperRecordService extends IService<ProcessInsta
      */
     R saveStartProcessRecord(String userId,String processInstanceId,String flowId);
 
+    /**
+     *  查询列表
+     * @param processInstanceId
+     * @return
+     */
+    R queryList(String processInstanceId);
+
 }

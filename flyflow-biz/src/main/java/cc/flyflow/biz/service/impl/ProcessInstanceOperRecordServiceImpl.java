@@ -1,6 +1,7 @@
 package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.convert.ProcessInstanceOperRecordConvert;
 import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceOperRecordMapper;
@@ -8,6 +9,7 @@ import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceOperRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.utils.CoreHttpUtil;
+import cc.flyflow.biz.vo.apilog.ProcessInstanceOperRecordResultVO;
 import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.constants.OperTypeEnum;
 import cc.flyflow.common.dto.R;
@@ -28,6 +30,9 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * @author Huijun Zhao
@@ -41,6 +46,9 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
+
+    @Resource
+    private ProcessInstanceOperRecordConvert processInstanceOperRecordConvert;
 
     /**
      * 保存记录
@@ -165,6 +173,45 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
         this.save(processInstanceOperRecord);
         return R.success();
+    }
+
+    /**
+     * 查询列表
+     *
+     * @param processInstanceId
+     * @return
+     */
+    @Override
+    public R queryList(String processInstanceId) {
+
+        List<ProcessInstanceOperRecord> list = this.queryChain().eq(ProcessInstanceOperRecord::getProcessInstanceId, processInstanceId)
+                .orderBy(ProcessInstanceOperRecord::getCreateTime, true)
+                .list();
+        if(CollUtil.isEmpty(list)){
+            return R.success(CollUtil.newArrayList());
+        }
+
+        //查询用户信息
+        Set<String> userIdSet = list.stream().map(ProcessInstanceOperRecord::getUserId).collect(Collectors.toSet());
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+
+        //组装用户数据
+
+        List<ProcessInstanceOperRecordResultVO> dtoList = processInstanceOperRecordConvert.toDtoList(list);
+
+
+        for (ProcessInstanceOperRecordResultVO processInstanceOperRecordResultVO : dtoList) {
+            String userId = processInstanceOperRecordResultVO.getUserId();
+            UserDto userDto = userDtoMap.get(userId);
+            if(userDto!=null){
+                processInstanceOperRecordResultVO.setUserName(userDto.getName());
+                processInstanceOperRecordResultVO.setUserAvatarUrl(userDto.getAvatarUrl());
+            }
+            String labelByValue = IBaseEnum.getLabelByValue(processInstanceOperRecordResultVO.getOperType(), OperTypeEnum.class);
+            processInstanceOperRecordResultVO.setOperTypeLabel(labelByValue);
+        }
+
+        return R.success(dtoList);
     }
 
     /**
