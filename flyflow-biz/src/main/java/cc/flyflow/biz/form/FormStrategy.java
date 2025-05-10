@@ -155,16 +155,14 @@ public interface FormStrategy {
     default void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList,
                                        Map<String, String> permMap) {
         if(StrUtil.isBlank(s)){
+            formValueShowList.add(Dict.create().set("key", formItemVO.getName()).set("label", ""));
             return;
         }
         String perm = permMap.get(formItemVO.getId());
         if (StrUtil.isBlank(perm) || FlyFlowConstant.FormPermClass.HIDE.equals(perm)) {
             return;
         }
-        if(StrUtil.isBlank(s)){
-            formValueShowList.add(Dict.create().set("key", formItemVO.getName()).set("label", ""));
-            return;
-        }
+
         String label = this.getProcessInstanceExcelShow(s);
         formValueShowList.add(Dict.create().set("key", formItemVO.getName()).set("label", label));
     }
