@@ -28,22 +28,7 @@ public class TaskController {
     private ITaskService taskService;
 
 
-    /**
-     * 提交评论
-     *
-     * @param completeParamDto
-     * @return
-     */
 
-
-    @Operation(summary = "提交评论", description = "提交评论")
-    @SneakyThrows
-    @PostMapping("submitComment")
-    public R submitComment(@RequestBody TaskParamDto completeParamDto) {
-
-        return taskService.submitComment(completeParamDto);
-
-    }
 
     /**
      * 完成任务

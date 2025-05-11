@@ -9,13 +9,6 @@ import cc.flyflow.common.dto.TaskParamDto;
  */
 public interface ITaskService {
 
-    /**
-     * 提交评论
-     *
-     * @param taskParamDto
-     * @return
-     */
-    R submitComment(TaskParamDto taskParamDto);
 
     /**
      * 完成任务

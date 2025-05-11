@@ -65,53 +65,6 @@ public class TaskServiceImpl implements ITaskService {
     private IProcessInstanceCopyService processInstanceCopyService;
 
 
-    /**
-     * 提交评论
-     *
-     * @param taskParamDto
-     * @return
-     */
-    @Transactional
-    @Override
-    public R submitComment(TaskParamDto taskParamDto) {
-
-        String processInstanceId = taskParamDto.getProcessInstanceId();
-        String taskId = taskParamDto.getTaskId();
-        String ccId = taskParamDto.getCcId();
-        if (StrUtil.isBlank(processInstanceId)) {
-            if (StrUtil.isNotBlank(ccId)) {
-                ProcessInstanceCopy processInstanceCopy = processInstanceCopyService.getById(ccId);
-                processInstanceId = processInstanceCopy.getProcessInstanceId();
-            }
-        }
-        if (StrUtil.isBlank(processInstanceId)) {
-            return R.fail("流程实例id不能为空");
-        }
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
-        String process = processInstanceRecord.getProcess();
-        Node node = JsonUtil.parseObject(process, Node.class);
-        //找到根路径的最后一个没有执行的节点
-        SimpleApproveDescDto simpleApproveDescDto = new SimpleApproveDescDto();
-        simpleApproveDescDto.setDate(new Date());
-
-        Dict set = Dict.create().set("content", taskParamDto.getApproveDesc()).set("title", "添加了评论").set("userId", UserUtil.getCurrentUserId()).set("sys", false);
-        simpleApproveDescDto.setMessage(JsonUtil.toJSONString(set));
-        simpleApproveDescDto.setMsgId(IdUtil.fastUUID());
-        simpleApproveDescDto.setUserId(UserUtil.getCurrentUserId());
-        simpleApproveDescDto.setType(ApproveDescTypeEnum.COMMENT.getValue());
-        simpleApproveDescDto.setSys(false);
-        List<UploadValue> approveFileList = taskParamDto.getApproveFileList();
-        simpleApproveDescDto.setApproveFileList(approveFileList);
-
-        List<UploadValue> approveImageList = taskParamDto.getApproveImageList();
-        simpleApproveDescDto.setApproveImageList(approveImageList);
-
-        cc.flyflow.biz.utils.NodeUtil.addCommentNode(node, UserUtil.getCurrentUserId(), simpleApproveDescDto);
-        processInstanceRecord.setProcess(JsonUtil.toJSONString(node));
-        processInstanceRecordService.updateById(processInstanceRecord);
-
-        return R.success();
-    }
 
     /**
      * 完成任务
