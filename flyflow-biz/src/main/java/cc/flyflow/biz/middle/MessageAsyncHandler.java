@@ -37,7 +37,7 @@ import java.util.concurrent.LinkedBlockingQueue;
  */
 @Component
 @Slf4j
-public class AsyncHanler {
+public class MessageAsyncHandler {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -76,13 +76,13 @@ public class AsyncHanler {
 
 
     public void handleMessageToSend(MessageDto messageDto) {
-        AsyncHanler asyncHanler = this;
+        MessageAsyncHandler messageAsyncHandler = this;
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
                     //事务提交了
-                    asyncHanler.sendMessage(messageDto);
+                    messageAsyncHandler.sendMessage(messageDto);
                 }
             });
         } else {
