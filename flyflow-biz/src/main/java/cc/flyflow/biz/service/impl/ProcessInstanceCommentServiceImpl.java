@@ -6,14 +6,18 @@ import cc.flyflow.biz.entity.ProcessInstanceComment;
 import cc.flyflow.biz.entity.ProcessInstanceCopy;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceCommentMapper;
+import cc.flyflow.biz.middle.MessageAsyncHandler;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.comment.ProcessInstanceCommentParamVo;
 import cc.flyflow.biz.vo.comment.ProcessInstanceCommentResultVO;
+import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.DateUtil;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -39,6 +43,9 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
 
     @Resource
     private ProcessInstanceCommentConvert commentConvert;
+
+    @Resource
+    private MessageAsyncHandler messageAsyncHandler;
 
     /**
      * 清理流程数据
@@ -82,8 +89,9 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
         if (StrUtil.isBlank(processInstanceId)) {
             return R.fail("流程实例id不能为空");
         }
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+
         if (StrUtil.isBlank(flowId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
             flowId = processInstanceRecord.getFlowId();
         }
 
@@ -99,6 +107,25 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
 
         this.save(processInstanceComment);
 
+        //发送消息
+        MessageDto messageDto = new MessageDto();
+        messageDto.setType(MessageTypeEnum.PROCESS_COMMENT.getValue());
+        messageDto.setReaded(false);
+        messageDto.setUserId(processInstanceComment.getUserId());
+        messageDto.setBizUniqueId(processInstanceComment.getProcessInstanceId());
+//        messageDto.setParam();
+//        messageDto.setContent();
+//        messageDto.setTitle();
+        messageDto.setFlowId(processInstanceComment.getFlowId());
+        messageDto.setProcessInstanceId(processInstanceComment.getProcessInstanceId());
+        messageDto.setTenantId(TenantUtil.get());
+        messageDto.setStartUserId(processInstanceComment.getUserId());
+//        messageDto.setStartUserName();
+//        messageDto.setGroupName();
+//        messageDto.setFlowName();
+        messageDto.setRemark(processInstanceComment.getContent());
+
+        messageAsyncHandler.handleMessageToSend(messageDto);
 
         return R.success();
     }

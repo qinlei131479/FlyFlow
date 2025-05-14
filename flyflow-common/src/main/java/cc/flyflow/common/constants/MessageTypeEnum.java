@@ -15,6 +15,7 @@ public enum MessageTypeEnum implements IBaseEnum<String>{
     URGE_TASK("UrgeTask","催办"),
     EXPIRED_TASK("ExpiredTask","超时提醒"),
     PROCESS_END_ALERT_STARTER("ProcessEndAlertStarter","流程结束"),
+    PROCESS_COMMENT("ProcessComment","流程评论"),
     ;
 
 

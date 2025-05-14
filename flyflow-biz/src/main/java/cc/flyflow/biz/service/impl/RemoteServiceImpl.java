@@ -4,10 +4,10 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.local.service.ILocalTenantService;
-import cc.flyflow.biz.middle.AsyncHanler;
+import cc.flyflow.biz.middle.MessageAsyncHandler;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
@@ -20,8 +20,8 @@ import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.PeopleRelationDetailBizTypeEnum;
 import cc.flyflow.common.constants.TaskTypeEnum;
-import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -72,7 +72,7 @@ public class RemoteServiceImpl implements IRemoteService {
     private IPeopleRelationDetailService peopleRelationDetailService;
 
     @Resource
-    private AsyncHanler asyncHanler;
+    private MessageAsyncHandler asyncHanler;
 
     @Resource
     private ILocalTenantService localTenantService;

@@ -7,7 +7,7 @@ import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.biz.middle.AsyncHanler;
+import cc.flyflow.biz.middle.MessageAsyncHandler;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
@@ -94,7 +94,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Autowired
     private LockTemplate lockTemplate;
     @Resource
-    private AsyncHanler asyncHanler;
+    private MessageAsyncHandler asyncHanler;
 
     /**
      * 消息通知事件
