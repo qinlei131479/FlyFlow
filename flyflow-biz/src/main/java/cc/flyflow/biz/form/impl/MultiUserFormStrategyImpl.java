@@ -69,7 +69,16 @@ public class MultiUserFormStrategyImpl implements InitializingBean, FormStrategy
 
         return true;
     }
-
+    /**
+     * 获取表单空值
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Object getBlankValue(FormItemVO formItemVO) {
+        return new ArrayList<>();
+    }
     /**
      * 检查字段格式
      *

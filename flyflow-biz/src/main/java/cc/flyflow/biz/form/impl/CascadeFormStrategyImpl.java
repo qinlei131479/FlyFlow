@@ -53,6 +53,17 @@ public class CascadeFormStrategyImpl implements InitializingBean, FormStrategy {
     }
 
     /**
+     * 获取表单空值
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Object getBlankValue(FormItemVO formItemVO) {
+        return new CascadeFormValue();
+    }
+
+    /**
      * 获取创建表的列
      *
      * @param formItemVO

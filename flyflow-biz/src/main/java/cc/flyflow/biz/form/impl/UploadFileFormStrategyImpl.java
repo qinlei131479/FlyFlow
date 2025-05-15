@@ -63,7 +63,16 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
 
         return true;
     }
-
+    /**
+     * 获取表单空值
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Object getBlankValue(FormItemVO formItemVO) {
+        return new ArrayList<>();
+    }
     /**
      * 获取创建表的列
      *

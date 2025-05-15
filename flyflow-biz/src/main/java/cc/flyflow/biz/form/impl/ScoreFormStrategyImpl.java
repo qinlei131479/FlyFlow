@@ -50,6 +50,17 @@ public class ScoreFormStrategyImpl implements InitializingBean, FormStrategy {
     }
 
     /**
+     * 获取表单空值
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Object getBlankValue(FormItemVO formItemVO) {
+        return 0;
+    }
+
+    /**
      * 检查字段格式
      *
      * @param value

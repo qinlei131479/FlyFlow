@@ -305,7 +305,7 @@ public class FormUtil {
 
                     }
                 }
-            } else if (!formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())&&!formItemVO.getType().equals(FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
+            } else if (!formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue()) && !formItemVO.getType().equals(FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
                 //普通表单
                 boolean sameValue = FormStrategyFactory.getStrategy(formItemVO.getType()).isSameValue(paramMap.get(formItemVO.getId()), oldparamMap.get(formItemVO.getId()));
                 if (!sameValue) {
@@ -313,7 +313,7 @@ public class FormUtil {
                     return new DynamicFormIndexVo(formItemVO.getFormIndex(), null, formItemVO.getId(), null);
 
                 }
-            } else if(formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())){
+            } else if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
                 //明细表单
                 Object value = formItemVO.getProps().getValue();
                 List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
@@ -358,12 +358,11 @@ public class FormUtil {
                     }
                     index++;
                 }
-            }else if(formItemVO.getType().equals(FormTypeEnum.CHILD_FORM_LAYOUT.getValue())){
+            } else if (formItemVO.getType().equals(FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
                 //明细表单
                 Object value = formItemVO.getProps().getValue();
                 List<List<List<List<FormItemVO>>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<List<List<FormItemVO>>>>>() {
                 });
-
 
 
                 //明细表单的值转成数组
@@ -410,7 +409,7 @@ public class FormUtil {
 
                 }
 
-            }else{
+            } else {
                 throw new RuntimeException("表单类型错误");
             }
         }
@@ -765,6 +764,13 @@ public class FormUtil {
                         }
                     } else if (StrUtil.equalsAny(contentConfig, "dictType1", "dictType2")) {
                         ReflectUtil.setFieldValue(formItemVO.getProps(), "dictType", value);
+                    } else if (StrUtil.equalsAny(contentConfig, "clearData")) {
+                        //清空数据
+
+                        Object blankValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getBlankValue(formItemVO);
+
+                        ReflectUtil.setFieldValue(formItemVO.getProps(), "value", blankValue);
+
                     } else {
                         if (from) {
                             //固定值

@@ -70,7 +70,16 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
 
         return true;
     }
-
+    /**
+     * 获取表单空值
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Object getBlankValue(FormItemVO formItemVO) {
+        return new ArrayList<>();
+    }
     /**
      * 获取创建表的列
      *

@@ -336,6 +336,18 @@ public interface FormStrategy {
     }
 
     /**
+     * 获取表单空值
+     * @param formItemVO
+     * @return
+     */
+    default Object getBlankValue(FormItemVO formItemVO) {
+
+        return null;
+
+
+    }
+
+    /**
      * 处理表单权限问题
      *
      * @param formItemVO

@@ -1,13 +1,13 @@
 package cc.flyflow.biz.form.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.AreaFormValue;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -96,6 +96,17 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
                 StrUtil.format("{}_name", formItemVO.getId()),
                 StrUtil.format("{}", formItemVO.getId())
         );
+    }
+
+    /**
+     * 获取表单空值
+     *
+     * @param formItemVO
+     * @return
+     */
+    @Override
+    public Object getBlankValue(FormItemVO formItemVO) {
+        return  new AreaFormValue();
     }
 
     /**
