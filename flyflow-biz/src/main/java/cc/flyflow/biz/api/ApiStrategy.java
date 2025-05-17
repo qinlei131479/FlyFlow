@@ -1,11 +1,13 @@
 package cc.flyflow.biz.api;
 
+import cc.flyflow.biz.constants.MenuTypeEnum;
 import cc.flyflow.biz.convert.DeptConvert;
 import cc.flyflow.biz.convert.UserConvert;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.mapper.DeptMapper;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.service.ICombinationGroupService;
+import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
@@ -130,6 +132,18 @@ public interface ApiStrategy {
         IRoleMenuService roleMenuService = SpringUtil.getBean(IRoleMenuService.class);
         Set<String> data = roleMenuService.listRolePerms(CollUtil.newHashSet(roleIdList)).getData();
         return CollUtil.newArrayList(data);
+    }
+
+    /**
+     * 查询所有的权限
+     * @return
+     */
+    default List<String> loadAllPermissionIdList() {
+
+        IMenuTemplateService menuTemplateService = SpringUtil.getBean(IMenuTemplateService.class);
+        List<MenuTemplate> list = menuTemplateService.queryChain().eq(MenuTemplate::getType, MenuTypeEnum.BUTTON.getValue()).list();
+
+        return list.stream().map(MenuTemplate::getPerm).collect(Collectors.toList());
     }
 
     /**

@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author zhj
@@ -39,8 +38,9 @@ public class StpInterfaceImpl implements StpInterface {
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
         if(rolePermissionConfigVO.getAllPermission()){
-            Set<String> data = roleMenuService.listRolePerms(CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE)).getData();
-            return CollUtil.newArrayList(data);
+            List<String> list = ApiStrategyFactory.getStrategy().loadAllPermissionIdList();
+            return  list;
+
         }
         List<String> list = ApiStrategyFactory.getStrategy().loadPermissionIdListByUserId(Convert.toStr(loginId));
 

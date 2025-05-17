@@ -96,6 +96,7 @@ public class FlyFlowConstant {
         public static final String SMART_ADMIN = "SmartAdmin";
         //若依对接
         public static final String RUO_YI = "RuoYi";
+        public static final String JEE_SITE = "JeeSite";
     }
 
     /**

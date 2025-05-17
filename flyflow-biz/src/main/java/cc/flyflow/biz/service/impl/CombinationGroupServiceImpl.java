@@ -98,41 +98,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     public R<List<UserPropertyDto>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList, List<String> postIdList, List<List<String>> labelIdList) {
 
 
-//        MPJLambdaWrapper<User> wrapper = JoinWrappers.lambda(User.class)
-//                .distinct()
-//                .selectAs(User::getId, UserPropertyDto::getUserId)
-//                .selectAs(User::getName, UserPropertyDto::getUserName);
-//        if (CollUtil.isNotEmpty(deptIdList)) {
-//            wrapper
-//                    .selectAs(DeptUser::getDeptId, UserPropertyDto::getDeptId)
-//                    .innerJoin(DeptUser.class, DeptUser::getUserId, User::getId)
-//                    .in(DeptUser::getDeptId, deptIdList);
-//        }
-//        if (CollUtil.isNotEmpty(roleIdList)) {
-//            wrapper
-//                    .selectAs(UserRole::getRoleId, UserPropertyDto::getRoleId)
-//
-//                    .innerJoin(UserRole.class, UserRole::getUserId, User::getId)
-//                    .in(UserRole::getRoleId, roleIdList);
-//        }
-//        if (CollUtil.isNotEmpty(postIdList)) {
-//            wrapper
-//                    .selectAs(UserPost::getPostId, UserPropertyDto::getPostId)
-//
-//                    .innerJoin(UserPost.class, UserPost::getUserId, User::getId)
-//                    .in(UserPost::getPostId, postIdList);
-//        }
-//        if (CollUtil.isNotEmpty(labelIdList)) {
-//            Set<String> collect =
-//                    labelIdList.stream().map(w -> StrUtil.format("{}{}{}",w.get(0),StringPool.PIPE,w.get(1))).collect(Collectors.toSet());
-//            wrapper
-//                    .selectAs(UserLabel::getLabelKey, UserPropertyDto::getLabelId)
-//                    .selectAs(UserLabel::getLabelGroupKey, UserPropertyDto::getLabelGroupId)
-//                    .innerJoin(UserLabel.class, UserLabel::getUserId, User::getId)
-//                    .in(UserLabel::getQueryLabelKey, collect);
-//        }
-//        List<UserPropertyDto> userIdList = userService.selectJoinList(UserPropertyDto.class, wrapper);
-        //TODO 待优化
 
         QueryWrapper queryWrapper = QueryWrapper.create().select(USER.ID.as(UserPropertyDto::getUserId), USER.NAME.as(UserPropertyDto::getUserName))
                 .from(USER.as("u"));
