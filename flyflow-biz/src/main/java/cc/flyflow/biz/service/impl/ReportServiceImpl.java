@@ -20,6 +20,7 @@ import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
@@ -255,24 +256,10 @@ public class ReportServiceImpl implements IReportService {
                     //单选多选
 
 
-                    List<SelectValue> options = new ArrayList();
-                    for (ApproveResultEnum value : ApproveResultEnum.values()) {
-                        SelectValue selectValue = new SelectValue();
-                        selectValue.setKey(String.valueOf(value.getValue()));
-                        selectValue.setValue(value.getLabel());
-                        options.add(selectValue);
-                    }
+                    FormItemVO itemVO = BeanUtil.copyProperties(formItemVO, FormItemVO.class);
 
-
-                    FormItemVO formItemVOTemp = new FormItemVO();
-
-                    formItemVOTemp.setId(formItemVO.getId());
-                    formItemVOTemp.setName(formItemVO.getName());
-                    formItemVOTemp.setType(FormTypeEnum.MULTI_SELECT.getValue());
-                    FormItemVO.Props props = new FormItemVO.Props();
-                    props.setOptions(options);
-                    formItemVOTemp.setProps(props);
-                    conditionList.add(formItemVOTemp);
+                    itemVO.setType(FormTypeEnum.MULTI_SELECT.getValue());
+                    conditionList.add(itemVO);
 
                 }
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getValue()

@@ -8,6 +8,7 @@ import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -281,10 +282,11 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getValue()
                 )) {
                     //多选
-                    List<String> list = JsonUtil.toList(String.class, o);
+                    List<SelectValue> list = JsonUtil.toList(SelectValue.class, o);
 
                     if (CollUtil.isNotEmpty(list)) {
-                        queryWrapper.in(StrUtil.format("{}_key", k), list);
+
+                        queryWrapper.in(StrUtil.format("{}_key", k), list.stream().map(SelectValue::getKey).collect(Collectors.toSet()));
                     }
                 }
                 if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getValue(),
