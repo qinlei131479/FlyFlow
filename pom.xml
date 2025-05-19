@@ -26,7 +26,7 @@
         <poi.version>5.2.4</poi.version>
         <easy-captcha.version>1.6.2</easy-captcha.version>
         <flowable-version>7.0.0</flowable-version>
-        <mybatis-flex.version>1.10.4</mybatis-flex.version>
+        <mybatis-flex.version>1.10.9</mybatis-flex.version>
         <weixin-java-cp.version>4.5.0</weixin-java-cp.version>
 
         <anyline.version>8.7.2-20241107</anyline.version>
@@ -269,7 +269,7 @@
             <dependency>
                 <groupId>cn.dev33</groupId>
                 <artifactId>sa-token-spring-boot3-starter</artifactId>
-                <version>1.39.0</version>
+                <version>1.43.0</version>
             </dependency>
             <dependency>
                 <groupId>com.github.whvcse</groupId>
@@ -291,7 +291,7 @@
             <dependency>
                 <groupId>cn.dev33</groupId>
                 <artifactId>sa-token-redis-jackson</artifactId>
-                <version>1.39.0</version>
+                <version>1.43.0</version>
             </dependency>
 
             <dependency>

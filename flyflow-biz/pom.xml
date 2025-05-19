@@ -22,6 +22,7 @@
 
 
     <dependencies>
+
 <!--        对接钉钉-->
         <dependency>
             <groupId>com.aliyun</groupId>
@@ -97,20 +98,20 @@
 <!--        </dependency>-->
 
         <!--        飞书对接-->
-<!--        <dependency>-->
-<!--            <groupId>cc.flyflow</groupId>-->
-<!--            <artifactId>flyflow-feishu</artifactId>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>cc.flyflow</groupId>
+            <artifactId>flyflow-feishu</artifactId>
+        </dependency>
 <!--        企微对接-->
-<!--        <dependency>-->
-<!--            <groupId>cc.flyflow</groupId>-->
-<!--            <artifactId>flyflow-wxcp</artifactId>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>cc.flyflow</groupId>
+            <artifactId>flyflow-wxcp</artifactId>
+        </dependency>
 <!--        钉钉对接-->
-<!--                <dependency>-->
-<!--                    <groupId>cc.flyflow</groupId>-->
-<!--                    <artifactId>flyflow-dd</artifactId>-->
-<!--                </dependency>-->
+                <dependency>
+                    <groupId>cc.flyflow</groupId>
+                    <artifactId>flyflow-dd</artifactId>
+                </dependency>
 
 <!--为了支持jdk17 如果使用jdk17 请引入-->
         <dependency>
