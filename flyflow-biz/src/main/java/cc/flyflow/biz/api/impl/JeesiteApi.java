@@ -506,6 +506,19 @@ public class JeesiteApi implements ApiStrategy, InitializingBean {
         return true;
     }
 
+    /**
+     * 登录拦截器结束后的处理
+     *
+     * @param request
+     * @param response
+     * @param handler
+     * @param e
+     */
+    @Override
+    public void handleLoginInterceptorAfterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception e) {
+         StpUtil.logout();
+    }
+
     @Override
     public void afterPropertiesSet() throws Exception {
         afterPropertiesSet(FlyFlowConstant.AppPlatformClass.JEE_SITE);

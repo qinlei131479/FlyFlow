@@ -29,6 +29,11 @@ public class LoginInterceptor implements WebMvcConfigurer {
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
                         return ApiStrategyFactory.getStrategy().handleLoginInterceptor(request, response, handler);
                     }
+
+                    @Override
+                    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+                        ApiStrategyFactory.getStrategy().handleLoginInterceptorAfterCompletion(request, response, handler, ex);
+                    }
                 }).addPathPatterns("/**")
                 .excludePathPatterns(
                         "/login/*",

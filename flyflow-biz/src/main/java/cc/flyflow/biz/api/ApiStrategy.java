@@ -872,6 +872,17 @@ public interface ApiStrategy {
         return true;
     }
 
+    /**
+     * 登录拦截器结束后的处理
+     * @param request
+     * @param response
+     * @param handler
+     * @param e
+     */
+    default void handleLoginInterceptorAfterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception e) {
+    }
+
+
     default void loginError(HttpServletResponse response, String msg) {
         try {
             StaticLog.info("登录失败，错误原因：{}", msg);
