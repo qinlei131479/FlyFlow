@@ -5,8 +5,8 @@ import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
+import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.AreaUtil;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -695,10 +695,10 @@ public class ExpressionHandler {
 
 
         if (StrUtil.equals(symbol, FlyFlowConstant.ConditionSymbol.CONTAIN)) {
-            //包含
+            //包含同级及子级
             Set<String> queryDeptIdSet = new HashSet<>();
 
-            List<String> queryChildrenDeptIdList = nodeUserDtoList.stream().map(w -> w.getId()).collect(Collectors.toList());
+            List<String> queryChildrenDeptIdList = nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
             Map<String, List<DeptDto>> childrenDeptMap = BizHttpUtil.batchQueryChildDeptList(queryChildrenDeptIdList, tenantId).getData();
             for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
                 Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
@@ -824,21 +824,19 @@ public class ExpressionHandler {
 
         if (StrUtil.equals(FlyFlowConstant.ConditionSymbol.RANGE_DEPT, userKey)) {
             //参数
-
-            Map<String, Object> map = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
-
-            UserDto userDto = BeanUtil.toBean(map, UserDto.class, CopyOptions.create());
-
-            List<String> deptIdList = userDto.getDeptIdList();
-
             List<NodeUser> nodeUserList = new ArrayList<>();
-            for (String s : deptIdList) {
+
+            String mainDeptId = MapUtil.getStr(execution, START_USER_MAIN_DEPTID_KEY);
+            if(StrUtil.isBlank(mainDeptId)){
+                throw new BusinessException("未获取到发起人的部门id");
+            }
+            {
                 NodeUser n = new NodeUser();
-                n.setId(s);
+                //获取流程中的发起人的部门id
+                n.setId(mainDeptId);
                 n.setType(NodeUserTypeEnum.DEPT.getValue());
                 nodeUserList.add(n);
             }
-
 
             return deptCompare(JsonUtil.toJSONString(o), symbol, nodeUserList, tenantId);
 
