@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
 import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.AreaUtil;
@@ -826,17 +827,38 @@ public class ExpressionHandler {
             //参数
             List<NodeUser> nodeUserList = new ArrayList<>();
 
-            String mainDeptId = MapUtil.getStr(execution, START_USER_MAIN_DEPTID_KEY);
-            if(StrUtil.isBlank(mainDeptId)){
-                throw new BusinessException("未获取到发起人的部门id");
+            if (STARTER_USER.equals(key)) {
+                //发起人
+                String mainDeptId = MapUtil.getStr(execution, START_USER_MAIN_DEPTID_KEY);
+                if (StrUtil.isBlank(mainDeptId)) {
+                    throw new BusinessException("未获取到发起人的部门id");
+                }
+                {
+                    NodeUser n = new NodeUser();
+                    //获取流程中的发起人的部门id
+                    n.setId(mainDeptId);
+                    n.setType(NodeUserTypeEnum.DEPT.getValue());
+                    nodeUserList.add(n);
+                }
+
+            } else {
+
+                Map<String, Object> map = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
+
+                UserDto userDto = BeanUtil.toBean(map, UserDto.class, CopyOptions.create());
+
+                List<String> deptIdList = userDto.getDeptIdList();
+
+                for (String s : deptIdList) {
+                    NodeUser n = new NodeUser();
+                    n.setId(s);
+                    n.setType(NodeUserTypeEnum.DEPT.getValue());
+                    nodeUserList.add(n);
+                }
+
+
             }
-            {
-                NodeUser n = new NodeUser();
-                //获取流程中的发起人的部门id
-                n.setId(mainDeptId);
-                n.setType(NodeUserTypeEnum.DEPT.getValue());
-                nodeUserList.add(n);
-            }
+
 
             return deptCompare(JsonUtil.toJSONString(o), symbol, nodeUserList, tenantId);
 
@@ -1050,9 +1072,9 @@ public class ExpressionHandler {
         log.info("调用活动 变量key:{} value:{} 子级映射关系:{}", key, variable, StrUtil.isBlankIfStr(param1) ? null :
                 Base64.decodeStr(param1));
 
-        if(StrUtil.equals(key,APPROVE_RESULT)){
+        if (StrUtil.equals(key, APPROVE_RESULT)) {
             Integer finalResult = execution.getVariable(StrUtil.format("{}_{}",
-                            FlowableUtils.getFlowId(execution.getProcessDefinitionId(),execution.getTenantId()),
+                            FlowableUtils.getFlowId(execution.getProcessDefinitionId(), execution.getTenantId()),
                             key),
                     Integer.class);
             if (finalResult == null) {

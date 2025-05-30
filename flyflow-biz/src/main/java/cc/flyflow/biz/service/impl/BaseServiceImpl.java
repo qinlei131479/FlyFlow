@@ -401,7 +401,6 @@ public class BaseServiceImpl implements IBaseService {
                 Set<String> currentMatchBranchExecutionIdList = new LinkedHashSet<>();
                 NodeFormatUtil.markIsCurrentBranchOfBeforeByTaskNodeExecutionId(processNodeShowDtos, parentExecutionId,
                         currentMatchBranchExecutionIdList);
-                log.info("currentMatchBranchExecutionIdList={}", currentMatchBranchExecutionIdList);
                 NodeFormatUtil.markIsCurrentBranchOfAfterByTaskNodeExecutionId(processNodeShowDtos, flowId, paramMap,
                         TenantUtil.get(), currentMatchBranchExecutionIdList);
             } else {
