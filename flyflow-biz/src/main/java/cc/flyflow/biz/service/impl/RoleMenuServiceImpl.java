@@ -132,8 +132,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
             QueryWrapper queryWrapper = QueryWrapper.create().select(MENU_TEMPLATE.PERM).from(MENU_TEMPLATE.as("mtp"))
                     .leftJoin(ROLE_MENU.as("rm")).on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
                     .where(MENU_TEMPLATE.TYPE.eq(MenuTypeEnum.BUTTON.getValue())).isNotNull(MenuTemplate::getPerm).in(RoleMenu::getRoleId,
-                            roleKeySet).in(RoleMenu::getTenantId,
-                            TenantUtil.get());
+                            roleKeySet).eq(RoleMenu::getTenantId,TenantUtil.get());
             return this.listAs(queryWrapper, String.class);
         });
 
