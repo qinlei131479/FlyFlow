@@ -141,7 +141,10 @@ public interface ApiStrategy {
     default List<String> loadAllPermissionIdList() {
 
         IMenuTemplateService menuTemplateService = SpringUtil.getBean(IMenuTemplateService.class);
-        List<MenuTemplate> list = menuTemplateService.queryChain().eq(MenuTemplate::getType, MenuTypeEnum.BUTTON.getValue()).list();
+        List<MenuTemplate> list = TenantManager.withoutTenantCondition(() -> {
+            return  menuTemplateService.queryChain().eq(MenuTemplate::getType, MenuTypeEnum.BUTTON.getValue()).list();
+        });
+//        List<MenuTemplate> list = menuTemplateService.queryChain().eq(MenuTemplate::getType, MenuTypeEnum.BUTTON.getValue()).list();
 
         return list.stream().map(MenuTemplate::getPerm).collect(Collectors.toList());
     }

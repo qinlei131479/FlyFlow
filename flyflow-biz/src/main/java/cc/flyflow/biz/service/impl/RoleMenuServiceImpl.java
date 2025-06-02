@@ -129,7 +129,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
     @Override
     public R<Set<String>> listRolePerms(Set<String> roleKeySet) {
         List<String> list = TenantManager.withoutTenantCondition(() -> {
-            QueryWrapper queryWrapper = QueryWrapper.create().select(MENU_TEMPLATE.PERM).from(MENU_TEMPLATE.as("m"))
+            QueryWrapper queryWrapper = QueryWrapper.create().select(MENU_TEMPLATE.PERM).from(MENU_TEMPLATE.as("mtp"))
                     .leftJoin(ROLE_MENU.as("rm")).on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
                     .where(MENU_TEMPLATE.TYPE.eq(MenuTypeEnum.BUTTON.getValue())).isNotNull(MenuTemplate::getPerm).in(RoleMenu::getRoleId,
                             roleKeySet).in(RoleMenu::getTenantId,
