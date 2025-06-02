@@ -37,8 +37,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.Organization.ROOT_ROLE;
-
 /**
  * @author zhj
  * @version 1.0
@@ -151,13 +149,13 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                 userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
         );
         //判断是否有角色 没有角色添加ROOT
-        long count = localUserRoleService.queryChain().eq(UserRole::getUserId, userIdByPhone).count();
-        if (count <= 0) {
-            UserRole userRole = new UserRole();
-            userRole.setUserId(userIdByPhone);
-            userRole.setRoleId(ROOT_ROLE);
-            localUserRoleService.save(userRole);
-        }
+//        long count = localUserRoleService.queryChain().eq(UserRole::getUserId, userIdByPhone).count();
+//        if (count <= 0) {
+//            UserRole userRole = new UserRole();
+//            userRole.setUserId(userIdByPhone);
+//            userRole.setRoleId(ROOT_ROLE);
+//            localUserRoleService.save(userRole);
+//        }
 
 
         return R.success();
@@ -194,13 +192,13 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                 );
 
                 //判断是否有角色 没有角色添加ROOT
-                long count = localUserRoleService.queryChain().eq(UserRole::getUserId, id).count();
-                if (count <= 0) {
-                    UserRole userRole = new UserRole();
-                    userRole.setUserId(id);
-                    userRole.setRoleId(ROOT_ROLE);
-                    localUserRoleService.save(userRole);
-                }
+//                long count = localUserRoleService.queryChain().eq(UserRole::getUserId, id).count();
+//                if (count <= 0) {
+//                    UserRole userRole = new UserRole();
+//                    userRole.setUserId(id);
+//                    userRole.setRoleId(ROOT_ROLE);
+//                    localUserRoleService.save(userRole);
+//                }
 
             }
         }
@@ -542,13 +540,13 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), userDto.getAvatarUrl());
 
             //判断是否有角色 没有角色添加ROOT
-            long count = localUserRoleService.queryChain().eq(UserRole::getUserId, userId).count();
-            if (count <= 0) {
-                UserRole userRole = new UserRole();
-                userRole.setUserId(userId);
-                userRole.setRoleId(ROOT_ROLE);
-                localUserRoleService.save(userRole);
-            }
+//            long count = localUserRoleService.queryChain().eq(UserRole::getUserId, userId).count();
+//            if (count <= 0) {
+//                UserRole userRole = new UserRole();
+//                userRole.setUserId(userId);
+//                userRole.setRoleId(ROOT_ROLE);
+//                localUserRoleService.save(userRole);
+//            }
 
 
         } else {
