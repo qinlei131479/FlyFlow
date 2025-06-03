@@ -1,19 +1,3 @@
-/*
- Navicat Premium Data Transfer
-
- Source Server         : 远程连接家里mysql
- Source Server Type    : MySQL
- Source Server Version : 80040
- Source Host           : 47.113.201.46:44860
- Source Schema         : mydb2
-
- Target Server Type    : MySQL
- Target Server Version : 80040
- File Encoding         : 65001
-
- Date: 03/06/2025 10:50:29
-*/
-
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
