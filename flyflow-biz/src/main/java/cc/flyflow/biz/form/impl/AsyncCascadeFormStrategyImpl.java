@@ -143,7 +143,8 @@ public class AsyncCascadeFormStrategyImpl implements InitializingBean, FormStrat
     public R checkValue(Object value, FormItemVO formItemVO) {
         try {
             CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
-            if(StrUtil.hasBlank(areaFormValue.getKey(),areaFormValue.getLabel())){
+            if (StrUtil.hasBlank(areaFormValue.getKey(), areaFormValue.getLabel()) && !StrUtil.isAllBlank(areaFormValue.getKey(),
+                    areaFormValue.getLabel())) {
                 return R.fail("字段内容格式错误");
             }
             return R.success();
