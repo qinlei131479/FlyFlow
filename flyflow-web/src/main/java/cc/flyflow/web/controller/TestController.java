@@ -1,10 +1,13 @@
 package cc.flyflow.web.controller;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.service.ISignatureRecordService;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.SelectValue;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUnit;
@@ -321,6 +324,61 @@ public class TestController {
 
 
         return R.success(list);
+
+    }
+
+    /**
+     * 查询项目列表
+     * @return
+     */
+    @PostMapping("getProjectList")
+    public R getProjectList(){
+
+
+        List list =new ArrayList();
+
+        for(int k=0;k<10;k++){
+            Dict set = Dict.create().set("key1", k).set("value1", "项目"+k);
+            list.add(set);
+        }
+
+
+
+        return R.success(list);
+
+    }
+
+    /**
+     * 根据项目变化 触发智能联动  来查询数据
+     * @param dict
+     * @return
+     */
+    @PostMapping("manager")
+    public Object manager(@RequestBody Dict dict){
+
+        //从参数里取出来项目信息
+        String projectStr = dict.getStr("project");
+        List<SelectValue> selectValueList = JsonUtil.parseArray(projectStr, SelectValue.class);
+        String projectId = selectValueList.get(0).getKey();
+
+        //或许可以根据这个项目id 查询出项目下的人员信息
+
+        //模拟用户id集合
+        ArrayList<String> userIdList = CollUtil.newArrayList("225179801864347648", "225179803164581888", "225179803680481280", "225180620428836864", "225180621703905280");
+
+        //先选择一个项目经理 随机选一个当项目经理
+        int projectManagerUserIdIndex = RandomUtil.randomInt(0, 5);
+
+        UserDto projectManageUserDto = ApiStrategyFactory.getStrategy().getUser(userIdList.get(projectManagerUserIdIndex), null);
+        NodeUser projectManagerNodeUser = NodeUser.builder().id(projectManageUserDto.getId()).name(projectManageUserDto.getName()).avatar(projectManageUserDto.getAvatarUrl()).type(NodeUserTypeEnum.USER.getValue()).build();
+
+        //选择一个产品经理 随机选一个当产品经理
+        int productManagerUserIdIndex = RandomUtil.randomInt(0, 5);
+
+        UserDto productManageUserDto = ApiStrategyFactory.getStrategy().getUser(userIdList.get(productManagerUserIdIndex), null);
+        NodeUser productManagerNodeUser = NodeUser.builder().id(productManageUserDto.getId()).name(productManageUserDto.getName()).avatar(productManageUserDto.getAvatarUrl()).type(NodeUserTypeEnum.USER.getValue()).build();
+
+       return  Dict.create().set("m1",CollUtil.newArrayList(projectManagerNodeUser)).set("m2",CollUtil.newArrayList(productManagerNodeUser));
 
     }
 
