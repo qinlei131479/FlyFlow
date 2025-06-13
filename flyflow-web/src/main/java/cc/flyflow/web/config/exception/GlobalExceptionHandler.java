@@ -3,7 +3,7 @@ package cc.flyflow.web.config.exception;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.exception.LoginExpiredException;
-import cc.flyflow.common.exception.ResultCode;
+import cc.flyflow.common.constants.ResultCode;
 import cc.flyflow.common.exception.WebVersionLowException;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;

@@ -1,6 +1,5 @@
-package cc.flyflow.common.exception;
+package cc.flyflow.common.constants;
 
-import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.utils.JsonUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

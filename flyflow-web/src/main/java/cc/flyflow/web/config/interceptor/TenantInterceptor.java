@@ -5,7 +5,7 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.TenantDto;
-import cc.flyflow.common.exception.ResultCode;
+import cc.flyflow.common.constants.ResultCode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;

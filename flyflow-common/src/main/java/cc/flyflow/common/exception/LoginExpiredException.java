@@ -1,5 +1,6 @@
 package cc.flyflow.common.exception;
 
+import cc.flyflow.common.constants.ResultCode;
 import lombok.Getter;
 
 /**

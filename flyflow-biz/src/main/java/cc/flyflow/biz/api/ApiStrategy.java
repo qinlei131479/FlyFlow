@@ -21,7 +21,7 @@ import cc.flyflow.common.constants.StringPool;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
-import cc.flyflow.common.exception.ResultCode;
+import cc.flyflow.common.constants.ResultCode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;

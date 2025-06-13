@@ -1,7 +1,7 @@
 package cc.flyflow.web.config.interceptor;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.exception.ResultCode;
+import cc.flyflow.common.constants.ResultCode;
 import cc.flyflow.common.exception.WebVersionLowException;
 import cn.hutool.cache.CacheUtil;
 import cn.hutool.cache.impl.TimedCache;
