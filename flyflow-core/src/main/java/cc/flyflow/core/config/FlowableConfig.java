@@ -2,6 +2,7 @@ package cc.flyflow.core.config;
 
 import cc.flyflow.core.flowable.ChinaWorkDayCycleBusinessCalendar;
 import cc.flyflow.core.flowable.ChinaWorkDayDurationBusinessCalendar;
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.flowable.common.engine.impl.calendar.CycleBusinessCalendar;
 import org.flowable.common.engine.impl.calendar.DueDateBusinessCalendar;
 import org.flowable.common.engine.impl.calendar.DurationBusinessCalendar;
@@ -10,6 +11,9 @@ import org.flowable.common.engine.impl.util.DefaultClockImpl;
 import org.flowable.spring.SpringProcessEngineConfiguration;
 import org.flowable.spring.boot.EngineConfigurationConfigurer;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.PlatformTransactionManager;
+
+import javax.annotation.Resource;
 
 /**
  * @author zhj
@@ -19,6 +23,12 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class FlowableConfig implements EngineConfigurationConfigurer<SpringProcessEngineConfiguration> {
+
+    @Resource
+    private PlatformTransactionManager platformTransactionManager;
+    @Resource
+    private SqlSessionFactory sqlSessionFactory;
+
     @Override
     public void configure(SpringProcessEngineConfiguration springProcessEngineConfiguration) {
         //全局任务锁  防止集群模式下 同时执行任务
@@ -40,5 +50,9 @@ public class FlowableConfig implements EngineConfigurationConfigurer<SpringProce
                 new ChinaWorkDayCycleBusinessCalendar(springProcessEngineConfiguration.getClock()));
 
         springProcessEngineConfiguration.setBusinessCalendarManager(mapBusinessCalendarManager);
+
+        //事务管理器--添加之后 就统一管理  biz抛出异常会回滚flowable的事务
+        springProcessEngineConfiguration.setTransactionManager(platformTransactionManager);
+        springProcessEngineConfiguration.setDataSource(sqlSessionFactory.getConfiguration().getEnvironment().getDataSource());
     }
 }
