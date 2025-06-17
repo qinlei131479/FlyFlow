@@ -243,6 +243,9 @@ public class FlowServiceImpl implements IFlowService {
         if (StrUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
             taskQuery = taskQuery.processDefinitionNameLike(StrUtil.format("%{}%",taskQueryParamDto.getFlowName()));
         }
+        if (StrUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
+            taskQuery = taskQuery.taskDefinitionKey(taskQueryParamDto.getNodeId());
+        }
         if (CollUtil.isNotEmpty(taskQueryParamDto.getStartTime())) {
             taskQuery = taskQuery
                     .taskCreatedAfter(DateUtil.parseDateTime(taskQueryParamDto.getStartTime().get(0)))

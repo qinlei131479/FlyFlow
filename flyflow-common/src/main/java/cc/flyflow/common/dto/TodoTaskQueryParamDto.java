@@ -31,6 +31,9 @@ public class TodoTaskQueryParamDto extends PageQueryDto{
      */
     @Schema(description = "任务执行人")
     private String assign;
-
+    /**
+     * 节点id
+     */
+    private String nodeId;
 
 }
