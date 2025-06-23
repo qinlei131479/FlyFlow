@@ -12,4 +12,5 @@ import lombok.Data;
 @JsonTypeName("5")
 @Data
 public class ParallelGatewayNode extends GatewayNode {
+    private static final long serialVersionUID = 1L;
 }

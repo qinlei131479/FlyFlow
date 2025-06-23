@@ -37,10 +37,11 @@ public class StarterDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssign
      * @param paramMap
      * @param flowId
      * @param tenantId
+     * @param processTenantId
      */
     @Override
     public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap, String flowId, String tenantId) {
+                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
 
         SuperUserNode superUserNode= (SuperUserNode) node;
         //返回的数据

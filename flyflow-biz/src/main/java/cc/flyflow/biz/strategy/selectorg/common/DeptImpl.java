@@ -57,7 +57,7 @@ public class DeptImpl implements OrgStrategy, InitializingBean {
                 new ArrayList<>(), new ArrayList<>());
 
 
-        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadAllDept(deptId);
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadAllDept(deptId, null);
 
         //查询所有部门及员工
         {
@@ -76,7 +76,7 @@ public class DeptImpl implements OrgStrategy, InitializingBean {
 
 
         if (StrUtil.isNotBlank(deptId)) {
-            List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+            List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
             orgSelectShowVo.setTitleDepartments(CollUtil.reverse(deptDtos));
 
         }

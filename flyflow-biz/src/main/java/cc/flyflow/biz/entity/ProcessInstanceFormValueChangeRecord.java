@@ -86,7 +86,11 @@ public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
     @Schema(description = "新值")
     @com.mybatisflex.annotation.Column("new_value_col")
     private String newValue;
-
+    /**
+     * 所属流程租户id
+     */
+    @com.mybatisflex.annotation.Column("process_tenant_id")
+    private String processTenantId;
 
 
 }

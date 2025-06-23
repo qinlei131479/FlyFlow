@@ -1,5 +1,6 @@
 package cc.flyflow.biz.local.service;
 
+import cc.flyflow.biz.dto.response.tenant.OtherTenantDto;
 import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
@@ -48,5 +49,11 @@ public interface ILocalTenantService extends IService<Tenant> {
      * @return 菜单ID集合(包括按钮权限ID)
      */
     R<List<String>> getTenantMenuIds(String tenantId);
+
+    /**
+     * 选择其他租户 不包括自己
+     * @return
+     */
+    R<List<OtherTenantDto>> queryOtherTenantList();
 
 }

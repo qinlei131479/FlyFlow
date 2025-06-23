@@ -9,6 +9,7 @@ import cc.flyflow.common.dto.third.UserFieldDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.dto.third.auth.AutoLoginDto;
 import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.common.utils.TenantUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.SneakyThrows;
@@ -424,7 +425,7 @@ public class RemoteController {
     @Operation(summary = "获取节点数据", description = "获取节点数据")
     @GetMapping("getNodeData")
     public R<String> getNodeData(String flowId, String nodeId) {
-        return remoteService.getParamValue(flowId, nodeId);
+        return remoteService.getParamValue(flowId, nodeId, TenantUtil.get());
     }
 
 

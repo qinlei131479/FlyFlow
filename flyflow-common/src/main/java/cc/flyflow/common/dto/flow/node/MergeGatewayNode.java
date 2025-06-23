@@ -13,4 +13,5 @@ import lombok.Data;
 @JsonTypeName("-2")
 @Data
 public class MergeGatewayNode extends Node {
+    private static final long serialVersionUID = 1L;
 }

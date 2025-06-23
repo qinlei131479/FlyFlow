@@ -24,7 +24,7 @@ import java.io.Serializable;
 @Accessors(chain = true)
 @Table(value = "process_sub_process",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class ProcessSubProcess extends BaseEntity implements Serializable {
-
+    private static final long serialVersionUID = 1L;
 
 
     /**

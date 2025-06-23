@@ -19,6 +19,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class NodeUser implements Serializable {
 
+    private static final long serialVersionUID = 1L;
     /**
      * 用户id
      */
@@ -55,6 +56,11 @@ public class NodeUser implements Serializable {
 
     @Schema(description = "是否包含下级部门")
     private Boolean containChildrenDept = false;
+
+    /**
+     * 租户id
+     */
+    private String tenantId;
 
 
 }

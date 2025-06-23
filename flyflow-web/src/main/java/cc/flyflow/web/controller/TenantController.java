@@ -1,5 +1,6 @@
 package cc.flyflow.web.controller;
 
+import cc.flyflow.biz.dto.response.tenant.OtherTenantDto;
 import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.service.ITenantBizService;
 import cc.flyflow.common.dto.PageQueryDto;
@@ -41,7 +42,6 @@ public class TenantController {
     }
 
 
-
     /**
      * 创建租户
      *
@@ -52,6 +52,7 @@ public class TenantController {
     public R save(@RequestBody TenantDto tenantDto) {
         return tenantService.save(tenantDto);
     }
+
     /**
      * 修改租户
      *
@@ -63,13 +64,25 @@ public class TenantController {
     public R edit(@RequestBody TenantDto tenantDto) {
         return tenantService.edit(tenantDto);
     }
+
     /**
      * 获取租户的菜单ID集合
      *
      * @return 菜单ID集合(包括按钮权限ID)
      */
     @GetMapping("getTenantMenuIds")
-    public R<List<String>> getTenantMenuIds(String tenantId){
+    public R<List<String>> getTenantMenuIds(String tenantId) {
         return tenantService.getTenantMenuIds(tenantId);
     }
+
+    /**
+     * 选择其他租户 不包括自己
+     *
+     * @return
+     */
+    @GetMapping("queryOtherTenantList")
+    public R<List<OtherTenantDto>> queryOtherTenantList() {
+        return tenantService.queryOtherTenantList();
+    }
+
 }

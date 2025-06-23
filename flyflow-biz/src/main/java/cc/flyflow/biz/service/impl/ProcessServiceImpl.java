@@ -27,6 +27,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
@@ -167,6 +168,14 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     @Override
     public Process getByFlowId(String flowId) {
         return this.getOne(QueryWrapper.create().eq(Process::getFlowId, flowId));
+    }
+
+    @Override
+    public Process getByFlowId(String flowId, String tenantId) {
+       return  TenantManager.withoutTenantCondition(() -> {
+            return this.getOne(QueryWrapper.create().eq(Process::getFlowId, flowId).eq(Process::getTenantId,tenantId,StrUtil.isNotBlank(tenantId)));
+
+        });
     }
 
     /**

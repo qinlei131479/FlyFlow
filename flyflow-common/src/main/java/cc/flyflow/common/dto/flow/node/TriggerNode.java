@@ -17,6 +17,7 @@ import lombok.Data;
 @JsonTypeName("6")
 @Data
 public class TriggerNode extends Node {
+    private static final long serialVersionUID = 1L;
     /**
      * 触发器或者异步触发器 http配置
      */

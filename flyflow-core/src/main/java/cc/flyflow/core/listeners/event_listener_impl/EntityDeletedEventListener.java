@@ -13,6 +13,7 @@ import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -137,6 +138,9 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             String assignee = task.getAssignee();
 
             String tenantId = task.getTenantId();
+            Map<String, Object> variables = taskService.getVariables(task.getId());
+
+            String processTenantId = MapUtil.getStr(variables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID,tenantId);
 
             //nodeid
             String nodeId = task.getTaskDefinitionKey();
@@ -146,7 +150,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, null);
             ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
             processInstanceAssignUserRecordParamDto.setFlowId(flowId);
             processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -158,7 +162,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
             processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
             processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
-                    processInstanceId, tenantId));
+                    processInstanceId, processTenantId));
             String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
             //RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
             processInstanceAssignUserRecordParamDto.setTaskType(taskType);
@@ -166,6 +170,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
             processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
             processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
+            processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
 
             BizHttpUtil.taskEndEvent(processInstanceAssignUserRecordParamDto, tenantId);
 

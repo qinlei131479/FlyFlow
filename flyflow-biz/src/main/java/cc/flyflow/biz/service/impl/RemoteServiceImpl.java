@@ -35,6 +35,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -274,7 +275,7 @@ public class RemoteServiceImpl implements IRemoteService {
         //查询出当前流程实例中有过抄送的用户
         List<ProcessInstanceUserCopy> existUserCopyList = processInstanceUserCopyService
 
-                .list(QueryWrapper.create() .in(ProcessInstanceUserCopy::getUserId, copyDto.getUserIdList())
+                .list(QueryWrapper.create().in(ProcessInstanceUserCopy::getUserId, copyDto.getUserIdList())
                         .eq(ProcessInstanceUserCopy::getProcessInstanceId, copyDto.getProcessInstanceId()));
         List<String> existUserIdList =
                 existUserCopyList.stream().map(ProcessInstanceUserCopy::getUserId).collect(Collectors.toList());
@@ -355,7 +356,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
 //        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
 //        List<DeptDto> parentDeptList = DeptUtil.selectParentByDept(childId, allDept);
-        List<DeptDto> parentDeptList = ApiStrategyFactory.getStrategy().loadParentDept(childId);
+        List<DeptDto> parentDeptList = ApiStrategyFactory.getStrategy().loadParentDept(childId, null);
 
 
         List<String> parentDeptIdList = parentDeptList.stream().map(DeptDto::getId).collect(Collectors.toList());
@@ -399,7 +400,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId) {
         List<ProcessInstanceRecord> list = processInstanceRecordService
 
-                .list(QueryWrapper.create()    .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                .list(QueryWrapper.create().eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                         .eq(ProcessInstanceRecord::getParentProcessNodeExecutionId, executionId));
         List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
         return R.success(collect);
@@ -428,7 +429,7 @@ public class RemoteServiceImpl implements IRemoteService {
 
 //        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
 //        List<DeptDto> deptList = DeptUtil.selectParentByDept(deptId, allDept);
-        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
         return R.success(deptList);
     }
@@ -445,7 +446,7 @@ public class RemoteServiceImpl implements IRemoteService {
 //        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
 //        List<DeptDto> deptList1 = DeptUtil.selectParentByDept(deptId, allDept);
 
-        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
 
         if (deptList.size() >= level) {
@@ -533,7 +534,7 @@ public class RemoteServiceImpl implements IRemoteService {
 //        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
 //        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
-        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
 
         int index = 1;
@@ -564,7 +565,7 @@ public class RemoteServiceImpl implements IRemoteService {
 //        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
 
-        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
         if (deptDtoList.size() < level) {
             return R.success(new ArrayList<>());
@@ -588,7 +589,7 @@ public class RemoteServiceImpl implements IRemoteService {
 //        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
 //        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
-        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
         //判断是否在上级部门列表里
         boolean anyMatch = deptDtoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), targetDeptId));
@@ -623,7 +624,7 @@ public class RemoteServiceImpl implements IRemoteService {
 //
 //        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
-        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId);
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
 
         if (deptDtoList.size() >= level) {
@@ -876,11 +877,7 @@ public class RemoteServiceImpl implements IRemoteService {
                 .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
         );
         if (processInstanceNodeRecord != null) {
-
-
-            {
-
-
+            TenantManager.withoutTenantCondition(() -> {
                 //修改任务执行人员的状态
                 processNodeRecordAssignUserService.updateChain()
                         .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue())
@@ -888,13 +885,10 @@ public class RemoteServiceImpl implements IRemoteService {
                         .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                         .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
-                        .eq(ProcessInstanceAssignUserRecord::getTenantId, recordParamDto.getTenantId())
+                        .eq(ProcessInstanceAssignUserRecord::getProcessTenantId, recordParamDto.getTenantId())
                         .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, processInstanceNodeRecord.getExecutionId())
                         .update();
-
-            }
-
-
+            });
         }
         return processNodeRecordService.endNodeEvent(recordParamDto);
     }
@@ -907,13 +901,14 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Transactional
     @Override
-    public R cancelNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
+    public R
+    cancelNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
 
 
         //处理任务
         List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = processNodeRecordService
 
-                .list(QueryWrapper.create() .eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
+                .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
                         .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
                         .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
                         .eq(ProcessInstanceNodeRecord::getTenantId, recordParamDto.getTenantId())
@@ -924,15 +919,20 @@ public class RemoteServiceImpl implements IRemoteService {
         if (CollUtil.isNotEmpty(processInstanceNodeRecordList)) {
             Set<String> executionIdSet = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toSet());
             //相关的用户任务置为已撤销
-            processNodeRecordAssignUserService.updateChain()
-                    .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue())
-                    .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())
-                    .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
-                    .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
-                    .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
-                    .eq(ProcessInstanceAssignUserRecord::getTenantId, recordParamDto.getTenantId())
-                    .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdSet)
-                    .update();
+
+            TenantManager.withoutTenantCondition(() -> {
+                processNodeRecordAssignUserService.updateChain()
+                        .set(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue())
+                        .set(ProcessInstanceAssignUserRecord::getTaskType, TaskTypeEnum.CANCEL.getValue())
+                        .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, recordParamDto.getProcessInstanceId())
+                        .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
+                        .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
+                        .eq(ProcessInstanceAssignUserRecord::getProcessTenantId, recordParamDto.getTenantId())
+                        .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdSet)
+                        .update();
+                        ;
+            });
+
 
         }
 
@@ -1033,7 +1033,7 @@ public class RemoteServiceImpl implements IRemoteService {
         Process process = processService.getByFlowId(flowId);
         FlowSettingDto flowSettingDto = process.getSettings();
 
-        if (flowSettingDto==null) {
+        if (flowSettingDto == null) {
             return R.fail("该流程没有设置");
         }
         return R.success(flowSettingDto);
@@ -1067,24 +1067,25 @@ public class RemoteServiceImpl implements IRemoteService {
      * 根据条件组key查询 所有内容
      *
      * @param paramGroupKey
+     * @param tenantId
      * @return
      */
     @Override
-    public R<List<ParamDataDto>> queryParamListByGroupKey(String paramGroupKey) {
-        return processNodeDataService.queryByGroupKey(paramGroupKey);
+    public R<List<ParamDataDto>> queryParamListByGroupKey(String paramGroupKey, String tenantId) {
+        return processNodeDataService.queryByGroupKey(paramGroupKey, tenantId);
     }
 
     /***
      * 获取节点数据
      * @param paramGroupKey
      * @param paramKey
+     * @param tenantId
      * @return
      */
     @Override
-    public R<String> getParamValue(String paramGroupKey, String paramKey) {
-        return processNodeDataService.getParamValue(paramGroupKey, paramKey, TenantUtil.get());
+    public R<String> getParamValue(String paramGroupKey, String paramKey, String tenantId) {
+        return processNodeDataService.getParamValue(paramGroupKey, paramKey, StrUtil.blankToDefault(tenantId, TenantUtil.get()));
     }
-
 
 
     /**
@@ -1103,7 +1104,7 @@ public class RemoteServiceImpl implements IRemoteService {
                 ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignUserParamDto.getType());
         if (strategy != null) {
             List<NodeUser> nodeUserList = strategy.handle(assignUserParamDto.getNode(), assignUserParamDto.getProcessInstanceId(),
-                    assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get());
+                    assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get(), null);
 
             List<NodeFormatUserVo> nodeFormatUserVos = NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUser(nodeUserList,
                     false);
@@ -1132,7 +1133,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<Date> getDueDateFromNow(int day,Date startDate) {
+    public R<Date> getDueDateFromNow(int day, Date startDate) {
         return workDateService.getDueDateFromNow(day, startDate);
     }
 }

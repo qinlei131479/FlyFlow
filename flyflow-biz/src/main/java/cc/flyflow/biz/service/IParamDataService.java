@@ -43,11 +43,14 @@ public interface IParamDataService extends IService<ParamData> {
 
 
     R<Node> getNode(String paramGroupKey, String paramKey);
+    R<Node> getNode(String paramGroupKey, String paramKey,String   tenantId);
 
     /**
      * 根据条件组key查询 所有内容
+     *
      * @param paramGroupKey
+     * @param tenantId
      * @return
      */
-    R<List<ParamDataDto>> queryByGroupKey(String paramGroupKey);
+    R<List<ParamDataDto>> queryByGroupKey(String paramGroupKey, String tenantId);
 }

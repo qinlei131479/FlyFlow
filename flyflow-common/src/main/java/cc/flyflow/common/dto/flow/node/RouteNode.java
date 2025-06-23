@@ -18,6 +18,7 @@ import java.util.List;
 @JsonTypeName("10")
 @Data
 public class RouteNode extends Node {
+    private static final long serialVersionUID = 1L;
     /**
      * 路由节点中用到了--分支跳转
      */

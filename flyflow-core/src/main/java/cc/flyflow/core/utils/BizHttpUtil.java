@@ -48,18 +48,7 @@ public class BizHttpUtil {
         }
     }
 
-    /**
-     * 获取所有的租户id
-     *
-     * @return
-     */
-    public static List<String> queryAllTenantIdList() {
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-        R<List<String>> r = remoteService.queryAllTenantIdList();
-        HttpUtil.checkResult(r);
-        return r.getData();
 
-    }
 
     /**
      * 节点开始事件
@@ -68,19 +57,13 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static void startNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
-        boolean b = addTenantIdToThreadLocal(tenantId);
-        try {
+        TenantUtil.setAndReverse(tenantId, nodeRecordParamDto, (obj) -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R r = remoteService.startNodeEvent(nodeRecordParamDto);
+            R r = remoteService.startNodeEvent(obj);
             HttpUtil.checkResult(r);
-        } finally {
-            if (b) {
-                TenantUtil.clear();
-            }
-        }
+        });
+
     }
-
-
 
 
     /**
@@ -90,16 +73,14 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static void endNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
-        boolean b = addTenantIdToThreadLocal(tenantId);
-        try {
+
+
+        TenantUtil.setAndReverse(tenantId, nodeRecordParamDto, (obj) -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R r = remoteService.endNodeEvent(nodeRecordParamDto);
+            R r = remoteService.endNodeEvent(obj);
             HttpUtil.checkResult(r);
-        } finally {
-            if (b) {
-                TenantUtil.clear();
-            }
-        }
+        });
+
     }
 
     /**
@@ -109,35 +90,11 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static void cancelNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
-        boolean b = addTenantIdToThreadLocal(tenantId);
-        try {
+        TenantUtil.setAndReverse(tenantId, nodeRecordParamDto, (obj) -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R r = remoteService.cancelNodeEvent(nodeRecordParamDto);
+            R r = remoteService.cancelNodeEvent(obj);
             HttpUtil.checkResult(r);
-        } finally {
-            if (b) {
-                TenantUtil.clear();
-            }
-        }
-    }
-
-    /**
-     * 查询部门列表
-     *
-     * @param deptIdList
-     * @param tenantId
-     */
-    public static List<DeptDto> queryDeptList(List<String> deptIdList, String tenantId) {
-        boolean b = addTenantIdToThreadLocal(tenantId);
-        try {
-            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R<List<DeptDto>> listR = remoteService.queryDeptList(deptIdList);
-            return listR.getData();
-        } finally {
-            if (b) {
-                TenantUtil.clear();
-            }
-        }
+        });
     }
 
 
@@ -188,8 +145,12 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static void processEndEvent(ProcessInstanceParamDto processInstanceParamDto, String tenantId) {
+
+        String s = TenantUtil.get();
+
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
+            TenantUtil.put(tenantId);
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             R r = remoteService.processEndEvent(processInstanceParamDto);
             HttpUtil.checkResult(r);
@@ -197,6 +158,8 @@ public class BizHttpUtil {
             if (b) {
                 TenantUtil.clear();
             }
+            TenantUtil.put(s);
+
         }
     }
 
@@ -647,8 +610,10 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<FlowSettingDto> queryProcessSetting(String flowId, String tenantId) {
+        String s = TenantUtil.get();
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
+            TenantUtil.put(tenantId);
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
 
@@ -657,6 +622,8 @@ public class BizHttpUtil {
             if (b) {
                 TenantUtil.clear();
             }
+            TenantUtil.put(s);
+
         }
 
     }
@@ -717,7 +684,7 @@ public class BizHttpUtil {
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
-            return remoteService.getParamValue(paramGroupKey, paramKey);
+            return remoteService.getParamValue(paramGroupKey, paramKey, tenantId);
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -727,16 +694,17 @@ public class BizHttpUtil {
 
     /**
      * 获取结束日期，只包含工作日
+     *
      * @param day 几天之后
      * @return
      */
-    public static Date getDueDateOnlyWorkDate(int day,String tenantId,Date startDate){
+    public static Date getDueDateOnlyWorkDate(int day, String tenantId, Date startDate) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
 
-            return remoteService.getDueDateFromNow(day,startDate).getData();
+            return remoteService.getDueDateFromNow(day, startDate).getData();
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -1010,7 +978,7 @@ public class BizHttpUtil {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R<List<ParamDataDto>> r = remoteService.queryParamListByGroupKey(paramGroupKey);
+            R<List<ParamDataDto>> r = remoteService.queryParamListByGroupKey(paramGroupKey, tenantId);
             HttpUtil.checkResult(r);
             return r.getData();
         } finally {
@@ -1019,7 +987,6 @@ public class BizHttpUtil {
             }
         }
     }
-
 
 
 }

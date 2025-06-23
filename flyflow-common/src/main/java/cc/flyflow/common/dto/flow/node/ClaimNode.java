@@ -19,6 +19,7 @@ import java.util.List;
 @JsonTypeName("15")
 @Data
 public class ClaimNode extends SuperUserNode {
+    private static final long serialVersionUID = 1L;
     /**
      * 没有人时处理方式
      */

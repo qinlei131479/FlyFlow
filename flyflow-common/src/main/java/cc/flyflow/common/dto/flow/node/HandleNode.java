@@ -18,6 +18,7 @@ import java.util.List;
 @Data
 @JsonTypeName("17")
 public class HandleNode extends SuperUserNode {
+    private static final long serialVersionUID = 1L;
     /**
      * 没有人时处理方式
      */

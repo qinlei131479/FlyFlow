@@ -21,6 +21,7 @@ import java.util.List;
 @JsonTypeName("9")
 @Data
 public class SubProcessNode extends Node {
+    private static final long serialVersionUID = 1L;
     /**
      * 过期中断设置
      */

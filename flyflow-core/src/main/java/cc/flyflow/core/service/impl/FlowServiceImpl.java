@@ -1,5 +1,6 @@
 package cc.flyflow.core.service.impl;
 
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.service.core.IFlowService;
@@ -97,6 +98,7 @@ public class FlowServiceImpl implements IFlowService {
      * 发起流程
      * 若是mysql数据库，隔离级别是RR+，则需要加锁，防止并发问题，把下方lock4j的注释打开即可
      * 若是RC模式不用
+     *
      * @param processInstanceParamDto
      * @return
      */
@@ -112,7 +114,7 @@ public class FlowServiceImpl implements IFlowService {
             FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, TenantUtil.get()).getData();
 
             R r = FlowUtil.frontCheck(processInstanceParamDto.getFlowId(), processInstanceParamDto.getParamMap(),
-                    flowSettingDto,null,null);
+                    flowSettingDto, null, null);
             if (!r.isOk()) {
                 return r;
             }
@@ -241,7 +243,7 @@ public class FlowServiceImpl implements IFlowService {
 
         taskQuery = taskQuery.taskCandidateOrAssigned(assign).active();
         if (StrUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
-            taskQuery = taskQuery.processDefinitionNameLike(StrUtil.format("%{}%",taskQueryParamDto.getFlowName()));
+            taskQuery = taskQuery.processDefinitionNameLike(StrUtil.format("%{}%", taskQueryParamDto.getFlowName()));
         }
         if (StrUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
             taskQuery = taskQuery.taskDefinitionKey(taskQueryParamDto.getNodeId());
@@ -278,13 +280,15 @@ public class FlowServiceImpl implements IFlowService {
             Map<String, Object> taskServiceVariables = taskService.getVariables(task.getId());
             log.debug("任务变量:{}", JsonUtil.toJSONString(taskServiceVariables));
 
+            String processTenantId = MapUtil.getStr(taskServiceVariables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
+
 
             //nodeid
             String taskDefinitionKey = task.getTaskDefinitionKey();
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
 
 
             TaskDto taskDto = new TaskDto();
@@ -296,6 +300,8 @@ public class FlowServiceImpl implements IFlowService {
             taskDto.setTaskId(taskId);
             taskDto.setAssign(task.getAssignee());
             taskDto.setTaskName(task.getName());
+            taskDto.setTaskTenantId(task.getTenantId());
+            taskDto.setProcessTenantId(StrUtil.blankToDefault(processTenantId,task.getTenantId()));
             taskDto.setNodeType(MapUtil.getInt(taskServiceVariables, NODE_TYPE));
             taskDtoList.add(taskDto);
 
@@ -387,8 +393,8 @@ public class FlowServiceImpl implements IFlowService {
         HistoricProcessInstanceQuery historicProcessInstanceQuery = historyService.createHistoricProcessInstanceQuery().involvedUser(assign)
                 .processInstanceTenantId(tenantId)
                 .variableValueNotEquals(STARTER_USER_ID, assign);
-        if(CollUtil.isNotEmpty(flowIdList)){
-            historicProcessInstanceQuery=historicProcessInstanceQuery.processDefinitionKeyIn(flowIdList);
+        if (CollUtil.isNotEmpty(flowIdList)) {
+            historicProcessInstanceQuery = historicProcessInstanceQuery.processDefinitionKeyIn(flowIdList);
         }
         List<HistoricProcessInstance> historicProcessInstanceList = historicProcessInstanceQuery
 

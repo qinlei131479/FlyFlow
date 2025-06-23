@@ -88,6 +88,14 @@ public class Message  extends BaseEntity {
     @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
 
+    /**
+     * 流程所属租户id
+     */
+    @com.mybatisflex.annotation.Column("process_tenant_id")
+    private String processTenantId;
+
+
+
 
 
 }

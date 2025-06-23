@@ -339,6 +339,12 @@ public class ModelUtil {
 
             flowElementList.addAll(buildApproveNode(node));
         }
+        //跨租户审批
+        if (node.getType() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue().intValue()) {
+
+
+            flowElementList.addAll(buildCrossTenantApproveNode(node));
+        }
         //办理
         if (node.getType() == NodeTypeEnum.HANDLE.getValue().intValue()) {
 
@@ -654,6 +660,146 @@ public class ModelUtil {
             boolean isSequential = false;
 
             Integer multipleMode = approveNode.getMultipleMode();
+            //多人
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME)) {
+                //并行会签
+                isSequential = false;
+            }
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT)) {
+
+                //串行会签
+                isSequential = true;
+            }
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ONE)) {
+
+                //或签
+                isSequential = false;
+            }
+
+            MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
+            loopCharacteristics.setSequential(isSequential);
+
+            loopCharacteristics.setInputDataItem(inputDataItem);
+            loopCharacteristics.setElementVariable(StrUtil.format("{}_assignee_temp", node.getId()));
+
+            loopCharacteristics.setCompletionCondition("${multiInstanceHandler.completionCondition(execution)}");
+
+            userTask.setLoopCharacteristics(loopCharacteristics);
+            String format = StrUtil.format("${{}_assignee_temp}", node.getId());
+            userTask.setAssignee(format);
+
+        }
+        flowElementList.add(userTask);
+
+        return flowElementList;
+    }
+
+    /**
+     * 构建跨租户审批节点
+     * @param node
+     * @return
+     */
+    private static List<FlowElement> buildCrossTenantApproveNode(Node node) {
+
+        CrossTenantApproveNode crossTenantApproveNode = (CrossTenantApproveNode) node;
+
+        List<FlowElement> flowElementList = new ArrayList<>();
+
+
+        node.setTailId(StrUtil.format("cross_tenant_approve_service_task_{}", node.getId()));
+
+
+        //创建了任务执行监听器
+        //先执行指派人 后创建
+        //https://tkjohn.github.io/flowable-userguide/#eventDispatcher
+        FlowableListener createListener = new FlowableListener();
+        createListener.setImplementation(CrossTenantApprovalCreateListener.class.getCanonicalName());
+        createListener.setImplementationType("class");
+        createListener.setEvent("create");
+
+
+        UserTask userTask = buildUserTask(node, node.getId(), createListener);
+        //设置过期时间
+        ExpireSetting expireSetting = crossTenantApproveNode.getExpireSetting();
+        if (expireSetting != null && expireSetting.getEnable()) {
+            Integer value = expireSetting.getValue();
+            String valueUnit = expireSetting.getValueUnit();
+            String iso8601BPMN = cc.flyflow.core.utils.DateUtil.buildISO8601BPMN(value, valueUnit);
+            userTask.setDueDate(iso8601BPMN);
+            if (valueUnit.equals("WD")) {
+                //工作日
+                userTask.setBusinessCalendarName(ChinaWorkDayDurationBusinessCalendar.NAME);
+            }
+
+
+            //定时器边界事件
+
+            BoundaryEvent boundaryEvent = new BoundaryEvent();
+            boundaryEvent.setId(StrUtil.format("id_boundary_{}", node.getId()));
+            //不中断任务
+            boundaryEvent.setCancelActivity(false);
+            boundaryEvent.setAttachedToRef(userTask);
+            TimerEventDefinition eventDefinition = new TimerEventDefinition();
+            if (!expireSetting.getOnce()) {
+                //非一次--永远重复
+                eventDefinition.setCalendarName(ChinaWorkDayCycleBusinessCalendar.NAME);
+                eventDefinition.setTimeCycle(StrUtil.format("R{}/{}|{}",expireSetting.getAlertTimes(),
+                        userTask.getDueDate(),
+                        cc.flyflow.core.utils.DateUtil.buildISO8601BPMN(expireSetting.getAlertValue(),
+                                expireSetting.getAlertValueUnit())
+
+                       ));
+
+            }else{
+                eventDefinition.setTimeDuration(userTask.getDueDate());
+            }
+            boundaryEvent.addEventDefinition(eventDefinition);
+
+            ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
+
+            boundaryEvent.addExtensionElement(extensionElement);
+            flowElementList.add(boundaryEvent);
+
+        }
+        userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
+
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(StrUtil.format("cross_tenant_approve_service_task_{}", node.getId()));
+        serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(ApproveServiceTask.class.getCanonicalName());
+        serviceTask.setAsynchronous(false);
+
+
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.CROSS_TENANT_ID,crossTenantApproveNode.getTargetTenantId())
+                )
+        ));
+
+        flowElementList.add(serviceTask);
+
+
+        {
+
+
+            //执行人处理
+
+            String inputDataItem = StrUtil.format("${multiInstanceHandler.resolveCrossTenantAssignee(\"{}\",execution)}",crossTenantApproveNode.getTargetTenantId());
+
+
+            //默认并行
+            boolean isSequential = false;
+
+            Integer multipleMode = crossTenantApproveNode.getMultipleMode();
             //多人
             if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME)) {
                 //并行会签
@@ -1902,6 +2048,19 @@ public class ModelUtil {
 
 
             String gatewayId = StrUtil.format("approve_service_task_{}", nodeId);
+
+
+            {
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null, null);
+                sequenceFlowList.add(sequenceFlow);
+            }
+
+
+        }
+        if (node.getType() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue().intValue()) {
+
+
+            String gatewayId = StrUtil.format("cross_tenant_approve_service_task_{}", nodeId);
 
 
             {

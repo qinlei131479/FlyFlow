@@ -89,7 +89,7 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
         if (StrUtil.isBlank(processInstanceId)) {
             return R.fail("流程实例id不能为空");
         }
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,null);
 
         if (StrUtil.isBlank(flowId)) {
             flowId = processInstanceRecord.getFlowId();
@@ -100,6 +100,7 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
         processInstanceComment.setParentUserId(processInstanceCommentParamVo.getParentUserId());
         processInstanceComment.setParentId(processInstanceCommentParamVo.getParentId());
         processInstanceComment.setFlowId(flowId);
+        processInstanceComment.setProcessTenantId(processInstanceRecord.getTenantId());
         processInstanceComment.setProcessInstanceId(processInstanceId);
         processInstanceComment.setContent(processInstanceCommentParamVo.getApproveDesc());
         processInstanceComment.setImageList(JsonUtil.toJSONString(processInstanceCommentParamVo.getApproveImageList()));
@@ -119,6 +120,7 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
         messageDto.setFlowId(processInstanceComment.getFlowId());
         messageDto.setProcessInstanceId(processInstanceComment.getProcessInstanceId());
         messageDto.setTenantId(TenantUtil.get());
+        messageDto.setProcessTenantId(processInstanceRecord.getTenantId());
         messageDto.setStartUserId(processInstanceComment.getUserId());
 //        messageDto.setStartUserName();
 //        messageDto.setGroupName();

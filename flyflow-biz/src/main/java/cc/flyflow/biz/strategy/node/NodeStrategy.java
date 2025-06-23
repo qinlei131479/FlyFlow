@@ -29,6 +29,7 @@ import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.DateUtil;
 import cc.flyflow.common.utils.FlowCollUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -36,6 +37,8 @@ import com.mybatisflex.core.query.QueryWrapper;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.common.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL;
 
 /**
  * 节点策略
@@ -53,8 +56,8 @@ public interface NodeStrategy {
 
     void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                         String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
-                        String flowId, String tenantId
-    );
+                        String flowId, String tenantId,
+                        String processTenantId);
 
     /**
      * 处理用户相关节点
@@ -68,11 +71,12 @@ public interface NodeStrategy {
      * @param nodeFormatUserVoList
      * @param flowId
      * @param tenantId
+     * @param processTenantId
      */
     default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList,
                                 Map<String, Object> paramMap,
                                 String processInstanceId, int type, List<NodeFormatUserVo> nodeFormatUserVoList,
-                                String flowId, String tenantId) {
+                                String flowId, String tenantId, String processTenantId) {
 
         SuperUserNode superUserNode = (SuperUserNode) node;
 
@@ -106,25 +110,28 @@ public interface NodeStrategy {
         } else if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
                 (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum == 0) {
             //当前是抢单节点 没有办理人
-            buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId);
+            buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
             //先查询出子级的执行id
             List<String> childrenExecutionIdList = CoreHttpUtil.queryChildrenExecutionIdList(processInstanceId, node.getExecutionId()).getData();
-            List<String> taskIdList =new ArrayList<>();
+            List<String> taskIdList = new ArrayList<>();
             for (String s : childrenExecutionIdList) {
                 //根据执行id去查询任务id
                 List<String> tempList = CoreHttpUtil.queryTaskIdListByExecutionId(s).getData();
-                if(CollUtil.isNotEmpty(tempList)){
+                if (CollUtil.isNotEmpty(tempList)) {
                     taskIdList.addAll(tempList);
                 }
             }
             //构建评论信息
-            if(CollUtil.isNotEmpty(taskIdList)) {
+            if (CollUtil.isNotEmpty(taskIdList)) {
                 buildUserDesc(nodeShowVo, CollUtil.newHashSet(taskIdList));
             }
         } else if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
                 (type != NodeTypeEnum.CLAIM.getValue())) {
 
             if (type == NodeTypeEnum.APPROVAL.getValue()) {
+                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
+            }
+            if (type == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
             }
             if (type == NodeTypeEnum.HANDLE.getValue()) {
@@ -139,19 +146,19 @@ public interface NodeStrategy {
             }
 
         } else {
-            buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId);
+            buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
         }
 
     }
 
     //未执行的
     default void buildNoExecutionNodeInfo(Node node, Map<String, Object> paramMap, String processInstanceId,
-                                          List<NodeFormatUserVo> nodeFormatUserVoList, String flowId, String tenantId) {
+                                          List<NodeFormatUserVo> nodeFormatUserVoList, String flowId, String tenantId, String processTenantId) {
         SuperUserNode superUserNode = (SuperUserNode) node;
         ApprovalNodeAssignedTypeStrategy strategy =
                 ApprovalNodeAssignedTypeStrategyFactory.getStrategy(superUserNode.getAssignedType());
         if (strategy != null) {
-            List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId);
+            List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId, processTenantId);
 
             if (CollUtil.isEmpty(nodeUserList)) {
                 //没有处理人
@@ -331,17 +338,48 @@ public interface NodeStrategy {
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
 
         if (CollUtil.isNotEmpty(userIdList)) {
-            Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
-            for (String aLong : userIdList) {
-                UserDto userDto = batchedGetUser.get(aLong);
-                if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
-                    continue;
+            if (userIdList.size() == 1 && StrUtil.contains(userIdList.get(0),CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
+                String s = TenantUtil.get();
+                String targetTenantId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(0);
+                String targetUserId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(1);
+                TenantUtil.put(targetTenantId);
+
+
+                Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserId));
+                 {
+                    UserDto userDto = batchedGetUser.get(targetUserId);
+                    if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
+
+                    }else{
+                        NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(userIdList.get(0)).name(userDto.getName())
+                                .avatar(userDto.getAvatarUrl())
+                                .build();
+                        nodeFormatUserVoList.add(nodeUserDto);
+                    }
+
                 }
-                NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(aLong).name(userDto.getName())
-                        .avatar(userDto.getAvatarUrl())
-                        .build();
-                nodeFormatUserVoList.add(nodeUserDto);
+                TenantUtil.put(s);
+            } else {
+                Map<String, UserDto> batchedGetUser = new HashMap<>();
+//                Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
+                for (NodeUser nodeUser : nodeUserList) {
+                    UserDto userDto = ApiStrategyFactory.getStrategy().getUser(nodeUser.getId(), StrUtil.blankToDefault(nodeUser.getTenantId(), TenantUtil.get()));
+                    if (userDto != null) {
+                        batchedGetUser.put(userDto.getId(),userDto);
+                    }
+                }
+                for (String aLong : userIdList) {
+                    UserDto userDto = batchedGetUser.get(aLong);
+                    if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
+                        continue;
+                    }
+                    NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(aLong).name(userDto.getName())
+                            .avatar(userDto.getAvatarUrl())
+                            .build();
+                    nodeFormatUserVoList.add(nodeUserDto);
+                }
             }
+
         }
         return nodeFormatUserVoList;
     }
@@ -363,10 +401,10 @@ public interface NodeStrategy {
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
 
 
-                .list(QueryWrapper.create()  .in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
+                .list(QueryWrapper.create().in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
                         .in(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
                         .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                        .orderBy(ProcessInstanceAssignUserRecord::getCreateTime,true));
+                        .orderBy(ProcessInstanceAssignUserRecord::getCreateTime, true));
 
         //处理用户评论
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
@@ -438,7 +476,10 @@ public interface NodeStrategy {
 
         }
 
-        List<String> userIdSet = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getUserId).collect(Collectors.toList());
+        List<String> userIdSet = processInstanceAssignUserRecordList.stream().map(w->StrUtil.format("{}{}{}",w.getTenantId(),
+                CROSS_ASSIGNEE_SPLIT_SYMBOL,
+                w.getUserId()
+                )).collect(Collectors.toList());
 
 
         if (CollUtil.isEmpty(userIdSet) && node.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
@@ -447,7 +488,7 @@ public interface NodeStrategy {
             String userId = processInstanceRecord.getUserId();
 
 
-            NodeFormatUserVo nodeFormatUserVo = buildUser((userId));
+            NodeFormatUserVo nodeFormatUserVo = buildUser((userId), processInstanceRecord.getTenantId());
             nodeFormatUserVo.setShowTime(processInstanceRecord.getCreateTime());
             nodeFormatUserVo.setShowTimeStr(DateUtil.dateShow(processInstanceRecord.getCreateTime()));
             nodeFormatUserVo.setStatus(NodeFormatUserVoStatusEnum.YJS.getValue());
@@ -456,15 +497,22 @@ public interface NodeStrategy {
 
         List<String> uniqueList = FlowCollUtil.getUniqueList(userIdSet);
 
-        for (String userId : uniqueList) {
+        for (String userIdWithTenantId : uniqueList) {
+
+            List<String> split = StrUtil.split(userIdWithTenantId, CROSS_ASSIGNEE_SPLIT_SYMBOL);
+            String userTenantId = split.get(0);
+            String userId = split.get(1);
 
             List<ProcessInstanceAssignUserRecord> list =
-                    processInstanceAssignUserRecordList.stream().filter(k -> StrUtil.equals(k.getUserId(), userId))
+                    processInstanceAssignUserRecordList.stream().filter(k ->
+                                    StrUtil.equals(k.getUserId(), userId)&&
+                                    StrUtil.equals(k.getTenantId(), userTenantId)
+                            )
                             .collect(Collectors.toList());
             ProcessInstanceAssignUserRecord w = list.get(list.size() - 1);
 
 
-            NodeFormatUserVo nodeFormatUserVo = buildUser((userId));
+            NodeFormatUserVo nodeFormatUserVo = buildUser((userId), userTenantId);
             if (nodeFormatUserVo == null) {
                 continue;
             }
@@ -500,7 +548,7 @@ public interface NodeStrategy {
             }
 
             for (SimpleApproveDescDto simpleApproveDescDto : simpleApproveDescDtoList) {
-                NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId());
+                NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId(), null);
                 ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
                         .user(nodeFormatUserVo)
                         .desc(simpleApproveDescDto.getMessage())
@@ -537,14 +585,15 @@ public interface NodeStrategy {
      * 根据用户id
      *
      * @param userId
+     * @param tenantId
      * @return
      */
-    default NodeFormatUserVo buildUser(String userId) {
+    default NodeFormatUserVo buildUser(String userId, String tenantId) {
         if (StrUtil.isBlank(userId)) {
             return null;
         }
 
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, tenantId);
 
         if (user == null) {
             return null;

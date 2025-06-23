@@ -42,6 +42,7 @@ public interface IProcessService extends IService<Process> {
     R setMainProcess(String flowId);
 
     Process getByFlowId(String flowId);
+    Process getByFlowId(String flowId,String tenantId);
 
     /**
      * 查询流程数据 包括已经被删除的

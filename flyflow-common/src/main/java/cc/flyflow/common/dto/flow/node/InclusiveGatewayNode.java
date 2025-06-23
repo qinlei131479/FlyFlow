@@ -12,4 +12,5 @@ import lombok.Data;
 @JsonTypeName("8")
 @Data
 public class InclusiveGatewayNode extends GatewayNode {
+    private static final long serialVersionUID = 1L;
 }

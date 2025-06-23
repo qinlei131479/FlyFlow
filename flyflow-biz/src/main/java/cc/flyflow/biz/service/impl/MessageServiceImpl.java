@@ -24,6 +24,7 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
@@ -133,9 +134,16 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
                     ;
             for (Message message1 : messageList) {
                 String processInstanceId = message1.getProcessInstanceId();
-                ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+
+                ProcessInstanceRecord processInstanceRecord =  TenantManager.withoutTenantCondition(() -> {
+                    return
+
+                             processInstanceRecordService.getByProcessInstanceId(processInstanceId,message1.getProcessTenantId());
+
+                });
+
                 String startUserId = processInstanceRecord.getUserId();
-                UserDto user = ApiStrategyFactory.getStrategy().getUser(startUserId, message1.getTenantId());
+                UserDto user = ApiStrategyFactory.getStrategy().getUser(startUserId, message1.getProcessTenantId());
                 Dict set1 = Dict.create()
                         .set("avatar", user.getAvatarUrl())
                         .set("title", message1.getTitle())
@@ -262,12 +270,14 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
+        TenantManager.withoutTenantCondition(() -> {
+            this
 
-        this
+                    .remove(QueryWrapper.create()  .in(Message::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                            .in(Message::getProcessInstanceId, processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                            .eq(Message::getProcessTenantId, tenantId));
+        });
 
-                .remove(QueryWrapper.create()  .in(Message::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
-                        .in(Message::getProcessInstanceId, processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
-                        .eq(Message::getTenantId, tenantId));
 
     }
 }

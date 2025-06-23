@@ -14,5 +14,5 @@ import lombok.Data;
 @JsonTypeName("16")
 @Data
 public class AsyncSubProcessNode extends SubProcessNode {
-
+    private static final long serialVersionUID = 1L;
 }

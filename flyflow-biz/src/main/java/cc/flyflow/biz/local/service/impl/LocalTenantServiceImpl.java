@@ -1,6 +1,8 @@
 package cc.flyflow.biz.local.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.biz.convert.TenantConvert;
+import cc.flyflow.biz.dto.response.tenant.OtherTenantDto;
 import cc.flyflow.biz.entity.BaseEntity;
 import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.biz.local.mapper.TenantMapper;
@@ -8,7 +10,6 @@ import cc.flyflow.biz.local.service.ILocalDeptService;
 import cc.flyflow.biz.local.service.ILocalRoleService;
 import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.local.service.ILocalUserService;
-import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.UserBizVO;
 import cc.flyflow.biz.vo.role.CreateRoleParamVo;
@@ -58,7 +59,7 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
 
 
     @Resource
-    private IMenuTemplateService menuTemplateService;
+    private TenantConvert tenantConvert;
 
     /**
      * 查询租户列表
@@ -214,5 +215,21 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
 
 
         return R.success(list);
+    }
+
+    /**
+     * 选择其他租户 不包括自己
+     *
+     * @return
+     */
+    @Override
+    public R<List<OtherTenantDto>> queryOtherTenantList() {
+        List<Tenant> tenantList = TenantManager.withoutTenantCondition(() -> {
+            return this.queryChain()
+                    .ne(Tenant::getTenantId, TenantUtil.get())
+                    .eq(Tenant::getStatus, StatusEnum.ENABLE.getValue())
+                    .list();
+        });
+        return R.success(tenantConvert.toOtherDtoList(tenantList));
     }
 }

@@ -22,6 +22,7 @@ public class BaseEntity {
     @Column(value = "tenant_id",tenantId = true)
     private String tenantId;
 
+
     /**
      * 用户id
      */

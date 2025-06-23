@@ -19,7 +19,14 @@ public class TaskResultDto {
     private String flowId;
     private String userId;
 
-
+    /**
+     * 所属流程租户id
+     */
+    private String processTenantId;
+    /**
+     * 任务租户id
+     */
+    private String taskTenantId;
 
     private String nodeId;
     private Integer nodeType;

@@ -17,7 +17,7 @@ import lombok.Data;
 @Data
 @JsonTypeName("1")
 public class ApproveNode extends HandleNode {
-
+    private static final long serialVersionUID = 1L;
     /**
      * 过期设置
      */

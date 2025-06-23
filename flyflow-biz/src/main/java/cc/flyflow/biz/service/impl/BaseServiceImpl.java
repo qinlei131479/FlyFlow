@@ -37,6 +37,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -225,6 +226,7 @@ public class BaseServiceImpl implements IBaseService {
         String taskId = nodeFormatParamVo.getTaskId();
         String ccId = nodeFormatParamVo.getCcId();
 
+        String processTenantId = TenantUtil.get();
 
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
 
@@ -232,17 +234,27 @@ public class BaseServiceImpl implements IBaseService {
                 TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
                 flowId = taskResultDto.getFlowId();
                 processInstanceId = taskResultDto.getProcessInstanceId();
+                processTenantId=taskResultDto.getProcessTenantId();
             } else if (StrUtil.isNotBlank(ccId)) {
                 ProcessInstanceCopy copy = processCopyService.getById(ccId);
 
                 flowId = copy.getFlowId();
-                processInstanceId = copy.getProcessInstanceId();
+                processInstanceId=copy.getProcessInstanceId();
+
+                processTenantId=copy.getTenantId();
+
             }
 
         }
         if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,null);
             flowId = processInstanceRecord.getFlowId();
+
+            processInstanceId=processInstanceRecord.getProcessInstanceId();
+
+            processTenantId=processInstanceRecord.getTenantId();
+
+
         }
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
             return R.success(new NodeFormatResultVo());
@@ -270,8 +282,9 @@ public class BaseServiceImpl implements IBaseService {
             paramMap.putAll(map);
 
 
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,null);
 
+            processTenantId=processInstanceRecord.getTenantId();
 
             flowId = processInstanceRecord.getFlowId();
             process = processInstanceRecord.getProcess();
@@ -285,8 +298,11 @@ public class BaseServiceImpl implements IBaseService {
 
         }
         if (StrUtil.isBlank(process)) {
-            Process oaForms = processService.getByFlowId(flowId);
+            Process oaForms = processService.getByFlowId(flowId,null);
             process = oaForms.getProcess();
+            processTenantId=oaForms.getTenantId();
+
+
         }
         Node nodeDto = JsonUtil.parseObject(process, Node.class);
 
@@ -347,36 +363,58 @@ public class BaseServiceImpl implements IBaseService {
         //查询所有的节点
         List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList = new ArrayList<>();
         if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
-            List<ProcessInstanceNodeRecord> list = processNodeRecordService.list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId));
+
+            final String processInstanceIdFinal = processInstanceId;
+            final String processTenantIdFinal = processTenantId;
+
+            List<ProcessInstanceNodeRecord> list =   TenantManager.withoutTenantCondition(() -> {
+               return processNodeRecordService.list(QueryWrapper.create()
+                       .eq(ProcessInstanceNodeRecord::getTenantId, processTenantIdFinal)
+                       .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceIdFinal)
+               );
+
+            });
+
             processInstanceNodeRecordParamDtoList.addAll(BeanUtil.copyToList(list, ProcessInstanceNodeRecordParamDto.class));
         }
 
 
         if (StrUtil.isNotBlank(processInstanceId)) {
+            final String processInstanceidFinal = processInstanceId;
             //查询所有的评论信息
             Map<String, List<SimpleApproveDescDto>> data = CoreHttpUtil.queryProcessInstanceTaskComments(processInstanceId).getData();
             ThreadLocalBizUtil.putProcessInstanceApproveDesc(data);
 
-            //查询数据 存入线程 下次不查询数据库了
-
-            List<ProcessInstanceNodeRecord> list = processNodeRecordService
-
-                    .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                            .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
-
-            ThreadLocalBizUtil.putProcessInstanceNodeRecordList(list);
 
 
-            List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
+
+             TenantManager.withoutTenantCondition(() -> {
+                 //查询数据 存入线程 下次不查询数据库了
+
+                 List<ProcessInstanceNodeRecord> list = processNodeRecordService
+
+                         .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceidFinal)
+                                 .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
 
 
-                    .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                            .orderBy(ProcessInstanceAssignUserRecord::getCreateTime, true));
 
-            ThreadLocalBizUtil.putProcessInstanceAssignUserRecordList(processInstanceAssignUserRecordList);
+                 ThreadLocalBizUtil.putProcessInstanceNodeRecordList(list);
+                 List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList =  processNodeRecordAssignUserService
 
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
-            ThreadLocalBizUtil.putProcessInstanceRecord(processInstanceRecord);
+
+                        .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceidFinal)
+                                .orderBy(ProcessInstanceAssignUserRecord::getCreateTime, true));
+                 ThreadLocalBizUtil.putProcessInstanceAssignUserRecordList(processInstanceAssignUserRecordList);
+
+                 ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceidFinal);
+                 ThreadLocalBizUtil.putProcessInstanceRecord(processInstanceRecord);
+
+
+            });
+
+
+
+
         }
 
         List<String> matchNodeIdList = new ArrayList<>();
@@ -385,7 +423,7 @@ public class BaseServiceImpl implements IBaseService {
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
-                TenantUtil.get());
+                TenantUtil.get(), processTenantId);
 
         //开始标记当前用户任务分支
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
@@ -462,6 +500,7 @@ public class BaseServiceImpl implements IBaseService {
 
         if (StrUtil.isNotBlank(ccId)) {
 
+
             ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
             processInstanceId = processCopy.getProcessInstanceId();
 
@@ -477,15 +516,15 @@ public class BaseServiceImpl implements IBaseService {
         }
 
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,null);
         if (processInstanceRecord == null) {
             return R.fail("流程实例不存在");
         }
         String flowId = processInstanceRecord.getFlowId();
-        Process process = processService.getByFlowId(flowId);
+        Process process = processService.getByFlowId(flowId,processInstanceRecord.getTenantId());
 
         String starterUserId = processInstanceRecord.getUserId();
-        UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId, null);
+        UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId, processInstanceRecord.getTenantId());
 
 
         TaskHeaderShowResultVO taskHeaderShowResultVO = new TaskHeaderShowResultVO();
@@ -502,7 +541,7 @@ public class BaseServiceImpl implements IBaseService {
 
         String mainDeptId = processInstanceRecord.getMainDeptId();
 
-        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(mainDeptId);
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(mainDeptId, processInstanceRecord.getTenantId());
 
 
         taskHeaderShowResultVO.setStartUserDeptNameShow(CollUtil.reverseNew(deptDtoList).stream().map(DeptDto::getName).collect(Collectors.joining(" / ")));
@@ -542,7 +581,7 @@ public class BaseServiceImpl implements IBaseService {
         }
 
         String flowId = taskResultDto.getFlowId();
-        Process oaForms = processService.getByFlowId(flowId);
+        Process oaForms = processService.getByFlowId(flowId,taskResultDto .getProcessTenantId());
         if (oaForms == null) {
             return R.fail("流程不存在");
         }
@@ -552,7 +591,7 @@ public class BaseServiceImpl implements IBaseService {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
         String nodeDataJson =
-                processNodeDataService.getParamValue(flowId, nodeId, TenantUtil.get()).getData();
+                processNodeDataService.getParamValue(flowId, nodeId, taskResultDto.getProcessTenantId()).getData();
         Node node = JsonUtil.parseObject(nodeDataJson, Node.class);
 
 

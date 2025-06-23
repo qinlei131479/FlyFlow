@@ -83,7 +83,7 @@ public class OrgServiceImpl implements IOrgService {
     @Override
     public R getOrgTreeDataAll(String keywords, Integer status) {
 
-        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadAllDept(null);
+        List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadAllDept(null, null);
 
 
         if (StrUtil.isNotBlank(keywords) || status != null) {

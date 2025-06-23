@@ -14,7 +14,9 @@ import cc.flyflow.common.dto.ProcessInstanceRecordParamDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
@@ -50,6 +52,14 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
     @Override
     public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId) {
         return this.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId));
+    }
+
+    @Override
+    public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId, String tenantId) {
+        return TenantManager.withoutTenantCondition(() -> {
+            return this.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId).eq(ProcessInstanceRecord::getTenantId,tenantId, StrUtil.isNotBlank(tenantId)));
+
+        });
     }
 
     /**

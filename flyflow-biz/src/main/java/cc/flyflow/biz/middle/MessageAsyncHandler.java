@@ -14,6 +14,7 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.expression.*;
@@ -102,11 +103,17 @@ public class MessageAsyncHandler {
         flyflowThreadPoolConfig.execute(() -> {
             try {
                 log.info("------------发送消息 --{}", messageDto.getType());
+
+                String processTenantId = StrUtil.blankToDefault(messageDto.getProcessTenantId(), TenantUtil.get());
+
                 String tenantId = messageDto.getTenantId();
                 TenantUtil.put(tenantId);
-                ProcessInstanceRecord processInstanceRecord =
-                        processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
-                                .eq(ProcessInstanceRecord::getTenantId, tenantId));
+                ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> {
+                    return
+                            processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
+                                    .eq(ProcessInstanceRecord::getTenantId, processTenantId));
+                });
+
 
                 if (processInstanceRecord == null) {
                     log.info("未查询到流程实例");
@@ -116,7 +123,7 @@ public class MessageAsyncHandler {
 
                 //发起人
                 String startUserId = processInstanceRecord.getUserId();
-                UserDto startUserDto = ApiStrategyFactory.getStrategy().getUser(startUserId, tenantId);
+                UserDto startUserDto = ApiStrategyFactory.getStrategy().getUser(startUserId, processTenantId);
 
                 //收件人
                 String userId = messageDto.getUserId();

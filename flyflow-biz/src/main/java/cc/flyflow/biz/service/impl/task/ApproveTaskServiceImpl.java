@@ -22,6 +22,7 @@ public class ApproveTaskServiceImpl extends AbstractTaskBaseService {
 
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
+
     /**
      * 检查节点是否正确
      *
@@ -30,7 +31,7 @@ public class ApproveTaskServiceImpl extends AbstractTaskBaseService {
      */
     @Override
     protected R checkNodeRight(int nodeType) {
-        if(nodeType!= NodeTypeEnum.APPROVAL.getValue()&&nodeType!= NodeTypeEnum.ROOT.getValue()){
+        if (nodeType != NodeTypeEnum.APPROVAL.getValue() && nodeType != NodeTypeEnum.ROOT.getValue() && nodeType != NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
             return R.fail("非审批节点");
         }
         return R.success();

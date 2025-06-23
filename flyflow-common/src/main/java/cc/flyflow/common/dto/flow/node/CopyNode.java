@@ -13,6 +13,6 @@ import lombok.Data;
 @JsonTypeName("2")
 @Data
 public class CopyNode extends SuperUserNode {
-
+    private static final long serialVersionUID = 1L;
 
 }

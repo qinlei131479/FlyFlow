@@ -4,26 +4,21 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
-import cc.flyflow.biz.entity.ProcessInstanceCopy;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
-import cc.flyflow.common.constants.ApproveDescTypeEnum;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.OperTypeEnum;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.UploadValue;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.exception.BusinessException;
-import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +26,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -60,6 +58,8 @@ public class TaskServiceImpl implements ITaskService {
 
     @Resource
     private AbstractTaskBaseService approveTaskServiceImpl;
+    @Resource
+    private AbstractTaskBaseService crossTenantApproveTaskServiceImpl;
 
     @Resource
     private IProcessInstanceCopyService processInstanceCopyService;
@@ -681,7 +681,7 @@ public class TaskServiceImpl implements ITaskService {
         String flowId = taskResultDto.getFlowId();
         String nodeId = taskResultDto.getNodeId();
 
-        Node node = paramDataService.getNode(flowId, nodeId).getData();
+        Node node = paramDataService.getNode(flowId, nodeId,taskResultDto.getProcessTenantId()).getData();
         Dict set = Dict.create()
                 .set("nodeType", node.getType())
                 .set("processInstanceId", taskResultDto.getProcessInstanceId())

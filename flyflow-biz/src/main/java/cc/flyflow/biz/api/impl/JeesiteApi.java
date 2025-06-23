@@ -188,10 +188,11 @@ public class JeesiteApi implements ApiStrategy, InitializingBean {
      * 若父级id为空 则获取所有的部门
      *
      * @param parentDeptId 父级id
+     * @param tenantId
      * @return
      */
     @Override
-    public List<DeptDto> loadAllDept(String parentDeptId) {
+    public List<DeptDto> loadAllDept(String parentDeptId, String tenantId) {
         String s = ApiHttpUtil.get(Dict.create()
                         .set("parentDeptId",parentDeptId)
                 , "/dept/loadAllDept");
@@ -204,10 +205,11 @@ public class JeesiteApi implements ApiStrategy, InitializingBean {
      * 查询上级部门 包含当前查询的部门
      *
      * @param deptId
+     * @param tenantId
      * @return
      */
     @Override
-    public List<DeptDto> loadParentDept(String deptId) {
+    public List<DeptDto> loadParentDept(String deptId, String tenantId) {
         String s = ApiHttpUtil.get(Dict.create()
                         .set("deptId",deptId)
                 , "/dept/loadParentDept");

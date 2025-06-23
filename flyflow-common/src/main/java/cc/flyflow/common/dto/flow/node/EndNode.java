@@ -13,4 +13,5 @@ import lombok.Data;
 @JsonTypeName("-1")
 @Data
 public class EndNode extends Node {
+    private static final long serialVersionUID = 1L;
 }

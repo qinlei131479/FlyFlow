@@ -13,7 +13,7 @@ import lombok.Data;
 @JsonTypeName("-3")
 @Data
 public class CommentNode extends Node {
-
+    private static final long serialVersionUID = 1L;
 
 
 

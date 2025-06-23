@@ -381,17 +381,20 @@ public interface IRemoteService {
     R saveParamData(ParamDataDto paramDataDto);
     /**
      * 根据条件组key查询 所有内容
+     *
      * @param paramGroupKey
+     * @param tenantId
      * @return
      */
-    R<List<ParamDataDto>> queryParamListByGroupKey(String paramGroupKey);
+    R<List<ParamDataDto>> queryParamListByGroupKey(String paramGroupKey, String tenantId);
     /***
      * 获取节点数据
      * @param flowId
      * @param nodeId
+     * @param tenantId
      * @return
      */
-    R<String> getParamValue(String flowId, String nodeId);
+    R<String> getParamValue(String flowId, String nodeId, String tenantId);
 
 
 

@@ -20,7 +20,7 @@ import java.util.List;
 @Data
 public class EmptyNode extends Node {
 
-
+    private static final long serialVersionUID = 1L;
     /**
      * 路由节点中用到了 指跳转到的节点id
      */

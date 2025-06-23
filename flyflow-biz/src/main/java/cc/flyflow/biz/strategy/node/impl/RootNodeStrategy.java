@@ -25,10 +25,10 @@ public class RootNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId) {
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId) {
         //发起节点
         if (StrUtil.isBlank(processInstanceId)) {
-            NodeFormatUserVo nodeFormatUserVo = buildUser(UserUtil.getCurrentUserId());
+            NodeFormatUserVo nodeFormatUserVo = buildUser(UserUtil.getCurrentUserId(), null);
 
             nodeFormatUserVoList.addAll(CollUtil.newArrayList(nodeFormatUserVo));
 

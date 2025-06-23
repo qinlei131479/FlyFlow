@@ -276,16 +276,21 @@ public interface ApiStrategy {
      * 若父级id为空 则获取所有的部门
      *
      * @param parentDeptId 父级id
+     * @param tenantId
      * @return
      */
-    default List<DeptDto> loadAllDept(String parentDeptId) {
+    default List<DeptDto> loadAllDept(String parentDeptId, String tenantId) {
 
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
+        String currentTenantId  = StrUtil.blankToDefault(tenantId, TenantUtil.get());
 
-        List<DeptVO> list = deptMapper.list(parentDeptId, TenantUtil.get());
+        List<DeptVO> list =   TenantManager.withoutTenantCondition(() -> {
+            return deptMapper.list(parentDeptId, currentTenantId);
+        });
+
         List<DeptDto> deptDtoList = new ArrayList<>();
 
         for (DeptVO dept : list) {
@@ -308,9 +313,10 @@ public interface ApiStrategy {
      * 查询上级部门 包含当前查询的部门
      *
      * @param deptId
+     * @param tenantId
      * @return
      */
-    default List<DeptDto> loadParentDept(String deptId) {
+    default List<DeptDto> loadParentDept(String deptId, String tenantId) {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
@@ -319,11 +325,13 @@ public interface ApiStrategy {
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
+        String currentTenantId  = StrUtil.blankToDefault(tenantId, TenantUtil.get());
+
 
         if (supportRecursionAtDb) {
 
 
-            List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId, TenantUtil.get());
+            List<DeptVO> deptVOS = deptMapper.selectParentDeptList(deptId, currentTenantId);
 
             for (DeptVO dept : deptVOS) {
                 DeptDto deptDto = deptConvert.toDto(dept);
@@ -342,7 +350,7 @@ public interface ApiStrategy {
 
         } else {
 
-            List<DeptDto> allDept = loadAllDept(null);
+            List<DeptDto> allDept = loadAllDept(null, currentTenantId);
             List<DeptDto> parentDeptList = DeptUtil.selectParentByDept(deptId, allDept);
 
             deptDtoList.addAll(parentDeptList);
@@ -407,7 +415,7 @@ public interface ApiStrategy {
             }
         } else if (level == null && maxLevel == null) {
 
-            List<DeptDto> allDept = loadAllDept(null);
+            List<DeptDto> allDept = loadAllDept(null, null);
 
 
             List<DeptDto> childrenDeptList = DeptUtil.selectChildrenByDept(deptId, allDept);
@@ -415,7 +423,7 @@ public interface ApiStrategy {
             deptDtoList.addAll(childrenDeptList);
         } else if (level != null) {
 
-            List<DeptDto> allDept = loadAllDept(null);
+            List<DeptDto> allDept = loadAllDept(null, null);
 
 
             Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
@@ -430,7 +438,7 @@ public interface ApiStrategy {
         } else if (maxLevel != null) {
 
 
-            List<DeptDto> allDept = loadAllDept(null);
+            List<DeptDto> allDept = loadAllDept(null, null);
 
             Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
 
@@ -485,7 +493,7 @@ public interface ApiStrategy {
                 deptDtoList.add(deptDto);
             }
         } else {
-            List<DeptDto> allDept = this.loadAllDept(null);
+            List<DeptDto> allDept = this.loadAllDept(null, null);
             for (String deptId : deptIdList) {
                 List<DeptDto> deptList = DeptUtil.selectChildrenByDept(deptId, allDept);
                 for (DeptDto deptDto : deptList) {
@@ -513,13 +521,18 @@ public interface ApiStrategy {
         ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
         UserConvert userConvert = SpringUtil.getBean(UserConvert.class);
 
-        User user = localUserService.getOne(QueryWrapper.create().eq(User::getId, userId).eq(User::getTenantId,
-                tenantId, StrUtil.isNotBlank(tenantId)));
+        String currentTenantId = StrUtil.blankToDefault(tenantId, TenantUtil.get());
+
+        User user = TenantManager.withoutTenantCondition(() -> {
+            return localUserService.getOne(QueryWrapper.create().eq(User::getId, userId).eq(User::getTenantId,
+                     currentTenantId));
+        });
+
         if (user == null) {
             return null;
         }
         UserDto userDto = userConvert.toDto(user);
-        userDto.setDeptIdList(deptUserService.queryDeptIdList(userId, tenantId));
+        userDto.setDeptIdList(deptUserService.queryDeptIdList(userId, currentTenantId));
         return userDto;
     }
 

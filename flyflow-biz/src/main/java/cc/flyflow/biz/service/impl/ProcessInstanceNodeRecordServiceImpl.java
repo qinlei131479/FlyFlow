@@ -98,7 +98,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             }
 
             //设置来源的上级id
-            String lastNodeId = cc.flyflow.biz.utils.NodeUtil.getLastNodeId(flowId, nodeId, parentNodeId);
+            String lastNodeId = cc.flyflow.biz.utils.NodeUtil.getLastNodeId(flowId, nodeId, parentNodeId );
             processNodeRecord.setParentNodeId(lastNodeId);
 
             this.save(processNodeRecord);

@@ -21,7 +21,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,8 +46,6 @@ public abstract class AbstractTaskBaseService {
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
 
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
 
 
 
@@ -84,7 +81,7 @@ public abstract class AbstractTaskBaseService {
     public R completeTask(TaskParamDto taskParamDto) {
         String userId = UserUtil.getCurrentUserId();
         taskParamDto.setUserId(String.valueOf(userId));
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
         taskParamDto.setUserName(userDto.getName());
 
         R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
@@ -95,7 +92,7 @@ public abstract class AbstractTaskBaseService {
 
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
-        Node node = paramDataService.getNode(flowId, nodeId).getData();
+        Node node = paramDataService.getNode(flowId, nodeId,taskResultDto.getProcessTenantId()).getData();
         if (node != null) {
             Integer type = node.getType();
             R r = checkNodeRight(type);
@@ -114,7 +111,7 @@ public abstract class AbstractTaskBaseService {
         Map<String, Object> paramMap = taskParamDto.getParamMap();
 
         //发起人提交任务  前置检查
-        Process process = processService.getByFlowId(flowId);
+        Process process = processService.getByFlowId(flowId,taskResultDto.getProcessTenantId());
         {
             //检查参数
             String formItems = process.getFormItems();
@@ -148,7 +145,7 @@ public abstract class AbstractTaskBaseService {
         {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
-            R r1 = diffVariables(taskParamDto.getTaskId(), flowId, paramMap, taskResultDto.getProcessInstanceId(),
+            R r1 = diffVariables(taskResultDto.getProcessTenantId(), flowId, paramMap, taskResultDto.getProcessInstanceId(),
                     userId,variRe.getData());
             if (!r1.isOk()) {
                 return r1;
@@ -210,11 +207,11 @@ public abstract class AbstractTaskBaseService {
      * @param userId
      * @return
      */
-    private R diffVariables(String taskId, String flowId, Map<String, Object> paramMap,String processInstanceId,
+    private R diffVariables(String processTenantId, String flowId, Map<String, Object> paramMap,String processInstanceId,
                             String userId,Map<String, Object> variablesData) {
         //审批通过的才判断变量是否修改了
         //查询当前流程关联的表单
-        Process process = processService.getByFlowId(flowId);
+        Process process = processService.getByFlowId(flowId,processTenantId);
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
@@ -243,6 +240,7 @@ public abstract class AbstractTaskBaseService {
             entity.setOldValue(JsonUtil.toJSONString(oldValue));
             entity.setNewValue(JsonUtil.toJSONString(newValue));
             entity.setTenantId(TenantUtil.get());
+            entity.setProcessTenantId(processTenantId);
 
 
             processInstanceFormValueChangeRecordService.save(entity);

@@ -22,6 +22,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MessageDto   implements Serializable {
+    private static final long serialVersionUID = 1L;
 
 
     /**
@@ -91,6 +92,12 @@ public class MessageDto   implements Serializable {
 
     @Schema(description = "租户id")
     private String tenantId;
+    /**
+     * 流程租户id
+     */
+
+    @Schema(description = "流程租户id")
+    private String processTenantId;
     /**
      * 发起人id
      */

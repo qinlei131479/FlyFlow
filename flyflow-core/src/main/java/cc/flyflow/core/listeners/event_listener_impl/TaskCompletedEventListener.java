@@ -14,6 +14,7 @@ import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -64,12 +65,15 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         String processDefinitionId = task.getProcessDefinitionId();
         //流程id
         String tenantId = task.getTenantId();
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
+        Map<String, Object> variables = taskService.getVariables(task.getId());
+
+        String processTenantId = MapUtil.getStr(variables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID,tenantId);
+
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
         //   processNodeRecordAssignUserParamDto.setParentExecutionId();
-        Map<String, Object> variables = taskService.getVariables(task.getId());
         processInstanceAssignUserRecordParamDto.setData(JsonUtil.toJSONString(variables));
         processInstanceAssignUserRecordParamDto.setLocalData(JsonUtil.toJSONString(taskService.getVariablesLocal(task.getId())));
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
@@ -79,7 +83,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
 
         processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
-                processInstanceId, tenantId));
+                processInstanceId, processTenantId));
 
         String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
@@ -87,6 +91,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
         processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
         processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
+        processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
 
         //审批结果
         //true同意  false拒绝
@@ -101,7 +106,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
 
         BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto, tenantId);
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
 
 
         if(node instanceof ApproveNode){

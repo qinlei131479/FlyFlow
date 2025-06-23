@@ -31,7 +31,7 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId) {
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId) {
 
         //评论节点
 
@@ -54,7 +54,7 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
                 Object value = commentNode.getValue();
                 SimpleApproveDescDto simpleApproveDescDto = Convert.convert(SimpleApproveDescDto.class, value);
 
-                NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId());
+                NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId(), null);
                 ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
                         .user(nodeFormatUserVo)
                         .desc(simpleApproveDescDto.getMessage())

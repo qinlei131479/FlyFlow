@@ -23,6 +23,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -184,9 +185,14 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
     @Override
     public R queryList(String processInstanceId) {
 
-        List<ProcessInstanceOperRecord> list = this.queryChain().eq(ProcessInstanceOperRecord::getProcessInstanceId, processInstanceId)
-                .orderBy(ProcessInstanceOperRecord::getCreateTime, true)
-                .list();
+
+
+        List<ProcessInstanceOperRecord> list = TenantManager.withoutTenantCondition(() -> {
+            return this.queryChain().eq(ProcessInstanceOperRecord::getProcessInstanceId, processInstanceId)
+                    .orderBy(ProcessInstanceOperRecord::getCreateTime, true)
+                    .list();
+        });
+
         if(CollUtil.isEmpty(list)){
             return R.success(CollUtil.newArrayList());
         }

@@ -32,6 +32,7 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.engine.history.HistoricActivityInstanceQuery;
 import org.flowable.engine.repository.ProcessDefinition;
+import org.flowable.engine.repository.ProcessDefinitionQuery;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.flowable.variable.api.history.HistoricVariableInstanceQuery;
 
@@ -258,9 +259,13 @@ public class FlowableUtils {
         RepositoryService repositoryService = SpringUtil.getBean(RepositoryService.class);
 
 
-        ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
-                .processDefinitionId(processDefinitionId)
-                .processDefinitionTenantId(tenantId)
+        ProcessDefinitionQuery processDefinitionQuery = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionId(processDefinitionId);
+        if(StrUtil.isNotBlank(tenantId)){
+            processDefinitionQuery=processDefinitionQuery.processDefinitionTenantId(tenantId);
+        }
+        ProcessDefinition processDefinition = processDefinitionQuery
+
                 .singleResult();
 
 

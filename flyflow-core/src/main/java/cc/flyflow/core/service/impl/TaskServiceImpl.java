@@ -1249,8 +1249,6 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
         Map<String, Object> variableAll = new HashMap<>();
 
@@ -1264,10 +1262,18 @@ public class TaskServiceImpl implements ITaskService {
             variableAll.putAll(variables);
 
         }
+        String processTenantId = MapUtil.getStr(variableAll, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
+
+
+
+        //流程id
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, StrUtil.blankToDefault(processTenantId, tenantId));
 
 
         TaskResultDto taskResultDto = new TaskResultDto();
         taskResultDto.setFlowId(flowId);
+        taskResultDto.setTaskTenantId(tenantId);
+        taskResultDto.setProcessTenantId(StrUtil.blankToDefault(processTenantId, tenantId));
         taskResultDto.setUserId(assignee);
         taskResultDto.setNodeId(taskDefinitionKey);
         taskResultDto.setNodeType(MapUtil.getInt(variableAll, NODE_TYPE));
@@ -1389,7 +1395,7 @@ public class TaskServiceImpl implements ITaskService {
                         .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue()))
                         .collect(Collectors.toList());
 
-                simpleApproveDescDto.setSignUrlList(collect.stream().map(w -> w.getUrl()).collect(Collectors.toList()));
+                simpleApproveDescDto.setSignUrlList(collect.stream().map(Attachment::getUrl).collect(Collectors.toList()));
             }
 
             simpleApproveDescDtoList.add(simpleApproveDescDto);
@@ -1785,6 +1791,10 @@ public class TaskServiceImpl implements ITaskService {
                     continue;
                 }
             }
+            Map<String, Object> taskServiceVariables = taskService.getVariables(task.getId());
+
+            String processTenantId = MapUtil.getStr(taskServiceVariables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
+
 
             TaskDto taskDto = new TaskDto();
             taskDto.setAssign(assignee);
@@ -1793,10 +1803,12 @@ public class TaskServiceImpl implements ITaskService {
             taskDto.setTaskName(task.getName());
             taskDto.setNodeId(task.getTaskDefinitionKey());
             taskDto.setProcessInstanceId(task.getProcessInstanceId());
+            taskDto.setTaskTenantId(task.getTenantId());
+            taskDto.setProcessTenantId(processTenantId);
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, StrUtil.blankToDefault(processTenantId,task.getTenantId()));
 
             taskDto.setFlowId(flowId);
             taskDtoList.add(taskDto);

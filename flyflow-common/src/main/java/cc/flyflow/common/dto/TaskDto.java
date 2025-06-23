@@ -82,6 +82,14 @@ public class TaskDto {
      */
     private Integer nodeType;
     /**
+     * 所属流程租户id
+     */
+    private String processTenantId;
+    /**
+     * 任务租户id
+     */
+    private String taskTenantId;
+    /**
      * 任务创建时间
      */
 

@@ -15,7 +15,7 @@ import java.io.Serializable;
 @Data
 public class R<T> implements Serializable {
 
-
+    private static final long serialVersionUID = 1L;
     /**
      * 链路id
      */

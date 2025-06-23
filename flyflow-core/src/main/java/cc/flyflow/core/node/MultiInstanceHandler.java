@@ -11,6 +11,7 @@ import cc.flyflow.common.dto.flow.node.SubProcessNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
 import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.strategy.usernode.NodeStrategyFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
@@ -71,7 +72,26 @@ public class MultiInstanceHandler {
      */
     public List<String> resolveAssignee(DelegateExecution execution) {
 
-        return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).resolveAssignee(execution);
+        String tenantId = execution.getTenantId();
+        String s = TenantUtil.get();
+        TenantUtil.put(tenantId);
+        try {
+            return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).resolveAssignee(execution);
+        } finally {
+            TenantUtil.put(s);
+
+        }
+
+    }
+
+    /**
+     * 跨租户审批人处理
+     * @param execution
+     * @return
+     */
+    public List<String> resolveCrossTenantAssignee(String tenantId,DelegateExecution execution) {
+        List<String> list = NodeStrategyFactory.getStrategy(NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()).resolveAssignee(execution);
+        return list;
 
     }
 
@@ -221,6 +241,7 @@ public class MultiInstanceHandler {
         String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
 
+        log.info("execution tenantId:{}",execution.getTenantId());
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
         SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
         Integer multipleMode = superUserRootNode.getMultipleMode();

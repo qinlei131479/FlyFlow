@@ -12,5 +12,5 @@ import lombok.Data;
 @JsonTypeName("11")
 @Data
 public class AsnyTriggerNode extends TriggerNode {
-
+    private static final long serialVersionUID = 1L;
 }

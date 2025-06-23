@@ -16,7 +16,7 @@ import lombok.Data;
 @Data
 public class DelayNode extends Node {
 
-
+    private static final long serialVersionUID = 1L;
 
 
     @Schema(hidden = true)

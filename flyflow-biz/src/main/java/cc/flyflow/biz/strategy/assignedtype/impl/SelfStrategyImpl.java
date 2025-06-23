@@ -42,10 +42,11 @@ public class SelfStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
      * @param paramMap
      * @param flowId
      * @param tenantId
+     * @param processTenantId
      */
     @Override
     public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap, String flowId, String tenantId) {
+                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
 
         //返回的数据
         List<NodeUser> dataList = new ArrayList<>();
@@ -53,16 +54,16 @@ public class SelfStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
         //发起人自己
         if(StrUtil.isNotBlank(processInstanceId)){
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,processTenantId);
 
             NodeUser nodeUser =
-                    NodeUser.builder().id(processInstanceRecord.getUserId()).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
+                    NodeUser.builder().id(processInstanceRecord.getUserId()).tenantId(processTenantId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
             dataList.add(nodeUser);
 
         }else{
 
             NodeUser nodeUser =
-                    NodeUser.builder().id(UserUtil.getCurrentUserId()).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
+                    NodeUser.builder().id(UserUtil.getCurrentUserId()).tenantId(processTenantId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
             dataList.add(nodeUser);
         }
 

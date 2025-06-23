@@ -18,6 +18,7 @@ import java.util.List;
 @JsonTypeName("14")
 @Data
 public class DelDataNode extends Node {
+    private static final long serialVersionUID = 1L;
     /**
      * 动态表单配置
      */

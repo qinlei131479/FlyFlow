@@ -18,6 +18,7 @@ import java.util.List;
 @JsonTypeName("13")
 @Data
 public class EditDataNode extends Node {
+    private static final long serialVersionUID = 1L;
     /**
      * 动态表单配置
      */

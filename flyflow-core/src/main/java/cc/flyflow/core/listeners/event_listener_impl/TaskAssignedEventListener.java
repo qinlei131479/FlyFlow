@@ -16,6 +16,7 @@ import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
@@ -24,7 +25,10 @@ import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
+
+import static cc.flyflow.common.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL;
 
 /**
  * 任务被设置执行人了
@@ -56,6 +60,17 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         //执行人id
         String assignee = task.getAssignee();
 
+        // 最终租户id和执行人id 因为跨租户的中间用冒号分隔的
+        String taskTenantId = task.getTenantId();
+        String taskAssgnee = assignee;
+
+        if(StrUtil.contains(assignee,CROSS_ASSIGNEE_SPLIT_SYMBOL)){
+            List<String> split = StrUtil.split(assignee, CROSS_ASSIGNEE_SPLIT_SYMBOL);
+            taskTenantId = split.get(0);
+            taskAssgnee = split.get(1);
+        }
+
+
         String tenantId = task.getTenantId();
         String executionId = task.getExecutionId();
 
@@ -75,7 +90,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
 
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
-        processInstanceAssignUserRecordParamDto.setUserId((assignee));
+        processInstanceAssignUserRecordParamDto.setUserId((taskAssgnee));
         processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
 
@@ -88,11 +103,12 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
         processInstanceAssignUserRecordParamDto.setExecutionId(executionId);
-        processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
+        processInstanceAssignUserRecordParamDto.setTenantId(taskTenantId);
+        processInstanceAssignUserRecordParamDto.setProcessTenantId(tenantId);
         processInstanceAssignUserRecordParamDto.setParentExecutionId(parentExecutionId);
 
 
-        BizHttpUtil.createTaskEvent(processInstanceAssignUserRecordParamDto,tenantId);
+        BizHttpUtil.createTaskEvent(processInstanceAssignUserRecordParamDto,taskTenantId);
 
 
 
@@ -106,18 +122,19 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
         String taskId = task.getId();
         MessageDto messageDto = MessageDto.builder()
-                .userId(assignee)
+                .userId(taskAssgnee)
                 .flowId(flowId)
                 .processInstanceId(processInstanceId)
 
 
                 .bizUniqueId(taskId)
-                .tenantId(tenantId)
+                .tenantId(taskTenantId)
+                .processTenantId(tenantId)
                 .param(JsonUtil.toJSONString(variables))
 
                 .type(MessageTypeEnum.TODO_TASK.getValue())
                 .readed(false).build();
-        BizHttpUtil.sendMessage(messageDto, tenantId);
+        BizHttpUtil.sendMessage(messageDto, taskTenantId);
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 

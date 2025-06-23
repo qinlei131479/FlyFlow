@@ -57,12 +57,15 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
         String processInstanceId = task.getProcessInstanceId();
 
         String processDefinitionId = task.getProcessDefinitionId();
-        //流程id
+        //任务的租户id
         String tenantId = task.getTenantId();
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
+        //流程的租户id
+        String processTenantId = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult().getTenantId();
+
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
 
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
         if(node!=null){
             taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
         }

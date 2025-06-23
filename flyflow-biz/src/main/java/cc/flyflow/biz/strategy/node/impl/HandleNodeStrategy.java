@@ -32,9 +32,9 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId) {
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId) {
         handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
-                NodeTypeEnum.HANDLE.getValue(), nodeFormatUserVoList, flowId, tenantId);
+                NodeTypeEnum.HANDLE.getValue(), nodeFormatUserVoList, flowId, tenantId, null);
 
         HandleNode approveNode = (HandleNode) node;
 
@@ -77,7 +77,7 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
                 if (nodeVo.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
                     List<NodeFormatUserVo> list=new ArrayList<>();
-                    buildNoExecutionNodeInfo(node, paramMap, processInstanceId, list, flowId, tenantId);
+                    buildNoExecutionNodeInfo(node, paramMap, processInstanceId, list, flowId, tenantId, processTenantId);
 
 //                    if(taskIdSet.size()>=list.size()){
 //                        return;

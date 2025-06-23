@@ -2,8 +2,8 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
-import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.*;
+import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.*;
@@ -13,10 +13,7 @@ import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.StringPool;
-import cc.flyflow.common.constants.YesNoEnum;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
@@ -35,6 +32,7 @@ import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -637,27 +635,36 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         Set<String> processInstanceIdSet = records.stream().map(TaskDto::getProcessInstanceId).collect(Collectors.toSet());
 
         //流程实例记录
-        List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService
 
-                .list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet)
-                        .in(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
+
+
+        List<ProcessInstanceRecord> processInstanceRecordList =  TenantManager.withoutTenantCondition(() -> {
+            return processInstanceRecordService
+
+                    .list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet))
+                          ;
+        });
+
+
 
         //发起人
-        Set<String> startUserIdSet =
-                processInstanceRecordList.stream().map(ProcessInstanceRecord::getUserId).collect(Collectors.toSet());
+//        Set<String> startUserIdSet =
+//                processInstanceRecordList.stream().map(ProcessInstanceRecord::getUserId).collect(Collectors.toSet());
 
-        List<UserDto> startUserList = new ArrayList<>();
-        {
-            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
-            startUserList.addAll(stringUserDtoMap.values());
-        }
+//        List<UserDto> startUserList = new ArrayList<>();
+//        {
+//            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+//            startUserList.addAll(stringUserDtoMap.values());
+//        }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
-        List<Process> processList = processService
+        Set<String> tenantIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getTenantId).collect(Collectors.toSet());
+        List<Process> processList = TenantManager.withoutTenantCondition(() -> {
+            return processService
 
-                .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
-                        .eq(Process::getTenantId, TenantUtil.get()));
-
+                    .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
+                            .in(Process::getTenantId,tenantIdSet));
+        });
 
         for (TaskDto record : records) {
 
@@ -669,8 +676,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                 record.setProcessName(processInstanceRecord.getName());
 
-                UserDto startUser = startUserList.stream().filter(w -> w.getId()
-                        .equals(processInstanceRecord.getUserId())).findAny().orElse(null);
+//                UserDto startUser = startUserList.stream().filter(w -> w.getId()
+//                        .equals(processInstanceRecord.getUserId())).findAny().orElse(null);
+
+                UserDto startUser = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), processInstanceRecord.getTenantId());
 
                 record.setRootUserId(processInstanceRecord.getUserId());
                 record.setGroupName(processInstanceRecord.getGroupName());
@@ -1059,7 +1068,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         Map<String, String> formPermMap = new HashMap<>();
 
         if (StrUtil.isNotBlank(nodeId)) {
-            Node node = processNodeDataService.getNode(flowId, nodeId).getData();
+            Node node = processNodeDataService.getNode(flowId, nodeId,process.getTenantId()).getData();
             SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
             Map<String, String> map = superUserRootNode.getFormPerms();
             formPermMap.putAll(map);

@@ -39,7 +39,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId) {
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId) {
         CopyNode superUserNode = (CopyNode) node;
         Integer assignedType = superUserNode.getAssignedType();
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
@@ -55,7 +55,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
         }else {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
-                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId);
+                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId, null);
                 List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, false);
                 nodeFormatUserVoList.addAll(nodeFormatUserVos);
             }

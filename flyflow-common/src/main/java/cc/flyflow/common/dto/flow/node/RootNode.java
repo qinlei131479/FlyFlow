@@ -18,6 +18,7 @@ import java.util.List;
 @JsonTypeName("0")
 @Data
 public class RootNode extends SuperUserRootNode {
+    private static final long serialVersionUID = 1L;
 
 
     /**

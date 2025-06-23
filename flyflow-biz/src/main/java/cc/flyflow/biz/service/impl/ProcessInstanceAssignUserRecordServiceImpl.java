@@ -11,6 +11,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -158,11 +159,15 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
      */
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
-        this
 
-                .remove(QueryWrapper.create() .in(ProcessInstanceAssignUserRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
-                        .in(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
-                        .eq(ProcessInstanceAssignUserRecord::getTenantId, tenantId));
+        TenantManager.withoutTenantCondition(() -> {
+            this
+
+                    .remove(QueryWrapper.create() .in(ProcessInstanceAssignUserRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                            .in(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                            .eq(ProcessInstanceAssignUserRecord::getProcessTenantId, tenantId));
+        });
+
 
     }
 }

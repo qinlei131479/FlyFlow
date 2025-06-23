@@ -82,5 +82,11 @@ public class ProcessInstanceComment extends BaseEntity {
     @com.mybatisflex.annotation.Column("file_list_col")
     private String fileList;
 
+    /**
+     * 所属流程租户id
+     */
+    @com.mybatisflex.annotation.Column("process_tenant_id")
+    private String processTenantId;
+
 
 }

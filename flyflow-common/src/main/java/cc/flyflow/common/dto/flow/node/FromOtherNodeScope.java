@@ -14,6 +14,7 @@ import java.util.List;
  */
 @Data
 public class FromOtherNodeScope {
+    private static final long serialVersionUID = 1L;
     /**
      * 范围
      */

@@ -15,7 +15,7 @@ import java.util.List;
 @Schema(description = ": TODO")
 @Data
 public class GatewayNode extends Node {
-
+    private static final long serialVersionUID = 1L;
     /**
      * 条件
      */

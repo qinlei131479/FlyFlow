@@ -38,10 +38,11 @@ public class RoleStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
      * @param paramMap
      * @param flowId
      * @param tenantId
+     * @param processTenantId
      */
     @Override
     public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap, String flowId, String tenantId) {
+                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
         //返回的数据
         List<NodeUser> dataList = new ArrayList<>();
 

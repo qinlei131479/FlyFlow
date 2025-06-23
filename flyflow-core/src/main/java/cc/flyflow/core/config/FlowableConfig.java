@@ -2,6 +2,7 @@ package cc.flyflow.core.config;
 
 import cc.flyflow.core.flowable.ChinaWorkDayCycleBusinessCalendar;
 import cc.flyflow.core.flowable.ChinaWorkDayDurationBusinessCalendar;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.flowable.common.engine.impl.calendar.CycleBusinessCalendar;
 import org.flowable.common.engine.impl.calendar.DueDateBusinessCalendar;
@@ -29,6 +30,9 @@ public class FlowableConfig implements EngineConfigurationConfigurer<SpringProce
     @Resource
     private SqlSessionFactory sqlSessionFactory;
 
+    @Resource
+    private ObjectMapper objectMapper;
+
     @Override
     public void configure(SpringProcessEngineConfiguration springProcessEngineConfiguration) {
         //全局任务锁  防止集群模式下 同时执行任务
@@ -54,5 +58,8 @@ public class FlowableConfig implements EngineConfigurationConfigurer<SpringProce
         //事务管理器--添加之后 就统一管理  biz抛出异常会回滚flowable的事务
         springProcessEngineConfiguration.setTransactionManager(platformTransactionManager);
         springProcessEngineConfiguration.setDataSource(sqlSessionFactory.getConfiguration().getEnvironment().getDataSource());
+
+        //设置序列化方式
+        springProcessEngineConfiguration.setObjectMapper(objectMapper);
     }
 }

@@ -7,7 +7,10 @@ public class FlyFlowConstant {
      * 判断数据库是否支持数据库层的sql递归
      */
     public static boolean supportRecursionAtDb =false;
-
+    /**
+     * 跨租户的执行人id和租户id的分隔符
+     */
+    public static final String CROSS_ASSIGNEE_SPLIT_SYMBOL= "<:>";
 
     /**
      * 分页最大查询数量
@@ -229,6 +232,8 @@ public class FlyFlowConstant {
         public static final int ROOT_DEPT_MULTI_LEVEL_DEPT = 20;
         //远程加载
         public static final int REMOTE_LOAD = 24;
+        //外部 租户
+        public static final int OUTER_TENANT = 27;
         //关联业务--根据人查询经办人
         public static final int PEOPLE_RELATION_BIZ_QUERY_HANDLE_USER = 25;
         //关联业务--根据人查询参与人
@@ -355,6 +360,10 @@ public class FlyFlowConstant {
         public static final String IS_NODE_START_KEY = "isNodeStart";
         //是否是节点结束
         public static final String IS_NODE_END_KEY = "isNodeEnd";
+        //跨租户id
+        public static final String CROSS_TENANT_ID = "crossTenantId";
+        //流程所属租户id
+        public static final String PROCESS_TENANT_ID = "processTenantId";
 
 
         //http租户id的key

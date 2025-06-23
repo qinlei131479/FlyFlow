@@ -97,6 +97,13 @@ public class ProcessInstanceAssignUserRecordParamDto {
     @Schema(description = "租户id")
     private String tenantId;
 
+
+    /**
+     * 流程所属租户id
+     */
+    private String processTenantId;
+
+
     /**
      * 是否是自动完成
      */

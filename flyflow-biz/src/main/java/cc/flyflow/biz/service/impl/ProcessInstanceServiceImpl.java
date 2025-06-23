@@ -45,6 +45,7 @@ import com.baomidou.lock.LockInfo;
 import com.baomidou.lock.LockTemplate;
 import com.baomidou.lock.executor.RedisTemplateLockExecutor;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -678,13 +679,12 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R showImg(String procInsId) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, procInsId)
-                .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(procInsId,null);
         if (processInstanceRecord == null) {
             return R.fail("流程不存在");
         }
         String flowId = processInstanceRecord.getFlowId();
-        Process process = processService.getByFlowId(flowId);
+        Process process = processService.getByFlowId(flowId,processInstanceRecord.getTenantId());
         String content = process.getProcess();
         Node node = JsonUtil.parseObject(content, Node.class);
         // NodeUtil.addEndNode(node);
@@ -695,12 +695,17 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         imageVO.setNode(node);
 
         //获取所有执行的节点
-        List<ProcessInstanceNodeRecord> processNodeRecordList = processNodeRecordService.list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, procInsId)
-                .eq(ProcessInstanceNodeRecord::getTenantId, TenantUtil.get())
-                .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue(),
-                        ProcessInstanceNodeRecordStatusEnum.YJS.getValue(),
-                        ProcessInstanceNodeRecordStatusEnum.YCX.getValue()
-                )));
+
+
+        List<ProcessInstanceNodeRecord> processNodeRecordList =  TenantManager.withoutTenantCondition(() -> {
+            return processNodeRecordService.list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, procInsId)
+                    .eq(ProcessInstanceNodeRecord::getTenantId,process.getTenantId())
+                    .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue(),
+                            ProcessInstanceNodeRecordStatusEnum.YJS.getValue(),
+                            ProcessInstanceNodeRecordStatusEnum.YCX.getValue()
+                    )));
+        });
+
 
         Map<String, Integer> nodeStatuMap = new HashMap<>();
         for (ProcessInstanceNodeRecord processInstanceNodeRecord : processNodeRecordList) {

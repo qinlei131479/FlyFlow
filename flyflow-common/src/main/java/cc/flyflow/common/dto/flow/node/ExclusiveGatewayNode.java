@@ -13,7 +13,7 @@ import lombok.Data;
 @Data
 public class ExclusiveGatewayNode extends GatewayNode {
 
-
+    private static final long serialVersionUID = 1L;
 
 
 
