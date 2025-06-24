@@ -136,13 +136,14 @@ public interface ApiStrategy {
 
     /**
      * 查询所有的权限
+     *
      * @return
      */
     default List<String> loadAllPermissionIdList() {
 
         IMenuTemplateService menuTemplateService = SpringUtil.getBean(IMenuTemplateService.class);
         List<MenuTemplate> list = TenantManager.withoutTenantCondition(() -> {
-            return  menuTemplateService.queryChain().eq(MenuTemplate::getType, MenuTypeEnum.BUTTON.getValue()).list();
+            return menuTemplateService.queryChain().eq(MenuTemplate::getType, MenuTypeEnum.BUTTON.getValue()).list();
         });
 //        List<MenuTemplate> list = menuTemplateService.queryChain().eq(MenuTemplate::getType, MenuTypeEnum.BUTTON.getValue()).list();
 
@@ -285,9 +286,9 @@ public interface ApiStrategy {
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
-        String currentTenantId  = StrUtil.blankToDefault(tenantId, TenantUtil.get());
+        String currentTenantId = StrUtil.blankToDefault(tenantId, TenantUtil.get());
 
-        List<DeptVO> list =   TenantManager.withoutTenantCondition(() -> {
+        List<DeptVO> list = TenantManager.withoutTenantCondition(() -> {
             return deptMapper.list(parentDeptId, currentTenantId);
         });
 
@@ -325,7 +326,7 @@ public interface ApiStrategy {
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
-        String currentTenantId  = StrUtil.blankToDefault(tenantId, TenantUtil.get());
+        String currentTenantId = StrUtil.blankToDefault(tenantId, TenantUtil.get());
 
 
         if (supportRecursionAtDb) {
@@ -523,17 +524,20 @@ public interface ApiStrategy {
 
         String currentTenantId = StrUtil.blankToDefault(tenantId, TenantUtil.get());
 
-        User user = TenantManager.withoutTenantCondition(() -> {
-            return localUserService.getOne(QueryWrapper.create().eq(User::getId, userId).eq(User::getTenantId,
-                     currentTenantId));
+        return TenantManager.withoutTenantCondition(() -> {
+
+            User user = localUserService.getOne(QueryWrapper.create().eq(User::getId, userId).eq(User::getTenantId,
+                    currentTenantId));
+
+
+            if (user == null) {
+                return null;
+            }
+            UserDto userDto = userConvert.toDto(user);
+            userDto.setDeptIdList(deptUserService.queryDeptIdList(userId, currentTenantId));
+            return userDto;
         });
 
-        if (user == null) {
-            return null;
-        }
-        UserDto userDto = userConvert.toDto(user);
-        userDto.setDeptIdList(deptUserService.queryDeptIdList(userId, currentTenantId));
-        return userDto;
     }
 
     /**
@@ -561,13 +565,13 @@ public interface ApiStrategy {
             return new HashMap<>();
         }
 
-        String currentTenantId = StrUtil.blankToDefault(tenantId,TenantUtil.get());
+        String currentTenantId = StrUtil.blankToDefault(tenantId, TenantUtil.get());
 
         ILocalDeptUserService deptUserService = SpringUtil.getBean(ILocalDeptUserService.class);
         ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
         UserConvert userConvert = SpringUtil.getBean(UserConvert.class);
 
-        return TenantUtil.setAndReverse(currentTenantId,()->{
+        return TenantUtil.setAndReverse(currentTenantId, () -> {
             //查询数据库  key是用户id
             Map<String, List<String>> m = deptUserService.queryDeptIdList(CollUtil.newArrayList(userIdList));
 
@@ -759,21 +763,23 @@ public interface ApiStrategy {
         });
 
         for (Tenant tenant : tenantList) {
-            TenantUtil.put(tenant.getTenantId());
+            TenantUtil.setAndReverse(tenant.getTenantId(),()->{
+                Long count = localUserService
 
-            Long count = localUserService
-
-                    .count(QueryWrapper.create().eq(User::getPhone, phone)
-                            .eq(User::getStatus, StatusEnum.ENABLE.getValue()));
-            if (count > 0) {
-                TenantDto tenantDto = new TenantDto();
-                tenantDto.setTenantId(tenant.getTenantId());
-                tenantDto.setName(tenant.getName());
-                tenantDto.setStatus(tenant.getStatus());
+                        .count(QueryWrapper.create().eq(User::getPhone, phone)
+                                .eq(User::getStatus, StatusEnum.ENABLE.getValue()));
+                if (count > 0) {
+                    TenantDto tenantDto = new TenantDto();
+                    tenantDto.setTenantId(tenant.getTenantId());
+                    tenantDto.setName(tenant.getName());
+                    tenantDto.setStatus(tenant.getStatus());
 
 
-                tenantDtoList.add(tenantDto);
-            }
+                    tenantDtoList.add(tenantDto);
+                }
+            });
+
+
 
         }
 
@@ -886,7 +892,7 @@ public interface ApiStrategy {
 
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
         if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
-            StaticLog.info("已登录 未查询到用户 地址:{} 租户id:{} 用户id:{}", request.getServletPath(),TenantUtil.get(),currentUserId);
+            StaticLog.info("已登录 未查询到用户 地址:{} 租户id:{} 用户id:{}", request.getServletPath(), TenantUtil.get(), currentUserId);
             //退出登录
             StpUtil.logout();
             loginError(response, "通过登录的用户id未查询到数据库相对应的用户");
@@ -897,6 +903,7 @@ public interface ApiStrategy {
 
     /**
      * 登录拦截器结束后的处理
+     *
      * @param request
      * @param response
      * @param handler

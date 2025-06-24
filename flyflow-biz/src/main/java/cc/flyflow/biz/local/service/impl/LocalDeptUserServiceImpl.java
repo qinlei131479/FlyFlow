@@ -8,6 +8,7 @@ import cc.flyflow.biz.service.ITenantClearService;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -50,9 +51,9 @@ public class LocalDeptUserServiceImpl extends ServiceImpl<DeptUserMapper, DeptUs
      */
     @Override
     public List<String> queryDeptIdList(String userId, String tenantId) {
-        List<DeptUser> list = this.list(QueryWrapper.create()
-                .eq(DeptUser::getUserId, userId)
-                .eq(DeptUser::getTenantId, tenantId,StrUtil.isNotBlank(tenantId)));
+        List<DeptUser> list = TenantManager.withoutTenantCondition(() -> this.list(QueryWrapper.create()
+                 .eq(DeptUser::getUserId, userId)
+                 .eq(DeptUser::getTenantId, tenantId,StrUtil.isNotBlank(tenantId))));
 
         return list.stream().map(DeptUser::getDeptId).collect(Collectors.toList());
 
