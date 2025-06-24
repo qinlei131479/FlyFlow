@@ -382,7 +382,7 @@ public class BaseServiceImpl implements IBaseService {
         if (StrUtil.isNotBlank(processInstanceId)) {
             final String processInstanceidFinal = processInstanceId;
             //查询所有的评论信息
-            Map<String, List<SimpleApproveDescDto>> data = CoreHttpUtil.queryProcessInstanceTaskComments(processInstanceId).getData();
+            Map<String, List<SimpleApproveDescDto>> data = CoreHttpUtil.queryProcessInstanceTaskComments(processInstanceId, processTenantId).getData();
             ThreadLocalBizUtil.putProcessInstanceApproveDesc(data);
 
 

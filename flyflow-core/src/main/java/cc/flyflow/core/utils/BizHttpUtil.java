@@ -53,9 +53,9 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static void startNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
-        TenantUtil.setAndReverse(tenantId, nodeRecordParamDto, (obj) -> {
+        TenantUtil.setAndReverse(tenantId,  () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R r = remoteService.startNodeEvent(obj);
+            R r = remoteService.startNodeEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
         });
 
@@ -71,9 +71,9 @@ public class BizHttpUtil {
     public static void endNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
 
 
-        TenantUtil.setAndReverse(tenantId, nodeRecordParamDto, (obj) -> {
+        TenantUtil.setAndReverse(tenantId,   () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R r = remoteService.endNodeEvent(obj);
+            R r = remoteService.endNodeEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
         });
 
@@ -86,9 +86,9 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static void cancelNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
-        TenantUtil.setAndReverse(tenantId, nodeRecordParamDto, (obj) -> {
+        TenantUtil.setAndReverse(tenantId,  () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            R r = remoteService.cancelNodeEvent(obj);
+            R r = remoteService.cancelNodeEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
         });
     }

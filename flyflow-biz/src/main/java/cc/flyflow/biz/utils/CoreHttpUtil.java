@@ -89,11 +89,12 @@ public class CoreHttpUtil {
      * 根据流程实例id 获取评论列表
      *
      * @param processInstanceId
+     * @param processTenantId 流程租户id
      * @return
      */
-    public static R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId) {
+    public static R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId) {
         ITaskService taskService = SpringUtil.getBean(ITaskService.class);
-        return taskService.queryProcessInstanceTaskComments(processInstanceId);
+        return taskService.queryProcessInstanceTaskComments(processInstanceId, processTenantId);
     }
 
 

@@ -335,52 +335,50 @@ public interface NodeStrategy {
      */
     default List<NodeFormatUserVo> buildBatchUser(List<NodeUser> nodeUserList, boolean containDisableUser, String processTenantId) {
 
-        return TenantUtil.setAndReverse(processTenantId, () -> {
 
+        List<String> userIdList = buildBatchUserIdList(nodeUserList);
+        List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
 
-            List<String> userIdList = buildBatchUserIdList(nodeUserList);
-            List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
+        if (CollUtil.isNotEmpty(userIdList)) {
+            //跨租戶的用戶id
+            if (StrUtil.contains(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
+                String targetTenantId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(0);
+                String targetUserId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(1);
 
-            if (CollUtil.isNotEmpty(userIdList)) {
-                //跨租戶的用戶id
-                if (StrUtil.contains(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
-                    String targetTenantId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(0);
-                    String targetUserId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(1);
+                Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserId), targetTenantId);
+                {
+                    UserDto userDto = batchedGetUser.get(targetUserId);
+                    if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
 
-                        Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserId), targetTenantId);
-                        {
-                            UserDto userDto = batchedGetUser.get(targetUserId);
-                            if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
-
-                            } else {
-                                NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(userIdList.get(0)).name(userDto.getName())
-                                        .avatar(userDto.getAvatarUrl())
-                                        .tenantId(targetTenantId)
-                                        .build();
-                                nodeFormatUserVoList.add(nodeUserDto);
-                            }
-
-                        }
-
-
-                } else {
-                    Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList), processTenantId);
-                    for (String aLong : userIdList) {
-                        UserDto userDto = batchedGetUser.get(aLong);
-                        if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
-                            continue;
-                        }
-                        NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(aLong).name(userDto.getName())
+                    } else {
+                        NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(userIdList.get(0)).name(userDto.getName())
                                 .avatar(userDto.getAvatarUrl())
-                                .tenantId(StrUtil.blankToDefault(processTenantId, TenantUtil.get()))
+                                .tenantId(targetTenantId)
                                 .build();
                         nodeFormatUserVoList.add(nodeUserDto);
                     }
+
                 }
 
+
+            } else {
+                Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList), processTenantId);
+                for (String aLong : userIdList) {
+                    UserDto userDto = batchedGetUser.get(aLong);
+                    if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
+                        continue;
+                    }
+                    NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(aLong).name(userDto.getName())
+                            .avatar(userDto.getAvatarUrl())
+                            .tenantId(StrUtil.blankToDefault(processTenantId, TenantUtil.get()))
+                            .build();
+                    nodeFormatUserVoList.add(nodeUserDto);
+                }
             }
-            return nodeFormatUserVoList;
-        });
+
+        }
+        return nodeFormatUserVoList;
+
     }
 
     /**

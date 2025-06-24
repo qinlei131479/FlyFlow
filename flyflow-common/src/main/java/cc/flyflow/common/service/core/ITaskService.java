@@ -166,10 +166,12 @@ public interface ITaskService {
 
     /**
      * 根据流程实例id 获取评论列表
+     *
      * @param processInstanceId
+     * @param processTenantId
      * @return
      */
-    R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId);
+    R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId);
 
     /**
      * 查询投票节点投票结果

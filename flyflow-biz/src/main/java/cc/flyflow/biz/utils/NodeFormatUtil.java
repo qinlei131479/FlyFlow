@@ -22,6 +22,7 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.service.core.IBaseService;
 import cc.flyflow.common.utils.DateUtil;
 import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -289,9 +290,13 @@ public class NodeFormatUtil {
         if (strategy != null) {
 
 
-            //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
-            strategy.handleNodeShow(paramMap, node.getId(), nodeFormatUserVoList, processInstanceId,
-                    node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId);
+            TenantUtil.setAndReverse(processTenantId,()->{
+
+                //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
+                strategy.handleNodeShow(paramMap, node.getId(), nodeFormatUserVoList, processInstanceId,
+                        node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId);
+            });
+
 
         }
 

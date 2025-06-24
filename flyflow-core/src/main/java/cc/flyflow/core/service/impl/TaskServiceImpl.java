@@ -31,9 +31,7 @@ import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
 import org.flowable.bpmn.model.Process;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.*;
-import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.repository.ProcessDefinition;
-import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.engine.task.Attachment;
 import org.flowable.engine.task.Comment;
 import org.flowable.task.api.DelegationState;
@@ -1415,10 +1413,11 @@ public class TaskServiceImpl implements ITaskService {
      * 根据流程实例id 获取评论列表
      *
      * @param processInstanceId
+     * @param processTenantId
      * @return
      */
     @Override
-    public R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId) {
+    public R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId) {
         List<Comment> processInstanceComments = taskService.getProcessInstanceComments(processInstanceId);
         if(CollUtil.isEmpty(processInstanceComments)){
 
@@ -1431,18 +1430,8 @@ public class TaskServiceImpl implements ITaskService {
 
         Map<String,String> taskTenantIdMap=new HashMap<>();
 
-        String processInstanceTenantId =null;
-        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult();
-        if (processInstance == null) {
-            HistoricProcessInstance historicProcessInstance = historyService.createHistoricProcessInstanceQuery().processInstanceId(processInstanceId).singleResult();
-            processInstanceTenantId = historicProcessInstance.getTenantId();
-
-        }else{
-              processInstanceTenantId = processInstance.getTenantId();
-
-        }
         //存从参数管理里查询任务的租户id
-        List<ParamDataDto> paramDataDtos = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(TASK_TENANT_ID, processInstanceTenantId);
+        List<ParamDataDto> paramDataDtos = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(TASK_TENANT_ID, processTenantId);
         for (ParamDataDto paramDataDto : paramDataDtos) {
             taskTenantIdMap.put(paramDataDto.getParamKey(),paramDataDto.getData());
         }
@@ -1455,15 +1444,12 @@ public class TaskServiceImpl implements ITaskService {
 
 
             for (String type : IBaseEnum.getAllValueList(ApproveDescTypeEnum.class)) {
-
                 List<Comment> approveDescList = processInstanceComments.stream()
                         .filter(w -> StrUtil.equals(s, w.getTaskId()))
                         .filter(w -> StrUtil.equals(type, w.getType()))
                         .collect(Collectors.toList());
 
                 taskComments.addAll(approveDescList);
-
-
             }
 
 

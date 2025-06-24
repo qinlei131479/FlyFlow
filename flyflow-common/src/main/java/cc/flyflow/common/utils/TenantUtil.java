@@ -4,7 +4,6 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.ttl.TransmittableThreadLocal;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.Organization.DEFAULT_TENANT_ID;
@@ -67,15 +66,4 @@ public class TenantUtil {
 
     }
 
-    public static <T> void setAndReverse(String tenantId,T t, Consumer<T> consumer){
-        String s = get();
-
-        try {
-            put(tenantId);
-            consumer.accept(t);
-        } finally {
-            put(s);
-        }
-
-    }
 }

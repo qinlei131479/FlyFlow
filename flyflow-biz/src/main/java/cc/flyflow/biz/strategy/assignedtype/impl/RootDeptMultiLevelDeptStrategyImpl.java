@@ -8,7 +8,6 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.service.biz.IRemoteService;
-import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -45,43 +44,42 @@ public class RootDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssignedT
     @Override
     public List<NodeUser> handle(Node node, String processInstanceId,
                                  Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
-        return TenantUtil.setAndReverse(processTenantId,()-> {
 
-            SuperUserNode superUserNode = (SuperUserNode) node;
+        SuperUserNode superUserNode = (SuperUserNode) node;
 
-            //指定主管审批
-            //第几级主管审批
-            Integer level = superUserNode.getDeptLeaderLevel();
+        //指定主管审批
+        //第几级主管审批
+        Integer level = superUserNode.getDeptLeaderLevel();
 
-            Boolean querySortAsc = superUserNode.getQuerySortAsc();
-
-
-            //去获取部门
-
-            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            List<DeptDto> deptDtoList = null;
-            if (querySortAsc) {
-                String deptId = MapUtil.getStr(paramMap,
-                        FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
-                R<List<DeptDto>> listR = remoteService.queryParentDeptListFromDeptIdToRootLevel(deptId, level);
-
-                deptDtoList = listR.getData();
-            } else {
-                R<List<DeptDto>> r = remoteService.queryRootDeptChildDeptListAtUntilLevel(level);
-
-                deptDtoList = r.getData();
-
-            }
+        Boolean querySortAsc = superUserNode.getQuerySortAsc();
 
 
-            if (CollUtil.isNotEmpty(deptDtoList)) {
+        //去获取部门
 
-                List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        List<DeptDto> deptDtoList = null;
+        if (querySortAsc) {
+            String deptId = MapUtil.getStr(paramMap,
+                    FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+            R<List<DeptDto>> listR = remoteService.queryParentDeptListFromDeptIdToRootLevel(deptId, level);
 
-                return handleDeptInfo(collect,
-                        superUserNode, processTenantId);
-            }
-            return new ArrayList<>();
-        });
+            deptDtoList = listR.getData();
+        } else {
+            R<List<DeptDto>> r = remoteService.queryRootDeptChildDeptListAtUntilLevel(level);
+
+            deptDtoList = r.getData();
+
+        }
+
+
+        if (CollUtil.isNotEmpty(deptDtoList)) {
+
+            List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+
+            return handleDeptInfo(collect,
+                    superUserNode, processTenantId);
+        }
+        return new ArrayList<>();
+
     }
 }
