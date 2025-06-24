@@ -104,7 +104,7 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
 
             List<UserDto> startUserList = new ArrayList<>();
 
-            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet, null);
             startUserList.addAll(stringUserDtoMap.values());
 
 

@@ -764,7 +764,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         List<UserDto> startUserList = new ArrayList<>();
         {
-            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet, null);
             startUserList.addAll(stringUserDtoMap.values());
         }
         //流程配置
@@ -979,7 +979,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Set<String> startUserIdSet = records.stream().map(ProcessInstanceCopy::getStartUserId).collect(Collectors.toSet());
 
             List<UserDto> startUserList = new ArrayList<>();
-            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet, null);
             startUserList.addAll(stringUserDtoMap.values());
             Set<String> processInstanceIdSet = records.stream().map(ProcessInstanceCopy::getProcessInstanceId).collect(Collectors.toSet());
 

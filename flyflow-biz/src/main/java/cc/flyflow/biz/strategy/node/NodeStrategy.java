@@ -206,7 +206,7 @@ public interface NodeStrategy {
 
             }
             List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList,
-                    false);
+                    false, processTenantId);
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
         }
     }
@@ -330,58 +330,57 @@ public interface NodeStrategy {
      *
      * @param nodeUserList       选项值
      * @param containDisableUser 是否包含禁用的用户
+     * @param processTenantId
      * @return
      */
-    default List<NodeFormatUserVo> buildBatchUser(List<NodeUser> nodeUserList, boolean containDisableUser) {
+    default List<NodeFormatUserVo> buildBatchUser(List<NodeUser> nodeUserList, boolean containDisableUser, String processTenantId) {
 
-        List<String> userIdList = buildBatchUserIdList(nodeUserList);
-        List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
-
-        if (CollUtil.isNotEmpty(userIdList)) {
-            if (userIdList.size() == 1 && StrUtil.contains(userIdList.get(0),CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
-                String s = TenantUtil.get();
-                String targetTenantId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(0);
-                String targetUserId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(1);
-                TenantUtil.put(targetTenantId);
+        return TenantUtil.setAndReverse(processTenantId, () -> {
 
 
-                Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserId));
-                 {
-                    UserDto userDto = batchedGetUser.get(targetUserId);
-                    if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
+            List<String> userIdList = buildBatchUserIdList(nodeUserList);
+            List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
 
-                    }else{
-                        NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(userIdList.get(0)).name(userDto.getName())
+            if (CollUtil.isNotEmpty(userIdList)) {
+                //跨租戶的用戶id
+                if (StrUtil.contains(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
+                    String targetTenantId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(0);
+                    String targetUserId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(1);
+
+                        Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserId), targetTenantId);
+                        {
+                            UserDto userDto = batchedGetUser.get(targetUserId);
+                            if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
+
+                            } else {
+                                NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(userIdList.get(0)).name(userDto.getName())
+                                        .avatar(userDto.getAvatarUrl())
+                                        .tenantId(targetTenantId)
+                                        .build();
+                                nodeFormatUserVoList.add(nodeUserDto);
+                            }
+
+                        }
+
+
+                } else {
+                    Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList), processTenantId);
+                    for (String aLong : userIdList) {
+                        UserDto userDto = batchedGetUser.get(aLong);
+                        if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
+                            continue;
+                        }
+                        NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(aLong).name(userDto.getName())
                                 .avatar(userDto.getAvatarUrl())
+                                .tenantId(StrUtil.blankToDefault(processTenantId, TenantUtil.get()))
                                 .build();
                         nodeFormatUserVoList.add(nodeUserDto);
                     }
+                }
 
-                }
-                TenantUtil.put(s);
-            } else {
-                Map<String, UserDto> batchedGetUser = new HashMap<>();
-//                Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
-                for (NodeUser nodeUser : nodeUserList) {
-                    UserDto userDto = ApiStrategyFactory.getStrategy().getUser(nodeUser.getId(), StrUtil.blankToDefault(nodeUser.getTenantId(), TenantUtil.get()));
-                    if (userDto != null) {
-                        batchedGetUser.put(userDto.getId(),userDto);
-                    }
-                }
-                for (String aLong : userIdList) {
-                    UserDto userDto = batchedGetUser.get(aLong);
-                    if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
-                        continue;
-                    }
-                    NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(aLong).name(userDto.getName())
-                            .avatar(userDto.getAvatarUrl())
-                            .build();
-                    nodeFormatUserVoList.add(nodeUserDto);
-                }
             }
-
-        }
-        return nodeFormatUserVoList;
+            return nodeFormatUserVoList;
+        });
     }
 
     /**
@@ -476,10 +475,10 @@ public interface NodeStrategy {
 
         }
 
-        List<String> userIdSet = processInstanceAssignUserRecordList.stream().map(w->StrUtil.format("{}{}{}",w.getTenantId(),
+        List<String> userIdSet = processInstanceAssignUserRecordList.stream().map(w -> StrUtil.format("{}{}{}", w.getTenantId(),
                 CROSS_ASSIGNEE_SPLIT_SYMBOL,
                 w.getUserId()
-                )).collect(Collectors.toList());
+        )).collect(Collectors.toList());
 
 
         if (CollUtil.isEmpty(userIdSet) && node.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
@@ -505,8 +504,8 @@ public interface NodeStrategy {
 
             List<ProcessInstanceAssignUserRecord> list =
                     processInstanceAssignUserRecordList.stream().filter(k ->
-                                    StrUtil.equals(k.getUserId(), userId)&&
-                                    StrUtil.equals(k.getTenantId(), userTenantId)
+                                    StrUtil.equals(k.getUserId(), userId) &&
+                                            StrUtil.equals(k.getTenantId(), userTenantId)
                             )
                             .collect(Collectors.toList());
             ProcessInstanceAssignUserRecord w = list.get(list.size() - 1);
@@ -548,7 +547,7 @@ public interface NodeStrategy {
             }
 
             for (SimpleApproveDescDto simpleApproveDescDto : simpleApproveDescDtoList) {
-                NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId(), null);
+                NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId(), simpleApproveDescDto.getTenantId());
                 ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
                         .user(nodeFormatUserVo)
                         .desc(simpleApproveDescDto.getMessage())

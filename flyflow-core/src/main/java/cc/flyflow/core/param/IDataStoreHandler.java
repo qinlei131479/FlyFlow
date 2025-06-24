@@ -41,24 +41,22 @@ public interface IDataStoreHandler {
     String get(String flowId, String nodeId, String tenantId);
 
 
+    /**
+     * 根据条件组key查询 所有内容
+     *
+     * @param paramGroupKey
+     * @return
+     */
+    List<ParamDataDto> queryParamListByGroupKey(String paramGroupKey, String tenantId);
 
-/**
- * 根据条件组key查询 所有内容
- *
- * @param paramGroupKey
- * @return
- */
-List<ParamDataDto> queryParamListByGroupKey(String paramGroupKey, String tenantId);
-
-default Node getNode(String flowId, String nodeId, String tenantId) {
-    try {
-        String text = this.get(flowId, nodeId, tenantId);
-        return JsonUtil.parseObject(text, Node.class);
-    } catch (Exception e) {
-        throw new RuntimeException(e);
+    default Node getNode(String flowId, String nodeId, String tenantId) {
+        try {
+            String text = this.get(flowId, nodeId, tenantId);
+            return JsonUtil.parseObject(text, Node.class);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
-}
-
 
 
 }

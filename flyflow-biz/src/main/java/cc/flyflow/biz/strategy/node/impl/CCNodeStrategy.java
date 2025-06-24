@@ -45,7 +45,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
             nodeFormatUserVoList.clear();
             List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getExecutionId(),
-                    tenantId,nodeId);
+                    tenantId,nodeId, processTenantId);
 
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
 
@@ -55,8 +55,8 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
         }else {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
-                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId, null);
-                List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, false);
+                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId, processTenantId);
+                List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, false, processTenantId);
                 nodeFormatUserVoList.addAll(nodeFormatUserVos);
             }
         }
@@ -64,7 +64,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
     }
 
     private List<NodeFormatUserVo> handleDbData(String processInstanceId, String executionId, String tenantId,
-                                                String nodeId) {
+                                                String nodeId, String processTenantId) {
         List<ProcessInstanceCopy> list = processInstanceCopyService
 
                 .list(QueryWrapper.create()  .eq(ProcessInstanceCopy::getProcessInstanceId, processInstanceId)
@@ -81,7 +81,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
                         NodeUser.builder().id(processInstanceCopy.getUserId()).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                 nodeUserList.add(nodeUser);
             }
-            return buildBatchUser(nodeUserList, true);
+            return buildBatchUser(nodeUserList, true, processTenantId);
         }
         return new ArrayList<>();
     }

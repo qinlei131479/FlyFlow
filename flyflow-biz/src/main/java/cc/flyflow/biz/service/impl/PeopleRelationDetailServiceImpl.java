@@ -212,7 +212,7 @@ public class PeopleRelationDetailServiceImpl extends ServiceImpl<PeopleRelationD
                 NodeUserTypeEnum.USER.getValue())).map(PeopleRelationDetail::getTypeId).collect(Collectors.toSet());
 
         if(CollUtil.isNotEmpty(userIdSet)){
-            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet, null);
             userDtoMap.putAll(stringUserDtoMap);
         }
         //所有部门信息

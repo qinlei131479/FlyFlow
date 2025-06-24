@@ -48,11 +48,12 @@ public interface ApprovalNodeAssignedTypeStrategy {
      * 涉及部门下的 人员 主管 角色 岗位处理
      *
      * @param deptIdList
+     * @param processTenantId
      * @return 人员列表
      */
     default List<NodeUser> handleDeptInfo(List<String> deptIdList,
-                                          SuperUserNode superUserNode
-    ) {
+                                          SuperUserNode superUserNode,
+                                          String processTenantId) {
         String deptUserType = superUserNode.getDeptUserType();
 
         List<NodeUser> roleList = superUserNode.getRoleList();
@@ -202,6 +203,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
             }
         }
+        dataList.forEach(a->a.setTenantId(processTenantId));
         return dataList;
     }
 

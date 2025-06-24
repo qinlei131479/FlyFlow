@@ -250,7 +250,7 @@ public interface FormStrategy {
         List<FormChangeRecordDto> list = new ArrayList<>();
 
         Set<String> userIdSet = collect.stream().map(ProcessInstanceFormValueChangeRecord::getUserId).collect(Collectors.toSet());
-        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet, null);
 
         for (ProcessInstanceFormValueChangeRecord processInstanceFormValueChangeRecord : collect) {
             String userId = processInstanceFormValueChangeRecord.getUserId();

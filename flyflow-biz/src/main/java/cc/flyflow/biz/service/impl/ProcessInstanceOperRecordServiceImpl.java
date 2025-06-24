@@ -31,9 +31,6 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * @author Huijun Zhao
@@ -197,9 +194,6 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
             return R.success(CollUtil.newArrayList());
         }
 
-        //查询用户信息
-        Set<String> userIdSet = list.stream().map(ProcessInstanceOperRecord::getUserId).collect(Collectors.toSet());
-        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
 
         //组装用户数据
 
@@ -208,7 +202,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
         for (ProcessInstanceOperRecordResultVO processInstanceOperRecordResultVO : dtoList) {
             String userId = processInstanceOperRecordResultVO.getUserId();
-            UserDto userDto = userDtoMap.get(userId);
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId,processInstanceOperRecordResultVO.getTenantId());
             if(userDto!=null){
                 processInstanceOperRecordResultVO.setUserName(userDto.getName());
                 processInstanceOperRecordResultVO.setUserAvatarUrl(userDto.getAvatarUrl());

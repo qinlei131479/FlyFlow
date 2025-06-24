@@ -203,10 +203,11 @@ public class HttpApi implements ApiStrategy, InitializingBean {
      * 批量获取用户
      *
      * @param userIdList
+     * @param tenantId
      * @return
      */
     @Override
-    public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
+    public Map<String, UserDto> batchGetUser(Set<String> userIdList, String tenantId) {
         String post = ApiHttpUtil.post(Dict.create().set("userIdList", userIdList), "userByIdList");
         return JsonUtil.parseObject(post, new JsonUtil.TypeReference<Map<String,UserDto>>(){});
     }

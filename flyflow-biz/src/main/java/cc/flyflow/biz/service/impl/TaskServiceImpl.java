@@ -383,7 +383,7 @@ public class TaskServiceImpl implements ITaskService {
                 List<String> userNameList = new ArrayList<>();
 
 
-                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(uidSet);
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(uidSet, null);
 
                 for (String s : uidSet) {
                     UserDto user = userDtoMap.get(s);
@@ -395,7 +395,7 @@ public class TaskServiceImpl implements ITaskService {
         }
         List<String> targetUserNameList = new ArrayList<>();
 
-        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList));
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList), null);
 
         for (String s : targetUserIdList) {
             UserDto user = userDtoMap.get(s);
@@ -457,7 +457,7 @@ public class TaskServiceImpl implements ITaskService {
                 List<String> userNameList = new ArrayList<>();
 
 
-                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList));
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList), null);
 
 
                 for (String s : targetUserIdList) {
@@ -478,7 +478,7 @@ public class TaskServiceImpl implements ITaskService {
         }
         List<String> targetUserNameList = new ArrayList<>();
 
-        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList));
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserIdList), null);
 
 
         for (String s : targetUserIdList) {

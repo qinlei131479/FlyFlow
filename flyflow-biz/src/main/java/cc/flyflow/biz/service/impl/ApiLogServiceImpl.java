@@ -46,7 +46,7 @@ public class ApiLogServiceImpl extends ServiceImpl<ApiLogMapper,ApiLog> implemen
             Set<String> userIdList =
                     apiLogResultVoList.stream().map(ApiLog::getUserId).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
             if(CollUtil.isNotEmpty(userIdList)){
-                Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdList);
+                Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdList, null);
                 for (ApiLogResultVo apiLogResultVo : apiLogResultVoList) {
                     if(StrUtil.isNotBlank(apiLogResultVo.getUserId())){
                         UserDto userDto = stringUserDtoMap.get(apiLogResultVo.getUserId());

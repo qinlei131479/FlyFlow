@@ -9,6 +9,7 @@ import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -47,48 +48,50 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
     @Override
     public List<NodeUser> handle(Node node, String processInstanceId,
                                  Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
-        SuperUserNode superUserNode = (SuperUserNode) node;
 
-        //返回的数据
-        List<NodeUser> dataList = new ArrayList<>();
+        return TenantUtil.setAndReverse(processTenantId,()-> {
 
-        //表单部门
-        String formUser = superUserNode.getFormUserId();
-
-        Object o = paramMap.get(formUser);
-        if (o != null) {
-            String jsonString = JsonUtil.toJSONString(o);
-            if (StrUtil.isNotBlank(jsonString)) {
-                List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
-                List<String> deptIdList =
-                        nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
+            SuperUserNode superUserNode = (SuperUserNode) node;
 
 
-                Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
+            //表单部门
+            String formUser = superUserNode.getFormUserId();
 
-                Boolean containChildrenDept = superUserNode.getContainChildrenDept();
-                if (containChildrenDept != null && containChildrenDept) {
-                    //包含子级
-                    //需要查询下级部门的id集合
-                    List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(deptIdList);
-                    deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
+            Object o = paramMap.get(formUser);
+            if (o != null) {
+                String jsonString = JsonUtil.toJSONString(o);
+                if (StrUtil.isNotBlank(jsonString)) {
+                    List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
+                    List<String> deptIdList =
+                            nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+
+                    Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
+
+                    Boolean containChildrenDept = superUserNode.getContainChildrenDept();
+                    if (containChildrenDept != null && containChildrenDept) {
+                        //包含子级
+                        //需要查询下级部门的id集合
+                        List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(deptIdList);
+                        deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
+                    }
+                    deptIdList.clear();
+                    deptIdList.addAll(deptIdSet);
+
+
+                    if (CollUtil.isNotEmpty(deptIdList)) {
+
+                        return handleDeptInfo(deptIdList, superUserNode, processTenantId);
+
+
+                    }
+
+
                 }
-                deptIdList.clear();
-                deptIdList.addAll(deptIdSet);
-
-
-                if (CollUtil.isNotEmpty(deptIdList)) {
-
-                    return handleDeptInfo(deptIdList, superUserNode);
-
-
-                }
-
-
             }
-        }
 
-        return dataList;
+            return new ArrayList<>();
+        });
 
     }
 }

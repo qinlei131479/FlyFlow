@@ -9,6 +9,7 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.FlowUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -44,39 +45,42 @@ public class ParentLeaderStrategyImpl implements ApprovalNodeAssignedTypeStrateg
     public List<NodeUser> handle(Node node, String processInstanceId,
                                  Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
 
-        SuperUserNode superUserNode= (SuperUserNode) node;
+        return TenantUtil.setAndReverse(processTenantId, () -> {
+            SuperUserNode superUserNode = (SuperUserNode) node;
 
-        Boolean querySortAsc = superUserNode.getQuerySortAsc();
-        Integer level = superUserNode.getDeptLeaderLevel();
-        //发起人
-        String startUserId = FlowUtil.getStartUserId(paramMap);
-        if(StrUtil.isBlank(startUserId)){
-            startUserId= UserUtil.getCurrentUserId();
-        }
-        IRemoteService bean = SpringUtil.getBean(IRemoteService.class);
-        List<String> userIdList = new ArrayList<>();
-
-        if(querySortAsc){
-            String data = bean.queryParentLeaderIdAtFixLevel(startUserId, level).getData();
-            if(StrUtil.isNotBlank(data)){
-                userIdList.add(data);
+            Boolean querySortAsc = superUserNode.getQuerySortAsc();
+            Integer level = superUserNode.getDeptLeaderLevel();
+            //发起人
+            String startUserId = FlowUtil.getStartUserId(paramMap);
+            if (StrUtil.isBlank(startUserId)) {
+                startUserId = UserUtil.getCurrentUserId();
             }
-        }else{
-            List<String> data = bean.queryChildIdListAtFixLevel(startUserId, level).getData();
-            userIdList.addAll(data);
-        }
+            IRemoteService bean = SpringUtil.getBean(IRemoteService.class);
+            List<String> userIdList = new ArrayList<>();
 
-        //返回的数据
-        List<NodeUser> dataList = new ArrayList<>();
+            if (querySortAsc) {
+                String data = bean.queryParentLeaderIdAtFixLevel(startUserId, level).getData();
+                if (StrUtil.isNotBlank(data)) {
+                    userIdList.add(data);
+                }
+            } else {
+                List<String> data = bean.queryChildIdListAtFixLevel(startUserId, level).getData();
+                userIdList.addAll(data);
+            }
 
-        for (String s : userIdList) {
-            NodeUser nodeUser =
-                    NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
-            dataList.add(nodeUser);
-        }
+            //返回的数据
+            List<NodeUser> dataList = new ArrayList<>();
+
+            for (String s : userIdList) {
+                NodeUser nodeUser =
+                        NodeUser.builder().id(s).tenantId(processTenantId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
+                dataList.add(nodeUser);
+            }
 
 
+            return dataList;
+        });
 
-        return dataList;
+
     }
 }

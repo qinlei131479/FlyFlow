@@ -12,6 +12,7 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.cmd.AddMultiInstanceAfterCmd;
 import cc.flyflow.core.cmd.InjectRevokeGatewayCmd;
+import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.core.vo.TaskCommentDto;
@@ -30,7 +31,9 @@ import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
 import org.flowable.bpmn.model.Process;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.*;
+import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.repository.ProcessDefinition;
+import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.engine.task.Attachment;
 import org.flowable.engine.task.Comment;
 import org.flowable.task.api.DelegationState;
@@ -1326,15 +1329,17 @@ public class TaskServiceImpl implements ITaskService {
 
         }
 
+        Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
+
         //查询所有的附件
         List<Attachment> taskAttachments = taskService.getTaskAttachments(taskId);
 
 
-        List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments);
+        List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments,task.getTenantId());
         return R.success(simpleApproveDescDtoList);
     }
 
-    private static List<SimpleApproveDescDto> getApproveDescDtoList(List<Comment> taskComments, List<Attachment> taskAttachments) {
+    private static List<SimpleApproveDescDto> getApproveDescDtoList(List<Comment> taskComments, List<Attachment> taskAttachments, String tenantId) {
         List<SimpleApproveDescDto> simpleApproveDescDtoList = new ArrayList<>();
 
 
@@ -1356,6 +1361,7 @@ public class TaskServiceImpl implements ITaskService {
             simpleApproveDescDto.setUserId(userId);
             simpleApproveDescDto.setType(comment.getType());
             simpleApproveDescDto.setMessage(fullMessage);
+            simpleApproveDescDto.setTenantId(tenantId);
 
 
             //图片文件
@@ -1414,9 +1420,32 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId) {
         List<Comment> processInstanceComments = taskService.getProcessInstanceComments(processInstanceId);
+        if(CollUtil.isEmpty(processInstanceComments)){
+
+            return R.success(new HashMap<>());
+        }
         Set<String> taskIdSet = processInstanceComments.stream().map(Comment::getTaskId).collect(Collectors.toSet());
 
         List<Attachment> processInstanceAttachments = taskService.getProcessInstanceAttachments(processInstanceId);
+
+
+        Map<String,String> taskTenantIdMap=new HashMap<>();
+
+        String processInstanceTenantId =null;
+        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult();
+        if (processInstance == null) {
+            HistoricProcessInstance historicProcessInstance = historyService.createHistoricProcessInstanceQuery().processInstanceId(processInstanceId).singleResult();
+            processInstanceTenantId = historicProcessInstance.getTenantId();
+
+        }else{
+              processInstanceTenantId = processInstance.getTenantId();
+
+        }
+        //存从参数管理里查询任务的租户id
+        List<ParamDataDto> paramDataDtos = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(TASK_TENANT_ID, processInstanceTenantId);
+        for (ParamDataDto paramDataDto : paramDataDtos) {
+            taskTenantIdMap.put(paramDataDto.getParamKey(),paramDataDto.getData());
+        }
 
         Map<String, List<SimpleApproveDescDto>> map = new HashMap<>();
         for (String s : taskIdSet) {
@@ -1438,7 +1467,7 @@ public class TaskServiceImpl implements ITaskService {
             }
 
 
-            List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments);
+            List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments, MapUtil.getStr(taskTenantIdMap,s,TenantUtil.get()));
 
             map.put(s, simpleApproveDescDtoList);
 

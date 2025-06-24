@@ -35,19 +35,15 @@ public class BizHttpUtil {
      * @return
      */
     public static List<String> queryAssignUserIdList(AssignUserParamDto assignUserParamDto, String tenantId) {
-        boolean b = addTenantIdToThreadLocal(tenantId);
-        try {
+
+        return TenantUtil.setAndReverse(tenantId, () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             R<List<String>> r = remoteService.queryAssignUserIdList(assignUserParamDto);
             HttpUtil.checkResult(r);
             return r.getData();
-        } finally {
-            if (b) {
-                TenantUtil.clear();
-            }
-        }
-    }
+        });
 
+    }
 
 
     /**

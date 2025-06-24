@@ -1,13 +1,14 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
-import cc.flyflow.common.dto.third.UserPropertyDto;
-import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.common.dto.third.UserPropertyDto;
+import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -43,39 +44,44 @@ public class RoleStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
     @Override
     public List<NodeUser> handle(Node node, String processInstanceId,
                                  Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
-        //返回的数据
-        List<NodeUser> dataList = new ArrayList<>();
 
-        SuperUserNode superUserNode= (SuperUserNode) node;
+        return TenantUtil.setAndReverse(processTenantId,()-> {
 
-        //角色
-        List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
 
-        List<String> roleIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
-        //去获取主管
+            //返回的数据
+            List<NodeUser> dataList = new ArrayList<>();
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            SuperUserNode superUserNode= (SuperUserNode) node;
 
-        List<UserPropertyDto> data = remoteService.queryUserPropertyListByRoleIdList(roleIdList).getData();
+            //角色
+            List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
 
-        for (String roleId : roleIdList) {
-            List<UserPropertyDto> dtoList = data.stream().filter(w -> StrUtil.equals(w.getRoleId(), roleId)).collect(Collectors.toList());
-            for (UserPropertyDto userPropertyDto : dtoList) {
-                String userId = userPropertyDto.getUserId();
-                boolean anyMatch = dataList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));
-                if(anyMatch){
-                    continue;
+            List<String> roleIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
+            //去获取主管
+
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+            List<UserPropertyDto> data = remoteService.queryUserPropertyListByRoleIdList(roleIdList).getData();
+
+            for (String roleId : roleIdList) {
+                List<UserPropertyDto> dtoList = data.stream().filter(w -> StrUtil.equals(w.getRoleId(), roleId)).collect(Collectors.toList());
+                for (UserPropertyDto userPropertyDto : dtoList) {
+                    String userId = userPropertyDto.getUserId();
+                    boolean anyMatch = dataList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));
+                    if(anyMatch){
+                        continue;
+                    }
+
+                    NodeUser nodeUser =
+                            NodeUser.builder().id(userId).tenantId(processTenantId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
+                    dataList.add(nodeUser);
                 }
-
-                NodeUser nodeUser =
-                        NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
-                dataList.add(nodeUser);
             }
-        }
 
 
 
-        return dataList;
+            return dataList;
+        });
 
     }
 }

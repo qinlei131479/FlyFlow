@@ -1,6 +1,5 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
-import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
@@ -26,8 +25,6 @@ import static cc.flyflow.common.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_S
 @Slf4j
 @RequiredArgsConstructor
 public class OuterTenantStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
-
-    private final IProcessInstanceRecordService processInstanceRecordService;
 
 
     @Override
@@ -56,7 +53,9 @@ public class OuterTenantStrategyImpl implements ApprovalNodeAssignedTypeStrategy
 
         String targetTenantId = crossTenantApproveNode.getTargetTenantId();
         NodeUser nodeUser =
-                NodeUser.builder().id(StrUtil.format("{}{}{}",targetTenantId,CROSS_ASSIGNEE_SPLIT_SYMBOL,"294308825536339968")).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
+                NodeUser.builder().id(StrUtil.format("{}{}{}",targetTenantId,CROSS_ASSIGNEE_SPLIT_SYMBOL,"294308825536339968"))
+                        .tenantId(targetTenantId)
+                        .type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
         dataList.add(nodeUser);
         return dataList;
     }

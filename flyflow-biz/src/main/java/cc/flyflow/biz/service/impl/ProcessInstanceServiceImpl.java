@@ -341,7 +341,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<UserDto> startUserList = new ArrayList<>();
         {
 
-            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet, null);
             startUserList.addAll(stringUserDtoMap.values());
 
 
@@ -580,7 +580,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<ProcessInstanceRecordVO> processInstanceRecordVOList = BeanUtil.copyToList(records, ProcessInstanceRecordVO.class);
 
         Set<String> userIdSet = processInstanceRecordVOList.stream().map(ProcessInstanceRecordVO::getUserId).collect(Collectors.toSet());
-        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet, null);
 
         for (ProcessInstanceRecordVO record : processInstanceRecordVOList) {
 
@@ -1091,7 +1091,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             if (CollUtil.isNotEmpty(userIdSet)) {
                 List<String> userNameList = new ArrayList<>();
 
-                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet, null);
 
                 for (String s : userIdSet) {
                     UserDto u = userDtoMap.get(s);
@@ -1250,7 +1250,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Set<String> userIdSet = taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank
         ).collect(Collectors.toSet());
         if (CollUtil.isNotEmpty(userIdSet)) {
-            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet, null);
             for (TaskDto taskDto : taskDtoList) {
                 UserDto userDto = userDtoMap.get(taskDto.getAssign());
                 taskDto.setUserName(userDto.getName());

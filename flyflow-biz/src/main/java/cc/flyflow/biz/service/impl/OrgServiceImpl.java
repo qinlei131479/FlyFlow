@@ -93,7 +93,7 @@ public class OrgServiceImpl implements IOrgService {
 
                 //主管id集合
 
-                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(leaderIdList));
+                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(leaderIdList), null);
 
                 List<NodeUser> leaderUserList = new ArrayList<>();
                 for (String s : leaderIdList) {
@@ -132,7 +132,7 @@ public class OrgServiceImpl implements IOrgService {
 
             List<NodeUser> leaderUserList = new ArrayList<>();
 
-            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(leaderIdList));
+            Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(leaderIdList), null);
 
 
             for (String s : leaderIdList) {

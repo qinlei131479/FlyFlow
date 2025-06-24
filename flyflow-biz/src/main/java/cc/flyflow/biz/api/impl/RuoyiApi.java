@@ -272,10 +272,11 @@ public class RuoyiApi implements ApiStrategy, InitializingBean {
      * 批量获取用户
      *
      * @param userIdList
+     * @param tenantId
      * @return
      */
     @Override
-    public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
+    public Map<String, UserDto> batchGetUser(Set<String> userIdList, String tenantId) {
         String s = ApiHttpUtil.post(userIdList
                 , "/user/batchGetUser");
         AjaxResult<Map<String, UserDto>> responseDTO = JsonUtil.parseObject(s, new JsonUtil.TypeReference<AjaxResult<Map<String, UserDto>>>() {

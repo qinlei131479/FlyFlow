@@ -52,6 +52,20 @@ public class TenantUtil {
         }
 
     }
+    public static void setAndReverse(String tenantId, Runnable runnable){
+        String s = get();
+
+        try {
+
+            put(tenantId);
+
+            runnable.run();
+
+        } finally {
+            put(s);
+        }
+
+    }
 
     public static <T> void setAndReverse(String tenantId,T t, Consumer<T> consumer){
         String s = get();

@@ -40,7 +40,9 @@ public class UserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         //指定用户
         SuperUserNode superUserNode = (SuperUserNode) node;
 
-        return superUserNode.getNodeUserList();
+        List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
+        nodeUserList.forEach(a->a.setTenantId(processTenantId));
+        return nodeUserList;
 
     }
 }

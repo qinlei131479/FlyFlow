@@ -226,7 +226,7 @@ public class BaseServiceImpl implements IBaseService {
         String taskId = nodeFormatParamVo.getTaskId();
         String ccId = nodeFormatParamVo.getCcId();
 
-        String processTenantId = TenantUtil.get();
+        String processTenantId = null;
 
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
 
@@ -282,7 +282,7 @@ public class BaseServiceImpl implements IBaseService {
             paramMap.putAll(map);
 
 
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,null);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,processTenantId);
 
             processTenantId=processInstanceRecord.getTenantId();
 
@@ -298,7 +298,7 @@ public class BaseServiceImpl implements IBaseService {
 
         }
         if (StrUtil.isBlank(process)) {
-            Process oaForms = processService.getByFlowId(flowId,null);
+            Process oaForms = processService.getByFlowId(flowId,processTenantId);
             process = oaForms.getProcess();
             processTenantId=oaForms.getTenantId();
 

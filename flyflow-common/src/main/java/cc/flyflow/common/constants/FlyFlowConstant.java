@@ -364,6 +364,8 @@ public class FlyFlowConstant {
         public static final String CROSS_TENANT_ID = "crossTenantId";
         //流程所属租户id
         public static final String PROCESS_TENANT_ID = "processTenantId";
+        //任务租户id
+        public static final String TASK_TENANT_ID = "FlyFlowTaskTenantId";
 
 
         //http租户id的key

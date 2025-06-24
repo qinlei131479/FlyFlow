@@ -148,7 +148,7 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
             Set<String> parentUserIdSet = dtoList.stream().map(ProcessInstanceComment::getParentUserId).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
             userIdSet.addAll(parentUserIdSet);
 
-            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet);
+            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet, null);
 
             for (ProcessInstanceCommentResultVO processInstanceCommentResultVO : dtoList) {
                 UserDto userDto = stringUserDtoMap.get(processInstanceCommentResultVO.getUserId());

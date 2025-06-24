@@ -62,6 +62,10 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
         //流程的租户id
         String processTenantId = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult().getTenantId();
 
+
+        //存储到参数管理里
+        ParamDataStoreFactory.getInstance().saveAll(FlyFlowConstant.VariableKey.TASK_TENANT_ID,task.getId(),tenantId,processTenantId);
+
         String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
 
 
@@ -81,7 +85,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
             Integer assignedType = claimNode.getAssignedType();
 
             List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
-                    variables, tenantId,assignedType ,processInstanceId,flowId );
+                    variables, processTenantId,assignedType ,processInstanceId,flowId );
 
 
             for (String s : userIdList) {

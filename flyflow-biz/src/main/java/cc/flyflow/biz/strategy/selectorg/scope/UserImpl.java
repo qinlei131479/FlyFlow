@@ -60,7 +60,7 @@ public class UserImpl implements OrgScopeStrategy, InitializingBean {
 
            List<NodeUser> options = scopeConfig.getOptions();
                 Set<String> userIdList = options.stream().map(NodeUser::getId).collect(Collectors.toSet());
-                Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdList);
+                Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdList, null);
 
                 List<OrgDataVo> userVoList = new ArrayList();
 

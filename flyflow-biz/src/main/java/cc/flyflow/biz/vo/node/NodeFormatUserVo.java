@@ -28,6 +28,10 @@ public class NodeFormatUserVo {
     @Schema(description = "用户od")
     private String id;
     /**
+     * 租户id
+     */
+    private String tenantId;
+    /**
      * 用户名称
      */
 

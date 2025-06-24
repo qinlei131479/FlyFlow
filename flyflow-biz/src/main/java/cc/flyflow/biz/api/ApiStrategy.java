@@ -16,12 +16,12 @@ import cc.flyflow.biz.vo.AuthConfiguration;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.ResultCode;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.constants.StringPool;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
-import cc.flyflow.common.constants.ResultCode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;
@@ -553,30 +553,37 @@ public interface ApiStrategy {
      * 批量获取用户
      *
      * @param userIdList
+     * @param tenantId
      * @return
      */
-    default Map<String, UserDto> batchGetUser(Set<String> userIdList) {
+    default Map<String, UserDto> batchGetUser(Set<String> userIdList, String tenantId) {
         if (CollUtil.isEmpty(userIdList)) {
             return new HashMap<>();
         }
+
+        String currentTenantId = StrUtil.blankToDefault(tenantId,TenantUtil.get());
 
         ILocalDeptUserService deptUserService = SpringUtil.getBean(ILocalDeptUserService.class);
         ILocalUserService localUserService = SpringUtil.getBean(ILocalUserService.class);
         UserConvert userConvert = SpringUtil.getBean(UserConvert.class);
 
-        //查询数据库  key是用户id
-        Map<String, List<String>> m = deptUserService.queryDeptIdList(CollUtil.newArrayList(userIdList));
+        return TenantUtil.setAndReverse(currentTenantId,()->{
+            //查询数据库  key是用户id
+            Map<String, List<String>> m = deptUserService.queryDeptIdList(CollUtil.newArrayList(userIdList));
 
-        List<User> list = localUserService.list(QueryWrapper.create().in(User::getId, userIdList));
+            List<User> list = localUserService.list(QueryWrapper.create().in(User::getId, userIdList));
 
-        Map<String, UserDto> map = new HashMap<>();
+            Map<String, UserDto> map = new HashMap<>();
 
-        for (User user : list) {
-            UserDto userDto = userConvert.toDto(user);
-            userDto.setDeptIdList(m.get(user.getId()));
-            map.put(String.valueOf(user.getId()), userDto);
-        }
-        return map;
+            for (User user : list) {
+                UserDto userDto = userConvert.toDto(user);
+                userDto.setDeptIdList(m.get(user.getId()));
+                map.put(String.valueOf(user.getId()), userDto);
+            }
+            return map;
+        });
+
+
     }
 
     /**

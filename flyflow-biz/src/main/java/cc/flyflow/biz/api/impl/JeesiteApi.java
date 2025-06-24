@@ -287,10 +287,11 @@ public class JeesiteApi implements ApiStrategy, InitializingBean {
      * 批量获取用户
      *
      * @param userIdList
+     * @param tenantId
      * @return
      */
     @Override
-    public Map<String, UserDto> batchGetUser(Set<String> userIdList) {
+    public Map<String, UserDto> batchGetUser(Set<String> userIdList, String tenantId) {
         String s = ApiHttpUtil.post(userIdList
                 , "/user/batchGetUser");
         Map<String, UserDto> userDtoMap = JsonUtil.parseObject(s, new JsonUtil.TypeReference<Map<String, UserDto>>() {

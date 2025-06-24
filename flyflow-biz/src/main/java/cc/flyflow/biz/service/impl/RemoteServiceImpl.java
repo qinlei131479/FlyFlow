@@ -94,7 +94,7 @@ public class RemoteServiceImpl implements IRemoteService {
             return R.success(new ArrayList<>());
         }
         //查询部门id
-        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
+        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList), null);
         Set<String> deptIdSet = new LinkedHashSet<>();
         for (Map.Entry<String, UserDto> entry : userDtoMap.entrySet()) {
             deptIdSet.addAll(entry.getValue().getDeptIdList());
@@ -733,7 +733,7 @@ public class RemoteServiceImpl implements IRemoteService {
         if (CollUtil.isEmpty(userIdList)) {
             return R.success(new HashMap<>());
         }
-        Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList));
+        Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList), null);
         return R.success(stringUserDtoMap);
     }
 
@@ -1104,10 +1104,10 @@ public class RemoteServiceImpl implements IRemoteService {
                 ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignUserParamDto.getType());
         if (strategy != null) {
             List<NodeUser> nodeUserList = strategy.handle(assignUserParamDto.getNode(), assignUserParamDto.getProcessInstanceId(),
-                    assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get(), null);
+                    assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get(), TenantUtil.get());
 
             List<NodeFormatUserVo> nodeFormatUserVos = NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUser(nodeUserList,
-                    false);
+                    false, TenantUtil.get());
             List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).collect(Collectors.toList());
             userIdList.addAll(collect);
 
