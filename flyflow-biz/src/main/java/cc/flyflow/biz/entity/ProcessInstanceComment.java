@@ -37,6 +37,11 @@ public class ProcessInstanceComment extends BaseEntity {
     @com.mybatisflex.annotation.Column("parent_user_id_col")
     private String parentUserId;
     /**
+     * 回复的用户的租户id
+     */
+    @com.mybatisflex.annotation.Column("parent_user_tenant_id_col")
+    private String parentUserTenantId;
+    /**
      * 回复的上级id
      */
     @com.mybatisflex.annotation.Column("parent_id_col")
@@ -85,7 +90,7 @@ public class ProcessInstanceComment extends BaseEntity {
     /**
      * 所属流程租户id
      */
-    @com.mybatisflex.annotation.Column("process_tenant_id")
+    @com.mybatisflex.annotation.Column("process_tenant_id_col")
     private String processTenantId;
 
 

@@ -122,6 +122,14 @@ public class MessageDto   implements Serializable {
      * 备注
      */
     private String remark;
+    /**
+     * 当前用户id
+     */
+    private String currentUserId;
+    /**
+     * 当前用户的租户id
+     */
+    private String currentUserTenantId;
 
 
 }

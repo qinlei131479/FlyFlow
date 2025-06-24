@@ -131,14 +131,22 @@ public class MessageAsyncHandler {
                     return;
                 }
 
-
                 List<MessageTemplateResultVO> messageTemplateResultVOList =
                         messageTemplateService.queryCurrentList(messageDto.getType()).getData();
 
-                if(messageTemplateResultVOList.isEmpty()){
-                    log.info("未找到消息模板:{}",messageDto);
-                   return;
+                if (messageTemplateResultVOList.isEmpty()) {
+                    log.info("未找到消息模板:{}", messageDto);
+                    return;
                 }
+                //当前用户
+                String currentUserId = messageDto.getCurrentUserId();
+                String currentUserTenantId = messageDto.getCurrentUserTenantId();
+                UserDto currentUser = null;
+                if (StrUtil.isNotBlank(currentUserId)) {
+                    currentUser = ApiStrategyFactory.getStrategy().getUser(currentUserId, currentUserTenantId);
+
+                }
+
                 UserDto receiverUserDto = ApiStrategyFactory.getStrategy().getUser(userId, tenantId);
 
                 ExpressionParser parser = new SpelExpressionParser();
@@ -162,11 +170,12 @@ public class MessageAsyncHandler {
 
                 MessageTemplateResultVO messageTemplateResultVO = messageTemplateResultVOList.get(0);
                 Dict params = Dict.create()
-                        .set("startUser",startUserDto)
-                        .set("receiverUser",receiverUserDto)
-                        .set("remark",messageDto.getRemark())
+                        .set("startUser", startUserDto)
+                        .set("receiverUser", receiverUserDto)
+                        .set("currentUser", currentUser)
+                        .set("remark", messageDto.getRemark())
                         .set("processInstanceRecord",
-                        processInstanceRecord);
+                                processInstanceRecord);
 
                 StandardEvaluationContext context = new StandardEvaluationContext(params);
                 context.addPropertyAccessor(new PropertyAccessor() {
@@ -199,9 +208,9 @@ public class MessageAsyncHandler {
                 });
 
                 String title =
-                        (String) parser.parseExpression(messageTemplateResultVO.getTitle(),parserContext).getValue(context);
+                        (String) parser.parseExpression(messageTemplateResultVO.getTitle(), parserContext).getValue(context);
                 String content =
-                        (String) parser.parseExpression(messageTemplateResultVO.getContent(),parserContext).getValue(context);
+                        (String) parser.parseExpression(messageTemplateResultVO.getContent(), parserContext).getValue(context);
 
                 messageDto.setTitle(title);
                 messageDto.setContent(content);
@@ -219,7 +228,7 @@ public class MessageAsyncHandler {
 
             } catch (Exception e) {
                 log.error("Error:", e);
-            }finally {
+            } finally {
                 TenantUtil.clear();
             }
         });

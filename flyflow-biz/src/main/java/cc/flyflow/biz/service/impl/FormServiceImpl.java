@@ -270,7 +270,7 @@ public class FormServiceImpl implements IFormService {
 
         TaskResultDto taskResultDto = null;
         if (StrUtil.isNotBlank(taskId)) {
-            taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId()).getData();
+            taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId(),null ).getData();
 
         }
         if (taskResultDto != null) {
@@ -461,7 +461,7 @@ public class FormServiceImpl implements IFormService {
         }
         //判断是否是当前待办任务页面
         if (StrUtil.isNotBlank(taskId)) {
-            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId).getData();
+            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId, null).getData();
             if (!taskResultDto.getCurrentTask()) {
                 //不是当前待办任务
                 return R.success(Dict.create().set("afterFormIndex", -1).set("formList", formItemVOList));
@@ -580,7 +580,7 @@ public class FormServiceImpl implements IFormService {
             String userId = UserUtil.getCurrentUserId();
 
 
-            R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
+            R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, null);
 
             TaskResultDto taskResultDto = r.getData();
 
@@ -737,7 +737,7 @@ public class FormServiceImpl implements IFormService {
         String userId = UserUtil.getCurrentUserId();
 
 
-        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
+        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, null);
 
         TaskResultDto taskResultDto = r.getData();
 

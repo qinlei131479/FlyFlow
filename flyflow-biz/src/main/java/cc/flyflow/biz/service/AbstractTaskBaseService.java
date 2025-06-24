@@ -65,11 +65,13 @@ public abstract class AbstractTaskBaseService {
 
     /**
      * 记录操作日志
+     *
      * @param taskParamDto
      * @param userId
+     * @param processTenantId
      * @return
      */
-    protected  abstract R writeOperRecord(TaskParamDto taskParamDto,String userId);
+    protected  abstract R writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId);
 
     /**
      * 完成任务
@@ -84,7 +86,7 @@ public abstract class AbstractTaskBaseService {
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
         taskParamDto.setUserName(userDto.getName());
 
-        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
+        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId, null);
         if (!re.isOk()) {
             return R.fail(re.getMsg());
         }
@@ -169,28 +171,33 @@ public abstract class AbstractTaskBaseService {
             //检查是否包含动态表单
             Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode,formItemVOS);
             if(dynamic) {
-                ParamDataDto paramDataDto = new ParamDataDto();
-                paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
-                paramDataDto.setParamKey(taskResultDto.getProcessInstanceId());
-                paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
-                paramDataDto.setTenantId(TenantUtil.get());
-                paramDataService.saveOrUpdateParamData(paramDataDto);
+                TenantUtil.setAndReverse(process.getTenantId(),()->{
+                    ParamDataDto paramDataDto = new ParamDataDto();
+                    paramDataDto.setParamGroupKey(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM);
+                    paramDataDto.setParamKey(taskResultDto.getProcessInstanceId());
+                    paramDataDto.setData(JsonUtil.toJSONString(taskParamDto.getFormList()));
+                    paramDataDto.setTenantId(TenantUtil.get());
+                    paramDataService.saveOrUpdateParamData(paramDataDto);
+                });
+
             }
         }
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (StrUtil.isNotBlank(mainDeptId)) {
-            processInstanceRecordService.updateChain()
-                    .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                    .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
-                    .isNull(ProcessInstanceRecord::getMainDeptId)
-                    .update();
+            TenantUtil.setAndReverse(process.getTenantId(),()-> {
+                processInstanceRecordService.updateChain()
+                        .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
+                        .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
+                        .isNull(ProcessInstanceRecord::getMainDeptId)
+                        .update();
+            });
 
         }
 
 
         //记录操作日志
-        writeOperRecord(taskParamDto,userId);
+        writeOperRecord(taskParamDto,userId, taskResultDto.getProcessTenantId());
 
 
 

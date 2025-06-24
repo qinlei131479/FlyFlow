@@ -19,9 +19,10 @@ public interface IProcessInstanceOperRecordService extends IService<ProcessInsta
      * @param taskParamDto
      * @param operType
      * @param desc
+     * @param processTenantId
      * @return
      */
-    R saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc);
+    R saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc, String processTenantId);
 
     /**
      * 撤销流程

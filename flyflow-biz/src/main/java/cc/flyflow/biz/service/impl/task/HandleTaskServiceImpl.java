@@ -51,11 +51,12 @@ public class HandleTaskServiceImpl extends AbstractTaskBaseService {
      *
      * @param taskParamDto
      * @param userId
+     * @param processTenantId
      * @return
      */
     @Override
-    protected R writeOperRecord(TaskParamDto taskParamDto, String userId) {
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.HANDLE.getValue(), "完成办理任务");
+    protected R writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.HANDLE.getValue(), "完成办理任务", null);
 
         return R.success();
     }

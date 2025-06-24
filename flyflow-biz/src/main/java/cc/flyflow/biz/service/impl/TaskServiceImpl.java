@@ -101,7 +101,7 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setUserName(userDto.getName());
 
         //判断任务是否存在
-        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
+        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId, null);
         if (!re.isOk()) {
             return R.fail(re.getMsg());
         }
@@ -127,8 +127,8 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         {
-            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE.getValue(), "拒绝任务"
-            );
+            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE.getValue(), "拒绝任务",
+                    null);
         }
 
 
@@ -190,7 +190,7 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setUserName(userDto.getName());
 
         //判断任务是否存在
-        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId);
+        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId, null);
         if (!re.isOk()) {
             return R.fail(re.getMsg());
         }
@@ -216,7 +216,7 @@ public class TaskServiceImpl implements ITaskService {
 
         {
             processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.ABSTAIN_VOTE.getValue(),
-                    "弃权");
+                    "弃权", null);
         }
 
 
@@ -236,13 +236,13 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setUserId(userId);
 
         String taskId = taskParamDto.getTaskId();
-        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
+        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null, null).getData();
         taskParamDto.setProcessInstanceId(taskResultDto.getProcessInstanceId());
 
 
         R r = CoreHttpUtil.claimTask(taskParamDto);
         if (r.isOk()) {
-            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.CLAIM.getValue(), "抢单成功");
+            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.CLAIM.getValue(), "抢单成功", null);
 
         }
         return r;
@@ -263,7 +263,7 @@ public class TaskServiceImpl implements ITaskService {
 
         R r = CoreHttpUtil.unclaimTask(taskParamDto);
         if (r.isOk()) {
-            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.UN_CLAIM.getValue(), "退单成功");
+            processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.UN_CLAIM.getValue(), "退单成功", null);
         }
         return r;
     }
@@ -292,7 +292,7 @@ public class TaskServiceImpl implements ITaskService {
         //成功了 处理节点
 
         processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
-                OperTypeEnum.FRONT_JOIN.getValue(), "委派任务");
+                OperTypeEnum.FRONT_JOIN.getValue(), "委派任务", null);
 
 
         return R.success();
@@ -315,7 +315,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
-                OperTypeEnum.RESOLVE.getValue(), "完成任务");
+                OperTypeEnum.RESOLVE.getValue(), "完成任务", null);
 
 
         return R.success();
@@ -340,7 +340,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
-                OperTypeEnum.BACK_JOIN.getValue(), "转办任务");
+                OperTypeEnum.BACK_JOIN.getValue(), "转办任务", null);
         return R.success();
     }
 
@@ -411,7 +411,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
-                OperTypeEnum.ADD_ASSIGNEE.getValue(), "添加审批人");
+                OperTypeEnum.ADD_ASSIGNEE.getValue(), "添加审批人", null);
         return R.success();
     }
 
@@ -494,7 +494,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
-                OperTypeEnum.DEL_ASSIGNEE.getValue(), "减少审批人");
+                OperTypeEnum.DEL_ASSIGNEE.getValue(), "减少审批人", null);
 
         return R.success();
     }
@@ -518,7 +518,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
-                OperTypeEnum.REJECT.getValue(), "驳回任务");
+                OperTypeEnum.REJECT.getValue(), "驳回任务", null);
         return R.success();
     }
 
@@ -570,7 +570,7 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail(r.getMsg());
             }
             processInstanceOperRecordService.saveRecord(currentUserId, taskParamDto,
-                    OperTypeEnum.REVOKE.getValue(), "撤回任务");
+                    OperTypeEnum.REVOKE.getValue(), "撤回任务", null);
             return r;
 
         }
@@ -625,7 +625,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         processInstanceOperRecordService.saveRecord(currentUserId, taskParamDto,
-                OperTypeEnum.REVOKE.getValue(), "撤回任务");
+                OperTypeEnum.REVOKE.getValue(), "撤回任务", null);
         return r;
     }
 
@@ -658,7 +658,7 @@ public class TaskServiceImpl implements ITaskService {
                     user.getName()
             ));
             processInstanceOperRecordService.saveRecord(userId, taskParamDto,
-                    OperTypeEnum.BACK_JOIN_ADMIN.getValue(), "管理员转交任务");
+                    OperTypeEnum.BACK_JOIN_ADMIN.getValue(), "管理员转交任务", null);
         }
 
         return r;
@@ -673,7 +673,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R getTask(String taskId) {
         String userId = UserUtil.getCurrentUserId();
-        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
+        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, null);
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }

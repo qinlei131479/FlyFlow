@@ -89,7 +89,7 @@ public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
     /**
      * 所属流程租户id
      */
-    @com.mybatisflex.annotation.Column("process_tenant_id")
+    @com.mybatisflex.annotation.Column("process_tenant_id_col")
     private String processTenantId;
 
 

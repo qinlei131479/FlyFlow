@@ -140,7 +140,7 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
      * 流程所属租户id
      */
     @Schema(description = "流程所属租户id")
-    @com.mybatisflex.annotation.Column("process_tenant_id")
+    @com.mybatisflex.annotation.Column("process_tenant_id_col")
     private String processTenantId;
 
 }

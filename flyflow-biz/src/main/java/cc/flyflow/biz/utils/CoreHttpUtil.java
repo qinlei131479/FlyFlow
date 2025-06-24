@@ -615,12 +615,13 @@ public class CoreHttpUtil {
      *
      * @param taskId
      * @param userId
+     * @param processTenantId
      * @return
      */
-    public static R<TaskResultDto> queryTask(String taskId, String userId) {
+    public static R<TaskResultDto> queryTask(String taskId, String userId, String processTenantId) {
 
         ITaskService taskService = SpringUtil.getBean(ITaskService.class);
-        return taskService.queryTask(taskId, userId);
+        return taskService.queryTask(taskId, userId,processTenantId );
 
 
     }

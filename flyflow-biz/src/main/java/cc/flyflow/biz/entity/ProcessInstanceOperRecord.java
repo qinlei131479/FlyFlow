@@ -39,6 +39,11 @@ public class ProcessInstanceOperRecord extends BaseEntity {
     @Schema(description = "流程id")
     @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
+    /**
+     * 流程租户id
+     */
+    @com.mybatisflex.annotation.Column("process_tenant_id_col")
+    private String processTenantId;
 
     /**
      * 节点id

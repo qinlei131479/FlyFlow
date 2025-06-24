@@ -231,7 +231,7 @@ public class BaseServiceImpl implements IBaseService {
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
 
             if (StrUtil.isNotBlank(taskId)) {
-                TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
+                TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null, null).getData();
                 flowId = taskResultDto.getFlowId();
                 processInstanceId = taskResultDto.getProcessInstanceId();
                 processTenantId=taskResultDto.getProcessTenantId();
@@ -317,7 +317,7 @@ public class BaseServiceImpl implements IBaseService {
         String currentUserId = UserUtil.getCurrentUserId();
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
-            R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId);
+            R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId, null);
 
 
             TaskResultDto taskResultDto = r.getData();
@@ -511,7 +511,7 @@ public class BaseServiceImpl implements IBaseService {
         }
         //没有流程实例id 但是任务id存在 去查询
         if (StrUtil.isBlank(processInstanceId) && StrUtil.isNotBlank(taskId)) {
-            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null).getData();
+            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null, null).getData();
             processInstanceId = taskResultDto.getProcessInstanceId();
         }
 
@@ -560,7 +560,7 @@ public class BaseServiceImpl implements IBaseService {
         String userId = UserUtil.getCurrentUserId();
 
 
-        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId);
+        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, null);
 
         if (!r.isOk()) {
             return R.fail(r.getMsg());
@@ -763,7 +763,7 @@ public class BaseServiceImpl implements IBaseService {
         String userId = UserUtil.getCurrentUserId();
 
 
-        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId).getData();
+        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId, null).getData();
 
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();

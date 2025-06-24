@@ -51,11 +51,12 @@ public class VoteTaskServiceImpl extends AbstractTaskBaseService {
      *
      * @param taskParamDto
      * @param userId
+     * @param processTenantId
      * @return
      */
     @Override
-    protected R writeOperRecord(TaskParamDto taskParamDto, String userId) {
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.COMPLETE_VOTE_TASK.getValue(), "提交投票");
+    protected R writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.COMPLETE_VOTE_TASK.getValue(), "提交投票", null);
 
         return R.success();
     }

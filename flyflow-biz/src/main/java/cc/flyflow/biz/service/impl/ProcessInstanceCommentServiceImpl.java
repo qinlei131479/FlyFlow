@@ -21,6 +21,7 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,9 +29,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -89,15 +87,24 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
         if (StrUtil.isBlank(processInstanceId)) {
             return R.fail("流程实例id不能为空");
         }
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,null);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId, null);
 
         if (StrUtil.isBlank(flowId)) {
             flowId = processInstanceRecord.getFlowId();
         }
+        ProcessInstanceComment parentComment = null;
+        if (StrUtil.isNotBlank(processInstanceCommentParamVo.getParentId())) {
+            parentComment = TenantManager.withoutTenantCondition(() -> this.queryChain()
+                    .eq(ProcessInstanceComment::getId, processInstanceCommentParamVo.getParentId())
+                    .eq(ProcessInstanceComment::getProcessTenantId, processInstanceRecord.getTenantId())
+                    .eq(ProcessInstanceComment::getProcessInstanceId, processInstanceRecord.getProcessInstanceId()).one());
+        }
 
         ProcessInstanceComment processInstanceComment = new ProcessInstanceComment();
         processInstanceComment.setUserId(UserUtil.getCurrentUserId());
+        processInstanceComment.setParentId(processInstanceCommentParamVo.getParentId());
         processInstanceComment.setParentUserId(processInstanceCommentParamVo.getParentUserId());
+        processInstanceComment.setParentUserTenantId(parentComment == null ? null : parentComment.getTenantId());
         processInstanceComment.setParentId(processInstanceCommentParamVo.getParentId());
         processInstanceComment.setFlowId(flowId);
         processInstanceComment.setProcessTenantId(processInstanceRecord.getTenantId());
@@ -112,19 +119,21 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
         MessageDto messageDto = new MessageDto();
         messageDto.setType(MessageTypeEnum.PROCESS_COMMENT.getValue());
         messageDto.setReaded(false);
-        messageDto.setUserId(processInstanceComment.getUserId());
+        messageDto.setUserId(processInstanceRecord.getUserId());
         messageDto.setBizUniqueId(processInstanceComment.getProcessInstanceId());
 //        messageDto.setParam();
 //        messageDto.setContent();
 //        messageDto.setTitle();
         messageDto.setFlowId(processInstanceComment.getFlowId());
         messageDto.setProcessInstanceId(processInstanceComment.getProcessInstanceId());
-        messageDto.setTenantId(TenantUtil.get());
+        messageDto.setTenantId(processInstanceRecord.getTenantId());
         messageDto.setProcessTenantId(processInstanceRecord.getTenantId());
         messageDto.setStartUserId(processInstanceComment.getUserId());
 //        messageDto.setStartUserName();
 //        messageDto.setGroupName();
 //        messageDto.setFlowName();
+        messageDto.setCurrentUserId(processInstanceComment.getUserId());
+        messageDto.setCurrentUserTenantId(TenantUtil.get());
         messageDto.setRemark(processInstanceComment.getContent());
 
         messageAsyncHandler.handleMessageToSend(messageDto);
@@ -140,24 +149,17 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
      */
     @Override
     public R getCommentList(String processInstanceId) {
-        List<ProcessInstanceComment> list = this.queryChain().eq(ProcessInstanceComment::getProcessInstanceId, processInstanceId)
-                .orderBy(ProcessInstanceComment::getCreateTime).asc().list();
+        List<ProcessInstanceComment> list = TenantManager.withoutTenantCondition(() -> this.queryChain().eq(ProcessInstanceComment::getProcessInstanceId, processInstanceId)
+                .orderBy(ProcessInstanceComment::getCreateTime).asc().list());
         List<ProcessInstanceCommentResultVO> dtoList = commentConvert.toDtoList(list);
-        if(CollUtil.isNotEmpty(dtoList)){
-            Set<String> userIdSet = dtoList.stream().map(ProcessInstanceComment::getUserId).collect(Collectors.toSet());
-            Set<String> parentUserIdSet = dtoList.stream().map(ProcessInstanceComment::getParentUserId).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
-            userIdSet.addAll(parentUserIdSet);
-
-            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet, null);
-
+        if (CollUtil.isNotEmpty(dtoList)) {
             for (ProcessInstanceCommentResultVO processInstanceCommentResultVO : dtoList) {
-                UserDto userDto = stringUserDtoMap.get(processInstanceCommentResultVO.getUserId());
+                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceCommentResultVO.getUserId(), processInstanceCommentResultVO.getTenantId());
                 processInstanceCommentResultVO.setUserAvatar(userDto.getAvatarUrl());
                 processInstanceCommentResultVO.setUserName(userDto.getName());
-                if(StrUtil.isNotBlank(processInstanceCommentResultVO.getParentUserId())){
-                    UserDto parentUserDto = stringUserDtoMap.get(processInstanceCommentResultVO.getParentUserId());
+                if (StrUtil.isNotBlank(processInstanceCommentResultVO.getParentUserId())) {
+                    UserDto parentUserDto = ApiStrategyFactory.getStrategy().getUser(processInstanceCommentResultVO.getParentUserId(), processInstanceCommentResultVO.getParentUserTenantId());
                     processInstanceCommentResultVO.setParentUserName(parentUserDto.getName());
-
                 }
 
                 processInstanceCommentResultVO.setShowTimeStr(DateUtil.dateShow(processInstanceCommentResultVO.getCreateTime()));

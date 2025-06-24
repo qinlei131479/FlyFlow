@@ -146,9 +146,10 @@ public interface ITaskService {
      *
      * @param taskId
      * @param userId
+     * @param processTenantId
      * @return
      */
-    R queryTask(String taskId, String userId);
+    R queryTask(String taskId, String userId, String processTenantId);
 
     /**
      * 根据执行id查询所有的任务id

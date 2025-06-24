@@ -55,18 +55,19 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
      * @param taskParamDto
      * @param operType
      * @param desc
+     * @param processTenantId
      * @return
      */
     @Override
-    public R saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc) {
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
+    public R saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc, String processTenantId) {
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
 
         ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
         processInstanceOperRecord.setUserId(userId);
         processInstanceOperRecord.setProcessInstanceId(taskParamDto.getProcessInstanceId());
         processInstanceOperRecord.setComment(taskParamDto.getApproveDesc());
 
-        R<TaskResultDto> taskResultDtoR = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), null);
+        R<TaskResultDto> taskResultDtoR = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), null, processTenantId);
         if (!taskResultDtoR.isOk()) {
             return taskResultDtoR;
         }
@@ -85,6 +86,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
         processInstanceOperRecord.setOperType(operType);
         processInstanceOperRecord.setTenantId(TenantUtil.get());
+        processInstanceOperRecord.setProcessTenantId(StrUtil.blankToDefault(processTenantId,TenantUtil.get()));
         processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {} ", user.getName(),
                 userId,
                 taskResultDto.getNodeName(), DateUtil.formatDateTime(new Date()), desc,

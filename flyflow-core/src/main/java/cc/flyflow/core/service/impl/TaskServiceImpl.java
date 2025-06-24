@@ -1186,10 +1186,11 @@ public class TaskServiceImpl implements ITaskService {
      *
      * @param taskId
      * @param userId
+     * @param tenantId
      * @return
      */
     @Override
-    public R queryTask(String taskId, String userId) {
+    public R queryTask(String taskId, String userId, String processTenantId) {
 
 
         DelegationState delegationState = null;
@@ -1218,7 +1219,7 @@ public class TaskServiceImpl implements ITaskService {
             Task task = taskQuery.taskId(taskId).singleResult();
             if (task == null) {
                 HistoricTaskInstance historicTaskInstance =
-                        historyService.createHistoricTaskInstanceQuery().taskTenantId(tenantId).taskId(taskId).singleResult();
+                        historyService.createHistoricTaskInstanceQuery().taskId(taskId).singleResult();
                 if (historicTaskInstance == null) {
                     return R.fail("任务不存在");
                 }
@@ -1263,7 +1264,10 @@ public class TaskServiceImpl implements ITaskService {
             variableAll.putAll(variables);
 
         }
-        String processTenantId = MapUtil.getStr(variableAll, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
+        if(StrUtil.isBlank(processTenantId)){
+            processTenantId = MapUtil.getStr(variableAll, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
+
+        }
 
 
 
