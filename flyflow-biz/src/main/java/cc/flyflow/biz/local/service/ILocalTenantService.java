@@ -5,6 +5,7 @@ import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.PageResultDto;
 import com.mybatisflex.core.service.IService;
 
@@ -51,9 +52,21 @@ public interface ILocalTenantService extends IService<Tenant> {
     R<List<String>> getTenantMenuIds(String tenantId);
 
     /**
+     * 报错租户默认的外部任务对接人信息
+     * @param nodeUserList
+     * @return
+     */
+    R saveDefaultExternalTaskRecipientInfo(List<NodeUser> nodeUserList);
+
+    /**
+     * 查询默认的外部对接人信息
+     * @return
+     */
+    R<List<NodeUser>> queryDefaultExternalTaskRecipientInfo();
+
+    /**
      * 选择其他租户 不包括自己
      * @return
      */
     R<List<OtherTenantDto>> queryOtherTenantList();
-
 }

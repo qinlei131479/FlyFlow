@@ -59,7 +59,7 @@ public class BaseServiceImpl implements IBaseService {
     private IProcessInstanceRecordService processInstanceRecordService;
 
     @Resource
-    private IParamDataService processNodeDataService;
+    private IParamDataService paramDataService;
 
     @Resource
     private IProcessService processService;
@@ -317,7 +317,7 @@ public class BaseServiceImpl implements IBaseService {
         String currentUserId = UserUtil.getCurrentUserId();
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
-            R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId, null);
+            R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId, processTenantId);
 
 
             TaskResultDto taskResultDto = r.getData();
@@ -559,8 +559,9 @@ public class BaseServiceImpl implements IBaseService {
     public R<TaskOperDataResultVO> queryTaskOperData(String taskId) {
         String userId = UserUtil.getCurrentUserId();
 
+        R<String> paramValue = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
 
-        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, null);
+        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, paramValue.getData());
 
         if (!r.isOk()) {
             return R.fail(r.getMsg());
@@ -591,7 +592,7 @@ public class BaseServiceImpl implements IBaseService {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
         String nodeDataJson =
-                processNodeDataService.getParamValue(flowId, nodeId, taskResultDto.getProcessTenantId()).getData();
+                paramDataService.getParamValue(flowId, nodeId, taskResultDto.getProcessTenantId()).getData();
         Node node = JsonUtil.parseObject(nodeDataJson, Node.class);
 
 
@@ -767,7 +768,7 @@ public class BaseServiceImpl implements IBaseService {
 
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
-        Node node = processNodeDataService.getNode(flowId, nodeId).getData();
+        Node node = paramDataService.getNode(flowId, nodeId).getData();
 
         SignContractNode signContractNode = (SignContractNode) node;
 
@@ -804,7 +805,7 @@ public class BaseServiceImpl implements IBaseService {
 
         ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
         String nodeId = taskParamDto.getNodeId();
-        VoteNode voteNode = (VoteNode) processNodeDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
+        VoteNode voteNode = (VoteNode) paramDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
 
         List<FormItemVO> formList = voteNode.getFormList();
 
@@ -897,7 +898,7 @@ public class BaseServiceImpl implements IBaseService {
 
         ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
         String nodeId = taskParamDto.getNodeId();
-        VoteNode voteNode = (VoteNode) processNodeDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
+        VoteNode voteNode = (VoteNode) paramDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
 
         List<FormItemVO> formList = voteNode.getFormList();
 

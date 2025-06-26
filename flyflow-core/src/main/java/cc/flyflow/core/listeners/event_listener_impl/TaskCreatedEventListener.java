@@ -48,7 +48,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
         //任务完成
         FlowableEntityEvent flowableEntityEvent = (FlowableEntityEvent) event;
         TaskEntityImpl task = (TaskEntityImpl) flowableEntityEvent.getEntity();
-        String executionId = task.getExecutionId();
+
 
         //nodeid
         String nodeId = task.getTaskDefinitionKey();
@@ -65,6 +65,11 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
         //存储到参数管理里
         ParamDataStoreFactory.getInstance().saveAll(FlyFlowConstant.VariableKey.TASK_TENANT_ID,task.getId(),tenantId,processTenantId);
+        //任务所属流程的租户id
+        ParamDataStoreFactory.getInstance().saveAll(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID,task.getId(),processTenantId,processTenantId);
+        //任务租户id
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TENANT_ID,   tenantId  );
+
 
         String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
 

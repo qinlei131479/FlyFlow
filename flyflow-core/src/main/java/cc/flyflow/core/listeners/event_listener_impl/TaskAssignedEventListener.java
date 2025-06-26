@@ -17,10 +17,12 @@ import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
+import org.flowable.engine.RuntimeService;
 import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -55,6 +57,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
 
         TaskEntityImpl task = (TaskEntityImpl) flowableEntityEvent.getEntity();
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
 
         //执行人id
@@ -64,6 +67,8 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         String taskTenantId = task.getTenantId();
         String taskAssgnee = assignee;
 
+
+        //跨租户的 要分开
         if(StrUtil.contains(assignee,CROSS_ASSIGNEE_SPLIT_SYMBOL)){
             List<String> split = StrUtil.split(assignee, CROSS_ASSIGNEE_SPLIT_SYMBOL);
             taskTenantId = split.get(0);
@@ -71,7 +76,6 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         }
 
 
-        String tenantId = task.getTenantId();
         String executionId = task.getExecutionId();
 
         //查询父级执行id
@@ -83,8 +87,11 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         String processInstanceId = task.getProcessInstanceId();
 
         String processDefinitionId = task.getProcessDefinitionId();
+        //流程的租户id
+        String processTenantId = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult().getTenantId();
+
         //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, task.getTenantId());
+        String flowId = FlowableUtils.getFlowId(processDefinitionId,processTenantId);
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -96,7 +103,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
 
         processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
-                processInstanceId, task.getTenantId()));
+                processInstanceId, processTenantId));
 
 
         String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
@@ -104,7 +111,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
         processInstanceAssignUserRecordParamDto.setExecutionId(executionId);
         processInstanceAssignUserRecordParamDto.setTenantId(taskTenantId);
-        processInstanceAssignUserRecordParamDto.setProcessTenantId(tenantId);
+        processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
         processInstanceAssignUserRecordParamDto.setParentExecutionId(parentExecutionId);
 
 
@@ -129,14 +136,14 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
                 .bizUniqueId(taskId)
                 .tenantId(taskTenantId)
-                .processTenantId(tenantId)
+                .processTenantId(processTenantId)
                 .param(JsonUtil.toJSONString(variables))
 
                 .type(MessageTypeEnum.TODO_TASK.getValue())
                 .readed(false).build();
         BizHttpUtil.sendMessage(messageDto, taskTenantId);
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
 
 
         //非审批节点
@@ -160,7 +167,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                                 .set("taskId", taskId);
                         HttpUtil.flowExtensionHttpRequest(assign, variables, flowId, processInstanceId, null, null,
                                 set,
-                                tenantId, null, null, null, null);
+                                taskTenantId, null, null, null, null);
                     }
                 }
             }

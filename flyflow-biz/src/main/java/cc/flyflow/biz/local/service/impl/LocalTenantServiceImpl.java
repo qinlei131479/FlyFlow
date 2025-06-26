@@ -1,7 +1,6 @@
 package cc.flyflow.biz.local.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.convert.TenantConvert;
 import cc.flyflow.biz.dto.response.tenant.OtherTenantDto;
 import cc.flyflow.biz.entity.BaseEntity;
 import cc.flyflow.biz.entity.Tenant;
@@ -18,7 +17,9 @@ import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -26,6 +27,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryCondition;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -40,6 +42,7 @@ import java.util.stream.Collectors;
 
 import static cc.flyflow.biz.entity.table.MenuTemplateTableDef.MENU_TEMPLATE;
 import static cc.flyflow.biz.entity.table.RoleMenuTableDef.ROLE_MENU;
+import static cc.flyflow.biz.entity.table.TenantTableDef.TENANT;
 
 /**
  * @author Huijun Zhao
@@ -57,9 +60,6 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
     @Resource
     private ILocalRoleService roleService;
 
-
-    @Resource
-    private TenantConvert tenantConvert;
 
     /**
      * 查询租户列表
@@ -218,18 +218,56 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
     }
 
     /**
+     * 报错租户默认的外部任务对接人信息
+     *
+     * @param nodeUserList
+     * @return
+     */
+    @Transactional
+    @Override
+    public R saveDefaultExternalTaskRecipientInfo(List<NodeUser> nodeUserList) {
+        if(CollUtil.isEmpty(nodeUserList)){
+            this.updateChain()
+                    .set(Tenant::getDefaultExternalTaskRecipientId,null)
+                    .set(Tenant::getDefaultExternalTaskRecipientContent,null)
+                    .update();
+        }else{
+            this.updateChain()
+                    .set(Tenant::getDefaultExternalTaskRecipientId,nodeUserList.get(0).getId())
+                    .set(Tenant::getDefaultExternalTaskRecipientContent, JsonUtil.toJSONString(nodeUserList))
+                    .update();
+        }
+        return R.success();
+    }
+
+    /**
+     * 查询默认的外部对接人信息
+     *
+     * @return
+     */
+    @Override
+    public R<List<NodeUser>> queryDefaultExternalTaskRecipientInfo() {
+        Tenant tenant = this.getOne(QueryCondition.createEmpty());
+        String defaultExternalTaskRecipientContent = tenant.getDefaultExternalTaskRecipientContent();
+        if(StrUtil.isBlank(defaultExternalTaskRecipientContent)){
+            return R.success(new ArrayList<>());
+        }
+        return R.success(JsonUtil.parseArray(defaultExternalTaskRecipientContent, NodeUser.class));
+    }
+
+    /**
      * 选择其他租户 不包括自己
      *
      * @return
      */
     @Override
     public R<List<OtherTenantDto>> queryOtherTenantList() {
-        List<Tenant> tenantList = TenantManager.withoutTenantCondition(() -> {
-            return this.queryChain()
+        List<OtherTenantDto> tenantList = TenantManager.withoutTenantCondition(() -> {
+            return this.queryChain().select(TENANT.TENANT_ID.as("tenantId"),TENANT.NAME.as("name"))
                     .ne(Tenant::getTenantId, TenantUtil.get())
                     .eq(Tenant::getStatus, StatusEnum.ENABLE.getValue())
-                    .list();
+                    .listAs(OtherTenantDto.class);
         });
-        return R.success(tenantConvert.toOtherDtoList(tenantList));
+        return R.success(tenantList);
     }
 }

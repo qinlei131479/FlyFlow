@@ -42,7 +42,9 @@ public class TenantUtil {
 
         try {
 
-            put(tenantId);
+            if(StrUtil.isNotBlank(tenantId)) {
+                put(tenantId);
+            }
             T t = supplier.get();
             return t;
 
@@ -55,8 +57,9 @@ public class TenantUtil {
         String s = get();
 
         try {
-
-            put(tenantId);
+            if(StrUtil.isNotBlank(tenantId)) {
+                put(tenantId);
+            }
 
             runnable.run();
 

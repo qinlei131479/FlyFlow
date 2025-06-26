@@ -1,12 +1,7 @@
 package cc.flyflow.biz.convert;
 
-import cc.flyflow.biz.dto.response.tenant.OtherTenantDto;
-import cc.flyflow.biz.entity.Tenant;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * @author zhj
@@ -18,13 +13,4 @@ import java.util.List;
 public interface TenantConvert {
 
 
-    OtherTenantDto toOtherDto(Tenant entity);
-
-    default List<OtherTenantDto> toOtherDtoList(List<Tenant> entityList){
-        List<OtherTenantDto> dtoList=new ArrayList<>(entityList.size());
-        for (Tenant entity : entityList) {
-            dtoList.add(toOtherDto(entity));
-        }
-        return dtoList;
-    }
 }

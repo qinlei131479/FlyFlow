@@ -105,7 +105,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R<Map<String, Object>> queryVariables(VariableQueryParamDto paramDto) {
         long count =
-                runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get())
+                runtimeService.createProcessInstanceQuery()
+//                        .processInstanceTenantId(TenantUtil.get())
                         .processInstanceId(paramDto.getProcessInstanceId())
                         .count();
         if(count>0){

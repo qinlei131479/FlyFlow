@@ -1,17 +1,17 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : 本机docker
+ Source Server         : 本地
  Source Server Type    : MySQL
- Source Server Version : 90200
+ Source Server Version : 80021
  Source Host           : localhost:3307
  Source Schema         : flyflow_pro_sp3_ui
 
  Target Server Type    : MySQL
- Target Server Version : 90200
+ Target Server Version : 80021
  File Encoding         : 65001
 
- Date: 22/06/2025 07:40:14
+ Date: 29/03/2025 15:37:57
 */
 
 SET NAMES utf8mb4;
@@ -323,8 +323,6 @@ INSERT INTO `flyflow_menu_template` VALUES ('263448477419651072', '1', 'WorkDate
 INSERT INTO `flyflow_menu_template` VALUES ('263471810689339392', '263448477419651072', '', 4, '', NULL, 'sys:workdate:add', '942e899c442949e78b58991b9b7b50dd', 1, 1, '', NULL, '2025-03-29 14:03:54.742', '2025-03-29 14:03:54.742', 0, NULL, 1, '新增日期');
 INSERT INTO `flyflow_menu_template` VALUES ('263471882911059968', '263448477419651072', '', 4, '', NULL, 'sys:workdate:edit', 'b6ffecf439704f5a984ddcee983bc856', 1, 1, '', NULL, '2025-03-29 14:04:11.956', '2025-03-29 14:04:11.956', 0, NULL, 1, '编辑日期');
 INSERT INTO `flyflow_menu_template` VALUES ('263471963441696768', '263448477419651072', '', 4, '', NULL, 'sys:workdate:delete', '6665a262e97745a980935acc2a621801', 1, 1, '', NULL, '2025-03-29 14:04:31.156', '2025-03-29 14:04:31.156', 0, NULL, 1, '删除日期');
-INSERT INTO `flyflow_menu_template` VALUES ('265747370530451456', '1', 'MessageTemplate', 1, '/system/messageTemplate', 'system/messageTemplate/index', NULL, '998080c942f347e893b1b3d2f150d347', 1, 1, 'flyflow:text-message', NULL, '2025-04-04 20:46:10.481', '2025-04-04 20:46:10.481', 0, NULL, 1, '消息模板');
-INSERT INTO `flyflow_menu_template` VALUES ('266074415701581824', '265747370530451456', '', 4, '', NULL, 'sys:message_template:edit', '524d4d4d974846f1a966dea53b89e6f1', 1, 1, '', NULL, '2025-04-05 18:25:44.126', '2025-04-05 18:25:44.126', 0, NULL, 1, '编辑模板');
 INSERT INTO `flyflow_menu_template` VALUES ('3', '1', 'role', 1, '/system/role', 'system/role/index', NULL, '688c55a7733543e4bff4cdf2e68284ef', 1, 2, 'flyflow:permissions', NULL, '2021-08-28 09:12:21.000', '2025-01-07 22:36:53.302', 0, NULL, 1, '角色管理');
 INSERT INTO `flyflow_menu_template` VALUES ('31', '2', '', 4, '', NULL, 'sys:user:add', 'c8bf47cc2d6f4c9db00f55b13115f1b8', 1, 1, '', '', '2022-10-23 11:04:08.000', '2024-06-01 11:30:44.000', 0, NULL, 1, '用户新增');
 INSERT INTO `flyflow_menu_template` VALUES ('32', '2', '', 4, '', NULL, 'sys:user:edit', '6943b97336544b4780cdad12ee3f40dc', 1, 2, '', '', '2022-10-23 11:04:08.000', '2024-06-01 11:30:44.000', 0, NULL, 1, '用户编辑');
@@ -376,72 +374,12 @@ CREATE TABLE `flyflow_message`  (
                                     `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
                                     `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
                                     `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                    `process_tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程所属租户id',
                                     PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '通知消息' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of flyflow_message
 -- ----------------------------
-
--- ----------------------------
--- Table structure for flyflow_message_template
--- ----------------------------
-DROP TABLE IF EXISTS `flyflow_message_template`;
-CREATE TABLE `flyflow_message_template`  (
-                                             `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                             `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                             `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                             `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
-                                             `title_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '标题',
-                                             `content_col` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '内容',
-                                             `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                             `type_col` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '类型',
-                                             PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '消息模板' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of flyflow_message_template
--- ----------------------------
-INSERT INTO `flyflow_message_template` VALUES ('1', 0, '2025-04-04 22:42:39.000', '2025-04-04 22:42:42.000', '『${startUser.name}』提交的『${processInstanceRecord.name}』待您处理', '『${startUser.name}』提交的任务『${processInstanceRecord.name}』需要您来处理，请及时查看', 'default', 'TodoTask');
-INSERT INTO `flyflow_message_template` VALUES ('2', 0, '2025-04-04 22:59:59.923', '2025-04-04 23:00:23.206', '『${startUser.name}』提交的『${processInstanceRecord.name}』抄送给您', '『${startUser.name}』提交的任务『${processInstanceRecord.name}』抄送给您，请及时查看', 'default', 'CopyTask');
-INSERT INTO `flyflow_message_template` VALUES ('3', 0, '2025-04-04 23:01:58.000', '2025-04-04 23:02:01.000', '任务超时提醒', '『${startUser.name}』提交给您的的任务『${processInstanceRecord.name}』已超时，请及时处理', 'default', 'ExpiredTask');
-INSERT INTO `flyflow_message_template` VALUES ('4', 0, '2025-04-04 23:02:46.000', '2025-04-04 23:02:48.000', '您提交的流程『${processInstanceRecord.name}』已结束', '您发起的流程『${processInstanceRecord.name}』已结束，请查看', 'default', 'ProcessEndAlertStarter');
-INSERT INTO `flyflow_message_template` VALUES ('5', 0, '2025-04-04 23:03:29.000', '2025-04-04 23:03:31.000', '催办任务', '『${startUser.name}』提醒您审批他的『${processInstanceRecord.name}』:『${remark}』', 'default', 'UrgeTask');
-INSERT INTO `flyflow_message_template` VALUES ('6', 0, '2025-05-14 23:04:32.201', '2025-05-14 23:04:32.201', '您收到一条新的评论', '『${startUser.name}』在流程『${processInstanceRecord.name}』中添加评论:${remark}，请查看', 'default', 'ProcessComment');
-
--- ----------------------------
--- Table structure for flyflow_message_template_variable
--- ----------------------------
-DROP TABLE IF EXISTS `flyflow_message_template_variable`;
-CREATE TABLE `flyflow_message_template_variable`  (
-                                                      `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                                      `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                      `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                                      `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
-                                                      `name_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '变量名称',
-                                                      `key_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '变量key',
-                                                      `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                                      `type_col` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '类型',
-                                                      PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '消息模板-变量' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of flyflow_message_template_variable
--- ----------------------------
-INSERT INTO `flyflow_message_template_variable` VALUES ('1', 0, '2025-04-05 11:27:28.766', '2025-04-05 11:27:28.766', '发起人', 'startUser.name', 'default', 'TodoTask');
-INSERT INTO `flyflow_message_template_variable` VALUES ('10', 0, '2025-04-05 11:28:22.639', '2025-04-05 11:28:22.639', '催办意见', 'remark', 'default', 'UrgeTask');
-INSERT INTO `flyflow_message_template_variable` VALUES ('11', 0, '2025-05-14 23:04:32.352', '2025-05-14 23:04:32.352', '评论人', 'startUser.name', 'default', 'ProcessComment');
-INSERT INTO `flyflow_message_template_variable` VALUES ('12', 0, '2025-05-14 23:04:32.385', '2025-05-14 23:04:32.385', '流程名称', 'processInstanceRecord.name', 'default', 'ProcessComment');
-INSERT INTO `flyflow_message_template_variable` VALUES ('13', 0, '2025-05-14 23:04:32.409', '2025-05-14 23:04:32.409', '评论内容', 'remark', 'default', 'ProcessComment');
-INSERT INTO `flyflow_message_template_variable` VALUES ('2', 0, '2025-04-05 11:27:28.773', '2025-04-05 11:27:28.773', '流程名称', 'processInstanceRecord.name', 'default', 'TodoTask');
-INSERT INTO `flyflow_message_template_variable` VALUES ('3', 0, '2025-04-05 11:27:51.247', '2025-04-05 11:27:51.247', '发起人', 'startUser.name', 'default', 'CopyTask');
-INSERT INTO `flyflow_message_template_variable` VALUES ('4', 0, '2025-04-05 11:27:51.295', '2025-04-05 11:27:51.295', '流程名称', 'processInstanceRecord.name', 'default', 'CopyTask');
-INSERT INTO `flyflow_message_template_variable` VALUES ('5', 0, '2025-04-05 11:27:59.876', '2025-04-05 11:27:59.876', '发起人', 'startUser.name', 'default', 'ExpiredTask');
-INSERT INTO `flyflow_message_template_variable` VALUES ('6', 0, '2025-04-05 11:27:59.881', '2025-04-05 11:27:59.881', '流程名称', 'processInstanceRecord.name', 'default', 'ExpiredTask');
-INSERT INTO `flyflow_message_template_variable` VALUES ('7', 0, '2025-04-05 11:28:07.392', '2025-04-05 11:28:07.392', '流程名称', 'processInstanceRecord.name', 'default', 'ProcessEndAlertStarter');
-INSERT INTO `flyflow_message_template_variable` VALUES ('8', 0, '2025-04-05 11:28:22.630', '2025-04-05 11:28:22.630', '发起人', 'startUser.name', 'default', 'UrgeTask');
-INSERT INTO `flyflow_message_template_variable` VALUES ('9', 0, '2025-04-05 11:28:22.635', '2025-04-05 11:28:22.635', '流程名称', 'processInstanceRecord.name', 'default', 'UrgeTask');
 
 -- ----------------------------
 -- Table structure for flyflow_param_data
@@ -663,7 +601,6 @@ CREATE TABLE `flyflow_process_instance_assign_user_record`  (
                                                                 `local_data_col` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '表单本地数据',
                                                                 `flow_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流转唯一标识',
                                                                 `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                                                `process_tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程所属租户id',
                                                                 `auto_col` tinyint(1) NULL DEFAULT 0 COMMENT '是否是自动完成',
                                                                 `parent_execution_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点执行id',
                                                                 PRIMARY KEY (`id`) USING BTREE,
@@ -677,35 +614,6 @@ CREATE TABLE `flyflow_process_instance_assign_user_record`  (
 
 -- ----------------------------
 -- Records of flyflow_process_instance_assign_user_record
--- ----------------------------
-
--- ----------------------------
--- Table structure for flyflow_process_instance_comment
--- ----------------------------
-DROP TABLE IF EXISTS `flyflow_process_instance_comment`;
-CREATE TABLE `flyflow_process_instance_comment`  (
-                                                     `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                                     `parent_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '回复的上级id',
-                                                     `parent_user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '回复的上级用户id',
-                                                     `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
-                                                     `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                     `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                                     `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
-                                                     `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程id',
-                                                     `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程实例id',
-                                                     `content_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '评论',
-                                                     `image_list_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '图片列表',
-                                                     `file_list_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '文件列表',
-                                                     `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                                     PRIMARY KEY (`id`) USING BTREE,
-                                                     INDEX `idx_user_id13`(`user_id_col` ASC) USING BTREE,
-                                                     INDEX `idx_flow_id13`(`flow_id_col` ASC) USING BTREE,
-                                                     INDEX `idx_process_instance_id13`(`process_instance_id_col` ASC) USING BTREE,
-                                                     INDEX `idx_tenant_id13`(`tenant_id` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程评论' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of flyflow_process_instance_comment
 -- ----------------------------
 
 -- ----------------------------
@@ -1039,8 +947,6 @@ INSERT INTO `flyflow_role_menu` VALUES ('263472055418589186', 'ROOT', '8ad8169ff
 INSERT INTO `flyflow_role_menu` VALUES ('263472055422783488', 'ROOT', '942e899c442949e78b58991b9b7b50dd', 0, '2025-03-29 14:04:53.086', '2025-03-29 14:04:53.086', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('263472055422783489', 'ROOT', 'b6ffecf439704f5a984ddcee983bc856', 0, '2025-03-29 14:04:53.086', '2025-03-29 14:04:53.086', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('263472055422783490', 'ROOT', '6665a262e97745a980935acc2a621801', 0, '2025-03-29 14:04:53.086', '2025-03-29 14:04:53.086', '1');
-INSERT INTO `flyflow_role_menu` VALUES ('266074804224155650', 'ROOT', '998080c942f347e893b1b3d2f150d347', 0, '2025-04-05 18:27:16.757', '2025-04-05 18:27:16.757', '1');
-INSERT INTO `flyflow_role_menu` VALUES ('266074804228349952', 'ROOT', '524d4d4d974846f1a966dea53b89e6f1', 0, '2025-04-05 18:27:16.758', '2025-04-05 18:27:16.758', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('2828e59d8c3476563e383e744f2b2dc2', 'ROOT', 'dd648a3583204d99b243a0c0d020c21a', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('30a4cd93cf5a6bda59585c4fbdd22129', 'ROOT', '454a654df07f43279b6acfaaaad99b50', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('315cdc03229832665494173a05643e1d', 'ROOT', '502b4bc8119946ab9c04eb69044e987a', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
@@ -1397,5 +1303,89 @@ INSERT INTO `flyflow_work_date` VALUES ('259905708721856512', 0, '2025-03-19 17:
 INSERT INTO `flyflow_work_date` VALUES ('259905708742828032', 0, '2025-03-19 17:53:29.779', '2025-03-19 17:53:29.779', '2025-10-07', 2, '1');
 INSERT INTO `flyflow_work_date` VALUES ('259905708767993856', 0, '2025-03-19 17:53:29.784', '2025-03-19 17:53:29.784', '2025-10-08', 2, '1');
 INSERT INTO `flyflow_work_date` VALUES ('259905708788965376', 0, '2025-03-19 17:53:29.789', '2025-03-19 17:53:29.789', '2025-10-11', 1, '1');
+
+CREATE TABLE `flyflow_message_template_variable` (
+                                                     `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                     `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                     `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                     `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
+                                                     `name_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '变量名称',
+                                                     `key_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '变量key',
+                                                     `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                                     `type_col` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '类型',
+                                                     PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='消息模板-变量';
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('1', 0, '2025-04-05 11:27:28.766', '2025-04-05 11:27:28.766', '发起人', 'startUser.name', 'default', 'TodoTask');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('2', 0, '2025-04-05 11:27:28.773', '2025-04-05 11:27:28.773', '流程名称', 'processInstanceRecord.name', 'default', 'TodoTask');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('3', 0, '2025-04-05 11:27:51.247', '2025-04-05 11:27:51.247', '发起人', 'startUser.name', 'default', 'CopyTask');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('4', 0, '2025-04-05 11:27:51.295', '2025-04-05 11:27:51.295', '流程名称', 'processInstanceRecord.name', 'default', 'CopyTask');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('5', 0, '2025-04-05 11:27:59.876', '2025-04-05 11:27:59.876', '发起人', 'startUser.name', 'default', 'ExpiredTask');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('6', 0, '2025-04-05 11:27:59.881', '2025-04-05 11:27:59.881', '流程名称', 'processInstanceRecord.name', 'default', 'ExpiredTask');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('7', 0, '2025-04-05 11:28:07.392', '2025-04-05 11:28:07.392', '流程名称', 'processInstanceRecord.name', 'default', 'ProcessEndAlertStarter');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('8', 0, '2025-04-05 11:28:22.630', '2025-04-05 11:28:22.630', '发起人', 'startUser.name', 'default', 'UrgeTask');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('9', 0, '2025-04-05 11:28:22.635', '2025-04-05 11:28:22.635', '流程名称', 'processInstanceRecord.name', 'default', 'UrgeTask');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`,
+                                                 `key_col`, `tenant_id`, `type_col`) VALUES ('10', 0, '2025-04-05
+11:28:22.639', '2025-04-05 11:28:22.639', '催办意见', 'remark', 'default', 'UrgeTask');
+
+CREATE TABLE `flyflow_message_template` (
+                                            `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                            `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                            `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                            `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
+                                            `title_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '标题',
+                                            `content_col` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '内容',
+                                            `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                            `type_col` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '类型',
+                                            PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='消息模板';
+INSERT INTO `flyflow_message_template` (`id`, `del_flag`, `create_time`, `update_time`, `title_col`, `content_col`, `tenant_id`, `type_col`) VALUES ('1', 0, '2025-04-04 22:42:39.000', '2025-04-04 22:42:42.000', '『${startUser.name}』提交的『${processInstanceRecord.name}』待您处理', '『${startUser.name}』提交的任务『${processInstanceRecord.name}』需要您来处理，请及时查看', 'default', 'TodoTask');
+INSERT INTO `flyflow_message_template` (`id`, `del_flag`, `create_time`, `update_time`, `title_col`, `content_col`, `tenant_id`, `type_col`) VALUES ('2', 0, '2025-04-04 22:59:59.923', '2025-04-04 23:00:23.206', '『${startUser.name}』提交的『${processInstanceRecord.name}』抄送给您', '『${startUser.name}』提交的任务『${processInstanceRecord.name}』抄送给您，请及时查看', 'default', 'CopyTask');
+INSERT INTO `flyflow_message_template` (`id`, `del_flag`, `create_time`, `update_time`, `title_col`, `content_col`, `tenant_id`, `type_col`) VALUES ('3', 0, '2025-04-04 23:01:58.000', '2025-04-04 23:02:01.000', '任务超时提醒', '『${startUser.name}』提交给您的的任务『${processInstanceRecord.name}』已超时，请及时处理', 'default', 'ExpiredTask');
+INSERT INTO `flyflow_message_template` (`id`, `del_flag`, `create_time`, `update_time`, `title_col`, `content_col`, `tenant_id`, `type_col`) VALUES ('4', 0, '2025-04-04 23:02:46.000', '2025-04-04 23:02:48.000', '您提交的流程『${processInstanceRecord.name}』已结束', '您发起的流程『${processInstanceRecord.name}』已结束，请查看', 'default', 'ProcessEndAlertStarter');
+INSERT INTO `flyflow_message_template` (`id`, `del_flag`, `create_time`, `update_time`, `title_col`, `content_col`, `tenant_id`, `type_col`) VALUES ('5', 0, '2025-04-04 23:03:29.000', '2025-04-04 23:03:31.000', '催办任务', '『${startUser.name}』提醒您审批他的『${processInstanceRecord.name}』:『${remark}』', 'default', 'UrgeTask');
+
+
+
+INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('266074415701581824', '265747370530451456', '', 4, '', NULL, 'sys:message_template:edit', '524d4d4d974846f1a966dea53b89e6f1', 1, 1, '', NULL, '2025-04-05 18:25:44.126', '2025-04-05 18:25:44.126', 0, NULL, 1, '编辑模板');
+INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('265747370530451456', '1', 'MessageTemplate', 1, '/system/messageTemplate', 'system/messageTemplate/index', NULL, '998080c942f347e893b1b3d2f150d347', 1, 1, 'flyflow:text-message', NULL, '2025-04-04 20:46:10.481', '2025-04-04 20:46:10.481', 0, NULL, 1, '消息模板');
+
+INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('266074804228349952', 'ROOT', '524d4d4d974846f1a966dea53b89e6f1', 0, '2025-04-05 18:27:16.758', '2025-04-05 18:27:16.758', '1');
+INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('266074804224155650', 'ROOT', '998080c942f347e893b1b3d2f150d347', 0, '2025-04-05 18:27:16.757', '2025-04-05 18:27:16.757', '1');
+
+CREATE TABLE `flyflow_process_instance_comment` (
+                                                    `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                    `parent_id_col` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '回复的上级id',
+                                                    `parent_user_id_col` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '回复的上级用户id',
+                                                    `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
+                                                    `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                    `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                    `update_time` datetime(3) DEFAULT NULL COMMENT '更新时间',
+                                                    `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流程id',
+                                                    `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流程实例id',
+                                                    `content_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '评论',
+                                                    `image_list_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '图片列表',
+                                                    `file_list_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '文件列表',
+                                                    `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                                    PRIMARY KEY (`id`) USING BTREE,
+                                                    KEY `idx_user_id13` (`user_id_col`) USING BTREE,
+                                                    KEY `idx_flow_id13` (`flow_id_col`) USING BTREE,
+                                                    KEY `idx_process_instance_id13` (`process_instance_id_col`) USING BTREE,
+                                                    KEY `idx_tenant_id13` (`tenant_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='流程评论';
+
+INSERT INTO  `flyflow_message_template` (`id`, `del_flag`, `create_time`, `update_time`, `title_col`, `content_col`, `tenant_id`, `type_col`) VALUES ('6', 0, '2025-05-14 23:04:32.201', '2025-05-14 23:04:32.201', '您收到一条新的评论', '『${startUser.name}』在流程『${processInstanceRecord.name}』中添加评论:${remark}，请查看', 'default', 'ProcessComment');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`, `key_col`, `tenant_id`, `type_col`) VALUES ('11', 0, '2025-05-14 23:04:32.352', '2025-05-14 23:04:32.352', '评论人', 'startUser.name', 'default', 'ProcessComment');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`, `key_col`, `tenant_id`, `type_col`) VALUES ('12', 0, '2025-05-14 23:04:32.385', '2025-05-14 23:04:32.385', '流程名称', 'processInstanceRecord.name', 'default', 'ProcessComment');
+INSERT INTO `flyflow_message_template_variable` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`, `key_col`, `tenant_id`, `type_col`) VALUES ('13', 0, '2025-05-14 23:04:32.409', '2025-05-14 23:04:32.409', '评论内容', 'remark', 'default', 'ProcessComment');
 
 SET FOREIGN_KEY_CHECKS = 1;

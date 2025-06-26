@@ -52,4 +52,14 @@ public class Tenant extends BaseEntity {
     @Schema(description = "管理员手机号")
     @com.mybatisflex.annotation.Column("admin_phone_col")
     private String adminPhone;
+    /**
+     * 默认的外部任务对接人id
+     */
+    @com.mybatisflex.annotation.Column("default_external_task_recipient_id_col")
+    private String defaultExternalTaskRecipientId;
+    /**
+     * 默认的外部任务对接人信息  包括id和姓名
+     */
+    @com.mybatisflex.annotation.Column("default_external_task_recipient_content_col")
+    private String defaultExternalTaskRecipientContent;
 }

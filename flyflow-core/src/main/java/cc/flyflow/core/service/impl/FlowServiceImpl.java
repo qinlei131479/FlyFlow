@@ -38,8 +38,7 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_TYPE;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.STARTER_USER_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * @author Huijun Zhao
@@ -323,17 +322,20 @@ public class FlowServiceImpl implements IFlowService {
      */
     @Override
     public R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto taskQueryParamDto) {
-        HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery().taskTenantId(TenantUtil.get());
-
-        List<HistoricTaskInstance> list = historicTaskInstanceQuery
-                .taskAssignee(taskQueryParamDto.getAssign())
+        HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery()
+                .taskVariableValueEquals(TASK_TENANT_ID, TenantUtil.get())
+                .taskAssigneeLike(StrUtil.format("%{}",taskQueryParamDto.getAssign()))
                 .taskWithoutDeleteReason()
                 .finished()
+              ;
+
+        List<HistoricTaskInstance> list = historicTaskInstanceQuery
+
                 .orderByHistoricTaskInstanceEndTime().desc()
                 .listPage((taskQueryParamDto.getPageNum() - 1) * taskQueryParamDto.getPageSize(),
                         taskQueryParamDto.getPageSize());
 
-        long count = historicTaskInstanceQuery.taskAssignee(taskQueryParamDto.getAssign()).taskWithoutDeleteReason().finished().count();
+        long count = historicTaskInstanceQuery.count();
         List<TaskDto> taskDtoList = new ArrayList<>();
 
         for (HistoricTaskInstance instance : list) {
@@ -348,7 +350,7 @@ public class FlowServiceImpl implements IFlowService {
 
             String processDefinitionId = instance.getProcessDefinitionId();
             //流程id
-            String flowId = FlowableUtils.getFlowId(processDefinitionId, TenantUtil.get());
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, instance.getTenantId());
 
 
             TaskDto taskDto = new TaskDto();

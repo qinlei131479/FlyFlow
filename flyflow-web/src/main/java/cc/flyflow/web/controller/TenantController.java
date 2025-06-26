@@ -6,6 +6,7 @@ import cc.flyflow.biz.service.ITenantBizService;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TenantDto;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
@@ -76,6 +77,27 @@ public class TenantController {
     }
 
     /**
+     * 保存租户默认的外部任务对接人信息
+     *
+     * @param nodeUserList
+     * @return
+     */
+    @SaCheckPermission({"sys:tenant:save_task_recipient"})
+    @PutMapping("saveDefaultExternalTaskRecipientInfo")
+    public R saveDefaultExternalTaskRecipientInfo(@RequestBody List<NodeUser> nodeUserList) {
+        return tenantService.saveDefaultExternalTaskRecipientInfo(nodeUserList);
+    }
+
+    /**
+     * 查询默认的外部对接人信息
+     *
+     * @return
+     */
+    @GetMapping("queryDefaultExternalTaskRecipientInfo")
+    public R<List<NodeUser>> queryDefaultExternalTaskRecipientInfo() {
+        return tenantService.queryDefaultExternalTaskRecipientInfo();
+    }
+    /**
      * 选择其他租户 不包括自己
      *
      * @return
@@ -84,5 +106,4 @@ public class TenantController {
     public R<List<OtherTenantDto>> queryOtherTenantList() {
         return tenantService.queryOtherTenantList();
     }
-
 }

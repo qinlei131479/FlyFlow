@@ -22,7 +22,6 @@ public class CrossTenantApprovalCreateListener implements TaskListener {
 
         TaskService taskService = SpringUtil.getBean(TaskService.class);
 
-
         String assignee = delegateTask.getAssignee();
         String name = delegateTask.getName();
         log.info("跨租户审批人创建了 任务{}-执行人:{}", name, assignee);
@@ -31,24 +30,26 @@ public class CrossTenantApprovalCreateListener implements TaskListener {
 
         List<String> split = StrUtil.split(assignee, FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL);
 
-        String tenantId = taskEntity.getTenantId();
+        String processTenantId = taskEntity.getTenantId();
 
         //处理跨租户的租户id和执行人id
         taskEntity.setTenantId(split.get(0));
         taskEntity.setAssignee(split.get(1));
 
+
         String nodeId = taskEntity.getTaskDefinitionKey();
         String processDefinitionId = taskEntity.getProcessDefinitionId();
         //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
 
         //设置流程唯一id
         String taskId = taskEntity.getId();
         taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
-                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId)
+                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, processTenantId)
         );
+        //设置流程租户id
         taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID,
-                tenantId
+                processTenantId
         );
 
 

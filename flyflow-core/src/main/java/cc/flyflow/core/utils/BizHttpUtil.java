@@ -952,16 +952,12 @@ public class BizHttpUtil {
      * @return
      */
     public static void saveParamData(ParamDataDto paramDataDto, String tenantId) {
-        boolean b = addTenantIdToThreadLocal(tenantId);
-        try {
+        TenantUtil.setAndReverse(tenantId, () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             R r = remoteService.saveParamData(paramDataDto);
             HttpUtil.checkResult(r);
-        } finally {
-            if (b) {
-                TenantUtil.clear();
-            }
-        }
+        });
+
     }
 
     /**

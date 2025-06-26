@@ -10,6 +10,7 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.OperTypeEnum;
 import cc.flyflow.common.dto.*;
@@ -17,6 +18,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.exception.BusinessException;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
@@ -281,7 +283,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         taskParamDto.setUserId(UserUtil.getCurrentUserId());
-        UserDto user = ApiStrategyFactory.getStrategy().getUser(taskParamDto.getTargetUserId(), null);
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(taskParamDto.getTargetUserId(), TenantUtil.get());
         taskParamDto.setTargetUserName(user.getName());
 
         R r = CoreHttpUtil.delegateTask(taskParamDto);
@@ -290,9 +292,11 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail(r.getMsg());
         }
         //成功了 处理节点
+        String processInstanceId = taskParamDto.getProcessInstanceId();
+        ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId, null);
 
         processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
-                OperTypeEnum.FRONT_JOIN.getValue(), "委派任务", null);
+                OperTypeEnum.FRONT_JOIN.getValue(), "委派任务", byProcessInstanceId.getTenantId());
 
 
         return R.success();
@@ -673,7 +677,8 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R getTask(String taskId) {
         String userId = UserUtil.getCurrentUserId();
-        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, null);
+        R<String> paramValue = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
+        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, paramValue.getData());
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }

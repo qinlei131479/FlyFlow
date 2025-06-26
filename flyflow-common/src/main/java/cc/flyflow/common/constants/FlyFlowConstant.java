@@ -233,7 +233,7 @@ public class FlyFlowConstant {
         //远程加载
         public static final int REMOTE_LOAD = 24;
         //外部 租户
-        public static final int OUTER_TENANT = 27;
+        public static final int EXTERNAL_TENANT = 27;
         //关联业务--根据人查询经办人
         public static final int PEOPLE_RELATION_BIZ_QUERY_HANDLE_USER = 25;
         //关联业务--根据人查询参与人
@@ -366,6 +366,8 @@ public class FlyFlowConstant {
         public static final String PROCESS_TENANT_ID = "processTenantId";
         //任务租户id
         public static final String TASK_TENANT_ID = "FlyFlowTaskTenantId";
+        //任务所属流程租户id
+        public static final String TASK_PROCESS_TENANT_ID = "FlyFlowTaskProcessTenantId";
 
 
         //http租户id的key

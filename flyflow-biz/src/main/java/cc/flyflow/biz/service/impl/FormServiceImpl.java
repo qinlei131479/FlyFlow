@@ -270,7 +270,9 @@ public class FormServiceImpl implements IFormService {
 
         TaskResultDto taskResultDto = null;
         if (StrUtil.isNotBlank(taskId)) {
-            taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId(),null ).getData();
+            R<String> paramValue = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
+
+            taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId(),paramValue.getData() ).getData();
 
         }
         if (taskResultDto != null) {
@@ -736,8 +738,9 @@ public class FormServiceImpl implements IFormService {
 
         String userId = UserUtil.getCurrentUserId();
 
+        R<String> paramValue = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
 
-        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, null);
+        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, paramValue.getData());
 
         TaskResultDto taskResultDto = r.getData();
 
