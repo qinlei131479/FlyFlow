@@ -759,20 +759,21 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             return processInstanceRecordService.list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId,
                     processInstanceIdSet));
         });
-        String processTenantId = processInstanceRecordList.get(0).getTenantId();
-        //发起人
-        Set<String> startUserIdSet =
-                processInstanceRecordList.stream().map(ProcessInstanceRecord::getUserId).collect(Collectors.toSet());
+        Set<String> processInstanceTenantIdSet = processInstanceRecordList.stream().map(BaseEntity::getTenantId).collect(Collectors.toSet());
 
         List<UserDto> startUserList = new ArrayList<>();
         {
-            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet, processTenantId);
-            startUserList.addAll(stringUserDtoMap.values());
+            for (ProcessInstanceRecord processInstanceRecord : processInstanceRecordList) {
+                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), processInstanceRecord.getTenantId());
+                if (userDto != null) {
+                    startUserList.add(userDto);
+                }
+            }
         }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
         List<Process> processList =TenantManager.withoutTenantCondition(()->{
-            return processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdSet).eq(Process::getTenantId,processTenantId));
+            return processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdSet).in(Process::getTenantId,processInstanceTenantIdSet));
         });
 
         for (TaskDto record : records) {

@@ -12,7 +12,6 @@ import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.cmd.AddMultiInstanceAfterCmd;
 import cc.flyflow.core.cmd.InjectRevokeGatewayCmd;
-import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.core.vo.TaskCommentDto;
@@ -1435,9 +1434,19 @@ public class TaskServiceImpl implements ITaskService {
         Map<String,String> taskTenantIdMap=new HashMap<>();
 
         //存从参数管理里查询任务的租户id
-        List<ParamDataDto> paramDataDtos = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(TASK_TENANT_ID, processTenantId);
-        for (ParamDataDto paramDataDto : paramDataDtos) {
-            taskTenantIdMap.put(paramDataDto.getParamKey(),paramDataDto.getData());
+//        List<ParamDataDto> paramDataDtos = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(TASK_TENANT_ID, processTenantId);
+//        for (ParamDataDto paramDataDto : paramDataDtos) {
+//            taskTenantIdMap.put(paramDataDto.getParamKey(),paramDataDto.getData());
+//        }
+        List<Task> taskList = taskService.createTaskQuery().taskIds(taskIdSet).list();
+        for (Task task : taskList) {
+            taskTenantIdMap.put(task.getId(),task.getTenantId());
+        }
+        List<HistoricVariableInstance> historicVariableInstanceList = historyService.createHistoricVariableInstanceQuery().taskIds(taskIdSet).list();
+        for (HistoricVariableInstance historicVariableInstance : historicVariableInstanceList) {
+            if(StrUtil.equals(historicVariableInstance.getVariableName(),FlyFlowConstant.VariableKey.TASK_TENANT_ID)){
+                taskTenantIdMap.put(historicVariableInstance.getTaskId(),Convert.toStr(historicVariableInstance.getValue()));
+            }
         }
 
         Map<String, List<SimpleApproveDescDto>> map = new HashMap<>();

@@ -365,7 +365,7 @@ public class FlyFlowConstant {
         //流程所属租户id
         public static final String PROCESS_TENANT_ID = "processTenantId";
         //任务租户id
-        public static final String TASK_TENANT_ID = "FlyFlowTaskTenantId";
+        public static final String TASK_TENANT_ID = "FlyFlowTaskInnerTenantId";
         //任务所属流程租户id
         public static final String TASK_PROCESS_TENANT_ID = "FlyFlowTaskProcessTenantId";
 

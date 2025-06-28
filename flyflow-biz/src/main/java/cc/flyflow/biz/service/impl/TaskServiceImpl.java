@@ -677,8 +677,10 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R getTask(String taskId) {
         String userId = UserUtil.getCurrentUserId();
-        R<String> paramValue = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
-        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, paramValue.getData());
+
+        //根据任务查询流程实例的租户id
+        R<String> processTenantIdR = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
+        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, processTenantIdR.getData());
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }

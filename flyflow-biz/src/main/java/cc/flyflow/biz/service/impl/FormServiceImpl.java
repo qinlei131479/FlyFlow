@@ -270,9 +270,11 @@ public class FormServiceImpl implements IFormService {
 
         TaskResultDto taskResultDto = null;
         if (StrUtil.isNotBlank(taskId)) {
-            R<String> paramValue = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
+            //根据任务查询流程实例的租户id
+            R<String> processTenantIdR = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
 
-            taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId(),paramValue.getData() ).getData();
+
+            taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId(),processTenantIdR.getData() ).getData();
 
         }
         if (taskResultDto != null) {
@@ -738,9 +740,10 @@ public class FormServiceImpl implements IFormService {
 
         String userId = UserUtil.getCurrentUserId();
 
-        R<String> paramValue = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
+        //根据任务查询流程实例的租户id
+        R<String> processTenantIdR = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
 
-        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, paramValue.getData());
+        R<TaskResultDto> r = CoreHttpUtil.queryTask(taskId, userId, processTenantIdR.getData());
 
         TaskResultDto taskResultDto = r.getData();
 

@@ -324,7 +324,8 @@ public class FlowServiceImpl implements IFlowService {
     public R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto taskQueryParamDto) {
         HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery()
                 .taskVariableValueEquals(TASK_TENANT_ID, TenantUtil.get())
-                .taskAssigneeLike(StrUtil.format("%{}",taskQueryParamDto.getAssign()))
+//                .taskAssigneeLike(StrUtil.format("%{}",taskQueryParamDto.getAssign()))
+                .taskAssignee(taskQueryParamDto.getAssign())
                 .taskWithoutDeleteReason()
                 .finished()
               ;

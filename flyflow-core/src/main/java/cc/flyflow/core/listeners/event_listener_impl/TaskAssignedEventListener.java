@@ -27,7 +27,6 @@ import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Map;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL;
@@ -70,9 +69,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
         //跨租户的 要分开
         if(StrUtil.contains(assignee,CROSS_ASSIGNEE_SPLIT_SYMBOL)){
-            List<String> split = StrUtil.split(assignee, CROSS_ASSIGNEE_SPLIT_SYMBOL);
-            taskTenantId = split.get(0);
-            taskAssgnee = split.get(1);
+            return;
         }
 
 
