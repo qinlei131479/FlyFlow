@@ -3,6 +3,7 @@ package cc.flyflow.biz.utils;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.node.ProcessInstanceActivityQueryResultDto;
+import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.common.service.core.*;
 import cc.flyflow.common.utils.HttpUtil;
@@ -324,7 +325,7 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto jsonObject) {
+    public static R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(QueryFinishedTaskParamDto jsonObject) {
 
         IFlowService service = SpringUtil.getBean(IFlowService.class);
 

@@ -1,6 +1,7 @@
 package cc.flyflow.common.service.core;
 
 import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
 
 /**
  * @author Huijun Zhao
@@ -55,7 +56,7 @@ public interface IFlowService {
      * @param taskQueryParamDto
      * @return
      */
-    R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto taskQueryParamDto);
+    R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(QueryFinishedTaskParamDto taskQueryParamDto);
 
     /**
      * 获取我已办的流程实例

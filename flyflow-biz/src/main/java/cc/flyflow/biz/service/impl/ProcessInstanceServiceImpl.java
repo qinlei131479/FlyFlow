@@ -61,8 +61,7 @@ import java.util.stream.Collectors;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.START_PROCESS_LIMIT_KEY;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_GROUP_ID;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 实例进程服务
@@ -238,14 +237,14 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             paramMap.put(PROCESS_DEFINE_UNIQUE_ID, process.getUniqueId());
             //流程组id
             paramMap.put(PROCESS_DEFINE_GROUP_ID, process.getGroupId());
+            //流程发起时间
+            paramMap.put(START_PROCESS_TIME, new Date());
+
         }
 
 
         processInstanceParamDto.setBizKey(process.getUniqueId());
 
-
-        //判断字段格式
-        String formItems = process.getFormItems();
         List<FormItemVO> formItemVOS = JsonUtil.parseArray(process.getFormItemsPc(), FormItemVO.class);
         R checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
         if (!checkValueResult.isOk()) {

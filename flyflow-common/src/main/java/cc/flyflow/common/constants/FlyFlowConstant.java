@@ -393,6 +393,8 @@ public class FlyFlowConstant {
         public static final String PROCESS_DEFINE_UNIQUE_ID = "processDefineUniqueId";
         //流程定义的组id
         public static final String PROCESS_DEFINE_GROUP_ID = "processDefineGroupId";
+        //流程发起时间
+        public static final String START_PROCESS_TIME = "FlyFlowStartProcessTime";
         //是否是被驳回到发起人节点
         public static final String REJECT_TO_STARTER_NODE = "rootReject";
         //是否子流程发起人处理发起人数据

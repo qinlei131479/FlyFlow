@@ -25,7 +25,11 @@ public class TodoTaskQueryParamDto extends PageQueryDto{
     /**
      * 发起时间
      */
-    private List<String> startTime;
+    private List<String> taskStartTime;
+    /**
+     * 流程开始时间
+     */
+    private List<String> processStartTime;
     /**
      * 任务执行人
      */

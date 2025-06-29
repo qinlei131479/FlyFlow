@@ -5,6 +5,7 @@ import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TodoTaskQueryParamDto;
+import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -145,7 +146,7 @@ public class CombinationGroupController {
      */
     @Operation(summary = "查询已办任务", description = "查询已办任务")
     @PostMapping("queryFinishedTaskList")
-    public R queryFinishedTaskList(@RequestBody ProcessDataQueryVO pageVO) {
+    public R queryFinishedTaskList(@RequestBody QueryFinishedTaskParamDto pageVO) {
         return combinationGroupService.queryFinishedTaskList(pageVO);
     }
 

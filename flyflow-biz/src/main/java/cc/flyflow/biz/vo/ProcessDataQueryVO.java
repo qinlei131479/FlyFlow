@@ -64,6 +64,14 @@ public class ProcessDataQueryVO extends PageQueryDto {
 
     @Schema(description = "流程状态 {@link ProcessInstanceRecordStatusEnum}")
     private Integer status;
+    /**
+     * 流程结果
+     */
+    private Integer result;
+    /**
+     * 流程名称
+     */
+    private String flowName;
 
     /**
      * 状态列表

@@ -3,6 +3,7 @@ package cc.flyflow.core.service.impl;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.common.service.core.IFlowService;
 import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -247,10 +248,17 @@ public class FlowServiceImpl implements IFlowService {
         if (StrUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
             taskQuery = taskQuery.taskDefinitionKey(taskQueryParamDto.getNodeId());
         }
-        if (CollUtil.isNotEmpty(taskQueryParamDto.getStartTime())) {
+        if (CollUtil.isNotEmpty(taskQueryParamDto.getTaskStartTime())) {
             taskQuery = taskQuery
-                    .taskCreatedAfter(DateUtil.parseDateTime(taskQueryParamDto.getStartTime().get(0)))
-                    .taskCreatedBefore(DateUtil.parseDateTime(taskQueryParamDto.getStartTime().get(1)));
+                    .taskCreatedAfter(DateUtil.parseDateTime(taskQueryParamDto.getTaskStartTime().get(0)))
+                    .taskCreatedBefore(DateUtil.parseDateTime(taskQueryParamDto.getTaskStartTime().get(1)));
+
+        }
+        //流程发起时间
+        if (CollUtil.isNotEmpty(taskQueryParamDto.getProcessStartTime())) {
+            taskQuery = taskQuery
+                    .processVariableValueGreaterThanOrEqual(START_PROCESS_TIME,DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(0)))
+                    .processVariableValueLessThanOrEqual(START_PROCESS_TIME,DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(1)));
 
         }
         if (CollUtil.isNotEmpty(taskQueryParamDto.getStartUser())) {
@@ -321,14 +329,44 @@ public class FlowServiceImpl implements IFlowService {
      * @return
      */
     @Override
-    public R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(TaskQueryParamDto taskQueryParamDto) {
+    public R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(QueryFinishedTaskParamDto taskQueryParamDto) {
         HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery()
                 .taskVariableValueEquals(TASK_TENANT_ID, TenantUtil.get())
-//                .taskAssigneeLike(StrUtil.format("%{}",taskQueryParamDto.getAssign()))
-                .taskAssignee(taskQueryParamDto.getAssign())
+                .taskAssignee(taskQueryParamDto.getCurrentUserId())
                 .taskWithoutDeleteReason()
                 .finished()
               ;
+
+        if (StrUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
+            historicTaskInstanceQuery = historicTaskInstanceQuery.processDefinitionNameLike(StrUtil.format("%{}%", taskQueryParamDto.getFlowName()));
+        }
+        if (StrUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
+            historicTaskInstanceQuery = historicTaskInstanceQuery.taskDefinitionKey(taskQueryParamDto.getNodeId());
+        }
+        //流程发起时间
+        if (CollUtil.isNotEmpty(taskQueryParamDto.getProcessStartTime())) {
+            historicTaskInstanceQuery = historicTaskInstanceQuery
+                    .processVariableValueGreaterThanOrEqual(START_PROCESS_TIME,DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(0)))
+                    .processVariableValueLessThanOrEqual(START_PROCESS_TIME,DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(1)));
+
+        }
+        if (CollUtil.isNotEmpty(taskQueryParamDto.getTaskStartTime())) {
+            historicTaskInstanceQuery = historicTaskInstanceQuery
+                    .taskCreatedAfter(DateUtil.parseDateTime(taskQueryParamDto.getTaskStartTime().get(0)))
+                    .taskCreatedBefore(DateUtil.parseDateTime(taskQueryParamDto.getTaskStartTime().get(1)));
+
+        }
+        if (CollUtil.isNotEmpty(taskQueryParamDto.getTaskEndTime())) {
+            historicTaskInstanceQuery = historicTaskInstanceQuery
+                    .taskCompletedAfter(DateUtil.parseDateTime(taskQueryParamDto.getTaskEndTime().get(0)))
+                    .taskCompletedBefore(DateUtil.parseDateTime(taskQueryParamDto.getTaskEndTime().get(1)));
+
+        }
+        if (CollUtil.isNotEmpty(taskQueryParamDto.getStartUser())) {
+            List<NodeUser> startUser = taskQueryParamDto.getStartUser();
+            List<String> userIdList = startUser.stream().map(NodeUser::getId).collect(Collectors.toList());
+            historicTaskInstanceQuery = historicTaskInstanceQuery.processVariableValueEquals(STARTER_USER_ID, userIdList.get(0));
+        }
 
         List<HistoricTaskInstance> list = historicTaskInstanceQuery
 

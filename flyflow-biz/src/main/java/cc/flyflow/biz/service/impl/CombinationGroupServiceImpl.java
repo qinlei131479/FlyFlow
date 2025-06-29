@@ -13,11 +13,15 @@ import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
-import cc.flyflow.common.constants.*;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.constants.StringPool;
+import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
+import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
@@ -96,7 +100,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     public R<List<UserPropertyDto>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList, List<String> postIdList, List<List<String>> labelIdList) {
 
 
-
         QueryWrapper queryWrapper = QueryWrapper.create().select(USER.ID.as(UserPropertyDto::getUserId), USER.NAME.as(UserPropertyDto::getUserName))
                 .from(USER.as("u"));
         if (CollUtil.isNotEmpty(deptIdList)) {
@@ -119,13 +122,13 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
         if (CollUtil.isNotEmpty(labelIdList)) {
             Set<String> collect =
-                    labelIdList.stream().map(w -> StrUtil.format("{}{}{}",w.get(0), StringPool.PIPE,w.get(1))).collect(Collectors.toSet());
+                    labelIdList.stream().map(w -> StrUtil.format("{}{}{}", w.get(0), StringPool.PIPE, w.get(1))).collect(Collectors.toSet());
 
             queryWrapper.select(USER_LABEL
-                            .LABEL_KEY.as(UserPropertyDto::getLabelId),
+                                    .LABEL_KEY.as(UserPropertyDto::getLabelId),
                             USER_LABEL
                                     .LABEL_GROUP_KEY.as(UserPropertyDto::getLabelGroupId)
-                            )
+                    )
                     .innerJoin(USER_LABEL.as("ul")).on(USER_LABEL.USER_ID.eq(USER.ID))
                     .where(USER_LABEL.QUERY_LABEL_KEY.in(collect));
         }
@@ -159,7 +162,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             List<Process> processList = processService
                     .list(QueryWrapper.create().eq(Process::getGroupId, group.getId())
                             .eq(Process::getTenantId, TenantUtil.get())
-                            .eq(Process::getHidden,YesNoEnum.convertFromBoolean(hidden), hidden != null)
+                            .eq(Process::getHidden, YesNoEnum.convertFromBoolean(hidden), hidden != null)
                             .eq(Process::getStop, YesNoEnum.NO.getValue())
                             .orderBy(Process::getSort, true).orderBy(Process::getCreateTime, false));
 
@@ -387,7 +390,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                             FlowSettingDto flowSettingDto = process.getSettings();
 
 
-                            if(flowSettingDto.getOnlyAutoInitiate()){
+                            if (flowSettingDto.getOnlyAutoInitiate()) {
                                 existMap.put(process.getId(), false);
                                 return true;
                             }
@@ -538,7 +541,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         //判断是否是其他流程的子流程
         List<ProcessSubProcess> processSubProcessList = processSubProcessService.list(QueryWrapper.create().in(ProcessSubProcess::getSubFlowId, flowIdList));
 
-        if(CollUtil.isNotEmpty(processSubProcessList)){
+        if (CollUtil.isNotEmpty(processSubProcessList)) {
             ProcessSubProcess processSubProcess = processSubProcessList.get(0);
             String flowId = processSubProcess.getFlowId();
             Process byFlowId = processService.getByFlowId(flowId);
@@ -637,14 +640,12 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         //流程实例记录
 
 
-
-        List<ProcessInstanceRecord> processInstanceRecordList =  TenantManager.withoutTenantCondition(() -> {
+        List<ProcessInstanceRecord> processInstanceRecordList = TenantManager.withoutTenantCondition(() -> {
             return processInstanceRecordService
 
                     .list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet))
-                          ;
+                    ;
         });
-
 
 
         //发起人
@@ -663,7 +664,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             return processService
 
                     .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
-                            .in(Process::getTenantId,tenantIdSet));
+                            .in(Process::getTenantId, tenantIdSet));
         });
 
         for (TaskDto record : records) {
@@ -737,11 +738,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @return
      */
     @Override
-    public R queryFinishedTaskList(ProcessDataQueryVO pageVO) {
-        TaskQueryParamDto taskQueryParamDto = BeanUtil.copyProperties(pageVO, TaskQueryParamDto.class);
-        taskQueryParamDto.setAssign(UserUtil.getCurrentUserId());
+    public R queryFinishedTaskList(QueryFinishedTaskParamDto pageVO) {
+        pageVO.setCurrentUserId(UserUtil.getCurrentUserId());
 
-        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryCompletedTask(taskQueryParamDto);
+        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryCompletedTask(pageVO);
 
 
         PageResultDto<TaskDto> pageResultDto = r.getData();
@@ -755,7 +755,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         Set<String> processInstanceIdSet = records.stream().map(TaskDto::getProcessInstanceId).collect(Collectors.toSet());
 
         //流程实例记录
-        List<ProcessInstanceRecord> processInstanceRecordList =   TenantManager.withoutTenantCondition(()->{
+        List<ProcessInstanceRecord> processInstanceRecordList = TenantManager.withoutTenantCondition(() -> {
             return processInstanceRecordService.list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId,
                     processInstanceIdSet));
         });
@@ -772,8 +772,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
-        List<Process> processList =TenantManager.withoutTenantCondition(()->{
-            return processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdSet).in(Process::getTenantId,processInstanceTenantIdSet));
+        List<Process> processList = TenantManager.withoutTenantCondition(() -> {
+            return processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdSet).in(Process::getTenantId, processInstanceTenantIdSet));
         });
 
         for (TaskDto record : records) {
@@ -863,6 +863,13 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         com.mybatisflex.core.paginate.Page<ProcessInstanceRecord> pageFlex = processInstanceRecordService.page(new com.mybatisflex.core.paginate.Page<>(pageDto.getPageNum(),
                 pageDto.getPageSize()), QueryWrapper.create().eq(ProcessInstanceRecord::getUserId, userId)
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                .eq(ProcessInstanceRecord::getResult, pageDto.getResult(), pageDto.getResult() != null)
+                .eq(ProcessInstanceRecord::getStatus, pageDto.getStatus(), pageDto.getStatus() != null)
+                .ge(ProcessInstanceRecord::getCreateTime, CollUtil.isNotEmpty(pageDto.getStartTime())?DateUtil.parseDateTime(pageDto.getStartTime().get(0)):null, CollUtil.isNotEmpty(pageDto.getStartTime()))
+                .le(ProcessInstanceRecord::getCreateTime, CollUtil.isNotEmpty(pageDto.getStartTime())?DateUtil.parseDateTime(pageDto.getStartTime().get(1)):null, CollUtil.isNotEmpty(pageDto.getStartTime()))
+                .ge(ProcessInstanceRecord::getEndTime, CollUtil.isNotEmpty(pageDto.getFinishTime())?DateUtil.parseDateTime(pageDto.getFinishTime().get(0)):null, CollUtil.isNotEmpty(pageDto.getFinishTime()))
+                .le(ProcessInstanceRecord::getEndTime, CollUtil.isNotEmpty(pageDto.getFinishTime())?DateUtil.parseDateTime(pageDto.getFinishTime().get(1)):null, CollUtil.isNotEmpty(pageDto.getFinishTime()))
+                .like(ProcessInstanceRecord::getName, pageDto.getFlowName(), StrUtil.isNotBlank(pageDto.getFlowName()))
                 .in(ProcessInstanceRecord::getFlowId,
                         allFlowIdList, CollUtil.isNotEmpty(allFlowIdList))
                 .in(ProcessInstanceRecord::getStatus,
@@ -1073,7 +1080,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         Map<String, String> formPermMap = new HashMap<>();
 
         if (StrUtil.isNotBlank(nodeId)) {
-            Node node = processNodeDataService.getNode(flowId, nodeId,process.getTenantId()).getData();
+            Node node = processNodeDataService.getNode(flowId, nodeId, process.getTenantId()).getData();
             SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
             Map<String, String> map = superUserRootNode.getFormPerms();
             formPermMap.putAll(map);
@@ -1095,7 +1102,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     JsonUtil.toJSONString(obj), formValueShowList, formPermMap);
         }
         //未找到合适的
-        if(CollUtil.isEmpty(formValueShowList)) {
+        if (CollUtil.isEmpty(formValueShowList)) {
 
             for (FormItemVO formItemVO : formItemVOList) {
                 Object obj = paramMap.get(formItemVO.getId());
