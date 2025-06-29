@@ -10,7 +10,7 @@ import cc.flyflow.biz.utils.DdHttpUtil;
 import cc.flyflow.biz.utils.PasswordUtil;
 import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.biz.vo.UserBizVO;
-import cc.flyflow.biz.vo.auth.LoginTokenV1;
+import cc.flyflow.biz.vo.auth.LoginToken;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.LoginPlatEnum;
 import cc.flyflow.common.constants.StatusEnum;
@@ -18,12 +18,11 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.auth.AutoLoginDto;
 import cc.flyflow.common.utils.PlatformUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.useragent.UserAgent;
@@ -34,10 +33,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @Component
 @Slf4j
@@ -145,49 +141,16 @@ public class LoginServiceImpl implements ILoginService {
 
     private R getLoginTokenInfo(SaTokenInfo saTokenInfo) {
 
-        Set<String> roleKeySet = null;
-        if (rolePermissionConfigVO.getAllPermission()) {
-            roleKeySet = CollUtil.newHashSet(FlyFlowConstant.Organization.ROOT_ROLE);
-        } else {
-            List<String> strings =
-                    ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(Convert.toStr(saTokenInfo.getLoginId()));
-            roleKeySet = CollUtil.newHashSet(strings);
-        }
-        LoginTokenV1 loginToken = BeanUtil.toBean(saTokenInfo, LoginTokenV1.class);
+        LoginToken loginToken =new LoginToken();
 
 
-        loginToken.setRoles(roleKeySet);
-        if (CollUtil.isNotEmpty(roleKeySet)) {
-            Set<String> data = roleMenuService.listRolePerms(roleKeySet).getData();
-            List<String> disablePermission = rolePermissionConfigVO.getDisablePermission();
-            if (CollUtil.isNotEmpty(disablePermission)) {
-                disablePermission.forEach(data::remove);
-            }
-            loginToken.setPermissions(data);
-
-        } else {
-            loginToken.setPermissions(new HashSet<>());
-        }
 
         Object loginId = saTokenInfo.getLoginId();
 
 
         //获取用户信息
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(Convert.toStr(loginId), null);
-        if (userDto == null) {
-            return R.fail("用户不存在");
-        }
-        loginToken.setAvatarUrl(userDto.getAvatarUrl());
-        loginToken.setAvatar(userDto.getAvatarUrl());
-
-        loginToken.setName(userDto.getName());
-        loginToken.setNickname(userDto.getName());
-
-        loginToken.setPhone(userDto.getPhone());
-        loginToken.setUsername(userDto.getPhone());
-        loginToken.setUserId(userDto.getId());
-        loginToken.setAccessToken(saTokenInfo.getTokenValue());
-
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(Convert.toStr(loginId), TenantUtil.get());
+        loginToken.setTokenValue(saTokenInfo.getTokenValue());
         loginToken.setTenantId(userDto.getTenantId());
         return R.success(loginToken);
     }
