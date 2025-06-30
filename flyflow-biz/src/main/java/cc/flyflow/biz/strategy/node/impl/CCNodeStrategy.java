@@ -70,7 +70,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
                 .list(QueryWrapper.create()  .eq(ProcessInstanceCopy::getProcessInstanceId, processInstanceId)
                         .eq(ProcessInstanceCopy::getExecutionId, executionId)
                         .eq(ProcessInstanceCopy::getNodeId, nodeId)
-                        .eq(ProcessInstanceCopy::getTenantId, tenantId)
+                        .eq(ProcessInstanceCopy::getTenantId, processTenantId)
                         .orderBy(ProcessInstanceCopy::getCreateTime,true));
 
         if (CollUtil.isNotEmpty(list)) {

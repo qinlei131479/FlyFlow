@@ -90,7 +90,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
         //节点结束通知
         FlowElement flowNode = FlowableUtils.getFlowNode(execution.getProcessInstanceId(), activityId);
-        String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY);
+        String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY, null);
         log.info("多实例节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
 
         //判断下 如果是子流程  处理多实例子流程 子主参数传递

@@ -78,7 +78,7 @@ public interface EventListenerStrategy {
 
         StaticLog.info("节点结束了： {} {}  {}", flowId, executionId, activityName);
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
-        String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY);
+        String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY, null);
         StaticLog.info("节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
         if (Convert.toBool(isEndNode, false)) {
 
@@ -134,7 +134,7 @@ public interface EventListenerStrategy {
                                            String parentExecutionId, Integer nodeType, boolean fromMultiInstanceActivity) {
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
-        String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY);
+        String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
         StaticLog.info("节点：{} {} 是否是开始节点：{} 是否来自多实例:{}", activityId, activityName, isStartNode,fromMultiInstanceActivity);
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);

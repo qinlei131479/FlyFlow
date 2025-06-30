@@ -140,7 +140,7 @@ public class FlowableUtils {
     }
     public static Integer getSequenceFlowIndexFromExtension(FlowElement flowElement) {
 
-        return Convert.toInt(getValueFromExtension(flowElement, "seqIndex"));
+        return Convert.toInt(getValueFromExtension(flowElement, "seqIndex", null));
     }
 
     public static ExtensionElement generateFlowExtension(String key, String value) {
@@ -155,21 +155,22 @@ public class FlowableUtils {
 
     public static String getNodeIdFromExtension(FlowElement flowElement) {
 
-        return getValueFromExtension(flowElement, "nodeId");
+        return getValueFromExtension(flowElement, "nodeId", null);
     }
 
-    public static String getValueFromExtension(FlowElement flowElement, String key) {
+    public static String getValueFromExtension(FlowElement flowElement, String key, String defaultValue) {
         if (flowElement == null) {
-            return null;
+            return defaultValue;
         }
 
         Map<String, List<ExtensionElement>> listMap = flowElement.getExtensionElements();
 
         List<ExtensionElement> elementList = listMap.get(key);
         if (CollUtil.isEmpty(elementList)) {
-            return null;
+            return defaultValue;
         }
-        return elementList.get(0).getElementText();
+        String elementText = elementList.get(0).getElementText();
+        return StrUtil.blankToDefault(elementText,defaultValue);
     }
 
 

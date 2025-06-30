@@ -86,6 +86,7 @@ public class CopyServiceTask implements JavaDelegate {
                             .processInstanceId(processInstanceId)
                             .bizUniqueId(idMap.get(s))
                             .tenantId(tenantId)
+                            .processTenantId(tenantId)
                             .param(JsonUtil.toJSONString(variables))
 
                             .type(MessageTypeEnum.COPY_TASK.getValue())

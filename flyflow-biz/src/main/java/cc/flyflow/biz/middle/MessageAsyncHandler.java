@@ -104,9 +104,9 @@ public class MessageAsyncHandler {
             try {
                 log.info("------------发送消息 --{}", messageDto.getType());
 
-                String processTenantId = StrUtil.blankToDefault(messageDto.getProcessTenantId(), TenantUtil.get());
-
                 String tenantId = messageDto.getTenantId();
+                String processTenantId = StrUtil.blankToDefault(messageDto.getProcessTenantId(), tenantId);
+
                 TenantUtil.put(tenantId);
                 ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> {
                     return

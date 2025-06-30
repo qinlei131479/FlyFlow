@@ -7,6 +7,7 @@ import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.flow.ExpireSetting;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.dto.flow.node.CrossTenantApproveNode;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
@@ -29,7 +30,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * 定时器执行了--暂时只有用户任务过期
@@ -58,9 +58,9 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
 
         String processInstanceId = e.getProcessInstanceId();
         String processDefinitionId = e.getProcessDefinitionId();
-        String tenantId = jobEntity.getTenantId();
+        String processTenantId = jobEntity.getTenantId();
         //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
 
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
@@ -77,22 +77,27 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
 
         String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
+        String taskTenantId = processTenantId;
+
         TaskService taskService = SpringUtil.getBean(TaskService.class);
 
 
-
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
         if (node != null) {
-            if (node.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()) {
+            if (node.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()||node.getType().intValue() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
 
                 ApproveNode approveNode= (ApproveNode) node;
+                if(node.getType().intValue() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()){
+                    CrossTenantApproveNode crossTenantApproveNode= (CrossTenantApproveNode) node;
+                    taskTenantId = crossTenantApproveNode.getTargetTenantId();
+                }
 
                 //查询所有进行中的用户任务
-                List<Task> taskListAll = taskService.createTaskQuery().taskTenantId(tenantId)
+                List<Task> taskList = taskService.createTaskQuery()
+                        .taskDefinitionKey(nodeId)
+                        .taskTenantId(taskTenantId)
                         .processInstanceId(processInstanceId)
                         .list();
-                List<Task> taskList =
-                        taskListAll.stream().filter(w -> w.getTaskDefinitionKey().equals(nodeId)).collect(Collectors.toList());
 
                 //审批节点
                 ExpireSetting expireSetting = approveNode.getExpireSetting();
@@ -135,13 +140,14 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
 
 
                                     .bizUniqueId(task.getId())
-                                    .tenantId(tenantId)
+                                    .tenantId(taskTenantId)
+                                    .processTenantId(processTenantId)
                                     .param(JsonUtil.toJSONString(processVariables))
 
                                     .type(MessageTypeEnum.EXPIRED_TASK.getValue())
                                     .readed(false).build();
 
-                            BizHttpUtil.sendMessage(messageDto, tenantId);
+                            BizHttpUtil.sendMessage(messageDto, taskTenantId);
                         }
 
 

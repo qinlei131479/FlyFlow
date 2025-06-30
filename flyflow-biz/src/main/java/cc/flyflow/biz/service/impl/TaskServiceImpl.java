@@ -60,11 +60,6 @@ public class TaskServiceImpl implements ITaskService {
 
     @Resource
     private AbstractTaskBaseService approveTaskServiceImpl;
-    @Resource
-    private AbstractTaskBaseService crossTenantApproveTaskServiceImpl;
-
-    @Resource
-    private IProcessInstanceCopyService processInstanceCopyService;
 
 
 
@@ -102,8 +97,10 @@ public class TaskServiceImpl implements ITaskService {
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
         taskParamDto.setUserName(userDto.getName());
 
+        R<String> processTenantIdR = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskParamDto.getTaskId(), null);
+
         //判断任务是否存在
-        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId, null);
+        R<TaskResultDto> re = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), userId, processTenantIdR.getData());
         if (!re.isOk()) {
             return R.fail(re.getMsg());
         }
@@ -130,7 +127,7 @@ public class TaskServiceImpl implements ITaskService {
 
         {
             processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE.getValue(), "拒绝任务",
-                    null);
+                    processTenantIdR.getData());
         }
 
 
