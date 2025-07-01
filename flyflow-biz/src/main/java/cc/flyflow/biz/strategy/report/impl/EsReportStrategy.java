@@ -8,6 +8,7 @@ import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -222,11 +223,11 @@ public class EsReportStrategy implements ReportStrategy, InitializingBean {
 
             } else if (StrUtil.equalsAny(k, "status", "result")) {
 
-                List<String> list = JsonUtil.toList(String.class, o);
+                List<SelectValue> list = JsonUtil.toList(SelectValue.class, o);
 
                 if (CollUtil.isNotEmpty(list)) {
 
-                    Dict set = Dict.create().set("terms", Dict.create().set(k, list));
+                    Dict set = Dict.create().set("terms", Dict.create().set(k, list.stream().map(SelectValue::getKey).collect(Collectors.toSet())));
 
 
                     queryConditionList.add((set));
