@@ -1780,7 +1780,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R<List<TaskDto>> queryTaskAssignee(QueryTaskAssigneeDto taskParamDto) {
 
-        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
+        TaskQuery taskQuery = taskService.createTaskQuery();
         if (StrUtil.isNotBlank(taskParamDto.getNodeId())) {
             taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getNodeId());
         }
@@ -1821,6 +1821,7 @@ public class TaskServiceImpl implements ITaskService {
             }
             Map<String, Object> taskServiceVariables = taskService.getVariables(task.getId());
 
+            //流程租户id
             String processTenantId = MapUtil.getStr(taskServiceVariables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
 
 

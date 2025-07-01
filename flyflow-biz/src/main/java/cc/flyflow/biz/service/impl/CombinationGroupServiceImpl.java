@@ -702,8 +702,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 Set<String> taskAssign =
                         taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
                 if (CollUtil.isNotEmpty(taskAssign)) {
-                    String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
+                    TaskDto taskDto = taskDtoList.get(0);
+                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskDto.getAssign(), taskDto.getTaskTenantId());
                     if (taskAssign.size() == 1) {
                         record.setTaskAssignShow(userDto1.getName());
                     } else {
@@ -809,8 +809,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                                 taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank
                                 ).collect(Collectors.toSet());
                         if (CollUtil.isNotEmpty(taskAssign)) {
-                            String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                            UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
+                            TaskDto taskDto = taskDtoList.get(0);
+                            UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskDto.getAssign(), taskDto.getTaskTenantId());
                             if (taskAssign.size() == 1) {
                                 record.setTaskAssignShow(userDto1.getName());
                             } else {
@@ -937,9 +937,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     Set<String> taskAssign =
                             taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
                     if (CollUtil.isNotEmpty(taskAssign)) {
-                        String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
+                        TaskDto taskDto = taskDtoList.get(0);
 
-                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
+                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskDto.getAssign(), taskDto.getTaskTenantId());
                         if (taskAssign.size() == 1) {
                             record.setTaskAssignShow(userDto1.getName());
                         } else {
@@ -1043,8 +1043,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         Set<String> taskAssign =
                                 taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
                         if (CollUtil.isNotEmpty(taskAssign)) {
-                            String taskAssignId = CollUtil.newArrayList(taskAssign).get(0);
-                            UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskAssignId, null);
+                            TaskDto taskDto = taskDtoList.get(0);
+                            UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskDto.getAssign(), taskDto.getTaskTenantId());
                             if (taskAssign.size() == 1) {
                                 record.setTaskAssignShow(userDto1.getName());
                             } else {

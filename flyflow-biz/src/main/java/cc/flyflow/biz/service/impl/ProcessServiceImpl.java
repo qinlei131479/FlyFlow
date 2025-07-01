@@ -231,13 +231,12 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             //名字唯一
             String name = processVO.getName();
             List<Process> processList = this
-
                     .list(QueryWrapper.create().eq(Process::getName, name)
                             .eq(Process::getTenantId, tenantId)
                             .eq(Process::getHidden, YesNoEnum.NO.getValue()));
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
                 Process process = this.getByFlowId(processVO.getFlowId());
-                if (process == null || process.getHidden() || process.getStop()) {
+                if (process == null || process.getHidden()) {
                     return R.fail("流程不存在，请退出流程重新打开编辑");
                 }
 

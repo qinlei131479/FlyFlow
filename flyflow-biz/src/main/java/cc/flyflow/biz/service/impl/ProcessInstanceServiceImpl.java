@@ -1214,7 +1214,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 //                    taskParamDto.getApproveDesc()));
 //            messageDto.setTitle("催办任务");
             messageDto.setFlowId(taskDto.getFlowId());
-            messageDto.setTenantId(processInstanceRecord.getTenantId());
+            messageDto.setTenantId(taskDto.getTaskTenantId());
+            messageDto.setProcessTenantId(processInstanceRecord.getTenantId());
 
             messageDto.setStartUserId(processInstanceRecord.getUserId());
             messageDto.setStartUserName(userDto.getName());
