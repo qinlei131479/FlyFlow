@@ -261,12 +261,12 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
                 }
 
             } else if (StrUtil.equalsAny(k, "status", "result")) {
-                List<String> list = JsonUtil.toList(String.class, o);
+                List<SelectValue> list = JsonUtil.toList(SelectValue.class, o);
                 if (CollUtil.isNotEmpty(list)) {
-                    queryWrapper.in(k, list);
+                    queryWrapper.in(k, list.stream().map(SelectValue::getKey).collect(Collectors.toSet()));
                 }
 
-            } else if (StrUtil.equalsAny(k, "create_time", "finish_time")) {
+            }  else if (StrUtil.equalsAny(k, "create_time", "finish_time")) {
                 List<String> list = JsonUtil.toList(String.class, o);
                 if (CollUtil.isNotEmpty(list)) {
                     queryWrapper.ge(StrUtil.format("{}", k), list.get(0));
