@@ -32,6 +32,7 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 /**
  * 节点单个条件处理器
  */
+
 public interface EventListenerStrategy {
 
     /**
@@ -178,12 +179,13 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(processVariables));
         processInstanceNodeRecordParamDto.setNodeId(activityId);
         String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
+
+        StaticLog.info("{}来自节点{}的跳转",activityId,parentNodeId);
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
         if (StrUtil.isNotBlank(parentNodeId)) {
-            if(StrUtil.isNotBlank(parentNodeId)){
                 //从上级节点跳转过来的 存储到本地变量
                 runtimeService.setVariableLocal(executionId, NODE_JUMP_KEY_LOCAL, parentNodeId);
-            }
+
 
 
             //跳转过来的

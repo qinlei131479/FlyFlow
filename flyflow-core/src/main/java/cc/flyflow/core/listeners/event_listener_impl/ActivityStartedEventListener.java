@@ -1,6 +1,7 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
@@ -59,11 +60,11 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         }
 
         DelegateExecution parent = execution.getParent();
-        if (parent != null && parent.isMultiInstanceRoot()) {
+        if ((parent != null && parent.isMultiInstanceRoot()) || (node != null && node.getType() == NodeTypeEnum.SUB_PROCESS.getValue())) {
             //上级是多实例
         } else {
             saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
-                    execution.getParentId(),node==null?null:node.getType(), false);
+                    execution.getParentId(), node == null ? null : node.getType(), false);
         }
 
 
