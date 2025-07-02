@@ -1606,29 +1606,28 @@ public class ModelUtil {
 
                 ArrayList<ExtensionAttribute> value1 = new ArrayList<>();
                 {
-                    ExtensionAttribute e1 = new ExtensionAttribute();
-                    e1.setName("target");
-                    e1.setValue(FlyFlowConstant.VariableKey.STARTER_USER);
-                    value1.add(e1);
+
+                        ExtensionAttribute e1 = new ExtensionAttribute();
+                        e1.setName("target");
+                        e1.setValue(FlyFlowConstant.VariableKey.STARTER_USER);
+                        value1.add(e1);
+
                 }
 
 
                 //同主流程
                 if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.MAIN) {
-                    ExtensionAttribute e1 = new ExtensionAttribute();
-                    e1.setName("source");
-                    e1.setValue(FlyFlowConstant.VariableKey.STARTER_USER);
-                    value1.add(e1);
+
+                        ExtensionAttribute e1 = new ExtensionAttribute();
+                        e1.setName("source");
+                        e1.setValue(FlyFlowConstant.VariableKey.STARTER_USER);
+                        value1.add(e1);
+
                 }
 
 
                 //来自表单
                 if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.FORM) {
-//                    ExtensionAttribute e1 = new ExtensionAttribute();
-//                    e1.setName("source");
-//                    e1.setValue(subProcessNode.getStarterValue());
-//                    value1.add(e1);
-
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("sourceExpression");
 
@@ -1655,6 +1654,42 @@ public class ModelUtil {
                 attributes.put(IdUtil.fastSimpleUUID(), value1);
                 e.setAttributes(attributes);
                 value.add(e);
+            }    {
+                //发起人
+                ExtensionElement e = new ExtensionElement();
+                e.setName("flowable:in");
+                HashMap<String, List<ExtensionAttribute>> attributes = new HashMap<>();
+
+                //发起人部门
+                ArrayList<ExtensionAttribute> value2 = new ArrayList<>();
+                {
+
+                    {
+                        ExtensionAttribute e1 = new ExtensionAttribute();
+                        e1.setName("target");
+                        e1.setValue(FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                        value2.add(e1);
+                    }
+                }
+
+
+                //同主流程
+                if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.MAIN) {
+
+                    //同主流程发起人
+                    {
+                        ExtensionAttribute e1 = new ExtensionAttribute();
+                        e1.setName("source");
+                        e1.setValue(FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
+                        value2.add(e1);
+                    }
+                }
+
+
+
+                attributes.put(IdUtil.fastSimpleUUID(), value2);
+                e.setAttributes(attributes);
+                value.add(e);
             }
 
 
@@ -1669,7 +1704,9 @@ public class ModelUtil {
                 e.setName("flowable:in");
                 HashMap<String, List<ExtensionAttribute>> attributes = new HashMap<>();
 
+                //发起人
                 ArrayList<ExtensionAttribute> value1 = new ArrayList<>();
+
                 {
                     ExtensionAttribute e1 = new ExtensionAttribute();
                     e1.setName("target");
@@ -1794,6 +1831,7 @@ public class ModelUtil {
 
             extensionElements.put("flowable", value);
         }
+        extensionElements.putAll(callActivity.getExtensionElements());
         callActivity.setExtensionElements(extensionElements);
 
         //判断是否有设置子流程过期时间 若设置了 则过期之后中断子流程执行
