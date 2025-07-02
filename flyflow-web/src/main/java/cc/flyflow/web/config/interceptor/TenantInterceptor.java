@@ -40,7 +40,7 @@ public class TenantInterceptor implements WebMvcConfigurer {
                         //获取请求头的租户id
                         String tenantId = request.getHeader(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY);
                         if (StrUtil.isNotBlank(tenantId)&&!StrUtil.equals(tenantId,
-                                FlyFlowConstant.Organization.DEFAULT_TENANT_ID)) {
+                               TenantUtil.getDefaultTenantId())) {
                             TenantUtil.put(tenantId);
                             if(!StrUtil.containsAny(servletPath,"/remote")) {
                                 //判断租户是否存在

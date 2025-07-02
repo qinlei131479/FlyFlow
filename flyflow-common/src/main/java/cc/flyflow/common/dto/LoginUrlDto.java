@@ -31,5 +31,9 @@ public class LoginUrlDto {
 
     @Schema(description = "是否开启验证码 默认开启的")
     private Boolean captcha = true;
+    /**
+     * 是否开启租户
+     */
+    private Boolean tenantEnable=true;
 
 }

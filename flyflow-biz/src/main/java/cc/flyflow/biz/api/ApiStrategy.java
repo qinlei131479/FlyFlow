@@ -703,7 +703,12 @@ public interface ApiStrategy {
      */
     default LoginUrlDto getLoginUrl() {
         String property = SpringUtil.getProperty("login.captcha");
-        return LoginUrlDto.builder().innerUrl(true).url("/aplogin").captcha(Convert.toBool(property)).build();
+        String tenantEnable = SpringUtil.getProperty("tenant.enable");
+        return LoginUrlDto.builder().innerUrl(true)
+                .url("/aplogin")
+                .captcha(Convert.toBool(property))
+                .tenantEnable(Convert.toBool(tenantEnable))
+                .build();
 
     }
 

@@ -13,14 +13,12 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.Organization.DEFAULT_TENANT_ID;
-
 public class BizHttpUtil {
 
 
     private static boolean addTenantIdToThreadLocal(String tenantId) {
         String s = TenantUtil.get();
-        if (StrUtil.equals(s, DEFAULT_TENANT_ID) && StrUtil.isNotBlank(tenantId)) {
+        if (StrUtil.equals(s, TenantUtil.getDefaultTenantId()) && StrUtil.isNotBlank(tenantId)) {
             TenantUtil.put(tenantId);
             return true;
         }

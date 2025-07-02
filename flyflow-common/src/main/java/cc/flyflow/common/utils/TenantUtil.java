@@ -1,6 +1,7 @@
 package cc.flyflow.common.utils;
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.alibaba.ttl.TransmittableThreadLocal;
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,9 +26,17 @@ public class TenantUtil {
     public static String get() {
         String s = THREAD_LOCAL.get();
         if (StrUtil.isBlank(s)) {
-            return DEFAULT_TENANT_ID;
+            return getDefaultTenantId();
         }
         return s;
+    }
+
+    /**
+     * 获取默认租户id
+     * @return
+     */
+    public static String getDefaultTenantId(){
+        return SpringUtil.getProperty("tenant.default-value",DEFAULT_TENANT_ID);
     }
 
     public static void clear() {

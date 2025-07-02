@@ -160,3 +160,8 @@ report:
   enable: true
 #  存储介质
   store: mysql
+##租户配置
+tenant:
+  enable: true
+  ##默认租户值  如果不使用租户 默认租户值改为1  因为sql脚本的初始化租户是1 这里用-1是为了检查是否有遗漏租户配置的地方 可以报错发现问题
+  default-value: 1

@@ -51,3 +51,8 @@ server:
 #钉钉这边显示所有的角色权限
 role:
   allPermission: true
+##租户配置
+tenant:
+  enable: false
+  ##默认租户值
+  default-value: 1
