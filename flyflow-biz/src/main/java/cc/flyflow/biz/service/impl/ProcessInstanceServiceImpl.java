@@ -1084,16 +1084,20 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         if (endTime == null) {
             List<TaskDto> taskDtoList =
                     CoreHttpUtil.queryTaskAssignee(null, processInstanceId, null, null, false).getData();
-            Set<String> userIdSet =
-                    taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
-            if (CollUtil.isNotEmpty(userIdSet)) {
+
+            if (CollUtil.isNotEmpty(taskDtoList)) {
                 List<String> userNameList = new ArrayList<>();
 
-                Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdSet, null);
+                List<String> userIdList = new ArrayList<>();
 
-                for (String s : userIdSet) {
-                    UserDto u = userDtoMap.get(s);
-                    userNameList.add(u.getName());
+                for (TaskDto taskDto : taskDtoList) {
+                    if(userIdList.contains(taskDto.getAssign())){
+                        continue;
+                    }
+                    userIdList.add(taskDto.getAssign());
+                    UserDto userDto = ApiStrategyFactory.getStrategy().getUser(taskDto.getAssign(), taskDto.getTaskTenantId());
+                    userNameList.add(userDto.getName());
+
                 }
                 set.set("当前处理人姓名", CollUtil.join(userNameList, ","));
             }
