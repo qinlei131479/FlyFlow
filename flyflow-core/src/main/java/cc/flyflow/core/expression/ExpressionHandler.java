@@ -1000,6 +1000,22 @@ public class ExpressionHandler {
 
         }
 
+        if (flag == 22) {
+            //多实例
+            //处理发起人部门
+            Object variable = execution.getVariable(key);
+            NodeUser nodeUser = BeanUtil.toBean(variable, NodeUser.class, CopyOptions.create());
+            String deptId = nodeUser.getDeptId();
+            if(StrUtil.isNotBlank(deptId)){
+                return deptId;
+            }
+            Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
+
+            UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
+            return userDto.getDeptIdList().get(0);
+
+        }
+
         if (flag == 2) {
             //当子流程发起人是来自表单时，处理为空的场景
             Object variable = execution.getVariable(key);
@@ -1016,8 +1032,7 @@ public class ExpressionHandler {
                 Integer starterModeEmptyMode = subProcessNode.getStarterModeEmptyMode();
                 if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_STARTER) {
                     //同主流程发起人
-                    Object v = execution.getVariable(STARTER_USER);
-                    return v;
+                    return  execution.getVariable(STARTER_USER);
                 }
                 if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_SUB_ADMIN) {
                     //子流程管理员
@@ -1042,6 +1057,65 @@ public class ExpressionHandler {
 
             }
             return variable;
+
+        }
+        if (flag == 21) {
+            //发起人是来自表单 处理发起人的部门
+            //当子流程发起人是来自表单时，处理为空的场景
+            Object variable = execution.getVariable(key);
+            if (variable == null || CollUtil.isEmpty((List) variable)) {
+
+                String processDefinitionId = execution.getProcessDefinitionId();
+                String flowId = FlowableUtils.getFlowId(processDefinitionId, execution.getTenantId());
+
+                //发起人为空
+                SubProcessNode subProcessNode = (SubProcessNode) ParamDataStoreFactory.getInstance().getNode(flowId,
+                        execution.getCurrentActivityId(),
+                        execution.getTenantId());
+
+                Integer starterModeEmptyMode = subProcessNode.getStarterModeEmptyMode();
+                if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_STARTER) {
+                    //同主流程发起人
+                   return  execution.getVariable(START_USER_MAIN_DEPTID_KEY);
+                }
+                if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_SUB_ADMIN) {
+                    //子流程管理员
+                    NodeUser nodeUser = BizHttpUtil.queryProcessAdminNodeUser(param1, execution.getTenantId()).getData();
+                    String deptId = nodeUser.getDeptId();
+                    if(StrUtil.isNotBlank(deptId)){
+                        return deptId;
+                    }
+                    Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
+
+                    UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
+                    return userDto.getDeptIdList().get(0);
+                }
+                if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_ADMIN) {
+                    //主流程管理员
+                    NodeUser nodeUser = BizHttpUtil.queryProcessAdminNodeUser(flowId, execution.getTenantId()).getData();
+                    String deptId = nodeUser.getDeptId();
+                    if(StrUtil.isNotBlank(deptId)){
+                        return deptId;
+                    }
+                    Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
+
+                    UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
+                    return userDto.getDeptIdList().get(0);
+                }
+
+            }
+            //表单有值
+            List<NodeUser> nodeUsers = JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class);
+            for (NodeUser nodeUser : nodeUsers) {
+                String deptId = nodeUser.getDeptId();
+                if(StrUtil.isNotBlank(deptId)){
+                    return deptId;
+                }
+                Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
+                UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
+                return userDto.getDeptIdList().get(0);
+            }
+            return null;
 
         }
         if (flag == 4) {

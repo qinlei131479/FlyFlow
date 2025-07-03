@@ -2,6 +2,7 @@ package cc.flyflow.core.utils;
 
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.HttpUtil;
@@ -589,6 +590,26 @@ public class BizHttpUtil {
 
 
             return remoteService.queryProcessAdmin(flowId);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+
+    }
+    /**
+     * 查询流程管理员
+     *
+     * @param flowId   流程id
+     * @param tenantId
+     */
+    public static R<NodeUser> queryProcessAdminNodeUser(String flowId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+            return remoteService.queryProcessAdminNodeUser(flowId);
         } finally {
             if (b) {
                 TenantUtil.clear();

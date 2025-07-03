@@ -5,7 +5,6 @@ import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
-import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -172,7 +171,7 @@ public interface EventListenerStrategy {
             }
         }
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+//        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -214,9 +213,9 @@ public interface EventListenerStrategy {
                 activityId));
         processInstanceNodeRecordParamDto.setAutoJumpToNodeId(autoJumpBackNodeId);
 
-        if (node != null) {
+        {
 
-            processInstanceNodeRecordParamDto.setNodeType((node.getType()));
+            processInstanceNodeRecordParamDto.setNodeType((nodeType));
 
         }
         processInstanceNodeRecordParamDto.setNodeName(activityName);
