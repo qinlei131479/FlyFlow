@@ -56,5 +56,13 @@ public class NodeUser implements Serializable {
     @Schema(description = "是否包含下级部门")
     private Boolean containChildrenDept = false;
 
+    /**
+     * 租户id
+     */
+    private String tenantId;
+    /**
+     * 如果是人员 需要指定部门id  因为一个人可能在多个部门
+     */
+    private String deptId;
 
 }

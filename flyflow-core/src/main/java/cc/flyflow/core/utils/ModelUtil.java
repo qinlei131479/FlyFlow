@@ -1654,8 +1654,10 @@ public class ModelUtil {
                 attributes.put(IdUtil.fastSimpleUUID(), value1);
                 e.setAttributes(attributes);
                 value.add(e);
-            }    {
-                //发起人
+            }
+
+            {
+                //发起人部门
                 ExtensionElement e = new ExtensionElement();
                 e.setName("flowable:in");
                 HashMap<String, List<ExtensionAttribute>> attributes = new HashMap<>();
@@ -1664,12 +1666,12 @@ public class ModelUtil {
                 ArrayList<ExtensionAttribute> value2 = new ArrayList<>();
                 {
 
-                    {
+
                         ExtensionAttribute e1 = new ExtensionAttribute();
                         e1.setName("target");
                         e1.setValue(FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
                         value2.add(e1);
-                    }
+
                 }
 
 
@@ -1677,15 +1679,39 @@ public class ModelUtil {
                 if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.MAIN) {
 
                     //同主流程发起人
-                    {
+
                         ExtensionAttribute e1 = new ExtensionAttribute();
                         e1.setName("source");
                         e1.setValue(FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
                         value2.add(e1);
-                    }
+
                 }
 
+                //来自表单
+                if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.FORM) {
+                    ExtensionAttribute e1 = new ExtensionAttribute();
+                    e1.setName("sourceExpression");
 
+                    e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,21,\"{}\")}",
+                            StrUtil.format("{}", subProcessNode.getStarterValue()),subProcessNode.getSubFlowId()));
+
+
+                    value2.add(e1);
+                }
+
+                //来自多实例表单
+                if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.MULTIPLE_FORM_SINGLE) {
+
+
+                    ExtensionAttribute e1 = new ExtensionAttribute();
+                    e1.setName("sourceExpression");
+
+                    e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,22)}",
+                            StrUtil.format("{}_call_activity_temp", subProcessNode.getId())));
+
+
+                    value2.add(e1);
+                }
 
                 attributes.put(IdUtil.fastSimpleUUID(), value2);
                 e.setAttributes(attributes);
@@ -1891,6 +1917,7 @@ public class ModelUtil {
             ));
             flowElementList.add(serviceTask);
         }
+
         flowElementList.add(callActivity);
 
 

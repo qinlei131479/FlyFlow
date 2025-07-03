@@ -3,6 +3,7 @@ package cc.flyflow.common.service.biz;
 
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.*;
 
 import java.util.Date;
@@ -356,6 +357,13 @@ public interface IRemoteService {
      * @return
      */
     R<String> queryProcessAdmin(String flowId);
+
+    /**
+     * 查询流程管理员
+     * @param flowId
+     * @return
+     */
+    R<NodeUser> queryProcessAdminNodeUser(String flowId);
 
     /**
      * 查询流程设置

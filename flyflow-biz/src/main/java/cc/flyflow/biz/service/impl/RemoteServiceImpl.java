@@ -786,6 +786,13 @@ public class RemoteServiceImpl implements IRemoteService {
         ProcessInstanceRecord entity = BeanUtil.copyProperties(processInstanceRecordParamDto,
                 ProcessInstanceRecord.class);
 
+        String mainDeptId = entity.getMainDeptId();
+        //发起人的部门id  如果没有部门id 则默认查询一个当做发起流程的部门 主要是针对子流程的
+        if(StrUtil.isBlank(mainDeptId)){
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(entity.getUserId(), processInstanceRecordParamDto.getTenantId());
+            entity.setMainDeptId(userDto.getDeptIdList().get(0));
+        }
+
 
         String flowId = processInstanceRecordParamDto.getFlowId();
         Process process = processService.getByFlowIdContainDeleted(flowId);
@@ -1019,6 +1026,19 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<String> queryProcessAdmin(String flowId) {
         Process process = processService.getByFlowId(flowId);
         return R.success(process.getAdminId());
+    }
+
+    /**
+     * 查询流程管理员
+     *
+     * @param flowId
+     * @return
+     */
+    @Override
+    public R<NodeUser> queryProcessAdminNodeUser(String flowId) {
+        Process process = processService.getByFlowId(flowId);
+        NodeUser nodeUser = JsonUtil.parseArray(process.getAdmin(), NodeUser.class).get(0);
+        return R.success(nodeUser);
     }
 
     /**
