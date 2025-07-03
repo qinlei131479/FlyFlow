@@ -237,8 +237,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             paramMap.put(PROCESS_DEFINE_UNIQUE_ID, process.getUniqueId());
             //流程组id
             paramMap.put(PROCESS_DEFINE_GROUP_ID, process.getGroupId());
-            //流程发起时间
-            paramMap.put(START_PROCESS_TIME, new Date());
+
 
         }
 

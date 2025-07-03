@@ -84,5 +84,9 @@ public class ProcessInstanceNodeRecordParamDto {
 
     @Schema(description = "租户id")
     private String tenantId;
+    /**
+     * 主id  即flyflow的节点id
+     */
+    private String mainNodeId;
 
 }

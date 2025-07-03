@@ -56,5 +56,10 @@ public class OrgDataVo {
 
     @Schema(description = "用户状态 {@link StatusEnum}")
     private Integer status;
+    /**
+     * 部门id
+     */
+    @Schema(description = "部门id")
+    private String deptId;
 
 }

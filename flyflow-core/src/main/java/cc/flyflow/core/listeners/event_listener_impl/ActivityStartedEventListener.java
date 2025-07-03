@@ -68,7 +68,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
             //上级是多实例
         } else {
             saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
-                    execution.getParentId(), oriNode == null ? null : oriNode.getType(), false);
+                    execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId);
         }
 
 

@@ -1436,3 +1436,5 @@ INSERT INTO `flyflow_work_date` VALUES ('259905708767993856', 0, '2025-03-19 17:
 INSERT INTO `flyflow_work_date` VALUES ('259905708788965376', 0, '2025-03-19 17:53:29.789', '2025-03-19 17:53:29.789', '2025-10-11', 1, '1');
 
 SET FOREIGN_KEY_CHECKS = 1;
+ALTER TABLE  `flyflow_process_instance_node_record`
+    ADD COLUMN `main_node_id_col` varchar(150) NULL COMMENT '主节点id' AFTER `node_id_col`;

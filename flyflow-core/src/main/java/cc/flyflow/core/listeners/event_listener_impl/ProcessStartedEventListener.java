@@ -97,6 +97,9 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             }
         }
 
+        execution.setVariable(START_PROCESS_TIME, new Date());
+
+
         String processInstanceId = flowableProcessStartedEvent.getProcessInstanceId();
 
         String startUserId = FlowableUtils.getStartUserId(execution);

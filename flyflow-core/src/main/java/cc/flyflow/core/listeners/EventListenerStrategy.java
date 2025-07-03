@@ -128,10 +128,11 @@ public interface EventListenerStrategy {
      * @param parentExecutionId
      * @param nodeType
      * @param fromMultiInstanceActivity
+     * @param flyflowNodeId
      */
     default void saveNodeStartEventContent(String flowId, String processInstanceId,
                                            String activityId, String activityName, String executionId, String tenantId,
-                                           String parentExecutionId, Integer nodeType, boolean fromMultiInstanceActivity) {
+                                           String parentExecutionId, Integer nodeType, boolean fromMultiInstanceActivity, String flyflowNodeId) {
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
@@ -177,6 +178,7 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
         processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(processVariables));
         processInstanceNodeRecordParamDto.setNodeId(activityId);
+        processInstanceNodeRecordParamDto.setMainNodeId(flyflowNodeId);
         String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
 
         StaticLog.info("{}来自节点{}的跳转",activityId,parentNodeId);

@@ -68,6 +68,7 @@ public class UserImpl implements OrgStrategy, InitializingBean {
                 orgTreeDataVo.setSelected(false);
                 orgTreeDataVo.setStatus(user.getStatus());
                 orgTreeDataVo.setAvatar(user.getAvatarUrl());
+                orgTreeDataVo.setDeptId(deptId);
                 userVoList.add(orgTreeDataVo);
 
             }

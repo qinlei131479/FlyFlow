@@ -114,6 +114,10 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
     private String parentNodeId;
 
 
-
+    /**
+     * 主id  即flyflow的节点id
+     */
+    @com.mybatisflex.annotation.Column("main_node_id_col")
+    private String mainNodeId;
 
 }
