@@ -36,12 +36,16 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
 
         //节点开始执行
         FlowableActivityEventImpl flowableActivityEvent = (FlowableActivityEventImpl) event;
-        String activityId = flowableActivityEvent.getActivityId();
-        String activityName = flowableActivityEvent.getActivityName();
         DelegateExecution execution = flowableActivityEvent.getExecution();
-        String tenantId = execution.getTenantId();
+
+        DelegateExecution executionParent = execution.getParent();
 
         String executionId = flowableActivityEvent.getExecutionId();
+
+        String activityId = flowableActivityEvent.getActivityId();
+        String activityName = flowableActivityEvent.getActivityName();
+        String tenantId = execution.getTenantId();
+
         log.info("节点开始  节点id：{} 名字:{} executionId:{}", activityId, activityName, executionId);
 
 
@@ -53,18 +57,18 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         //查询实际的节点id
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String currentNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, currentNodeId, tenantId);
-        if (node != null) {
+        Node oriNode = ParamDataStoreFactory.getInstance().getNode(flowId, currentNodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+        if (oriNode != null) {
             //每个节点设置本地变量的节点类型
-            execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
+            execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, oriNode.getType());
         }
 
-        DelegateExecution parent = execution.getParent();
-        if ((parent != null && parent.isMultiInstanceRoot()) || (node != null && node.getType() == NodeTypeEnum.SUB_PROCESS.getValue())) {
+        if ((executionParent != null && executionParent.isMultiInstanceRoot()) || (node != null && node.getType() == NodeTypeEnum.SUB_PROCESS.getValue())) {
             //上级是多实例
         } else {
             saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
-                    execution.getParentId(), node == null ? null : node.getType(), false);
+                    execution.getParentId(), oriNode == null ? null : oriNode.getType(), false);
         }
 
 
