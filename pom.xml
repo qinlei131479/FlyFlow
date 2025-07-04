@@ -192,7 +192,7 @@
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-wxcp</artifactId>
-                <version>V3.0.4</version>
+                <version>V3.0.5</version>
             </dependency>
             <!--        飞书对接-->
             <dependency>
