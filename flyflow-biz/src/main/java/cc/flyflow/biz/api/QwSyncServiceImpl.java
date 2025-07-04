@@ -101,6 +101,8 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             return R.fail("未查询到用户详细数据");
 
         }
+        //先删除部门
+        localDeptUserService.updateChain().eq(DeptUser::getUserId,userIdByPhone).remove();
         List<String> deptIdList = userDetailDto.getDeptIdList();
 
         for (String s : deptIdList) {
