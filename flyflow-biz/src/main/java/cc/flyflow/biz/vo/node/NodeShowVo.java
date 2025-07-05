@@ -90,6 +90,10 @@ public class NodeShowVo {
      */
     private String approveMultipleModeShow;
     /**
+     * 任务过期时间
+     */
+    private String taskDueDate;
+    /**
      * 会签审批通过比例
      */
     private BigDecimal approveMultipleModeCompleteRate;

@@ -57,7 +57,7 @@ public interface NodeStrategy {
     void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                         String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
                         String flowId, String tenantId,
-                        String processTenantId);
+                        String processTenantId, String currentTaskId);
 
     /**
      * 处理用户相关节点

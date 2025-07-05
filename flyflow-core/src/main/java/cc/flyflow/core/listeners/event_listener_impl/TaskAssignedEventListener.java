@@ -110,7 +110,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setTenantId(taskTenantId);
         processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
         processInstanceAssignUserRecordParamDto.setParentExecutionId(parentExecutionId);
-
+        processInstanceAssignUserRecordParamDto.setDueDate(task.getDueDate());
 
         BizHttpUtil.createTaskEvent(processInstanceAssignUserRecordParamDto,taskTenantId);
 

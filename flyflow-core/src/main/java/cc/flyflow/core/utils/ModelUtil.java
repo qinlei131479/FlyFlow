@@ -613,6 +613,10 @@ public class ModelUtil {
 
             }else{
                 eventDefinition.setTimeDuration(userTask.getDueDate());
+                if (valueUnit.equals("WD")) {
+                    //工作日
+                    eventDefinition.setCalendarName(ChinaWorkDayDurationBusinessCalendar.NAME);
+                }
             }
             boundaryEvent.addEventDefinition(eventDefinition);
 
@@ -752,6 +756,10 @@ public class ModelUtil {
 
             }else{
                 eventDefinition.setTimeDuration(userTask.getDueDate());
+                if (valueUnit.equals("WD")) {
+                    //工作日
+                    eventDefinition.setCalendarName(ChinaWorkDayDurationBusinessCalendar.NAME);
+                }
             }
             boundaryEvent.addEventDefinition(eventDefinition);
 

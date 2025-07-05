@@ -227,11 +227,15 @@ public class BaseServiceImpl implements IBaseService {
         String ccId = nodeFormatParamVo.getCcId();
 
         String processTenantId = null;
+        if(StrUtil.isNotBlank(taskId)){
+            R<String> processTenantIdR = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
+            processTenantId = processTenantIdR.getData();
+        }
 
         if (StrUtil.isAllBlank(flowId, processInstanceId)) {
 
             if (StrUtil.isNotBlank(taskId)) {
-                TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null, null).getData();
+                TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null, processTenantId).getData();
                 flowId = taskResultDto.getFlowId();
                 processInstanceId = taskResultDto.getProcessInstanceId();
                 processTenantId=taskResultDto.getProcessTenantId();
@@ -247,7 +251,7 @@ public class BaseServiceImpl implements IBaseService {
 
         }
         if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,null);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,processTenantId);
             flowId = processInstanceRecord.getFlowId();
 
             processInstanceId=processInstanceRecord.getProcessInstanceId();
@@ -423,7 +427,7 @@ public class BaseServiceImpl implements IBaseService {
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
-                TenantUtil.get(), processTenantId);
+                TenantUtil.get(), processTenantId, taskId);
 
         //开始标记当前用户任务分支
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {

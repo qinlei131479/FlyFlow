@@ -8,10 +8,12 @@ import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.dto.TaskResultDto;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -19,6 +21,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -35,11 +38,22 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId) {
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
+                               String flowId, String tenantId, String processTenantId, String currentTaskId) {
         handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
                 NodeTypeEnum.APPROVAL.getValue(), nodeFormatUserVoList, flowId, tenantId, processTenantId);
 
         ApproveNode approveNode = (ApproveNode) node;
+
+        //判断任务过期的时间
+        if(StrUtil.isNotBlank(currentTaskId)){
+            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(currentTaskId, null, tenantId).getData();
+            Date dueDate = taskResultDto.getDueDate();
+            String nodeId1 = taskResultDto.getNodeId();
+            if (dueDate != null&&StrUtil.equals(nodeId1,nodeId)) {
+                nodeVo.setTaskDueDate(DateUtil.format(dueDate,"yyyy-MM-dd HH:mm"));
+            }
+        }
 
         //处理是会签 获取 还是顺签
         if (CollUtil.isNotEmpty(nodeFormatUserVoList)) {

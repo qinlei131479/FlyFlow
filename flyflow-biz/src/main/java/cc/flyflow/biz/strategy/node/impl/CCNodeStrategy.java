@@ -39,7 +39,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId) {
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId) {
         CopyNode superUserNode = (CopyNode) node;
         Integer assignedType = superUserNode.getAssignedType();
         if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {

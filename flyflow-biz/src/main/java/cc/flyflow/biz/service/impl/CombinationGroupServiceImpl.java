@@ -870,6 +870,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 .ge(ProcessInstanceRecord::getEndTime, CollUtil.isNotEmpty(pageDto.getFinishTime())?DateUtil.parseDateTime(pageDto.getFinishTime().get(0)):null, CollUtil.isNotEmpty(pageDto.getFinishTime()))
                 .le(ProcessInstanceRecord::getEndTime, CollUtil.isNotEmpty(pageDto.getFinishTime())?DateUtil.parseDateTime(pageDto.getFinishTime().get(1)):null, CollUtil.isNotEmpty(pageDto.getFinishTime()))
                 .like(ProcessInstanceRecord::getName, pageDto.getFlowName(), StrUtil.isNotBlank(pageDto.getFlowName()))
+                .like(ProcessInstanceRecord::getProcessInstanceBizCode, pageDto.getProcessBizCode(), StrUtil.isNotBlank(pageDto.getProcessBizCode()))
                 .in(ProcessInstanceRecord::getFlowId,
                         allFlowIdList, CollUtil.isNotEmpty(allFlowIdList))
                 .in(ProcessInstanceRecord::getStatus,

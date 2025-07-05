@@ -1438,3 +1438,6 @@ INSERT INTO `flyflow_work_date` VALUES ('259905708788965376', 0, '2025-03-19 17:
 SET FOREIGN_KEY_CHECKS = 1;
 ALTER TABLE  `flyflow_process_instance_node_record`
     ADD COLUMN `main_node_id_col` varchar(150) NULL COMMENT '主节点id' AFTER `node_id_col`;
+
+ALTER TABLE `flyflow_process_instance_assign_user_record`
+    ADD COLUMN `due_date_col` datetime NULL COMMENT '任务过期时间' AFTER `parent_execution_id_col`;

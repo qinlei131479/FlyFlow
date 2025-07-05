@@ -2,6 +2,7 @@ package cc.flyflow.common.dto;
 
 import lombok.Data;
 
+import java.util.Date;
 import java.util.Map;
 
 /**
@@ -32,6 +33,10 @@ public class TaskResultDto {
     private Integer nodeType;
     private String nodeName;
     private String executionId;
+    /**
+     * 过期日期
+     */
+    private Date dueDate;
     /**
      * 实例id
      */

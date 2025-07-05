@@ -3,6 +3,8 @@ package cc.flyflow.common.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.Date;
+
 /**
  * 流程节点记录-执行人
  */
@@ -110,4 +112,8 @@ public class ProcessInstanceAssignUserRecordParamDto {
 
     @Schema(description = "是否是自动完成")
     private Boolean auto;
+    /**
+     * 任务过期时间
+     */
+    private Date dueDate;
 }

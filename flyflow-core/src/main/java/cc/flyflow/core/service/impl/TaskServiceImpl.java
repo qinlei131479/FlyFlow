@@ -1211,6 +1211,8 @@ public class TaskServiceImpl implements ITaskService {
 
         boolean taskExist = true;
 
+        Date dueDate = null;
+
         String tenantId = TenantUtil.get();
         {
             TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(tenantId);
@@ -1228,6 +1230,7 @@ public class TaskServiceImpl implements ITaskService {
                 processInstanceId = historicTaskInstance.getProcessInstanceId();
                 executionId = historicTaskInstance.getExecutionId();
                 assignee = historicTaskInstance.getAssignee();
+                dueDate = historicTaskInstance.getDueDate();
                 processDefinitionId = historicTaskInstance.getProcessDefinitionId();
                 HistoricVariableInstance historicVariableInstance = historyService.createHistoricVariableInstanceQuery()
                         .processInstanceId(processInstanceId)
@@ -1242,6 +1245,7 @@ public class TaskServiceImpl implements ITaskService {
                 executionId = task.getExecutionId();
                 nodeName = task.getName();
                 assignee = task.getAssignee();
+                dueDate = task.getDueDate();
                 delegateVariable = taskService.getVariableLocal(taskId, "delegate");
 
                 flowUniqueId = taskService.getVariable(taskId, FLOW_UNIQUE_ID, String.class);
@@ -1279,6 +1283,7 @@ public class TaskServiceImpl implements ITaskService {
         taskResultDto.setTaskTenantId(tenantId);
         taskResultDto.setProcessTenantId(StrUtil.blankToDefault(processTenantId, tenantId));
         taskResultDto.setUserId(assignee);
+        taskResultDto.setDueDate(dueDate);
         taskResultDto.setNodeId(taskDefinitionKey);
         taskResultDto.setNodeType(MapUtil.getInt(variableAll, NODE_TYPE));
         taskResultDto.setNodeName(nodeName);
