@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
@@ -14,26 +15,20 @@ import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.bean.BeanPath;
-import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
-import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableProcessStartedEventImpl;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
-import java.time.Duration;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -51,8 +46,6 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 @Component
 public class ProcessStartedEventListener implements EventListenerStrategy, InitializingBean {
 
-    @Resource
-    private RedisTemplate redisTemplate;
 
     /**
      * 处理数据
@@ -97,61 +90,44 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             }
         }
 
+        //流程开始时间  这里存储是为了便于在任务里查询流程啥时候开始的  我的已办任务里就有一个查询条件是流程开始时间
         execution.setVariable(START_PROCESS_TIME, new Date());
 
 
         String processInstanceId = flowableProcessStartedEvent.getProcessInstanceId();
 
         String startUserId = FlowableUtils.getStartUserId(execution);
-        log.info("发起人id：{}", startUserId);
         //存入发起人id变量 之所以放这里 是因为子流程也会发起 就默认赋值了  存入这个变量是为了待办任务便于查询
-        execution.setVariable(STARTER_USER_ID,startUserId);
+        execution.setVariable(STARTER_USER_ID, startUserId);
         //存入上级流程实例id到流程变量
-        if(StrUtil.isNotBlank(parentProcessInstanceId)) {
+        if (StrUtil.isNotBlank(parentProcessInstanceId)) {
             execution.setVariable(PARENT_PROCESS_INSTANCE_ID, parentProcessInstanceId);
         }
         Map<String, Object> variables = execution.getVariables();
         FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, execution.getTenantId()).getData();
         {
-
-
             //流程编号
-            String processInstanceBizCode = StrUtil.format("BIZ{}{}", DateUtil.format(new Date(), "yyyyMMddHHmmss"), RandomUtil.randomStringUpper(6));
-            FlowSettingDto.CustomRule customRule = flowSettingDto.getCustomRule();
-            if (customRule != null && customRule.getEnable()) {
-                String prefix = customRule.getPrefix();
-                Integer middle = customRule.getMiddle();
-                Integer serino = customRule.getSerino();
+            String processInstanceBizCode = cc.flyflow.core.utils.FlowUtil.buildFlowCode(flowSettingDto.getCustomRule());
 
-                String middleS = "";
-                if (middle == 2) {
-                    middleS = "-";
-                }
-                if (middle == 3) {
-                    middleS = "|";
-                }
-                if (middle == 4) {
-                    middleS = DateUtil.format(new Date(), "yyyyMMdd");
-                }
+            execution.setVariable(PROCESS_INSTANCE_CODE, processInstanceBizCode);
 
-                String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.BIZ_CODE, prefix, middleS);
-                Long increment = redisTemplate.opsForValue().increment(redisKey);
-
-                processInstanceBizCode = StrUtil.format("{}{}{}", prefix, middleS, StrUtil.fillBefore(String.valueOf(increment), '0', serino));
-
-                if (middle == 4 && increment <= 1) {
-                    //设置过期时间
-                    redisTemplate.expire(redisKey, Duration.ofDays(1));
-                }
-
-            }
-            RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-            runtimeService.setVariable(processInstanceId, PROCESS_INSTANCE_CODE, processInstanceBizCode);
-
+            //触发流程开始事件
             ProcessInstanceRecordParamDto processInstanceRecordParamDto = new ProcessInstanceRecordParamDto();
             processInstanceRecordParamDto.setUserId(startUserId);
             processInstanceRecordParamDto.setMainDeptId(MapUtil.getStr(variables,
                     START_USER_MAIN_DEPTID_KEY));
+
+            //判断发起人部门是否存在
+            if (StrUtil.isBlank(processInstanceRecordParamDto.getMainDeptId())) {
+                Map<String, Object> data = BizHttpUtil.queryUserInfo(startUserId, tenantId).getData();
+                UserDto userDto = BeanUtil.copyProperties(data, UserDto.class);
+                String mainDeptId = userDto.getDeptIdList().get(0);
+                processInstanceRecordParamDto.setMainDeptId(mainDeptId);
+
+                //保存到流程变量里去
+                execution.setVariable(START_USER_MAIN_DEPTID_KEY, processInstanceRecordParamDto.getMainDeptId());
+            }
+
             processInstanceRecordParamDto.setParentProcessInstanceId(parentProcessInstanceId);
             processInstanceRecordParamDto.setFlowId(flowId);
             processInstanceRecordParamDto.setTenantId(tenantId);
@@ -164,7 +140,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                 String superExecutionId = execution.getParent().getSuperExecutionId();
                 String parentExecutionId = ExecutionUtil.getParentExecutionId(superExecutionId);
                 processInstanceRecordParamDto.setParentProcessNodeExecutionId(parentExecutionId);
-            }else if(MapUtil.getBool(variables, IS_ASYNC_SUB_PROCESS,false)){
+            } else if (MapUtil.getBool(variables, IS_ASYNC_SUB_PROCESS, false)) {
                 //异步子流程
                 processInstanceRecordParamDto.setParentProcessNodeExecutionId(MapUtil.getStr(variables,
                         PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID));
@@ -192,8 +168,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                             Object o = beanPath.get(resultMap);
 
 
-
-                            execution.setVariable(httpSettingData.getValue(),o);
+                            execution.setVariable(httpSettingData.getValue(), o);
                         }
                     }
 

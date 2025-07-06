@@ -379,11 +379,9 @@ public class RemoteServiceImpl implements IRemoteService {
         UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId), null);
 
 
-        Map<String, Object> map = BeanUtil.beanToMap(user, "id", "name", "deptIdList", "parentId", "status"
-        );
+        Map<String, Object> map = BeanUtil.beanToMap(user, "id", "name", "deptIdList", "parentId", "status");
 
-        Map<String, String> fieldMap = ApiStrategyFactory.getStrategy().queryUserFieldData(String.valueOf(userId)
-        );
+        Map<String, String> fieldMap = ApiStrategyFactory.getStrategy().queryUserFieldData(String.valueOf(userId));
 
         map.putAll(fieldMap);
 
@@ -787,13 +785,6 @@ public class RemoteServiceImpl implements IRemoteService {
         ProcessInstanceRecord entity = BeanUtil.copyProperties(processInstanceRecordParamDto,
                 ProcessInstanceRecord.class);
 
-        String mainDeptId = entity.getMainDeptId();
-        //发起人的部门id  如果没有部门id 则默认查询一个当做发起流程的部门 主要是针对子流程的
-        if(StrUtil.isBlank(mainDeptId)){
-            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(entity.getUserId(), processInstanceRecordParamDto.getTenantId());
-            entity.setMainDeptId(userDto.getDeptIdList().get(0));
-        }
-
 
         String flowId = processInstanceRecordParamDto.getFlowId();
         Process process = processService.getByFlowIdContainDeleted(flowId);
@@ -937,7 +928,7 @@ public class RemoteServiceImpl implements IRemoteService {
                         .eq(ProcessInstanceAssignUserRecord::getProcessTenantId, recordParamDto.getTenantId())
                         .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdSet)
                         .update();
-                        ;
+                ;
             });
 
 

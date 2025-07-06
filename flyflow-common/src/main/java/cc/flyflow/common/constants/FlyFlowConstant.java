@@ -108,48 +108,39 @@ public class FlyFlowConstant {
     @Data
     public static class RedisKeyClass {
         //节点的执行id 临时存储key
-        public static final String NODE_EXECUTION_TEMP_ID_KEY="node_execution_TEMP_id_temp:{}";
+        public static final String NODE_EXECUTION_TEMP_ID_KEY="FLYFLOW:node_execution_TEMP_id_temp:{}";
 
-        //签署合同的key
-        public static final String SIGN_CONTRACT_KEY = "sign_contract_key:{}:{}:{}";
         //流程变量更新key
-        public static final String FLOW_VARIABLE_EVENT_KEY = "flow_variable:{}";
+        public static final String FLOW_VARIABLE_EVENT_KEY = "FLYFLOW:flow_variable:{}";
 
         /**
          * 系统版本号 redis key
          */
-        public static final String VERSION_REDIS_KEY = "version_key";
+        public static final String VERSION_REDIS_KEY = "FLYFLOW:version_key";
         /**
          * 动态表单修改了表单的权限
          */
-        public static final String DYNAMIC_CHANGE_PERM_KEY = "dynamic_change_perm_key_{}";
+        public static final String DYNAMIC_CHANGE_PERM_KEY = "FLYFLOW:dynamic_change_perm_key_{}";
         /**
          * 发起流程限制key
          */
-        public static final String START_PROCESS_LIMIT_KEY = "START:LIMIT:{}";
+        public static final String START_PROCESS_LIMIT_KEY = "FLYFLOW:START:LIMIT:{}";
 
-        //flowuniqueid的redis key
-//        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "flow_unique_id_{}";
-        //TODO  若产品已上线 用上方的定义的key格式
-        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "FLOW_UNIQUE_ID:{}";
-        //审批执行人
-//        public static final String APPROVE_ASSIGNEE = "resolveAssignee_{}";
+        //流程唯一id
+        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "FLYFLOW:FLOW_UNIQUE_ID:{}";
 
         //动态表单
-//        public static final String DYNAMIC_FORM_KEY = "dynamic-form-key-{}-{}";
-        //TODO  若产品已上线 用上方的定义的key格式
-        public static final String DYNAMIC_FORM_KEY = "DYNAMIC_FORM_KEY:{}:{}";
-        //sass版本钉钉登录token
-        public static final String DD_SASS_LOGIN_TOKEN = "DD:SASS:LOGINTOKEN:{}";
+        public static final String DYNAMIC_FORM_KEY = "FLYFLOW:DYNAMIC_FORM_KEY:{}:{}";
+
         //流程编码
-//        public static final String BIZ_CODE = "rediskey-{}-{}";
-        //TODO  若产品已上线 用上方的定义的key格式
-        public static final String BIZ_CODE = "PROCESS:BIZ_CODE:{}:{}";
+        public static final String BIZ_CODE = "FLYFLOW:PROCESS:BIZ_CODE:{}:{}";
+        //默认流程编码
+        public static final String DEFAULT_BIZ_CODE = "FLYFLOW:PROCESS:DEFAULT_FLOW_CODE:{}";
 
         /**
          * 验证码缓存前缀
          */
-        public static final String VERIFY_CODE_CACHE_PREFIX = "AUTH:VERIFY_CODE:";
+        public static final String VERIFY_CODE_CACHE_PREFIX = "FLYFLOW:AUTH:VERIFY_CODE:";
 
     }
 
