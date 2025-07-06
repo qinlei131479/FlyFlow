@@ -21,7 +21,6 @@ import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.lock.LockTemplate;
@@ -318,10 +317,9 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
         //根据配置项是否同步存储手机号
-        String storePhone = SpringUtil.getProperty("dd.store-phone");
-        if (Convert.toBool(storePhone, false)) {
-            entity.setPhone(mobile);
-        }
+
+        entity.setPhone(mobile);
+
         entity.setStatus(status);
 
         entity.setDdAccount(YesNoEnum.YES.getValue());

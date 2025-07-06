@@ -11,7 +11,6 @@ import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.sync.api.third.MessageApi;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +33,6 @@ public class QwApi implements ApiStrategy, InitializingBean {
 
     @Resource
     private ILocalUserService localUserService;
-
 
 
     /**
@@ -61,10 +59,6 @@ public class QwApi implements ApiStrategy, InitializingBean {
 
         return rootId;
     }
-
-
-
-
 
 
     @Lazy
@@ -95,7 +89,7 @@ public class QwApi implements ApiStrategy, InitializingBean {
     @Transactional
     @Override
     public R loadRemoteUser(String phone) {
-        if(StrUtil.isNotBlank(phone)){
+        if (StrUtil.isNotBlank(phone)) {
 
             return qwSyncService.syncUser(phone);
         }
@@ -156,14 +150,13 @@ public class QwApi implements ApiStrategy, InitializingBean {
         }
         String phone = userDto.getPhone();
         if (StrUtil.isNotBlank(phone)) {
-            String storePhone = SpringUtil.getProperty("qw.store-phone");
-            if(Convert.toBool(storePhone,false)){
-                // 获取到手机号了 修改手机号
-                localUserService.updateChain()
-                        .set(User::getPhone,phone)
-                        .eq(User::getId,userDto.getId())
-                        .update();
-            }
+
+            // 获取到手机号了 修改手机号
+            localUserService.updateChain()
+                    .set(User::getPhone, phone)
+                    .eq(User::getId, userDto.getId())
+                    .update();
+
 
         }
         return userDto.getId();

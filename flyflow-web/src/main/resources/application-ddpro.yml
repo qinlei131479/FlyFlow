@@ -15,8 +15,6 @@ spring:
 logging:
   config: classpath:logback-dd-pro.xml
 dd:
-  ## 是否保存钉钉手机号到数据库
-  store-phone: false
   config:
     app-id: 3585cb34-fe16-4b8d-89b7-9bf19f302de1
     agent-id: 2938153255
