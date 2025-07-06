@@ -47,7 +47,7 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
         //判断任务过期的时间
         if(StrUtil.isNotBlank(currentTaskId)){
-            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(currentTaskId, null, tenantId).getData();
+            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(currentTaskId, null, processTenantId).getData();
             Date dueDate = taskResultDto.getDueDate();
             String nodeId1 = taskResultDto.getNodeId();
             if (dueDate != null&&StrUtil.equals(nodeId1,nodeId)) {
