@@ -6,6 +6,7 @@ import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
+import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.middle.MessageAsyncHandler;
 import cc.flyflow.biz.service.*;
@@ -25,6 +26,7 @@ import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
@@ -32,11 +34,16 @@ import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.expression.*;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
+import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -793,7 +800,7 @@ public class RemoteServiceImpl implements IRemoteService {
         ProcessGroup processGroup = processGroupService.getById(process.getGroupId());
 
 
-        entity.setName(process.getName());
+//        entity.setName(process.getName());
         entity.setLogo(process.getLogo());
         entity.setUserId(processInstanceRecordParamDto.getUserId());
         entity.setFlowId(flowId);
@@ -1146,5 +1153,98 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<Date> getDueDateFromNow(int day, Date startDate) {
         return workDateService.getDueDateFromNow(day, startDate);
+    }
+
+    /**
+     * 构建数据标题
+     *
+     * @param buildDataTitleParamDto
+     * @return
+     */
+    @Override
+    public R<String> buildProcessInstanceDataTitle(BuildDataTitleParamDto buildDataTitleParamDto) {
+        Process process = processService.getByFlowId(buildDataTitleParamDto.getFlowId());
+        Map<String, Object> variables = buildDataTitleParamDto.getVariables();
+        String tenantId = buildDataTitleParamDto.getTenantId();
+        String startUserId = buildDataTitleParamDto.getStartUserId();
+
+        FlowSettingDto settings = process.getSettings();
+        String dataTitle = settings.getDataTitle();
+        if (StrUtil.isBlank(dataTitle)) {
+            return R.success(process.getName());
+        }
+        //表单
+        String formItems = process.getFormItems();
+        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(startUserId, tenantId);
+
+
+        //变量
+        cn.hutool.core.lang.Dict params = Dict.create()
+                .set("starterName", userDto.getName())
+                .set("processName", process.getName())
+                .set("startTime", DateUtil.formatDateTime(new Date()))
+                .set("startDate", DateUtil.formatDate(new Date()));
+        for (FormItemVO formItemVO : formItemVOS) {
+            Object o = variables.get(formItemVO.getId());
+            if (o == null) {
+                params.set(StrUtil.format("FORM{}", formItemVO.getId()), "");
+            }else{
+                String s = FormStrategyFactory.getStrategy(formItemVO.getType()).printShow(formItemVO, o);
+                params.set(StrUtil.format("FORM{}", formItemVO.getId()), s);
+
+            }
+        }
+
+        ExpressionParser parser = new SpelExpressionParser();
+
+        StandardEvaluationContext context = new StandardEvaluationContext(params);
+        context.addPropertyAccessor(new PropertyAccessor() {
+            @Override
+            public boolean canRead(EvaluationContext context, Object target, String name) throws AccessException {
+                return true;
+            }
+
+            @Override
+            public TypedValue read(EvaluationContext context, Object target, String name) throws AccessException {
+                Map<?, ?> map = (Map<?, ?>) target;
+                Object value = map.get(name);
+                return new TypedValue(value);
+            }
+
+            @Override
+            public boolean canWrite(EvaluationContext context, Object target, String name) throws AccessException {
+                return false;
+            }
+
+            @Override
+            public void write(EvaluationContext context, Object target, String name, Object newValue) throws AccessException {
+
+            }
+
+            @Override
+            public Class<?>[] getSpecificTargetClasses() {
+                return new Class[]{Map.class};
+            }
+        });
+        ParserContext parserContext = new ParserContext() {
+            @Override
+            public boolean isTemplate() {
+                return true;
+            }
+
+            @Override
+            public String getExpressionPrefix() {
+                return "${";
+            }
+
+            @Override
+            public String getExpressionSuffix() {
+                return "}";
+            }
+        };
+
+        String value = (String) parser.parseExpression(dataTitle, parserContext).getValue(context);
+        return R.success(value);
     }
 }

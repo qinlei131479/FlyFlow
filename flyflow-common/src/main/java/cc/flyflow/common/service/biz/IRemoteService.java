@@ -1,9 +1,10 @@
 
 package cc.flyflow.common.service.biz;
 
-import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.*;
+import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
 import cc.flyflow.common.dto.third.*;
 
 import java.util.Date;
@@ -425,5 +426,11 @@ public interface IRemoteService {
      */
     R<Date> getDueDateFromNow(int day,Date startDate);
 
+    /**
+     * 构建数据标题
+     * @param buildDataTitleParamDto
+     * @return
+     */
+    R<String> buildProcessInstanceDataTitle(BuildDataTitleParamDto buildDataTitleParamDto);
 
 }

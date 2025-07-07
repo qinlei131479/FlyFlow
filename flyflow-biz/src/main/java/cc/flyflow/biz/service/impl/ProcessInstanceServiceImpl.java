@@ -202,12 +202,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 deptIdSet.addAll(deptList.stream().map(DeptDto::getId).collect(Collectors.toSet()));
 
 
-//                Map<String, List<DeptDto>> childrenDeptMap =
-//                        remoteService.batchQueryChildDeptList(queryChildrenDeptIdList).getData();
-//                for (Map.Entry<String, List<DeptDto>> entry : childrenDeptMap.entrySet()) {
-//                    Set<String> collect = entry.getValue().stream().map(DeptDto::getId).collect(Collectors.toSet());
-//                    deptIdSet.addAll(collect);
-//                }
 
 
                 //判断部门交集
@@ -230,7 +224,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
         NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
         paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
-//        paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER_ID,  userId);
         //存入额外参数
         {
             //流程定义的唯一id

@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.ProcessInstanceRecordParamDto;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.FlowUtil;
 import cc.flyflow.common.utils.HttpUtil;
@@ -63,6 +64,16 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
         DelegateExecution execution = flowableProcessStartedEvent.getExecution();
         String flowId = entity.getProcessDefinitionKey();
         String tenantId = entity.getTenantId();
+        String startUserId = FlowableUtils.getStartUserId(execution);
+        // 设置流程名称
+        BuildDataTitleParamDto buildDataTitleParamDto = new BuildDataTitleParamDto();
+        buildDataTitleParamDto.setFlowId(flowId);
+        buildDataTitleParamDto.setTenantId(tenantId);
+        buildDataTitleParamDto.setStartUserId(startUserId);
+        buildDataTitleParamDto.setVariables(execution.getVariables());
+
+        String dataTitle = BizHttpUtil.buildProcessInstanceDataTitle(buildDataTitleParamDto,tenantId);
+        execution.setVariable(PROCESS_INSTANCE_DATA_TITLE, dataTitle);
 
         //上级实例id 主要是涉及到子流程的
         String parentProcessInstanceId = flowableProcessStartedEvent.getNestedProcessInstanceId();
@@ -96,7 +107,6 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
         String processInstanceId = flowableProcessStartedEvent.getProcessInstanceId();
 
-        String startUserId = FlowableUtils.getStartUserId(execution);
         //存入发起人id变量 之所以放这里 是因为子流程也会发起 就默认赋值了  存入这个变量是为了待办任务便于查询
         execution.setVariable(STARTER_USER_ID, startUserId);
         //存入上级流程实例id到流程变量
@@ -135,6 +145,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             processInstanceRecordParamDto.setProcessInstanceBizKey(entity.getProcessInstanceBusinessKey());
             processInstanceRecordParamDto.setProcessInstanceBizCode(processInstanceBizCode);
             processInstanceRecordParamDto.setFormData(JsonUtil.toJSONString(variables));
+            processInstanceRecordParamDto.setName(dataTitle);
             //判断是子流程启动
             if (StrUtil.isNotBlank(parentProcessInstanceId)) {
                 String superExecutionId = execution.getParent().getSuperExecutionId();
@@ -177,6 +188,8 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
         }
 
     }
+
+
 
     @Override
     public void afterPropertiesSet() throws Exception {

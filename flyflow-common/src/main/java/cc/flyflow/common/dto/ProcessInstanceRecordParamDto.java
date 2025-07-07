@@ -80,4 +80,9 @@ public class ProcessInstanceRecordParamDto {
 
     @Schema(description = "租户id")
     private String tenantId;
+    /**
+     * 流程标题
+     */
+    @Schema(description = "流程标题")
+    private String name;
 }

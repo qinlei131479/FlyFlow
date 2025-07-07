@@ -32,4 +32,8 @@ public class ProcessDto {
 
     @Schema(description = "表单设置内容")
     private String formItems;
+    /**
+     * 流程名称
+     */
+    private String name;
 }
