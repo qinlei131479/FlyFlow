@@ -319,6 +319,7 @@ public class BaseServiceImpl implements IBaseService {
 
 
         String currentUserId = UserUtil.getCurrentUserId();
+        String currentNodeIdOfTask = null;
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
             R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId, processTenantId);
@@ -327,20 +328,19 @@ public class BaseServiceImpl implements IBaseService {
             TaskResultDto taskResultDto = r.getData();
             if (r.isOk() && taskResultDto.getCurrentTask()) {
                 //待办任务
-
-                String nodeId = taskResultDto.getNodeId();
+                currentNodeIdOfTask = taskResultDto.getNodeId();
                 //判断是不是子流程的发起人任务
                 Object subProcessStarterNode =
                         paramMap.get(FlyFlowConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
                 Object rejectStarterNode = paramMap.get(FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE);
                 disableSelectUser =
                         //不是发起人节点
-                        (!StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE))
+                        (!StrUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE))
                                 ||
                                 (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));
 
-                List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(nodeId);
-                if (CollUtil.isEmpty(list) && StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+                List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(currentNodeIdOfTask);
+                if (CollUtil.isEmpty(list) && StrUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE)) {
                     list = selectUserNodeConfig.get(FlyFlowConstant.VariableKey.START_NODE);
                 }
                 if (CollUtil.isNotEmpty(list)) {
@@ -427,7 +427,7 @@ public class BaseServiceImpl implements IBaseService {
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
-                TenantUtil.get(), processTenantId, taskId);
+                TenantUtil.get(), processTenantId, taskId, currentNodeIdOfTask);
 
         //开始标记当前用户任务分支
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {

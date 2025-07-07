@@ -39,18 +39,17 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
-                               String flowId, String tenantId, String processTenantId, String currentTaskId) {
+                               String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
         handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
                 NodeTypeEnum.APPROVAL.getValue(), nodeFormatUserVoList, flowId, tenantId, processTenantId);
 
         ApproveNode approveNode = (ApproveNode) node;
 
-        //判断任务过期的时间
-        if(StrUtil.isNotBlank(currentTaskId)){
+        //判断任务过期的时间  同一个节点 才去查询 提高效率
+        if (StrUtil.isNotBlank(currentTaskId)&&StrUtil.equals(currentNodeIdOfTask,nodeId)) {
             TaskResultDto taskResultDto = CoreHttpUtil.queryTask(currentTaskId, null, processTenantId).getData();
             Date dueDate = taskResultDto.getDueDate();
-            String nodeId1 = taskResultDto.getNodeId();
-            if (dueDate != null&&StrUtil.equals(nodeId1,nodeId)) {
+            if (dueDate != null) {
                 nodeVo.setTaskDueDate(DateUtil.format(dueDate,"yyyy-MM-dd HH:mm"));
             }
         }
@@ -60,39 +59,82 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
             Integer multipleMode = approveNode.getMultipleMode();
             nodeVo.setApproveMultipleMode(multipleMode);
 
-            if (
-                    multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE
-            ) {
+            if (multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE) {
                 //或签
                 nodeVo.setApproveMultipleModeShow("或签");
-            }
-            if (
-                    multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME
-            ) {
-                //会签
-                nodeVo.setApproveMultipleModeShow("会签[全部通过]");
+                Boolean completeType = approveNode.getCompleteType();
 
+                Integer completeNum = approveNode.getCompleteNum();
 
                 BigDecimal completeRate = approveNode.getCompleteRate();
                 nodeVo.setApproveMultipleModeCompleteRate(completeRate);
-                if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
-                    nodeVo.setApproveMultipleModeShow(StrUtil.format("会签({}%比例通过)", completeRate));
+                if (completeType) {
+                    //按比例
+                    if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
+                        nodeVo.setApproveMultipleModeShow(StrUtil.format("或签比例：{}%", completeRate));
+
+                    }
+                } else {
+                    //按数量
+                    if (completeNum != null) {
+                        nodeVo.setApproveMultipleModeShow(StrUtil.format("或签数量：{}", completeNum));
+
+                    }
                 }
-            }
-            if (
-                    multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT
-            ) {
+
+            } else if (multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME) {
+                //会签
+                nodeVo.setApproveMultipleModeShow("会签[全部通过]");
+
+                Boolean completeType = approveNode.getCompleteType();
+
+                Integer completeNum = approveNode.getCompleteNum();
+
+                BigDecimal completeRate = approveNode.getCompleteRate();
+                nodeVo.setApproveMultipleModeCompleteRate(completeRate);
+                if (completeType) {
+                    //按比例
+                    if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
+                        nodeVo.setApproveMultipleModeShow(StrUtil.format("会签比例：{}%", completeRate));
+
+                    }
+                } else {
+                    //按数量
+                    if (completeNum != null) {
+                        nodeVo.setApproveMultipleModeShow(StrUtil.format("会签数量：{}", completeNum));
+
+                    }
+                }
+            } else if (multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_PART_SAME) {
+                //并签
+                nodeVo.setApproveMultipleModeShow("并签[全部通过]");
+
+                Boolean completeType = approveNode.getCompleteType();
+
+                Integer completeNum = approveNode.getCompleteNum();
+
+                BigDecimal completeRate = approveNode.getCompleteRate();
+                nodeVo.setApproveMultipleModeCompleteRate(completeRate);
+                if (completeType) {
+                    //按比例
+                    if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
+                        nodeVo.setApproveMultipleModeShow(StrUtil.format("并签比例：{}%", completeRate));
+                    }
+                } else {
+                    //按数量
+                    if (completeNum != null) {
+                        nodeVo.setApproveMultipleModeShow(StrUtil.format("并签数量：{}", completeNum));
+                    }
+                }
+
+            } else if (multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT) {
                 //顺签
                 nodeVo.setApproveMultipleModeShow("依次审批");
 
                 //判断如果是正在处理中 渲染未执行的用户数据
 
-                //查询所有的taskid
-//                Set<String> taskIdSet =
-//                        nodeFormatUserVoList.stream().map(NodeFormatUserVo::getTaskId).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
 
                 if (nodeVo.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
-
 
 
                     //查询变量
@@ -108,17 +150,17 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
                     //完成的实例数
                     int nrOfCompletedInstances = (int) params.get(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
 
-                    List<NodeFormatUserVo> tempList=new ArrayList<>();
+                    List<NodeFormatUserVo> tempList = new ArrayList<>();
 
                     //此处根据执行的数量 计算出未执行的 截取 添加到后面
                     List<String> sub = CollUtil.sub(userList, nrOfCompletedInstances + 1, nrOfInstances);
 
-                    if(CollUtil.isNotEmpty(sub)){
+                    if (CollUtil.isNotEmpty(sub)) {
 
-                        List<NodeUser> nodeUserList=new ArrayList<>();
+                        List<NodeUser> nodeUserList = new ArrayList<>();
                         for (String s : sub) {
                             NodeUser nodeUser = NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getValue()).build();
-                             nodeUserList.add(nodeUser);
+                            nodeUserList.add(nodeUser);
                         }
 
                         List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, true, processTenantId);
@@ -126,9 +168,7 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
                     }
 
 
-
                     nodeFormatUserVoList.addAll(tempList);
-
 
 
                 }

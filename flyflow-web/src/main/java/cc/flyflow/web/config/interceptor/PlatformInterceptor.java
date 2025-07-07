@@ -40,6 +40,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
 
+                        String requestFrom = request.getHeader("flyflow-request-from");
 
 
                         String userAgent = request.getHeader("User-Agent");
@@ -59,6 +60,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
                         ThreadLocalUtil.putUserAgent(agent);
                         ThreadLocalUtil.putUserAgentStr(userAgent);
                         ThreadLocalUtil.putIp(JakartaServletUtil.getClientIP(request));
+                        ThreadLocalUtil.putRequestFrom(requestFrom);
 
                         return true;
                     }

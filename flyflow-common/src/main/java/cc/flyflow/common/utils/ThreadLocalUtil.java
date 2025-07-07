@@ -59,6 +59,19 @@ public class ThreadLocalUtil {
         THREAD_LOCAL.set(dict);
     }
 
+    /**
+     * 页面来源 PC or H5
+     * @param requestFrom
+     */
+    public static void putRequestFrom(String requestFrom) {
+        Dict dict = THREAD_LOCAL.get();
+        if (dict == null) {
+            dict = new Dict();
+        }
+        dict.set("requestFrom", requestFrom);
+        THREAD_LOCAL.set(dict);
+    }
+
 
 
     public static UserAgent getUserAgent() {
@@ -81,6 +94,18 @@ public class ThreadLocalUtil {
             return null;
         }
         Object o = dict.get("clientIp");
+        if (o == null) {
+            return null;
+        }
+        return  Convert.toStr(o);
+    }
+
+    public static String getRequestFrom() {
+        Dict dict = THREAD_LOCAL.get();
+        if (dict == null) {
+            return null;
+        }
+        Object o = dict.get("requestFrom");
         if (o == null) {
             return null;
         }

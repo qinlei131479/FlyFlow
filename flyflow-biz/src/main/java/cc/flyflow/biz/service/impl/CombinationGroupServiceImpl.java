@@ -13,10 +13,7 @@ import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.StringPool;
-import cc.flyflow.common.constants.YesNoEnum;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
@@ -28,6 +25,7 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -160,7 +158,16 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             formGroupVos.add(formGroupVo);
 
             List<Process> processList = processService
-                    .list(QueryWrapper.create().eq(Process::getGroupId, group.getId())
+                    .list(QueryWrapper.create().select(Process::getStop,
+                            Process::getFlowId,
+                            Process::getRangeShow,
+                            Process::getUniqueId,
+                            Process::getName,
+                            Process::getLogo,
+                            Process::getUpdateTime,
+                            Process::getRemark,
+                            Process::getId
+                    ).eq(Process::getGroupId, group.getId())
                             .eq(Process::getTenantId, TenantUtil.get())
                             .eq(Process::getHidden, YesNoEnum.convertFromBoolean(hidden), hidden != null)
                             .eq(Process::getStop, YesNoEnum.NO.getValue())
@@ -217,7 +224,13 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                 List<Process> processList = processService
 
-                        .list(QueryWrapper.create().eq(Process::getUniqueId, processMain.getUniqueId())
+                        .list(QueryWrapper.create().select(Process::getStop,
+                                        Process::getSettings,
+                                        Process::getFlowId,
+                                        Process::getUniqueId,
+                                        Process::getRemark,
+                                        Process::getId
+                                ).eq(Process::getUniqueId, processMain.getUniqueId())
                                 .eq(Process::getTenantId, TenantUtil.get())
                                 .eq(Process::getHidden
                                         , YesNoEnum.NO.getValue()).orderBy(Process::getUpdateTime, false));
@@ -283,7 +296,15 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             List<Process> processList = processService
 
-                    .list(QueryWrapper.create().eq(Process::getUniqueId, processMain.getUniqueId())
+                    .list(QueryWrapper.create().
+                            select(Process::getStop,
+                                    Process::getSettings,
+                                    Process::getFlowId,
+                                    Process::getUniqueId,
+                                    Process::getRemark,
+                                    Process::getId
+                            )
+                            .eq(Process::getUniqueId, processMain.getUniqueId())
                             .eq(Process::getTenantId, TenantUtil.get())
                             .eq(Process::getHidden
                                     , YesNoEnum.NO.getValue()).orderBy(Process::getUpdateTime, false));
@@ -360,7 +381,18 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             List<Process> processList = processService
 
-                    .list(QueryWrapper.create().eq(Process::getTenantId, TenantUtil.get())
+                    .list(QueryWrapper.create().
+                            select(Process::getStop,
+                                    Process::getSettings,
+                                    Process::getFlowId,
+                                    Process::getUniqueId,
+                                    Process::getName,
+                                    Process::getLogo,
+                                    Process::getUpdateTime,
+                                    Process::getRemark,
+                                    Process::getId
+                            )
+                            .eq(Process::getTenantId, TenantUtil.get())
                             .eq(Process::getGroupId, group.getId())
                             .eq(Process::getHidden, YesNoEnum.NO.getValue())
                             .eq(Process::getStop, YesNoEnum.NO.getValue())
@@ -531,7 +563,17 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         String tenantId = TenantUtil.get();
         List<Process> processList = processService
 
-                .list(QueryWrapper.create().eq(Process::getUniqueId, uniqueId)
+                .list(QueryWrapper.create().
+                        select(Process::getStop,
+                                Process::getFlowId,
+                                Process::getUniqueId,
+                                Process::getName,
+                                Process::getLogo,
+                                Process::getUpdateTime,
+                                Process::getRemark,
+                                Process::getId
+                        )
+                        .eq(Process::getUniqueId, uniqueId)
                         .eq(Process::getTenantId, tenantId));
         if (CollUtil.isEmpty(processList)) {
             return R.success();
@@ -648,24 +690,19 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         });
 
 
-        //发起人
-//        Set<String> startUserIdSet =
-//                processInstanceRecordList.stream().map(ProcessInstanceRecord::getUserId).collect(Collectors.toSet());
 
-//        List<UserDto> startUserList = new ArrayList<>();
-//        {
-//            Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(startUserIdSet);
-//            startUserList.addAll(stringUserDtoMap.values());
-//        }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
         Set<String> tenantIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getTenantId).collect(Collectors.toSet());
-        List<Process> processList = TenantManager.withoutTenantCondition(() -> {
-            return processService
-
-                    .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
-                            .in(Process::getTenantId, tenantIdSet));
-        });
+        List<Process> processList = new ArrayList<>();
+        if(StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+            processList = TenantManager.withoutTenantCondition(() -> {
+                return processService
+                        .list(QueryWrapper.create()
+                                .in(Process::getFlowId, flowIdSet)
+                                .in(Process::getTenantId, tenantIdSet));
+            });
+        }
 
         for (TaskDto record : records) {
 
@@ -714,16 +751,19 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             }
 
-            //是否是子流程发起任务
-            Map<String, Object> paramMap = record.getParamMap();
 
-            //处理表单数据
-            Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findAny().orElse(null);
-            if (process != null) {
-                List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), record.getNodeId(), paramMap);
-                record.setFormValueShowList(formValueShowList);
+            //只有H5请求才在列表显示表单数据
+            if(StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+                //是否是子流程发起任务
+                Map<String, Object> paramMap = record.getParamMap();
+
+                //处理表单数据
+                Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findAny().orElse(null);
+                if (process != null) {
+                    List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), record.getNodeId(), paramMap);
+                    record.setFormValueShowList(formValueShowList);
+                }
             }
-
 
         }
 
@@ -772,9 +812,12 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
-        List<Process> processList = TenantManager.withoutTenantCondition(() -> {
-            return processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdSet).in(Process::getTenantId, processInstanceTenantIdSet));
-        });
+        List<Process> processList = new ArrayList<>();
+        if(StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+            processList = TenantManager.withoutTenantCondition(() -> {
+                return processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdSet).in(Process::getTenantId, processInstanceTenantIdSet));
+            });
+        }
 
         for (TaskDto record : records) {
 
@@ -823,14 +866,17 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 }
 
 
-                //查询流程实例变量
-                Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceRecord.getProcessInstanceId()).getData();
+                if(StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
 
-                //处理表单数据
-                Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().get();
-                List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), record.getNodeId(), paramMap);
+                    //查询流程实例变量
+                    Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceRecord.getProcessInstanceId()).getData();
 
-                record.setFormValueShowList(formValueShowList);
+                    //处理表单数据
+                    Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().get();
+                    List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), record.getNodeId(), paramMap);
+
+                    record.setFormValueShowList(formValueShowList);
+                }
 
             }
 
@@ -888,7 +934,18 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         Set<String> flowIdSet = records.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
         List<Process> processList = processService
 
-                .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
+                .list(QueryWrapper.create().select(Process::getStop,
+                        Process::getSettings,
+                        Process::getFlowId,
+                        Process::getUniqueId,
+                        Process::getName,
+                        Process::getLogo,
+                        Process::getTenantId,
+                        Process::getFormItems,
+                        Process::getUpdateTime,
+                        Process::getRemark,
+                        Process::getId
+                ).in(Process::getFlowId, flowIdSet)
                         .eq(Process::getTenantId, TenantUtil.get()));
 
         List<ProcessInstanceRecordVO> processInstanceRecordVOList = BeanUtil.copyToList(records, ProcessInstanceRecordVO.class);
@@ -913,10 +970,12 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             record.setFlowUniqueId(process.getUniqueId());
 
             //查询流程变量
-            Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(record.getProcessInstanceId()).getData();
-            List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), FlyFlowConstant.VariableKey.START_NODE,
-                    paramMap);
-            record.setFormValueShowList(formValueShowList);
+            if(StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+                Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(record.getProcessInstanceId()).getData();
+                List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), FlyFlowConstant.VariableKey.START_NODE,
+                        paramMap);
+                record.setFormValueShowList(formValueShowList);
+            }
 
             if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
                 if (flowSettingDto != null) {
@@ -1004,11 +1063,13 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             //流程配置
             Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
-            List<Process> processList = processService
+            List<Process> processList = new ArrayList<>();
+            if(StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+                processList = processService
 
-                    .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
-                            .eq(Process::getTenantId, TenantUtil.get()));
-
+                        .list(QueryWrapper.create().in(Process::getFlowId, flowIdSet)
+                                .eq(Process::getTenantId, TenantUtil.get()));
+            }
 
             for (ProcessInstanceCopyVo record : processCopyVoList) {
 
@@ -1021,13 +1082,15 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 record.setStartUserName(startUser.getName());
                 record.setStartUserAvatarUrl(startUser.getAvatarUrl());
 
+                if(StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
 
-                Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().get();
+                    Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().get();
 
-                List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), FlyFlowConstant.VariableKey.START_NODE, JsonUtil.parseObject(record.getFormData(), new JsonUtil.TypeReference<Map<String, Object>>() {
-                }));
+                    List<Dict> formValueShowList = getFormValueShowList(process, record.getFlowId(), FlyFlowConstant.VariableKey.START_NODE, JsonUtil.parseObject(record.getFormData(), new JsonUtil.TypeReference<Map<String, Object>>() {
+                    }));
 
-                record.setFormValueShowList(formValueShowList);
+                    record.setFormValueShowList(formValueShowList);
+                }
                 record.setFormData(null);
                 record.setStartTimeShow(cc.flyflow.common.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
                 record.setProcessInstanceResult(processInstanceRecord.getResult());

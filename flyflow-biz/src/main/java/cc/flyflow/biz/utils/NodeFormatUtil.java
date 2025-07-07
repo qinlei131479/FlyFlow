@@ -216,6 +216,7 @@ public class NodeFormatUtil {
      * @param tenantId                              租户id
      * @param processTenantId
      * @param currentTaskId
+     * @param currentNodeIdOfTask
      */
     public static List<NodeShowVo> formatProcessNodeShow(Node node,
                                                          String processInstanceId,
@@ -223,7 +224,7 @@ public class NodeFormatUtil {
                                                          List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList,
                                                          List<String> selectUserNodeIdList,
                                                          String flowId, String tenantId,
-                                                         String processTenantId, String currentTaskId) {
+                                                         String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
         List<NodeShowVo> list = new ArrayList<>();
 
         if (!NodeUtil.isNode(node)) {
@@ -295,7 +296,7 @@ public class NodeFormatUtil {
 
                 //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
                 strategy.handleNodeShow(paramMap, node.getId(), nodeFormatUserVoList, processInstanceId,
-                        node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId);
+                        node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentNodeIdOfTask);
             });
 
 
@@ -377,7 +378,7 @@ public class NodeFormatUtil {
                     if (!executed || (childrenCount > 0)) {
 
                         List<NodeShowVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap,
-                                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId);
+                                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentNodeIdOfTask);
 
                         NodeShowVo p = new NodeShowVo();
                         p.setChildren(processNodeShowDtos);
@@ -395,7 +396,7 @@ public class NodeFormatUtil {
         list.add(nodeShowVo);
 
         List<NodeShowVo> next = formatProcessNodeShow(node.getChildNode(), processInstanceId, paramMap,
-                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId);
+                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentNodeIdOfTask);
         list.addAll(next);
 
 
