@@ -123,15 +123,16 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
      * 删除字典数据项
      *
      * @param valueList 字典数据项ID，多个以英文逗号(,)分割
+     * @param typeCode
      * @return
      */
     @Override
-    public R deleteDict(List<String> valueList) {
+    public R deleteDict(List<String> valueList, String typeCode) {
         Assert.isTrue(CollUtil.isNotEmpty(valueList), "删除数据为空");
 
 
         // 删除字典数据项
-       this.remove(QueryWrapper.create().in(Dict::getValue,valueList));
+       this.remove(QueryWrapper.create().eq(Dict::getTypeCode, typeCode).in(Dict::getValue,valueList));
         return R.success();
     }
 

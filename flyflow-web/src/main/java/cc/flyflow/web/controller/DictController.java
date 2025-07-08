@@ -65,9 +65,9 @@ public class DictController {
      * @return
      */
     @SaCheckPermission({"sys:dict:delete"})
-    @DeleteMapping("/delete")
-    public R deleteDictTypes(@RequestBody List<String> valueList) {
-        return localDictService.deleteDict(valueList);
+    @DeleteMapping("/delete/{typeCode}")
+    public R deleteDictTypes(@RequestBody List<String> valueList,@PathVariable("typeCode") String typeCode) {
+        return localDictService.deleteDict(valueList, typeCode);
     }
 
     /**
