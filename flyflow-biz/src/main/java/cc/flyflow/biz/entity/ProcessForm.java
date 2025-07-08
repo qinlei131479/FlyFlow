@@ -60,12 +60,12 @@ public class ProcessForm extends BaseEntity {
     private String formType;
 
     /**
-     * 表单属性
+     * 表单内容
      */
 
     @Schema(description = "表单属性")
-    @com.mybatisflex.annotation.Column("props_col")
-    private String props;
+    @com.mybatisflex.annotation.Column("content_col")
+    private String content;
 
 
 

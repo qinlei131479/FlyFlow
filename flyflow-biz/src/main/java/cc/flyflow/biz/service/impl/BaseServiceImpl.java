@@ -47,6 +47,7 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.biz.entity.table.ProcessTableDef.PROCESS;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.TASK_TYPE;
 
 @Component
@@ -137,7 +138,7 @@ public class BaseServiceImpl implements IBaseService {
         //常用流程
         {
 
-            List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create().eq(ProcessInstanceRecord::getUserId, userId)
+            List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create().select(ProcessInstanceRecord::getFlowId).eq(ProcessInstanceRecord::getUserId, userId)
                     .orderBy(ProcessInstanceRecord::getCreateTime, false).limit(20));
 
 
@@ -145,7 +146,7 @@ public class BaseServiceImpl implements IBaseService {
                 List<String> flowIdList = list.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toList());
 
 
-                List<Process> processList = processService.list(QueryWrapper.create().in(Process::getFlowId, flowIdList)
+                List<Process> processList = processService.list(QueryWrapper.create().select(PROCESS.ALL_COLUMNS).in(Process::getFlowId, flowIdList)
                         .eq(Process::getStop, YesNoEnum.NO.getValue())
                         .eq(Process::getHidden, YesNoEnum.NO.getValue()).orderBy(Process::getSort, true).orderBy(Process::getCreateTime,
                                 false));

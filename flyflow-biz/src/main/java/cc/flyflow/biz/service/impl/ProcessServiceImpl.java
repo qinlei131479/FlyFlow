@@ -38,6 +38,8 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.biz.entity.table.ProcessTableDef.PROCESS;
+
 /**
  * <p>
  * 服务实现类
@@ -74,7 +76,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     public R<List<ProcessVO>> getListByUniqueId(String uniqueId) {
         List<Process> processList =
                 this
-                        .list(QueryWrapper.create().eq(Process::getUniqueId, uniqueId)
+                        .list(QueryWrapper.create()
+                                .select(PROCESS.ALL_COLUMNS)
+                                .eq(Process::getUniqueId, uniqueId)
                                 .eq(Process::getTenantId, TenantUtil.get())
                                 .eq(Process::getHidden, YesNoEnum.NO.getValue())
                                 .orderBy(Process::getCreateTime, false));
@@ -231,7 +235,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             //名字唯一
             String name = processVO.getName();
             List<Process> processList = this
-                    .list(QueryWrapper.create().eq(Process::getName, name)
+                    .list(QueryWrapper.create()
+                            .select(Process::getId,Process::getUniqueId)
+                            .eq(Process::getName, name)
                             .eq(Process::getTenantId, tenantId)
                             .eq(Process::getHidden, YesNoEnum.NO.getValue()));
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
@@ -282,6 +288,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         if (StrUtil.isNotBlank(paramUniqueId)) {
 
             List<ProcessForm> processFormList = processFormService.queryChain()
+                    .select(ProcessForm::getFormId,ProcessForm::getFormType)
                     .eq(ProcessForm::getUniqueId, paramUniqueId)
                     .list();
 
@@ -312,6 +319,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         NodeUtil.handleParentId(node, null);
 
 
+        //计算表单顺序
         FormUtil.calcIdIndexAndMarkFormIndex(formItemVOList, formItemVOPcList);
 
         //处理发起人节点表单权限
@@ -392,7 +400,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         if (StrUtil.isNotBlank(paramUniqueId)) {
             List<Process> processList = this
-                    .list(QueryWrapper.create().eq(Process::getUniqueId, paramUniqueId)
+                    .list(QueryWrapper.create().select(Process::getVersion).eq(Process::getUniqueId, paramUniqueId)
                             .eq(Process::getTenantId, tenantId)
                             .orderBy(Process::getVersion, false));
             if (CollUtil.isNotEmpty(processList)) {
@@ -460,15 +468,13 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //保存表单
         List<FormItemVO> formItemVOS = JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOS) {
-
-
             ProcessForm processForm = new ProcessForm();
             processForm.setUniqueId(p.getUniqueId());
             processForm.setFlowId(p.getFlowId());
             processForm.setFormName(formItemVO.getName());
             processForm.setFormId(formItemVO.getId());
             processForm.setFormType(formItemVO.getType());
-            processForm.setProps(JsonUtil.toJSONString(formItemVO.getProps()));
+            processForm.setContent(JsonUtil.toJSONString(formItemVO));
             processForm.setTenantId(p.getTenantId());
             processFormService.save(processForm);
         }
@@ -520,7 +526,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     public R<List<String>> getAllRelatedFlowId(List<String> flowIdList) {
         List<Process> list = this
 
-                .list(QueryWrapper.create().eq(Process::getTenantId, TenantUtil.get())
+                .list(QueryWrapper.create().select(Process::getFlowId,Process::getUniqueId).eq(Process::getTenantId, TenantUtil.get())
                         .in(Process::getFlowId, flowIdList));
         if (CollUtil.isEmpty(list)) {
             return R.success(new ArrayList<>());
@@ -528,7 +534,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         Set<String> uniqueIdSet = list.stream().map(Process::getUniqueId).collect(Collectors.toSet());
         List<Process> processList = this
 
-                .list(QueryWrapper.create().eq(Process::getTenantId, TenantUtil.get())
+                .list(QueryWrapper.create().select(Process::getFlowId,Process::getUniqueId).eq(Process::getTenantId, TenantUtil.get())
                         .in(Process::getUniqueId, uniqueIdSet));
         List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
         return R.success(collect);
@@ -545,7 +551,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         List<Process> processList = this
 
-                .list(QueryWrapper.create().eq(Process::getTenantId, TenantUtil.get())
+                .list(QueryWrapper.create().select(Process::getFlowId,Process::getUniqueId).eq(Process::getTenantId, TenantUtil.get())
                         .in(Process::getUniqueId, uniqueIdList));
         List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
         return R.success(collect);

@@ -110,7 +110,7 @@ public class LocalOrgServiceImpl implements ILocalOrgService {
         }
         //判断是否是流程管理员
         {
-            List<Process> processList = processService.list(QueryWrapper.create().eq(Process::getAdminId, user.getId()));
+            List<Process> processList = processService.list(QueryWrapper.create().select(Process::getFlowId,Process::getName).eq(Process::getAdminId, user.getId()));
             if (!processList.isEmpty()) {
                 return R.fail(StrUtil.format("当前用户是流程[{}]的管理员，请先修改流程管理员之后才能离职", processList.stream().map(Process::getName).collect(Collectors.joining(","))));
             }

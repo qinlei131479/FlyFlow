@@ -51,6 +51,8 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
+
 @Service
 @Slf4j
 public class RemoteServiceImpl implements IRemoteService {
@@ -405,7 +407,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId) {
         List<ProcessInstanceRecord> list = processInstanceRecordService
 
-                .list(QueryWrapper.create().eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                         .eq(ProcessInstanceRecord::getParentProcessNodeExecutionId, executionId));
         List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
         return R.success(collect);

@@ -4,7 +4,6 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceUserCopy;
 import cc.flyflow.biz.mapper.ProcessInstanceUserCopyMapper;
 import cc.flyflow.biz.service.IProcessClearService;
-import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.service.IProcessInstanceUserCopyService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.utils.UserUtil;
@@ -35,8 +34,6 @@ import static cc.flyflow.biz.entity.table.ProcessInstanceUserCopyTableDef.PROCES
 public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInstanceUserCopyMapper,
         ProcessInstanceUserCopy> implements IProcessInstanceUserCopyService, IProcessClearService {
 
-    @Resource
-    private IProcessInstanceRecordService processInstanceRecordService;
     @Resource
     private IProcessService processService;
     /**

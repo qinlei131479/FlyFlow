@@ -47,6 +47,7 @@ import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
 import static cc.flyflow.biz.entity.table.DeptUserTableDef.DEPT_USER;
+import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
 import static cc.flyflow.biz.entity.table.UserLabelTableDef.USER_LABEL;
 import static cc.flyflow.biz.entity.table.UserPostTableDef.USER_POST;
 import static cc.flyflow.biz.entity.table.UserRoleTableDef.USER_ROLE;
@@ -685,7 +686,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         List<ProcessInstanceRecord> processInstanceRecordList = TenantManager.withoutTenantCondition(() -> {
             return processInstanceRecordService
 
-                    .list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet))
+                    .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet))
                     ;
         });
 
@@ -796,7 +797,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         //流程实例记录
         List<ProcessInstanceRecord> processInstanceRecordList = TenantManager.withoutTenantCondition(() -> {
-            return processInstanceRecordService.list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId,
+            return processInstanceRecordService.list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).in(ProcessInstanceRecord::getProcessInstanceId,
                     processInstanceIdSet));
         });
         Set<String> processInstanceTenantIdSet = processInstanceRecordList.stream().map(BaseEntity::getTenantId).collect(Collectors.toSet());
@@ -907,7 +908,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
 
         com.mybatisflex.core.paginate.Page<ProcessInstanceRecord> pageFlex = processInstanceRecordService.page(new com.mybatisflex.core.paginate.Page<>(pageDto.getPageNum(),
-                pageDto.getPageSize()), QueryWrapper.create().eq(ProcessInstanceRecord::getUserId, userId)
+                pageDto.getPageSize()), QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getUserId, userId)
                 .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .eq(ProcessInstanceRecord::getResult, pageDto.getResult(), pageDto.getResult() != null)
                 .eq(ProcessInstanceRecord::getStatus, pageDto.getStatus(), pageDto.getStatus() != null)
@@ -1058,7 +1059,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             //流程实例记录
             List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService
 
-                    .list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet)
+                    .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet)
                             .eq(ProcessInstanceRecord::getTenantId, TenantUtil.get()));
 
             //流程配置

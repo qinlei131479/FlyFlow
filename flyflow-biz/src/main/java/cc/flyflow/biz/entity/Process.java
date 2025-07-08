@@ -64,7 +64,7 @@ public class Process  extends BaseEntity {
 
     @Schema(description = "设置项", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(groups = {ValidGroup.Crud.Create.class},message = "设置不能为空_col")
-    @com.mybatisflex.annotation.Column(value = "settings_col",typeHandler = ProcessSettingFieldTypeHandler.class)
+    @com.mybatisflex.annotation.Column(value = "settings_col",typeHandler = ProcessSettingFieldTypeHandler.class,isLarge = true)
     private FlowSettingDto settings;
 
     /**
@@ -82,13 +82,13 @@ public class Process  extends BaseEntity {
 
     @Schema(description = "表单设置内容", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "请设置表单_col")
-    @com.mybatisflex.annotation.Column("form_items_col")
+    @com.mybatisflex.annotation.Column(value = "form_items_col",isLarge = true)
     private String formItems;
     /**
      * pc表单内容
      */
     @Schema(description = "pc表单内容")
-    @com.mybatisflex.annotation.Column("form_items_pc_col")
+    @com.mybatisflex.annotation.Column(value = "form_items_pc_col",isLarge = true)
     private String formItemsPc;
 
     /**
@@ -97,7 +97,7 @@ public class Process  extends BaseEntity {
 
     @Schema(description = "流程设置内容", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "请设置流程_col")
-    @com.mybatisflex.annotation.Column("process_col")
+    @com.mybatisflex.annotation.Column(value = "process_col",isLarge = true)
     private String process;
 
     /**

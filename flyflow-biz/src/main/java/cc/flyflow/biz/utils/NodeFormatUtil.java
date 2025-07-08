@@ -35,6 +35,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
+
 /**
  * 节点格式化显示工具
  * @author zhj
@@ -313,7 +315,7 @@ public class NodeFormatUtil {
                 IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
                 //查询当前节点的子流程
                 List<ProcessInstanceRecord> subProcessList = processInstanceRecordService
-                        .list(QueryWrapper.create().eq(ProcessInstanceRecord::getParentProcessNodeExecutionId,
+                        .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getParentProcessNodeExecutionId,
                                 node.getExecutionId()));
 
                 for (ProcessInstanceRecord processInstanceRecord : subProcessList) {

@@ -1,7 +1,6 @@
 package cc.flyflow.biz.middle;
 
 import cc.flyflow.biz.middle.dto.ReportMqDto;
-import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import jakarta.annotation.PostConstruct;
 import lombok.SneakyThrows;
@@ -22,8 +21,6 @@ import java.util.concurrent.LinkedBlockingQueue;
 @Slf4j
 public class ReportAsyncHandler {
 
-    @Resource
-    private IProcessInstanceRecordService processInstanceRecordService;
 
 
     @Resource

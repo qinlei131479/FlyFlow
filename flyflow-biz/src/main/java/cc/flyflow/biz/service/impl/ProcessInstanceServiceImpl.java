@@ -59,6 +59,7 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
 import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.START_PROCESS_LIMIT_KEY;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
@@ -322,7 +323,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
         //流程实例记录
-        List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.list(QueryWrapper.create().in(ProcessInstanceRecord::getProcessInstanceId,
+        List<ProcessInstanceRecord> processInstanceRecordList = processInstanceRecordService.list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).in(ProcessInstanceRecord::getProcessInstanceId,
                 records));
 
         //发起人
@@ -533,7 +534,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<String> startTime = pageDto.getStartTime();
         List<String> finishTime = pageDto.getFinishTime();
         com.mybatisflex.core.paginate.Page<ProcessInstanceRecord> pageFlex = processInstanceRecordService.page(new com.mybatisflex.core.paginate.Page<>(pageDto.getPageNum(),
-                pageDto.getPageSize()), QueryWrapper.create().eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                pageDto.getPageSize()), QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                 .in(ProcessInstanceRecord::getFlowId,
                         allFlowIdList, CollUtil.isNotEmpty(allFlowIdList))
                 .eq(ProcessInstanceRecord::getStatus, pageDto.getStatus(), pageDto.getStatus() != null)
@@ -1159,7 +1160,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     }
 
     private List<String> getAllStopProcessInstanceIdList(String processInstanceId) {
-        List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create().eq(ProcessInstanceRecord::getParentProcessInstanceId, processInstanceId));
+        List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getParentProcessInstanceId, processInstanceId));
 
         List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
 

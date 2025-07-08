@@ -105,7 +105,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "表单数据")
-    @com.mybatisflex.annotation.Column("form_data_col")
+    @com.mybatisflex.annotation.Column(value = "form_data_col",isLarge = true)
     private String formData;
 
     /**
@@ -152,7 +152,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "流程节点内容")
-    @com.mybatisflex.annotation.Column("process_col")
+    @com.mybatisflex.annotation.Column(value = "process_col",isLarge = true)
     private String process;
     /**
      * 结果
