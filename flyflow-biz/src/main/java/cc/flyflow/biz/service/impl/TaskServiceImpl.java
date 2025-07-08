@@ -546,7 +546,7 @@ public class TaskServiceImpl implements ITaskService {
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
         //判断流程是否进行中
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getOne(QueryWrapper.create().select(ProcessInstanceRecord::getId).eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceRecord::getStatus, ProcessInstanceRecordStatusEnum.JXZ.getValue()));
         if (processInstanceRecord == null) {
             return R.fail("流程已结束，不能撤回了");

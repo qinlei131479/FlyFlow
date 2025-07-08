@@ -178,6 +178,10 @@ public class TaskDto {
     @Schema(description = "正在处理的人员显示")
     private String taskAssignShow;
     /**
+     * 当前节点是否有正在处理的任务人员 主要是针对抢单处理
+     */
+    private Boolean containTaskAssigneeOfCurrentNode;
+    /**
      * 发起时间显示
      */
 

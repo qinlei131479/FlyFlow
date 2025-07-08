@@ -24,6 +24,7 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
+import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_INSTANCE_CODE;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY;
 
@@ -51,13 +52,15 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
      */
     @Override
     public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId) {
-        return this.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId));
+        return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId));
     }
 
     @Override
     public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId, String tenantId) {
         return TenantManager.withoutTenantCondition(() -> {
-            return this.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId).eq(ProcessInstanceRecord::getTenantId,tenantId, StrUtil.isNotBlank(tenantId)));
+            return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS)
+                    .eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId)
+                    .eq(ProcessInstanceRecord::getTenantId,tenantId, StrUtil.isNotBlank(tenantId)));
 
         });
     }

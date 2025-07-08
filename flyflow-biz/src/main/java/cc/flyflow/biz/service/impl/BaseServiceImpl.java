@@ -146,7 +146,7 @@ public class BaseServiceImpl implements IBaseService {
                 List<String> flowIdList = list.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toList());
 
 
-                List<Process> processList = processService.list(QueryWrapper.create().select(PROCESS.ALL_COLUMNS).in(Process::getFlowId, flowIdList)
+                List<Process> processList = processService.list(QueryWrapper.create().select(PROCESS.DEFAULT_COLUMNS).in(Process::getFlowId, flowIdList)
                         .eq(Process::getStop, YesNoEnum.NO.getValue())
                         .eq(Process::getHidden, YesNoEnum.NO.getValue()).orderBy(Process::getSort, true).orderBy(Process::getCreateTime,
                                 false));

@@ -77,7 +77,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         List<Process> processList =
                 this
                         .list(QueryWrapper.create()
-                                .select(PROCESS.ALL_COLUMNS)
+                                .select(PROCESS.DEFAULT_COLUMNS)
                                 .eq(Process::getUniqueId, uniqueId)
                                 .eq(Process::getTenantId, TenantUtil.get())
                                 .eq(Process::getHidden, YesNoEnum.NO.getValue())
@@ -171,13 +171,13 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Override
     public Process getByFlowId(String flowId) {
-        return this.getOne(QueryWrapper.create().eq(Process::getFlowId, flowId));
+        return this.getOne(QueryWrapper.create().select(PROCESS.ALL_COLUMNS).eq(Process::getFlowId, flowId));
     }
 
     @Override
     public Process getByFlowId(String flowId, String tenantId) {
        return  TenantManager.withoutTenantCondition(() -> {
-            return this.getOne(QueryWrapper.create().eq(Process::getFlowId, flowId).eq(Process::getTenantId,tenantId,StrUtil.isNotBlank(tenantId)));
+            return this.getOne(QueryWrapper.create().select(PROCESS.ALL_COLUMNS).eq(Process::getFlowId, flowId).eq(Process::getTenantId,tenantId,StrUtil.isNotBlank(tenantId)));
 
         });
     }
@@ -195,7 +195,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Override
     public Process getByUniqueId(String uniqueId) {
-        return this.getOne(QueryWrapper.create().eq(Process::getUniqueId, uniqueId)
+        return this.getOne(QueryWrapper.create().select(PROCESS.ALL_COLUMNS).eq(Process::getUniqueId, uniqueId)
                 .eq(Process::getHidden, YesNoEnum.NO.getValue())
                 .eq(Process::getStop, YesNoEnum.NO.getValue()));
     }
@@ -467,6 +467,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         //保存表单
         List<FormItemVO> formItemVOS = JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class);
+        int index=0;
         for (FormItemVO formItemVO : formItemVOS) {
             ProcessForm processForm = new ProcessForm();
             processForm.setUniqueId(p.getUniqueId());
@@ -474,8 +475,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             processForm.setFormName(formItemVO.getName());
             processForm.setFormId(formItemVO.getId());
             processForm.setFormType(formItemVO.getType());
-            processForm.setContent(JsonUtil.toJSONString(formItemVO));
+            processForm.setContent(formItemVO);
             processForm.setTenantId(p.getTenantId());
+            processForm.setRequired(formItemVO.getRequired());
+            processForm.setSortIndex(++index);
             processFormService.save(processForm);
         }
 

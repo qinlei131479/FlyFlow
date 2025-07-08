@@ -867,10 +867,7 @@ public class FormServiceImpl implements IFormService {
 
         String process = oaForms.getProcess();
         String formItemString = oaForms.getFormItemsPc();
-//        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-//        if (mobile) {
-//            formItemString = oaForms.getFormItems();
-//        }
+
         Node startNode = JsonUtil.parseObject(process, Node.class);
 
 

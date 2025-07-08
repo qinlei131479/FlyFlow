@@ -407,7 +407,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId) {
         List<ProcessInstanceRecord> list = processInstanceRecordService
 
-                .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
+                .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                         .eq(ProcessInstanceRecord::getParentProcessNodeExecutionId, executionId));
         List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
         return R.success(collect);

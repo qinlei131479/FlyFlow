@@ -444,33 +444,6 @@ public class FlowServiceImpl implements IFlowService {
 
         long count = historicProcessInstanceQuery
                 .count();
-//
-//        CustomSqlExecution<CustomMapper, List<String>> listExecution =
-//                new AbstractCustomSqlExecution<CustomMapper, List<String>>(CustomMapper.class) {
-//                    @Override
-//                    public List<String> execute(CustomMapper customMapper) {
-//
-//                        return customMapper.queryCompletedProcessInstanceIdList((pageNum - 1) * pageSize, pageSize, assign,
-//                                tenantId, flowIdList, processQueryParamDto.getStatusList());
-//
-//
-//                    }
-//                };
-//
-//        CustomSqlExecution<CustomMapper, Long> countExecution =
-//                new AbstractCustomSqlExecution<CustomMapper, Long>(CustomMapper.class) {
-//                    @Override
-//                    public Long execute(CustomMapper customMapper) {
-//
-//                        return customMapper.queryCompletedProcessInstanceIdCount(assign,
-//                                tenantId, flowIdList, processQueryParamDto.getStatusList());
-//
-//                    }
-//                };
-
-        //获取流程实例id集合
-//        List<String> processInstanceIdList = managementService.executeCustomSql(listExecution);
-//        Long count = managementService.executeCustomSql(countExecution);
 
         List<String> processInstanceIdList = historicProcessInstanceList.stream().map(HistoricProcessInstance::getId).collect(Collectors.toList());
         cc.flyflow.common.dto.third.PageResultDto<String> pageResultDto = new cc.flyflow.common.dto.third.PageResultDto<>();

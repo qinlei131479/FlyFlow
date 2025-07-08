@@ -30,6 +30,8 @@ import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
 
+import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
+
 /**
  * @author zhj
  * @version 1.0
@@ -110,7 +112,8 @@ public class MessageAsyncHandler {
                 TenantUtil.put(tenantId);
                 ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> {
                     return
-                            processInstanceRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
+                            processInstanceRecordService.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS)
+                                    .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
                                     .eq(ProcessInstanceRecord::getTenantId, processTenantId));
                 });
 

@@ -1,7 +1,10 @@
 package cc.flyflow.biz.entity;
 
+import cc.flyflow.biz.config.BoolFieldTypeHandler;
 import cc.flyflow.biz.config.InsertEntityListener;
+import cc.flyflow.biz.config.ProcessFormContentFieldTypeHandler;
 import cc.flyflow.biz.config.UpdateEntityListener;
+import cc.flyflow.common.dto.flow.FormItemVO;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -64,9 +67,19 @@ public class ProcessForm extends BaseEntity {
      */
 
     @Schema(description = "表单属性")
-    @com.mybatisflex.annotation.Column("content_col")
-    private String content;
+    @com.mybatisflex.annotation.Column(value = "content_col",isLarge = true,typeHandler = ProcessFormContentFieldTypeHandler.class)
+    private FormItemVO content;
 
-
+    /**
+     * 是否必填
+     */
+    @Schema(description = "是否必填")
+    @com.mybatisflex.annotation.Column(value = "required_col",typeHandler = BoolFieldTypeHandler.class)
+    private Boolean required;
+    /**
+     * 排序
+     */
+    @com.mybatisflex.annotation.Column("sort_index")
+    private Integer sortIndex;
 
 }

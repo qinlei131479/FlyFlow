@@ -315,7 +315,7 @@ public class NodeFormatUtil {
                 IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
                 //查询当前节点的子流程
                 List<ProcessInstanceRecord> subProcessList = processInstanceRecordService
-                        .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getParentProcessNodeExecutionId,
+                        .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getParentProcessNodeExecutionId,
                                 node.getExecutionId()));
 
                 for (ProcessInstanceRecord processInstanceRecord : subProcessList) {
