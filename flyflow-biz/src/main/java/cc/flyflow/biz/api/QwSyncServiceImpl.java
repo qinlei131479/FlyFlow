@@ -4,7 +4,6 @@ package cc.flyflow.biz.api;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.utils.PinYinUtil;
-import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
@@ -29,7 +28,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -122,25 +124,30 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     public void syncUser() {
 
-        String currentUserId = UserUtil.getCurrentUserIdWithoutTokenCheck();
 
-        //同步用户信息
-        localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));
 
-        localDeptUserService.remove(QueryWrapper.create());
+        //同步下来的用户id
+        Set<String> userIdSet = new HashSet<>();
 
         String cursor = null;
         while (true) {
-
             PageResultSyncDto<UserDto> pageResultSyncDto = userApi.queryUserList(cursor);
             cursor = pageResultSyncDto.getCursor();
             List<UserDto> records = pageResultSyncDto.getRecords();
             if (CollUtil.isEmpty(records)) {
                 break;
             }
+            Set<String> collect = records.stream().map(UserDto::getId).collect(Collectors.toSet());
+            userIdSet.addAll(collect);
+            List<User> dbUserList = localUserService.queryChain().select(User::getId).in(User::getId, collect).list();
+            Set<String> idDbSet = dbUserList.stream().map(BaseEntity::getId).collect(Collectors.toSet());
 
             for (UserDto userDto : records) {
                 String id = userDto.getId();
+                if(idDbSet.contains(id)){
+                    //数据库存在了
+                    continue;
+                }
                 List<String> deptIdList = userDto.getDeptIdList();
 
                 for (String s : deptIdList) {
@@ -148,11 +155,6 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                     entity.setUserId(id);
                     entity.setDeptId(s);
                     localDeptUserService.save(entity);
-                }
-
-                User one = localUserService.getOne(QueryWrapper.create().eq(User::getId, id));
-                if (one != null) {
-                    continue;
                 }
                 UserDetailDto userDetailDto = userApi.queryDetail(id);
                 saveUserToDb(userDetailDto.getStatus(), userDetailDto.getName(), id,
@@ -166,6 +168,15 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             }
 
         }
+
+        //将企微里不存在的数据 本地存在的修改状态失效
+        if(CollUtil.isNotEmpty(userIdSet)) {
+            localUserService.updateChain()
+                    .set(User::getStatus, StatusEnum.DISABLE.getValue())
+                    .notIn(User::getId, userIdSet)
+                    .update();
+        }
+
     }
 
     /**
@@ -178,31 +189,6 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         syncDept();
         syncUser();
-        //同步角色信息
-
-//        localRoleService.lambdaUpdate().remove();
-//        localUserRoleService.lambdaUpdate().remove();
-//        List<RoleDto> roleDtos = roleApi.queryAllRole();
-//        for (RoleDto roleDto : roleDtos) {
-//            Role r = new Role();
-//            r.setKey(roleDto.getId());
-//            r.setStatus(StatusEnum.ENABLE.getValue());
-//            r.setName(roleDto.getName());
-//            localRoleService.save(r);
-//
-//            //角色下的用户
-//
-//            List<String> userIdList = roleApi.queryUserIdListByRoleId(roleDto.getId());
-//
-//            for (String s : userIdList) {
-//                //保存超管角色的用户
-//                UserRole entity = new UserRole();
-//                entity.setRoleId(r.getKey());
-//                entity.setUserId(s);
-//                localUserRoleService.save(entity);
-//            }
-//
-//        }
 
         return R.success();
     }

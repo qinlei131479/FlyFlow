@@ -69,9 +69,13 @@ public class DdApi implements ApiStrategy, InitializingBean {
             return ddSyncService.syncUser(phone);
 
         }
+
+
         List<DeptDto> deptDtos = loadAllDept(null, null);
         List<String> deptIdList = deptDtos.stream().map(DeptDto::getId).collect(Collectors.toList());
         ddSyncService.syncUser(deptIdList);
+
+
         return R.success();
     }
 

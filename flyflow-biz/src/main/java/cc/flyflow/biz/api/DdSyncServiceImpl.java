@@ -4,7 +4,6 @@ package cc.flyflow.biz.api;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.utils.PinYinUtil;
-import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
@@ -33,7 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -161,30 +162,34 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     }
 
     public void syncUser(List<String> allDeptIdList) {
-
-        String currentUserId = UserUtil.getCurrentUserIdWithoutTokenCheck();
-
-        //删除用户 但是若当前用户登录了 不要删除 否则就会退出
-        localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));
-        localDeptUserService.remove(QueryWrapper.create());
+        //同步下来的用户id
+        Set<String> userIdSet = new HashSet<>();
 
 
         for (String s1 : allDeptIdList) {
             List<UserDto> userDtoList = userApi.queryUserListByDept(s1);
 
+            if(CollUtil.isEmpty(userDtoList)){
+                continue;
+            }
+
+            Set<String> collect = userDtoList.stream().map(UserDto::getId).collect(Collectors.toSet());
+            userIdSet.addAll(collect);
+            List<User> dbUserList = localUserService.queryChain().select(User::getId).in(User::getId, collect).list();
+            Set<String> idDbSet = dbUserList.stream().map(BaseEntity::getId).collect(Collectors.toSet());
+
             for (UserDto userDto : userDtoList) {
                 String id = userDto.getId();
-
+                if(idDbSet.contains(id)){
+                    //数据库存在了
+                    continue;
+                }
                 DeptUser entity = new DeptUser();
                 entity.setUserId(id);
                 entity.setDeptId(s1);
                 localDeptUserService.save(entity);
 
 
-                User one = localUserService.getOne(QueryWrapper.create().eq(User::getId, id));
-                if (one != null) {
-                    continue;
-                }
                 UserDetailDto userDetailDto = userApi.queryDetail(id);
                 saveUserToDb(userDetailDto.getStatus(), userDetailDto.getName(), id,
                         userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
@@ -200,6 +205,14 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 //                }
 
             }
+        }
+
+        //将企微里不存在的数据 本地存在的修改状态失效
+        if(CollUtil.isNotEmpty(userIdSet)) {
+            localUserService.updateChain()
+                    .set(User::getStatus, StatusEnum.DISABLE.getValue())
+                    .notIn(User::getId, userIdSet)
+                    .update();
         }
     }
 

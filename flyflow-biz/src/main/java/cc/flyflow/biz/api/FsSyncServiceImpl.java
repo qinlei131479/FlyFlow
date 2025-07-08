@@ -30,7 +30,9 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -55,22 +57,55 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 //        }
         return temp;
     }
+    public Set<String> syncUser(String phone) {
 
-    /**
-     * 同步所有的数据
-     *
-     * @return
-     */
-    public R syncAllData() {
-        //同步部门信息
-        String currentUserId = UserUtil.getCurrentUserIdWithoutTokenCheck();
+        return new HashSet<>();
+    }
 
+    public Set<String> syncUser(List<String> deptIdList){
+
+        //同步下来的用户id
+        Set<String> userIdSet = new HashSet<>();
+
+
+        for (String s1 : deptIdList) {
+            List<UserDto> userDtoList = userApi.queryUserListByDept(s1);
+            if(CollUtil.isEmpty(userDtoList)){
+                continue;
+            }
+            Set<String> collect = userDtoList.stream().map(UserDto::getId).collect(Collectors.toSet());
+            userIdSet.addAll(collect);
+            List<User> dbUserList = localUserService.queryChain().select(User::getId).in(User::getId, collect).list();
+            Set<String> idDbSet = dbUserList.stream().map(BaseEntity::getId).collect(Collectors.toSet());
+            for (UserDto userDto : userDtoList) {
+                String id = userDto.getId();
+                if(idDbSet.contains(id)){
+                    continue;
+                }
+
+
+                DeptUser entity = new DeptUser();
+                entity.setUserId(id);
+                entity.setDeptId(s1);
+                localDeptUserService.save(entity);
+
+
+
+                UserDetailDto userDetailDto = userApi.queryDetail(id);
+                saveUserToDb(userDetailDto.getStatus(), userDetailDto.getName(), id,
+                        userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
+                );
+
+            }
+        }
+
+        return userIdSet;
+
+    }
+
+    public List<String> syncDept(){
         localDeptService.remove(QueryWrapper.create());
         deptLeaderService.remove(QueryWrapper.create());
-        localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));
-
-        localDeptUserService.remove(QueryWrapper.create());
-
 
         //递归查询所有的部门
         List<DeptDto> deptDtoList = listDept(null);
@@ -111,58 +146,29 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         }
 
 
-        List<String> allDeptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
-        for (String s1 : allDeptIdList) {
-            List<UserDto> userDtoList = userApi.queryUserListByDept(s1);
+        return  deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+    }
+    /**
+     * 同步所有的数据
+     *
+     * @return
+     */
+    public R syncAllData() {
 
-            for (UserDto userDto : userDtoList) {
-                String id = userDto.getId();
-
-
-                DeptUser entity = new DeptUser();
-                entity.setUserId(id);
-                entity.setDeptId(s1);
-                localDeptUserService.save(entity);
-
-
-                User one = localUserService.getOne(QueryWrapper.create().eq(User::getId, id));
-                if (one != null) {
-                    continue;
-                }
-                UserDetailDto userDetailDto = userApi.queryDetail(id);
-                saveUserToDb(userDetailDto.getStatus(), userDetailDto.getName(), id,
-                        userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
-                );
-
-            }
-        }
+        //同步部门信息
+        String currentUserId = UserUtil.getCurrentUserIdWithoutTokenCheck();
 
 
-        //同步角色信息
+        localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));
 
-//        localRoleService.lambdaUpdate().remove();
-//        localUserRoleService.lambdaUpdate().remove();
-//        List<RoleDto> roleDtos = roleApi.queryAllRole();
-//        for (RoleDto roleDto : roleDtos) {
-//            Role r = new Role();
-//            r.setKey(roleDto.getId());
-//            r.setStatus(StatusEnum.ENABLE.getValue());
-//            r.setName(roleDto.getName());
-//            localRoleService.save(r);
-//
-//            //角色下的用户
-//
-//            List<String> userIdList = roleApi.queryUserIdListByRoleId(roleDto.getId());
-//
-//            for (String s : userIdList) {
-//                //保存超管角色的用户
-//                UserRole entity = new UserRole();
-//                entity.setRoleId(r.getKey());
-//                entity.setUserId(s);
-//                localUserRoleService.save(entity);
-//            }
-//
-//        }
+        localDeptUserService.remove(QueryWrapper.create());
+
+        List<String> list = syncDept();
+
+        syncUser(list);
+
+
+
 
         return R.success();
     }
