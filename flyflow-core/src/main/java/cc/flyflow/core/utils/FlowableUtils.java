@@ -322,6 +322,7 @@ public class FlowableUtils {
 
 
 
+        //查询根节点 找到指定节点的上级节点
         Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId, FlyFlowConstant.VariableKey.START_NODE, tenantId);
         List<Node> parentNodeUntilRoot =new ArrayList<>();
         NodeUtil.getParentNodeUntilRoot(rootNode, nodeId,parentNodeUntilRoot,false);
@@ -338,6 +339,7 @@ public class FlowableUtils {
                 }
             }
         }
+        //排序 找到最新的数据
         CollUtil.sort(f, (o1, o2) -> o2.getScore().compareTo(o1.getScore()));
         String flowUniqueId = f.get(0).getFlowUniqueId();
         return flowUniqueId;
