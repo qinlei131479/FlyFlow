@@ -19,7 +19,9 @@ public interface IProcessInstanceRecordService extends IService<ProcessInstanceR
      * @return 流程实例
      */
     ProcessInstanceRecord getByProcessInstanceId(String processInstanceId);
+    ProcessInstanceRecord getByProcessInstanceIdWithoutLargeData(String processInstanceId);
     ProcessInstanceRecord getByProcessInstanceId(String processInstanceId,String tenantId);
+    ProcessInstanceRecord getByProcessInstanceIdWithoutLargeData(String processInstanceId,String tenantId);
 
     /**
      * 激活流程实例

@@ -87,7 +87,7 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
         if (StrUtil.isBlank(processInstanceId)) {
             return R.fail("流程实例id不能为空");
         }
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId, null);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, null);
 
         if (StrUtil.isBlank(flowId)) {
             flowId = processInstanceRecord.getFlowId();

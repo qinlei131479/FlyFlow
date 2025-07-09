@@ -54,7 +54,7 @@ public class SelfStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
         //发起人自己
         if (StrUtil.isNotBlank(processInstanceId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId, processTenantId);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, processTenantId);
 
             NodeUser nodeUser =
                     NodeUser.builder().id(processInstanceRecord.getUserId()).tenantId(processTenantId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();

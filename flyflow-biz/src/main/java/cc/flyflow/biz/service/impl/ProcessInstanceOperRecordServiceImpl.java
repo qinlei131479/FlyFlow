@@ -116,7 +116,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
         ProcessInstanceRecord processInstanceRecord =
-                processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+                processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
 
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);

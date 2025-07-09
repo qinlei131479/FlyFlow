@@ -403,7 +403,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         String flowId = processInstanceParamDto.getFlowId();
         Process process = processService.getByFlowIdContainDeleted(flowId);
 
-        ProcessInstanceRecord processInstanceRecord =  processInstanceRecordService.getByProcessInstanceId(processInstanceParamDto.getProcessInstanceId(),processInstanceParamDto.getTenantId());
+        ProcessInstanceRecord processInstanceRecord =  processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceParamDto.getProcessInstanceId(),processInstanceParamDto.getTenantId());
 
 
         //处理报表数据
@@ -457,7 +457,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     public R variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
 
 
-        ProcessInstanceRecord processInstanceRecord =  processInstanceRecordService.getByProcessInstanceId(processInstanceVariableDto.getProcessInstanceId(),processInstanceVariableDto.getTenantId());
+        ProcessInstanceRecord processInstanceRecord =  processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceVariableDto.getProcessInstanceId(),processInstanceVariableDto.getTenantId());
 
         if (processInstanceRecord == null) {
             return R.success();
@@ -675,7 +675,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R showImg(String procInsId) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(procInsId,null);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(procInsId,null);
         if (processInstanceRecord == null) {
             return R.fail("流程不存在");
         }
@@ -774,7 +774,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
 
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId( processInstanceId);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData( processInstanceId);
 
 
         //审批记录
@@ -1125,7 +1125,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             //查询流程信息
 
 
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId( processInstanceId);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData( processInstanceId);
 
             if (processInstanceRecord.getStatus() != ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
                 return R.fail("流程已结束，不允许撤销");
@@ -1195,7 +1195,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString, null);
 
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(taskParamDto.getProcessInstanceId());
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(taskParamDto.getProcessInstanceId());
 
 
         for (TaskDto taskDto : taskDtoList) {
@@ -1270,7 +1270,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R<List<FormItemVO>> queryFormValue(String processInstanceId) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId( processInstanceId);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData( processInstanceId);
 
 
         String flowId = processInstanceRecord.getFlowId();

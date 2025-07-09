@@ -138,7 +138,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
                 ProcessInstanceRecord processInstanceRecord =  TenantManager.withoutTenantCondition(() -> {
                     return
 
-                             processInstanceRecordService.getByProcessInstanceId(processInstanceId,message1.getProcessTenantId());
+                             processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId,message1.getProcessTenantId());
 
                 });
 

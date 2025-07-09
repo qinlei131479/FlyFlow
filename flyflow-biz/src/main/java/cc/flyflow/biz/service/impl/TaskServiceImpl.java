@@ -290,7 +290,7 @@ public class TaskServiceImpl implements ITaskService {
         }
         //成功了 处理节点
         String processInstanceId = taskParamDto.getProcessInstanceId();
-        ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId, null);
+        ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, null);
 
         processInstanceOperRecordService.saveRecord(UserUtil.getCurrentUserId(), taskParamDto,
                 OperTypeEnum.FRONT_JOIN.getValue(), "委派任务", byProcessInstanceId.getTenantId());

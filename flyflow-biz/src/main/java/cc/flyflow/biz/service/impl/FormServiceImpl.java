@@ -292,7 +292,7 @@ public class FormServiceImpl implements IFormService {
                 final String processInstanceIdFinal =processInstanceId;
 
                 ProcessInstanceRecord processInstanceRecord =     TenantManager.withoutTenantCondition(() -> {
-                   return  processInstanceRecordService.getByProcessInstanceId(processInstanceIdFinal);
+                   return  processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceIdFinal);
 
                 });
                 flowId = processInstanceRecord.getFlowId();
@@ -370,7 +370,7 @@ public class FormServiceImpl implements IFormService {
                 set.put("startUserDeptList", deptList);
                 set.put("selectStartDept", true);
             } else {
-                ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+                ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
                 String mainDeptId = processInstanceRecord.getMainDeptId();
                 //找出来不同于流程的主部门id
                 List<DeptDto> neDeptList =
@@ -385,7 +385,7 @@ public class FormServiceImpl implements IFormService {
             }
 
         } else if (StrUtil.isNotBlank(processInstanceId) && StrUtil.isNotBlank(taskId) && taskResultDto.getCurrentTask()) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId,StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
             String mainDeptId = processInstanceRecord.getMainDeptId();
             if (StrUtil.isBlank(mainDeptId)) {
                 set.put("selectStartDept", true);
@@ -444,7 +444,7 @@ public class FormServiceImpl implements IFormService {
         String nodeId = queryFormListParamVo.getNodeId();
 
         if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
             flowId = processInstanceRecord.getFlowId();
         }
 
@@ -688,7 +688,7 @@ public class FormServiceImpl implements IFormService {
     private List<FormItemVO> getStartedProcessInstanceFormList(String processInstanceId) {
 
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
 
 
         String flowId = processInstanceRecord.getFlowId();

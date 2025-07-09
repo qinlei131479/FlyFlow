@@ -252,7 +252,7 @@ public class BaseServiceImpl implements IBaseService {
 
         }
         if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,processTenantId);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId,processTenantId);
             flowId = processInstanceRecord.getFlowId();
 
             processInstanceId=processInstanceRecord.getProcessInstanceId();
@@ -521,7 +521,7 @@ public class BaseServiceImpl implements IBaseService {
         }
 
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId,null);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId,null);
         if (processInstanceRecord == null) {
             return R.fail("流程实例不存在");
         }
@@ -655,15 +655,13 @@ public class BaseServiceImpl implements IBaseService {
             processInstanceId=processInstanceCopy.getProcessInstanceId();
         }
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
         if (processInstanceRecord == null) {
             return R.fail("流程不存在");
         }
 
         String starterUserId = processInstanceRecord.getUserId();
         UserDto starterUser = ApiStrategyFactory.getStrategy().getUser(starterUserId, null);
-        // List<String> deptIdList = starterUser.getDeptIdList();
-
 
         //处理部门
         List<DeptDto> deptList =
@@ -809,7 +807,7 @@ public class BaseServiceImpl implements IBaseService {
 
         List<ProcessInstanceAssignUserRecord> records = pageFlex.getRecords();
 
-        ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
         String nodeId = taskParamDto.getNodeId();
         VoteNode voteNode = (VoteNode) paramDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
 
@@ -902,7 +900,7 @@ public class BaseServiceImpl implements IBaseService {
                         .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId));
 
 
-        ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
         String nodeId = taskParamDto.getNodeId();
         VoteNode voteNode = (VoteNode) paramDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
 

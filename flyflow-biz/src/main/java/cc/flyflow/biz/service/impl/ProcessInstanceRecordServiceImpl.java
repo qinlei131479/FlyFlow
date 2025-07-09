@@ -56,9 +56,25 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
     }
 
     @Override
+    public ProcessInstanceRecord getByProcessInstanceIdWithoutLargeData(String processInstanceId) {
+        return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId));
+
+    }
+
+    @Override
     public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId, String tenantId) {
         return TenantManager.withoutTenantCondition(() -> {
             return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS)
+                    .eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId)
+                    .eq(ProcessInstanceRecord::getTenantId,tenantId, StrUtil.isNotBlank(tenantId)));
+
+        });
+    }
+
+    @Override
+    public ProcessInstanceRecord getByProcessInstanceIdWithoutLargeData(String processInstanceId, String tenantId) {
+        return TenantManager.withoutTenantCondition(() -> {
+            return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS)
                     .eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId)
                     .eq(ProcessInstanceRecord::getTenantId,tenantId, StrUtil.isNotBlank(tenantId)));
 

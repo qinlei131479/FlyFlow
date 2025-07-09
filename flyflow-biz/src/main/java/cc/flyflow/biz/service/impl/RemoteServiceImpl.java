@@ -263,7 +263,7 @@ public class RemoteServiceImpl implements IRemoteService {
     public R<Map<String, String>> saveCC(ProcessInstanceCopyDto copyDto) {
         String processInstanceId = copyDto.getProcessInstanceId();
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId(processInstanceId);
+        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
 
         //批量保存抄送
         List<ProcessInstanceCopy> processInstanceCopyList = new ArrayList<>();
