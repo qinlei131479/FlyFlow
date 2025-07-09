@@ -276,27 +276,6 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Resource
     private DeptApi deptApi;
 
-    /**
-     * 循环查询子级
-     *
-     * @param deptId
-     * @return
-     */
-    private List<DeptDto> list(String deptId, String tenantId) {
-        List<DeptDto> temp = new ArrayList<>();
-
-//        List<DeptDto> deptDtoList = deptRequestService.queryDeptList(deptId, tenantId);
-        List<DeptDto> deptDtoList = deptApi.queryDeptList(deptId);
-        for (DeptDto deptDto : deptDtoList) {
-            deptDto.setStatus(StatusEnum.ENABLE.getValue());
-        }
-        temp.addAll(deptDtoList);
-        for (DeptDto deptDto : deptDtoList) {
-            List<DeptDto> list = list((deptDto.getId()), tenantId);
-            temp.addAll(list);
-        }
-        return temp;
-    }
 
     @Override
     public R createDept(String s, String s1, String s2) {

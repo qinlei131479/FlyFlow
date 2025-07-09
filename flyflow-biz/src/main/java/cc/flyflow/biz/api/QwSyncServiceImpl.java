@@ -357,24 +357,14 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     @Override
     public R createRole(String s, String s1) {
-//        Role role = new Role();
-//        role.setKey(s);
-//        role.setName(s1);
-//        role.setStatus(StatusEnum.ENABLE.getValue());
-//
-//        localRoleService.save(role);
+
 
         return R.success();
     }
 
     @Override
     public R createRole(String roleId, String roleName, String userId) {
-//        UserRole entity = new UserRole();
-//        entity.setUserId(userId);
-//        entity.setRoleId(roleId);
-//
-//
-//        localUserRoleService.save(entity);
+
         return R.success();
     }
 
