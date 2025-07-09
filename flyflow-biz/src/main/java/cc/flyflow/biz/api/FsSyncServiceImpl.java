@@ -355,12 +355,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     @Override
     public R createRole(String s, String s1) {
-//        Role role = new Role();
-//        role.setKey(s);
-//        role.setName(s1);
-//        role.setStatus(StatusEnum.ENABLE.getValue());
-//
-//        localRoleService.save(role);
+
 
         return R.success();
     }
@@ -394,22 +389,20 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     @Override
     public R createUser(String userId) {
-
         {
             //删除
-            localUserService.remove(QueryWrapper.create().eq(User::getId, userId));
-            localDeptUserService.remove(QueryWrapper.create().eq(DeptUser::getUserId, userId));
+            long count = localUserService.count(QueryWrapper.create().eq(User::getId, userId));
+            if(count>0){
+                return R.success();
+            }
 
         }
 
-        String tenantId = TenantUtil.get();
-//        UserDto userDto = userRequestService.queryUserDetail(userId, tenantId);
+
         UserDto userDto = userApi.queryDetail(userId);
         log.info("新增用户信息：{}", userDto);
 
 
-        //处理扩展字段
-//        userFieldDataService.handle(userDto, corpId);
 
         List<String> deptIdList = userDto.getDeptIdList();
 
@@ -417,8 +410,6 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         String avatar = userDto.getAvatarUrl();
 
         saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), avatar);
-
-//        saveUserToDb(userDto.getActive(), userDto.getName(), userId, userDto.getMobile(), userDto.getManagerUserId(), avatar);
 
 
         //保存部门用户
@@ -435,27 +426,23 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     @Override
     public R deleteUser(String userId) {
+
         localUserService.updateChain().eq(User::getId, userId).set(User::getStatus,
                 StatusEnum.DISABLE.getValue()).update();
-//        localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
-        deptLeaderService.remove(QueryWrapper.create().eq(DeptLeader::getUserId, userId));
-        localUserRoleService.remove(QueryWrapper.create().eq(UserRole::getUserId, userId));
-//        locfe.lambdaUpdate().eq(UserFieldData::getUserId, userId).remove();
 
         return R.success();
     }
 
     @Override
     public R modifyUser(String userId) {
-
+        if(true){
+            return R.success();
+        }
         String corpId = TenantUtil.get();
 
-//        UserDto userDto = userRequestService.queryUserDetail(userId, corpId);
         UserDetailDto userDto = userApi.queryDetail(userId);
 
 
-//处理扩展字段
-//        userFieldDataService.handle(userDto, corpId);
 
         String managerUserId = userDto.getParentId();
 
@@ -466,7 +453,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                 .set(User::getName, userDto.getName())
                 .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
                 .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
-// TODO  不同步手机号               .set(User::getPhone, userDto.getPhone())
+                .set(User::getPhone, userDto.getPhone())
                 .set(User::getParentId, managerUserId)
                 .eq(User::getId, userId)
                 .update();
@@ -509,28 +496,15 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         }
 
 
-///处理角色
-//        localUserRoleService.lambdaUpdate()
-//                .eq(UserRole::getUserId, userId)
-//                .remove();
-//        List<String> roleIdList = userDto.getRoleIdList();
-//        if (CollUtil.isNotEmpty(roleIdList)) {
-//            for (String s : roleIdList) {
-//
-//                UserRole roleUser = new UserRole();
-//                roleUser.setUserId(userId);
-//                roleUser.setRoleId(s);
-//                roleUser.setTenantId(corpId);
-//                localUserRoleService.save(roleUser);
-//            }
-//        }
 
         return R.success();
     }
 
     @Override
     public R changeUserDept(String userId, List<String> list) {
-
+        if(true){
+            return R.success();
+        }
         localDeptUserService.remove(QueryWrapper.create().eq(DeptUser::getUserId, userId));
 
 
@@ -550,17 +524,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Override
     public R changeUserRole(String userId, List<String> list) {
 
-        //处理角色
-//        localUserRoleService.lambdaUpdate()
-//                .eq(UserRole::getUserId, userId)
-//                .remove();
-//
-//        for (String roleId : list) {
-//            UserRole userRole = new UserRole();
-//            userRole.setUserId(userId);
-//            userRole.setRoleId(roleId);
-//            localUserRoleService.save(userRole);
-//        }
+
 
         return R.success();
     }

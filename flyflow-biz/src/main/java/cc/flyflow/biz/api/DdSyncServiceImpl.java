@@ -161,7 +161,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         for (String s1 : allDeptIdList) {
             List<UserDto> userDtoList = userApi.queryUserListByDept(s1);
 
-            if(CollUtil.isEmpty(userDtoList)){
+            if (CollUtil.isEmpty(userDtoList)) {
                 continue;
             }
 
@@ -172,7 +172,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
             for (UserDto userDto : userDtoList) {
                 String id = userDto.getId();
-                if(idDbSet.contains(id)){
+                if (idDbSet.contains(id)) {
                     //数据库存在了
                     continue;
                 }
@@ -188,12 +188,11 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                 );
 
 
-
             }
         }
 
         //将企微里不存在的数据 本地存在的修改状态失效
-        if(CollUtil.isNotEmpty(userIdSet)) {
+        if (CollUtil.isNotEmpty(userIdSet)) {
             localUserService.updateChain()
                     .set(User::getStatus, StatusEnum.DISABLE.getValue())
                     .notIn(User::getId, userIdSet)
@@ -360,27 +359,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Resource
     private DeptApi deptApi;
 
-    /**
-     * 循环查询子级
-     *
-     * @param deptId
-     * @return
-     */
-    private List<DeptDto> list(String deptId, String tenantId) {
-        List<DeptDto> temp = new ArrayList<>();
-
-//        List<DeptDto> deptDtoList = deptRequestService.queryDeptList(deptId, tenantId);
-        List<DeptDto> deptDtoList = deptApi.queryDeptList(deptId);
-        for (DeptDto deptDto : deptDtoList) {
-            deptDto.setStatus(StatusEnum.ENABLE.getValue());
-        }
-        temp.addAll(deptDtoList);
-        for (DeptDto deptDto : deptDtoList) {
-            List<DeptDto> list = list((deptDto.getId()), tenantId);
-            temp.addAll(list);
-        }
-        return temp;
-    }
 
     @Override
     public R createDept(String s, String s1, String s2) {
@@ -439,12 +417,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     @Override
     public R createRole(String s, String s1) {
-//        Role role = new Role();
-//        role.setKey(s);
-//        role.setName(s1);
-//        role.setStatus(StatusEnum.ENABLE.getValue());
-//
-//        localRoleService.save(role);
+
 
         return R.success();
     }
@@ -482,19 +455,16 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         {
             //删除
-            localUserService.remove(QueryWrapper.create().eq(User::getId, userId));
-            localDeptUserService.remove(QueryWrapper.create().eq(DeptUser::getUserId, userId));
+            long count = localUserService.count(QueryWrapper.create().eq(User::getId, userId));
+            if (count > 0) {
+                return R.success();
+            }
 
         }
 
-        String tenantId = TenantUtil.get();
-//        UserDto userDto = userRequestService.queryUserDetail(userId, tenantId);
         UserDto userDto = userApi.queryDetail(userId);
         log.info("新增用户信息：{}", JsonUtil.toJSONString(userDto));
 
-
-        //处理扩展字段
-//        userFieldDataService.handle(userDto, corpId);
 
         List<String> deptIdList = userDto.getDeptIdList();
 
@@ -502,7 +472,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         String avatar = userDto.getAvatarUrl();
 
         saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), avatar);
-
 
 
         //保存部门用户
@@ -521,10 +490,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     public R deleteUser(String userId) {
         localUserService.updateChain().eq(User::getId, userId).set(User::getStatus,
                 StatusEnum.DISABLE.getValue()).update();
-//        localDeptUserService.lambdaUpdate().eq(DeptUser::getUserId, userId).remove();
-        deptLeaderService.remove(QueryWrapper.create().eq(DeptLeader::getUserId, userId));
-        localUserRoleService.remove(QueryWrapper.create().eq(UserRole::getUserId, userId));
-//        locfe.lambdaUpdate().eq(UserFieldData::getUserId, userId).remove();
+
 
         return R.success();
     }
@@ -533,6 +499,10 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Lock4j(name = "syncUser", keys = "#userId", expire = 30000, acquireTimeout = 60000)
     @Override
     public R modifyUser(String userId) {
+
+        if (true) {
+            return R.success();
+        }
 
         String corpId = TenantUtil.get();
 
@@ -545,8 +515,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), userDto.getAvatarUrl());
 
 
-
-
         } else {
             String managerUserId = userDto.getParentId();
 
@@ -557,14 +525,11 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                     .set(User::getDdAccount, YesNoEnum.YES.getValue())
                     .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
                     .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
-// TODO  不同步手机号               .set(User::getPhone, userDto.getPhone())
+                    .set(User::getPhone, userDto.getPhone())
                     .set(User::getParentId, managerUserId)
                     .eq(User::getId, userId)
                     .update();
         }
-
-//处理扩展字段
-//        userFieldDataService.handle(userDto, corpId);
 
 
         //处理部门
@@ -609,7 +574,9 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     @Override
     public R changeUserDept(String userId, List<String> list) {
-
+        if (true) {
+            return R.success();
+        }
         localDeptUserService.remove(QueryWrapper.create().eq(DeptUser::getUserId, userId));
 
 
@@ -629,17 +596,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Override
     public R changeUserRole(String userId, List<String> list) {
 
-        //处理角色
-//        localUserRoleService.lambdaUpdate()
-//                .eq(UserRole::getUserId, userId)
-//                .remove();
-//
-//        for (String roleId : list) {
-//            UserRole userRole = new UserRole();
-//            userRole.setUserId(userId);
-//            userRole.setRoleId(roleId);
-//            localUserRoleService.save(userRole);
-//        }
 
         return R.success();
     }
