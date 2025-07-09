@@ -222,6 +222,16 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         entity.setQwAccount(YesNoEnum.YES.getValue());
         localUserService.save(entity);
+        //判断是否有角色 没有角色添加ROOT
+//        long count = localUserRoleService.queryChain().eq(UserRole::getUserId, userIdByPhone).count();
+//        if (count <= 0) {
+//            UserRole userRole = new UserRole();
+//            userRole.setUserId(userIdByPhone);
+//            userRole.setRoleId(ROOT_ROLE);
+//            localUserRoleService.save(userRole);
+//        }
+
+
     }
 
 
@@ -418,9 +428,6 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), avatar);
 
-//        saveUserToDb(userDto.getActive(), userDto.getName(), userId, userDto.getMobile(), userDto.getManagerUserId(), avatar);
-
-
         //保存部门用户
 
         for (String deptId : deptIdList) {
@@ -450,12 +457,8 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         String corpId = TenantUtil.get();
 
-//        UserDto userDto = userRequestService.queryUserDetail(userId, corpId);
         UserDetailDto userDto = userApi.queryDetail(userId);
 
-
-//处理扩展字段
-//        userFieldDataService.handle(userDto, corpId);
 
         String managerUserId = userDto.getParentId();
 
@@ -509,24 +512,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         }
 
 
-///处理角色
-//        localUserRoleService.lambdaUpdate()
-//                .eq(UserRole::getUserId, userId)
-//                .remove();
-////        List<QueryRoleDto.ListDTO.RolesDTO> roleList = userDto.getRoleList();
-//        List<String> roleIdList = userDto.getRoleIdList();
-//        if (CollUtil.isNotEmpty(roleIdList)) {
-//            for (String s : roleIdList) {
-//
-////            }
-////            for (QueryRoleDto.ListDTO.RolesDTO rolesDTO : roleList) {
-//                UserRole roleUser = new UserRole();
-//                roleUser.setUserId(userId);
-//                roleUser.setRoleId(s);
-//                roleUser.setTenantId(corpId);
-//                localUserRoleService.save(roleUser);
-//            }
-//        }
+
 
         return R.success();
     }

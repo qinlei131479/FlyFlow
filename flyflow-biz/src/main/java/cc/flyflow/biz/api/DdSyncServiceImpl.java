@@ -148,14 +148,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         saveUserToDb(userDetailDto.getStatus(), userDetailDto.getName(), userIdByPhone,
                 userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
         );
-        //判断是否有角色 没有角色添加ROOT
-//        long count = localUserRoleService.queryChain().eq(UserRole::getUserId, userIdByPhone).count();
-//        if (count <= 0) {
-//            UserRole userRole = new UserRole();
-//            userRole.setUserId(userIdByPhone);
-//            userRole.setRoleId(ROOT_ROLE);
-//            localUserRoleService.save(userRole);
-//        }
 
 
         return R.success();
@@ -195,14 +187,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                         userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
                 );
 
-                //判断是否有角色 没有角色添加ROOT
-//                long count = localUserRoleService.queryChain().eq(UserRole::getUserId, id).count();
-//                if (count <= 0) {
-//                    UserRole userRole = new UserRole();
-//                    userRole.setUserId(id);
-//                    userRole.setRoleId(ROOT_ROLE);
-//                    localUserRoleService.save(userRole);
-//                }
+
 
             }
         }
@@ -338,6 +323,16 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         entity.setDdAccount(YesNoEnum.YES.getValue());
 
         localUserService.save(entity);
+
+        //判断是否有角色 没有角色添加ROOT
+//        long count = localUserRoleService.queryChain().eq(UserRole::getUserId, userIdByPhone).count();
+//        if (count <= 0) {
+//            UserRole userRole = new UserRole();
+//            userRole.setUserId(userIdByPhone);
+//            userRole.setRoleId(ROOT_ROLE);
+//            localUserRoleService.save(userRole);
+//        }
+
     }
 
 
@@ -508,7 +503,6 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), avatar);
 
-//        saveUserToDb(userDto.getActive(), userDto.getName(), userId, userDto.getMobile(), userDto.getManagerUserId(), avatar);
 
 
         //保存部门用户
@@ -550,14 +544,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         if (user == null) {
             saveUserToDb(userDto.getStatus(), userDto.getName(), userId, userDto.getPhone(), userDto.getParentId(), userDto.getAvatarUrl());
 
-            //判断是否有角色 没有角色添加ROOT
-//            long count = localUserRoleService.queryChain().eq(UserRole::getUserId, userId).count();
-//            if (count <= 0) {
-//                UserRole userRole = new UserRole();
-//                userRole.setUserId(userId);
-//                userRole.setRoleId(ROOT_ROLE);
-//                localUserRoleService.save(userRole);
-//            }
+
 
 
         } else {
