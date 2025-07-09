@@ -136,7 +136,7 @@ public interface EventListenerStrategy {
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
-        StaticLog.info("节点：{} {} 是否是开始节点：{} 是否来自多实例:{}", activityId, activityName, isStartNode,fromMultiInstanceActivity);
+        StaticLog.info("节点：{} {} 是否是开始节点：{} 是否来自多实例:{}", activityId, activityName, isStartNode, fromMultiInstanceActivity);
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
         Map<String, Object> processVariables = runtimeService.getVariables(executionId);
@@ -165,7 +165,7 @@ public interface EventListenerStrategy {
                         Object o = beanPath.get(resultMap);
 
 
-                        runtimeService.setVariable(processInstanceId, httpSettingData.getValue(),o);
+                        runtimeService.setVariable(processInstanceId, httpSettingData.getValue(), o);
                     }
                 }
 
@@ -181,12 +181,11 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setMainNodeId(flyflowNodeId);
         String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
 
-        StaticLog.info("{}来自节点{}的跳转",activityId,parentNodeId);
+        StaticLog.info("{}来自节点{}的跳转", activityId, parentNodeId);
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
         if (StrUtil.isNotBlank(parentNodeId)) {
-                //从上级节点跳转过来的 存储到本地变量
-                runtimeService.setVariableLocal(executionId, NODE_JUMP_KEY_LOCAL, parentNodeId);
-
+            //从上级节点跳转过来的 存储到本地变量
+            runtimeService.setVariableLocal(executionId, NODE_JUMP_KEY_LOCAL, parentNodeId);
 
 
             //跳转过来的
@@ -195,11 +194,11 @@ public interface EventListenerStrategy {
             String value = StrUtil.format(
                     "{}||||{}", activityId, s);
             long score = System.currentTimeMillis();
+            //存入db
+            ParamDataStoreFactory.getInstance().saveAll(redisKey, value, score, tenantId);
+
 
             processInstanceNodeRecordParamDto.setFlowUniqueId(s);
-
-            //存入db
-            ParamDataStoreFactory.getInstance().saveAll(redisKey,value,score,tenantId);
 
         } else {
 
@@ -234,7 +233,7 @@ public interface EventListenerStrategy {
         }
 
         //清除变量
-        StaticLog.info("删除跳转父级的变量：{} 上级id：{}",activityId ,parentNodeId);
+        StaticLog.info("删除跳转父级的变量：{} 上级id：{}", activityId, parentNodeId);
         runtimeService.removeVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, activityId));
 //        runtimeService.removeVariable(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, activityId));
     }

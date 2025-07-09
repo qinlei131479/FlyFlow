@@ -300,26 +300,22 @@ public class FlowableUtils {
      * @return
      */
     private static String getDbFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId) {
+        log.info("从数据库中获取flowuniqueid  nodeId:{} flowId:{} processInstanceId:{} tenantId:{}",nodeId,flowId,processInstanceId,tenantId);
         String redisKey = StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
 
 
 
         List<ParamDataDto> paramDataDtoList = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(redisKey, tenantId);
+        log.info("获取的参数：{}",JsonUtil.toJSONString(paramDataDtoList));
 
         List<SortFlowUniqueId> f = new ArrayList<>();
-
-
         for (ParamDataDto paramDataDto : paramDataDtoList) {
             String scoreS = paramDataDto.getData();
-
-
             String value = paramDataDto.getParamKey();
             if (StrUtil.startWith(value, nodeId) || StrUtil.startWith(value, FlyFlowConstant.VariableKey.START_NODE)) {
-
                 SortFlowUniqueId sortFlowUniqueId = new SortFlowUniqueId(nodeId, StrUtil.subAfter(value, "||||", true),
                         Convert.toDouble(scoreS));
                 f.add(sortFlowUniqueId);
-
             }
         }
 
@@ -329,32 +325,20 @@ public class FlowableUtils {
         Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId, FlyFlowConstant.VariableKey.START_NODE, tenantId);
         List<Node> parentNodeUntilRoot =new ArrayList<>();
         NodeUtil.getParentNodeUntilRoot(rootNode, nodeId,parentNodeUntilRoot,false);
+        log.info("获取到上级节点数据：{}",JsonUtil.toJSONString(paramDataDtoList));
         for (Node n : parentNodeUntilRoot) {
-
             for (ParamDataDto paramDataDto : paramDataDtoList) {
                 String scoreS = paramDataDto.getData();
-
-
                 String value = paramDataDto.getParamKey();
-
                 if (StrUtil.startWith(value, n.getId())) {
                     SortFlowUniqueId sortFlowUniqueId = new SortFlowUniqueId(n.getId(), StrUtil.subAfter(value, "||||", true),
-
                             Convert.toDouble(scoreS));
                     f.add(sortFlowUniqueId);
                     break;
                 }
             }
-
-
-
         }
-        CollUtil.sort(f, new Comparator<SortFlowUniqueId>() {
-            @Override
-            public int compare(SortFlowUniqueId o1, SortFlowUniqueId o2) {
-                return o2.getScore().compareTo(o1.getScore());
-            }
-        });
+        CollUtil.sort(f, (o1, o2) -> o2.getScore().compareTo(o1.getScore()));
         String flowUniqueId = f.get(0).getFlowUniqueId();
         return flowUniqueId;
     }
