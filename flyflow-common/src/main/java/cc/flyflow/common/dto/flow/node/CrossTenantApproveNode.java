@@ -13,12 +13,5 @@ import lombok.Data;
 @Data
 @JsonTypeName("20")
 public class CrossTenantApproveNode extends ApproveNode{
-    /**
-     * 其他租户id
-     */
-    private String targetTenantId;
-    /**
-     *  其他租户名称
-     */
-    private String targetTenantName;
+
 }

@@ -6,7 +6,7 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.CrossTenantApproveNode;
+import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.RequiredArgsConstructor;
@@ -51,9 +51,9 @@ public class ExternalTenantStrategyImpl implements ApprovalNodeAssignedTypeStrat
         //返回的数据
         List<NodeUser> dataList = new ArrayList<>();
 
-        CrossTenantApproveNode crossTenantApproveNode= (CrossTenantApproveNode) node;
+        SuperUserNode superUserNode= (SuperUserNode) node;
 
-        String targetTenantId = crossTenantApproveNode.getTargetTenantId();
+        String targetTenantId = superUserNode.getTargetTenantId();
 
         //查询任务接收人
         IExternalTenantConfigService externalTenantConfigService = SpringUtil.getBean(IExternalTenantConfigService.class);

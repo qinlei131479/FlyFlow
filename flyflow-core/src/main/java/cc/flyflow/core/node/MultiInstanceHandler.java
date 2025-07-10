@@ -64,6 +64,18 @@ public class MultiInstanceHandler {
     }
 
     /**
+     * 处理跨租户办理的办理人
+     * @param crossTenantId
+     * @param execution
+     * @return
+     */
+    public List<String> resolveCrossTenantHandleAssignee(String crossTenantId,DelegateExecution execution) {
+        return NodeStrategyFactory.getStrategy(NodeTypeEnum.CROSS_TENANT_HANDLE.getValue()).resolveAssignee(execution);
+
+
+    }
+
+    /**
      * 审批人节点
      * 处理执行人
      *

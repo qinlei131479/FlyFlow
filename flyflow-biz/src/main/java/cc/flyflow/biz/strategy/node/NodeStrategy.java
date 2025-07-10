@@ -134,6 +134,9 @@ public interface NodeStrategy {
             if (type == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
             }
+            if (type == NodeTypeEnum.CROSS_TENANT_HANDLE.getValue()) {
+                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
+            }
             if (type == NodeTypeEnum.HANDLE.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
             }

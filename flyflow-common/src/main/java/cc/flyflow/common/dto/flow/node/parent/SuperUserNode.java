@@ -108,4 +108,13 @@ public class SuperUserNode extends SuperUserRootNode {
      * 标签id集合
      */
     private List<List<String>> labelIdList;
+
+    /**
+     * 其他租户id
+     */
+    private String targetTenantId;
+    /**
+     *  其他租户名称
+     */
+    private String targetTenantName;
 }

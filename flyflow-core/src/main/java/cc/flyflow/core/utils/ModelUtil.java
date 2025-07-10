@@ -351,6 +351,12 @@ public class ModelUtil {
 
             flowElementList.addAll(buildHandleNode(node));
         }
+        //跨租户办理
+        if (node.getType() == NodeTypeEnum.CROSS_TENANT_HANDLE.getValue().intValue()) {
+
+
+            flowElementList.addAll(buildCrossTenantHandleNode(node));
+        }
         //投票
         if (node.getType() == NodeTypeEnum.VOTE.getValue().intValue()) {
 
@@ -901,6 +907,108 @@ public class ModelUtil {
             //执行人处理
 
             String inputDataItem = "${multiInstanceHandler.resolveHandleAssignee(execution)}";
+
+
+            //默认并行
+            boolean isSequential = false;
+
+            Integer multipleMode = handleNode.getMultipleMode();
+            //多人
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME)) {
+                //并行会签
+                isSequential = false;
+            }
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT)) {
+
+                //串行会签
+                isSequential = true;
+            }
+            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ONE)) {
+
+                //或签
+                isSequential = false;
+            }
+
+            MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
+            loopCharacteristics.setSequential(isSequential);
+
+            loopCharacteristics.setInputDataItem(inputDataItem);
+            loopCharacteristics.setElementVariable(StrUtil.format("{}_assignee_temp", node.getId()));
+
+            loopCharacteristics.setCompletionCondition("${multiInstanceHandler.completionConditionOfHandle(execution)" +
+                    "}");
+
+            userTask.setLoopCharacteristics(loopCharacteristics);
+            String format = StrUtil.format("${{}_assignee_temp}", node.getId());
+            userTask.setAssignee(format);
+
+        }
+        flowElementList.add(userTask);
+
+        return flowElementList;
+    }
+
+    /**
+     * 跨租户办理节点
+     * @param node
+     * @return
+     */
+    private static List<FlowElement> buildCrossTenantHandleNode(Node node) {
+
+        CrossTenantHandleNode handleNode = (CrossTenantHandleNode) node;
+
+        List<FlowElement> flowElementList = new ArrayList<>();
+
+
+        node.setTailId(StrUtil.format("cross_tenant_handle_service_task_{}", node.getId()));
+
+
+        //创建了任务执行监听器
+        //先执行指派人 后创建
+        //https://tkjohn.github.io/flowable-userguide/#eventDispatcher
+        FlowableListener createListener = new FlowableListener();
+        createListener.setImplementation(CrossTenantHandleCreateListener.class.getCanonicalName());
+        createListener.setImplementationType("class");
+        createListener.setEvent("create");
+
+
+        UserTask userTask = buildUserTask(node, node.getId(), createListener);
+
+
+        userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY,"true")
+                )
+        ));
+
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(StrUtil.format("cross_tenant_handle_service_task_{}", node.getId()));
+        serviceTask.setName(StrUtil.format("{}_服务任务", node.getNodeName()));
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(HandleServiceTask.class.getCanonicalName());
+        serviceTask.setAsynchronous(false);
+
+
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY,"true"),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.CROSS_TENANT_ID,handleNode.getTargetTenantId())
+                )
+        ));
+
+        flowElementList.add(serviceTask);
+
+
+        {
+
+
+            //执行人处理
+
+//            String inputDataItem = "${multiInstanceHandler.resolveHandleAssignee(execution)}";
+            String inputDataItem = StrUtil.format("${multiInstanceHandler.resolveCrossTenantHandleAssignee(\"{}\",execution)}",handleNode.getTargetTenantId());
 
 
             //默认并行
@@ -2181,6 +2289,19 @@ public class ModelUtil {
 
 
             String gatewayId = StrUtil.format("handle_service_task_{}", nodeId);
+
+
+            {
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null, null);
+                sequenceFlowList.add(sequenceFlow);
+            }
+
+
+        }
+        if (node.getType() == NodeTypeEnum.CROSS_TENANT_HANDLE.getValue().intValue()) {
+
+
+            String gatewayId = StrUtil.format("cross_tenant_handle_service_task_{}", nodeId);
 
 
             {

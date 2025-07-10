@@ -29,7 +29,7 @@ public class HandleTaskServiceImpl extends AbstractTaskBaseService {
      */
     @Override
     protected R checkNodeRight(int nodeType) {
-        if(nodeType!= NodeTypeEnum.HANDLE.getValue()){
+        if(nodeType!= NodeTypeEnum.HANDLE.getValue()&&nodeType!= NodeTypeEnum.CROSS_TENANT_HANDLE.getValue()){
             return R.fail("非办理节点");
         }
         return R.success();
@@ -56,7 +56,7 @@ public class HandleTaskServiceImpl extends AbstractTaskBaseService {
      */
     @Override
     protected R writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.HANDLE.getValue(), "完成办理任务", null);
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.HANDLE.getValue(), "完成办理任务", processTenantId);
 
         return R.success();
     }
