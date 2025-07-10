@@ -26,6 +26,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
+import com.mybatisflex.core.logicdelete.LogicDeleteManager;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -192,7 +193,13 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      */
     @Override
     public Process getByFlowIdContainDeleted(String flowId) {
-        return this.mapper.selectByFlowId(flowId, TenantUtil.get());
+        return LogicDeleteManager.execWithoutLogicDelete(()->{
+            return this.queryChain()
+                    .select(PROCESS.ALL_COLUMNS)
+                    .eq(Process::getFlowId, flowId)
+                    .eq(Process::getTenantId, TenantUtil.get())
+                    .one();
+        });
     }
 
     @Override

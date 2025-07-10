@@ -802,7 +802,6 @@ public class RemoteServiceImpl implements IRemoteService {
         ProcessGroup processGroup = processGroupService.getById(process.getGroupId());
 
 
-//        entity.setName(process.getName());
         entity.setLogo(process.getLogo());
         entity.setUserId(processInstanceRecordParamDto.getUserId());
         entity.setFlowId(flowId);
