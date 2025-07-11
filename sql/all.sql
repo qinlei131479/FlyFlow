@@ -1447,3 +1447,6 @@ DROP COLUMN `props_col`,
 ADD COLUMN `content_col` json NOT NULL COMMENT '表单属性' AFTER `flow_id_col`,
 ADD COLUMN `required_col` tinyint(1) NULL COMMENT '是否必填' AFTER `content_col`,
 ADD COLUMN `sort_index` int NULL COMMENT '排序' AFTER `required_col`;
+
+ALTER TABLE  `flyflow_process_instance_record`
+    MODIFY COLUMN `name_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名字' AFTER `id`;

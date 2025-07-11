@@ -1170,7 +1170,11 @@ public class RemoteServiceImpl implements IRemoteService {
         String startUserId = buildDataTitleParamDto.getStartUserId();
 
         FlowSettingDto settings = process.getSettings();
-        String dataTitle = settings.getDataTitle();
+        FlowSettingDto.DataTileConfig dataTileConfig = settings.getDataTileConfig();
+        if (dataTileConfig == null) {
+            return R.success(process.getName());
+        }
+        String dataTitle = dataTileConfig.getDataContent();
         if (StrUtil.isBlank(dataTitle)) {
             return R.success(process.getName());
         }

@@ -10,10 +10,12 @@ import cc.flyflow.biz.mapper.ProcessMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
+import cc.flyflow.biz.utils.FlowUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.common.constants.YesNoEnum;
+import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
@@ -417,14 +419,18 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             }
 
         }
-
+        //解析html  转成${}格式 处理数据标题格式
+        FlowSettingDto processVOSettings = processVO.getSettings();
+        FlowSettingDto.DataTileConfig dataTileConfig = processVOSettings.getDataTileConfig();
+        String dataTitleTextContent = FlowUtil.formatDataTitleHtmlContentToText(dataTileConfig.getHtmlContent());
+        dataTileConfig.setDataContent(dataTitleTextContent);
 
         Process p = new Process();
         p.setTenantId(tenantId);
         p.setFlowId(flowId);
         p.setName(processVO.getName());
         p.setLogo(processVO.getLogo());
-        p.setSettings(processVO.getSettings());
+        p.setSettings(processVOSettings);
         p.setGroupId(processVO.getGroupId());
         p.setFormItems(JsonUtil.toJSONString(formItemVOList));
         p.setFormItemsPc(JsonUtil.toJSONString(formItemVOPcList));

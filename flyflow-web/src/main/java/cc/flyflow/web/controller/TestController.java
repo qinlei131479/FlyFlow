@@ -348,6 +348,12 @@ public class TestController {
 
     }
 
+    @PostMapping("remoteUser")
+    public Object remoteUser(@RequestBody Object b){
+        NodeUser nodeUser = NodeUser.builder().id("225179799905607680").name("段博雅").build();
+        return CollUtil.newArrayList(nodeUser);
+    }
+
     /**
      * 根据项目变化 触发智能联动  来查询数据
      * @param dict

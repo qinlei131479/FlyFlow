@@ -84,10 +84,26 @@ public class FlowSettingDto {
 
     @Schema(description = "打印模板")
     private PrintTemplate printTemplate;
+
     /**
      * 数据标题
      */
-    private String dataTitle;
+    private DataTileConfig dataTileConfig;
+
+    /**
+     * 数据标题配置
+     */
+    @Data
+    public static class DataTileConfig{
+        /**
+         * html内容
+         */
+        private String htmlContent;
+        /**
+         * 数据内容
+         */
+        private String dataContent;
+    }
 
     /**
      * 自定义编码
