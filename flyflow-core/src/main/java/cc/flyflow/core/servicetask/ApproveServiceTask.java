@@ -2,11 +2,17 @@ package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.dto.ProcessDto;
+import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.Refuse;
+import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
+import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +21,8 @@ import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
+
+import java.util.List;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 
@@ -50,6 +58,7 @@ public class ApproveServiceTask implements JavaDelegate {
 
         //删除自动跳回节点
         runtimeService.removeVariable(processInstanceId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
 
 
         //判断整体流程是通过还是拒绝
@@ -57,6 +66,39 @@ public class ApproveServiceTask implements JavaDelegate {
             execution.setVariable(StrUtil.format("{}_{}", flowId, APPROVE_RESULT),
                     result);
 
+            //判断是否有审批结果回传表单
+            if (node instanceof ApproveNode) {
+
+                ApproveNode approveNode = (ApproveNode) node;
+                String backFormOfApproveResultConfig = approveNode.getBackFormOfApproveResultConfig();
+                if(StrUtil.isNotBlank(backFormOfApproveResultConfig)){
+
+                    //查询表单
+                    ProcessDto processDto = BizHttpUtil.queryProcess(flowId, execution.getTenantId()).getData();
+                    String formItems = processDto.getFormItems();
+                    List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+                    FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), backFormOfApproveResultConfig)).findFirst().orElse(null);
+
+                    if (formItemVO != null) {
+                        //查询选项
+                        Object options = formItemVO.getProps().getOptions();
+                        List<SelectValue> selectValueList = JsonUtil.parseArray(JsonUtil.toJSONString(options), SelectValue.class);
+                        SelectValue selectValueOfOption = selectValueList.stream().filter(w -> StrUtil.equals(w.getKey(), String.valueOf(result))).findFirst().orElse(null);
+
+                        if (selectValueOfOption != null) {
+                            SelectValue selectValue=new SelectValue();
+                            selectValue.setKey(String.valueOf(result));
+                            selectValue.setValue(selectValueOfOption.getValue());
+
+                            runtimeService.setVariable(processInstanceId, backFormOfApproveResultConfig,
+                                    CollUtil.newArrayList(selectValue));
+
+                        }
+
+                    }
+
+                }
+            }
         }
 
         if (isStartNode || (result != null && result == ApproveResultEnum.PASS.getValue().intValue())) {
@@ -78,7 +120,6 @@ public class ApproveServiceTask implements JavaDelegate {
             //跳转
             String targetKey = FlyFlowConstant.VariableKey.END_NODE_ID;
 
-            Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
             if (node instanceof ApproveNode) {
 
                 ApproveNode approveNode = (ApproveNode) node;

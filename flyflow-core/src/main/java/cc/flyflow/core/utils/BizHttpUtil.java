@@ -672,17 +672,11 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<ProcessDto> queryProcess(String flowId, String tenantId) {
-        boolean b = addTenantIdToThreadLocal(tenantId);
-        try {
+       return  TenantUtil.setAndReverse(tenantId,()->{
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-
-
             return remoteService.queryProcess(flowId);
-        } finally {
-            if (b) {
-                TenantUtil.clear();
-            }
-        }
+        });
+
 
     }
 
