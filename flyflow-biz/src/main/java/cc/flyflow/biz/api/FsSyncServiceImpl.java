@@ -74,7 +74,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                 continue;
             }
             Set<String> collect = userDtoList.stream().map(UserDto::getId).collect(Collectors.toSet());
-            userIdSet.addAll(collect);
+//            userIdSet.addAll(collect);
             List<User> dbUserList = localUserService.queryChain().select(User::getId).in(User::getId, collect).list();
             Set<String> idDbSet = dbUserList.stream().map(BaseEntity::getId).collect(Collectors.toSet());
             for (UserDto userDto : userDtoList) {

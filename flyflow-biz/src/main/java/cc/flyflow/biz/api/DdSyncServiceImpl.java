@@ -32,7 +32,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -155,7 +154,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     public void syncUser(List<String> allDeptIdList) {
         //同步下来的用户id
-        Set<String> userIdSet = new HashSet<>();
+//        Set<String> userIdSet = new HashSet<>();
 
 
         for (String s1 : allDeptIdList) {
@@ -166,7 +165,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             }
 
             Set<String> collect = userDtoList.stream().map(UserDto::getId).collect(Collectors.toSet());
-            userIdSet.addAll(collect);
+//            userIdSet.addAll(collect);
             List<User> dbUserList = localUserService.queryChain().select(User::getId).in(User::getId, collect).list();
             Set<String> idDbSet = dbUserList.stream().map(BaseEntity::getId).collect(Collectors.toSet());
 
