@@ -2,10 +2,8 @@ package cc.flyflow.biz.api.impl;
 
 import cc.flyflow.biz.api.ApiStrategy;
 import cc.flyflow.biz.api.FsSyncServiceImpl;
-import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.DeptDto;
@@ -24,7 +22,6 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -87,14 +84,17 @@ public class FsApi implements ApiStrategy, InitializingBean {
         }
         List<DeptDto> deptDtos = loadAllDept(null, null);
         List<String> deptIdList = deptDtos.stream().map(DeptDto::getId).collect(Collectors.toList());
-        Set<String> userIdSet = fsSyncService.syncUser(deptIdList);
-        //将企微里不存在的数据 本地存在的修改状态失效
-        if(CollUtil.isNotEmpty(userIdSet)) {
-            localUserService.updateChain()
-                    .set(User::getStatus, StatusEnum.DISABLE.getValue())
-                    .notIn(User::getId, userIdSet)
-                    .update();
+        for (String s : deptIdList) {
+            fsSyncService.syncUser(CollUtil.newArrayList(s));
         }
+//        Set<String> userIdSet = fsSyncService.syncUser(deptIdList);
+//        //将企微里不存在的数据 本地存在的修改状态失效
+//        if(CollUtil.isNotEmpty(userIdSet)) {
+//            localUserService.updateChain()
+//                    .set(User::getStatus, StatusEnum.DISABLE.getValue())
+//                    .notIn(User::getId, userIdSet)
+//                    .update();
+//        }
         return R.success();
     }
 

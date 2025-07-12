@@ -165,7 +165,10 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         List<String> list = syncDept();
 
-        syncUser(list);
+        for (String s : list) {
+            syncUser(CollUtil.newArrayList(s));
+
+        }
 
 
 

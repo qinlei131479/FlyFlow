@@ -10,6 +10,7 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.sync.api.third.MessageApi;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -73,7 +74,10 @@ public class DdApi implements ApiStrategy, InitializingBean {
 
         List<DeptDto> deptDtos = loadAllDept(null, null);
         List<String> deptIdList = deptDtos.stream().map(DeptDto::getId).collect(Collectors.toList());
-        ddSyncService.syncUser(deptIdList);
+        for (String s : deptIdList) {
+            ddSyncService.syncUser(CollUtil.newArrayList(s));
+
+        }
 
 
         return R.success();

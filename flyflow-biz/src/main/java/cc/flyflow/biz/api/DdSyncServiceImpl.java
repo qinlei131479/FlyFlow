@@ -192,12 +192,12 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         }
 
         //将企微里不存在的数据 本地存在的修改状态失效
-        if (CollUtil.isNotEmpty(userIdSet)) {
-            localUserService.updateChain()
-                    .set(User::getStatus, StatusEnum.DISABLE.getValue())
-                    .notIn(User::getId, userIdSet)
-                    .update();
-        }
+//        if (CollUtil.isNotEmpty(userIdSet)) {
+//            localUserService.updateChain()
+//                    .set(User::getStatus, StatusEnum.DISABLE.getValue())
+//                    .notIn(User::getId, userIdSet)
+//                    .update();
+//        }
     }
 
     /**
@@ -213,34 +213,10 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
         List<String> allDeptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
-        syncUser(allDeptIdList);
+        for (String s : allDeptIdList) {
+            syncUser(CollUtil.newArrayList(s));
 
-
-        //同步角色信息
-
-//        localRoleService.lambdaUpdate().remove();
-//        localUserRoleService.lambdaUpdate().remove();
-//        List<RoleDto> roleDtos = roleApi.queryAllRole();
-//        for (RoleDto roleDto : roleDtos) {
-//            Role r = new Role();
-//            r.setKey(roleDto.getId());
-//            r.setStatus(StatusEnum.ENABLE.getValue());
-//            r.setName(roleDto.getName());
-//            localRoleService.save(r);
-//
-//            //角色下的用户
-//
-//            List<String> userIdList = roleApi.queryUserIdListByRoleId(roleDto.getId());
-//
-//            for (String s : userIdList) {
-//                //保存超管角色的用户
-//                UserRole entity = new UserRole();
-//                entity.setRoleId(r.getKey());
-//                entity.setUserId(s);
-//                localUserRoleService.save(entity);
-//            }
-//
-//        }
+        }
 
         return R.success();
     }

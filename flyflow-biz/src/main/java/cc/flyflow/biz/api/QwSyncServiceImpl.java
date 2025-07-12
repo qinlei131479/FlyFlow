@@ -28,7 +28,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -127,7 +126,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
         //同步下来的用户id
-        Set<String> userIdSet = new HashSet<>();
+//        Set<String> userIdSet = new HashSet<>();
 
         String cursor = null;
         while (true) {
@@ -138,7 +137,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                 break;
             }
             Set<String> collect = records.stream().map(UserDto::getId).collect(Collectors.toSet());
-            userIdSet.addAll(collect);
+//            userIdSet.addAll(collect);
             List<User> dbUserList = localUserService.queryChain().select(User::getId).in(User::getId, collect).list();
             Set<String> idDbSet = dbUserList.stream().map(BaseEntity::getId).collect(Collectors.toSet());
 
@@ -169,13 +168,13 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
         }
 
-        //将企微里不存在的数据 本地存在的修改状态失效
-        if(CollUtil.isNotEmpty(userIdSet)) {
-            localUserService.updateChain()
-                    .set(User::getStatus, StatusEnum.DISABLE.getValue())
-                    .notIn(User::getId, userIdSet)
-                    .update();
-        }
+        //将企微里不存在的数据 本地存在的修改状态失效  人工自己处理 置为失效 因为数据量太多了 io很大
+//        if(CollUtil.isNotEmpty(userIdSet)) {
+//            localUserService.updateChain()
+//                    .set(User::getStatus, StatusEnum.DISABLE.getValue())
+//                    .notIn(User::getId, userIdSet)
+//                    .update();
+//        }
 
     }
 
