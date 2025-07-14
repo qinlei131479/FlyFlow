@@ -537,6 +537,8 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
             }
         }
         formItemVOProps.setValue(list);
+        //保存原始表单
+        formItemVOProps.setOriForm(list);
     }
 
     /**
