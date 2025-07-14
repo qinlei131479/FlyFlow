@@ -582,9 +582,40 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
 
             }
         }
+        //保存原始表单
+        formItemVOProps.setOriForm(list);
+
         List l = new ArrayList();
         l.add(list);
         formItemVOProps.setValue(l);
+
+
+        if (StrUtil.isNotBlank(processInstanceId)) {
+
+            List<List<Map<String, Object>>> subParamList = MapUtil.get(processParamMap, formItemVO.getId(),
+                    new cn.hutool.core.lang.TypeReference<List<List<Map<String, Object>>>>() {
+                    });
+
+
+            List<List<List<FormItemVO>>> l1 = new ArrayList<>();
+            for (List<Map<String, Object>> maps : subParamList) {
+                List<List<FormItemVO>> l2=new ArrayList<>();
+                for (Map<String, Object> map : maps) {
+                    List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
+                    for (FormItemVO itemVO : subItemList) {
+
+                        FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, map);
+
+
+                    }
+                    l2.add(subItemList);
+
+                }
+                l1.add(l2);
+            }
+
+            formItemVOProps.setValue(l1);
+        }
     }
 
     /**
