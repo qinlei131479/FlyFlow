@@ -554,6 +554,11 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
             }
         }
         formItemVOProps.setValue(list);
+
+        //保存原始表单
+        formItemVOProps.setOriForm(list);
+
+
     }
 
     /**
