@@ -681,37 +681,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         formItemVOProps.setValue(list);
     }
 
-    /**
-     * 处理原始数据
-     *
-     * @param formItemVO
-     */
-    @Override
-    public void handleOriForm(FormItemVO formItemVO) {
-        List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()),
-                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
-                });
-        int y = 0;
-        for (List<List<FormItemVO>> lists : formList) {
-            int x = 0;
-            for (List<FormItemVO> list : lists) {
-                for (FormItemVO itemVO : list) {
-                    int tdWidth = TableLayoutFormUtil.getTdWidth(x, y, formItemVO);
 
-                    FormItemVO.Props props = itemVO.getProps();
-                    if (props == null) {
-
-                        props = new FormItemVO.Props();
-                    }
-                    props.setColWidth(tdWidth);
-                    itemVO.setProps(props);
-                }
-                x++;
-            }
-            y++;
-        }
-        formItemVO.getProps().setOriForm(formList);
-    }
 
     /**
      * 获取表单排序索引
@@ -826,5 +796,40 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
 
             }
         }
+    }
+
+    /**
+     * 初始化表单配置
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void initFormAtCreated(FormItemVO formItemVO) {
+
+        List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(formItemVO.getProps().getOriForm()),
+                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                });
+        int y = 0;
+        for (List<List<FormItemVO>> lists : formList) {
+            int x = 0;
+            for (List<FormItemVO> list : lists) {
+                for (FormItemVO itemVO : list) {
+                    int tdWidth = TableLayoutFormUtil.getTdWidth(x, y, formItemVO);
+
+                    FormItemVO.Props props = itemVO.getProps();
+                    if (props == null) {
+
+                        props = new FormItemVO.Props();
+                    }
+                    props.setColWidth(tdWidth);
+                    itemVO.setProps(props);
+
+                    FormStrategyFactory.getStrategy(itemVO.getType()).initFormAtCreated(itemVO);
+                }
+                x++;
+            }
+            y++;
+        }
+        formItemVO.getProps().setOriForm(formList);
     }
 }

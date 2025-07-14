@@ -286,13 +286,7 @@ public interface FormStrategy {
 
     }
 
-    /**
-     * 处理原始数据
-     * @param formItemVO
-     */
-    default void handleOriForm(FormItemVO formItemVO) {
 
-    }
 
     /**
      * 处理发起节点表单
@@ -432,5 +426,13 @@ public interface FormStrategy {
     default void putFormConfigToMap(FormItemVO formItemVO,Map<String,FormItemVO> formItemVOMap,List<String> formIdList){
         formItemVOMap.put(formItemVO.getId(),formItemVO);
         formIdList.add(formItemVO.getId());
+    }
+
+    /**
+     * 初始化表单配置
+     * @param formItemVO
+     */
+    default void initFormAtCreated(FormItemVO formItemVO){
+
     }
 }

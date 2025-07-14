@@ -293,6 +293,13 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //处理表单标记顺序
         List<FormItemVO> formItemVOPcList = JsonUtil.toList(FormItemVO.class, processVO.getFormItemsPc());
         List<FormItemVO> formItemVOList = JsonUtil.toList(FormItemVO.class, processVO.getFormItems());
+        //处理表单默认配置
+        for (FormItemVO formItemVO : formItemVOList) {
+            FormStrategyFactory.getStrategy(formItemVO.getType()).initFormAtCreated(formItemVO);
+        }
+        for (FormItemVO formItemVO : formItemVOPcList) {
+            FormStrategyFactory.getStrategy(formItemVO.getType()).initFormAtCreated(formItemVO);
+        }
 
         //校验表单同一个key是否和之前的表单类型一致
         //比如同一个key V1版本是单行文本 V2版本是单选  这样不行的  报表数据错了
@@ -347,6 +354,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         nodeChain.addHandler(new NodeOrderHandler()).addHandler(new NodePrefixHandler());
         nodeChain.handle(node, nodeChain,formItemVOList);
 
+        //处理表单数据
 
 
         R<String> r = CoreHttpUtil.createFlow(node, UserUtil.getCurrentUserId(), processVO.getName(), tenantId);
@@ -481,9 +489,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
 
         //保存表单
-        List<FormItemVO> formItemVOS = JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class);
+//        List<FormItemVO> formItemVOS = JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class);
         int index=0;
-        for (FormItemVO formItemVO : formItemVOS) {
+        for (FormItemVO formItemVO : formItemVOList) {
             ProcessForm processForm = new ProcessForm();
             processForm.setUniqueId(p.getUniqueId());
             processForm.setFlowId(p.getFlowId());
@@ -501,10 +509,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //建立数据库表
         {
             if (StrUtil.isNotBlank(processVO.getFlowId())) {
-                ReportStrategyFactory.updateDbTable(formItemVOS, p.getName(), p.getUniqueId());
+                ReportStrategyFactory.updateDbTable(formItemVOList, p.getName(), p.getUniqueId());
 
             } else {
-                ReportStrategyFactory.createDbTable(formItemVOS, p.getName(), p.getUniqueId());
+                ReportStrategyFactory.createDbTable(formItemVOList, p.getName(), p.getUniqueId());
             }
         }
         return R.success();
