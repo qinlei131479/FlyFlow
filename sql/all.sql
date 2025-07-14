@@ -1450,3 +1450,5 @@ ADD COLUMN `sort_index` int NULL COMMENT '排序' AFTER `required_col`;
 
 ALTER TABLE  `flyflow_process_instance_record`
     MODIFY COLUMN `name_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名字' AFTER `id`;
+update flyflow_menu_template set del_flag=1 where unique_id_col='454a654df07f43279b6acfaaaad99b50';
+update flyflow_role_menu set del_flag=1 where menu_id_col='454a654df07f43279b6acfaaaad99b50';
