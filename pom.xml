@@ -29,7 +29,7 @@
         <mybatis-flex.version>1.10.9</mybatis-flex.version>
         <weixin-java-cp.version>4.5.0</weixin-java-cp.version>
 
-        <anyline.version>8.7.2-20241107</anyline.version>
+        <anyline.version>8.7.2-jdk17-20250630</anyline.version>
 
     </properties>
 

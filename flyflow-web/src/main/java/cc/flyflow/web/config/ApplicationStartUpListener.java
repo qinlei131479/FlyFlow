@@ -5,6 +5,7 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.ReflectionsCache;
 import cn.hutool.core.util.StrUtil;
+import com.mybatisflex.core.query.QueryColumnBehavior;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.reflections.Reflections;
@@ -36,11 +37,16 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
         ReflectionsCache.setReflections(reflections);
         log.info("应用启动完成");
 
+        //mybatis flex  设置 in条件 如果只有一条数据 改为=查询
+        QueryColumnBehavior.setSmartConvertInToEquals(true);
+
         //初始化数据
         ApiStrategyFactory.getStrategy().initData();
 
         //检查是否是mysql8+
         checkIsMysql8Plus();
+
+
 
     }
 
