@@ -57,7 +57,6 @@ public class RemoteLoadStrategyImpl implements ApprovalNodeAssignedTypeStrategy,
                         FlyFlowConstant.VariableKey.NODE_TYPE), null, null);
 
 
-        //岗位
         List<NodeUser> nodeUserList = JsonUtil.parseArray(result, NodeUser.class);
         for (NodeUser nodeUser : nodeUserList) {
             nodeUser.setType(NodeUserTypeEnum.USER.getValue());

@@ -560,30 +560,41 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
 
 
         if (StrUtil.isNotBlank(processInstanceId)) {
-
+            //重新发起的
             List<List<Map<String, Object>>> subParamList = MapUtil.get(processParamMap, formItemVO.getId(),
                     new cn.hutool.core.lang.TypeReference<List<List<Map<String, Object>>>>() {
                     });
 
+            List<List<List<List<FormItemVO>>>> l0 = new ArrayList<>();
 
-            List<List<List<FormItemVO>>> l1 = new ArrayList<>();
             for (List<Map<String, Object>> maps : subParamList) {
-                List<List<FormItemVO>> l2=new ArrayList<>();
                 for (Map<String, Object> map : maps) {
-                    List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
-                    for (FormItemVO itemVO : subItemList) {
+                    List<List<List<FormItemVO>>> oriList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                            new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                            });
+                    List<List<List<FormItemVO>>> l1 = new ArrayList<>();
 
-                        FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, map);
+                    for (List<List<FormItemVO>> formItemVOS : oriList) {
+                        List<List<FormItemVO>> l2=new ArrayList<>();
 
+                        for (List<FormItemVO> a : formItemVOS) {
+                            List<FormItemVO> l3=new ArrayList<>();
+                            for (FormItemVO itemVO : a) {
+                                FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, map);
+                                l3.add(itemVO);
+                            }
+                            l2.add(l3);
 
+                        }
+                        l1.add(l2);
                     }
-                    l2.add(subItemList);
 
+
+                    l0.add(l1);
                 }
-                l1.add(l2);
             }
 
-            formItemVOProps.setValue(l1);
+            formItemVOProps.setValue(l0);
         }
     }
 

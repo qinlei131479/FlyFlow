@@ -559,6 +559,26 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         formItemVOProps.setOriForm(list);
 
 
+        if (StrUtil.isNotBlank(processInstanceId)) {
+            //重新发起的
+
+            List<List<FormItemVO>> l1 = new ArrayList<>();
+            for (List<FormItemVO> formItemVOS : list) {
+                List<FormItemVO> l2 = new ArrayList<>();
+
+                for (FormItemVO itemVO : formItemVOS) {
+                    FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, processParamMap);
+                    l2.add(itemVO);
+                }
+                l1.add(l2);
+            }
+
+
+
+
+
+            formItemVOProps.setValue(l1);
+        }
     }
 
     /**

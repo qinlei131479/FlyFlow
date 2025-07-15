@@ -539,6 +539,34 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         formItemVOProps.setValue(list);
         //保存原始表单
         formItemVOProps.setOriForm(list);
+
+
+        if (StrUtil.isNotBlank(processInstanceId)) {
+            //重新发起的
+
+            List<List<List<FormItemVO>>> l1 = new ArrayList<>();
+
+
+            for (List<List<FormItemVO>> formItemVOS : list) {
+                List<List<FormItemVO>> l2 = new ArrayList<>();
+
+                for (List<FormItemVO> a : formItemVOS) {
+
+                    List<FormItemVO> l3=new ArrayList<>();
+                    for (FormItemVO itemVO : a) {
+                        FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, processParamMap);
+                        l3.add(itemVO);
+                    }
+                    l2.add(l3);
+
+                }
+                l1.add(l2);
+            }
+
+
+
+            formItemVOProps.setValue(l1);
+        }
     }
 
     /**

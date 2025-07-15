@@ -517,6 +517,25 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         //保存原始表单
         formItemVOProps.setOriForm(list);
 
+
+
+        if (StrUtil.isNotBlank(processInstanceId)) {
+            //重新发起的
+
+            List<FormItemVO> l1 = new ArrayList<>();
+
+            for (FormItemVO itemVO : list) {
+                FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, processParamMap);
+                l1.add(itemVO);
+
+            }
+
+
+
+
+            formItemVOProps.setValue(l1);
+        }
+
     }
 
     /**
@@ -666,6 +685,24 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
             FormStrategyFactory.getStrategy(itemVO.getType()).putFormConfigToMap(itemVO, formItemVOMap, formIdList);
 
         }
+
+    }
+
+    /**
+     * 初始化表单配置
+     *
+     * @param formItemVO
+     */
+    @Override
+    public void initFormAtCreated(FormItemVO formItemVO) {
+        Object oriForm = formItemVO.getProps().getOriForm();
+        List<FormItemVO> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                new JsonUtil.TypeReference<List<FormItemVO>>() {
+                });
+        for (FormItemVO itemVO : formList){
+            FormStrategyFactory.getStrategy(itemVO.getType()).initFormAtCreated(itemVO);
+        }
+        formItemVO.getProps().setOriForm(formList);
 
     }
 }
