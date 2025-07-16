@@ -1,10 +1,10 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.bo.RouteBO;
 import cc.flyflow.biz.constants.MenuTypeEnum;
 import cc.flyflow.biz.entity.MenuTemplate;
 import cc.flyflow.biz.entity.RoleMenu;
-import cc.flyflow.biz.entity.UserRole;
 import cc.flyflow.biz.mapper.MenuTemplateMapper;
 import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.utils.DataUtil;
@@ -17,6 +17,7 @@ import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -35,7 +36,6 @@ import java.util.stream.Collectors;
 
 import static cc.flyflow.biz.entity.table.MenuTemplateTableDef.MENU_TEMPLATE;
 import static cc.flyflow.biz.entity.table.RoleMenuTableDef.ROLE_MENU;
-import static cc.flyflow.biz.entity.table.UserRoleTableDef.USER_ROLE;
 
 /**
  * @author Huijun Zhao
@@ -291,10 +291,15 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                     .orderBy(MENU_TEMPLATE.SORT, true);
             if(!rolePermissionConfigVO.getAllPermission()){
                 //不是所有的
+
+
+                List<String> roleIdList = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(UserUtil.getCurrentUserId());
+                if(CollUtil.isEmpty(roleIdList)){
+                    return R.success(new ArrayList<>());
+                }
                 queryWrapper = queryWrapper.select(ROLE_MENU.ROLE_ID).innerJoin(ROLE_MENU).on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
-                        .innerJoin(USER_ROLE).on(ROLE_MENU.ROLE_ID.eq(USER_ROLE.ROLE_ID))
                         .eq(RoleMenu::getTenantId, TenantUtil.get())
-                        .eq(UserRole::getUserId, UserUtil.getCurrentUserId());
+                        .in(RoleMenu::getRoleId,roleIdList);
             }
 
             List<MenuTemplate> list = this.list(queryWrapper);
