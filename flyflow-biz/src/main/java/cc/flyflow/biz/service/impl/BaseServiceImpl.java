@@ -60,6 +60,9 @@ public class BaseServiceImpl implements IBaseService {
     private IProcessInstanceRecordService processInstanceRecordService;
 
     @Resource
+    private IProcessInstanceAssignUserExceptionService processInstanceAssignUserExceptionService;
+
+    @Resource
     private IParamDataService paramDataService;
 
     @Resource
@@ -415,7 +418,12 @@ public class BaseServiceImpl implements IBaseService {
                  ThreadLocalBizUtil.putProcessInstanceRecord(processInstanceRecord);
 
 
-            });
+                 List<ProcessInstanceAssignUserExceptionRecord> processInstanceAssignUserExceptionRecords = processInstanceAssignUserExceptionService.queryChain()
+                         .eq(ProcessInstanceAssignUserExceptionRecord::getProcessInstanceId, processInstanceidFinal)
+                         .orderBy(ProcessInstanceAssignUserExceptionRecord::getCreateTime, true).list();
+                 ThreadLocalBizUtil.putProcessInstanceAssignUserExceptionRecordList(processInstanceAssignUserExceptionRecords);
+
+             });
 
 
 

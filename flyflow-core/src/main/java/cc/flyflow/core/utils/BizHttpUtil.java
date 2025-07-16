@@ -4,6 +4,7 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
+import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.HttpUtil;
@@ -909,6 +910,19 @@ public class BizHttpUtil {
                 TenantUtil.clear();
             }
         }
+    }
+
+    /**
+     * 添加人员异常记录
+     * @param processInstanceAssignUserExceptionRecordParamDto
+     * @param tenantId
+     */
+    public static void addAssignUserExceptionRecord(ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto, String tenantId) {
+        TenantUtil.setAndReverse(tenantId,()->{
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            R r = remoteService.addAssignUserExceptionRecord(processInstanceAssignUserExceptionRecordParamDto);
+            HttpUtil.checkResult(r);
+        });
     }
 
 

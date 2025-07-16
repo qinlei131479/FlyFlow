@@ -130,6 +130,29 @@ public class NodeShowVo {
     private List<SubProcessShowVo> subProcessShowVoList;
 
     /**
+     * 人员异常记录
+     */
+    private List<AssignUserExceptionRecord> assignUserExceptionRecordList;
+
+    /**
+     * 人员异常记录
+     */
+    @Data
+    public static class AssignUserExceptionRecord{
+        private String userId;
+
+        private String avatarUrl;
+
+        private String name;
+
+        private String content;
+        /**
+         * 业务类型内容
+         */
+        private String  bizTypeShow;
+    }
+
+    /**
      * 子流程显示对象
      */
 

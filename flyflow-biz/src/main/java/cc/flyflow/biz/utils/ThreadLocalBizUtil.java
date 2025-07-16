@@ -1,9 +1,6 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
-import cc.flyflow.biz.entity.ProcessInstanceCopy;
-import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
-import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.biz.entity.*;
 import cc.flyflow.common.dto.SimpleApproveDescDto;
 import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.hutool.core.convert.Convert;
@@ -69,6 +66,14 @@ public class ThreadLocalBizUtil {
     public static List<ProcessInstanceAssignUserRecord> getProcessInstanceAssignUserRecordList() {
         Object o = ThreadLocalUtil.get("processInstanceAssignUserRecordList");
         return o == null ? null : (List<ProcessInstanceAssignUserRecord>) o;
+    }
+    public static void putProcessInstanceAssignUserExceptionRecordList(List<ProcessInstanceAssignUserExceptionRecord> processInstanceAssignUserRecordList) {
+        ThreadLocalUtil.put("processInstanceAssignUserExceptionRecordList", processInstanceAssignUserRecordList);
+    }
+
+    public static List<ProcessInstanceAssignUserExceptionRecord> getProcessInstanceAssignUserExceptionRecordList() {
+        Object o = ThreadLocalUtil.get("processInstanceAssignUserExceptionRecordList");
+        return o == null ? null : (List<ProcessInstanceAssignUserExceptionRecord>) o;
     }
 
     public static void putProcessInstanceCopyList(List<ProcessInstanceCopy> processInstanceCopyList) {

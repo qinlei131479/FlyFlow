@@ -2,6 +2,7 @@ package cc.flyflow.biz.strategy.node;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.NodeFormatUserVoStatusEnum;
+import cc.flyflow.biz.entity.ProcessInstanceAssignUserExceptionRecord;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
@@ -148,6 +149,8 @@ public interface NodeStrategy {
                 buildSignContract(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
             }
 
+            //构建异常记录显示
+            buildApproveException(node, processInstanceId, nodeShowVo);
         } else {
             buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
         }
@@ -445,6 +448,44 @@ public interface NodeStrategy {
 
     }
 
+    /**
+     * 构建审批异常显示
+     * @param node
+     * @param processInstanceId
+     * @param nodeVo
+     */
+    default void buildApproveException(Node node, String processInstanceId, NodeShowVo nodeVo) {
+        if (StrUtil.isBlank(processInstanceId)) {
+            return;
+        }
+        List<ProcessInstanceAssignUserExceptionRecord> tempList = ThreadLocalBizUtil.getProcessInstanceAssignUserExceptionRecordList();
+
+
+        List<ProcessInstanceAssignUserExceptionRecord> processInstanceAssignUserExceptionRecordList = tempList.stream()
+                .filter(w -> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
+                .filter(w -> StrUtil.equals(w.getParentExecutionId(), node.getExecutionId())).collect(Collectors.toList());
+
+        ArrayList<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecordList = new ArrayList<>();
+        if(CollUtil.isEmpty(processInstanceAssignUserExceptionRecordList)){
+            nodeVo.setAssignUserExceptionRecordList(assignUserExceptionRecordList);
+            return;
+        }
+        for (ProcessInstanceAssignUserExceptionRecord processInstanceAssignUserExceptionRecord : processInstanceAssignUserExceptionRecordList) {
+
+            NodeShowVo.AssignUserExceptionRecord e = new NodeShowVo.AssignUserExceptionRecord();
+            e.setUserId(processInstanceAssignUserExceptionRecord.getUserId());
+
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceAssignUserExceptionRecord.getUserId(), processInstanceAssignUserExceptionRecord.getTenantId());
+
+            e.setAvatarUrl(userDto.getAvatarUrl());
+            e.setName(userDto.getName());
+            e.setContent(processInstanceAssignUserExceptionRecord.getContent());
+            e.setBizTypeShow(IBaseEnum.getLabelByValue(processInstanceAssignUserExceptionRecord.getBizType(),ApproveAssignUserExceptionBizTypeEnum.class));
+
+            assignUserExceptionRecordList.add(e);
+        }
+        nodeVo.setAssignUserExceptionRecordList(assignUserExceptionRecordList);
+    }
     /**
      * 针对的是已经在执行的 或者执行完成的节点
      * 构建审批评论内容

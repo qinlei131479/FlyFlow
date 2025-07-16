@@ -4,6 +4,7 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
+import cc.flyflow.biz.convert.ProcessInstanceAssignUserExceptionRecordConvert;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
@@ -27,6 +28,7 @@ import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
+import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
@@ -83,6 +85,10 @@ public class RemoteServiceImpl implements IRemoteService {
 
     @Resource
     private MessageAsyncHandler asyncHanler;
+    @Resource
+    private ProcessInstanceAssignUserExceptionRecordConvert processInstanceAssignUserExceptionRecordConvert;
+    @Resource
+    private IProcessInstanceAssignUserExceptionService processInstanceAssignUserExceptionService;
 
     @Resource
     private ILocalTenantService localTenantService;
@@ -201,6 +207,18 @@ public class RemoteServiceImpl implements IRemoteService {
         asyncHanler.handleMessageToSend(messageDto);
 
 
+        return R.success();
+    }
+
+    /**
+     * 添加人员异常记录
+     *
+     * @param processInstanceAssignUserExceptionRecordParamDto
+     * @return
+     */
+    @Override
+    public R addAssignUserExceptionRecord(ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto) {
+        processInstanceAssignUserExceptionService.save(processInstanceAssignUserExceptionRecordConvert.toEntity(processInstanceAssignUserExceptionRecordParamDto));
         return R.success();
     }
 

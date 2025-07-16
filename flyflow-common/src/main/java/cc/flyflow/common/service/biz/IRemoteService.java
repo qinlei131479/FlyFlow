@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
+import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.common.dto.third.*;
 
 import java.util.Date;
@@ -17,22 +18,25 @@ import java.util.Map;
 public interface IRemoteService {
     /**
      * 查询业务关联表的经办人
+     *
      * @param bizCode
      * @param userIdList
      * @return
      */
-    R<List<String>> queryPeopleRelationBizHandleUserIdList(String bizCode,List<String> userIdList);
+    R<List<String>> queryPeopleRelationBizHandleUserIdList(String bizCode, List<String> userIdList);
 
     /**
      * 查询业务关联的参与人
+     *
      * @param bizCode
      * @param userIdList
      * @return
      */
-    R<List<String>> queryPeopleRelationBizJoinUserIdList(String bizCode,List<String> userIdList);
+    R<List<String>> queryPeopleRelationBizJoinUserIdList(String bizCode, List<String> userIdList);
 
     /**
      * 根据用户id查询角色id集合
+     *
      * @param userId
      * @return
      */
@@ -40,6 +44,7 @@ public interface IRemoteService {
 
     /**
      * 根据部门id获取部门列表
+     *
      * @param deptIdList
      * @return
      */
@@ -47,10 +52,20 @@ public interface IRemoteService {
 
     /**
      * 保存待办任务
+     *
      * @param messageDto
      * @return
      */
     R sendMessage(MessageDto messageDto);
+
+    /**
+     * 添加人员异常记录
+     *
+     * @param processInstanceAssignUserExceptionRecordParamDto
+     * @return
+     */
+    R addAssignUserExceptionRecord(ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto);
+
 
     /**
      * 根据角色id集合查询用户id集合
@@ -59,13 +74,14 @@ public interface IRemoteService {
      * @return
      */
     R<List<UserPropertyDto>> queryUserPropertyListByRoleIdList(List<String> roleIdList);
+
     /**
      * 根据岗位id集合查询用户id集合
      *
      * @param postIdList
      * @return
      */
-    R<List<UserPropertyDto>> queryUserPropertyListByPostIdList(List<String>postIdList);
+    R<List<UserPropertyDto>> queryUserPropertyListByPostIdList(List<String> postIdList);
 
     /**
      * 根据用户id查询上级部门列表
@@ -84,9 +100,9 @@ public interface IRemoteService {
     R<Map<String, String>> saveCC(ProcessInstanceCopyDto copyDto);
 
 
-
     /**
      * 检查是否是所有的父级
+     *
      * @param checkParentDto
      * @return
      */
@@ -102,6 +118,7 @@ public interface IRemoteService {
 
     /**
      * 检查是否是所有的子级
+     *
      * @param checkChildDto
      * @return
      */
@@ -109,13 +126,15 @@ public interface IRemoteService {
 
     /**
      * 获取用户的信息-包括扩展字段
+     *
      * @param userId
      * @return
      */
-    R<Map<String,Object>> queryUserAllInfo(String userId);
+    R<Map<String, Object>> queryUserAllInfo(String userId);
 
     /**
      * 根据子流程节点的执行id查询对应的子流程流程实例id
+     *
      * @param executionId 子流程的节点执行id
      * @return
      */
@@ -123,15 +142,15 @@ public interface IRemoteService {
 
     /**
      * 查询用户属性配置
+     *
      * @return
      */
     R<List<UserFieldDto>> queryUseField();
 
 
-
-
     /**
      * 查询上级部门
+     *
      * @param deptId
      * @return
      */
@@ -139,14 +158,16 @@ public interface IRemoteService {
 
     /**
      * 查询指定的上级部门
+     *
      * @param deptId 起点部门id
-     * @param level 指定层级
+     * @param level  指定层级
      * @return
      */
-    R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId,int level);
+    R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId, int level);
 
     /**
-     *  查询指定层级的直属领导
+     * 查询指定层级的直属领导
+     *
      * @param userId
      * @param level
      * @return
@@ -162,7 +183,8 @@ public interface IRemoteService {
     R<List<UserPropertyDto>> queryUserPropertyListByLabelIdList(List<List<String>> labelIdList);
 
     /**
-     *查询到指定层级的所有直属领导
+     * 查询到指定层级的所有直属领导
+     *
      * @param userId
      * @param level
      * @return
@@ -171,46 +193,52 @@ public interface IRemoteService {
 
     /**
      * 查询指定子级人员
+     *
      * @param userId
      * @param level
      * @return
      */
-    R<List<String>> queryChildIdListAtFixLevel(String userId,int level);
+    R<List<String>> queryChildIdListAtFixLevel(String userId, int level);
 
     /**
      * 查询子级人员 直到指定层级
+     *
      * @param userId
      * @param level
      * @return
      */
-    R<List<String>> queryChildIdListUntilFixLevel(String userId,int level);
+    R<List<String>> queryChildIdListUntilFixLevel(String userId, int level);
 
     /**
      * 查询上级部门  直到level
+     *
      * @param deptId
      * @param level
      * @return
      */
-    R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId,int level);
+    R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId, int level);
 
     /**
      * 从指定部门id到根节点的指定层级的部门id集合
+     *
      * @param deptId
      * @param level
      * @return
      */
-    R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel(String deptId,int level);
+    R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel(String deptId, int level);
 
     /**
      * 从当前部门id到指定的上级部门id的所以部门id集合
+     *
      * @param deptId
      * @param targetDeptId
      * @return
      */
-    R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId,String targetDeptId);
+    R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId, String targetDeptId);
 
     /**
      * 从指定部门向上找到根部门倒数的层级
+     *
      * @param deptId
      * @param level
      * @return
@@ -219,14 +247,16 @@ public interface IRemoteService {
 
     /**
      * 查询指定部门的下级部门id
+     *
      * @param deptId 起点部门id
-     * @param level 层级
+     * @param level  层级
      * @return
      */
-    R<List<DeptDto>> queryChildDeptListAtFixLevel(String deptId,int level);
+    R<List<DeptDto>> queryChildDeptListAtFixLevel(String deptId, int level);
 
     /**
      * 查询根节点 子级的指定层级部门
+     *
      * @param level
      * @return
      */
@@ -234,6 +264,7 @@ public interface IRemoteService {
 
     /**
      * 查询指定部门的下级部门id，所有《=level的都包含
+     *
      * @param deptId
      * @param level
      * @return
@@ -242,13 +273,15 @@ public interface IRemoteService {
 
     /**
      * 查询根部门的下级部门id，所有《=level的都包含
+     *
      * @param level
      * @return
      */
-    R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel( int level);
+    R<List<DeptDto>> queryRootDeptChildDeptListAtUntilLevel(int level);
 
     /**
      * 批量获取用户信息
+     *
      * @param userIdList
      * @return
      */
@@ -257,23 +290,25 @@ public interface IRemoteService {
 
     /**
      * 批量获取部门的下级部门
+     *
      * @param deptIdList 部门id集合
      * @return
      */
-    R<Map<String,List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList);
+    R<Map<String, List<DeptDto>>> batchQueryChildDeptList(List<String> deptIdList);
 
 
     /**
      * 开始节点事件
+     *
      * @param recordParamDto
      * @return
      */
     R startNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto);
 
 
-
     /**
      * 流程创建了
+     *
      * @param processInstanceRecordParamDto
      * @return
      */
@@ -281,6 +316,7 @@ public interface IRemoteService {
 
     /**
      * 激活流程实例
+     *
      * @param processInstanceId
      * @return
      */
@@ -288,6 +324,7 @@ public interface IRemoteService {
 
     /**
      * 挂起流程实例
+     *
      * @param processInstanceId
      * @return
      */
@@ -295,6 +332,7 @@ public interface IRemoteService {
 
     /**
      * 完成节点事件
+     *
      * @param recordParamDto
      * @return
      */
@@ -302,6 +340,7 @@ public interface IRemoteService {
 
     /**
      * 节点取消
+     *
      * @param recordParamDto
      * @return
      */
@@ -309,6 +348,7 @@ public interface IRemoteService {
 
     /**
      * 开始设置执行人
+     *
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
@@ -316,6 +356,7 @@ public interface IRemoteService {
 
     /**
      * 添加一个取消的任务--主要场景是节点审批人和发起人一致 不处理 但是要显示
+     *
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
@@ -323,6 +364,7 @@ public interface IRemoteService {
 
     /**
      * 任务结束事件
+     *
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
@@ -330,6 +372,7 @@ public interface IRemoteService {
 
     /**
      * 任务结束
+     *
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
@@ -343,8 +386,10 @@ public interface IRemoteService {
      * @return
      */
     R processEndEvent(ProcessInstanceParamDto processInstanceParamDto);
+
     /**
      * 变量修改了事件
+     *
      * @param processInstanceVariableDto 流程实例变量对象
      * @return
      */
@@ -361,6 +406,7 @@ public interface IRemoteService {
 
     /**
      * 查询流程管理员
+     *
      * @param flowId
      * @return
      */
@@ -373,10 +419,11 @@ public interface IRemoteService {
      * @param tenantId
      * @return
      */
-    R<FlowSettingDto> queryProcessSetting(String flowId,String tenantId);
+    R<FlowSettingDto> queryProcessSetting(String flowId, String tenantId);
 
     /**
      * 查询流程数据
+     *
      * @param flowId
      * @return
      */
@@ -384,10 +431,12 @@ public interface IRemoteService {
 
     /**
      * 保存流程节点数据
+     *
      * @param paramDataDto
      * @return
      */
     R saveParamData(ParamDataDto paramDataDto);
+
     /**
      * 根据条件组key查询 所有内容
      *
@@ -396,6 +445,7 @@ public interface IRemoteService {
      * @return
      */
     R<List<ParamDataDto>> queryParamListByGroupKey(String paramGroupKey, String tenantId);
+
     /***
      * 获取节点数据
      * @param flowId
@@ -406,9 +456,9 @@ public interface IRemoteService {
     R<String> getParamValue(String flowId, String nodeId, String tenantId);
 
 
-
     /**
      * 查询执行人id --审批节点策略里用到了
+     *
      * @param assignUserParamDto
      * @return
      */
@@ -416,18 +466,22 @@ public interface IRemoteService {
 
     /**
      * 查询所有的租户id
+     *
      * @return
      */
-    R<List<String>> queryAllTenantIdList( );
+    R<List<String>> queryAllTenantIdList();
+
     /**
      * 根据当前日期计算多少个工作日之后的日期
+     *
      * @param day
      * @return
      */
-    R<Date> getDueDateFromNow(int day,Date startDate);
+    R<Date> getDueDateFromNow(int day, Date startDate);
 
     /**
      * 构建数据标题
+     *
      * @param buildDataTitleParamDto
      * @return
      */

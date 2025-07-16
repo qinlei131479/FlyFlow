@@ -147,5 +147,11 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
      */
     @com.mybatisflex.annotation.Column("due_date_col")
     private Date dueDate;
+    /**
+     * 流程唯一id
+     */
+    @com.mybatisflex.annotation.Column("flow_unique_id_col")
+    private String flowUniqueId;
+
 
 }

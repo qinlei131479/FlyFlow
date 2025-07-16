@@ -1,0 +1,25 @@
+package cc.flyflow.common.constants;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * @className: ApproveAssignUserExceptionTypeEnum
+ * @author: zhj
+ * @date: 2025/7/16 20:56
+ * @Version: 1.0
+ * @description:
+ */
+@Getter
+@AllArgsConstructor
+public enum ApproveAssignUserExceptionBizTypeEnum implements IBaseEnum<Integer> {
+    SAME_AS_STATER( 1,"同发起人一致"),
+    DISTINCE_APPROVE( 2,"去重审批"),
+    ;
+
+
+
+    private Integer value;
+
+    private String label;
+}
