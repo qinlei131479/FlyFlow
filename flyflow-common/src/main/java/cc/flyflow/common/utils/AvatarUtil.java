@@ -1,6 +1,5 @@
 package cc.flyflow.common.utils;
 
-import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.SneakyThrows;
@@ -11,9 +10,7 @@ import java.awt.font.FontRenderContext;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
-import java.io.BufferedInputStream;
 import java.io.File;
-import java.io.InputStream;
 import java.util.Random;
 
 /**
@@ -69,20 +66,20 @@ public class AvatarUtil {
 
 
         //引入字体
-        InputStream inputStream = ResourceUtil.getStream("fonts/syht.otf");
-        BufferedInputStream fb = new BufferedInputStream(inputStream);
+//        InputStream inputStream = ResourceUtil.getStream("fonts/syht.otf");
+//        BufferedInputStream fb = new BufferedInputStream(inputStream);
 
         // 两个字及以上
         if (nameWritten.length() >= 2) {
 
 
-            Font font = null;
-            try {
-                font = Font.createFont(Font.TRUETYPE_FONT, fb);
-                font=font.deriveFont(Font.BOLD,30);
-            } catch (FontFormatException e) {
-                throw new RuntimeException(e);
-            }
+            Font font = new Font(Font.MONOSPACED, Font.PLAIN, 30);
+//            try {
+//                font = Font.createFont(Font.TRUETYPE_FONT, fb);
+//                font=font.deriveFont(Font.BOLD,30);
+//            } catch (FontFormatException e) {
+//                throw new RuntimeException(e);
+//            }
 
             g2.setFont(font);
 
@@ -95,13 +92,14 @@ public class AvatarUtil {
         // 一个字
         if (nameWritten.length() == 1) {
             // 中文
-            Font font = null;
-            try {
-                font = Font.createFont(Font.TRUETYPE_FONT, fb);
-                font=font.deriveFont(Font.BOLD,50);
-            } catch (FontFormatException e) {
-                throw new RuntimeException(e);
-            }
+            Font font = new Font(Font.MONOSPACED, Font.PLAIN, 30);
+
+//            try {
+//                font = Font.createFont(Font.TRUETYPE_FONT, fb);
+//                font=font.deriveFont(Font.BOLD,50);
+//            } catch (FontFormatException e) {
+//                throw new RuntimeException(e);
+//            }
 
             g2.setFont(font);
 
@@ -117,8 +115,8 @@ public class AvatarUtil {
         BufferedImage rounded = makeRoundedCorner(bi, 20);
         ImageIO.write(rounded, "png", file);
 
-        fb.close();
-        inputStream.close();
+//        fb.close();
+//        inputStream.close();
         return file;
     }
 
