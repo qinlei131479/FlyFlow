@@ -10,6 +10,7 @@ import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.MenuVO;
+import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.biz.vo.RouteVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
@@ -23,6 +24,7 @@ import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +46,9 @@ import static cc.flyflow.biz.entity.table.UserRoleTableDef.USER_ROLE;
 @Service
 public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, MenuTemplate> implements IMenuTemplateService {
 
+
+    @Autowired
+    private RolePermissionConfigVO rolePermissionConfigVO;
 
     /**
      * 树形显示菜单
@@ -278,14 +283,19 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
         return TenantManager.withoutTenantCondition(() -> {
             QueryWrapper queryWrapper = QueryWrapper.create().select(MENU_TEMPLATE.ID, MENU_TEMPLATE.UNIQUE_ID, MENU_TEMPLATE.NAME, MENU_TEMPLATE.PARENT_ID, MENU_TEMPLATE.PATH, MENU_TEMPLATE.COMPONENT,
                             MENU_TEMPLATE.ICON, MENU_TEMPLATE.VISIBLE, MENU_TEMPLATE.REDIRECT, MENU_TEMPLATE.TYPE,
-                            MENU_TEMPLATE.TITLE, ROLE_MENU.ROLE_ID)
+                            MENU_TEMPLATE.TITLE)
                     .from(MENU_TEMPLATE)
-                    .innerJoin(ROLE_MENU).on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
-                    .innerJoin(USER_ROLE).on(ROLE_MENU.ROLE_ID.eq(USER_ROLE.ROLE_ID))
+
                     .where(MENU_TEMPLATE.TYPE.ne(MenuTypeEnum.BUTTON.getValue()))
-                    .eq(RoleMenu::getTenantId, TenantUtil.get())
-                    .eq(UserRole::getUserId, UserUtil.getCurrentUserId())
+
                     .orderBy(MENU_TEMPLATE.SORT, true);
+            if(!rolePermissionConfigVO.getAllPermission()){
+                //不是所有的
+                queryWrapper = queryWrapper.select(ROLE_MENU.ROLE_ID).innerJoin(ROLE_MENU).on(MENU_TEMPLATE.UNIQUE_ID.eq(ROLE_MENU.MENU_ID))
+                        .innerJoin(USER_ROLE).on(ROLE_MENU.ROLE_ID.eq(USER_ROLE.ROLE_ID))
+                        .eq(RoleMenu::getTenantId, TenantUtil.get())
+                        .eq(UserRole::getUserId, UserUtil.getCurrentUserId());
+            }
 
             List<MenuTemplate> list = this.list(queryWrapper);
             List<RouteBO> tempMenuList = BeanUtil.copyToList(list, RouteBO.class);
