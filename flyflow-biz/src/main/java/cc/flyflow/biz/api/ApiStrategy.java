@@ -104,10 +104,10 @@ public interface ApiStrategy {
     }
 
     /**
-     * 根据用户id查询角色id集合
+     * 根据用户id查询角色code集合
      *
      * @param userId
-     * @return
+     * @return  角色编码集合
      */
     default List<String> loadRoleIdListByUserId(String userId) {
 
