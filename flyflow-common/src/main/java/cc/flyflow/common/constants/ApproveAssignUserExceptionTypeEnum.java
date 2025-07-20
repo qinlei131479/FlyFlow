@@ -18,6 +18,7 @@ public enum ApproveAssignUserExceptionTypeEnum implements IBaseEnum<Integer> {
     SAME_AS_STATER_DEPT_LEADER( 3,"同发起人一致，部门主管处理"),
     SAME_AS_STATER_PARENT( 4,"同发起人一致，直属领导处理"),
     APPROVE_DISTINCT_IGNORE( 5,"审批去重，不审批了"),
+    USER_AGENT( 6,"人员代理"),
 
     ;
 

@@ -107,7 +107,7 @@ public interface ApiStrategy {
      * 根据用户id查询角色code集合
      *
      * @param userId
-     * @return  角色编码集合
+     * @return 角色编码集合
      */
     default List<String> loadRoleIdListByUserId(String userId) {
 
@@ -768,7 +768,7 @@ public interface ApiStrategy {
         });
 
         for (Tenant tenant : tenantList) {
-            TenantUtil.setAndReverse(tenant.getTenantId(),()->{
+            TenantUtil.setAndReverse(tenant.getTenantId(), () -> {
                 Long count = localUserService
 
                         .count(QueryWrapper.create().eq(User::getPhone, phone)
@@ -783,7 +783,6 @@ public interface ApiStrategy {
                     tenantDtoList.add(tenantDto);
                 }
             });
-
 
 
         }
@@ -930,6 +929,28 @@ public interface ApiStrategy {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * 获取代理人数据
+     *
+     * @param userIdSet
+     * @param tenantId
+     * @return key是被代理人  value是代理人
+     */
+    default Map<String, String> queryAgentUserMap(Set<String> userIdSet, String tenantId) {
+        ILocalAgentUserService localAgentUserService = SpringUtil.getBean(ILocalAgentUserService.class);
+        return TenantUtil.setAndReverse(StrUtil.blankToDefault(tenantId, TenantUtil.get()), () -> {
+            List<AgentUser> list = localAgentUserService.queryChain()
+                    .in(AgentUser::getUserId, userIdSet)
+                    .eq(AgentUser::getStatus, StatusEnum.ENABLE.getValue())
+                    .lt(AgentUser::getStartDate, new Date())
+                    .ge(AgentUser::getEndDate, new Date())
+                    .list();
+
+            return list.stream().collect(Collectors.toMap(AgentUser::getUserId, AgentUser::getTargetUserId));
+        });
+
     }
 
 }

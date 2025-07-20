@@ -47,7 +47,6 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.biz.entity.table.ProcessTableDef.PROCESS;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.TASK_TYPE;
 
 @Component
@@ -138,28 +137,6 @@ public class BaseServiceImpl implements IBaseService {
         indexPageStatistics.setCopyNum(coypNum);
         indexPageStatistics.setStartedNum(startendNum);
         indexPageStatistics.setUsualFlowList(new ArrayList());
-        //常用流程
-        {
-
-            List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create().select(ProcessInstanceRecord::getFlowId).eq(ProcessInstanceRecord::getUserId, userId)
-                    .orderBy(ProcessInstanceRecord::getCreateTime, false).limit(20));
-
-
-            if (CollUtil.isNotEmpty(list)) {
-                List<String> flowIdList = list.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toList());
-
-
-                List<Process> processList = processService.list(QueryWrapper.create().select(PROCESS.DEFAULT_COLUMNS).in(Process::getFlowId, flowIdList)
-                        .eq(Process::getStop, YesNoEnum.NO.getValue())
-                        .eq(Process::getHidden, YesNoEnum.NO.getValue()).orderBy(Process::getSort, true).orderBy(Process::getCreateTime,
-                                false));
-
-                indexPageStatistics.setUsualFlowList(processList);
-
-
-            }
-
-        }
 
 
         return R.success(indexPageStatistics);

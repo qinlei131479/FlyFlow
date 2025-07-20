@@ -843,9 +843,7 @@ public class ExpressionHandler {
 
             } else {
 
-                Map<String, Object> map = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
-
-                UserDto userDto = BeanUtil.toBean(map, UserDto.class, CopyOptions.create());
+                UserDto userDto  = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId);
 
                 List<String> deptIdList = userDto.getDeptIdList();
 
@@ -879,7 +877,7 @@ public class ExpressionHandler {
             return selectHandler(roleIdList, paramList.stream().map(NodeUser::getId).collect(Collectors.toList()), symbol);
 
         }
-        Map<String, Object> userInfo = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId).getData();
+        Map<String, Object> userInfo = BizHttpUtil.queryUserAllInfo(nodeUserDto.getId(), tenantId).getData();
         log.debug("查询到的用户信息:{}", JsonUtil.toJSONString(userInfo));
         //查询变量属性
         List<UserFieldDto> userFieldDtoList = BizHttpUtil.queryUseField(tenantId).getData();
@@ -1009,9 +1007,8 @@ public class ExpressionHandler {
             if(StrUtil.isNotBlank(deptId)){
                 return deptId;
             }
-            Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
+            UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());
 
-            UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
             return userDto.getDeptIdList().get(0);
 
         }
@@ -1038,7 +1035,7 @@ public class ExpressionHandler {
                     //子流程管理员
                     String adminId = BizHttpUtil.queryProcessAdmin(param1, execution.getTenantId()).getData();
 
-                    Map<String, Object> data = BizHttpUtil.queryUserInfo(adminId, execution.getTenantId()).getData();
+                    Map<String, Object> data = BizHttpUtil.queryUserAllInfo(adminId, execution.getTenantId()).getData();
 
                     NodeUser nodeUser = BeanUtil.toBean(data, NodeUser.class, CopyOptions.create());
                     nodeUser.setType(NodeUserTypeEnum.USER.getValue());
@@ -1048,7 +1045,7 @@ public class ExpressionHandler {
                     //主流程管理员
                     String adminId = BizHttpUtil.queryProcessAdmin(flowId, execution.getTenantId()).getData();
 
-                    Map<String, Object> data = BizHttpUtil.queryUserInfo(adminId, execution.getTenantId()).getData();
+                    Map<String, Object> data = BizHttpUtil.queryUserAllInfo(adminId, execution.getTenantId()).getData();
 
                     NodeUser nodeUser = BeanUtil.toBean(data, NodeUser.class, CopyOptions.create());
                     nodeUser.setType(NodeUserTypeEnum.USER.getValue());
@@ -1085,9 +1082,8 @@ public class ExpressionHandler {
                     if(StrUtil.isNotBlank(deptId)){
                         return deptId;
                     }
-                    Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
+                    UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());
 
-                    UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
                     return userDto.getDeptIdList().get(0);
                 }
                 if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_ADMIN) {
@@ -1097,9 +1093,8 @@ public class ExpressionHandler {
                     if(StrUtil.isNotBlank(deptId)){
                         return deptId;
                     }
-                    Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
+                    UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());
 
-                    UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
                     return userDto.getDeptIdList().get(0);
                 }
 
@@ -1111,8 +1106,7 @@ public class ExpressionHandler {
                 if(StrUtil.isNotBlank(deptId)){
                     return deptId;
                 }
-                Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
-                UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
+                UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());
                 return userDto.getDeptIdList().get(0);
             }
             return null;

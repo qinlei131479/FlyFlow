@@ -16,9 +16,19 @@ logging:
 
 
 
-file:
-  dir: /home/flyflow/static
-  showUrl: https://qw.flyflow.cc/api/file/show
+
+##文件存储配置
+dromara:
+  x-file-storage: #文件存储配置
+    default-platform: local-plus-1 #默认使用的存储平台
+    local-plus:
+      - platform: local-plus-1 # 存储平台标识
+        enable-storage: true  #启用存储
+        enable-access: true #启用访问（线上请使用 Nginx 配置，效率更高）
+        domain: https://qw.flyflow.cc/api/file/show/ # 访问域名，例如：“http://127.0.0.1:8030/file/”，注意后面要和 path-patterns 保持一致，“/”结尾，本地存储建议使用相对路径，方便后期更换域名
+        base-path:  # 基础路径
+        path-patterns: /file/show/** # 访问路径
+        storage-path: /home/flyflow/static/ # 存储路径
 
 
 sa-token:

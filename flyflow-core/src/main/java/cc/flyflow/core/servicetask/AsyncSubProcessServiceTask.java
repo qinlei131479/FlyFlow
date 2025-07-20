@@ -93,8 +93,9 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                         if (StrUtil.isNotBlank(deptId)) {
                             starterMainDeptId = deptId;
                         } else {
-                            Map<String, Object> data = BizHttpUtil.queryUserInfo(subStartUser.getId(), tenantId).getData();
-                            UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
+
+                            UserDto userDto = BizHttpUtil.queryUserInfo(subStartUser.getId(), tenantId);
+
                             starterMainDeptId = userDto.getDeptIdList().get(0);
                         }
                     } else {
@@ -113,9 +114,11 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                             if (StrUtil.isNotBlank(deptId)) {
                                 starterMainDeptId = deptId;
                             } else {
-                                Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
 
-                                UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
+
+                                UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());
+
+
                                 starterMainDeptId = userDto.getDeptIdList().get(0);
                             }
 
@@ -130,9 +133,9 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                             if (StrUtil.isNotBlank(deptId)) {
                                 starterMainDeptId = deptId;
                             } else {
-                                Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
 
-                                UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
+                                UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());
+
                                 starterMainDeptId = userDto.getDeptIdList().get(0);
                             }
                             nodeUser.setType(NodeUserTypeEnum.USER.getValue());
@@ -233,9 +236,10 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                             //多实例表单
                             NodeUser user = NodeUser.builder().id(nodeUserOri.getId()).type(NodeUserTypeEnum.USER.getValue()).build();
 
-                            Map<String, Object> data = BizHttpUtil.queryUserInfo(user.getId(),tenantId).getData();
 
-                            UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
+                            UserDto userDto = BizHttpUtil.queryUserInfo(user.getId(), tenantId);
+
+
                             start(paramMap, process, subFlowId, user, tenantId,userDto.getDeptIdList().get(0));
                         }else{
                             start(paramMap, process, subFlowId, subStartUser, tenantId, starterMainDeptId);

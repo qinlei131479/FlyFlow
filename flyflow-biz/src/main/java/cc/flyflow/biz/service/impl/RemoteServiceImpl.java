@@ -415,6 +415,25 @@ public class RemoteServiceImpl implements IRemoteService {
         return R.success(map);
     }
 
+    @Override
+    public R<UserDto> queryUserInfo(String userId) {
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(String.valueOf(userId), null);
+        return R.success(user);
+    }
+
+    /**
+     * 查询代理人细腻系
+     *
+     * @param userIdSet
+     * @param tenantId
+     * @return
+     */
+    @Override
+    public R<Map<String, String>> queryAgentUserMap(Set<String> userIdSet, String tenantId) {
+        Map<String, String> userMap = ApiStrategyFactory.getStrategy().queryAgentUserMap(userIdSet, tenantId);
+        return R.success(userMap);
+    }
+
     /**
      * 根据子流程节点的执行id查询对应的子流程流程实例id
      *

@@ -16,7 +16,6 @@ import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.bean.BeanPath;
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
@@ -129,8 +128,9 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
             //判断发起人部门是否存在
             if (StrUtil.isBlank(processInstanceRecordParamDto.getMainDeptId())) {
-                Map<String, Object> data = BizHttpUtil.queryUserInfo(startUserId, tenantId).getData();
-                UserDto userDto = BeanUtil.copyProperties(data, UserDto.class);
+
+                UserDto userDto = BizHttpUtil.queryUserInfo(startUserId, tenantId);
+
                 String mainDeptId = userDto.getDeptIdList().get(0);
                 processInstanceRecordParamDto.setMainDeptId(mainDeptId);
 

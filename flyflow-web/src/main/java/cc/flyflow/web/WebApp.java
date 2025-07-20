@@ -7,6 +7,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.audit.AuditManager;
 import com.mybatisflex.core.audit.MessageCollector;
 import lombok.extern.slf4j.Slf4j;
+import org.dromara.x.file.storage.spring.EnableFileStorage;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -16,6 +17,7 @@ import org.springframework.cache.annotation.EnableCaching;
 @MapperScan(basePackages = {"cc.flyflow.biz.mapper","cc.flyflow.biz.local.mapper"})
 @SpringBootApplication(scanBasePackages = {"cc.flyflow.biz","cc.flyflow.core","cc.flyflow.web"})
 @EnableCaching
+@EnableFileStorage
 public class WebApp {
     public static void main(String[] args) throws Exception{
 

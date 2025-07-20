@@ -66,7 +66,8 @@ public class FlowableUtils {
         List<HistoricActivityInstance> list = historicActivityInstanceQuery
                 .taskAssignee(userId)
                 .activityTenantId(tenantId)
-                .processInstanceId(processInstanceId).list();
+                .processInstanceId(processInstanceId)
+                .list();
 
 
         List<TaskDto> taskDtoList = new ArrayList<>();
@@ -87,9 +88,9 @@ public class FlowableUtils {
             } else {
                 {
                     HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(FlyFlowConstant.VariableKey.TASK_TYPE).singleResult();
-                   if(historicVariableInstance!=null){
-                       taskTypeObj = historicVariableInstance.getValue();
-                   }
+                    if (historicVariableInstance != null) {
+                        taskTypeObj = historicVariableInstance.getValue();
+                    }
                 }
                 {
                     HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID).singleResult();
@@ -102,7 +103,7 @@ public class FlowableUtils {
 
             String taskType = Convert.toStr(taskTypeObj);
             log.info("用户：{} 流程实例：{} 任务类型：{} 任务id:{}  节点：{}", userId, processInstanceId, taskType,
-                  taskId,  historicActivityInstance.getActivityName());
+                    taskId, historicActivityInstance.getActivityName());
             if (StrUtil.equals(taskType, TaskTypeEnum.PASS.getValue())) {
                 TaskDto taskDto = new TaskDto();
                 taskDto.setAssign(userId);
@@ -138,6 +139,7 @@ public class FlowableUtils {
     public static ExtensionElement generateSequenceFlowIndexExtension(int index) {
         return generateFlowExtension("seqIndex", String.valueOf(index));
     }
+
     public static Integer getSequenceFlowIndexFromExtension(FlowElement flowElement) {
 
         return Convert.toInt(getValueFromExtension(flowElement, "seqIndex", null));
@@ -170,7 +172,7 @@ public class FlowableUtils {
             return defaultValue;
         }
         String elementText = elementList.get(0).getElementText();
-        return StrUtil.blankToDefault(elementText,defaultValue);
+        return StrUtil.blankToDefault(elementText, defaultValue);
     }
 
 
@@ -228,6 +230,7 @@ public class FlowableUtils {
         }
         return rootUser.getId();
     }
+
     /**
      * 获取发起人用户
      *
@@ -262,8 +265,8 @@ public class FlowableUtils {
 
         ProcessDefinitionQuery processDefinitionQuery = repositoryService.createProcessDefinitionQuery()
                 .processDefinitionId(processDefinitionId);
-        if(StrUtil.isNotBlank(tenantId)){
-            processDefinitionQuery=processDefinitionQuery.processDefinitionTenantId(tenantId);
+        if (StrUtil.isNotBlank(tenantId)) {
+            processDefinitionQuery = processDefinitionQuery.processDefinitionTenantId(tenantId);
         }
         ProcessDefinition processDefinition = processDefinitionQuery
 
@@ -293,6 +296,7 @@ public class FlowableUtils {
 
     /**
      * 从数据库中获取flowuniqueid
+     *
      * @param nodeId
      * @param flowId
      * @param processInstanceId
@@ -300,13 +304,12 @@ public class FlowableUtils {
      * @return
      */
     private static String getDbFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId) {
-        log.info("从数据库中获取flowuniqueid  nodeId:{} flowId:{} processInstanceId:{} tenantId:{}",nodeId,flowId,processInstanceId,tenantId);
+        log.info("从数据库中获取flowuniqueid  nodeId:{} flowId:{} processInstanceId:{} tenantId:{}", nodeId, flowId, processInstanceId, tenantId);
         String redisKey = StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
 
 
-
         List<ParamDataDto> paramDataDtoList = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(redisKey, tenantId);
-        log.info("获取的参数：{}",JsonUtil.toJSONString(paramDataDtoList));
+        log.info("获取的参数：{}", JsonUtil.toJSONString(paramDataDtoList));
 
         List<SortFlowUniqueId> f = new ArrayList<>();
         for (ParamDataDto paramDataDto : paramDataDtoList) {
@@ -320,13 +323,11 @@ public class FlowableUtils {
         }
 
 
-
-
         //查询根节点 找到指定节点的上级节点
         Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId, FlyFlowConstant.VariableKey.START_NODE, tenantId);
-        List<Node> parentNodeUntilRoot =new ArrayList<>();
-        NodeUtil.getParentNodeUntilRoot(rootNode, nodeId,parentNodeUntilRoot,false);
-        log.info("获取到上级节点数据：{}",JsonUtil.toJSONString(paramDataDtoList));
+        List<Node> parentNodeUntilRoot = new ArrayList<>();
+        NodeUtil.getParentNodeUntilRoot(rootNode, nodeId, parentNodeUntilRoot, false);
+        log.info("获取到上级节点数据：{}", JsonUtil.toJSONString(paramDataDtoList));
         for (Node n : parentNodeUntilRoot) {
             for (ParamDataDto paramDataDto : paramDataDtoList) {
                 String scoreS = paramDataDto.getData();

@@ -16,7 +16,9 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.SneakyThrows;
-import org.springframework.beans.factory.annotation.Value;
+import org.dromara.x.file.storage.core.FileStorageService;
+import org.dromara.x.file.storage.core.platform.LocalPlusFileStorage;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,12 +33,13 @@ import java.io.File;
 
 @RequestMapping(value = {"file"})
 public class FileController {
+    @Autowired
+    private FileStorageService fileStorageService;//注入实列
 
 
     @Resource
     private IFileService fileService;
-    @Value("${file.dir}")
-    private String fileDir;
+
 
 
     /**
@@ -96,7 +99,8 @@ public class FileController {
     @GetMapping("/show/{key}")
     @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")
     public void show(@PathVariable String key, HttpServletResponse response){
-        String format = StrUtil.format("{}/{}", fileDir, key);
+        LocalPlusFileStorage fileStorage = fileStorageService.getFileStorage();
+        String format = StrUtil.format("{}{}", fileStorage.getStoragePath(), key);
         boolean exist = FileUtil.exist(format);
         if(exist){
             IoUtil.write(response.getOutputStream(),true,FileUtil.readBytes(format));
@@ -117,7 +121,9 @@ public class FileController {
     @GetMapping("/show/{s}/{key}")
     @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")
     public void show(@PathVariable String key,@PathVariable String s, HttpServletResponse response){
-        String format = StrUtil.format("{}/{}/{}", fileDir,s, key);
+        LocalPlusFileStorage fileStorage = fileStorageService.getFileStorage();
+
+        String format = StrUtil.format("{}{}/{}", fileStorage.getStoragePath(),s, key);
         if(!FileUtil.exist(format)){
             return;
         }

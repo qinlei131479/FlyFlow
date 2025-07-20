@@ -42,6 +42,14 @@ public enum NodeTypeEnum implements IBaseEnum<Integer> {
         return IBaseEnum.getEnumByValue(value,NodeTypeEnum.class);
     }
 
+    /**
+     * 是不是跨租户的
+     * @param value
+     * @return
+     */
+    public static boolean isCrossTenant(int value){
+        return CROSS_TENANT_APPROVAL.getValue()==value||CROSS_TENANT_HANDLE.getValue()==value;
+    }
 
     NodeTypeEnum(String label, Integer value, Boolean branch) {
         this.label = label;

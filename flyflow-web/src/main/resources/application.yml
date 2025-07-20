@@ -56,14 +56,21 @@ logging:
   config: classpath:logback.xml
 
 
+##文件存储
+##使用的事x-file-storage  参考这里：https://x-file-storage.xuyanwu.cn/#/%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8
+dromara:
+  x-file-storage: #文件存储配置
+    default-platform: local-plus-1 #默认使用的存储平台
+    local-plus:
+      - platform: local-plus-1 # 存储平台标识
+        enable-storage: true  #启用存储
+        enable-access: true #启用访问（线上请使用 Nginx 配置，效率更高）
+        domain: http://127.0.0.1:${server.port}/file/show/ # 访问域名，例如：“http://127.0.0.1:8030/file/”，注意后面要和 path-patterns 保持一致，“/”结尾，本地存储建议使用相对路径，方便后期更换域名
+        base-path:  # 基础路径
+        path-patterns: /file/show/** # 访问路径
+        storage-path: /flyflow/files/ # 存储路径
 
 
-##  此处是存储在本地磁盘上，建议正式环境对接到oss等文件服务器上
-file:
-  ##静态文件在磁盘位置，此处与nginx配置要一直
-  dir: /flyflow/files
-  ##静态文件访问路径
-  showUrl: http://127.0.0.1:${server.port}/file/show
 
 #  不需要表单引擎 idm引擎
 flowable:
@@ -87,7 +94,7 @@ sa-token:
   # token临时有效期 (指定时间内无操作就视为token过期) 单位: 秒
   active-timeout: 3600
   # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
-  is-concurrent: false
+  is-concurrent: true
   # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
   is-share: false
   # token风格

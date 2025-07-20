@@ -3,16 +3,13 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.utils.AvatarUtil;
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
+import org.dromara.x.file.storage.core.FileInfo;
+import org.dromara.x.file.storage.core.FileStorageService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
 import java.io.File;
 
 /**
@@ -23,19 +20,11 @@ import java.io.File;
 @Slf4j
 @Component
 public class FileServiceImpl implements IFileService {
-    @Value("${file.dir}")
-    private String fileDir;
-    @Value("${file.showUrl}")
-    private String fileShowUrl;
+
+    @Autowired
+    private FileStorageService fileStorageService;//注入实列
 
 
-    @PostConstruct
-    public void init() {
-        File file = new File(fileDir);
-        if (!file.exists()) {
-            file.mkdirs();
-        }
-    }
 
     /**
      * 保存文件
@@ -45,23 +34,10 @@ public class FileServiceImpl implements IFileService {
      */
     @Override
     public R<String> save(byte[] data, String fileName) {
-
-
-        String format = StrUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(fileName));
-
-        //日期路径
-        String s = DateUtil.formatDate(new DateTime());
-        {
-            String formatted = StrUtil.format("{}/{}", fileDir, s);
-            if (!FileUtil.exist(formatted)) {
-                FileUtil.mkdir(formatted);
-            }
-        }
-
-
-        FileUtil.writeBytes(data, StrUtil.format("{}/{}/{}", fileDir, s, format));
-
-        return R.success(StrUtil.format("{}/{}/{}", fileShowUrl, s, format));
+        FileInfo fileInfo = fileStorageService.of(data)
+                .setName(true,fileName)
+                .upload();  //将文件上传到对应地方
+        return R.success(fileInfo.getUrl());
     }
 
     /**

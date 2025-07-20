@@ -11,6 +11,7 @@ import cc.flyflow.common.dto.third.*;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 远程调用的接口
@@ -131,7 +132,15 @@ public interface IRemoteService {
      * @return
      */
     R<Map<String, Object>> queryUserAllInfo(String userId);
+    R<UserDto> queryUserInfo(String userId);
 
+    /**
+     * 查询代理人细腻系
+     * @param userIdSet
+     * @param tenantId
+     * @return
+     */
+    R<Map<String, String>> queryAgentUserMap(Set<String> userIdSet, String tenantId);
     /**
      * 根据子流程节点的执行id查询对应的子流程流程实例id
      *

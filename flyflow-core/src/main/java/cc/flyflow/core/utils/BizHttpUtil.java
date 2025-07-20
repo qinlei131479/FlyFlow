@@ -15,6 +15,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class BizHttpUtil {
 
@@ -750,7 +751,7 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static R<Map<String, Object>> queryUserInfo(String userId, String tenantId) {
+    public static R<Map<String, Object>> queryUserAllInfo(String userId, String tenantId) {
 
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
@@ -758,6 +759,48 @@ public class BizHttpUtil {
 
 
             return remoteService.queryUserAllInfo(userId);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+    }
+
+    /**
+     * 查询代理人信息
+     * @param userIdSet
+     * @param tenantId
+     * @return
+     */
+    public static Map<String, String> queryAgentUserMap(Set<String> userIdSet, String tenantId) {
+
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+            return remoteService.queryAgentUserMap(userIdSet,tenantId).getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+    }
+    /**
+     * 查询用户信息
+     *
+     * @param userId
+     * @param tenantId
+     * @return
+     */
+    public static UserDto queryUserInfo(String userId, String tenantId) {
+
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+            return remoteService.queryUserInfo(userId).getData();
         } finally {
             if (b) {
                 TenantUtil.clear();
