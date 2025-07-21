@@ -224,10 +224,10 @@ public interface NodeStrategy {
      *
      * @param node
      * @param assignSet
-     * @param tenantId
+     * @param processTenantId
      * @return
      */
-    default List<String> handleAgentUser(Node node, Set<String> assignSet, String tenantId, String flowId, String processInstanceId, String executionId, String flowUniqueId) {
+    default List<String> handleAgentUser(Node node, Set<String> assignSet, String processTenantId, String flowId, String processInstanceId, String executionId, String flowUniqueId) {
         List<String> userIdList = new ArrayList<>(assignSet);
 
         StaticLog.info("设置执行人 assignSet={}", userIdList);
@@ -248,7 +248,7 @@ public interface NodeStrategy {
             }
 
         } else {
-            Map<String, String> userMap = BizHttpUtil.queryAgentUserMap(assignSet, tenantId);
+            Map<String, String> userMap = BizHttpUtil.queryAgentUserMap(assignSet, processTenantId);
             agentMap.putAll(userMap);
         }
 
@@ -266,20 +266,20 @@ public interface NodeStrategy {
             if (NodeTypeEnum.isCrossTenant(node.getType())) {
                 List<String> keySplit = StrUtil.split(key, CROSS_ASSIGNEE_SPLIT_SYMBOL);
                 List<String> valueSplit = StrUtil.split(value, CROSS_ASSIGNEE_SPLIT_SYMBOL);
-                saveRemovedUserToBiz(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, keySplit.get(0), tenantId);
+                saveRemovedUserToBiz(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, keySplit.get(0), processTenantId);
                 //添加代理记录
                 //查询代理人信息
                 UserDto userDto = BizHttpUtil.queryUserInfo(valueSplit.get(1), valueSplit.get(0));
                 if (userDto != null) {
-                    saveAssignUserExceptionRecord(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』审批", userDto.getName()), tenantId, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(),valueSplit.get(0) );
+                    saveAssignUserExceptionRecord(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』处理", userDto.getName()), processTenantId, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(),valueSplit.get(0) );
                 }
             }else{
-                saveRemovedUserToBiz(key, flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, tenantId, tenantId);
+                saveRemovedUserToBiz(key, flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, processTenantId, processTenantId);
                 //添加代理记录
                 //查询代理人信息
-                UserDto userDto = BizHttpUtil.queryUserInfo(value, tenantId);
+                UserDto userDto = BizHttpUtil.queryUserInfo(value, processTenantId);
                 if (userDto != null) {
-                    saveAssignUserExceptionRecord(key, flowId, processInstanceId, node.getId(), executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』审批", userDto.getName()), value, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(),tenantId);
+                    saveAssignUserExceptionRecord(key, flowId, processInstanceId, node.getId(), executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』处理", userDto.getName()), value, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(),processTenantId);
                 }
             }
 
