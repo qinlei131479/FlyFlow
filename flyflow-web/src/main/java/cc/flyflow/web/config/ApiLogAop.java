@@ -117,7 +117,7 @@ public class ApiLogAop {
 
             ApiLogUtil.updateResult(TLogContext.getTraceId(), false);
 
-            throw new RuntimeException(throwable);
+            throw throwable;
         }
     }
 

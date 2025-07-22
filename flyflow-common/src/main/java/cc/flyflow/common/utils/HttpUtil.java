@@ -10,8 +10,11 @@ import cn.hutool.http.Header;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpStatus;
+import com.yomahub.tlog.context.TLogContext;
 import com.yomahub.tlog.hutoolhttp.TLogHutoolhttpInterceptor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -173,10 +176,13 @@ public class HttpUtil {
                 }
             }
 
+
+
         }
         Map<String, Object> bodyMap = new HashMap<>();
         {
             //存入默认值
+            bodyMap.put("flyflowTraceId", TLogContext.getTraceId());
             bodyMap.put("flowId", flowId);
             bodyMap.put("parentProcessInstanceId", parentProcessInstanceId);
             bodyMap.put("processInstanceId", processInstanceId);
@@ -185,6 +191,9 @@ public class HttpUtil {
             bodyMap.put("processUniqueId", processUniqueId);
             bodyMap.put("nodeType", nodeType);
             bodyMap.put("isCancel", cancel);
+            //事务是否回滚
+            bodyMap.put("transactionRollBack",false);
+
             if (extraMap != null) {
                 bodyMap.putAll(extraMap);
             }
@@ -207,9 +216,33 @@ public class HttpUtil {
             }
 
         }
-        log.info("url：{} 请求头：{} 请求体：{} ", httpSetting.getUrl(), JsonUtil.toJSONString(headerParamMap), JsonUtil.toJSONString(bodyMap));
+        log.info("[HTTP] url：{} 请求头：{} 请求体：{} ", httpSetting.getUrl(), JsonUtil.toJSONString(headerParamMap), JsonUtil.toJSONString(bodyMap));
+        //通过事务来处理： 触发器 监听器等业务如果已经发送给了某个系统，则需要回滚的时候，需要通知给对应的系统
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            // 注册事务同步
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status == STATUS_ROLLED_BACK) {
+                        log.info("事务已回滚");
+                        bodyMap.put("transactionRollBack", true);
+                        try {
+                            HttpUtil.post(httpSetting.getUrl(), headerParamMap, bodyMap, tenantId);
+                        } catch (Exception e) {
+                            log.error("事务回滚通知业务接口失败：",e);
+                        }
 
-        return HttpUtil.post(httpSetting.getUrl(), headerParamMap, bodyMap, tenantId);
+                    } else if (status == STATUS_COMMITTED) {
+                        log.info("事务已提交");
+                    }
+                }
+            });
+        }
+
+
+        String post = HttpUtil.post(httpSetting.getUrl(), headerParamMap, bodyMap, tenantId);
+        log.info("[HTTP]请求返回值：{}",post);
+        return post;
 
     }
 }

@@ -20,7 +20,7 @@ public class LogAop {
         try {
             return LogAopUtil.write(point);
         } catch (Throwable throwable) {
-            throw new RuntimeException(throwable);
+            throw (throwable);
         }
     }
 

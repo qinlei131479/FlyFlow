@@ -119,13 +119,13 @@ public class TestController {
     }
 
     @PostMapping("triggerTest")
-    public R triggerTest(@RequestBody Map map){
-        log.info("参数值：{}",JsonUtil.toJSONString(map));
+    public R triggerTest(@RequestBody Map map,@RequestHeader Map headermap){
+        log.info("参数值：{} 请求头：{}",JsonUtil.toJSONString(map),JsonUtil.toJSONString(headermap));
 
         Dict set = Dict.create()
                 .set("number",RandomUtil.randomNumbers(5))
                 .set("obj", Dict.create().set("value", IdUtil.fastSimpleUUID()));
-        return R.fail(44,"测试异常");
+        return R.success();
     }
 
 

@@ -30,7 +30,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_NODE_RESULT;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.APPROVE_RESULT;
 
 /**
  * 多实例任务处理
@@ -65,11 +66,12 @@ public class MultiInstanceHandler {
 
     /**
      * 处理跨租户办理的办理人
+     *
      * @param crossTenantId
      * @param execution
      * @return
      */
-    public List<String> resolveCrossTenantHandleAssignee(String crossTenantId,DelegateExecution execution) {
+    public List<String> resolveCrossTenantHandleAssignee(String crossTenantId, DelegateExecution execution) {
         return NodeStrategyFactory.getStrategy(NodeTypeEnum.CROSS_TENANT_HANDLE.getValue()).resolveAssignee(execution);
 
 
@@ -85,23 +87,23 @@ public class MultiInstanceHandler {
     public List<String> resolveAssignee(DelegateExecution execution) {
 
         String tenantId = execution.getTenantId();
-        String s = TenantUtil.get();
-        TenantUtil.put(tenantId);
-        try {
-            return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).resolveAssignee(execution);
-        } finally {
-            TenantUtil.put(s);
 
-        }
+
+        return TenantUtil.setAndReverse(tenantId, () -> {
+            return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).resolveAssignee(execution);
+
+        });
+
 
     }
 
     /**
      * 跨租户审批人处理
+     *
      * @param execution
      * @return
      */
-    public List<String> resolveCrossTenantAssignee(String tenantId,DelegateExecution execution) {
+    public List<String> resolveCrossTenantAssignee(String tenantId, DelegateExecution execution) {
         List<String> list = NodeStrategyFactory.getStrategy(NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()).resolveAssignee(execution);
         return list;
 
@@ -253,7 +255,7 @@ public class MultiInstanceHandler {
         String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
 
-        log.info("execution tenantId:{}",execution.getTenantId());
+        log.info("execution tenantId:{}", execution.getTenantId());
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
         SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
         Integer multipleMode = superUserRootNode.getMultipleMode();

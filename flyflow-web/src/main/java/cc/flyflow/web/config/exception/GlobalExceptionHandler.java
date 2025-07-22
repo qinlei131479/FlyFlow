@@ -1,14 +1,13 @@
 package cc.flyflow.web.config.exception;
 
+import cc.flyflow.common.constants.ResultCode;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.exception.LoginExpiredException;
-import cc.flyflow.common.constants.ResultCode;
 import cc.flyflow.common.exception.WebVersionLowException;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -16,9 +15,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.stream.Collectors;
 
 @Slf4j
-@Component
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+
     @ExceptionHandler(BusinessException.class)
     public R businessExceptionHandler(BusinessException e){
         log.error("BusinessException：",e);
@@ -51,7 +51,7 @@ public class GlobalExceptionHandler {
 
     }
 
-    @ExceptionHandler(RuntimeException.class)
+    @ExceptionHandler(java.lang.RuntimeException.class)
     public R runtimeExceptionHandler(RuntimeException e){
         log.error("RuntimeException：",e);
         R fail = R.fail(e.getMessage());
