@@ -561,4 +561,17 @@ public class FlyFlowConstant {
         public static final String EMPTY = "empty";
 
     }
+
+    /**
+     * htt请求业务状态
+     */
+    @Data
+    public static class HttpRequestBizStatus{
+        //初始化
+        public static final String INIT = "init";
+        //回滚
+        public static final String ROLL_BACK = "rollBack";
+        //已提交
+        public static final String COMMITED = "commited";
+    }
 }

@@ -191,8 +191,8 @@ public class HttpUtil {
             bodyMap.put("processUniqueId", processUniqueId);
             bodyMap.put("nodeType", nodeType);
             bodyMap.put("isCancel", cancel);
-            //事务是否回滚
-            bodyMap.put("transactionRollBack",false);
+            //http状态初始化 根据这个状态 可判断是否回滚了  然后处理业务数据
+            bodyMap.put("flyflowHttpBizStatus", FlyFlowConstant.HttpRequestBizStatus.INIT);
 
             if (extraMap != null) {
                 bodyMap.putAll(extraMap);
@@ -225,7 +225,7 @@ public class HttpUtil {
                 public void afterCompletion(int status) {
                     if (status == STATUS_ROLLED_BACK) {
                         log.info("事务已回滚");
-                        bodyMap.put("transactionRollBack", true);
+                        bodyMap.put("flyflowHttpBizStatus", FlyFlowConstant.HttpRequestBizStatus.ROLL_BACK);
                         try {
                             HttpUtil.post(httpSetting.getUrl(), headerParamMap, bodyMap, tenantId);
                         } catch (Exception e) {

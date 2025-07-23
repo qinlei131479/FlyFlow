@@ -33,7 +33,7 @@ import java.util.List;
 @Slf4j
 @Service
 public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstanceCommentMapper, ProcessInstanceComment>
-        implements IProcessInstanceCommentService, IProcessClearService, ITenantClearService<ProcessInstanceComment> {
+        implements IProcessInstanceCommentService, IProcessClearService {
     @Resource
     private IProcessInstanceCopyService processInstanceCopyService;
     @Resource
