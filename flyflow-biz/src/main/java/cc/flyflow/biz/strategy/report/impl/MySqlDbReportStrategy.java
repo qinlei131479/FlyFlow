@@ -92,7 +92,7 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
         Table table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId));
         if (table == null) {
             //表不存在
-            createDbTable(formItemVOList, uniqueId, processName);
+            createDbTable(formItemVOList,  processName,uniqueId);
             table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId));
         }
         for (FormItemVO formItemVO : formItemVOList) {
