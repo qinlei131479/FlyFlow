@@ -166,10 +166,18 @@ public class PrintDataResultVO {
         @Schema(description = "评论")
         private String desc;
         /**
+         * 评论内容
+         */
+        private String comment;
+        /**
          * 签名图片url
          */
         @Schema(description = "签名图片url")
         private String signUrl;
+        /**
+         * 节点id
+         */
+        private String nodeId;
     }
 
 }

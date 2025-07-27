@@ -8,6 +8,7 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.vo.PrintDataResultVO;
 import cc.flyflow.common.constants.ApproveResultEnum;
 import cc.flyflow.common.constants.IBaseEnum;
+import cc.flyflow.common.constants.StringPool;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
@@ -30,6 +31,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.common.constants.FlyFlowConstant.PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC;
+import static cc.flyflow.common.constants.FlyFlowConstant.PREFIX_OF_PRINT_TEMPLATE_FORM;
 
 /**
  * 打印工具类
@@ -57,7 +61,7 @@ public class PrintUtil {
                 String attr = element.attr("data-info");
                 Map<Object, Object> jsonObject = JsonUtil.parseObject(URLDecoder.decode(attr, Charset.defaultCharset()));
                 String id = MapUtil.getStr(jsonObject,"id");
-                String printData = getPrintData(id, userDto, starterUserDto, deptDtoList, processInstanceRecord, process);
+                String printData = getPrintData(id, userDto, starterUserDto, deptDtoList, processInstanceRecord, process,approveList);
                 if (printData == null) {
                     printData = "";
                 }
@@ -96,7 +100,7 @@ public class PrintUtil {
 
     public static String getPrintData(String field, UserDto userDto, UserDto startUser,
                                       List<DeptDto> starterDeptDtoList,
-                                      ProcessInstanceRecord processInstanceRecord, Process process){
+                                      ProcessInstanceRecord processInstanceRecord, Process process,List<PrintDataResultVO.Approve> approveList){
         if(StrUtil.equals("starterName",field)){
             return startUser.getName();
         }
@@ -129,9 +133,35 @@ public class PrintUtil {
             return IBaseEnum.getLabelByValue(processInstanceRecord.getResult(),ApproveResultEnum.class);
         }
 
+
+        if(StrUtil.startWith(field,PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC)){
+            //审批意见
+            String nodeId = StrUtil.subAfter(field, StringPool.PIPE, false);
+            List<PrintDataResultVO.Approve> commentList = approveList.stream()
+                    .filter(w -> StrUtil.equals(w.getNodeId(), nodeId))
+                    .filter(w->StrUtil.isNotBlank(w.getComment()))
+                    .collect(Collectors.toList());
+            if(CollUtil.isEmpty(commentList)){
+                return "";
+            }
+            if(commentList.size()==1){
+                return commentList.get(0).getComment();
+            }
+            return commentList.stream().map(PrintDataResultVO.Approve::getComment).collect(Collectors.joining("<br/>"));
+
+        }
+
+        String formId;
+
+        if(StrUtil.startWith(field,PREFIX_OF_PRINT_TEMPLATE_FORM)){
+            formId = StrUtil.subAfter(field, StringPool.PIPE, false);
+        } else {
+            formId = field;
+        }
+
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
-        FormItemVO formItemVO = formItemVOS.stream().filter(w -> StrUtil.equals(w.getId(), field)).findFirst().orElse(null);
+        FormItemVO formItemVO = formItemVOS.stream().filter(w -> StrUtil.equals(w.getId(), formId)).findFirst().orElse(null);
         if(formItemVO==null){
             return "";
         }
@@ -142,7 +172,7 @@ public class PrintUtil {
             paramMap.putAll(data);
 
         }
-        Object o = paramMap.get(field);
+        Object o = paramMap.get(formId);
         String s = FormStrategyFactory.getStrategy(formItemVO.getType()).printShow(formItemVO, o);
         if(StrUtil.isBlank(s)){
             return "";

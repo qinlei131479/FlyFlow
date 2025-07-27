@@ -718,8 +718,10 @@ public class BaseServiceImpl implements IBaseService {
             PrintDataResultVO.Approve approve = new PrintDataResultVO.Approve();
             approve.setNodeName(processInstanceOperRecord.getNodeName());
             approve.setDesc(processInstanceOperRecord.getOperDesc());
+            approve.setComment(processInstanceOperRecord.getComment());
             approve.setOperType(processInstanceOperRecord.getOperType());
             approve.setSignUrl(processInstanceOperRecord.getSignUrl());
+            approve.setNodeId(processInstanceOperRecord.getNodeId());
 
 
             approveList.add(approve);

@@ -37,6 +37,14 @@ public class FlyFlowConstant {
      * 聚合网关标识
      */
     public static final String MERGE_GATEWAY_FLAG = "_merge_gateway";
+    /**
+     * 打印模板 表单类型的前缀
+     */
+    public static final String PREFIX_OF_PRINT_TEMPLATE_FORM="form";
+    /**
+     * 打印模板 审批节点意见类型的前缀
+     */
+    public static final String PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC="approveDesc";
 
     /**
      * 选择人员的时候  设置选择范围
