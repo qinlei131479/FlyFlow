@@ -1005,10 +1005,10 @@ public class ExpressionHandler {
             //处理发起人部门
             Object variable = execution.getVariable(key);
             NodeUser nodeUser = BeanUtil.toBean(variable, NodeUser.class, CopyOptions.create());
-            String deptId = nodeUser.getDeptId();
-            if(StrUtil.isNotBlank(deptId)){
-                return deptId;
-            }
+//            String deptId = nodeUser.getDeptId();
+//            if(StrUtil.isNotBlank(deptId)){
+//                return deptId;
+//            }
             Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
 
             UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
@@ -1081,10 +1081,10 @@ public class ExpressionHandler {
                 if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_SUB_ADMIN) {
                     //子流程管理员
                     NodeUser nodeUser = BizHttpUtil.queryProcessAdminNodeUser(param1, execution.getTenantId()).getData();
-                    String deptId = nodeUser.getDeptId();
-                    if(StrUtil.isNotBlank(deptId)){
-                        return deptId;
-                    }
+//                    String deptId = nodeUser.getDeptId();
+//                    if(StrUtil.isNotBlank(deptId)){
+//                        return deptId;
+//                    }
                     Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
 
                     UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
@@ -1093,10 +1093,10 @@ public class ExpressionHandler {
                 if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_ADMIN) {
                     //主流程管理员
                     NodeUser nodeUser = BizHttpUtil.queryProcessAdminNodeUser(flowId, execution.getTenantId()).getData();
-                    String deptId = nodeUser.getDeptId();
-                    if(StrUtil.isNotBlank(deptId)){
-                        return deptId;
-                    }
+//                    String deptId = nodeUser.getDeptId();
+//                    if(StrUtil.isNotBlank(deptId)){
+//                        return deptId;
+//                    }
                     Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
 
                     UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
@@ -1107,10 +1107,10 @@ public class ExpressionHandler {
             //表单有值
             List<NodeUser> nodeUsers = JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class);
             for (NodeUser nodeUser : nodeUsers) {
-                String deptId = nodeUser.getDeptId();
-                if(StrUtil.isNotBlank(deptId)){
-                    return deptId;
-                }
+//                String deptId = nodeUser.getDeptId();
+//                if(StrUtil.isNotBlank(deptId)){
+//                    return deptId;
+//                }
                 Map<String, Object> data = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId()).getData();
                 UserDto userDto = BeanUtil.toBean(data, UserDto.class, CopyOptions.create());
                 return userDto.getDeptIdList().get(0);
