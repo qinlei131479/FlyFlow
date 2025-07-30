@@ -263,7 +263,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         entity.setAvatarUrl(avatar);
         entity.setPassword(IdUtil.fastSimpleUUID());
         //TODO 不同步手机号
-//        entity.setPhone(mobile);
+        entity.setPhone(mobile);
         entity.setStatus(status);
 //        entity.setStatus(active ? StatusEnum.ENABLE.getValue() : StatusEnum.DISABLE.getValue());
 

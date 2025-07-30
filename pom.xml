@@ -203,7 +203,7 @@
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-feishu</artifactId>
-                <version>V3.0.12</version>
+                <version>V3.0.13</version>
             </dependency>
             <!--        钉钉对接-->
             <dependency>
