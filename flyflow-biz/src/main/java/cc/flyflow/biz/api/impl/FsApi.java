@@ -78,8 +78,7 @@ public class FsApi implements ApiStrategy, InitializingBean {
     public R loadRemoteUser(String phone) {
         if (StrUtil.isNotBlank(phone)) {
 
-            fsSyncService.syncUser(phone);
-            return R.success();
+           return  fsSyncService.syncUser(phone);
 
         }
         List<DeptDto> deptDtos = loadAllDept(null, null);
@@ -87,14 +86,6 @@ public class FsApi implements ApiStrategy, InitializingBean {
         for (String s : deptIdList) {
             fsSyncService.syncUser(CollUtil.newArrayList(s));
         }
-//        Set<String> userIdSet = fsSyncService.syncUser(deptIdList);
-//        //将企微里不存在的数据 本地存在的修改状态失效
-//        if(CollUtil.isNotEmpty(userIdSet)) {
-//            localUserService.updateChain()
-//                    .set(User::getStatus, StatusEnum.DISABLE.getValue())
-//                    .notIn(User::getId, userIdSet)
-//                    .update();
-//        }
         return R.success();
     }
 

@@ -51,15 +51,42 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         List<DeptDto> temp = new ArrayList<>();
         List<DeptDto> deptDtoList = deptApi.queryDeptList(deptId);
         temp.addAll(deptDtoList);
-//        for (DeptDto deptDto : deptDtoList) {
-//            List<DeptDto> list = listDept(deptDto.getId());
-//            temp.addAll(list);
-//        }
         return temp;
     }
-    public Set<String> syncUser(String phone) {
+    public R syncUser(String phone) {
+        String userIdByPhone = userApi.getUserIdByPhone(phone);
+        if (StrUtil.isBlank(userIdByPhone)) {
+            return R.fail("根据手机号未查询到用户");
+        }
 
-        return new HashSet<>();
+        User one = localUserService.getOne(QueryWrapper.create().eq(User::getId, userIdByPhone));
+        if (one != null) {
+            return R.fail("当前用户已存在了，无需同步");
+        }
+
+        UserDetailDto userDetailDto = userApi.queryDetail(userIdByPhone);
+        if (userDetailDto == null) {
+            return R.fail("未查询到用户详细数据");
+
+        }
+
+
+        List<String> deptIdList = userDetailDto.getDeptIdList();
+
+        for (String s : deptIdList) {
+            DeptUser entity = new DeptUser();
+            entity.setUserId(userIdByPhone);
+            entity.setDeptId(s);
+            localDeptUserService.save(entity);
+        }
+
+
+        saveUserToDb(userDetailDto.getStatus(), userDetailDto.getName(), userIdByPhone,
+                userDetailDto.getPhone(), userDetailDto.getParentId(), userDetailDto.getAvatarUrl()
+        );
+
+
+        return R.success();
     }
 
     public Set<String> syncUser(List<String> deptIdList){
@@ -74,7 +101,6 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
                 continue;
             }
             Set<String> collect = userDtoList.stream().map(UserDto::getId).collect(Collectors.toSet());
-//            userIdSet.addAll(collect);
             List<User> dbUserList = localUserService.queryChain().select(User::getId).in(User::getId, collect).list();
             Set<String> idDbSet = dbUserList.stream().map(BaseEntity::getId).collect(Collectors.toSet());
             for (UserDto userDto : userDtoList) {
