@@ -4,7 +4,6 @@ package cc.flyflow.biz.api;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.service.*;
 import cc.flyflow.biz.utils.PinYinUtil;
-import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
@@ -19,7 +18,6 @@ import cc.flyflow.common.sync.api.biz.UserSyncEventApi;
 import cc.flyflow.common.sync.api.third.DeptApi;
 import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -181,13 +179,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
      */
     public R syncAllData() {
 
-        //同步部门信息
-        String currentUserId = UserUtil.getCurrentUserIdWithoutTokenCheck();
 
-
-        localUserService.remove(QueryWrapper.create().ne(User::getId, currentUserId, StrUtil.isNotBlank(currentUserId)));
-
-        localDeptUserService.remove(QueryWrapper.create());
 
         List<String> list = syncDept();
 
@@ -329,35 +321,14 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     @Override
     public R deleteDept(String deptId) {
-        localDeptService.remove(QueryWrapper.create().eq(Dept::getId,
-                deptId));
 
-        localDeptUserService.remove(QueryWrapper.create().eq(DeptUser::getDeptId, deptId));
-        deptLeaderService.remove(QueryWrapper.create().eq(DeptLeader::getDeptId, deptId));
         return R.success();
     }
 
     @Override
     public R modifyDept(String deptId, List<String> list, String name, String parentid) {
 
-        Dept dept = localDeptService.getOne(QueryWrapper.create().eq(Dept::getId, deptId));
-        dept.setName(name);
-        dept.setId(deptId);
-        dept.setStatus(StatusEnum.ENABLE.getValue());
-        dept.setParentId(parentid);
-        localDeptService.updateById(dept);
 
-        deptLeaderService.remove(QueryWrapper.create().eq(DeptLeader::getDeptId, deptId));
-
-        if (CollUtil.isNotEmpty(list)) {
-            for (String s : list) {
-                DeptLeader deptLeader = new DeptLeader();
-                deptLeader.setUserId(s);
-                deptLeader.setDeptId(deptId);
-                deptLeaderService.save(deptLeader);
-
-            }
-        }
         return R.success();
     }
 
@@ -381,15 +352,13 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Override
     public R modifyRole(String s, String s1) {
 
-        localRoleService.updateChain().set(Role::getName, s1).eq(Role::getKey, s).update();
 
         return R.success();
     }
 
     @Override
     public R deleteRole(String s) {
-        localRoleService.remove(QueryWrapper.create().eq(Role::getKey, s));
-        localUserRoleService.remove(QueryWrapper.create().eq(UserRole::getRoleId, s));
+
 
 
         return R.success();
@@ -435,73 +404,13 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Override
     public R deleteUser(String userId) {
 
-        localUserService.updateChain().eq(User::getId, userId).set(User::getStatus,
-                StatusEnum.DISABLE.getValue()).update();
+
 
         return R.success();
     }
 
     @Override
     public R modifyUser(String userId) {
-        if(true){
-            return R.success();
-        }
-        String corpId = TenantUtil.get();
-
-        UserDetailDto userDto = userApi.queryDetail(userId);
-
-
-
-        String managerUserId = userDto.getParentId();
-
-        List<String> deptIdList = userDto.getDeptIdList();
-
-        localUserService.updateChain()
-                .set(User::getFsAccount, YesNoEnum.YES.getValue())
-                .set(User::getName, userDto.getName())
-                .set(User::getPy, PinYinUtil.getFirstPinYin(userDto.getName()))
-                .set(User::getPinyin, PinYinUtil.getAllPinyin(userDto.getName()))
-                .set(User::getPhone, userDto.getPhone())
-                .set(User::getParentId, managerUserId)
-                .eq(User::getId, userId)
-                .update();
-
-        //处理部门
-        localDeptUserService
-
-                .remove(QueryWrapper.create().eq(DeptUser::getUserId, userId)
-                        .eq(DeptUser::getTenantId, corpId));
-        deptLeaderService
-
-                .remove(QueryWrapper.create().eq(DeptLeader::getUserId, userId)
-                        .eq(DeptLeader::getTenantId, corpId));
-
-
-        if (CollUtil.isNotEmpty(deptIdList)) {
-            for (String l : deptIdList) {
-                DeptUser deptUser = new DeptUser();
-                deptUser.setUserId(userId);
-                deptUser.setDeptId(String.valueOf(l));
-                deptUser.setTenantId(corpId);
-
-                localDeptUserService.save(deptUser);
-
-
-            }
-
-
-        }
-        List<String> isLeaderDeptIdList = userDto.getIsLeaderDeptIdList();
-
-        for (String s : isLeaderDeptIdList) {
-
-            DeptLeader deptLeader = new DeptLeader();
-            deptLeader.setUserId(userId);
-            deptLeader.setDeptId(s);
-            deptLeader.setTenantId(corpId);
-            deptLeaderService.save(deptLeader);
-
-        }
 
 
 
@@ -510,20 +419,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     @Override
     public R changeUserDept(String userId, List<String> list) {
-        if(true){
-            return R.success();
-        }
-        localDeptUserService.remove(QueryWrapper.create().eq(DeptUser::getUserId, userId));
 
-
-        //保存部门用户
-
-        for (Object deptId : list) {
-            DeptUser entity = new DeptUser();
-            entity.setUserId(userId);
-            entity.setDeptId(String.valueOf(deptId));
-            localDeptUserService.save(entity);
-        }
 
 
         return R.success();
