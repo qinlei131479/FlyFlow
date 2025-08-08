@@ -197,19 +197,19 @@
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-wxcp</artifactId>
-                <version>V3.0.5</version>
+                <version>V3.0.7</version>
             </dependency>
             <!--        飞书对接-->
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-feishu</artifactId>
-                <version>V3.0.13</version>
+                <version>V3.0.17</version>
             </dependency>
             <!--        钉钉对接-->
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-dd</artifactId>
-                <version>V3.1.0</version>
+                <version>V3.1.2</version>
             </dependency>
             <dependency>
                 <groupId>com.belerweb</groupId>
