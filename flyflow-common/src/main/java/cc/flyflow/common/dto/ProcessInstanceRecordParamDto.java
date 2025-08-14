@@ -85,4 +85,8 @@ public class ProcessInstanceRecordParamDto {
      */
     @Schema(description = "流程标题")
     private String name;
+    /**
+     * 上级流程 节点id
+     */
+    private String parentProcessNodeId;
 }

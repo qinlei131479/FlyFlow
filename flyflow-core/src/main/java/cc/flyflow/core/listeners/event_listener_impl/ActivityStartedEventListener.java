@@ -6,6 +6,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -63,12 +64,15 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
             //每个节点设置本地变量的节点类型
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, oriNode.getType());
         }
+        //设置节点唯一id
+        String nodeUniqueId = IdUtil.fastSimpleUUID();
+        execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId);
 
         if ((executionParent != null && executionParent.isMultiInstanceRoot()) || (node != null && node.getType() == NodeTypeEnum.SUB_PROCESS.getValue())) {
             //上级是多实例
         } else {
             saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
-                    execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId);
+                    execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId, nodeUniqueId);
         }
 
 

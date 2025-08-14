@@ -402,6 +402,8 @@ public class FlyFlowConstant {
         public static final String SUB_PROCESS_STARTER_NODE = "subProcessStartHandle";
         //子流程是否配置了跳过发起人节点
         public static final String SUB_PROCESS_AUTO_SKIP_ROOT_NODE = "subProcessAutoSkipRootNode";
+        //子流程父级节点id
+        public static final String SUB_PROCESS_PARENT_NODE_ID = "FlyFLow_SubProcessParentNodeId";
 
         // 支持自动跳过
         public static final String ENABLE_SKIP_EXPRESSION = "_ACTIVITI_SKIP_EXPRESSION_ENABLED";
@@ -425,6 +427,8 @@ public class FlyFlowConstant {
 
         //节点类型
         public static final String NODE_TYPE = "nodeType";
+        //节点唯一id
+        public static final String NODE_UNIQUE_ID = "FlyFLow_Unique_Node_Id";
 
         //流程唯一id
         public static final String FLOW_UNIQUE_ID = "flowUniqueId";

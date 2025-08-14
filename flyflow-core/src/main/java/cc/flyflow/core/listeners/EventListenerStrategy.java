@@ -129,10 +129,11 @@ public interface EventListenerStrategy {
      * @param nodeType
      * @param fromMultiInstanceActivity
      * @param flyflowNodeId
+     * @param nodeUniqueId
      */
     default void saveNodeStartEventContent(String flowId, String processInstanceId,
                                            String activityId, String activityName, String executionId, String tenantId,
-                                           String parentExecutionId, Integer nodeType, boolean fromMultiInstanceActivity, String flyflowNodeId) {
+                                           String parentExecutionId, Integer nodeType, boolean fromMultiInstanceActivity, String flyflowNodeId, String nodeUniqueId) {
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
@@ -178,6 +179,7 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
         processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(processVariables));
         processInstanceNodeRecordParamDto.setNodeId(activityId);
+        processInstanceNodeRecordParamDto.setNodeUniqueId(nodeUniqueId);
         processInstanceNodeRecordParamDto.setMainNodeId(flyflowNodeId);
         String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
 

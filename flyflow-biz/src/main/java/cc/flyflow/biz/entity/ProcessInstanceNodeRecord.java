@@ -50,6 +50,12 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
     @com.mybatisflex.annotation.Column("node_id_col")
     private String nodeId;
     /**
+     * 节点唯一id
+     */
+    @com.mybatisflex.annotation.Column("node_unique_id_col")
+    private String nodeUniqueId;
+
+    /**
      * 流程唯一标识
      */
     @Schema(description = "流程唯一标识")

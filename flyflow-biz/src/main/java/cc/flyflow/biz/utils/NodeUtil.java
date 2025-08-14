@@ -257,9 +257,10 @@ public class NodeUtil {
      * @param node
      * @param nodeId
      * @param executionId
+     * @param nodeUniqueId
      */
-    public static void handleNodeAddExecutionId(Node node, String nodeId, String executionId
-    ) {
+    public static void handleNodeAddExecutionId(Node node, String nodeId, String executionId,
+                                                String nodeUniqueId) {
 
         if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
             return;
@@ -269,6 +270,7 @@ public class NodeUtil {
                 FlyFlowConstant.VariableKey.START_NODE)) ||
                 (StrUtil.equals(nodeId, node.getId()))) && StrUtil.isBlank(node.getExecutionId()))) {
             node.setExecutionId(executionId);
+            node.setNodeUniqueId(nodeUniqueId);
             return;
         }
 
@@ -284,12 +286,12 @@ public class NodeUtil {
             if (CollUtil.isNotEmpty(branchs)) {
                 for (Node branch : branchs) {
                     Node children = branch.getChildNode();
-                    handleNodeAddExecutionId(children, nodeId, executionId);
+                    handleNodeAddExecutionId(children, nodeId, executionId, nodeUniqueId);
                 }
             }
         }
 
-        handleNodeAddExecutionId(node.getChildNode(), nodeId, executionId);
+        handleNodeAddExecutionId(node.getChildNode(), nodeId, executionId,nodeUniqueId );
     }
 
     /**

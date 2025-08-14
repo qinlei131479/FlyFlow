@@ -18,7 +18,9 @@ import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -72,6 +74,9 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
 
         ApproveNode approveNode = (ApproveNode) node;
 
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+
+        String nodeUniqueId = (String) runtimeService.getVariableLocal(executionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
 
         SameAsStarter sameAsStarter = approveNode.getSameAsStarter();
         if (sameAsStarter != null && userIdList.contains(rootUserId)) {
@@ -80,7 +85,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                 userIdList.remove(rootUserId);
 
                 //删除了发起人 ---保存一条已失效的记录
-                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, executionId, approveNode, flowUniqueId, tenantId, tenantId);
+                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, executionId, approveNode, flowUniqueId, tenantId, tenantId,nodeUniqueId);
 
 
                 //记录异常日志
@@ -113,7 +118,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                 userIdList.remove(rootUserId);
 
                 //删除了发起人 ---保存一条已失效的记录
-                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, executionId, approveNode, flowUniqueId, tenantId, tenantId);
+                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, executionId, approveNode, flowUniqueId, tenantId, tenantId,nodeUniqueId);
 
 
                 {
@@ -159,7 +164,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                 int index = userIdList.indexOf(rootUserId);
                 userIdList.remove(rootUserId);
                 //删除了发起人 ---保存一条已失效的记录
-                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, executionId, approveNode, flowUniqueId, tenantId, tenantId);
+                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, executionId, approveNode, flowUniqueId, tenantId, tenantId,nodeUniqueId);
 
                 //去获取直属领导
 
@@ -209,6 +214,9 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
         String processTenantId = execution.getTenantId();
         String executionId = execution.getId();
 
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+
+        String nodeUniqueId = (String) runtimeService.getVariableLocal(executionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
 
         //如果是驳回的情况 不处理去重
         FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, processTenantId).getData();
@@ -259,7 +267,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
             if (CollUtil.isNotEmpty(existUserIdList)) {
                 for (String s : existUserIdList) {
                     //删除了发起人 ---保存一条已失效的记录
-                    saveRemovedUserToBiz(s, flowId, processInstanceId, nodeId, executionId, node, flowUniqueId, processTenantId, processTenantId);
+                    saveRemovedUserToBiz(s, flowId, processInstanceId, nodeId, executionId, node, flowUniqueId, processTenantId, processTenantId,nodeUniqueId);
 
                     //记录异常日志
                     saveAssignUserExceptionRecord(s, flowId, processInstanceId, nodeId, executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.APPROVE_DISTINCT_IGNORE.getValue(), StrUtil.format("在本流程已审批过，跳过本次审批"), null, ApproveAssignUserExceptionBizTypeEnum.DISTINCE_APPROVE.getValue(), processTenantId);

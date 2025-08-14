@@ -94,6 +94,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
 
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+        processInstanceAssignUserRecordParamDto.setNodeUniqueId((String) runtimeService.getVariableLocal(parentExecutionId,FlyFlowConstant.VariableKey.NODE_UNIQUE_ID));
         processInstanceAssignUserRecordParamDto.setUserId((taskAssgnee));
         processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());

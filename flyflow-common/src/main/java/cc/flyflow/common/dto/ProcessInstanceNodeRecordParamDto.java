@@ -48,6 +48,10 @@ public class ProcessInstanceNodeRecordParamDto {
 
     @Schema(description = "节点id")
     private String nodeId;
+    /**
+     * 节点唯一id
+     */
+    private String nodeUniqueId;
 
     /**
      * 上级节点id

@@ -34,6 +34,7 @@ import java.util.List;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
 import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.SUB_PROCESS_AUTO_SKIP_ROOT_NODE;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.SUB_PROCESS_PARENT_NODE_ID;
 
 /**
  * 模型工具类 处理模型构建相关的
@@ -1857,6 +1858,7 @@ public class ModelUtil {
         }
 
         HashMap<String, List<ExtensionElement>> extensionElements = new HashMap<>();
+
         {
 
             ArrayList<ExtensionElement> value = new ArrayList<>();
@@ -2043,6 +2045,32 @@ public class ModelUtil {
                     value.add(e);
 
                 }
+            }
+
+            {
+                //传递主流程节点id
+                ExtensionElement e = new ExtensionElement();
+                e.setName("flowable:in");
+                HashMap<String, List<ExtensionAttribute>> attributes = new HashMap<>();
+
+                ArrayList<ExtensionAttribute> value1 = new ArrayList<>();
+                {
+                    ExtensionAttribute e1 = new ExtensionAttribute();
+                    e1.setName("target");
+                    e1.setValue(SUB_PROCESS_PARENT_NODE_ID);
+                    value1.add(e1);
+                }
+                {
+                    ExtensionAttribute e1 = new ExtensionAttribute();
+                    e1.setName("sourceExpression");
+                    e1.setValue(StrUtil.format("${expressionHandler.callActivityVariables(\"{}\",execution,8," +
+                                    "\"{}\")}",
+                           "",node.getId()));
+                    value1.add(e1);
+                }
+                attributes.put(IdUtil.fastSimpleUUID(), value1);
+                e.setAttributes(attributes);
+                value.add(e);
             }
 
             List<FormMappingData> cpFormList = subProcessNode.getCpFormList();

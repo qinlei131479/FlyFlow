@@ -207,7 +207,8 @@ public interface NodeStrategy {
             userIdList = new ArrayList<>(assignSet);
         } else {
             //设置代理人
-            userIdList = handleAgentUser(node, assignSet, tenantId, flowId, processInstanceId, executionId, flowUniqueId);
+            Object variableLocal = runtimeService.getVariableLocal(executionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+            userIdList = handleAgentUser(node, assignSet, tenantId, flowId, processInstanceId, executionId, flowUniqueId, (String) variableLocal);
         }
 
 
@@ -225,9 +226,10 @@ public interface NodeStrategy {
      * @param node
      * @param assignSet
      * @param processTenantId
+     * @param nodeUniqueId
      * @return
      */
-    default List<String> handleAgentUser(Node node, Set<String> assignSet, String processTenantId, String flowId, String processInstanceId, String executionId, String flowUniqueId) {
+    default List<String> handleAgentUser(Node node, Set<String> assignSet, String processTenantId, String flowId, String processInstanceId, String executionId, String flowUniqueId, String nodeUniqueId) {
         List<String> userIdList = new ArrayList<>(assignSet);
 
         StaticLog.info("设置执行人 assignSet={}", userIdList);
@@ -266,7 +268,7 @@ public interface NodeStrategy {
             if (NodeTypeEnum.isCrossTenant(node.getType())) {
                 List<String> keySplit = StrUtil.split(key, CROSS_ASSIGNEE_SPLIT_SYMBOL);
                 List<String> valueSplit = StrUtil.split(value, CROSS_ASSIGNEE_SPLIT_SYMBOL);
-                saveRemovedUserToBiz(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, keySplit.get(0), processTenantId);
+                saveRemovedUserToBiz(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, keySplit.get(0), processTenantId,nodeUniqueId);
                 //添加代理记录
                 //查询代理人信息
                 UserDto userDto = BizHttpUtil.queryUserInfo(valueSplit.get(1), valueSplit.get(0));
@@ -274,7 +276,7 @@ public interface NodeStrategy {
                     saveAssignUserExceptionRecord(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』处理", userDto.getName()), processTenantId, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(),valueSplit.get(0) );
                 }
             }else{
-                saveRemovedUserToBiz(key, flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, processTenantId, processTenantId);
+                saveRemovedUserToBiz(key, flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, processTenantId, processTenantId,nodeUniqueId);
                 //添加代理记录
                 //查询代理人信息
                 UserDto userDto = BizHttpUtil.queryUserInfo(value, processTenantId);
@@ -305,13 +307,14 @@ public interface NodeStrategy {
     }
 
     default void saveRemovedUserToBiz(String userId, String flowId, String processInstanceId, String nodeId, String executionId,
-                                      Node node, String flowUniqueId, String tenantId, String processTenantId) {
+                                      Node node, String flowUniqueId, String tenantId, String processTenantId,String nodeUniqueId) {
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
 //                        processInstanceAssignUserRecordParamDto.setData();
 //                        processInstanceAssignUserRecordParamDto.setLocalData();
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+        processInstanceAssignUserRecordParamDto.setNodeUniqueId(nodeUniqueId);
         processInstanceAssignUserRecordParamDto.setUserId(userId);
         processInstanceAssignUserRecordParamDto.setExecutionId(null);
         processInstanceAssignUserRecordParamDto.setParentExecutionId(executionId);

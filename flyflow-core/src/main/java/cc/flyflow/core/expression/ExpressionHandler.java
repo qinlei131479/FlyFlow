@@ -991,6 +991,10 @@ public class ExpressionHandler {
      */
     public Object callActivityVariables(String key, DelegateExecution execution, int flag,
                                         String param1) {
+        if(flag==8){
+            //主流程向子流程传递节点id
+            return param1;
+        }
         if (flag == 1) {
             //处理发起人
             Object variable = execution.getVariable(key);

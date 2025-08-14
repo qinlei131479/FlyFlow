@@ -56,7 +56,11 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
     @Schema(hidden = true)
     @com.mybatisflex.annotation.Column("node_id_col")
     private String nodeId;
-
+    /**
+     * 节点唯一id
+     */
+    @com.mybatisflex.annotation.Column("node_unique_id_col")
+    private String nodeUniqueId;
 
     /**
      *  用户id

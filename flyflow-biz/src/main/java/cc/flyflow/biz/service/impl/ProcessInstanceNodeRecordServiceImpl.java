@@ -175,7 +175,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 //不是发起节点  即不是root节点 才设置执行id
                 cc.flyflow.biz.utils.NodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
                         nodeId,
-                        executionId
+                        executionId,processInstanceNodeRecordParamDto.getNodeUniqueId()
                 );
             }
             processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));

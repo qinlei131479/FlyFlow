@@ -1512,3 +1512,15 @@ INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`,
 INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('303829445022208000', 'ROOT', '8a1ad3eaae3540dd92cd5bdd10cfb208', 0, '2025-07-18 22:50:44.571', '2025-07-18 22:50:44.571', '1');
 INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('303829445022208001', 'ROOT', '46b2370fc4b749d18394e54d91c8b004', 0, '2025-07-18 22:50:44.571', '2025-07-18 22:50:44.571', '1');
 INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('303829445022208002', 'ROOT', 'aadcfc5926394daba33fcd4335173eb7', 0, '2025-07-18 22:50:44.571', '2025-07-18 22:50:44.571', '1');
+
+
+ALTER TABLE  `flyflow_process_instance_record`
+    ADD COLUMN `parent_process_node_id_col` varchar(100) NULL COMMENT '主流程的节点id' AFTER `parent_process_node_execution_id_col`;
+
+
+
+ALTER TABLE  `flyflow_process_instance_node_record`
+    ADD COLUMN `node_unique_id_col` varchar(100) NULL COMMENT '节点唯一id' AFTER `node_id_col`;
+
+ALTER TABLE  `flyflow_process_instance_assign_user_record`
+    ADD COLUMN `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点唯一id' AFTER `node_id_col`;

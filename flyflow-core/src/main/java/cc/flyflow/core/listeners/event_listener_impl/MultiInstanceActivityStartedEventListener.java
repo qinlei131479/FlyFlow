@@ -5,6 +5,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -55,10 +56,12 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
         }
 
-
+        //设置节点唯一id
+        String nodeUniqueId = IdUtil.fastSimpleUUID();
+        execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId);
         saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName,
                 flowableActivityEvent.getExecutionId(), tenantId, execution.getParentId(), node == null ? null :
-                        node.getType(), true, currentNodeId);
+                        node.getType(), true, currentNodeId, nodeUniqueId);
 
     }
 

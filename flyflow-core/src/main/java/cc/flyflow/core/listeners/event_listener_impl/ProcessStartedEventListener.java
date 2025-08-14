@@ -146,6 +146,8 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             processInstanceRecordParamDto.setProcessInstanceBizCode(processInstanceBizCode);
             processInstanceRecordParamDto.setFormData(JsonUtil.toJSONString(variables));
             processInstanceRecordParamDto.setName(dataTitle);
+            processInstanceRecordParamDto.setParentProcessNodeId(MapUtil.getStr(variables,
+                    SUB_PROCESS_PARENT_NODE_ID));
             //判断是子流程启动
             if (StrUtil.isNotBlank(parentProcessInstanceId)) {
                 String superExecutionId = execution.getParent().getSuperExecutionId();
@@ -155,6 +157,8 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                 //异步子流程
                 processInstanceRecordParamDto.setParentProcessNodeExecutionId(MapUtil.getStr(variables,
                         PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID));
+                processInstanceRecordParamDto.setParentProcessInstanceId(MapUtil.getStr(variables,
+                        PARENT_PROCESS_INSTANCE_ID));
             }
             BizHttpUtil.processStartEvent(processInstanceRecordParamDto, tenantId);
         }

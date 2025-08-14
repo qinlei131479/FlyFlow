@@ -49,6 +49,10 @@ public class Node implements Cloneable, Serializable {
 
     @Schema(description = "执行id")
     private String executionId;
+    /**
+     * 节点唯一id
+     */
+    private String nodeUniqueId;
 
     /**
      * 临时id
