@@ -89,7 +89,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
 
 
                 //记录异常日志
-                saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_INGORE.getValue(), "不用处理", null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId);
+                saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_INGORE.getValue(), "不用处理", null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId,nodeUniqueId );
 
 
             } else if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
@@ -111,7 +111,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
 
 
                 //记录异常日志
-                saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_ADMIN.getValue(), StrUtil.format("转交给流程管理员『{}』处理", userDto.getName()), adminId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(),tenantId );
+                saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_ADMIN.getValue(), StrUtil.format("转交给流程管理员『{}』处理", userDto.getName()), adminId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(),tenantId,nodeUniqueId );
 
             } else if (StrUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_DEPT_LEADER, handler)) {
                 int index = userIdList.indexOf(rootUserId);
@@ -152,9 +152,9 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                         //找到主管了
                         Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(newAddDeptLeaderIdList, tenantId).getData();
                         String collect = userDtoMap.values().stream().map(UserDto::getName).collect(Collectors.joining(StringPool.COMMA));
-                        saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_DEPT_LEADER.getValue(), StrUtil.format("转交给部门主管『{}』处理", collect), null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId);
+                        saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_DEPT_LEADER.getValue(), StrUtil.format("转交给部门主管『{}』处理", collect), null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId);
                     }else{
-                        saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_DEPT_LEADER.getValue(), StrUtil.format("转交给部门主管处理"), null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId);
+                        saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_DEPT_LEADER.getValue(), StrUtil.format("转交给部门主管处理"), null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId);
                     }
 
 
@@ -184,11 +184,11 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                     UserDto parentUserDto = BizHttpUtil.queryUserInfo(parentId, tenantId);
 
 
-                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_PARENT.getValue(), StrUtil.format("转交给直属领导『{}』处理", parentUserDto.getName()), parentId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId);
+                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_PARENT.getValue(), StrUtil.format("转交给直属领导『{}』处理", parentUserDto.getName()), parentId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId);
 
 
                 }else{
-                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_PARENT.getValue(), StrUtil.format("未查询到直属领导，不处理"), parentId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId);
+                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, executionId, flowUniqueId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_PARENT.getValue(), StrUtil.format("未查询到直属领导，不处理"), parentId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId,nodeUniqueId );
 
                 }
 
@@ -270,7 +270,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                     saveRemovedUserToBiz(s, flowId, processInstanceId, nodeId, executionId, node, flowUniqueId, processTenantId, processTenantId,nodeUniqueId);
 
                     //记录异常日志
-                    saveAssignUserExceptionRecord(s, flowId, processInstanceId, nodeId, executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.APPROVE_DISTINCT_IGNORE.getValue(), StrUtil.format("在本流程已审批过，跳过本次审批"), null, ApproveAssignUserExceptionBizTypeEnum.DISTINCE_APPROVE.getValue(), processTenantId);
+                    saveAssignUserExceptionRecord(s, flowId, processInstanceId, nodeId, executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.APPROVE_DISTINCT_IGNORE.getValue(), StrUtil.format("在本流程已审批过，跳过本次审批"), null, ApproveAssignUserExceptionBizTypeEnum.DISTINCE_APPROVE.getValue(), processTenantId,nodeUniqueId );
 
                 }
             }

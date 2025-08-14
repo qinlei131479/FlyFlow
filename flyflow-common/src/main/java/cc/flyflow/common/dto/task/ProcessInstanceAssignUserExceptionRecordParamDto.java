@@ -38,7 +38,10 @@ public class ProcessInstanceAssignUserExceptionRecordParamDto {
     @Schema(hidden = true)
     private String nodeId;
 
-
+    /**
+     * 节点唯一id
+     */
+    private String nodeUniqueId;
     /**
      *  用户id
      */
