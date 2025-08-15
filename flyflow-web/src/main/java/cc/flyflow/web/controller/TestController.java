@@ -311,7 +311,7 @@ public class TestController {
 
     }
     @PostMapping("getTestSelectOptions2")
-    public Object getTestSelectOptions2(){
+    public Object getTestSelectOptions2(@RequestBody Map map){
 
 
         List list =new ArrayList();

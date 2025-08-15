@@ -646,6 +646,8 @@ public class FormUtil {
                         });
                 formItemVO.getProps().setValue(lists);
             }
+            //设置禁止单选多选等再次远程加载
+            formItemVO.getProps().setReloadRemoteDataFlag(-1L);
 
             for (HttpSettingData httpSettingData : resultConfigList) {
                 if (!StrUtil.equals(httpSettingData.getValue(), formItemVO.getId())) {
@@ -660,6 +662,9 @@ public class FormUtil {
                     continue;
                 }
                 String contentConfig = httpSettingData.getContentConfig();
+
+//                handleDynamicFormFinalValue(formItemVO,null,null,null,null,contentConfig);
+
                 if (StrUtil.equalsAny(contentConfig, "perm", "required")) {
                     ReflectUtil.setFieldValue(formItemVO, contentConfig, o);
                 } else {
@@ -679,6 +684,8 @@ public class FormUtil {
                                                Map<String, Object> paramMap,
                                                List<FormItemVO.DynamicFormConfig> dynamicFormConfig1,
                                                String randomId, Map<String, String> formPerms) {
+        //默认标记不需要重新加载数据
+        formItemVO.getProps().setReloadRemoteDataFlag(-1L);
         //处理条件是否匹配
         for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
             if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
@@ -711,81 +718,93 @@ public class FormUtil {
                 for (FormItemVO.DynamicFormConfig.FormConfig config : list) {
 
 
-                    Object value = config.getValue();
-                    Boolean from = config.getFrom();
-                    //默认就是固定值
-                    if (from == null) {
-                        from = true;
-                    }
-
-
-                    String contentConfig = config.getContentConfig();
-                    if (StrUtil.equalsAny(contentConfig, "perm")) {
-                        log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
-
-                        if (StrUtil.equals(Convert.toStr(value), FlyFlowConstant.FormPermClass.DEFAULT)) {
-                            //设置为节点配置的表单的默认权限
-
-                            if (formPerms != null) {
-                                String str = MapUtil.getStr(formPerms, formItemVO.getId());
-                                if (StrUtil.isNotBlank(str)) {
-                                    ReflectUtil.setFieldValue(formItemVO, contentConfig, str);
-                                    //如果是切换到了默认权限 则要删除存储到redis的数据
-                                    StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
-                                    stringRedisTemplate.opsForHash().delete(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
-                                                    StrUtil.blankToDefault(processInstanceId, randomId)),
-                                            formItemVO.getId());
-
-
-                                }
-                            }
-
-
-                        } else {
-                            ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
-
-                            //要存下来 后面详情会用到权限处理
-                            StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
-                            stringRedisTemplate.opsForHash().put(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
-                                            StrUtil.blankToDefault(processInstanceId, randomId)),
-                                    formItemVO.getId(), value);
-                        }
-
-
-                    } else if (StrUtil.equalsAny(contentConfig, "required")) {
-                        log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
-                        ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
-
-                    } else if (StrUtil.equals(contentConfig, "remoteUrl")) {
-                        Object remoteConfig = ReflectUtil.getFieldValue(formItemVO.getProps(), "remoteConfig");
-                        if (remoteConfig != null) {
-                            ReflectUtil.setFieldValue(remoteConfig, "url", value);
-                            ReflectUtil.setFieldValue(formItemVO.getProps(), "remoteConfig", remoteConfig);
-                        }
-                    } else if (StrUtil.equalsAny(contentConfig, "dictType1", "dictType2")) {
-                        ReflectUtil.setFieldValue(formItemVO.getProps(), "dictType", value);
-                    } else if (StrUtil.equalsAny(contentConfig, "clearData")) {
-                        //清空数据
-
-                        Object blankValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getBlankValue(formItemVO);
-
-                        ReflectUtil.setFieldValue(formItemVO.getProps(), "value", blankValue);
-
-                    } else {
-                        if (from) {
-                            //固定值
-                            ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, value);
-                        } else {
-                            //来自其他表单
-                            ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, paramMap.get(value));
-
-                        }
-                    }
+                    handleDynamicFormFinalValue(formItemVO, processInstanceId, paramMap, randomId, formPerms, config);
                 }
 
                 break;
             }
 
+        }
+    }
+
+    /**
+     * 处理动态表单 最终值
+     * @param formItemVO
+     * @param processInstanceId
+     * @param paramMap
+     * @param randomId
+     * @param formPerms
+     * @param config
+     */
+    private static void handleDynamicFormFinalValue(FormItemVO formItemVO, String processInstanceId, Map<String, Object> paramMap, String randomId, Map<String, String> formPerms, FormItemVO.DynamicFormConfig.FormConfig config) {
+        Object value = config.getValue();
+        Boolean from = config.getFrom();
+        //默认就是固定值
+        if (from == null) {
+            from = true;
+        }
+
+        String contentConfig = config.getContentConfig();
+        if (StrUtil.equalsAny(contentConfig, "perm")) {
+            log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
+
+            if (StrUtil.equals(Convert.toStr(value), FlyFlowConstant.FormPermClass.DEFAULT)) {
+                //设置为节点配置的表单的默认权限
+
+                if (formPerms != null) {
+                    String str = MapUtil.getStr(formPerms, formItemVO.getId());
+                    if (StrUtil.isNotBlank(str)) {
+                        ReflectUtil.setFieldValue(formItemVO, contentConfig, str);
+                        //如果是切换到了默认权限 则要删除存储到redis的数据
+                        StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
+                        stringRedisTemplate.opsForHash().delete(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
+                                        StrUtil.blankToDefault(processInstanceId, randomId)),
+                                formItemVO.getId());
+
+
+                    }
+                }
+
+
+            } else {
+                ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
+
+                //要存下来 后面详情会用到权限处理
+                StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
+                stringRedisTemplate.opsForHash().put(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
+                                StrUtil.blankToDefault(processInstanceId, randomId)),
+                        formItemVO.getId(), value);
+            }
+
+
+        } else if (StrUtil.equalsAny(contentConfig, "required")) {
+            log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
+            ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
+
+        } else   if (StrUtil.equalsAny(contentConfig, "clearData")) {
+            //清空数据
+
+            Object blankValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getBlankValue(formItemVO);
+
+            ReflectUtil.setFieldValue(formItemVO.getProps(), "value", blankValue);
+
+        }  else if (StrUtil.equalsAny(contentConfig, "reloadRemoteData")) {
+            //重新加载数据 比如单选 多选 远程加载
+            //先清空数据
+            Object blankValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getBlankValue(formItemVO);
+            ReflectUtil.setFieldValue(formItemVO.getProps(), "value", blankValue);
+            //然后标记需要重新加载数据
+            ReflectUtil.setFieldValue(formItemVO.getProps(), "reloadRemoteDataFlag", System.currentTimeMillis());
+
+        } else {
+            if (from) {
+                //固定值
+                ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, value);
+            } else {
+                //来自其他表单
+                ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, paramMap.get(value));
+
+            }
         }
     }
 

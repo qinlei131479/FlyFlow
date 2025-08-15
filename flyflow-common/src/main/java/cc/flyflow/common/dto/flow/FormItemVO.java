@@ -443,6 +443,11 @@ public class FormItemVO {
          * 位置  分割线用到了
          */
         private String position;
+        /**
+         * 》0 就表示需要重新请求了
+         * 为啥用数字不用boolean呢？因为如果连续两次变化  都是true 前端watch无法触发事件
+         */
+        private Long reloadRemoteDataFlag = -1L;
     }
 
 }
