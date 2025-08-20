@@ -5,13 +5,10 @@ import cc.flyflow.biz.mapper.SignatureRecordMapper;
 import cc.flyflow.biz.service.ISignatureRecordService;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.dto.R;
-import cn.hutool.core.collection.CollUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * @author Huijun Zhao
@@ -41,13 +38,12 @@ public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMappe
      */
     @Override
     public R<String> getUserLastUrl() {
-        List<SignatureRecord> signatureRecordList = this
-                .list(QueryWrapper.create().eq(SignatureRecord::getUserId, UserUtil.getCurrentUserId())
-                        .orderBy(SignatureRecord::getCreateTime,false));
-        if (CollUtil.isNotEmpty(signatureRecordList)) {
-            SignatureRecord signatureRecord = signatureRecordList.get(0);
-
-            return R.success(signatureRecord.getUrl());
+        SignatureRecord one = this
+                .getOne(QueryWrapper.create()
+                        .eq(SignatureRecord::getUserId, UserUtil.getCurrentUserId())
+                        .orderBy(SignatureRecord::getCreateTime, false));
+        if (one!=null) {
+            return R.success(one.getUrl());
 
         }
         return R.success("");

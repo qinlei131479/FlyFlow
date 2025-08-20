@@ -4,6 +4,7 @@ import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.exception.BusinessException;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.Header;
@@ -55,39 +56,37 @@ public class HttpUtil {
             headerParamMap = new HashMap<>();
         }
         String result = null;
-        try {
-            String value = TenantUtil.get();
-            if (StrUtil.isNotBlank(tenantId)) {
-                value = tenantId;
-            }
 
-
-            HttpResponse httpResponse = HttpRequest.post(url)
-                    //头信息，多个头信息多次调用此方法即可
-                    .header(Header.USER_AGENT,
-                            ThreadLocalUtil.getUserAgentStr() + " " + FlyFlowConstant.VariableKey.SYS_CODE)
-                    .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
-                    //设置租户id
-                    .headerMap(headerParamMap, true)
-                    .body(JsonUtil.toJSONString(bodyMap))
-                    //连接超时
-                    .setConnectionTimeout(10000)
-                    //读取超时
-                    .setReadTimeout(TIME_OUT)
-
-                    .addInterceptor(tLogHutoolhttpInterceptor)
-                    .execute();
-            int status = httpResponse.getStatus();
-
-            result = httpResponse.body();
-            log.info("  返回值:{}  状态码：{}", result, status);
-            if (HttpStatus.HTTP_OK != status) {
-                return null;
-            }
-
-        } catch (Exception e) {
-            log.error("POST异常", e);
+        String value = TenantUtil.get();
+        if (StrUtil.isNotBlank(tenantId)) {
+            value = tenantId;
         }
+
+
+        HttpResponse httpResponse = HttpRequest.post(url)
+                //头信息，多个头信息多次调用此方法即可
+                .header(Header.USER_AGENT,
+                        ThreadLocalUtil.getUserAgentStr() + " " + FlyFlowConstant.VariableKey.SYS_CODE)
+                .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
+                //设置租户id
+                .headerMap(headerParamMap, true)
+                .body(JsonUtil.toJSONString(bodyMap))
+                //连接超时
+                .setConnectionTimeout(10000)
+                //读取超时
+                .setReadTimeout(TIME_OUT)
+
+                .addInterceptor(tLogHutoolhttpInterceptor)
+                .execute();
+        int status = httpResponse.getStatus();
+
+        result = httpResponse.body();
+        log.info("返回值:{}  状态码：{}", result, status);
+        if (HttpStatus.HTTP_OK != status) {
+            throw new BusinessException("接口请求失败，状态码:" + status);
+        }
+
+
         return result;
     }
 

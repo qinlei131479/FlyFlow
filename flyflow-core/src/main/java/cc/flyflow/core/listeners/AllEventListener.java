@@ -22,7 +22,7 @@ public class AllEventListener implements FlowableEventListener {
                 strategy.handle(event);
             } catch (Exception e) {
                 log.error("工作流事件异常:",e);
-                throw new RuntimeException(e);
+                throw e;
             }
         }
     }

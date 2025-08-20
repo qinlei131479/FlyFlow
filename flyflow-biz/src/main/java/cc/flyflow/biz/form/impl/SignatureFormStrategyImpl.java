@@ -1,16 +1,13 @@
 package cc.flyflow.biz.form.impl;
 
-import cc.flyflow.biz.entity.SignatureRecord;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.service.ISignatureRecordService;
-import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.FormTypeEnum;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.mybatisflex.core.query.QueryWrapper;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -171,13 +168,10 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
 
             ISignatureRecordService bean = SpringUtil.getBean(ISignatureRecordService.class);
 
-            List<SignatureRecord> signatureRecordList = bean
 
-                    .list(QueryWrapper.create().eq(SignatureRecord::getUserId, UserUtil.getCurrentUserId())
-                            .orderBy(SignatureRecord::getCreateTime,false));
-            if (CollUtil.isNotEmpty(signatureRecordList)) {
-                SignatureRecord signatureRecord = signatureRecordList.get(0);
-                formItemVOProps.setValue(signatureRecord.getUrl());
+            String data = bean.getUserLastUrl().getData();
+            if (StrUtil.isNotBlank(data)) {
+                formItemVOProps.setValue(data);
 
             }
 

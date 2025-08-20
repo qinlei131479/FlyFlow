@@ -3,11 +3,13 @@ package cc.flyflow.core.listeners.event_listener_impl;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.MessageTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Listener;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.third.MessageDto;
+import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
@@ -163,9 +165,15 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                                 .set("userId", assignee)
                                 .set("nodeId", nodeId)
                                 .set("taskId", taskId);
-                        HttpUtil.flowExtensionHttpRequest(assign, variables, flowId, processInstanceId, null, null,
+                        String s = HttpUtil.flowExtensionHttpRequest(assign, variables, flowId, processInstanceId, null, null,
                                 set,
                                 taskTenantId, null, null, null, null);
+                        if(StrUtil.isNotBlank(s)){
+                            R r = JsonUtil.parseObject(s, R.class);
+                            if(!r.isOk()){
+                                throw new BusinessException(r.getMsg());
+                            }
+                        }
                     }
                 }
             }

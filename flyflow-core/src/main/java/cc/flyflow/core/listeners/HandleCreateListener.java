@@ -1,14 +1,18 @@
 package cc.flyflow.core.listeners;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Listener;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.HandleNode;
+import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.TaskService;
@@ -67,9 +71,15 @@ public class HandleCreateListener implements TaskListener {
                             .set("userId", assignee)
                             .set("nodeId", nodeId)
                             .set("taskId", taskId);
-                    HttpUtil.flowExtensionHttpRequest(create, variables, flowId, processInstanceId, null, null,
+                    String s = HttpUtil.flowExtensionHttpRequest(create, variables, flowId, processInstanceId, null, null,
                             set,
                             tenantId, null, null, null, null);
+                    if(StrUtil.isNotBlank(s)){
+                        R r = JsonUtil.parseObject(s, R.class);
+                        if(!r.isOk()){
+                            throw new BusinessException(r.getMsg());
+                        }
+                    }
                 }
             }
         }
