@@ -686,11 +686,13 @@ public class NodeUtil {
      * @param parentExecutionId
      * @param currentNode        当前节点  要驳回的节点
      * @param revoked            是否撤回
-     * @param gatewayExecutionId 要设置下级节点的网关节点 主要是针对跨网关驳回的情况 比如 条件分支
+     * @param outGatewayExecutionId 要设置下级节点的网关节点 主要是针对跨网关驳回的情况 比如 条件分支
      */
     public static void handleChildrenAfterJump(Node rootNode, String parentNodeId, String parentExecutionId,
                                                Node currentNode, boolean revoked,
-                                               final String gatewayExecutionId) {
+                                               final String outGatewayExecutionId,
+                                               final String outGatewayNodeId
+    ) {
         if (!isNode(rootNode)) {
             return;
         }
@@ -706,7 +708,7 @@ public class NodeUtil {
             }
 
 
-            if (StrUtil.isNotBlank(gatewayExecutionId)) {
+            if (StrUtil.isNotBlank(outGatewayExecutionId)) {
                 rootNode.setChildNode(null);
 
             } else {
@@ -731,21 +733,25 @@ public class NodeUtil {
                 for (Node branch : branchs) {
 
                     Node children = branch.getChildNode();
-                    handleChildrenAfterJump(children, parentNodeId, parentExecutionId, currentNode, revoked, gatewayExecutionId);
+                    handleChildrenAfterJump(children, parentNodeId, parentExecutionId, currentNode, revoked, outGatewayExecutionId,outGatewayNodeId);
 
                 }
             }
 
             log.info("网关节点的节点id：{} 名称：{} 执行id： {} 参数传递的执行id ：{}", gatewayNode.getId(),gatewayNode.getNodeName(),
                     gatewayNode.getExecutionId(),
-                    gatewayExecutionId);
+                    outGatewayExecutionId);
             //找到网关节点 并且网关节点没有执行过
-            if (StrUtil.isNotBlank(gatewayExecutionId) && StrUtil.equals(gatewayExecutionId, gatewayNode.getExecutionId())) {
+            if (StrUtil.isNotBlank(outGatewayExecutionId) && StrUtil.equals(outGatewayExecutionId, gatewayNode.getExecutionId())&&StrUtil.equals(outGatewayNodeId,gatewayNode.getId())) {
+
+                //将网关下面的所有节点标注下 不能使用了  因为网关下面的节点驳回了
+                setChildNodeRemarkdNodeShow(gatewayNode);
+
                 gatewayNode.setChildNode(currentNode);
             }
         }
 
-        handleChildrenAfterJump(childNode, parentNodeId, parentExecutionId, currentNode, revoked, gatewayExecutionId);
+        handleChildrenAfterJump(childNode, parentNodeId, parentExecutionId, currentNode, revoked, outGatewayExecutionId,outGatewayNodeId);
 
     }
 

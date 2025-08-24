@@ -16,6 +16,7 @@ import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Opt;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -155,14 +156,17 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 Node jumpNode = processNodeDataService.getNode(flowId, parentNodeId).getData();
 
                 //找出来跳转路径的网关执行id
-                String jumpNodeGateWayNodeExecutionId = cc.flyflow.biz.utils.NodeUtil.getJumpNodeGateWayNodeExecutionId(rootNode, parentNodeId, nodeId,
+                ProcessInstanceNodeRecord jumpNodeRelatedGateWayNodeInfo = cc.flyflow.biz.utils.NodeUtil.getJumpNodeRelatedGateWayNodeInfo(rootNode, parentNodeId, nodeId,
                         processInstanceId, executionId);
+                String jumpNodeRelatedGatewayExectionId = Opt.ofNullable(jumpNodeRelatedGateWayNodeInfo).map(ProcessInstanceNodeRecord::getExecutionId).get();
+                String jumpNodeRelatedGatewayNodeId = Opt.ofNullable(jumpNodeRelatedGateWayNodeInfo).map(ProcessInstanceNodeRecord::getNodeId).get();
 
                 if (jumpNode != null && NodeTypeEnum.getByValue(jumpNode.getType()).getBranch()) {
-                    NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, true, jumpNodeGateWayNodeExecutionId);
+                    NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, true,
+                            jumpNodeRelatedGatewayExectionId, jumpNodeRelatedGatewayNodeId);
                 } else {
                     NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, false,
-                            jumpNodeGateWayNodeExecutionId);
+                            jumpNodeRelatedGatewayExectionId,jumpNodeRelatedGatewayNodeId);
                 }
 
 

@@ -189,8 +189,8 @@ public class NodeUtil {
      * @param targetNodeId 跳转后的节点id
      * @return 网关的执行id
      */
-    public static String getJumpNodeGateWayNodeExecutionId(Node rootNode, String nodeId, String targetNodeId,
-                                                           String processInstanceId, String targetExecutionId
+    public static ProcessInstanceNodeRecord getJumpNodeRelatedGateWayNodeInfo(Node rootNode, String nodeId, String targetNodeId,
+                                                                              String processInstanceId, String targetExecutionId
     ) {
 
         //从当前节点向上查找所有的节点直到根节点
@@ -198,11 +198,12 @@ public class NodeUtil {
         List<Node> parentNodeUntilRoot = new ArrayList<>();
         cc.flyflow.common.utils.NodeUtil.getParentNodeUntilRoot(rootNode, nodeId, parentNodeUntilRoot, false);
 
+
+
         String gatewayNodeId = null;
         boolean match = false;
 
         //是否已经经过分支节点了
-        boolean containBranchNode = false;
         for (Node node : parentNodeUntilRoot) {
             //找到驳回的节点了
             if (StrUtil.equals(node.getId(), targetNodeId) || cc.flyflow.common.utils.NodeUtil.isSameNode(node.getId()
@@ -214,10 +215,8 @@ public class NodeUtil {
                 }
                 break;
             }
-            if (Convert.toBool(node.getMarkIsBranchNode(), false)) {
-                containBranchNode = true;
-            }
-            if (NodeTypeEnum.getByValue(node.getType()).getBranch() && containBranchNode) {
+
+            if (NodeTypeEnum.getByValue(node.getType()).getBranch() && Convert.toBool(node.getMarkIsBranchNode(), false)) {
                 //有一个是 那就是分支下的节点了
                 gatewayNodeId = node.getId();
             }
@@ -227,7 +226,6 @@ public class NodeUtil {
             gatewayNodeId = null;
         }
 
-        IProcessInstanceNodeRecordService processInstanceNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
 
 
         //没有经过网关 则可以直接set值
@@ -236,8 +234,8 @@ public class NodeUtil {
 
         }
 
-
         //如果节点id存在 找最近的执行id
+        IProcessInstanceNodeRecordService processInstanceNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
 
         List<ProcessInstanceNodeRecord> instanceNodeRecordList = processInstanceNodeRecordService
 
@@ -246,7 +244,7 @@ public class NodeUtil {
                         .ne(ProcessInstanceNodeRecord::getExecutionId, targetExecutionId)
                         .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
         ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
-        return processInstanceNodeRecord.getExecutionId();
+        return processInstanceNodeRecord;
 
     }
 
