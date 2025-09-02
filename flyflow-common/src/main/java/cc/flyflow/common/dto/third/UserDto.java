@@ -20,6 +20,10 @@ public class UserDto {
      * 直属领导id
      */
     private String parentId;
+    /**
+     * 邮箱
+     */
+    private String email;
 
     /**
      * 用户姓名 不能为空

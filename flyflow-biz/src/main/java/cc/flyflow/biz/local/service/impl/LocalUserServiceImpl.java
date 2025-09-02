@@ -431,6 +431,7 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
             userDto.setAvatarUrl(record.getAvatarUrl());
             userDto.setStatus(record.getStatus());
             userDto.setPhone(record.getPhone());
+            userDto.setEmail(record.getEmail());
             userDto.setTenantId(record.getTenantId());
 
             //获取部门数据

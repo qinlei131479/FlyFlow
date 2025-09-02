@@ -6,11 +6,13 @@ import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.biz.service.IMessageTemplateService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
+import cc.flyflow.biz.utils.EmailUtil;
 import cc.flyflow.biz.vo.message_template.MessageTemplateResultVO;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.lang.Opt;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -56,6 +58,8 @@ public class MessageAsyncHandler {
 
     //TODO 发送mq队列  排队  为了第三方接口有qps 建议对接第三方接口时使用mq限流
     private static final LinkedBlockingQueue<MessageDto> THIRD_MSG_QUEUE = new LinkedBlockingQueue<>();
+    //邮箱队列
+    private static final LinkedBlockingQueue<MessageDto> EMAIL_QUEUE = new LinkedBlockingQueue<>();
 
 
     @PostConstruct
@@ -71,6 +75,22 @@ public class MessageAsyncHandler {
                     }
                 } catch (Exception e) {
                     log.warn("发送第三方消息异常", e);
+                }
+            }
+        });
+        flyflowThreadPoolConfig.execute(() -> {
+            while (true) {
+                try {
+                    MessageDto messageDto = EMAIL_QUEUE.take();
+                    //对接邮箱  https://doc.hutool.cn/pages/MailUtil/#%E5%BC%95%E5%85%A5%E4%BE%9D%E8%B5%96
+                    String userId = messageDto.getUserId();
+                    UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, messageDto.getCurrentUserTenantId());
+                    String email = Opt.ofNullable(userDto).map(UserDto::getEmail).orElse(null);
+                    if(StrUtil.isNotBlank(email)) {
+                        EmailUtil.sendEmail(email, messageDto.getTitle(), messageDto.getContent());
+                    }
+                } catch (Exception e) {
+                    log.warn("发送邮件异常", e);
                 }
             }
         });
@@ -227,6 +247,7 @@ public class MessageAsyncHandler {
                 ApiStrategyFactory.getStrategy().sendMsg(messageDto);
 
                 THIRD_MSG_QUEUE.put(messageDto);
+                EMAIL_QUEUE.put(messageDto);
 
 
             } catch (Exception e) {

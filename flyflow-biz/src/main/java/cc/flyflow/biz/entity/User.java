@@ -63,6 +63,12 @@ public class User  extends BaseEntity {
     @com.mybatisflex.annotation.Column("avatar_url_col")
     private String avatarUrl;
 
+    /**
+     * 邮箱
+     */
+    @com.mybatisflex.annotation.Column("email_col")
+    private String email;
+
 
 
     /**
