@@ -173,12 +173,16 @@ tenant:
   ##默认租户值  如果不使用租户 默认租户值改为1  因为sql脚本的初始化租户是1 这里用-1是为了检查是否有遗漏租户配置的地方 可以报错发现问题
   default-value: 1
 
-#发送邮箱配置
+#发送邮箱配置  每家的邮箱服务提供商配置不一样  仔细查看对方的文档
 email:
   enable: false
+  ##邮箱服务器地址
   host: smtp.exmail.qq.com
+  ##邮箱服务器端口
   port: 465
+  ##邮箱账号
   username: test@flyflow.cc
+  ##邮箱密码
   password:
   from: test@flyflow.cc
   timeout: 5000
