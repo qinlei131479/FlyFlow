@@ -4,13 +4,19 @@ import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.biz.entity.ProcessInstanceSignContractNodeFileRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceNodeRecordMapper;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.utils.WordUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.UploadValue;
+import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -21,10 +27,11 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 
@@ -50,6 +57,10 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     @Resource
     private IProcessService processService;
 
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
+    @Resource
+    private IProcessInstanceSignContractNodeFileRecordService processInstanceSignContractNodeFileRecordService;
 
     /**
      * 节点开始
@@ -131,11 +142,11 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             log.info("{}-{}上级跳转过来的id:{}", nodeId, processInstanceNodeRecordParamDto.getNodeName(), parentNodeId);
 
 
+            Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();
             if (StrUtil.isNotBlank(parentNodeId)) {
 
                 //说明是跳转过来的 要重新构建流程树
 
-                Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();
 
 
 
@@ -220,6 +231,35 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
             processInstanceRecordService.updateById(processInstanceRecord);
+
+
+
+            //判断若是签署合同节点 需要生成合同模板
+            if (currentNode!=null&&currentNode.getType() == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
+                SignContractNode signContractNode= (SignContractNode) currentNode;
+                String pdfUrl = signContractNode.getPdfUrl();
+                if(StrUtil.isBlank(pdfUrl)){
+                    //没有生成pdf url
+                    UploadValue template = signContractNode.getTemplate();
+                    List<HttpSettingData> paramList = signContractNode.getParamList();
+
+                    //生成填充的word然后转成pdfurl
+                    String formItems = process.getFormItems();
+                    List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+
+                    pdfUrl = WordUtil.replaceWordVariables(processInstanceNodeRecordParamDto.getProcessVariables(), paramList, template.getUrl(), formItemVOList);
+                }
+
+                //保存到节点下的合同签署列表
+                ProcessInstanceSignContractNodeFileRecord entity = new ProcessInstanceSignContractNodeFileRecord();
+                entity.setFlowId(processInstanceNodeRecordParamDto.getFlowId());
+                entity.setProcessInstanceId(processInstanceNodeRecordParamDto.getProcessInstanceId());
+                entity.setNodeId(processInstanceNodeRecordParamDto.getNodeId());
+                entity.setNodeUniqueId(processInstanceNodeRecordParamDto.getNodeUniqueId());
+                entity.setFileUrl(pdfUrl);
+                processInstanceSignContractNodeFileRecordService.save(entity);
+
+            }
 
             return R.success();
         } finally {

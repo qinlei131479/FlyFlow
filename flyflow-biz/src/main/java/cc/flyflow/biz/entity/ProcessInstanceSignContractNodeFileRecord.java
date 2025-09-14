@@ -1,0 +1,59 @@
+package cc.flyflow.biz.entity;
+
+import cc.flyflow.biz.config.InsertEntityListener;
+import cc.flyflow.biz.config.UpdateEntityListener;
+import com.mybatisflex.annotation.Table;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+/**
+ *
+ * 签署合同节点下的文件记录
+ * @author Vincent
+ * @since 2023-07-06
+ */
+@Schema(description = "签署合同节点下的文件记录")
+@Getter
+@Setter
+@Accessors(chain = true)
+@Table(value = "process_instance_sign_contract_node_file_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+public class ProcessInstanceSignContractNodeFileRecord extends BaseEntity {
+
+
+    /**
+     * 流程id
+     */
+    @Schema(description = "流程id")
+    @com.mybatisflex.annotation.Column("flow_id_col")
+    private String flowId;
+
+
+    /**
+     * 流程实例id
+     */
+    @Schema(description = "流程实例id")
+    @com.mybatisflex.annotation.Column("process_instance_id_col")
+    private String processInstanceId;
+    /**
+     * 节点id
+     */
+    @Schema(description = "节点id")
+    @com.mybatisflex.annotation.Column("node_id_col")
+    private String nodeId;
+
+    /**
+     * 节点唯一id
+     */
+    @Schema(description = "节点唯一id")
+    @com.mybatisflex.annotation.Column("node_unique_id_col")
+    private String nodeUniqueId;
+    /**
+     * 签署的文件url
+     */
+    @Schema(description = "签署的文件url")
+    @com.mybatisflex.annotation.Column("file_url_col")
+    private String fileUrl;
+
+}

@@ -50,24 +50,14 @@ public class NodeFormatUserVo {
 
     @Schema(description = "操作时间格式化字符串显示")
     private String showTimeStr;
-    /**
-     * 签署合同的url
-     */
 
-    @Schema(description = "签署合同的url")
-    private String signUrl;
     /**
      * 头像
      */
 
     @Schema(description = "头像")
     private String avatar;
-    /**
-     * 签署合同结果
-     */
 
-    @Schema(description = "签署合同结果")
-    private Boolean signContractResult;
 
     /**
      * 操作类型 {@link TaskTypeEnum}

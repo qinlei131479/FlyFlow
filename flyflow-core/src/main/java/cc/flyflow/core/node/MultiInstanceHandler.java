@@ -65,6 +65,18 @@ public class MultiInstanceHandler {
     }
 
     /**
+     * 签署合同审批人
+     *
+     * @param execution
+     * @return
+     */
+    public List<String> resolveSignContractAssignee(DelegateExecution execution) {
+        return NodeStrategyFactory.getStrategy(NodeTypeEnum.SIGN_CONTRACT.getValue()).resolveAssignee(execution);
+
+
+    }
+
+    /**
      * 处理跨租户办理的办理人
      *
      * @param crossTenantId
@@ -668,7 +680,6 @@ public class MultiInstanceHandler {
 
         SignContractNode signContractNode = (SignContractNode) node;
 
-        Integer multipleMode = signContractNode.getMultipleMode();
 
         //实例总数
         int nrOfInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
@@ -676,60 +687,15 @@ public class MultiInstanceHandler {
         int nrOfCompletedInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
 
 
-        //完成比例
-        BigDecimal modePercentage = BigDecimal.valueOf(100);
-        if (signContractNode.getCompleteRate() != null) {
-            modePercentage = signContractNode.getCompleteRate();
-        }
-        log.debug("当前节点完成实例数：{}  总实例数:{} 需要完成比例:{}", nrOfCompletedInstances, nrOfInstances, modePercentage);
+        //顺签
 
-
-        if (
-                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE
-        ) {
-            //或签
+        if (nrOfCompletedInstances == nrOfInstances) {
 
 
             return true;
-
         }
-        if (
-                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT
-        ) {
-            //顺签
-
-            if (nrOfCompletedInstances == nrOfInstances) {
-
-
-                return true;
-            }
-
-            return false;
-        }
-
-
-        if (
-                multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME
-
-        ) {
-
-
-            //会签
-
-
-            if (nrOfCompletedInstances == nrOfInstances) {
-
-
-                return true;
-            }
-
-
-            return false;
-
-
-        }
-
 
         return false;
+
     }
 }

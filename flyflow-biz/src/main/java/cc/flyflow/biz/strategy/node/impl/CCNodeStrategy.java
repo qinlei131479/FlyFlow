@@ -20,7 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -56,7 +56,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
                 List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId, processTenantId);
-                List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, false, processTenantId);
+                List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, false, processTenantId, true);
                 nodeFormatUserVoList.addAll(nodeFormatUserVos);
             }
         }
@@ -81,7 +81,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
                         NodeUser.builder().id(processInstanceCopy.getUserId()).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
                 nodeUserList.add(nodeUser);
             }
-            return buildBatchUser(nodeUserList, true, processTenantId);
+            return buildBatchUser(nodeUserList, true, processTenantId, true);
         }
         return new ArrayList<>();
     }

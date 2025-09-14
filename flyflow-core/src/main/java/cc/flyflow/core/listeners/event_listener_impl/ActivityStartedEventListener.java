@@ -64,13 +64,14 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
             //每个节点设置本地变量的节点类型
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, oriNode.getType());
         }
-        //设置节点唯一id
-        String nodeUniqueId = IdUtil.fastSimpleUUID();
-        execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId);
+
 
         if ((executionParent != null && executionParent.isMultiInstanceRoot()) || (node != null && node.getType() == NodeTypeEnum.SUB_PROCESS.getValue())) {
             //上级是多实例
         } else {
+            //设置节点唯一id
+            String nodeUniqueId = IdUtil.fastSimpleUUID();
+            execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId);
             saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
                     execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId, nodeUniqueId);
         }

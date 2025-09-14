@@ -19,7 +19,7 @@ import java.io.File;
  */
 @Slf4j
 @Component
-public class FileServiceImpl implements IFileService {
+public class FileServiceImpl implements IFileService  {
 
     @Autowired
     private FileStorageService fileStorageService;//注入实列
@@ -56,4 +56,5 @@ public class FileServiceImpl implements IFileService {
         }
         return R.success(url);
     }
+
 }

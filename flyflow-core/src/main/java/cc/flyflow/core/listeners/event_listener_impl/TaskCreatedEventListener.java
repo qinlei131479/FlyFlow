@@ -22,6 +22,8 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.NODE_UNIQUE_ID;
+
 /**
  * 任务创建了
  *
@@ -64,12 +66,18 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
 
         //任务所属流程的租户id
-        ParamDataStoreFactory.getInstance().saveAll(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID,task.getId(),processTenantId,processTenantId);
+        ParamDataStoreFactory.getInstance().saveAll(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, task.getId(), processTenantId, processTenantId);
         //任务租户id
-        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TENANT_ID,   tenantId  );
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TENANT_ID, tenantId);
         //设置流程租户id
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.PROCESS_TENANT_ID,
                 processTenantId
+        );
+        String nodeUniqueId = taskService.getVariable(task.getId(), NODE_UNIQUE_ID, String.class);
+
+        //设置节点唯一id
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.NODE_UNIQUE_ID,
+                nodeUniqueId
         );
 
 
@@ -77,7 +85,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
-        if(node!=null){
+        if (node != null) {
             taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
         }
 
@@ -92,7 +100,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
             Integer assignedType = claimNode.getAssignedType();
 
             List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
-                    variables, processTenantId,assignedType ,processInstanceId,flowId );
+                    variables, processTenantId, assignedType, processInstanceId, flowId);
 
 
             for (String s : userIdList) {

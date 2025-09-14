@@ -5,6 +5,7 @@ import cc.flyflow.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.convert.ProcessInstanceAssignUserExceptionRecordConvert;
+import cc.flyflow.biz.convert.ProcessInstanceSignContractUserRecordConvert;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
@@ -28,6 +29,8 @@ import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
+import cc.flyflow.common.dto.sign_contract.ProcessInstanceSignContractUserRecordDto;
+import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
 import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
@@ -42,14 +45,15 @@ import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.expression.*;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -78,6 +82,16 @@ public class RemoteServiceImpl implements IRemoteService {
 
     @Resource
     private IParamDataService processNodeDataService;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
+
+    @Resource
+    private IProcessInstanceSignContractUserRecordService processInstanceSignContractUserRecordService;
+
+
+    @Resource
+    private ProcessInstanceSignContractUserRecordConvert processInstanceSignContractUserRecordConvert;
 
 
     @Resource
@@ -1163,7 +1177,7 @@ public class RemoteServiceImpl implements IRemoteService {
                     assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get(), TenantUtil.get());
 
             List<NodeFormatUserVo> nodeFormatUserVos = NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUser(nodeUserList,
-                    false, TenantUtil.get());
+                    false, TenantUtil.get(), true);
             List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).collect(Collectors.toList());
             userIdList.addAll(collect);
 
@@ -1288,5 +1302,48 @@ public class RemoteServiceImpl implements IRemoteService {
 
         String value = (String) parser.parseExpression(dataTitle, parserContext).getValue(context);
         return R.success(value);
+    }
+
+    /**
+     * 保存用户签署记录
+     *
+     * @param processInstanceSignContractUserRecordDtoList
+     * @return
+     */
+    @Override
+    public R saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList) {
+
+        List<ProcessInstanceSignContractUserRecord> dbList = processInstanceSignContractUserRecordConvert.toDbList(processInstanceSignContractUserRecordDtoList);
+
+        processInstanceSignContractUserRecordService.saveBatch(dbList);
+        return R.success();
+    }
+
+    /**
+     * 记录签署合同任务数据 并返回签署类型
+     *
+     * @param signContractTaskParam
+     * @return
+     */
+    @Override
+    public R<Integer> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam) {
+        return processInstanceSignContractUserRecordService.saveSignContractTaskDataAndReturnSealType(signContractTaskParam);
+    }
+
+    /**
+     * 根据印章类型 查询印章管理员
+     *
+     * @param sealType
+     */
+    @Override
+    public R<String> querySealAdministrator(Integer sealType) {
+
+        if(sealType==1){
+            return R.success("225179802422190080");
+        }
+        if(sealType==2){
+            return R.success("225179802422190080");
+        }
+        return R.success("225179802422190080");
     }
 }

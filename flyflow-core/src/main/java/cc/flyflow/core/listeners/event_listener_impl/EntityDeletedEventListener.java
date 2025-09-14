@@ -7,7 +7,6 @@ import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.flow.node.HandleNode;
-import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
@@ -89,11 +88,6 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
                         if (node instanceof HandleNode) {
                             HandleNode handleNode = (HandleNode) node;
                             nobody = handleNode.getNobody();
-                        }
-                        if (node instanceof SignContractNode) {
-                            SignContractNode signContractNode = (SignContractNode) node;
-                            nobody = signContractNode.getNobody();
-
                         }
                         if (nobody != null && node instanceof ApproveNode) {
 

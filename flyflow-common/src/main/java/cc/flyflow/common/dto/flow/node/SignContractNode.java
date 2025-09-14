@@ -1,7 +1,6 @@
 package cc.flyflow.common.dto.flow.node;
 
-import cc.flyflow.common.dto.flow.HttpSetting;
-import cc.flyflow.common.dto.flow.Nobody;
+import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.dto.flow.UploadValue;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -11,65 +10,96 @@ import lombok.Data;
 import java.util.List;
 
 /**
+ * 签署合同节点配置
  * @author zhj
  * @version 1.0
- * @description: TODO
+ * @description:
  * @date 2024/4/3 16:56
  */
-@Schema(description = ": TODO")
+@Schema(description = "签署合同节点配置:")
 @JsonTypeName("12")
 @Data
 public class SignContractNode extends SuperUserNode {
+    @Schema(hidden = true)
     private static final long serialVersionUID = 1L;
-    /**
-     * 没有人时处理方式
-     */
-
-    @Schema(description = "没有人时处理方式")
-    private Nobody nobody;
-
 
     /**
-     * 文件列表
+     * 模板url
      */
-
-    @Schema(description = "文件列表")
-    private List<UploadValue> fileList;
+    @Schema(description = "模板url")
+    private UploadValue template;
+    /**
+     * 生成的pdfurl
+     * 若是doc文件  并且没有参数需要传递  则在创建模型的时候  直接生成pdf
+     */
+    @Schema(description = "生成的pdfurl 若是doc文件  并且没有参数需要传递  则在创建模型的时候  直接生成pdf")
+    private String pdfUrl;
+    /**
+     * 参数列表
+     */
+    @Schema(description = "参数列表")
+    private List<HttpSettingData> paramList;
     /**
      * 是否可以拒签---签署合同
      */
-
     @Schema(description = "是否可以拒签---签署合同")
     private Boolean refuseAble;
-    /**
-     * 是否是否来自上传
-     */
 
-    @Schema(description = "是否是否来自上传")
-    private Boolean fileFromUpload;
-    /**
-     * 通知http设置
-     */
-
-    @Schema(description = "通知http设置")
-    private HttpSetting notifySetting;
-    /**
-     * 文件来源http配置
-     */
-
-    @Schema(description = "文件来源http配置")
-    private HttpSetting fileFromRemoteSetting;
-    /**
-     * 合同印章来源配置
-     */
-
-    @Schema(description = "合同印章来源配置")
-    private HttpSetting signatureFromRemoteSetting;
 
     /**
      * 签署类型
+     * 1、根据关键字 2、根据坐标 3、自由盖章
      */
 
-    @Schema(description = "签署类型")
-    private Integer signType;
+    @Schema(description = "签署类型 1、根据关键字 2、根据坐标 3、自由盖章")
+    private Integer sealMethod;
+    /**
+     * 关键字盖章配置
+     */
+    @Schema(description = "关键字盖章配置")
+    private List<KeywordsConfig> keywordsConfigList;
+    /**
+     * 坐标盖章配置
+     */
+    @Schema(description = "坐标盖章配置")
+    private List<CoordinatesConfig> coordinatesConfigList;
+    /**
+     * 自由盖章配置
+     */
+    @Schema(description = "自由盖章配置")
+    private List<FreeConfig> freeConfigList;
+
+    @Schema
+    @Data
+    public static class KeywordsConfig extends FreeConfig{
+        @Schema(hidden = true)
+        private String keyword;
+
+    }
+    @Schema
+    @Data
+    public static class CoordinatesConfig extends FreeConfig{
+        /**
+         * 坐标 逗号分隔
+         */
+        private String position;
+
+        @Schema(hidden = true)
+        private Integer page;
+
+    }
+    @Schema
+    @Data
+    public static class FreeConfig{
+        /**
+         * 如果是个人盖章  则要指定到具体人
+         */
+        @Schema(description = "如果是个人盖章  则要指定到具体人")
+        private String userId;
+        /**
+         * 印章类型 公章  法人章 财务章啥的
+         */
+        @Schema(description = "印章类型 公章  法人章 财务章啥的")
+        private Integer sealType;
+    }
 }

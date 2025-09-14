@@ -1217,6 +1217,7 @@ public class ModelUtil {
 
         SignContractNode signContractNode = (SignContractNode) node;
 
+
         List<FlowElement> flowElementList = new ArrayList<>();
 
 
@@ -1240,8 +1241,6 @@ public class ModelUtil {
                 )
         ));
 
-        //1分钟过期
-//        userTask.setDueDate(DateUtil);
         flowElementList.add(userTask);
 
 
@@ -1267,28 +1266,12 @@ public class ModelUtil {
 
             //执行人处理
 
-            String inputDataItem = "${multiInstanceHandler.resolveAssignee(execution)}";
+            String inputDataItem = "${multiInstanceHandler.resolveSignContractAssignee(execution)}";
 
 
             //默认并行
-            boolean isSequential = false;
+            boolean isSequential = true;
 
-            Integer multipleMode = signContractNode.getMultipleMode();
-            //多人
-            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME)) {
-                //并行会签
-                isSequential = false;
-            }
-            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT)) {
-
-                //串行会签
-                isSequential = true;
-            }
-            if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ONE)) {
-
-                //或签
-                isSequential = false;
-            }
 
             MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
             loopCharacteristics.setSequential(isSequential);

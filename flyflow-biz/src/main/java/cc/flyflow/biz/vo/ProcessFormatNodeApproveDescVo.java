@@ -86,4 +86,10 @@ public class ProcessFormatNodeApproveDescVo {
 
     @Schema(description = "签字的url")
     private List<String> signUrlList;
+    /**
+     * 签署的合同url集合
+     */
+    private List<String> contractUrlList;
+
+
 }

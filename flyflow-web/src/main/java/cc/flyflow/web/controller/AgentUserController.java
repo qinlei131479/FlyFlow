@@ -10,7 +10,7 @@ import cc.flyflow.common.dto.third.PageResultDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 代理用户控制器

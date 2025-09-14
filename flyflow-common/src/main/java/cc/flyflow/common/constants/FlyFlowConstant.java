@@ -432,6 +432,8 @@ public class FlyFlowConstant {
 
         //流程唯一id
         public static final String FLOW_UNIQUE_ID = "flowUniqueId";
+        //签署合同 任务下的印章类型
+        public static final String SIGN_CONTRACT_TASK_SEAL_TYPE = "FlyFlowSignContractSealType";
 
         //节点跳转的key
         public static final String NODE_JUMP_KEY = "{}_parent_id";

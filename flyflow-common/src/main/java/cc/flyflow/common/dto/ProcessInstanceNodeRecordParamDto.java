@@ -3,6 +3,8 @@ package cc.flyflow.common.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.Map;
+
 /**
  * 流程节点记录
  */
@@ -93,4 +95,8 @@ public class ProcessInstanceNodeRecordParamDto {
      */
     private String mainNodeId;
 
+    /**
+     * 变量
+     */
+    private Map<String, Object> processVariables;
 }

@@ -27,7 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -682,14 +682,11 @@ public class TaskServiceImpl implements ITaskService {
             return R.fail(r.getMsg());
         }
         TaskResultDto taskResultDto = r.getData();
-        String flowId = taskResultDto.getFlowId();
-        String nodeId = taskResultDto.getNodeId();
-
-        Node node = paramDataService.getNode(flowId, nodeId,taskResultDto.getProcessTenantId()).getData();
         Dict set = Dict.create()
-                .set("nodeType", node.getType())
+                .set("nodeType", taskResultDto.getNodeType())
                 .set("processInstanceId", taskResultDto.getProcessInstanceId())
                 .set("flowId", taskResultDto.getFlowId())
+                .set("nodeUniqueId", taskResultDto.getNodeUniqueId())
                 .set("currentTask", taskResultDto.getCurrentTask());
 
         return R.success(set);

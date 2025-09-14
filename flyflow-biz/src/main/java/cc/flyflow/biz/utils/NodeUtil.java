@@ -9,24 +9,20 @@ import cc.flyflow.biz.vo.NextNodeQueryVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.CheckConditionMatchDto;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.Nobody;
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.*;
 import cc.flyflow.common.service.core.IBaseService;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS;
 import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE;
@@ -540,6 +536,54 @@ public class NodeUtil {
 
     }
 
+    /**
+     * 处理签署合同节点
+     * @param node
+     * @param formItemVOList
+     */
+    public static void handleSignContraceNode(Node node, List<FormItemVO> formItemVOList) {
+
+        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        Integer type = node.getType();
+        if (type.intValue() == NodeTypeEnum.SIGN_CONTRACT.getValue()) {
+
+            SignContractNode signContractNode = (SignContractNode) node;
+
+            Map<String, String> formPerms = new HashMap<>();
+
+            //处理权限
+            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
+            signContractNode.setFormPerms(formPerms);
+
+            //判断是word 并且没有参数 直接生成pdf
+            UploadValue template = signContractNode.getTemplate();
+            List<HttpSettingData> paramList = signContractNode.getParamList();
+            if (CollUtil.isEmpty(paramList) && StrUtil.equalsAnyIgnoreCase(FileUtil.getSuffix(template.getUrl()), "docx")) {
+                signContractNode.setPdfUrl(WordUtil.convertToPdf(template.getUrl()));
+            }else if(StrUtil.equalsAnyIgnoreCase(FileUtil.getSuffix(template.getUrl()), "pdf")){
+                signContractNode.setPdfUrl(template.getUrl());
+            }
+        }
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode = (GatewayNode) node;
+
+            //分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            for (Node branch : branchs) {
+                branch.setParentId(node.getId());
+                Node children = branch.getChildNode();
+                handleSignContraceNode(children, formItemVOList);
+            }
+
+        }
+
+        handleSignContraceNode(node.getChildNode(), formItemVOList);
+    }
     /**
      * 处理办理任务节点
      *

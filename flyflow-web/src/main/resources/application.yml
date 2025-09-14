@@ -183,3 +183,7 @@ email:
   from: test@flyflow.cc
   timeout: 5000
   ssl-enable: true
+
+#office配置  用来word转换pdf的
+office:
+  base-path: 'F:\Program Files\libreoffice'

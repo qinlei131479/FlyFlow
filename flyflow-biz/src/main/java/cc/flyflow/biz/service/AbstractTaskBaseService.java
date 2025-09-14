@@ -24,7 +24,7 @@ import com.baomidou.lock.annotation.Lock4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
@@ -114,7 +114,7 @@ public abstract class AbstractTaskBaseService {
 
         //发起人提交任务  前置检查
         Process process = processService.getByFlowId(flowId,taskResultDto.getProcessTenantId());
-        {
+        if(CollUtil.isNotEmpty(paramMap)){
             //检查参数
             String formItems = process.getFormItems();
             List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
@@ -144,7 +144,7 @@ public abstract class AbstractTaskBaseService {
         }
 
         R r = sendRequest(taskParamDto);
-        {
+       if(CollUtil.isNotEmpty(paramMap)) {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
             R r1 = diffVariables(taskResultDto.getProcessTenantId(), flowId, paramMap, taskResultDto.getProcessInstanceId(),

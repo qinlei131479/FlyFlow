@@ -5,6 +5,8 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
+import cc.flyflow.common.dto.sign_contract.ProcessInstanceSignContractUserRecordDto;
+import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
 import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.common.dto.third.*;
 
@@ -495,5 +497,24 @@ public interface IRemoteService {
      * @return
      */
     R<String> buildProcessInstanceDataTitle(BuildDataTitleParamDto buildDataTitleParamDto);
+
+    /**
+     * 保存用户签署记录
+     * @param processInstanceSignContractUserRecordDtoList
+     * @return
+     */
+    R saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList);
+
+    /**
+     * 记录签署合同任务数据 并返回签署类型
+     * @param signContractTaskParam
+     * @return
+     */
+    R<Integer> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam);
+
+    /**
+     * 根据印章类型 查询印章管理员
+     */
+    R<String> querySealAdministrator(Integer sealType);
 
 }

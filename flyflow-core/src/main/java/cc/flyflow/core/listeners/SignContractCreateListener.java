@@ -1,9 +1,14 @@
 package cc.flyflow.core.listeners;
 
+import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.task.service.delegate.DelegateTask;
 import org.flowable.task.service.delegate.TaskListener;
@@ -18,6 +23,7 @@ public class SignContractCreateListener implements TaskListener {
     public void notify(DelegateTask delegateTask) {
 
         TaskService taskService = SpringUtil.getBean(TaskService.class);
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
 
         String assignee = delegateTask.getAssignee();
@@ -35,10 +41,23 @@ public class SignContractCreateListener implements TaskListener {
 
         //设置流程唯一id
         taskService.setVariableLocal(taskEntity.getId(), FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
-                FlowableUtils.getFlowUniqueId(nodeId,flowId,processInstanceId, tenantId));
+                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId));
 
 
+        //上级执行id
+        String parentExecutionId = ExecutionUtil.getParentExecutionId(delegateTask.getExecutionId());
+        //节点唯一id
+        String nodeUniqueId = Convert.toStr(runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID));
+        //记录合同执行人 并返回盖章类型
+        SignContractTaskParam signContractTaskParam = new SignContractTaskParam();
+        signContractTaskParam.setTaskId(taskEntity.getId());
+        signContractTaskParam.setUserId(assignee);
+        signContractTaskParam.setProcessInstanceId(processInstanceId);
+        signContractTaskParam.setNodeUniqueId(nodeUniqueId);
 
+        Integer i = BizHttpUtil.saveSignContractTaskDataAndReturnSealType(signContractTaskParam, tenantId);
+        //设置签署印章类型
+        taskService.setVariableLocal(taskEntity.getId(), FlyFlowConstant.VariableKey.SIGN_CONTRACT_TASK_SEAL_TYPE, i);
 
     }
 }

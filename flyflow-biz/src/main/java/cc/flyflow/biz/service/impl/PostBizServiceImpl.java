@@ -7,7 +7,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PostDto;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

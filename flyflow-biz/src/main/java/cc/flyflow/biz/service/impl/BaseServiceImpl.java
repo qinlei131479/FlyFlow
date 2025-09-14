@@ -11,7 +11,10 @@ import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.flow.*;
+import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
@@ -21,7 +24,6 @@ import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.VotePageResultDto;
 import cc.flyflow.common.dto.vote.VoteResultParamDto;
-import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -38,12 +40,12 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -762,16 +764,16 @@ public class BaseServiceImpl implements IBaseService {
         Node node = paramDataService.getNode(flowId, nodeId).getData();
 
         SignContractNode signContractNode = (SignContractNode) node;
+//
+//        HttpSetting signatureFromRemoteSetting = signContractNode.getSignatureFromRemoteSetting();
+//        HashMap<String, Object> extraMap = new HashMap<>();
+//        extraMap.put("currentUserId", userId);
+//        String s = HttpUtil.flowExtensionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
+//                taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get(), null, null, null, null);
+//
+//        Object object = JsonUtil.toObject(s);
 
-        HttpSetting signatureFromRemoteSetting = signContractNode.getSignatureFromRemoteSetting();
-        HashMap<String, Object> extraMap = new HashMap<>();
-        extraMap.put("currentUserId", userId);
-        String s = HttpUtil.flowExtensionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
-                taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get(), null, null, null, null);
-
-        Object object = JsonUtil.toObject(s);
-
-        return R.success(object);
+        return R.success();
     }
 
     /**

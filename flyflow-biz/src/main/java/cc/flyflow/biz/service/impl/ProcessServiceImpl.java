@@ -37,7 +37,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -347,6 +347,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         cc.flyflow.biz.utils.NodeUtil.handleClaimNode(node, formItemVOList);
         cc.flyflow.biz.utils.NodeUtil.handleApproveNode(node, formItemVOList);
         cc.flyflow.biz.utils.NodeUtil.handleHandleNode(node, formItemVOList);
+        cc.flyflow.biz.utils.NodeUtil.handleSignContraceNode(node, formItemVOList);
         cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
 
         //添加责任链处理数据

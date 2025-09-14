@@ -8,6 +8,5 @@ package cc.flyflow.common.constants;
  */
 public interface StringPool {
     String COMMA = ",";
-    String EMPTY = "";
     String PIPE = "|";
 }

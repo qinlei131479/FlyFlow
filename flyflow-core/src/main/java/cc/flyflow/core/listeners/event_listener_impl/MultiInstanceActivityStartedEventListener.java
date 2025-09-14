@@ -59,6 +59,8 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
         //设置节点唯一id
         String nodeUniqueId = IdUtil.fastSimpleUUID();
         execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId);
+
+
         saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName,
                 flowableActivityEvent.getExecutionId(), tenantId, execution.getParentId(), node == null ? null :
                         node.getType(), true, currentNodeId, nodeUniqueId);

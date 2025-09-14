@@ -22,6 +22,8 @@ public class SimpleApproveDescDto {
     private List<UploadValue> approveFileList;
     //签字图片
     private List<String> signUrlList;
+    //签署的合同url
+    private List<String> contractUrlList;
     private List<UploadValue> approveImageList;
 
 }

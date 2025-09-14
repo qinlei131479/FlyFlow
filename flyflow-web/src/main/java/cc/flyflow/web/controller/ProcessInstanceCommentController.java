@@ -5,7 +5,7 @@ import cc.flyflow.biz.vo.comment.ProcessInstanceCommentParamVo;
 import cc.flyflow.common.dto.R;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 评论控制器

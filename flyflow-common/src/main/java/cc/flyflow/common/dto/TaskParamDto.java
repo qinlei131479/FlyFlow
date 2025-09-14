@@ -177,6 +177,10 @@ public class TaskParamDto {
     @Schema(description = "签名url")
     private String signUrl;
     /**
+     * 签署合同地址
+     */
+    private String contractUrl;
+    /**
      * 原始文件地址
      */
 

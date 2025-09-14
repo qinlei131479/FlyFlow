@@ -163,7 +163,7 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
                             nodeUserList.add(nodeUser);
                         }
 
-                        List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, true, processTenantId);
+                        List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, true, processTenantId, true);
                         tempList.addAll(nodeFormatUserVos);
                     }
 

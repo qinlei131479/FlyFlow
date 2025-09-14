@@ -14,7 +14,7 @@ import org.flowable.spring.boot.EngineConfigurationConfigurer;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @author zhj

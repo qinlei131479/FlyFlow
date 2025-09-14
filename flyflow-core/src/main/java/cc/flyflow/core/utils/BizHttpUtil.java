@@ -4,6 +4,8 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
+import cc.flyflow.common.dto.sign_contract.ProcessInstanceSignContractUserRecordDto;
+import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
 import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
@@ -619,6 +621,64 @@ public class BizHttpUtil {
             }
         }
 
+    }
+
+    /**
+     * 查询印章管理员
+     * @param sealType
+     * @param tenantId
+     * @return
+     */
+    public static String querySealAdministrator(Integer sealType, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+            return remoteService.querySealAdministrator(sealType).getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+
+    }
+
+    /**
+     * 保存用户签署记录
+     * @param processInstanceSignContractUserRecordDtoList
+     * @return
+     */
+    public static void saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList,String  tenantId){
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+
+
+            remoteService.saveSignContractUserRecordList(processInstanceSignContractUserRecordDtoList);
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+
+    }
+
+    /**
+     * 记录签署合同任务数据 并返回签署类型
+     * @param signContractTaskParam
+     * @return
+     */
+    public static Integer saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam,String tenantId){
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            return remoteService.saveSignContractTaskDataAndReturnSealType(signContractTaskParam).getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
     /**

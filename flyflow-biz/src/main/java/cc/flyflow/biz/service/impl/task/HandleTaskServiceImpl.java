@@ -9,7 +9,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskParamDto;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @author zhj

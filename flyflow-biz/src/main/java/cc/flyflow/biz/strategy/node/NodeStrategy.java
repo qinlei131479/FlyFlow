@@ -5,7 +5,6 @@ import cc.flyflow.biz.constants.NodeFormatUserVoStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserExceptionRecord;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
-import cc.flyflow.biz.service.IProcessInstanceAssignUserRecordService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
@@ -15,14 +14,12 @@ import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.common.constants.*;
-import cc.flyflow.common.dto.SignContractInfoDto;
 import cc.flyflow.common.dto.SimpleApproveDescDto;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.ClaimNode;
 import cc.flyflow.common.dto.flow.node.HandleNode;
-import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.UserDto;
@@ -34,7 +31,6 @@ import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.mybatisflex.core.query.QueryWrapper;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -144,18 +140,23 @@ public interface NodeStrategy {
             if (type == NodeTypeEnum.VOTE.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
             }
-            if (type == NodeTypeEnum.SIGN_CONTRACT.getValue()) {
-                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-                buildSignContract(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-            }
+
+//            if (type == NodeTypeEnum.SIGN_CONTRACT.getValue()) {
+//                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
+//            }
+
 
             //构建异常记录显示
             buildApproveException(node, processInstanceId, nodeShowVo);
         } else {
+
             buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
+
+
         }
 
     }
+
 
     //未执行的
     default void buildNoExecutionNodeInfo(Node node, Map<String, Object> paramMap, String processInstanceId,
@@ -175,10 +176,7 @@ public interface NodeStrategy {
                     nobody = handleNode.getNobody();
                 }
 
-                if (node instanceof SignContractNode) {
-                    SignContractNode signContractNode = (SignContractNode) node;
-                    nobody = signContractNode.getNobody();
-                }
+
                 if (node instanceof ClaimNode) {
                     ClaimNode claimNode = (ClaimNode) node;
                     nobody = claimNode.getNobody();
@@ -212,7 +210,7 @@ public interface NodeStrategy {
 
             }
             List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList,
-                    false, processTenantId);
+                    false, processTenantId, true);
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
         }
     }
@@ -221,9 +219,10 @@ public interface NodeStrategy {
      * 批量构建用户id
      *
      * @param nodeUserList
+     * @param distinct
      * @return
      */
-    default List<String> buildBatchUserIdList(List<NodeUser> nodeUserList) {
+    default List<String> buildBatchUserIdList(List<NodeUser> nodeUserList, boolean distinct) {
 
         if (CollUtil.isEmpty(nodeUserList)) {
             return new ArrayList<>();
@@ -295,7 +294,10 @@ public interface NodeStrategy {
 
                         for (UserPropertyDto userPropertyDto : uList) {
                             String userId = userPropertyDto.getUserId();
-                            if (!uIdList.contains((userId))) {
+                            if (!distinct) {
+                                uIdList.add((userId));
+
+                            } else if (!uIdList.contains((userId))) {
                                 uIdList.add((userId));
                             }
                         }
@@ -310,7 +312,7 @@ public interface NodeStrategy {
         List<String> uidList = new ArrayList<>();
         for (NodeUser nodeUser : nodeUserList) {
             if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.USER.getValue())) {
-                if (uidList.contains(nodeUser.getId())) {
+                if (uidList.contains(nodeUser.getId()) && distinct) {
                     continue;
                 }
                 uidList.add(nodeUser.getId());
@@ -319,7 +321,7 @@ public interface NodeStrategy {
                 List<String> list = deptUserIdMap.get(nodeUser.getId());
                 if (CollUtil.isNotEmpty(list)) {
                     for (String s : list) {
-                        if (uidList.contains(s)) {
+                        if (uidList.contains(s) && distinct) {
                             continue;
                         }
                         uidList.add(s);
@@ -337,12 +339,13 @@ public interface NodeStrategy {
      * @param nodeUserList       选项值
      * @param containDisableUser 是否包含禁用的用户
      * @param processTenantId
+     * @param distinct
      * @return
      */
-    default List<NodeFormatUserVo> buildBatchUser(List<NodeUser> nodeUserList, boolean containDisableUser, String processTenantId) {
+    default List<NodeFormatUserVo> buildBatchUser(List<NodeUser> nodeUserList, boolean containDisableUser, String processTenantId, boolean distinct) {
 
 
-        List<String> userIdList = buildBatchUserIdList(nodeUserList);
+        List<String> userIdList = buildBatchUserIdList(nodeUserList, distinct);
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
 
         if (CollUtil.isNotEmpty(userIdList)) {
@@ -369,6 +372,8 @@ public interface NodeStrategy {
 
             } else {
                 Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList), processTenantId);
+
+                //去重
                 for (String aLong : userIdList) {
                     UserDto userDto = batchedGetUser.get(aLong);
                     if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
@@ -380,6 +385,7 @@ public interface NodeStrategy {
                             .build();
                     nodeFormatUserVoList.add(nodeUserDto);
                 }
+
             }
 
         }
@@ -387,69 +393,10 @@ public interface NodeStrategy {
 
     }
 
-    /**
-     * 构建签署合同节点
-     *
-     * @param node
-     * @param processInstanceId
-     * @param nodeShowVo
-     * @param nodeFormatUserVoList
-     * @return
-     */
-    default void buildSignContract(Node node, String processInstanceId, NodeShowVo nodeShowVo,
-                                   List<NodeFormatUserVo> nodeFormatUserVoList) {
-
-
-        IProcessInstanceAssignUserRecordService processNodeRecordAssignUserService = SpringUtil.getBean(IProcessInstanceAssignUserRecordService.class);
-        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
-
-
-                .list(QueryWrapper.create().in(ProcessInstanceAssignUserRecord::getNodeId, NodeUtil.getFinalNodeIdList(node.getId()))
-                        .in(ProcessInstanceAssignUserRecord::getParentExecutionId, node.getExecutionId())
-                        .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                        .orderBy(ProcessInstanceAssignUserRecord::getCreateTime, true));
-
-        //处理用户评论
-        if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
-            List<String> taskIdList =
-                    processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
-
-            Map<String, SignContractInfoDto> taskUrlMap = new HashMap<>();
-
-            if (CollUtil.isNotEmpty(taskIdList)) {
-                Map<String, SignContractInfoDto> data = CoreHttpUtil.queryTaskSignContractInfo(taskIdList).getData();
-                taskUrlMap.putAll(data);
-            }
-            for (ProcessInstanceAssignUserRecord processInstanceAssignUserRecord : processInstanceAssignUserRecordList) {
-                String taskId = processInstanceAssignUserRecord.getTaskId();
-
-                SignContractInfoDto signContractInfoDto = taskUrlMap.get(taskId);
-                if (signContractInfoDto != null) {
-                    NodeFormatUserVo nodeFormatUserVo = nodeFormatUserVoList.stream().filter(w -> StrUtil.equals(w.getId(),
-                            processInstanceAssignUserRecord.getUserId())).findAny().orElse(null);
-                    if (nodeFormatUserVo != null) {
-                        nodeFormatUserVo.setSignUrl(signContractInfoDto.getUrl());
-                        nodeFormatUserVo.setShowTimeStr(DateUtil.dateShow(signContractInfoDto.getFinishTime()));
-                        if (nodeFormatUserVo.getStatus() != null && nodeFormatUserVo.getStatus().intValue() == NodeFormatUserVoStatusEnum.YJS.getValue()) {
-                            if (signContractInfoDto.getResult() != null) {
-                                nodeFormatUserVo.setSignContractResult(signContractInfoDto.getResult());
-                            }
-
-
-                        }
-                    }
-                }
-
-
-            }
-
-        }
-
-
-    }
 
     /**
      * 构建审批异常显示
+     *
      * @param node
      * @param processInstanceId
      * @param nodeVo
@@ -466,7 +413,7 @@ public interface NodeStrategy {
                 .filter(w -> StrUtil.equals(w.getParentExecutionId(), node.getExecutionId())).collect(Collectors.toList());
 
         ArrayList<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecordList = new ArrayList<>();
-        if(CollUtil.isEmpty(processInstanceAssignUserExceptionRecordList)){
+        if (CollUtil.isEmpty(processInstanceAssignUserExceptionRecordList)) {
             nodeVo.setAssignUserExceptionRecordList(assignUserExceptionRecordList);
             return;
         }
@@ -480,12 +427,13 @@ public interface NodeStrategy {
             e.setAvatarUrl(userDto.getAvatarUrl());
             e.setName(userDto.getName());
             e.setContent(processInstanceAssignUserExceptionRecord.getContent());
-            e.setBizTypeShow(IBaseEnum.getLabelByValue(processInstanceAssignUserExceptionRecord.getBizType(),ApproveAssignUserExceptionBizTypeEnum.class));
+            e.setBizTypeShow(IBaseEnum.getLabelByValue(processInstanceAssignUserExceptionRecord.getBizType(), ApproveAssignUserExceptionBizTypeEnum.class));
 
             assignUserExceptionRecordList.add(e);
         }
         nodeVo.setAssignUserExceptionRecordList(assignUserExceptionRecordList);
     }
+
     /**
      * 针对的是已经在执行的 或者执行完成的节点
      * 构建审批评论内容
@@ -506,8 +454,7 @@ public interface NodeStrategy {
 
         List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
-                .filter(w -> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                .filter(w -> StrUtil.equals(w.getParentExecutionId(), node.getExecutionId())).collect(Collectors.toList());
+                .filter(w -> StrUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
 
         //处理用户评论
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
@@ -602,6 +549,7 @@ public interface NodeStrategy {
                         .approveImageList(simpleApproveDescDto.getApproveImageList())
                         .approveFileList(simpleApproveDescDto.getApproveFileList())
                         .signUrlList(simpleApproveDescDto.getSignUrlList())
+                        .contractUrlList(simpleApproveDescDto.getContractUrlList())
                         .build();
 
                 descList.add(descVo);

@@ -43,7 +43,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -503,10 +503,14 @@ public class TaskServiceImpl implements ITaskService {
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.COMPLETE_SIGN_CONTRACT.getValue());
 
+        String descType = ApproveDescTypeEnum.SIGN_CONTRACT.getValue();
+
+        Comment comment = saveSysCommentToTask(descType, "完成合同签署", taskParamDto.getUserId(), task.getId(),
+                task.getProcessInstanceId());
         if (approveResult) {
             taskService.createAttachment(ApproveAttachmentTypeEnum.CONTRACT.getValue(), task.getId(),
                     task.getProcessInstanceId(), null
-                    , null, taskParamDto.getSignUrl());
+                    , null, taskParamDto.getContractUrl());
         }
 
 
@@ -1206,6 +1210,7 @@ public class TaskServiceImpl implements ITaskService {
         String taskDefinitionKey = null;
         String executionId = null;
         String flowUniqueId = null;
+        String nodeUniqueId = null;
         String assignee = null;
         String nodeName = null;
 
@@ -1214,6 +1219,9 @@ public class TaskServiceImpl implements ITaskService {
         Date dueDate = null;
 
         String tenantId = TenantUtil.get();
+        Map<String, Object> variableAll = new HashMap<>();
+
+
         {
             TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(tenantId);
 
@@ -1232,11 +1240,20 @@ public class TaskServiceImpl implements ITaskService {
                 assignee = historicTaskInstance.getAssignee();
                 dueDate = historicTaskInstance.getDueDate();
                 processDefinitionId = historicTaskInstance.getProcessDefinitionId();
-                HistoricVariableInstance historicVariableInstance = historyService.createHistoricVariableInstanceQuery()
+                List<HistoricVariableInstance> list = historyService.createHistoricVariableInstanceQuery()
                         .processInstanceId(processInstanceId)
                         .taskId(taskId)
-                        .variableName(FLOW_UNIQUE_ID).singleResult();
-                flowUniqueId = historicVariableInstance == null ? null : Convert.toStr(historicVariableInstance.getValue());
+                        .list();
+                HistoricVariableInstance historicVariableInstanceOfFlowUniqueId = list.stream().filter(w -> StrUtil.equals(w.getVariableName(), FLOW_UNIQUE_ID)).findFirst().orElse(null);
+                HistoricVariableInstance historicVariableInstanceOfNodeUniqueId = list.stream().filter(w -> StrUtil.equals(w.getVariableName(), NODE_UNIQUE_ID)).findFirst().orElse(null);
+                flowUniqueId = historicVariableInstanceOfFlowUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfFlowUniqueId.getValue());
+
+                nodeUniqueId = historicVariableInstanceOfNodeUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfNodeUniqueId.getValue());
+
+                for (HistoricVariableInstance historicVariableInstance : list) {
+                    variableAll.put(historicVariableInstance.getVariableName(),historicVariableInstance.getValue());
+                }
+
             } else {
                 processDefinitionId = task.getProcessDefinitionId();
                 taskDefinitionKey = task.getTaskDefinitionKey();
@@ -1249,13 +1266,13 @@ public class TaskServiceImpl implements ITaskService {
                 delegateVariable = taskService.getVariableLocal(taskId, "delegate");
 
                 flowUniqueId = taskService.getVariable(taskId, FLOW_UNIQUE_ID, String.class);
+                nodeUniqueId = taskService.getVariable(taskId, NODE_UNIQUE_ID, String.class);
 
             }
         }
 
 
 
-        Map<String, Object> variableAll = new HashMap<>();
 
         //表单处理
 
@@ -1292,6 +1309,7 @@ public class TaskServiceImpl implements ITaskService {
         taskResultDto.setDelegate(Convert.toBool(delegateVariable, false));
         taskResultDto.setVariableAll(variableAll);
         taskResultDto.setProcessInstanceId(processInstanceId);
+        taskResultDto.setNodeUniqueId(nodeUniqueId);
         taskResultDto.setFrontJoinTask(delegationState == null ? false : StrUtil.equals(delegationState.toString(), FlyFlowConstant.VariableKey.PENDING));
         taskResultDto.setFlowUniqueId(flowUniqueId);
 
@@ -1409,6 +1427,14 @@ public class TaskServiceImpl implements ITaskService {
 
                 simpleApproveDescDto.setSignUrlList(collect.stream().map(Attachment::getUrl).collect(Collectors.toList()));
             }
+            //合同
+            {
+                List<Attachment> collect = taskAttachments.stream()
+                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.CONTRACT.getValue()))
+                        .collect(Collectors.toList());
+                List<String> collect1 = collect.stream().map(Attachment::getUrl).collect(Collectors.toList());
+                simpleApproveDescDto.setContractUrlList(collect1);
+            }
 
             simpleApproveDescDtoList.add(simpleApproveDescDto);
 
@@ -1438,11 +1464,7 @@ public class TaskServiceImpl implements ITaskService {
 
         Map<String,String> taskTenantIdMap=new HashMap<>();
 
-        //存从参数管理里查询任务的租户id
-//        List<ParamDataDto> paramDataDtos = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(TASK_TENANT_ID, processTenantId);
-//        for (ParamDataDto paramDataDto : paramDataDtos) {
-//            taskTenantIdMap.put(paramDataDto.getParamKey(),paramDataDto.getData());
-//        }
+
         List<Task> taskList = taskService.createTaskQuery().taskIds(taskIdSet).list();
         for (Task task : taskList) {
             taskTenantIdMap.put(task.getId(),task.getTenantId());

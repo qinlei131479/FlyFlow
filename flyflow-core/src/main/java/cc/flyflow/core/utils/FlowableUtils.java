@@ -359,6 +359,10 @@ public class FlowableUtils {
     public static List<String> handleNobodyAssign(Nobody nobody, String flowId,
                                                   String tenantId) {
 
+        if (nobody == null) {
+            return new ArrayList<>();
+        }
+
 
         String handler = nobody.getHandler();
 

@@ -224,6 +224,7 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setNodeName(activityName);
         processInstanceNodeRecordParamDto.setExecutionId(executionId);
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
+        processInstanceNodeRecordParamDto.setProcessVariables(processVariables);
         BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
 
