@@ -19,6 +19,7 @@ import cc.flyflow.common.sync.api.biz.UserSyncEventApi;
 import cc.flyflow.common.sync.api.third.DeptApi;
 import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.entity.BaseEntity;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;

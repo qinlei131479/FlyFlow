@@ -18,6 +18,6 @@ public interface IProcessInstanceSignContractUserRecordService extends IService<
      * @param signContractTaskParam
      * @return
      */
-    R<Integer> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam);
+    R<String> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam);
 
 }

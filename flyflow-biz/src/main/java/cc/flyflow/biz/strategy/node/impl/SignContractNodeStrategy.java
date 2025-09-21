@@ -5,10 +5,7 @@ import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.SealMethodEnum;
-import cc.flyflow.common.constants.SealTypeEnum;
+import cc.flyflow.common.constants.*;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
@@ -33,21 +30,21 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
-        if (StrUtil.isAllNotBlank(node.getNodeUniqueId())){
+        if (StrUtil.isAllNotBlank(node.getNodeUniqueId())) {
             //执行到这个节点了
 
             List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
                     .filter(w -> StrUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
 
-            buildNodeExecutionSignContractNodeInfo(node,paramMap,processInstanceId,nodeFormatUserVoList,flowId,tenantId,processTenantId);
+            buildNodeExecutionSignContractNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
             //处理状态
-            Set<String> idSet=new HashSet<>();
+            Set<String> idSet = new HashSet<>();
             for (NodeFormatUserVo nodeFormatUserVo : nodeFormatUserVoList) {
 
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.stream()
                         .filter(w -> StrUtil.equals(w.getUserId(), nodeFormatUserVo.getId()))
-                        .filter(a->!idSet.contains(a.getId()))
+                        .filter(a -> !idSet.contains(a.getId()))
                         .findFirst().orElse(null);
                 if (processInstanceAssignUserRecord != null) {
                     idSet.add(processInstanceAssignUserRecord.getId());
@@ -60,13 +57,15 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
             buildUserDesc(nodeVo, taskIdList);
 
 
-        }else{
-            buildNodeExecutionSignContractNodeInfo(node,paramMap,processInstanceId,nodeFormatUserVoList,flowId,tenantId,processTenantId);
+        } else {
+            buildNodeExecutionSignContractNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
         }
 
     }
+
     /**
      * 合同节点 未执行  签署人信息
+     *
      * @param node
      * @param paramMap
      * @param processInstanceId
@@ -76,15 +75,15 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
      * @param processTenantId
      */
     public void buildNodeExecutionSignContractNodeInfo(Node node, Map<String, Object> paramMap, String processInstanceId,
-                                                        List<NodeFormatUserVo> nodeFormatUserVoList, String flowId, String tenantId, String processTenantId){
+                                                       List<NodeFormatUserVo> nodeFormatUserVoList, String flowId, String tenantId, String processTenantId) {
 
-        SignContractNode signContractNode= (SignContractNode) node;
+        SignContractNode signContractNode = (SignContractNode) node;
 
 
         Integer sealMethod = signContractNode.getSealMethod();
 
 
-        List<SignContractNode.FreeConfig> configList=new ArrayList<>();
+        List<SignContractNode.FreeConfig> configList = new ArrayList<>();
         if (sealMethod == SealMethodEnum.KEYWORDS.getValue().intValue()) {
             //关键字
             List<SignContractNode.KeywordsConfig> keywordsConfigList = signContractNode.getKeywordsConfigList();
@@ -107,24 +106,24 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
         }
 
-        List<NodeUser> nodeUserList=new ArrayList<>();
+        List<NodeUser> nodeUserList = new ArrayList<>();
         for (SignContractNode.FreeConfig freeConfig : configList) {
 
-            Integer sealType = freeConfig.getSealType();
-            if (sealType != SealTypeEnum.PERSONAL_SEAL.getValue().intValue()) {
+            String sealType = freeConfig.getSealType();
+            if (!FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY.equals(sealType)) {
                 IRemoteService bean = SpringUtil.getBean(IRemoteService.class);
                 //根据公章类型查询管理人
                 String userId = bean.querySealAdministrator(sealType).getData();
 
-                if(StrUtil.isNotBlank(userId)) {
+                if (StrUtil.isNotBlank(userId)) {
                     NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).build();
                     nodeUserList.add(nodeUser);
                 }
             } else {
-                String userId = freeConfig.getUserId();
-                NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).build();
+                List<NodeUser> nodeUser = freeConfig.getUser();
 
-                nodeUserList.add(nodeUser);
+
+                nodeUserList.addAll(nodeUser);
 
             }
         }

@@ -1,0 +1,39 @@
+package cc.flyflow.biz.vo.cert.request;
+
+import cc.flyflow.common.dto.flow.NodeUser;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.List;
+
+/**
+ *
+ * 创建企业签章参数
+ * @className: CreateCoprCertParamVo
+ * @author: zhj
+ * @date: 2025/9/20 17:00
+ * @Version: 1.0
+ * @description:
+ */
+@Data
+@EqualsAndHashCode
+public class CreateCorpCertParamVo {
+
+    private String corpName;
+    private String middleText;
+
+    private String topText;
+    /**
+     * 印章类型
+     */
+    private String sealType;
+    /**
+     * 印章管理员
+     */
+    private List<NodeUser> admin;
+
+    private Integer type;
+
+    private String url;
+
+}

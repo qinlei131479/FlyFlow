@@ -51,7 +51,7 @@ public class ProcessInstanceSignContractUserRecordDto {
      * 签章类型
      */
     @Schema(description = "签章类型")
-    private Integer sealType;
+    private String sealType;
 
     /**
      * 签署配置

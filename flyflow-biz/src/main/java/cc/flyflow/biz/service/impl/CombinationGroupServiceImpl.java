@@ -26,6 +26,7 @@ import cc.flyflow.common.dto.third.UserPropertyDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
+import cc.flyflow.inner.api.entity.BaseEntity;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -407,7 +408,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Map<String, Boolean> existMap = new ConcurrentHashMap<>();
 
             if (!processList.isEmpty()) {
-                List<String> idList = processList.stream().map(BaseEntity::getId).collect(Collectors.toList());
+                List<String> idList = processList.stream().map(cc.flyflow.inner.api.entity.BaseEntity::getId).collect(Collectors.toList());
                 //查询发起人集合
                 List<ProcessStarter> processStarterList = processStarterService
                         .list(QueryWrapper.create().eq(ProcessStarter::getTenantId, TenantUtil.get())

@@ -510,11 +510,11 @@ public interface IRemoteService {
      * @param signContractTaskParam
      * @return
      */
-    R<Integer> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam);
+    R<String> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam);
 
     /**
      * 根据印章类型 查询印章管理员
      */
-    R<String> querySealAdministrator(Integer sealType);
+    R<String> querySealAdministrator(String sealType);
 
 }

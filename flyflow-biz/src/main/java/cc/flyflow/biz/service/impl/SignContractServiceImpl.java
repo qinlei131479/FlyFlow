@@ -1,5 +1,7 @@
 package cc.flyflow.biz.service.impl;
 
+import cc.flyflow.biz.entity.CorpCert;
+import cc.flyflow.biz.entity.PersonalCert;
 import cc.flyflow.biz.entity.ProcessInstanceSignContractNodeFileRecord;
 import cc.flyflow.biz.entity.ProcessInstanceSignContractUserRecord;
 import cc.flyflow.biz.service.*;
@@ -7,6 +9,7 @@ import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.PdfUtil;
 import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.PdfInfo;
+import cc.flyflow.biz.vo.contract.inner.CertInfoVo;
 import cc.flyflow.biz.vo.contract.request.SignContractDto;
 import cc.flyflow.biz.vo.contract.response.QuerySignContractInfo;
 import cc.flyflow.common.constants.SealMethodEnum;
@@ -16,6 +19,7 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.TaskParamDto;
 import cc.flyflow.common.dto.TaskResultDto;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
+import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -31,11 +35,8 @@ import org.resrun.sdk.service.CalculatePositionService;
 import org.resrun.sdk.service.SDKService;
 import org.resrun.sdk.service.pojo.RealPositionProperty;
 import org.resrun.sdk.utils.Base64;
-import org.resrun.sdk.vo.base.Result;
 import org.resrun.sdk.vo.base.SignLocation;
-import org.resrun.sdk.vo.request.CertEventRequest;
 import org.resrun.sdk.vo.request.DocumentSignRequest;
-import org.resrun.sdk.vo.response.CertEventResponse;
 import org.resrun.sdk.vo.response.DocumentSignResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +44,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import static cc.flyflow.biz.entity.table.CorpCertTableDef.CORP_CERT;
+import static cc.flyflow.common.constants.FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY;
 
 /**
  * @className: SignContractServiceImpl
@@ -60,6 +64,12 @@ public class SignContractServiceImpl implements ISignContractService {
     @Resource
     private IProcessInstanceSignContractUserRecordService processInstanceSignContractUserRecordService;
 
+    @Resource
+    private ICorpCertService corpCertService;
+
+
+    @Resource
+    private IPersonalCertService personalCertService;
     @Resource
     private IParamDataService paramDataService;
     @Resource
@@ -121,11 +131,21 @@ public class SignContractServiceImpl implements ISignContractService {
         //pdf转图片
         List<String> list = PdfUtil.convertToPng(pdfUrl);
 
+
+        ProcessInstanceSignContractUserRecord processInstanceSignContractUserRecord = processInstanceSignContractUserRecordService.queryChain()
+                .eq(ProcessInstanceSignContractUserRecord::getUserId, UserUtil.getCurrentUserId())
+                .eq(ProcessInstanceSignContractUserRecord::getTaskId, taskId)
+                .eq(ProcessInstanceSignContractUserRecord::getNodeUniqueId, taskResultDto.getNodeUniqueId())
+                .eq(ProcessInstanceSignContractUserRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
+                .eq(ProcessInstanceSignContractUserRecord::getSignResult, SignResultEnum.PROCESSING.getValue())
+                .one();
+
         QuerySignContractInfo querySignContractInfo = new QuerySignContractInfo();
         querySignContractInfo.setPdfUrl(pdfUrl);
         querySignContractInfo.setImgUrlList(list);
         querySignContractInfo.setEditable(currentTask);
         querySignContractInfo.setNodeUniqueId(taskResultDto.getNodeUniqueId());
+        querySignContractInfo.setSealType(processInstanceSignContractUserRecord.getSealType());
 
         return R.success(querySignContractInfo);
     }
@@ -168,19 +188,6 @@ public class SignContractServiceImpl implements ISignContractService {
         SignContractNode signContractNode = (SignContractNode) paramDataService.getNode(flowId, nodeId).getData();
         Integer sealMethod = signContractNode.getSealMethod();
 
-        //生成证书
-        CertEventRequest certEventRequest = new CertEventRequest();
-        certEventRequest.setCertSubject("开放签@" + "测试企业");
-        certEventRequest.setCertPassword("123456");
-        certEventRequest.setUniqueCode(UUID.randomUUID().toString());
-        Result<CertEventResponse> entCert = sdkService.certEvent(certEventRequest);
-        if (entCert == null || !entCert.getCode().equals(APIResultEnum.SUCCESS.getCode())) {
-            return R.fail(entCert.getMessage());
-        }
-
-        //企业签章
-        byte[] entSealBytes = HttpUtil.downloadBytes("http://127.0.0.1:26859/file/show/68c50b67844eaa5cf8f50d01.png");
-
 
         int personalSealWidth = 150;
         int personalSealHeight = 70;
@@ -221,9 +228,13 @@ public class SignContractServiceImpl implements ISignContractService {
                 return R.fail("签署失败！签署关键字在文件中不存在，请准确设置关键字后再签署");
             }
 
-            signRequest.setCertPassword(entCert.getData().getCertPassword());
-            signRequest.setPfx(entCert.getData().getPfx());
-            signRequest.setSignatureFile(Base64.encode(entSealBytes));
+
+            CertInfoVo certInfo = getCertInfo(keywordsConfig.getSealType(), signContractDto);
+
+
+            signRequest.setCertPassword(certInfo.getPassword());
+            signRequest.setPfx(certInfo.getPfx());
+            signRequest.setSignatureFile(Base64.encode(HttpUtil.downloadBytes(certInfo.getImgUrl())));
             signRequest.setDocumentFile(Base64.encode(signFileBytes));
             signRequest.setKeywords(keywordsConfig.getKeyword());
             org.resrun.sdk.vo.base.Result<DocumentSignResponse> signResponse = sdkService.documentSign(signRequest);
@@ -234,7 +245,7 @@ public class SignContractServiceImpl implements ISignContractService {
                 finalPdfBytes = signResponse.getData().getDocumentFile();
 
             } else {
-                return R.fail("签署失败");
+                return R.fail(signResponse.getMessage());
             }
 
 
@@ -254,9 +265,14 @@ public class SignContractServiceImpl implements ISignContractService {
             byte[] signFileBytes = HttpUtil.downloadBytes(pdfUrl);
 
 
-            signRequest.setCertPassword(entCert.getData().getCertPassword());
-            signRequest.setPfx(entCert.getData().getPfx());
-            signRequest.setSignatureFile(Base64.encode(entSealBytes));
+            CertInfoVo certInfo = getCertInfo(keywordsConfig.getSealType(), signContractDto);
+
+
+            signRequest.setCertPassword(certInfo.getPassword());
+            signRequest.setPfx(certInfo.getPfx());
+            signRequest.setSignatureFile(Base64.encode(HttpUtil.downloadBytes(certInfo.getImgUrl())));
+
+
             signRequest.setDocumentFile(Base64.encode(signFileBytes));
 
 
@@ -309,5 +325,39 @@ public class SignContractServiceImpl implements ISignContractService {
         taskParamDto.setProcessInstanceId(taskResultDto.getProcessInstanceId());
         return signContractTaskServiceImpl.completeTask(taskParamDto);
 
+    }
+
+    private CertInfoVo getCertInfo(String sealType,SignContractDto signContractDto) {
+        String certPassword = null;
+        String certPfx = null;
+        String fileUrl = null;
+        if(StrUtil.equals(sealType,SIGN_CONTRACT_PERSONAL_SEAL_KEY)){
+            //个人签章
+            PersonalCert personalCert = personalCertService.queryPersonalCertAndWithoutProduceNew(UserUtil.getCurrentUserId());
+            certPassword = personalCert.getCertPassword();
+            certPfx = personalCert.getPfx();
+            fileUrl = signContractDto.getPersonalSignUrl();
+        }else{
+            //企业签章
+            //查询企业印章类型
+            CorpCert corpCert = corpCertService.queryChain()
+                    .select(CORP_CERT.ALL_COLUMNS)
+                    .eq(CorpCert::getSealType,sealType)
+                    .one();
+            if (corpCert == null) {
+               throw new BusinessException("未查询到企业印章");
+            }
+            certPassword = corpCert.getCertPassword();
+            certPfx = corpCert.getPfx();
+            fileUrl = corpCert.getUrl();
+        }
+
+        CertInfoVo certInfoVo=new CertInfoVo();
+        certInfoVo.setPfx(certPfx);
+        certInfoVo.setPassword(certPassword);
+        certInfoVo.setImgUrl(fileUrl);
+
+
+        return certInfoVo;
     }
 }

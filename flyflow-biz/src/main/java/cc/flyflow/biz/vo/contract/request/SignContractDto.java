@@ -20,9 +20,14 @@ public class SignContractDto {
      * 签署的pdf文件
      */
     private String pdfUrl;
+
     /**
      * 节点唯一id
      */
     private String nodeUniqueId;
+    /**
+     * 个人签章图片
+     */
+    private String personalSignUrl;
 
 }

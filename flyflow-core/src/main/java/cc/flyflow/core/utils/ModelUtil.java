@@ -1153,7 +1153,7 @@ public class ModelUtil {
         node.setTailId(StrUtil.format("claim_service_task_{}", node.getId()));
 
 
-        UserTask userTask = buildUserTask(node, node.getId(), null);
+        UserTask userTask = buildUserTask(node, node.getId());
         userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                 CollUtil.newArrayList(
                         FlowableUtils.generateFlowNodeIdExtension(node.getId()),

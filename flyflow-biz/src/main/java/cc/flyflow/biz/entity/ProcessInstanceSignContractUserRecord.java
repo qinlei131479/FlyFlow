@@ -1,8 +1,9 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.biz.config.InsertEntityListener;
-import cc.flyflow.biz.config.UpdateEntityListener;
+import cc.flyflow.inner.api.config.InsertEntityListener;
+import cc.flyflow.inner.api.config.UpdateEntityListener;
 import com.mybatisflex.annotation.Table;
+import cc.flyflow.inner.api.entity.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -70,7 +71,7 @@ public class ProcessInstanceSignContractUserRecord extends BaseEntity {
      */
     @Schema(description = "签章类型")
     @com.mybatisflex.annotation.Column("seal_type_col")
-    private Integer sealType;
+    private String sealType;
     /**
      * 签署之后的文件url
      */

@@ -10,6 +10,9 @@ import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * @author Huijun Zhao
  * @description
@@ -37,7 +40,7 @@ public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMappe
      * @return
      */
     @Override
-    public R<String> getUserLastUrl() {
+    public R<String> getUserLatestUrl() {
         SignatureRecord one = this
                 .getOne(QueryWrapper.create()
                         .eq(SignatureRecord::getUserId, UserUtil.getCurrentUserId())
@@ -47,5 +50,21 @@ public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMappe
 
         }
         return R.success("");
+    }
+
+    /**
+     * 查询用户最新的记录列表 默认10个
+     *
+     * @return
+     */
+    @Override
+    public R<List<String>> getUserLatestUrlList() {
+
+
+        List<SignatureRecord> list = this.queryChain().eq(SignatureRecord::getUserId, UserUtil.getCurrentUserId())
+                .orderBy(SignatureRecord::getCreateTime, false)
+                .limit(10).list();
+        List<String> collect = list.stream().map(SignatureRecord::getUrl).collect(Collectors.toList());
+        return R.success(collect);
     }
 }

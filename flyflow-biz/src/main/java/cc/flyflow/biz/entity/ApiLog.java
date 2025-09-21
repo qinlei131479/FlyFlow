@@ -1,8 +1,9 @@
 package cc.flyflow.biz.entity;
 
 import cc.flyflow.biz.config.BoolFieldTypeHandler;
-import cc.flyflow.biz.config.InsertEntityListener;
-import cc.flyflow.biz.config.UpdateEntityListener;
+import cc.flyflow.inner.api.config.InsertEntityListener;
+import cc.flyflow.inner.api.config.UpdateEntityListener;
+import cc.flyflow.inner.api.entity.BaseEntity;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;

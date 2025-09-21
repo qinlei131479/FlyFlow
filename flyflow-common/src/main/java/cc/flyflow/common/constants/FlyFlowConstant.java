@@ -45,6 +45,14 @@ public class FlyFlowConstant {
      * 打印模板 审批节点意见类型的前缀
      */
     public static final String PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC="approveDesc";
+    /**
+     * 签署合同 个人签章字段key
+     */
+    public static final String SIGN_CONTRACT_PERSONAL_SEAL_KEY="personalSeal";
+    /**
+     * 字典类型：印章类型
+     */
+    public static final String DICT_TYPE_SEAL_TYPE_KEY="SealType";
 
     /**
      * 选择人员的时候  设置选择范围
@@ -120,6 +128,8 @@ public class FlyFlowConstant {
 
         //流程变量更新key
         public static final String FLOW_VARIABLE_EVENT_KEY = "FLYFLOW:flow_variable:{}";
+        //定时任务刷新签章证书 此key防止分布式环境 重复生成
+        public static final String REFRESH_CERT_BY_TASK_KEY = "FLYFLOW:refreshCertUniqueKey";
 
         /**
          * 系统版本号 redis key
@@ -163,15 +173,7 @@ public class FlyFlowConstant {
         public static final int CONTINUED = 2;
     }
 
-    /**
-     * 签署合同节点--签署类型
-     */
-    public static class SignContractSignTypeClass {
-        //同一份文件签署
-        public static final int SAME_FILE = 1;
-        //每人一份文件
-        public static final int DIFFERENT_FILE = 2;
-    }
+
 
     /**
      * 审批节点  指派人是业务关联  人员来源类型

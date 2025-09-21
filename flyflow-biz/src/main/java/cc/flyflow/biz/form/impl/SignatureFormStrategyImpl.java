@@ -169,7 +169,7 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
             ISignatureRecordService bean = SpringUtil.getBean(ISignatureRecordService.class);
 
 
-            String data = bean.getUserLastUrl().getData();
+            String data = bean.getUserLatestUrl().getData();
             if (StrUtil.isNotBlank(data)) {
                 formItemVOProps.setValue(data);
 

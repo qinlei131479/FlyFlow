@@ -30,5 +30,9 @@ public class QuerySignContractInfo {
      * 节点唯一id
      */
     private String nodeUniqueId;
+    /**
+     * 签署类型
+     */
+    private String sealType;
 
 }

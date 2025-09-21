@@ -37,6 +37,7 @@ import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.entity.BaseEntity;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -1326,7 +1327,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R<Integer> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam) {
+    public R<String> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam) {
         return processInstanceSignContractUserRecordService.saveSignContractTaskDataAndReturnSealType(signContractTaskParam);
     }
 
@@ -1336,14 +1337,14 @@ public class RemoteServiceImpl implements IRemoteService {
      * @param sealType
      */
     @Override
-    public R<String> querySealAdministrator(Integer sealType) {
+    public R<String> querySealAdministrator(String sealType) {
 
-        if(sealType==1){
-            return R.success("225179802422190080");
-        }
-        if(sealType==2){
-            return R.success("225179802422190080");
-        }
+//        if(sealType==1){
+//            return R.success("225179802422190080");
+//        }
+//        if(sealType==2){
+//            return R.success("225179802422190080");
+//        }
         return R.success("225179802422190080");
     }
 }

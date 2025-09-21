@@ -11,9 +11,6 @@ public class WorkDateTableDef extends TableDef {
      */
     public static final WorkDateTableDef WORK_DATE = new WorkDateTableDef();
 
-    /**
-     * 用户id
-     */
     public final QueryColumn ID = new QueryColumn(this, "id");
 
     /**
@@ -26,24 +23,12 @@ public class WorkDateTableDef extends TableDef {
      */
     public final QueryColumn TYPE = new QueryColumn(this, "type_col");
 
-    /**
-     * 逻辑删除字段
-     */
     public final QueryColumn DEL_FLAG = new QueryColumn(this, "del_flag");
 
-    /**
-     * 租户id
-     */
     public final QueryColumn TENANT_ID = new QueryColumn(this, "tenant_id");
 
-    /**
-     * 创建时间
-     */
     public final QueryColumn CREATE_TIME = new QueryColumn(this, "create_time");
 
-    /**
-     * 更新时间
-     */
     public final QueryColumn UPDATE_TIME = new QueryColumn(this, "update_time");
 
     /**

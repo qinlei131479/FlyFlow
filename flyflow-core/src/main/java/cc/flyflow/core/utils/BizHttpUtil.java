@@ -629,7 +629,7 @@ public class BizHttpUtil {
      * @param tenantId
      * @return
      */
-    public static String querySealAdministrator(Integer sealType, String tenantId) {
+    public static String querySealAdministrator(String sealType, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
@@ -669,7 +669,7 @@ public class BizHttpUtil {
      * @param signContractTaskParam
      * @return
      */
-    public static Integer saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam,String tenantId){
+    public static String saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam,String tenantId){
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);

@@ -1,8 +1,12 @@
 package cc.flyflow.core.strategy.usernode.impl;
 
-import cc.flyflow.common.constants.*;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.SealMethodEnum;
+import cc.flyflow.common.constants.SignResultEnum;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.dto.sign_contract.ProcessInstanceSignContractUserRecordDto;
 import cc.flyflow.common.exception.BusinessException;
@@ -124,7 +128,7 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
             for (SignContractNode.FreeConfig freeConfig : configList) {
 
-                Integer sealType = freeConfig.getSealType();
+                String sealType = freeConfig.getSealType();
                 ProcessInstanceSignContractUserRecordDto processInstanceSignContractUserRecordDto=new ProcessInstanceSignContractUserRecordDto();
                 processInstanceSignContractUserRecordDto.setFlowId(flowId);
                 processInstanceSignContractUserRecordDto.setProcessInstanceId(processInstanceId);
@@ -135,17 +139,18 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
                 processInstanceSignContractUserRecordDto.setConfig(JsonUtil.toJSONString(freeConfig));
 
 
-                if (sealType != SealTypeEnum.PERSONAL_SEAL.getValue().intValue()) {
+                if (!FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY.equals(sealType)) {
                     //根据公章类型查询管理人
                     String userId = BizHttpUtil.querySealAdministrator(sealType, tenantId);
                     if (StrUtil.isBlank(userId)) {
-                        throw new BusinessException(StrUtil.format("印章：[{}] 没有设置管理员，请联系系统管理员处理", "财务章"));
+                        throw new BusinessException(StrUtil.format("印章：[{}] 没有设置管理员，请联系系统管理员处理", sealType));
                     }
                     processInstanceSignContractUserRecordDto.setUserId(userId);
                     userIdList.add(userId);
 
                 } else {
-                    String userId = freeConfig.getUserId();
+                    List<NodeUser> nodeUser = freeConfig.getUser();
+                    String userId = nodeUser.get(0).getId();
                     userIdList.add(userId);
 
                     processInstanceSignContractUserRecordDto.setUserId(userId);

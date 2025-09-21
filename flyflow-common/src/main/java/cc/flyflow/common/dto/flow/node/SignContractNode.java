@@ -1,6 +1,7 @@
 package cc.flyflow.common.dto.flow.node;
 
 import cc.flyflow.common.dto.flow.HttpSettingData;
+import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.UploadValue;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -95,11 +96,12 @@ public class SignContractNode extends SuperUserNode {
          * 如果是个人盖章  则要指定到具体人
          */
         @Schema(description = "如果是个人盖章  则要指定到具体人")
-        private String userId;
+        private List<NodeUser> user;
+
         /**
          * 印章类型 公章  法人章 财务章啥的
          */
         @Schema(description = "印章类型 公章  法人章 财务章啥的")
-        private Integer sealType;
+        private String sealType;
     }
 }

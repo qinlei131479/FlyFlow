@@ -55,7 +55,7 @@ public class SignContractCreateListener implements TaskListener {
         signContractTaskParam.setProcessInstanceId(processInstanceId);
         signContractTaskParam.setNodeUniqueId(nodeUniqueId);
 
-        Integer i = BizHttpUtil.saveSignContractTaskDataAndReturnSealType(signContractTaskParam, tenantId);
+        String i = BizHttpUtil.saveSignContractTaskDataAndReturnSealType(signContractTaskParam, tenantId);
         //设置签署印章类型
         taskService.setVariableLocal(taskEntity.getId(), FlyFlowConstant.VariableKey.SIGN_CONTRACT_TASK_SEAL_TYPE, i);
 

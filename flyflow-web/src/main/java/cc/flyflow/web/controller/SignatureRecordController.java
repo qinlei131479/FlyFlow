@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 
+import java.util.List;
+
 /**
  * 签名记录接口
  */
@@ -43,9 +45,17 @@ public class SignatureRecordController {
      */
 
     @Operation(summary = "获取用户上传的签名url", description = "获取用户上传的签名url")
-    @GetMapping("/getUserLastUrl")
-    public R<String> getUserLastUrl(){
-        return service.getUserLastUrl();
+    @GetMapping("/getUserLatestUrl")
+    public R<String> getUserLatestUrl(){
+        return service.getUserLatestUrl();
     }
 
+    /**
+     * 查询用户最新的记录列表 默认10个
+     * @return
+     */
+    @GetMapping("getUserLatestUrlList")
+    public R<List<String>> getUserLatestUrlList(){
+        return service.getUserLatestUrlList();
+    }
 }

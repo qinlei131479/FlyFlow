@@ -7,6 +7,7 @@ import cc.flyflow.biz.local.service.ILocalDictService;
 import cc.flyflow.biz.local.service.ILocalDictTypeService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
@@ -89,6 +90,10 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
         String name = dictTypeForm.getName();
         String code = dictTypeForm.getCode();
 
+        if(StrUtil.equals(code, FlyFlowConstant.DICT_TYPE_SEAL_TYPE_KEY)){
+            return R.fail("印章类型不能修改");
+        }
+
         long count = this.count(QueryWrapper.create().eq(DictType::getName, name)
                 .ne(DictType::getCode, code));
 
@@ -120,6 +125,7 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
 
         String name = dictTypeForm.getName();
         String code = dictTypeForm.getCode();
+
         long count = this.count(QueryWrapper.create().eq(DictType::getCode, code));
         if (count > 0) {
             return R.fail("编码已存在");
@@ -145,7 +151,11 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
     @Transactional
     public R deleteDictTypes(List<String> codeList) {
 
-        Assert.isTrue(CollUtil.isNotEmpty(codeList), "删除数据为空");
+        Assert.notEmpty(codeList, "删除数据为空");
+
+        if(CollUtil.contains(codeList, FlyFlowConstant.DICT_TYPE_SEAL_TYPE_KEY)){
+            return R.fail("印章类型不能删除");
+        }
 
 
         // 删除字典数据项

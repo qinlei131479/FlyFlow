@@ -23,12 +23,16 @@
 
     <dependencies>
         <dependency>
+            <groupId>cc.flyflow</groupId>
+            <artifactId>flyflow-inner-api</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
         </dependency>
         <dependency>
             <groupId>org.resrun</groupId>
-            <artifactId>kaifangqian-api</artifactId>
+            <artifactId>kaifangqian</artifactId>
         </dependency>
         <dependency>
             <groupId>org.jodconverter</groupId>

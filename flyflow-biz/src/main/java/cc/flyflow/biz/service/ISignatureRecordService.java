@@ -4,6 +4,8 @@ import com.mybatisflex.core.service.IService;
 import cc.flyflow.biz.entity.SignatureRecord;
 import cc.flyflow.common.dto.R;
 
+import java.util.List;
+
 /**
  * @author Huijun Zhao
  * @description
@@ -21,6 +23,12 @@ public interface ISignatureRecordService extends IService<SignatureRecord> {
      * 获取用户上次的签名数据
      * @return
      */
-    R<String> getUserLastUrl();
+    R<String> getUserLatestUrl();
+
+    /**
+     * 查询用户最新的记录列表 默认10个
+     * @return
+     */
+    R<List<String>> getUserLatestUrlList();
 
 }

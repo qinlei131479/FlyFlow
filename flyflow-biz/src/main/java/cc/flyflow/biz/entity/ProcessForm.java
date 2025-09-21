@@ -1,11 +1,12 @@
 package cc.flyflow.biz.entity;
 
 import cc.flyflow.biz.config.BoolFieldTypeHandler;
-import cc.flyflow.biz.config.InsertEntityListener;
+import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.biz.config.ProcessFormContentFieldTypeHandler;
-import cc.flyflow.biz.config.UpdateEntityListener;
+import cc.flyflow.inner.api.config.UpdateEntityListener;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import com.mybatisflex.annotation.Table;
+import cc.flyflow.inner.api.entity.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;

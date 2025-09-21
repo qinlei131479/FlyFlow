@@ -12,7 +12,8 @@
         <module>flyflow-biz</module>
         <module>flyflow-common</module>
         <module>flyflow-web</module>
-        <module>kaifangqian-api</module>
+        <module>flyflow-plugins</module>
+        <module>flyflow-inner-api</module>
     </modules>
 
     <properties>
@@ -98,20 +99,25 @@
                 <artifactId>pdfbox-tools</artifactId>
                 <version>3.0.5</version>
             </dependency>
+            <dependency>
+                <groupId>cc.flyflow</groupId>
+                <artifactId>flyflow-inner-api</artifactId>
+                <version>V3.0.1</version>
+            </dependency>
             <!-- 证书相关 -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
-                <artifactId>bcpkix-jdk15on</artifactId>
-                <version>1.70</version>
+                <artifactId>bcpkix-jdk18on</artifactId>
+                <version>1.82</version>
             </dependency>
-            <dependency>
-                <groupId>org.bouncycastle</groupId>
-                <artifactId>bcprov-ext-jdk15on</artifactId>
-                <version>1.70</version>
-            </dependency>
+<!--            <dependency>-->
+<!--                <groupId>org.bouncycastle</groupId>-->
+<!--                <artifactId>bcprov-ext-jdk15on</artifactId>-->
+<!--                <version>1.70</version>-->
+<!--            </dependency>-->
             <dependency>
                 <groupId>org.resrun</groupId>
-                <artifactId>kaifangqian-api</artifactId>
+                <artifactId>kaifangqian</artifactId>
                 <version>0.0.1-SNAPSHOT</version>
             </dependency>
             <dependency>

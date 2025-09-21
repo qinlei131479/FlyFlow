@@ -2,7 +2,6 @@ package cc.flyflow.biz.local.service.impl;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.dto.response.tenant.OtherTenantDto;
-import cc.flyflow.biz.entity.BaseEntity;
 import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.biz.local.mapper.TenantMapper;
 import cc.flyflow.biz.local.service.ILocalDeptService;
@@ -21,6 +20,7 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.entity.BaseEntity;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
@@ -31,11 +31,11 @@ import com.mybatisflex.core.query.QueryCondition;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;

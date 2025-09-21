@@ -4,6 +4,7 @@ import cc.flyflow.biz.entity.Dict;
 import cc.flyflow.biz.local.mapper.DictMapper;
 import cc.flyflow.biz.local.service.ILocalDictService;
 import cc.flyflow.biz.service.ITenantClearService;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
@@ -17,7 +18,7 @@ import java.util.List;
 
 
 @Service
-public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ILocalDictService ,
+public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ILocalDictService,
         ITenantClearService<Dict> {
 
     /**
@@ -51,19 +52,27 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     public R saveDict(Dict dictForm) {
         String name = dictForm.getName();
         String value = dictForm.getValue();
+
+        if(StrUtil.equals(dictForm.getTypeCode(), FlyFlowConstant.DICT_TYPE_SEAL_TYPE_KEY)){
+            //印章类型
+            if(StrUtil.equals(value,FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY)){
+                return R.fail("印章类型不能增加系统默认值：{}",value);
+            }
+        }
+
         long count = this.count(QueryWrapper.create().eq(Dict::getValue, value).eq(Dict::getTypeCode, dictForm.getTypeCode()));
 
         if (count > 0) {
             return R.fail("值已存在");
         }
-        count=this.count(QueryWrapper.create().eq(Dict::getName, name).eq(Dict::getTypeCode,
+        count = this.count(QueryWrapper.create().eq(Dict::getName, name).eq(Dict::getTypeCode,
                 dictForm.getTypeCode()));
 
         if (count > 0) {
             return R.fail("名称已存在");
         }
         // 持久化
-        boolean result = this.save(dictForm);
+        this.save(dictForm);
         return R.success();
     }
 
@@ -77,7 +86,20 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     @Transactional
     @Override
     public R batchSaveDict(List<Dict> dictList, String typeCode) {
-        this.remove(QueryWrapper.create().eq(Dict::getTypeCode,typeCode));
+
+        if(StrUtil.equals(typeCode, FlyFlowConstant.DICT_TYPE_SEAL_TYPE_KEY)){
+            //印章类型
+            for (Dict dict : dictList) {
+                String value = dict.getValue();
+                if(StrUtil.equals(value,FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY)){
+                    return R.fail("印章类型不能增加系统默认值：{}",value);
+                }
+            }
+
+        }
+
+
+        this.remove(QueryWrapper.create().eq(Dict::getTypeCode, typeCode));
 
         for (Dict dict : dictList) {
             dict.setTypeCode(typeCode);
@@ -98,6 +120,13 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
     public R updateDict(Dict dictForm) {
         String name = dictForm.getName();
         String value = dictForm.getValue();
+
+        if(StrUtil.equals(dictForm.getTypeCode(), FlyFlowConstant.DICT_TYPE_SEAL_TYPE_KEY)){
+            //印章类型
+            if(StrUtil.equals(value,FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY)){
+                return R.fail("印章类型不能是系统默认值：{}",value);
+            }
+        }
 
         long count = this.count(QueryWrapper.create()
                 .eq(Dict::getName, name)
@@ -132,7 +161,7 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
 
 
         // 删除字典数据项
-       this.remove(QueryWrapper.create().eq(Dict::getTypeCode, typeCode).in(Dict::getValue,valueList));
+        this.remove(QueryWrapper.create().eq(Dict::getTypeCode, typeCode).in(Dict::getValue, valueList));
         return R.success();
     }
 
