@@ -1,4 +1,4 @@
-package cc.flyflow.biz.vo;
+package cc.flyflow.auth.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

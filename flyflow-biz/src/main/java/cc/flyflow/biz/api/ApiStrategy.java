@@ -10,36 +10,23 @@ import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.DeptUtil;
-import cc.flyflow.biz.utils.ThreadLocalBizUtil;
-import cc.flyflow.biz.utils.UserUtil;
-import cc.flyflow.biz.vo.AuthConfiguration;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
 import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.ResultCode;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.constants.StringPool;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
-import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cn.hutool.log.StaticLog;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
-import com.yomahub.tlog.context.TLogContext;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
-import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -829,107 +816,8 @@ public interface ApiStrategy {
      */
     void sendMsg(MessageDto messageDto);
 
-    /**
-     * 处理不同的登录
-     *
-     * @param request
-     * @param response
-     * @param handler
-     */
-    default boolean handleLoginInterceptor(HttpServletRequest request, HttpServletResponse response, Object handler) {
-
-        AuthConfiguration authConfiguration = SpringUtil.getBean(AuthConfiguration.class);
-
-        //已登录loginid
-        boolean loginOk = false;
-        if (!StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.CUSTOM)) {
-            //不是自定义
-            //  先判断satoken的
-            boolean login = StpUtil.isLogin();
-            //未登录 还是web的
-            if (!login && StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.WEB)) {
-                StaticLog.debug("未登录地址:{}", request.getServletPath());
-                loginError(response, "校验未登录");
-                return false;
-            }
-            if (login) {
-                loginOk = true;
-                ThreadLocalBizUtil.putUserId(StpUtil.getLoginIdAsString());
-
-            }
-        }
-        if (!loginOk) {
-            //未登录
-            if (!StrUtil.equals(authConfiguration.getType(), FlyFlowConstant.UserAuthType.WEB)) {
-                String authCode = request.getHeader(FlyFlowConstant.UserAuthType.HEADER_USER_ID_KEY);
-                if (StrUtil.isBlank(authCode)) {
-                    loginError(response, "从请求头未获取到token信息");
-                    return false;
-                } else {
-                    //校验jwt
 
 
-                    List<String> ipList = authConfiguration.getIpList();
-                    if (CollUtil.isEmpty(ipList)) {
-                        loginError(response, "未配置ip白名单");
-                        return false;
-                    }
-
-                    String clientIP = JakartaServletUtil.getClientIP(request);
-                    if (!ipList.contains(clientIP)) {
-                        loginError(response, StrUtil.format("ip:[{}]不在允许范围内", clientIP));
-                        return false;
-                    }
-
-                    ThreadLocalBizUtil.putUserId(authCode);
-                }
-            } else {
-                boolean login = StpUtil.isLogin();
-                if (!login) {
-                    StaticLog.debug("未登录地址:{}", request.getServletPath());
-                    loginError(response, "校验未登录");
-                    return false;
-                }
-            }
-        }
-        String currentUserId = UserUtil.getCurrentUserId();
-
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
-        if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
-            StaticLog.info("已登录 未查询到用户 地址:{} 租户id:{} 用户id:{}", request.getServletPath(), TenantUtil.get(), currentUserId);
-            //退出登录
-            StpUtil.logout();
-            loginError(response, "通过登录的用户id未查询到数据库相对应的用户");
-            return false;
-        }
-        return true;
-    }
-
-    /**
-     * 登录拦截器结束后的处理
-     *
-     * @param request
-     * @param response
-     * @param handler
-     * @param e
-     */
-    default void handleLoginInterceptorAfterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception e) {
-    }
-
-
-    default void loginError(HttpServletResponse response, String msg) {
-        try {
-            StaticLog.info("登录失败，错误原因：{}", msg);
-            response.setContentType("text/html; charset=UTF-8");
-            R fail = R.fail(StrUtil.isNotBlank(msg) ? msg : ResultCode.TOKEN_EXPIRED.getLabel());
-            fail.setCode(ResultCode.TOKEN_EXPIRED.getValue());
-            fail.setTraceId(TLogContext.getTraceId());
-            PrintWriter writer = response.getWriter();
-            writer.append(JsonUtil.toJSONString(fail));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     /**
      * 获取代理人数据

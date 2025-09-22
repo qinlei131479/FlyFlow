@@ -13,7 +13,7 @@ import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.utils.NodeImageUtil;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;

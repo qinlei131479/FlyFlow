@@ -1,7 +1,7 @@
 package cc.flyflow.web.config;
 
 import cc.flyflow.biz.utils.ApiLogUtil;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.common.config.ApiLogAnno;
 import cn.hutool.core.util.StrUtil;
 import com.yomahub.tlog.context.TLogContext;

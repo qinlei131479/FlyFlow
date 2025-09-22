@@ -7,7 +7,7 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.FormItemVO;

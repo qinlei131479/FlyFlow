@@ -1,38 +1,35 @@
-package cc.flyflow.biz.service.impl;
+package cc.flyflow.auth.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.entity.User;
-import cc.flyflow.biz.local.service.ILocalUserService;
-import cc.flyflow.biz.service.ILoginService;
-import cc.flyflow.biz.service.IRoleMenuService;
-import cc.flyflow.biz.utils.ApiLogUtil;
-import cc.flyflow.biz.utils.DdHttpUtil;
-import cc.flyflow.biz.utils.PasswordUtil;
-import cc.flyflow.biz.vo.RolePermissionConfigVO;
-import cc.flyflow.biz.vo.UserBizVO;
-import cc.flyflow.biz.vo.auth.LoginToken;
+import cc.flyflow.auth.dto.request.LoginDto;
+import cc.flyflow.auth.service.ILoginService;
+import cc.flyflow.auth.strategy.LoginStrategyFactory;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.LoginPlatEnum;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.dto.third.auth.AutoLoginDto;
+import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.utils.PlatformUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
-import cn.dev33.satoken.stp.SaLoginModel;
+import cc.flyflow.inner.api.api.upms.TenantApi;
+import cc.flyflow.inner.api.api.upms.UserApi;
+import cc.flyflow.inner.api.dto.response.LoginTenantDto;
+import cc.flyflow.inner.api.dto.response.LoginToken;
+import cc.flyflow.inner.api.dto.response.LoginUserDto;
+import cc.flyflow.inner.api.utils.PasswordUtil;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.useragent.UserAgent;
-import com.mybatisflex.core.query.QueryWrapper;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -40,20 +37,18 @@ import java.util.Map;
 public class LoginServiceImpl implements ILoginService {
 
 
-    @Value("${login.captcha}")
+    @Value("${login.captcha:true}")
     private Boolean captcha;
 
     @Resource
     private RedisTemplate redisTemplate;
 
-    @Resource
-    private ILocalUserService localUserService;
-    @Resource
-    private RolePermissionConfigVO rolePermissionConfigVO;
-
 
     @Resource
-    private IRoleMenuService roleMenuService;
+    private UserApi userApi;
+
+    @Resource
+    private TenantApi tenantApi;
 
     /**
      * 登录
@@ -62,7 +57,7 @@ public class LoginServiceImpl implements ILoginService {
      * @return
      */
     @Override
-    public R login(UserBizVO userBizVO) {
+    public R login(LoginDto userBizVO) {
 
         return loginAtWeb(userBizVO, LoginPlatEnum.ADMIN);
     }
@@ -74,7 +69,7 @@ public class LoginServiceImpl implements ILoginService {
      * @return
      */
     @Override
-    public R loginAtH5(UserBizVO userBizVO) {
+    public R loginAtH5(LoginDto userBizVO) {
 
         return loginAtWeb(userBizVO, LoginPlatEnum.H5);
     }
@@ -86,7 +81,7 @@ public class LoginServiceImpl implements ILoginService {
      * @param platform
      * @return
      */
-    private R loginAtWeb(UserBizVO userBizVO, LoginPlatEnum platform) {
+    private R loginAtWeb(LoginDto userBizVO, LoginPlatEnum platform) {
 
         if (captcha) {
             //是否开启了验证码
@@ -106,30 +101,27 @@ public class LoginServiceImpl implements ILoginService {
         String phone = userBizVO.getPhone();
 
 
-        User u = localUserService.getOne(QueryWrapper.create().eq(User::getPhone, phone)
+        LoginUserDto u = userApi.queryUserByPhoneAndStatus(phone, StatusEnum.ENABLE.getValue());
 
-                .eq(User::getStatus, StatusEnum.ENABLE.getValue()));
         if (u == null) {
             return R.fail("账号或者密码错误");
         }
         //对接登录
 
         String password = userBizVO.getPassword();
-        log.info("最终密码：{}",PasswordUtil.produceFinalPassword(password,u.getPasswordKey()));
+        log.info("最终密码：{}", PasswordUtil.produceFinalPassword(password, u.getPasswordKey()));
 
         {
-            long count = localUserService.count(QueryWrapper.create()
-                    .eq(User::getPassword, PasswordUtil.produceFinalPassword(password,u.getPasswordKey()))
-                    .eq(User::getId,u.getId()));
 
-            if (count<1) {
+            boolean b = userApi.checkUserExistByIdAndPassword(u.getId(), PasswordUtil.produceFinalPassword(password, u.getPasswordKey()));
+            if (!b) {
                 return R.fail("账号或者密码错误");
             }
         }
 
 
         //记录API日志
-        ApiLogUtil.write(null, null, null, u.getId(), null, null, "用户登录", "账号密码登录成功", true);
+//        ApiLogUtil.write(null, null, null, u.getId(), null, null, "用户登录", "账号密码登录成功", true);
 
         StpUtil.login(u.getId(), platform.getValue());
 
@@ -140,18 +132,9 @@ public class LoginServiceImpl implements ILoginService {
     }
 
     private R getLoginTokenInfo(SaTokenInfo saTokenInfo) {
-
-        LoginToken loginToken =new LoginToken();
-
-
-
-        Object loginId = saTokenInfo.getLoginId();
-
-
-        //获取用户信息
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(Convert.toStr(loginId), TenantUtil.get());
+        LoginToken loginToken = new LoginToken();
         loginToken.setTokenValue(saTokenInfo.getTokenValue());
-        loginToken.setTenantId(userDto.getTenantId());
+        loginToken.setTenantId(TenantUtil.get());
         return R.success(loginToken);
     }
 
@@ -164,7 +147,7 @@ public class LoginServiceImpl implements ILoginService {
      */
     @Override
     public R loginByToken(String token) {
-        String userId = ApiStrategyFactory.getStrategy().getUserIdByToken(token);
+        String userId = LoginStrategyFactory.getStrategy().getUserIdByToken(token);
         if (StrUtil.isBlank(userId)) {
             return R.fail("获取用户失败，请重试");
         }
@@ -184,7 +167,7 @@ public class LoginServiceImpl implements ILoginService {
         }
 
         //记录API日志
-        ApiLogUtil.write(null, null, null, userId, null, null, "用户登录", "通过Token登录成功", true);
+//        ApiLogUtil.write(null, null, null, userId, null, null, "用户登录", "通过Token登录成功", true);
 
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
@@ -217,17 +200,18 @@ public class LoginServiceImpl implements ILoginService {
     public R loginAtDingTalk(String authCode) {
 
         //钉钉企业内部应用
-        String userId = DdHttpUtil.getUserIdByCodeAtMiniApp(authCode).getData();
-
-
-
+        LoginApi bean = SpringUtil.getBean(LoginApi.class);
+        String userId = bean.getUserIdByScanCode(authCode);
+        if(StrUtil.isBlank(userId)){
+            return R.fail("获取授权失败");
+        }
 
         StpUtil.login(userId, LoginPlatEnum.DING_TALK.getValue());
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
         //记录API日志
-        ApiLogUtil.write(null, null, null, userId, null, null, "用户登录", "钉钉授权码登录成功", true);
+//        ApiLogUtil.write(null, null, null, userId, null, null, "用户登录", "钉钉授权码登录成功", true);
 
         return (getLoginTokenInfo(tokenInfo));
     }
@@ -239,7 +223,7 @@ public class LoginServiceImpl implements ILoginService {
      */
     @Override
     public R getLoginUrl() {
-        return R.success(ApiStrategyFactory.getStrategy().getLoginUrl());
+        return R.success(LoginStrategyFactory.getStrategy().getLoginUrl());
     }
 
     /**
@@ -249,22 +233,19 @@ public class LoginServiceImpl implements ILoginService {
      */
     @Override
     public R getLoginParam(Map<String, Object> paramMap) {
-        return R.success(ApiStrategyFactory.getStrategy().getLoginParam(paramMap));
+        return R.success(LoginStrategyFactory.getStrategy().getLoginParam(paramMap));
 
     }
 
     /**
-     * 自动登录
+     * 根据手机号查询租户列表
      *
-     * @param autoLoginDto
+     * @param phone
      * @return
      */
     @Override
-    public R autoLogin(AutoLoginDto autoLoginDto) {
-        SaLoginModel loginModel = new SaLoginModel();
-        loginModel.setToken(autoLoginDto.getToken());
-        loginModel.setDevice(autoLoginDto.getDevice());
-//        StpUtil.login(autoLoginDto.getLoginId(), loginModel);
-        return R.success();
+    public R<List<LoginTenantDto>> queryTenantListByPhone(String phone) {
+        List<LoginTenantDto> loginTenantDtos = tenantApi.queryByPhone(phone);
+        return R.success(loginTenantDtos);
     }
 }

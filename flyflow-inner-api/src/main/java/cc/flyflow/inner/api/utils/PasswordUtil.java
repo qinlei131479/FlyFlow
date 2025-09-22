@@ -1,4 +1,4 @@
-package cc.flyflow.biz.utils;
+package cc.flyflow.inner.api.utils;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;

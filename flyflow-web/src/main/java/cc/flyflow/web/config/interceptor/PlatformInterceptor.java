@@ -1,6 +1,6 @@
 package cc.flyflow.web.config.interceptor;
 
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.hutool.core.util.StrUtil;

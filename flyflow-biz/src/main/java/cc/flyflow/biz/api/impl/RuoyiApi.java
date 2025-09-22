@@ -453,40 +453,6 @@ public class RuoyiApi implements ApiStrategy, InitializingBean {
 
     }
 
-    /**
-     * 处理不同的登录
-     *
-     * @param request
-     * @param response
-     * @param handler
-     */
-    @Override
-    public boolean handleLoginInterceptor(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
-        String tokenValue = tokenInfo.getTokenValue();
-
-        ThreadLocalBizUtil.putTokenValue(tokenValue);
-        String currentUserId = this.getUserIdByToken(tokenValue);
-        if(StrUtil.isBlank(currentUserId)){
-            loginError(response, "token无效");
-            return false;
-        }
-
-        UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
-        if (userDto == null || userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
-            log.info("已登录 未查询到用户 地址:{}", request.getServletPath());
-            //退出登录
-            loginError(response, "通过登录的用户id未查询到数据库相对应的用户");
-            return false;
-        }
-        //每次登录下 自动过期 为了鉴权用
-        SaLoginModel loginModel = new SaLoginModel();
-        loginModel.setToken(tokenValue);
-        loginModel.setTimeout(5);
-        StpUtil.login(currentUserId, loginModel);
-        ThreadLocalBizUtil.putUserId(currentUserId);
-        return true;
-    }
 
     @Override
     public void afterPropertiesSet() throws Exception {

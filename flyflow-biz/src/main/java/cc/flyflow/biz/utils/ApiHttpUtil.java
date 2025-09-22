@@ -1,6 +1,7 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.inner.api.utils.ThreadLocalAuthUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.URLUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -23,7 +24,7 @@ public class ApiHttpUtil {
 
         Map<String, String> headerParamMap=new HashMap<>();
         //TODO 根据不同的系统来修改请求头传递token
-        String tokenValue = ThreadLocalBizUtil.getTokenValue();
+        String tokenValue = ThreadLocalAuthUtil.getTokenValue();
         StaticLog.info("token值：{}",tokenValue);
         headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", tokenValue));
 
@@ -42,7 +43,7 @@ public class ApiHttpUtil {
 
         HashMap<String, String> headerParamMap = new HashMap<>();
         //TODO 根据不同的系统来修改请求头传递token
-        String tokenValue = ThreadLocalBizUtil.getTokenValue();
+        String tokenValue = ThreadLocalAuthUtil.getTokenValue();
         StaticLog.info("token值：{}",tokenValue);
 
         headerParamMap.put("Authorization",StrUtil.format("{} {}","Bearer", tokenValue));

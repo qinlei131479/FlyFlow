@@ -120,7 +120,7 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R<IndexPageStatistics> index() {
 
-        String userId = UserUtil.getCurrentUserId();
+        String userId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
 
         String tenantId = TenantUtil.get();
 
@@ -254,7 +254,7 @@ public class BaseServiceImpl implements IBaseService {
         }
         //判断是否是发起的节点 要设置默认发起人
         if (StrUtil.isBlank(processInstanceId)) {
-            String userId = UserUtil.getCurrentUserId();
+            String userId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
             UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
 
             NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
@@ -301,7 +301,7 @@ public class BaseServiceImpl implements IBaseService {
         boolean disableSelectUser = true;
 
 
-        String currentUserId = UserUtil.getCurrentUserId();
+        String currentUserId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
         String currentNodeIdOfTask = null;
         if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
@@ -549,7 +549,7 @@ public class BaseServiceImpl implements IBaseService {
      */
     @Override
     public R<TaskOperDataResultVO> queryTaskOperData(String taskId) {
-        String userId = UserUtil.getCurrentUserId();
+        String userId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
 
         //根据任务查询流程实例的租户id
         R<String> processTenantIdR = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
@@ -740,7 +740,7 @@ public class BaseServiceImpl implements IBaseService {
             if (enable) {
                 printDataResultVO.setPrintTemplateEnable(true);
                 printDataResultVO.setPrintTemplateContent(PrintUtil.fillContent(printTemplate.getContent(),
-                        UserUtil.getCurrentUserId(), processInstanceRecord, process, approveList, TenantUtil.get()));
+                        cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId(), processInstanceRecord, process, approveList, TenantUtil.get()));
             }
         }
 
@@ -754,7 +754,7 @@ public class BaseServiceImpl implements IBaseService {
      */
     @Override
     public R getUserSignContractUrl(String taskId) {
-        String userId = UserUtil.getCurrentUserId();
+        String userId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
 
 
         TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId, null).getData();

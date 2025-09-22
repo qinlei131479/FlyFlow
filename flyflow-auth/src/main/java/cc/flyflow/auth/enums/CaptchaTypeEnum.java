@@ -1,4 +1,4 @@
-package cc.flyflow.biz.constants;
+package cc.flyflow.auth.enums;
 
 /**
  * EasyCaptcha 验证码类型枚举

@@ -7,7 +7,7 @@ import cc.flyflow.biz.entity.ProcessInstanceSignContractUserRecord;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.PdfUtil;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.PdfInfo;
 import cc.flyflow.biz.vo.contract.inner.CertInfoVo;
 import cc.flyflow.biz.vo.contract.request.SignContractDto;

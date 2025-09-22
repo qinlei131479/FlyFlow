@@ -700,7 +700,7 @@ public class FormUtil {
                 Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
                 p.putAll(data);
             } else {
-                String userId = UserUtil.getCurrentUserId();
+                String userId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
                 NodeUser rootUser = NodeUser.builder().id(userId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
                 paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));

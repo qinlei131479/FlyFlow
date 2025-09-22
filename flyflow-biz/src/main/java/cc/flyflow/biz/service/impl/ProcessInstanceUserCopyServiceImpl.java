@@ -6,7 +6,7 @@ import cc.flyflow.biz.mapper.ProcessInstanceUserCopyMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceUserCopyService;
 import cc.flyflow.biz.service.IProcessService;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.common.dto.R;

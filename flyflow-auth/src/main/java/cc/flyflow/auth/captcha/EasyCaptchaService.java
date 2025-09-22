@@ -1,7 +1,8 @@
-package cc.flyflow.biz.security.captcha;
+package cc.flyflow.auth.captcha;
 
-import cc.flyflow.biz.config.CaptchaConfig;
-import cc.flyflow.biz.vo.CaptchaResult;
+
+import cc.flyflow.auth.config.CaptchaConfig;
+import cc.flyflow.auth.dto.response.CaptchaResult;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cn.hutool.core.util.IdUtil;

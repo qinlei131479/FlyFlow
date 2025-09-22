@@ -1,6 +1,7 @@
-package cc.flyflow.biz.security.captcha;
+package cc.flyflow.auth.captcha;
 
-import cc.flyflow.biz.config.CaptchaConfig;
+import cc.flyflow.auth.config.CaptchaConfig;
+
 import com.wf.captcha.*;
 import com.wf.captcha.base.Captcha;
 import lombok.RequiredArgsConstructor;

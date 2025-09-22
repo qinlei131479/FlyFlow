@@ -16,7 +16,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Slf4j
 @MapperScan(basePackages = {"cc.flyflow.biz.mapper","cc.flyflow.biz.local.mapper"})
-@SpringBootApplication(scanBasePackages = {"cc.flyflow.biz","cc.flyflow.core","cc.flyflow.web","org.resrun.sdk"})
+@SpringBootApplication(scanBasePackages = {"cc.flyflow.biz","cc.flyflow.core","cc.flyflow.auth","cc.flyflow.web","org.resrun.sdk"})
 @EnableCaching
 @EnableFileStorage
 @EnableScheduling

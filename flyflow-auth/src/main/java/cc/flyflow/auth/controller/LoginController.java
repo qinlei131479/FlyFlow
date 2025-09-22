@@ -1,21 +1,20 @@
-package cc.flyflow.web.controller;
+package cc.flyflow.auth.controller;
 
-import cc.flyflow.biz.security.captcha.EasyCaptchaService;
-import cc.flyflow.biz.service.ILoginService;
-import cc.flyflow.biz.service.IUserBizService;
-import cc.flyflow.biz.vo.CaptchaResult;
-import cc.flyflow.biz.vo.UserBizVO;
+import cc.flyflow.auth.captcha.EasyCaptchaService;
+import cc.flyflow.auth.dto.request.LoginDto;
+import cc.flyflow.auth.dto.response.CaptchaResult;
+import cc.flyflow.auth.service.ILoginService;
 import cc.flyflow.common.config.NotWriteLogAnno;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.TenantDto;
+import cc.flyflow.inner.api.dto.response.LoginTenantDto;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
@@ -31,8 +30,6 @@ public class LoginController {
     @Resource
     private ILoginService loginService;
 
-    @Resource
-    private IUserBizService userBizService;
 
     @Resource
     private EasyCaptchaService captchaService;
@@ -44,8 +41,8 @@ public class LoginController {
      * @return
      */
     @GetMapping("queryTenantListByPhone")
-    public R<List<TenantDto>> queryTenantListByPhone(String phone) {
-        return userBizService.queryTenantListByPhone(phone);
+    public R<List<LoginTenantDto>> queryTenantListByPhone(String phone) {
+        return loginService.queryTenantListByPhone(phone);
     }
 
     /**
@@ -71,7 +68,7 @@ public class LoginController {
     @Operation(summary = "用户登录", description = "用户登录")
     @SneakyThrows
     @PostMapping("index")
-    public R login(@RequestBody UserBizVO user) {
+    public R login(@RequestBody LoginDto user) {
 
         return loginService.login(user);
 
@@ -88,7 +85,7 @@ public class LoginController {
     @Operation(summary = "h5用户登录", description = "h5用户登录")
     @SneakyThrows
     @PostMapping("h5")
-    public R<SaTokenInfo> loginAtH5(@RequestBody UserBizVO user) {
+    public R<SaTokenInfo> loginAtH5(@RequestBody LoginDto user) {
 
         return loginService.loginAtH5(user);
 

@@ -1,9 +1,10 @@
-package cc.flyflow.biz.service;
+package cc.flyflow.auth.service;
 
-import cc.flyflow.biz.vo.UserBizVO;
+import cc.flyflow.auth.dto.request.LoginDto;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.auth.AutoLoginDto;
+import cc.flyflow.inner.api.dto.response.LoginTenantDto;
 
+import java.util.List;
 import java.util.Map;
 
 public interface ILoginService {
@@ -14,14 +15,15 @@ public interface ILoginService {
      * @param userBizVO
      * @return
      */
-    R login(UserBizVO userBizVO);
+    R login(LoginDto userBizVO);
 
     /**
      * h5登录
+     *
      * @param userBizVO
      * @return
      */
-    R loginAtH5(UserBizVO userBizVO);
+    R loginAtH5(LoginDto userBizVO);
 
     /**
      * token登录
@@ -33,12 +35,14 @@ public interface ILoginService {
 
     /**
      * 退出登录
+     *
      * @return
      */
     R logout();
 
     /**
      * 钉钉登录
+     *
      * @param authCode
      * @return
      */
@@ -46,23 +50,25 @@ public interface ILoginService {
 
     /**
      * 获取登录地址
+     *
      * @return
      */
     R getLoginUrl();
 
     /**
      * 获取登录参数
+     *
      * @return
      */
-    R getLoginParam(Map<String,Object> paramMap);
-
+    R getLoginParam(Map<String, Object> paramMap);
 
     /**
-     * 自动登录
-     * @param autoLoginDto
+     * 根据手机号查询租户列表
+     *
+     * @param phone
      * @return
      */
-    R autoLogin(AutoLoginDto autoLoginDto);
+    R<List<LoginTenantDto>> queryTenantListByPhone(String phone);
 
 
 }

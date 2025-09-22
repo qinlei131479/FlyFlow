@@ -1,0 +1,29 @@
+package cc.flyflow.inner.api.dto.response;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * @className: LoginToken
+ * @author: zhj
+ * @date: 2025/9/22 9:58
+ * @Version: 1.0
+ * @description:
+ */
+@Data
+@EqualsAndHashCode
+public class LoginToken  {
+
+    /**
+     * 登录token
+     */
+    private String tokenValue;
+    /**
+     * 租户id
+     */
+    private String tenantId;
+
+
+
+
+}

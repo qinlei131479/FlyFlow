@@ -1,6 +1,6 @@
-package cc.flyflow.biz.config;
+package cc.flyflow.auth.config;
 
-import cc.flyflow.biz.constants.CaptchaTypeEnum;
+import cc.flyflow.auth.enums.CaptchaTypeEnum;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;

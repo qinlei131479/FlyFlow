@@ -4,7 +4,7 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.service.IUserBizService;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.biz.vo.UserListQueryVO;
 import cc.flyflow.biz.vo.third.UserDtoExtension;

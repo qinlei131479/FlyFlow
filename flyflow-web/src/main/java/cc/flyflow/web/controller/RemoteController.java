@@ -1,21 +1,18 @@
 package cc.flyflow.web.controller;
 
-import cc.flyflow.biz.service.ILoginService;
-import cc.flyflow.biz.service.ITenantBizService;
 import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.third.DeptDto;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserFieldDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
-import cc.flyflow.common.dto.third.auth.AutoLoginDto;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.TenantUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
@@ -30,11 +27,6 @@ public class RemoteController {
     @Resource
     private IRemoteService remoteService;
 
-    @Resource
-    private ITenantBizService tenantBizService;
-
-    @Resource
-    private ILoginService loginService;
 
 
     /**
@@ -429,14 +421,5 @@ public class RemoteController {
     }
 
 
-    /**
-     * 自动登录
-     * @param autoLoginDto
-     * @return
-     */
-    @PostMapping("autoLogin")
-    public R autoLogin(@RequestBody AutoLoginDto autoLoginDto){
-        return loginService.autoLogin(autoLoginDto);
-    }
 
 }

@@ -6,6 +6,7 @@ import cc.flyflow.inner.api.api.MfEntityListenerApi;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
@@ -16,6 +17,7 @@ import java.util.Date;
  * @Version: 1.0
  * @description:
  */
+@Component
 public class MyBizEntityListener implements MfEntityListenerApi {
     /**
      * 插入

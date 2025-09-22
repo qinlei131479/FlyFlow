@@ -3,7 +3,7 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.entity.SignatureRecord;
 import cc.flyflow.biz.mapper.SignatureRecordMapper;
 import cc.flyflow.biz.service.ISignatureRecordService;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.common.dto.R;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;

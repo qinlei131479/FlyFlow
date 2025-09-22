@@ -8,7 +8,7 @@ import cc.flyflow.biz.entity.RoleMenu;
 import cc.flyflow.biz.mapper.MenuTemplateMapper;
 import cc.flyflow.biz.service.IMenuTemplateService;
 import cc.flyflow.biz.utils.DataUtil;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.MenuVO;
 import cc.flyflow.biz.vo.RolePermissionConfigVO;
 import cc.flyflow.biz.vo.RouteVO;

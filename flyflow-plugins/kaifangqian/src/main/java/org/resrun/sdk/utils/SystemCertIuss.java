@@ -19,7 +19,6 @@ import org.bouncycastle.pkcs.PKCS10CertificationRequest;
 import org.resrun.sdk.service.pojo.ApplyCertData;
 
 import java.io.ByteArrayInputStream;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
@@ -150,7 +149,9 @@ public class SystemCertIuss {
      */
     private static KeyStore getRootCert() throws KeyStoreException, IOException, CertificateException, NoSuchAlgorithmException {
         KeyStore store = KeyStore.getInstance("JKS");
-        InputStream inputStream = new FileInputStream("E:\\ideaprojects\\kaifangqian-base\\kaifangqian-sdk\\src\\main\\resources\\root\\root.jks");
+        InputStream inputStream = SystemCertIuss.class.getClassLoader()
+                .getResourceAsStream("root/root.jks");
+//        InputStream inputStream = new FileInputStream("E:\\ideaprojects\\kaifangqian-base\\kaifangqian-sdk\\src\\main\\resources\\root\\root.jks");
         store.load(inputStream, "123456".toCharArray());
         return  store;
     }

@@ -8,7 +8,7 @@ import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.service.ITenantClearService;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.message.MessageQueryVO;
 import cc.flyflow.common.constants.IBaseEnum;
 import cc.flyflow.common.constants.MessageTypeEnum;

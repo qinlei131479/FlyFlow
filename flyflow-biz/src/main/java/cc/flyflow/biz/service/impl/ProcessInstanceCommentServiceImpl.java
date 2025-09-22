@@ -8,7 +8,7 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceCommentMapper;
 import cc.flyflow.biz.middle.MessageAsyncHandler;
 import cc.flyflow.biz.service.*;
-import cc.flyflow.biz.utils.UserUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.comment.ProcessInstanceCommentParamVo;
 import cc.flyflow.biz.vo.comment.ProcessInstanceCommentResultVO;
 import cc.flyflow.common.constants.MessageTypeEnum;

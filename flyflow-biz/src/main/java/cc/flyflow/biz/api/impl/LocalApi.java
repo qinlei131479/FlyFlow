@@ -6,23 +6,23 @@ import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.IFileService;
-import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.sync.api.third.MessageApi;
 import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.TenantUtil;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.Resource;
 import java.util.List;
 
 @Service
@@ -86,7 +86,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getUserIdByToken(String token) {
-        Object loginIdByToken = UserUtil.getUserIdByToken(token);
+        Object loginIdByToken = StpUtil.getLoginIdByToken(token);
         return loginIdByToken == null ? null : loginIdByToken.toString();
     }
 
