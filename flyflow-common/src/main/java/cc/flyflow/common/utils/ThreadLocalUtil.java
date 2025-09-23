@@ -4,7 +4,13 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.http.useragent.UserAgent;
 import com.alibaba.ttl.TransmittableThreadLocal;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+/**
+ * @author huiju
+ */
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 public class ThreadLocalUtil {
 
     private static final TransmittableThreadLocal<Dict> THREAD_LOCAL = new TransmittableThreadLocal<>();

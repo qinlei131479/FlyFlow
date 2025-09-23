@@ -2,8 +2,11 @@ package cc.flyflow.common.dto.flow;
 
 import lombok.Data;
 
+import java.io.Serializable;
+
 @Data
-public class Refuse {
+public class Refuse  implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private String handler;
     private String nodeId;

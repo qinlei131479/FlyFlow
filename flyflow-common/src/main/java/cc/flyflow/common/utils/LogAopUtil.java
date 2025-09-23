@@ -1,10 +1,12 @@
 package cc.flyflow.common.utils;
 
 import cc.flyflow.common.config.NotWriteLogAnno;
-import cn.hutool.core.util.RandomUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.R;
+import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.RandomUtil;
 import com.yomahub.tlog.context.TLogContext;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -23,11 +25,12 @@ import java.util.Map;
  * @date 2023-10-16 09:29
  */
 @Slf4j
+@NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class LogAopUtil {
     /**
      * 请求耗时报警时间
      */
-    public static Logger logger = LoggerFactory.getLogger("RECORDLogger");
+    public static final Logger logger = LoggerFactory.getLogger("RECORDLogger");
 
 
     @SneakyThrows
@@ -36,7 +39,6 @@ public class LogAopUtil {
         Object target = point.getTarget();
 
         String className = target.getClass().getName();
-        String classSimpleName = target.getClass().getSimpleName();
         Object[] args = point.getArgs();
 
         Object proceed = null;
@@ -45,16 +47,8 @@ public class LogAopUtil {
 
         Method method = methodSignature.getMethod();
         NotWriteLogAnno notWriteLogAnno = method.getAnnotation(NotWriteLogAnno.class);
-        if (notWriteLogAnno != null && notWriteLogAnno.exclude()) {
-
+        if ((notWriteLogAnno != null && notWriteLogAnno.exclude()) || CharSequenceUtil.equals(method.getName(), "error") || CharSequenceUtil.contains(className, "kotime")) {
             return point.proceed(args);
-
-
-        }
-        if (StrUtil.equals(method.getName(), "error")||StrUtil.contains(className,"kotime")) {
-
-            return point.proceed(args);
-
         }
 
 
@@ -70,6 +64,7 @@ public class LogAopUtil {
 
 
         if (notWriteLogAnno != null && notWriteLogAnno.all()) {
+            // 不记录入参
 
         } else {
             if (notWriteLogAnno != null) {
@@ -78,12 +73,12 @@ public class LogAopUtil {
                     paramMap.remove(p);
                 }
             }
-            logger.info(s + " 入参   类:  " + className + " 方法:  " + method.getName() + " 参数:  " + JsonUtil.toJSONString(paramMap));
+            String jsonString = JsonUtil.toJSONString(paramMap);
+            logger.info(" {} 入参   类:  {} 方法:  {} 参数:  {}", s, className, method.getName(), jsonString);
         }
 
         proceed = point.proceed(args);
-        if (proceed instanceof R) {
-            R r = (R) proceed;
+        if (proceed instanceof R<?> r) {
             r.setTraceId(TLogContext.getTraceId());
         }
         if (notWriteLogAnno != null && !notWriteLogAnno.printResultLog()) {
@@ -93,7 +88,8 @@ public class LogAopUtil {
 
         long l2 = System.currentTimeMillis();
 
-        logger.info(s + "返回日志 类：{} 方法：{} 结果：{} 响应时间:{}", className, method.getName(), JsonUtil.toJSONString(proceed), l2 - l1);
+        String jsonString = JsonUtil.toJSONString(proceed);
+        logger.info("{} 返回日志 类：{} 方法：{} 结果：{} 响应时间:{}", s, className, method.getName(), jsonString, l2 - l1);
 
         return proceed;
 

@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/6/16 8:29
  */
 public interface UserSyncEventApi {
@@ -17,21 +16,21 @@ public interface UserSyncEventApi {
      * @param userId
      * @return
      */
-    R createUser(String userId);
+    R<Object> createUser(String userId);
 
     /**
      * 用户删除
      * @param userId
      * @return
      */
-    R deleteUser(String userId);
+    R<Object> deleteUser(String userId);
 
     /**
      * 修改用户
      * @param userId
      * @return
      */
-    R modifyUser(String userId);
+    R<Object> modifyUser(String userId);
 
     /**
      * 修改了用户部门
@@ -39,7 +38,7 @@ public interface UserSyncEventApi {
      * @param deptIdList
      * @return
      */
-    R changeUserDept(String userId, List<String> deptIdList);
+    R<Object> changeUserDept(String userId, List<String> deptIdList);
 
     /**
      * 修改用户角色
@@ -47,7 +46,7 @@ public interface UserSyncEventApi {
      * @param roleIdList
      * @return
      */
-    R changeUserRole(String userId, List<String> roleIdList);
+    R<Object> changeUserRole(String userId, List<String> roleIdList);
 
 
 

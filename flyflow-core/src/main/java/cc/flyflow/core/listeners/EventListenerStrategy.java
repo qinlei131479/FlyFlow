@@ -93,9 +93,8 @@ public interface EventListenerStrategy {
                 String oriNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
                 HashMap<String, Object> extraMap = MapUtil.newHashMap();
                 extraMap.put("oriNodeId", oriNodeId);
-                String result = HttpUtil.flowExtensionHttpRequest(backNodeNotify, variables, flowId, processInstanceId, null, null, extraMap,
-                        tenantId, activityId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE),
-                        cc.flyflow.common.utils.FlowUtil.getBizDefineUniqueId(variables), null);
+                String result = HttpUtil.flowExtensionHttpRequest(
+                        new HttpUtil.ExtensionHttpRequestParams(backNodeNotify, variables, flowId, processInstanceId, null, null, extraMap, tenantId, activityId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), FlowUtil.getBizDefineUniqueId(variables), null));
 
                 if (StrUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
@@ -152,9 +151,8 @@ public interface EventListenerStrategy {
                 HashMap<String, Object> extraMap = MapUtil.newHashMap();
                 extraMap.put("oriNodeId", oriNodeId);
 
-                String result = HttpUtil.flowExtensionHttpRequest(frontNodeNotify, processVariables, flowId, processInstanceId, null,
-                        null, extraMap,
-                        tenantId, activityId, nodeType, FlowUtil.getBizDefineUniqueId(processVariables), null);
+                String result = HttpUtil.flowExtensionHttpRequest(
+                        new HttpUtil.ExtensionHttpRequestParams(frontNodeNotify, processVariables, flowId, processInstanceId, null, null, extraMap, tenantId, activityId, nodeType, FlowUtil.getBizDefineUniqueId(processVariables), null));
 
                 if (StrUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {

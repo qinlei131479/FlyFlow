@@ -8,7 +8,7 @@ import cc.flyflow.common.dto.R;
 import cn.hutool.core.util.IdUtil;
 import com.wf.captcha.base.Captcha;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.TimeUnit;
@@ -26,7 +26,7 @@ public class EasyCaptchaService {
 
     private final EasyCaptchaProducer easyCaptchaProducer;
 
-    private final RedisTemplate<String,String> redisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
 
     private final CaptchaConfig captchaConfig;
 
@@ -45,7 +45,7 @@ public class EasyCaptchaService {
 
         // 验证码文本缓存至Redis，用于登录校验
         String verifyCodeKey = IdUtil.fastSimpleUUID();
-        redisTemplate.opsForValue().set(FlyFlowConstant.RedisKeyClass.VERIFY_CODE_CACHE_PREFIX + verifyCodeKey, captchaText,
+        stringRedisTemplate.opsForValue().set(FlyFlowConstant.RedisKeyClass.VERIFY_CODE_CACHE_PREFIX + verifyCodeKey, captchaText,
                 captchaConfig.getTtl(), TimeUnit.SECONDS);
 
         CaptchaResult build = CaptchaResult.builder()

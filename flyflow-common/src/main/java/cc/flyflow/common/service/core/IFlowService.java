@@ -16,7 +16,7 @@ public interface IFlowService {
      * @param createFlowDto
      * @return
      */
-    R create(CreateFlowDto createFlowDto);
+    R<String> create(CreateFlowDto createFlowDto);
 
     /**
      * 发起流程
@@ -24,7 +24,7 @@ public interface IFlowService {
      * @param processInstanceParamDto
      * @return
      */
-    R start(ProcessInstanceParamDto processInstanceParamDto);
+    R<String> start(ProcessInstanceParamDto processInstanceParamDto);
 
     /**
      * 消息唤醒异步触发器
@@ -32,7 +32,7 @@ public interface IFlowService {
      * @param messageDto
      * @return
      */
-    R notifyMsg(ProcessNotifyMessageDto messageDto);
+    R<Object> notifyMsg(ProcessNotifyMessageDto messageDto);
 
     /**
      * 清理所有的流程
@@ -40,7 +40,7 @@ public interface IFlowService {
      * @param clearProcessParamDto 清理数据对象
      * @return 成功失败
      */
-    R clearProcess(ClearProcessParamDto clearProcessParamDto);
+    R<Object> clearProcess(ClearProcessParamDto clearProcessParamDto);
 
     /**
      * 查询用户待办任务

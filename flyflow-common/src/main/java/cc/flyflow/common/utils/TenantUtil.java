@@ -1,8 +1,10 @@
 package cc.flyflow.common.utils;
 
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.alibaba.ttl.TransmittableThreadLocal;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.function.Supplier;
@@ -13,6 +15,7 @@ import static cc.flyflow.common.constants.FlyFlowConstant.Organization.DEFAULT_T
  * 租户工具
  */
 @Slf4j
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 public class TenantUtil {
 
     private static final TransmittableThreadLocal<String> THREAD_LOCAL = new TransmittableThreadLocal<>();
@@ -25,7 +28,7 @@ public class TenantUtil {
 
     public static String get() {
         String s = THREAD_LOCAL.get();
-        if (StrUtil.isBlank(s)) {
+        if (CharSequenceUtil.isBlank(s)) {
             return getDefaultTenantId();
         }
         return s;
@@ -51,11 +54,10 @@ public class TenantUtil {
 
         try {
 
-            if(StrUtil.isNotBlank(tenantId)) {
+            if(CharSequenceUtil.isNotBlank(tenantId)) {
                 put(tenantId);
             }
-            T t = supplier.get();
-            return t;
+            return supplier.get();
 
         } finally {
             put(s);
@@ -66,7 +68,7 @@ public class TenantUtil {
         String s = get();
 
         try {
-            if(StrUtil.isNotBlank(tenantId)) {
+            if(CharSequenceUtil.isNotBlank(tenantId)) {
                 put(tenantId);
             }
 

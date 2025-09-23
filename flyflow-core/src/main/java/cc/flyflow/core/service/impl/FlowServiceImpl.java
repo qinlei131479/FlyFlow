@@ -73,7 +73,7 @@ public class FlowServiceImpl implements IFlowService {
      */
     @Transactional
     @Override
-    public R create(CreateFlowDto createFlowDto) {
+    public R<String> create(CreateFlowDto createFlowDto) {
         String flowId = "p" + RandomUtil.randomString(6) + System.currentTimeMillis();
 
 
@@ -106,7 +106,7 @@ public class FlowServiceImpl implements IFlowService {
 //            "startProcess")
     @Transactional
     @Override
-    public R start(ProcessInstanceParamDto processInstanceParamDto) {
+    public R<String> start(ProcessInstanceParamDto processInstanceParamDto) {
         String flowId = processInstanceParamDto.getFlowId();
         {
             //前置检查
@@ -140,7 +140,7 @@ public class FlowServiceImpl implements IFlowService {
      */
     @Transactional
     @Override
-    public R notifyMsg(ProcessNotifyMessageDto messageDto) {
+    public R<Object> notifyMsg(ProcessNotifyMessageDto messageDto) {
         String msgId = ParamDataStoreFactory.getInstance().get("msgId", messageDto.getMessageNotifyId(), TenantUtil.get());
         String nodeId = ParamDataStoreFactory.getInstance().get("nodeId", messageDto.getMessageNotifyId(),
                 TenantUtil.get());
@@ -164,7 +164,7 @@ public class FlowServiceImpl implements IFlowService {
      */
     @Transactional
     @Override
-    public R clearProcess(ClearProcessParamDto clearProcessParamDto) {
+    public R<Object> clearProcess(ClearProcessParamDto clearProcessParamDto) {
 
         log.info("清理流程数据参数:{}", JsonUtil.toJSONString(clearProcessParamDto));
 

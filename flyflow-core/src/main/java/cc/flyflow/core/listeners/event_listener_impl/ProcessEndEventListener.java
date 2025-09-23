@@ -78,10 +78,9 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                     HttpSetting backNotify = flowSettingDto.getBackNotify();
                     if (backNotify != null && backNotify.getEnable()) {
 
-                        String result = HttpUtil.flowExtensionHttpRequest(backNotify, variables, flowId,
-                                processInstanceId, null, processInstanceParamDto.getCancel(), Dict.create().set(
-                                        APPROVE_RESULT,finalResult), tenantId, null, null,
-                                FlowUtil.getBizDefineUniqueId(variables), MapUtil.getStr(variables,PARENT_PROCESS_INSTANCE_ID));
+                        String result = HttpUtil.flowExtensionHttpRequest(
+                                new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, null, processInstanceParamDto.getCancel(), Dict.create().set(
+                                        APPROVE_RESULT, finalResult), tenantId, null, null, FlowUtil.getBizDefineUniqueId(variables), MapUtil.getStr(variables, PARENT_PROCESS_INSTANCE_ID)));
 
 
 

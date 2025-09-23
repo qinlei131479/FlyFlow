@@ -308,7 +308,7 @@ public interface ApiStrategy {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
-        Boolean supportRecursionAtDb = FlyFlowConstant.supportRecursionAtDb;
+        Boolean supportRecursionAtDb = FlyFlowConstant.SUPPORT_RECURSION_AT_DB;
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
@@ -358,7 +358,7 @@ public interface ApiStrategy {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
-        Boolean supportRecursionAtDb = FlyFlowConstant.supportRecursionAtDb;
+        Boolean supportRecursionAtDb = FlyFlowConstant.SUPPORT_RECURSION_AT_DB;
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
@@ -460,7 +460,7 @@ public interface ApiStrategy {
             return deptDtoList;
         }
 
-        Boolean supportRecursionAtDb = FlyFlowConstant.supportRecursionAtDb;
+        Boolean supportRecursionAtDb = FlyFlowConstant.SUPPORT_RECURSION_AT_DB;
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);

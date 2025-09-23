@@ -138,7 +138,6 @@ public class BaseServiceImpl implements IBaseService {
         IndexPageStatistics indexPageStatistics = CoreHttpUtil.querySimpleData(userId, tenantId).getData();
         indexPageStatistics.setCopyNum(coypNum);
         indexPageStatistics.setStartedNum(startendNum);
-        indexPageStatistics.setUsualFlowList(new ArrayList());
 
 
         return R.success(indexPageStatistics);

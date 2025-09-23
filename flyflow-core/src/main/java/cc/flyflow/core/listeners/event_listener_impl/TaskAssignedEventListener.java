@@ -165,9 +165,8 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                                 .set("userId", assignee)
                                 .set("nodeId", nodeId)
                                 .set("taskId", taskId);
-                        String s = HttpUtil.flowExtensionHttpRequest(assign, variables, flowId, processInstanceId, null, null,
-                                set,
-                                taskTenantId, null, null, null, null);
+                        String s = HttpUtil.flowExtensionHttpRequest(
+                                new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, null, set, taskTenantId, null, null, null, null));
                         if(StrUtil.isNotBlank(s)){
                             R r = JsonUtil.parseObject(s, R.class);
                             if(!r.isOk()){

@@ -1,12 +1,13 @@
 package cc.flyflow.common.constants;
 
-import lombok.Data;
-
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 public class FlyFlowConstant {
     /**
      * 判断数据库是否支持数据库层的sql递归
      */
-    public static boolean supportRecursionAtDb =false;
+    public static  boolean SUPPORT_RECURSION_AT_DB =false;
     /**
      * 跨租户的执行人id和租户id的分隔符
      */
@@ -57,6 +58,7 @@ public class FlyFlowConstant {
     /**
      * 选择人员的时候  设置选择范围
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class SelectOrgScopeTypeClass{
         /**
          * 不限制
@@ -75,6 +77,7 @@ public class FlyFlowConstant {
     /**
      * 用户任务没有执行人的策略
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class UserTaskNobodyStrategyClass {
         /**
          * 用户任务没有执行人的情况下如何处理
@@ -97,7 +100,7 @@ public class FlyFlowConstant {
     /**
      * app 平台
      */
-    @Data
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class AppPlatformClass {
         //本地应用
         public static final String LOCAL = "local";
@@ -121,7 +124,7 @@ public class FlyFlowConstant {
     /**
      * redis key
      */
-    @Data
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class RedisKeyClass {
         //节点的执行id 临时存储key
         public static final String NODE_EXECUTION_TEMP_ID_KEY="FLYFLOW:node_execution_TEMP_id_temp:{}";
@@ -165,7 +168,7 @@ public class FlyFlowConstant {
     /**
      * 流程设置 去重的value
      */
-    @Data
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class ProcessSettingDistinctValueClass {
         //只要有一次审批通过 就去重
         public static final int ALL = 1;
@@ -178,6 +181,7 @@ public class FlyFlowConstant {
     /**
      * 审批节点  指派人是业务关联  人员来源类型
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class AssignedUserPeopleRelationUserFromTypeClass {
         //发起人
         public static final String ROOT_USER = "rootUser";
@@ -190,6 +194,7 @@ public class FlyFlowConstant {
     /**
      * 审批人员类型
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class AssignedTypeClass {
         //指定用户
         public static final int USER = 1;
@@ -244,6 +249,7 @@ public class FlyFlowConstant {
     /**
      * 审批人是表单部门时  用户类型
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class AssignedTypeFormDeptUserTypeClass {
         /**
          * 部门人员
@@ -270,6 +276,7 @@ public class FlyFlowConstant {
     /**
      * y用户认证方式
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class UserAuthType {
         public static final String WEB = "web";
         public static final String CUSTOM = "custom";
@@ -281,6 +288,7 @@ public class FlyFlowConstant {
     /**
      * 组织架构
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class Organization {
 
         public static final String ROOT_ROLE = "ROOT";
@@ -295,6 +303,7 @@ public class FlyFlowConstant {
     /**
      * 子流程中 发起人为空的处理类型
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class SubProcessStarterEmptyMode {
 
         //同主流程发起人
@@ -309,6 +318,7 @@ public class FlyFlowConstant {
     /**
      * 选人的类型
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class SelectOrgType {
 
         //人员和部门
@@ -327,6 +337,7 @@ public class FlyFlowConstant {
     /**
      * flowable的变量
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class FlowableVariable {
         public static final String LOOP_COUNTER="loopCounter";
         public static final String NR_OF_INSTANCES="nrOfInstances";
@@ -337,6 +348,7 @@ public class FlyFlowConstant {
     /**
      * 变量key
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class VariableKey {
 
         //人员执行列表
@@ -457,6 +469,7 @@ public class FlyFlowConstant {
     /**
      * 用户任务---处理人和发起人一致
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class UserTaskSameAsStarterHandler {
         //通过
         public static final String TO_PASS = "TO_PASS";
@@ -473,6 +486,7 @@ public class FlyFlowConstant {
     /**
      * 用户任务---用户拒绝
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class UserTaskRefuseHandler {
         //结束
         public static final String TO_END = "TO_END";
@@ -484,6 +498,7 @@ public class FlyFlowConstant {
     /**
      * 表单权限
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class FormPermClass {
         //隐藏
         public static final String HIDE = "H";
@@ -498,6 +513,7 @@ public class FlyFlowConstant {
     /**
      * 子流程发起人模式
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class SubProcessStarterMode {
         //同主流程发起人
         public static final int MAIN = 1;
@@ -510,6 +526,7 @@ public class FlyFlowConstant {
     /**
      * 触发器节点 异常模式处理规则
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class TriggerNodeExceptionRule {
         //抛出异常
         public static final int THORW_EXCEPTION = 1;
@@ -526,6 +543,7 @@ public class FlyFlowConstant {
     /**
      * 子流程多实例类型
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class SubProcessMultipleMode {
         //固定数量
         public static final int FIX = 1;
@@ -540,6 +558,7 @@ public class FlyFlowConstant {
     /**
      * 条件符号
      */
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class ConditionSymbol {
         //相等
         public static final String EQUAL = "==";
@@ -581,7 +600,8 @@ public class FlyFlowConstant {
     /**
      * htt请求业务状态
      */
-    @Data
+
+    @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
     public static class HttpRequestBizStatus{
         //初始化
         public static final String INIT = "init";

@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/6/16 20:56
  */
 public interface UserApi {

@@ -8,13 +8,14 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.io.IOException;
+import java.io.Serial;
 import java.math.BigDecimal;
 import java.util.List;
 
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/4/3 16:56
  */
 @Schema(description = ": TODO")
@@ -136,5 +137,15 @@ public class SubProcessNode extends Node {
 
     @Schema(description = "是否串行")
     private Boolean sequential;
+    @Serial
+    private void writeObject(java.io.ObjectOutputStream stream)
+            throws IOException {
+        stream.defaultWriteObject();
+    }
 
+    @Serial
+    private void readObject(java.io.ObjectInputStream stream)
+            throws IOException, ClassNotFoundException {
+        stream.defaultReadObject();
+    }
 }

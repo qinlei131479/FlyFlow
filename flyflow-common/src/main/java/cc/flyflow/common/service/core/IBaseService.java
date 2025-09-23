@@ -6,7 +6,6 @@ import cc.flyflow.common.dto.R;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/5/7 22:54
  */
 public interface IBaseService {

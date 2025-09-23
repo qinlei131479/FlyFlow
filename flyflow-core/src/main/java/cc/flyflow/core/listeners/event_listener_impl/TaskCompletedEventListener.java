@@ -131,9 +131,8 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                                 //true同意  false拒绝
                                 .set("approveResult", approveResult)
                                 .set("taskId", task.getId());
-                        String s = HttpUtil.flowExtensionHttpRequest(complete, variables, flowId, processInstanceId, null, null,
-                                set,
-                                tenantId, null, null, null, null);
+                        String s = HttpUtil.flowExtensionHttpRequest(
+                                new HttpUtil.ExtensionHttpRequestParams(complete, variables, flowId, processInstanceId, null, null, set, tenantId, null, null, null, null));
                         if(StrUtil.isNotBlank(s)){
                             R r = JsonUtil.parseObject(s, R.class);
                             if(!r.isOk()){

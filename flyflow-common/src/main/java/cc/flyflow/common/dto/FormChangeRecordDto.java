@@ -2,6 +2,8 @@ package cc.flyflow.common.dto;
 
 import lombok.Data;
 
+import java.io.IOException;
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -37,4 +39,16 @@ public class FormChangeRecordDto implements Serializable {
      * 改变的时间
      */
     private String date;
+
+    @Serial
+    private void writeObject(java.io.ObjectOutputStream stream)
+            throws IOException {
+        stream.defaultWriteObject();
+    }
+
+    @Serial
+    private void readObject(java.io.ObjectInputStream stream)
+            throws IOException, ClassNotFoundException {
+        stream.defaultReadObject();
+    }
 }

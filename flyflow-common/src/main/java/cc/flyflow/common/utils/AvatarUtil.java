@@ -1,7 +1,10 @@
 package cc.flyflow.common.utils;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.RandomUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.SneakyThrows;
 
 import javax.imageio.ImageIO;
@@ -11,7 +14,6 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.util.Random;
 
 /**
  * @author zhj
@@ -19,6 +21,7 @@ import java.util.Random;
  * @description: 头像工具类
  * @date 2024/3/16 15:22
  */
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 public class AvatarUtil {
 
     //图片宽度
@@ -50,7 +53,7 @@ public class AvatarUtil {
             nameWritten = name;
         } else {
             //如果用户姓名大于三位,截取后两位
-            nameWritten = StrUtil.subWithLength(name, name.length() - 2, 2);
+            nameWritten = CharSequenceUtil.subWithLength(name, name.length() - 2, 2);
         }
         String uuid = IdUtil.fastSimpleUUID();
         //文件名(路径+uuid+.jpg)
@@ -65,21 +68,13 @@ public class AvatarUtil {
         g2.setPaint(Color.WHITE);
 
 
-        //引入字体
-//        InputStream inputStream = ResourceUtil.getStream("fonts/syht.otf");
-//        BufferedInputStream fb = new BufferedInputStream(inputStream);
 
         // 两个字及以上
         if (nameWritten.length() >= 2) {
 
 
             Font font = new Font(Font.MONOSPACED, Font.PLAIN, 30);
-//            try {
-//                font = Font.createFont(Font.TRUETYPE_FONT, fb);
-//                font=font.deriveFont(Font.BOLD,30);
-//            } catch (FontFormatException e) {
-//                throw new RuntimeException(e);
-//            }
+
 
             g2.setFont(font);
 
@@ -94,12 +89,6 @@ public class AvatarUtil {
             // 中文
             Font font = new Font(Font.MONOSPACED, Font.PLAIN, 30);
 
-//            try {
-//                font = Font.createFont(Font.TRUETYPE_FONT, fb);
-//                font=font.deriveFont(Font.BOLD,50);
-//            } catch (FontFormatException e) {
-//                throw new RuntimeException(e);
-//            }
 
             g2.setFont(font);
 
@@ -115,8 +104,6 @@ public class AvatarUtil {
         BufferedImage rounded = makeRoundedCorner(bi, 20);
         ImageIO.write(rounded, "png", file);
 
-//        fb.close();
-//        inputStream.close();
         return file;
     }
 
@@ -130,8 +117,7 @@ public class AvatarUtil {
         String[] beautifulColors = new String[]{"2,168,250","51,153,204","51,102,255","102,0,204","102,102,51","99," +
                 "00,99","204,51,204","255,153,102"};
         int len = beautifulColors.length;
-        Random random = new Random();
-        String[] color = beautifulColors[random.nextInt(len)].split(",");
+        String[] color = beautifulColors[RandomUtil.randomInt(len)].split(",");
         return new Color(Integer.parseInt(color[0]), Integer.parseInt(color[1]), Integer.parseInt(color[2]));
     }
 

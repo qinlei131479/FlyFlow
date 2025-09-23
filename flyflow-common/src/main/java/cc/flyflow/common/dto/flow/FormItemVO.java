@@ -378,7 +378,7 @@ public class FormItemVO {
          */
 
         @Schema(description = "表达式集合  公式表达中使用")
-        private List expList;
+        private List<Object> expList;
 
         /**
          * 是否使用上次的内容

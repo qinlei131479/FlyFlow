@@ -6,16 +6,23 @@ import cc.flyflow.common.dto.flow.SameAsStarter;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.io.IOException;
+import java.io.Serial;
+
 
 /**
  * @author zhj
  * @version 1.0
  * @date 2024/4/3 16:56
  */
+@EqualsAndHashCode(callSuper = true)
 @Schema(description = ": TODO")
 @Data
 @JsonTypeName("1")
-public class ApproveNode extends HandleNode {
+public class ApproveNode extends HandleNode   {
+    @Serial
     private static final long serialVersionUID = 1L;
     /**
      * 过期设置
@@ -51,4 +58,18 @@ public class ApproveNode extends HandleNode {
      * 审批结果回传表单
      */
     private String backFormOfApproveResultConfig;
+
+    @Serial
+    private void writeObject(java.io.ObjectOutputStream stream)
+            throws IOException {
+        stream.defaultWriteObject();
+    }
+
+    @Serial
+    private void readObject(java.io.ObjectInputStream stream)
+            throws IOException, ClassNotFoundException {
+        stream.defaultReadObject();
+    }
+
+
 }

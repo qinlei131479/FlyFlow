@@ -20,56 +20,56 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R complete(TaskParamDto taskParamDto);
+    R<Object> complete(TaskParamDto taskParamDto);
 
     /**
      * 办理任务
      * @param taskParamDto
      * @return
      */
-    R completeHandleTask(TaskParamDto taskParamDto);
+    R<Object> completeHandleTask(TaskParamDto taskParamDto);
 
     /**
      * 投票任务
      * @param taskParamDto
      * @return
      */
-    R completeVoteTask(TaskParamDto taskParamDto);
+    R<Object> completeVoteTask(TaskParamDto taskParamDto);
 
     /**
      * 发起投票任务--弃权
      * @param taskParamDto
      * @return
      */
-    R abstainVoteTask(TaskParamDto taskParamDto);
+    R<Object> abstainVoteTask(TaskParamDto taskParamDto);
 
     /**
      * 完成抢单任务
      * @param taskParamDto
      * @return
      */
-    R completeClaimTask(TaskParamDto taskParamDto);
+    R<Object> completeClaimTask(TaskParamDto taskParamDto);
 
     /**
      * 抢单
      * @param taskParamDto
      * @return
      */
-    R claimTask(TaskParamDto taskParamDto);
+    R<Object> claimTask(TaskParamDto taskParamDto);
 
     /**
      * 退单
      * @param taskParamDto
      * @return
      */
-    R unclaimTask(TaskParamDto taskParamDto);
+    R<Object> unclaimTask(TaskParamDto taskParamDto);
 
     /**
      * 完成任务签署合同
      * @param taskParamDto
      * @return
      */
-    R completeSignContractTask(TaskParamDto taskParamDto);
+    R<Object> completeSignContractTask(TaskParamDto taskParamDto);
 
     /**
      * 查询签署合同的url
@@ -84,7 +84,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R delegateTask(TaskParamDto taskParamDto);
+    R<Object> delegateTask(TaskParamDto taskParamDto);
 
     /**
      * 加签任务完成
@@ -92,7 +92,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R resolveTask(TaskParamDto taskParamDto);
+    R<Object> resolveTask(TaskParamDto taskParamDto);
 
     /**
      * 转交
@@ -100,7 +100,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R setAssignee(TaskParamDto taskParamDto);
+    R<Object> setAssignee(TaskParamDto taskParamDto);
 
     /**
      * 删除执行人
@@ -108,7 +108,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R delAssignee(TaskParamDto taskParamDto);
+    R<Object> delAssignee(TaskParamDto taskParamDto);
 
     /**
      * 添加执行人
@@ -116,7 +116,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R addAssignee(TaskParamDto taskParamDto);
+    R<Object> addAssignee(TaskParamDto taskParamDto);
 
     /**
      * 驳回
@@ -124,7 +124,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R reject(TaskParamDto taskParamDto);
+    R<Object> reject(TaskParamDto taskParamDto);
 
     /**
      * 撤回
@@ -132,14 +132,14 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R revoke(TaskParamDto taskParamDto);
+    R<Object> revoke(TaskParamDto taskParamDto);
 
     /**
      * 当前节点撤回
      * @param taskParamDto 撤回参数对象
      * @return
      */
-    R revokeAtCurrentNode(TaskParamDto taskParamDto);
+    R<Object> revokeAtCurrentNode(TaskParamDto taskParamDto);
 
     /**
      * 查询任务
@@ -149,7 +149,7 @@ public interface ITaskService {
      * @param processTenantId
      * @return
      */
-    R queryTask(String taskId, String userId, String processTenantId);
+    R<TaskResultDto> queryTask(String taskId, String userId, String processTenantId);
 
     /**
      * 根据执行id查询所有的任务id
@@ -163,7 +163,7 @@ public interface ITaskService {
      * @param paramDto
      * @return
      */
-    R queryTaskComments(VariableQueryParamDto paramDto);
+    R<List<SimpleApproveDescDto>> queryTaskComments(VariableQueryParamDto paramDto);
 
     /**
      * 根据流程实例id 获取评论列表
@@ -182,13 +182,6 @@ public interface ITaskService {
     R<PageResultDto<Map<String,Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto);
 
 
-    /**
-     * 查询流程实例评论
-     *
-     * @param processInstanceId
-     * @return
-     */
-    R queryProcessInstanceComments(String processInstanceId);
 
     /**
      * 查询任务变量
@@ -196,15 +189,7 @@ public interface ITaskService {
      * @param paramDto
      * @return
      */
-    R queryTaskVariables(VariableQueryParamDto paramDto);
-
-    /**
-     * 提交评论
-     *
-     * @param taskParamDto
-     * @return
-     */
-    R submitComment(TaskParamDto taskParamDto);
+    R<Map<String, Object>> queryTaskVariables(VariableQueryParamDto paramDto);
 
 
     /**
@@ -212,7 +197,7 @@ public interface ITaskService {
      * @param adminHandOverDto
      * @return
      */
-    R setAssigneeByAdmin(AdminHandOverDto adminHandOverDto);
+    R<Object> setAssigneeByAdmin(AdminHandOverDto adminHandOverDto);
 
     /**
      * 查询任务的执行人

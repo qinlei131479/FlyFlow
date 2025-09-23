@@ -51,7 +51,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      */
     @Transactional
     @Override
-    public R delete(ProcessInstanceParamDto processInstanceParamDto) {
+    public R<Object> delete(ProcessInstanceParamDto processInstanceParamDto) {
 
 
         List<String> processInstanceIdList = processInstanceParamDto.getProcessInstanceIdList();
@@ -149,7 +149,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      * @return
      */
     @Override
-    public R editFormValue(TaskParamDto taskParamDto) {
+    public R<Object> editFormValue(TaskParamDto taskParamDto) {
         String processInstanceId = taskParamDto.getProcessInstanceId();
         Map<String, Object> paramMap = taskParamDto.getParamMap();
         if (runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count() > 0) {
@@ -167,7 +167,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      * @return
      */
     @Override
-    public R suspend(String processInstanceId) {
+    public R<Object> suspend(String processInstanceId) {
 
         String tenantId = TenantUtil.get();
         ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
@@ -188,7 +188,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
      * @return
      */
     @Override
-    public R active(String processInstanceId) {
+    public R<Object> active(String processInstanceId) {
         String tenantId = TenantUtil.get();
         ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
         if(!processInstance.isSuspended()){

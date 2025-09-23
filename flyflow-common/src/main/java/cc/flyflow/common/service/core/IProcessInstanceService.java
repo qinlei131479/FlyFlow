@@ -17,7 +17,7 @@ public interface IProcessInstanceService {
      * @param processInstanceParamDto
      * @return
      */
-    R delete(ProcessInstanceParamDto processInstanceParamDto);
+    R<Object> delete(ProcessInstanceParamDto processInstanceParamDto);
 
 
     /**
@@ -48,21 +48,21 @@ public interface IProcessInstanceService {
      * @param taskParamDto
      * @return
      */
-    R editFormValue(TaskParamDto taskParamDto);
+    R<Object> editFormValue(TaskParamDto taskParamDto);
 
     /**
      * 挂起流程实例
      * @param processInstanceId
      * @return
      */
-    R suspend(String processInstanceId);
+    R<Object> suspend(String processInstanceId);
 
     /**
      * 激活挂起的流程实例
      * @param processInstanceId
      * @return
      */
-    R active(String processInstanceId);
+    R<Object> active(String processInstanceId);
 
     /**
      * 查询流程实例参数

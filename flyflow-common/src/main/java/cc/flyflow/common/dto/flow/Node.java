@@ -20,7 +20,7 @@ import java.io.Serializable;
 @JsonTypeIdResolver(NodeJacksonTypeIdResolver.class)
 @Data
 @JsonTypeName("-1")
-public class Node implements Cloneable, Serializable {
+public class Node implements Serializable {
     private static final long serialVersionUID = 1L;
     /**
      * 节点唯一id
@@ -144,4 +144,5 @@ public class Node implements Cloneable, Serializable {
     //是否是分支节点
     @Schema(description = "是否是分支节点")
     private Boolean markIsBranchNode;
+
 }

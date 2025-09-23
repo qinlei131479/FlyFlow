@@ -217,7 +217,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R sendMessage(MessageDto messageDto) {
+    public R<Object> sendMessage(MessageDto messageDto) {
 
         asyncHanler.handleMessageToSend(messageDto);
 
@@ -232,7 +232,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R addAssignUserExceptionRecord(ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto) {
+    public R<Object> addAssignUserExceptionRecord(ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto) {
         processInstanceAssignUserExceptionService.save(processInstanceAssignUserExceptionRecordConvert.toEntity(processInstanceAssignUserExceptionRecordParamDto));
         return R.success();
     }
@@ -830,7 +830,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R startNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
+    public R<Object> startNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
         return processNodeRecordService.startNodeEvent(recordParamDto);
     }
 
@@ -842,7 +842,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R processStartEvent(ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
+    public R<Object> processStartEvent(ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
         ProcessInstanceRecord entity = BeanUtil.copyProperties(processInstanceRecordParamDto,
                 ProcessInstanceRecord.class);
 
@@ -898,7 +898,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R activeProcessInstanceId(String processInstanceId) {
+    public R<Object> activeProcessInstanceId(String processInstanceId) {
         processInstanceRecordService.activeProcessInstanceId(processInstanceId);
         return R.success();
     }
@@ -910,7 +910,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R suspendProcessInstanceId(String processInstanceId) {
+    public R<Object> suspendProcessInstanceId(String processInstanceId) {
         processInstanceRecordService.suspendProcessInstanceId(processInstanceId);
         return R.success();
     }
@@ -922,7 +922,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R endNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
+    public R<Object> endNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
 
         log.info("节点结束了：{}", JsonUtil.toJSONString(recordParamDto));
 
@@ -959,8 +959,7 @@ public class RemoteServiceImpl implements IRemoteService {
      */
     @Transactional
     @Override
-    public R
-    cancelNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
+    public R<Object>    cancelNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
 
 
         //处理任务
@@ -1006,7 +1005,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+    public R<Object> createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         return processNodeRecordAssignUserService.createTaskEvent(processInstanceAssignUserRecordParamDto);
     }
 
@@ -1017,7 +1016,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+    public R<Object> addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         return processNodeRecordAssignUserService.addCanceledTask(processInstanceAssignUserRecordParamDto);
 
     }
@@ -1029,7 +1028,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+    public R<Object> taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         return processNodeRecordAssignUserService.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
     }
 
@@ -1040,7 +1039,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+    public R<Object> taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         return processNodeRecordAssignUserService.taskEndEvent(processInstanceAssignUserRecordParamDto);
     }
 
@@ -1052,7 +1051,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
+    public R<Object> processEndEvent(ProcessInstanceParamDto processInstanceParamDto) {
         return processInstanceService.processEndEvent(processInstanceParamDto);
     }
 
@@ -1063,7 +1062,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
+    public R<Object> variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
         return processInstanceService.variableUpdatedEvent(processInstanceVariableDto);
     }
 
@@ -1130,7 +1129,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R saveParamData(ParamDataDto paramDataDto) {
+    public R<Object> saveParamData(ParamDataDto paramDataDto) {
         return processNodeDataService.saveParamData(paramDataDto);
     }
 
@@ -1312,7 +1311,7 @@ public class RemoteServiceImpl implements IRemoteService {
      * @return
      */
     @Override
-    public R saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList) {
+    public R<Object> saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList) {
 
         List<ProcessInstanceSignContractUserRecord> dbList = processInstanceSignContractUserRecordConvert.toDbList(processInstanceSignContractUserRecordDtoList);
 

@@ -32,11 +32,10 @@ public interface IBaseEnum<T> {
         Objects.requireNonNull(value);
         // 获取类型下的所有枚举
         EnumSet<E> allEnums = EnumSet.allOf(clazz);
-        E matchEnum = allEnums.stream()
+       return allEnums.stream()
                 .filter(e -> ObjectUtil.equal(e.getValue(), value))
                 .findFirst()
                 .orElse(null);
-        return matchEnum;
     }
 
     //查询所有的value

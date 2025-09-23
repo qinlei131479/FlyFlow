@@ -6,7 +6,6 @@ import lombok.Data;
  * 异常处理配置
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2025/3/30 0:47
  */
 @Data

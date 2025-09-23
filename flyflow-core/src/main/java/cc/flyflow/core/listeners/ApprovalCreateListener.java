@@ -71,9 +71,8 @@ public class ApprovalCreateListener implements TaskListener {
                             .set("userId", assignee)
                             .set("nodeId", nodeId)
                             .set("taskId", taskId);
-                    String s = HttpUtil.flowExtensionHttpRequest(create, variables, flowId, processInstanceId, null, null,
-                            set,
-                            tenantId, null, null, null, null);
+                    String s = HttpUtil.flowExtensionHttpRequest(
+                            new HttpUtil.ExtensionHttpRequestParams(create, variables, flowId, processInstanceId, null, null, set, tenantId, null, null, null, null));
                     if(StrUtil.isNotBlank(s)){
                         R r = JsonUtil.parseObject(s, R.class);
                         if(!r.isOk()){

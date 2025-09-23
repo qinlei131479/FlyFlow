@@ -5,10 +5,12 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.io.IOException;
+import java.io.Serial;
+
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/4/3 16:56
  */
 @Schema(description = ": TODO")
@@ -33,4 +35,16 @@ public class DelayNode extends Node {
 
     @Schema(description = "延迟单位")
     private String delayUnit;
+
+    @Serial
+    private void writeObject(java.io.ObjectOutputStream stream)
+            throws IOException {
+        stream.defaultWriteObject();
+    }
+
+    @Serial
+    private void readObject(java.io.ObjectInputStream stream)
+            throws IOException, ClassNotFoundException {
+        stream.defaultReadObject();
+    }
 }

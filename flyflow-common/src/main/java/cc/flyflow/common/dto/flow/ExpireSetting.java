@@ -3,12 +3,19 @@ package cc.flyflow.common.dto.flow;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.io.Serial;
+import java.io.Serializable;
+
 /**
  * 过期设置
+ * @author huiju
  */
 @Schema(description = "过期设置")
 @Data
-public class ExpireSetting {
+public class ExpireSetting implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
     /**
      * 是否启用
      */

@@ -1,24 +1,29 @@
 package cc.flyflow.common.utils;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Slf4j
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 public class JsonUtil {
 
 
-    public static List<?> toList(Object object) {
+    public static List<Object> toList(Object object) {
         String jsonString = toJSONString(object);
-        if (StrUtil.isBlank(jsonString)) {
-            return null;
+        if (CharSequenceUtil.isBlank(jsonString)) {
+            return new ArrayList<>();
         }
 
 
@@ -31,15 +36,14 @@ public class JsonUtil {
 
     @SneakyThrows
     public static <T> List<T> parseArray(String json, Class<T> tClass) {
-        if(StrUtil.isBlank(json)){
-            return null;
+        if(CharSequenceUtil.isBlank(json)){
+            return new ArrayList<>();
         }
         ObjectMapper objectMapper =buildObjectWrapper();
 
         JavaType javaType = objectMapper.getTypeFactory().constructParametricType(List.class, tClass);
 
-        List list = objectMapper.readValue(json, javaType);
-        return list;
+       return objectMapper.readValue(json, javaType);
 
     }
 
@@ -63,8 +67,8 @@ public class JsonUtil {
 
     @SneakyThrows
     public static Map<Object,Object> parseObject(String json) {
-        if (StrUtil.isBlank(json)) {
-            return null;
+        if (CharSequenceUtil.isBlank(json)) {
+            return new HashMap<>();
         }
         ObjectMapper objectMapper =buildObjectWrapper();
 
@@ -74,7 +78,7 @@ public class JsonUtil {
 
     @SneakyThrows
     public static <T> T parseObject(String json, Class<T> tClass) {
-        if (StrUtil.isBlank(json)) {
+        if (CharSequenceUtil.isBlank(json)) {
             return null;
         }
         ObjectMapper objectMapper =buildObjectWrapper();
@@ -83,13 +87,12 @@ public class JsonUtil {
     }
 
     private static ObjectMapper buildObjectWrapper(){
-        ObjectMapper objectMapper = SpringUtil.getBean(ObjectMapper.class);
-        return objectMapper;
+        return  SpringUtil.getBean(ObjectMapper.class);
     }
 
     @SneakyThrows
     public static <T> T parseObject(String json, TypeReference<T> tTypeReference) {
-        if (StrUtil.isBlank(json)) {
+        if (CharSequenceUtil.isBlank(json)) {
             return null;
         }
         ObjectMapper objectMapper =buildObjectWrapper();
@@ -105,12 +108,12 @@ public class JsonUtil {
      * @return 对象
      */
     public static Object toObject(String json) {
-        if (StrUtil.isBlank(json)) {
+        if (CharSequenceUtil.isBlank(json)) {
             return null;
         }
 
 
-        String trim = StrUtil.trim(json);
+        String trim = CharSequenceUtil.trim(json);
         if (trim.startsWith("[") && trim.endsWith("]")) {
             return parseOriArray(trim);
         } else if (trim.startsWith("{") && trim.endsWith("}")) {

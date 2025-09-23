@@ -89,10 +89,8 @@ public class FormServiceImpl implements IFormService {
 
         HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
         String s =
-                HttpUtil.flowExtensionHttpRequest(httpSetting,
-                        formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
-                        formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
-                        TenantUtil.get(), null, null, null, null);
+                HttpUtil.flowExtensionHttpRequest(
+                        new HttpUtil.ExtensionHttpRequestParams(httpSetting, formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(), formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()), TenantUtil.get(), null, null, null, null));
         if (StrUtil.isBlank(s)) {
             return R.fail("选项下载失败");
         }
@@ -144,10 +142,8 @@ public class FormServiceImpl implements IFormService {
     public R selectCascadeOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
         HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
         String s =
-                HttpUtil.flowExtensionHttpRequest(httpSetting,
-                        formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(),
-                        formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()),
-                        TenantUtil.get(), null, null, null, null);
+                HttpUtil.flowExtensionHttpRequest(
+                        new HttpUtil.ExtensionHttpRequestParams(httpSetting, formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(), formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()), TenantUtil.get(), null, null, null, null));
         if (StrUtil.isBlank(s)) {
             return R.fail("获取选项失败");
         }
@@ -605,10 +601,8 @@ public class FormServiceImpl implements IFormService {
 
         }
         pmap.putAll(paramMap);
-        String result = HttpUtil.flowExtensionHttpRequest(dynamicFormConfig,
-                pmap,
-                flowId,
-                processInstanceId, null, null, null, TenantUtil.get(), null, null, null, null);
+        String result = HttpUtil.flowExtensionHttpRequest(
+                new HttpUtil.ExtensionHttpRequestParams(dynamicFormConfig, pmap, flowId, processInstanceId, null, null, null, TenantUtil.get(), null, null, null, null));
         if (StrUtil.isBlank(result)) {
             throw new BusinessException("网络请求异常");
         }

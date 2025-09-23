@@ -1,17 +1,20 @@
 package cc.flyflow.common.dto.flow.node;
 
-import cc.flyflow.common.dto.flow.*;
+import cc.flyflow.common.dto.flow.Listener;
+import cc.flyflow.common.dto.flow.Nobody;
+import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.io.IOException;
+import java.io.Serial;
 import java.util.List;
 
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/4/3 16:56
  */
 @Schema(description = ": TODO")
@@ -31,7 +34,7 @@ public class HandleNode extends SuperUserNode {
      */
 
     @Schema(description = "操作列表")
-    private List operList;
+    private List<Object> operList;
     /**
      * 监听器
      */
@@ -47,7 +50,17 @@ public class HandleNode extends SuperUserNode {
     @Schema(description = "审批节点--审批人是来自其他审批节点指定 此处存储的就是可以指定的其他审批节点id")
     private List<Node> fromOtherNodeList;
 
+    @Serial
+    private void writeObject(java.io.ObjectOutputStream stream)
+            throws IOException {
+        stream.defaultWriteObject();
+    }
 
+    @Serial
+    private void readObject(java.io.ObjectInputStream stream)
+            throws IOException, ClassNotFoundException {
+        stream.defaultReadObject();
+    }
 
 
 

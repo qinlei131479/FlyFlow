@@ -300,7 +300,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
     @Override
-    public R createDept(String s, String s1, String s2) {
+    public R<Object> createDept(String s, String s1, String s2) {
         Long count = localDeptService.count(QueryWrapper.create().eq(Dept::getId, s));
         if (count > 0) {
             return R.success();
@@ -334,31 +334,31 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     }
 
     @Override
-    public R createRole(String s, String s1) {
+    public R<Object> createRole(String s, String s1) {
 
 
         return R.success();
     }
 
     @Override
-    public R createRole(String roleId, String roleName, String userId) {
+    public R<Object> createRole(String roleId, String roleName, String userId) {
         return null;
     }
 
     @Override
-    public R deleteRole(String roleId, String userId) {
+    public R<Object> deleteRole(String roleId, String userId) {
         return null;
     }
 
     @Override
-    public R modifyRole(String s, String s1) {
+    public R<Object> modifyRole(String s, String s1) {
 
 
         return R.success();
     }
 
     @Override
-    public R deleteRole(String s) {
+    public R<Object> deleteRole(String s) {
 
 
 
@@ -366,7 +366,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     }
 
     @Override
-    public R createUser(String userId) {
+    public R<Object> createUser(String userId) {
         {
             //删除
             long count = localUserService.count(QueryWrapper.create().eq(User::getId, userId));
@@ -403,7 +403,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     }
 
     @Override
-    public R deleteUser(String userId) {
+    public R<Object> deleteUser(String userId) {
 
 
 
@@ -411,7 +411,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     }
 
     @Override
-    public R modifyUser(String userId) {
+    public R<Object> modifyUser(String userId) {
 
 
 
@@ -419,7 +419,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     }
 
     @Override
-    public R changeUserDept(String userId, List<String> list) {
+    public R<Object> changeUserDept(String userId, List<String> list) {
 
 
 
@@ -427,7 +427,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     }
 
     @Override
-    public R changeUserRole(String userId, List<String> list) {
+    public R<Object> changeUserRole(String userId, List<String> list) {
 
 
 

@@ -82,9 +82,8 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
                     HttpSetting backNotify = flowSettingDto.getBackNotify();
                     if (backNotify != null && backNotify.getEnable()) {
 
-                        String result = HttpUtil.flowExtensionHttpRequest(backNotify, variables, flowId,
-                                processInstanceId, null, processInstanceParamDto.getCancel(), null, tenantId, null, null,
-                                FlowUtil.getBizDefineUniqueId(variables), MapUtil.getStr(variables,PARENT_PROCESS_INSTANCE_ID));
+                        String result = HttpUtil.flowExtensionHttpRequest(
+                                new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, null, processInstanceParamDto.getCancel(), null, tenantId, null, null, FlowUtil.getBizDefineUniqueId(variables), MapUtil.getStr(variables, PARENT_PROCESS_INSTANCE_ID)));
 
 
 

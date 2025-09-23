@@ -8,6 +8,8 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.io.IOException;
+import java.io.Serial;
 import java.util.List;
 
 /**
@@ -103,5 +105,16 @@ public class SignContractNode extends SuperUserNode {
          */
         @Schema(description = "印章类型 公章  法人章 财务章啥的")
         private String sealType;
+    }
+    @Serial
+    private void writeObject(java.io.ObjectOutputStream stream)
+            throws IOException {
+        stream.defaultWriteObject();
+    }
+
+    @Serial
+    private void readObject(java.io.ObjectInputStream stream)
+            throws IOException, ClassNotFoundException {
+        stream.defaultReadObject();
     }
 }

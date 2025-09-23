@@ -1,12 +1,15 @@
 package cc.flyflow.common.constants;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/11/6 11:15
  */
-public interface StringPool {
-    String COMMA = ",";
-    String PIPE = "|";
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
+public class StringPool {
+   public static final String COMMA = ",";
+    public static final  String PIPE = "|";
 }

@@ -14,7 +14,6 @@ import java.util.Set;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/4/4 17:50
  */
 public class NodeJacksonTypeIdResolver implements TypeIdResolver {
@@ -40,10 +39,8 @@ public class NodeJacksonTypeIdResolver implements TypeIdResolver {
         //有出现同名类时可以用这个来做区别
         JsonTypeName annotation = aClass.getAnnotation(JsonTypeName.class);
         if (annotation != null) {
-            String value = annotation.value();
-            return value;
+            return annotation.value();
         }
-        //默认node 就给个-1 {@node}
         return "-1";
     }
 
@@ -70,13 +67,12 @@ public class NodeJacksonTypeIdResolver implements TypeIdResolver {
             JsonTypeName annotation = subType.getAnnotation(JsonTypeName.class);
             if (annotation != null && annotation.value().equals(type)) {
                 return subType;
-            } else if (subType.getSimpleName().equals(type) || subType.getName().equals(type)) {
+            }
+            if (subType.getSimpleName().equals(type) || subType.getName().equals(type)) {
                 return subType;
             }
         }
-//        if(StrUtil.isBlank(type)||StrUtil.equalsAnyIgnoreCase(type,"null","node")){
-//            return Node.class;
-//        }
+
         return Node.class;
     }
 

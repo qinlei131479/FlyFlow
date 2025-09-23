@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/6/16 8:29
  */
 public interface DeptSyncEventApi {
@@ -19,7 +18,7 @@ public interface DeptSyncEventApi {
      * @param parentDeptId 上级部门id
      * @return
      */
-    R createDept(String deptId, String deptName, String parentDeptId);
+    R<Object> createDept(String deptId, String deptName, String parentDeptId);
 
     /**
      * 删除部门
@@ -27,7 +26,7 @@ public interface DeptSyncEventApi {
      * @param deptId
      * @return
      */
-    R deleteDept(String deptId);
+    R<Object> deleteDept(String deptId);
 
     /**
      * 修改了部门
@@ -38,6 +37,6 @@ public interface DeptSyncEventApi {
      * @param parentDeptId
      * @return
      */
-    R modifyDept(String deptId, List<String> leaderUserIdList, String deptName, String parentDeptId);
+    R<Object> modifyDept(String deptId, List<String> leaderUserIdList, String deptName, String parentDeptId);
 
 }

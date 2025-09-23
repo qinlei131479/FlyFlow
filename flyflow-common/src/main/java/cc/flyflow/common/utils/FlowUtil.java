@@ -5,7 +5,9 @@ import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
@@ -16,9 +18,9 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.STARTER_US
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/5/24 9:53
  */
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 @Slf4j
 public class FlowUtil {
 
@@ -52,7 +54,7 @@ public class FlowUtil {
      * @param flowId
      * @return
      */
-    public static R frontCheck(String flowId, Map<String, Object> paramMap,FlowSettingDto flowSettingDto,
+    public static R<Object> frontCheck(String flowId, Map<String, Object> paramMap,FlowSettingDto flowSettingDto,
                                String processInstanceId,String nodeId) {
         //前置检查
 
@@ -62,16 +64,15 @@ public class FlowUtil {
 
                 log.info("开始调用接口前置校验：flowId--{}  paramMap---{} flowSettingDto---{}",flowId,
                         JsonUtil.toJSONString(paramMap),JsonUtil.toJSONString(flowSettingDto));
-                String result = HttpUtil.flowExtensionHttpRequest(frontCheck, paramMap, flowId, processInstanceId, null, null,
-                        null, TenantUtil.get(), nodeId, null, getBizDefineUniqueId(paramMap), null);
+                String result = HttpUtil.flowExtensionHttpRequest(
+                        new HttpUtil.ExtensionHttpRequestParams(frontCheck, paramMap, flowId, processInstanceId, null, null, null, TenantUtil.get(), nodeId, null, getBizDefineUniqueId(paramMap), null));
 
 
 
 
-                if (StrUtil.isNotBlank(result)) {
-                    R r = JsonUtil.parseObject(result, new JsonUtil.TypeReference<R>() {
+                if (CharSequenceUtil.isNotBlank(result)) {
+                   return  JsonUtil.parseObject(result, new JsonUtil.TypeReference<R<Object>>() {
                     });
-                    return r;
                 } else {
                     return R.fail("网络连接异常");
                 }

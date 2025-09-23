@@ -59,7 +59,7 @@ public interface IRemoteService {
      * @param messageDto
      * @return
      */
-    R sendMessage(MessageDto messageDto);
+    R<Object> sendMessage(MessageDto messageDto);
 
     /**
      * 添加人员异常记录
@@ -67,7 +67,7 @@ public interface IRemoteService {
      * @param processInstanceAssignUserExceptionRecordParamDto
      * @return
      */
-    R addAssignUserExceptionRecord(ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto);
+    R<Object> addAssignUserExceptionRecord(ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto);
 
 
     /**
@@ -314,7 +314,7 @@ public interface IRemoteService {
      * @param recordParamDto
      * @return
      */
-    R startNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto);
+    R<Object> startNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto);
 
 
     /**
@@ -323,7 +323,7 @@ public interface IRemoteService {
      * @param processInstanceRecordParamDto
      * @return
      */
-    R processStartEvent(ProcessInstanceRecordParamDto processInstanceRecordParamDto);
+    R<Object> processStartEvent(ProcessInstanceRecordParamDto processInstanceRecordParamDto);
 
     /**
      * 激活流程实例
@@ -331,7 +331,7 @@ public interface IRemoteService {
      * @param processInstanceId
      * @return
      */
-    R activeProcessInstanceId(String processInstanceId);
+    R<Object> activeProcessInstanceId(String processInstanceId);
 
     /**
      * 挂起流程实例
@@ -339,7 +339,7 @@ public interface IRemoteService {
      * @param processInstanceId
      * @return
      */
-    R suspendProcessInstanceId(String processInstanceId);
+    R<Object> suspendProcessInstanceId(String processInstanceId);
 
     /**
      * 完成节点事件
@@ -347,7 +347,7 @@ public interface IRemoteService {
      * @param recordParamDto
      * @return
      */
-    R endNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto);
+    R<Object> endNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto);
 
     /**
      * 节点取消
@@ -355,7 +355,7 @@ public interface IRemoteService {
      * @param recordParamDto
      * @return
      */
-    R cancelNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto);
+    R<Object> cancelNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto);
 
     /**
      * 开始设置执行人
@@ -363,7 +363,7 @@ public interface IRemoteService {
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-    R createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
+    R<Object> createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
 
     /**
      * 添加一个取消的任务--主要场景是节点审批人和发起人一致 不处理 但是要显示
@@ -371,7 +371,7 @@ public interface IRemoteService {
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-    R addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
+    R<Object> addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
 
     /**
      * 任务结束事件
@@ -379,7 +379,7 @@ public interface IRemoteService {
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-    R taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
+    R<Object> taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
 
     /**
      * 任务结束
@@ -387,7 +387,7 @@ public interface IRemoteService {
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-    R taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
+    R<Object> taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
 
 
     /**
@@ -396,7 +396,7 @@ public interface IRemoteService {
      * @param processInstanceParamDto
      * @return
      */
-    R processEndEvent(ProcessInstanceParamDto processInstanceParamDto);
+    R<Object> processEndEvent(ProcessInstanceParamDto processInstanceParamDto);
 
     /**
      * 变量修改了事件
@@ -404,7 +404,7 @@ public interface IRemoteService {
      * @param processInstanceVariableDto 流程实例变量对象
      * @return
      */
-    R variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto);
+    R<Object> variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto);
 
 
     /**
@@ -446,7 +446,7 @@ public interface IRemoteService {
      * @param paramDataDto
      * @return
      */
-    R saveParamData(ParamDataDto paramDataDto);
+    R<Object> saveParamData(ParamDataDto paramDataDto);
 
     /**
      * 根据条件组key查询 所有内容
@@ -503,7 +503,7 @@ public interface IRemoteService {
      * @param processInstanceSignContractUserRecordDtoList
      * @return
      */
-    R saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList);
+    R<Object> saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList);
 
     /**
      * 记录签署合同任务数据 并返回签署类型

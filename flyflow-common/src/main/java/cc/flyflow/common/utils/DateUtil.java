@@ -1,12 +1,15 @@
 package cc.flyflow.common.utils;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ReUtil;
-import cn.hutool.core.util.StrUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Date;
 
 @Slf4j
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 public class DateUtil {
 
     /**
@@ -51,21 +54,21 @@ public class DateUtil {
 
 
     public static boolean isDate(String s){
-        if(StrUtil.isBlank(s)){
+        if(CharSequenceUtil.isBlank(s)){
             return false;
         }
 
         return ReUtil.isMatch("^\\d{4}-\\d{2}-\\d{2}$",s);
     }
     public static boolean isDateTime(String s){
-        if(StrUtil.isBlank(s)){
+        if(CharSequenceUtil.isBlank(s)){
             return false;
         }
 
         return ReUtil.isMatch("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}(:\\d{2})$",s);
     }
     public static boolean isTime(String s){
-        if(StrUtil.isBlank(s)){
+        if(CharSequenceUtil.isBlank(s)){
             return false;
         }
 

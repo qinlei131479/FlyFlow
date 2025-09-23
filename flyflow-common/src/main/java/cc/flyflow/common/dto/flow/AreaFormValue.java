@@ -3,7 +3,6 @@ package cc.flyflow.common.dto.flow;
 import lombok.Data;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Huijun Zhao

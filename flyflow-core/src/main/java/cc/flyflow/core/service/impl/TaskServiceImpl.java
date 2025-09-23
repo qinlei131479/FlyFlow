@@ -81,7 +81,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R complete(TaskParamDto taskParamDto) {
+    public R<Object> complete(TaskParamDto taskParamDto) {
 
         Task task =
                 taskService.createTaskQuery()
@@ -150,7 +150,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R completeHandleTask(TaskParamDto taskParamDto) {
+    public R<Object> completeHandleTask(TaskParamDto taskParamDto) {
 
 
         Task task =
@@ -213,7 +213,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R completeVoteTask(TaskParamDto taskParamDto) {
+    public R<Object> completeVoteTask(TaskParamDto taskParamDto) {
 
         Task task =
                 taskService.createTaskQuery()
@@ -281,7 +281,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R abstainVoteTask(TaskParamDto taskParamDto) {
+    public R<Object> abstainVoteTask(TaskParamDto taskParamDto) {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
@@ -339,7 +339,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R completeClaimTask(TaskParamDto taskParamDto) {
+    public R<Object> completeClaimTask(TaskParamDto taskParamDto) {
 
         Task task =
                 taskService.createTaskQuery()
@@ -400,7 +400,7 @@ public class TaskServiceImpl implements ITaskService {
      * @return
      */
     @Override
-    public R claimTask(TaskParamDto taskParamDto) {
+    public R<Object> claimTask(TaskParamDto taskParamDto) {
 
         Task task =
                 taskService.createTaskQuery()
@@ -431,7 +431,7 @@ public class TaskServiceImpl implements ITaskService {
      * @return
      */
     @Override
-    public R unclaimTask(TaskParamDto taskParamDto) {
+    public R<Object> unclaimTask(TaskParamDto taskParamDto) {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
@@ -482,7 +482,7 @@ public class TaskServiceImpl implements ITaskService {
      * @return
      */
     @Override
-    public R completeSignContractTask(TaskParamDto taskParamDto) {
+    public R<Object> completeSignContractTask(TaskParamDto taskParamDto) {
         Task task =
                 taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
@@ -587,7 +587,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R delegateTask(TaskParamDto taskParamDto) {
+    public R<Object> delegateTask(TaskParamDto taskParamDto) {
 
         Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
@@ -646,7 +646,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R resolveTask(TaskParamDto taskParamDto) {
+    public R<Object> resolveTask(TaskParamDto taskParamDto) {
 
         Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
@@ -688,7 +688,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R setAssignee(TaskParamDto taskParamDto) {
+    public R<Object> setAssignee(TaskParamDto taskParamDto) {
 
 
         Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
@@ -743,7 +743,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R delAssignee(TaskParamDto taskParamDto) {
+    public R<Object> delAssignee(TaskParamDto taskParamDto) {
 
 
         Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
@@ -813,7 +813,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R addAssignee(TaskParamDto taskParamDto) {
+    public R<Object> addAssignee(TaskParamDto taskParamDto) {
 
 
         Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
@@ -898,7 +898,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R reject(TaskParamDto taskParamDto) {
+    public R<Object> reject(TaskParamDto taskParamDto) {
 
         String taskId = taskParamDto.getTaskId();
 
@@ -987,7 +987,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R revoke(TaskParamDto taskParamDto) {
+    public R<Object> revoke(TaskParamDto taskParamDto) {
 
 
         String targetKey = taskParamDto.getTargetNodeId();
@@ -1069,7 +1069,7 @@ public class TaskServiceImpl implements ITaskService {
      */
     @Transactional
     @Override
-    public R revokeAtCurrentNode(TaskParamDto taskParamDto) {
+    public R<Object> revokeAtCurrentNode(TaskParamDto taskParamDto) {
 
 
         String processInstanceId = taskParamDto.getProcessInstanceId();
@@ -1193,7 +1193,7 @@ public class TaskServiceImpl implements ITaskService {
      * @return
      */
     @Override
-    public R queryTask(String taskId, String userId, String processTenantId) {
+    public R<TaskResultDto> queryTask(String taskId, String userId, String processTenantId) {
 
 
         DelegationState delegationState = null;
@@ -1337,7 +1337,7 @@ public class TaskServiceImpl implements ITaskService {
      * @return
      */
     @Override
-    public R queryTaskComments(VariableQueryParamDto paramDto) {
+    public R<List<SimpleApproveDescDto>> queryTaskComments(VariableQueryParamDto paramDto) {
 
 
         String taskId = paramDto.getTaskId();
@@ -1587,82 +1587,6 @@ public class TaskServiceImpl implements ITaskService {
         return R.success(pageResultDto);
     }
 
-    /**
-     * 查询流程实例评论
-     *
-     * @param processInstanceId
-     * @return
-     */
-    @Override
-    public R queryProcessInstanceComments(String processInstanceId) {
-        List<Comment> taskComments = taskService.getProcessInstanceComments(processInstanceId);
-
-
-        List<Attachment> taskAttachments = taskService.getProcessInstanceAttachments(processInstanceId);
-
-
-        List<SimpleApproveDescDto> simpleApproveDescDtoList = new ArrayList<>();
-
-
-        for (Comment comment : taskComments) {
-            String id = comment.getId();
-            Date time = comment.getTime();
-            String fullMessage = comment.getFullMessage();
-            TaskCommentDto taskCommentDto = JsonUtil.parseObject(fullMessage, TaskCommentDto.class);
-
-
-            String userId = taskCommentDto.getUserId();
-            Boolean isSys = taskCommentDto.getSys();
-
-
-            SimpleApproveDescDto simpleApproveDescDto = new SimpleApproveDescDto();
-            simpleApproveDescDto.setDate(time);
-            simpleApproveDescDto.setMsgId(id);
-            simpleApproveDescDto.setSys(isSys);
-            simpleApproveDescDto.setUserId(userId);
-            simpleApproveDescDto.setType(comment.getType());
-            simpleApproveDescDto.setMessage(fullMessage);
-
-
-            //图片文件
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getDescription(), id))
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.IMAGE.getValue()))
-                        .collect(Collectors.toList());
-                List<UploadValue> approveImageList = new ArrayList<>();
-                for (Attachment attachment : collect) {
-                    UploadValue uploadValue = new UploadValue();
-                    uploadValue.setUrl(attachment.getUrl());
-                    uploadValue.setName(attachment.getName());
-                    approveImageList.add(uploadValue);
-                }
-                simpleApproveDescDto.setApproveImageList(approveImageList);
-            }
-
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getDescription(), id))
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.FILE.getValue()))
-                        .collect(Collectors.toList());
-                List<UploadValue> approveImageList = new ArrayList<>();
-                for (Attachment attachment : collect) {
-                    UploadValue uploadValue = new UploadValue();
-                    uploadValue.setUrl(attachment.getUrl());
-                    uploadValue.setName(attachment.getName());
-                    approveImageList.add(uploadValue);
-                }
-                simpleApproveDescDto.setApproveFileList(approveImageList);
-            }
-
-            simpleApproveDescDtoList.add(simpleApproveDescDto);
-
-
-        }
-
-        return R.success(simpleApproveDescDtoList);
-
-    }
 
     /**
      * 查询任务变量
@@ -1671,7 +1595,7 @@ public class TaskServiceImpl implements ITaskService {
      * @return
      */
     @Override
-    public R queryTaskVariables(VariableQueryParamDto paramDto) {
+    public R<Map<String, Object>> queryTaskVariables(VariableQueryParamDto paramDto) {
 
 
         List<String> keyList = paramDto.getKeyList();
@@ -1692,30 +1616,6 @@ public class TaskServiceImpl implements ITaskService {
         return R.success(variables);
     }
 
-    /**
-     * 提交评论
-     *
-     * @param taskParamDto
-     * @return
-     */
-    @Transactional
-    @Override
-    public R submitComment(TaskParamDto taskParamDto) {
-
-
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
-
-        if (task == null) {
-            return R.fail("任务不存在");
-        }
-        Comment comment = saveUserCommentToTask(ApproveDescTypeEnum.COMMENT.getValue(), taskParamDto.getApproveDesc(), taskParamDto.getUserId(),
-                "添加了评论", taskParamDto.getTaskId(), taskParamDto.getProcessInstanceId());
-
-        //保存图片和文件
-        saveAttachment(taskParamDto, comment.getId(), taskParamDto.getTaskId(), taskParamDto.getProcessInstanceId());
-
-        return R.success();
-    }
 
     /**
      * 管理员设置执行人--转交
@@ -1724,7 +1624,7 @@ public class TaskServiceImpl implements ITaskService {
      * @return
      */
     @Override
-    public R setAssigneeByAdmin(AdminHandOverDto adminHandOverDto) {
+    public R<Object> setAssigneeByAdmin(AdminHandOverDto adminHandOverDto) {
         String processInstanceId = adminHandOverDto.getProcessInstanceId();
 
         long count = runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count();

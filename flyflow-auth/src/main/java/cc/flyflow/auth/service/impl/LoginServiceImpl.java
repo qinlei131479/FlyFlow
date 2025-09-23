@@ -26,7 +26,7 @@ import cn.hutool.http.useragent.UserAgent;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -41,7 +41,7 @@ public class LoginServiceImpl implements ILoginService {
     private Boolean captcha;
 
     @Resource
-    private RedisTemplate<String,String> redisTemplate;
+    private StringRedisTemplate stringRedisTemplate;
 
 
     @Resource
@@ -86,7 +86,7 @@ public class LoginServiceImpl implements ILoginService {
         if (captcha.booleanValue()) {
             //是否开启了验证码
             String cacheVerifyCode =
-                    redisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());
+                    stringRedisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());
             if (cacheVerifyCode == null) {
                 return R.fail("验证码已过期，请重新输入");
             } else {

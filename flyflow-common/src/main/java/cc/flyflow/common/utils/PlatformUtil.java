@@ -1,13 +1,15 @@
 package cc.flyflow.common.utils;
 
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/3/11 22:30
  */
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 public class PlatformUtil {
     /**
      * 判断是否在企微里
@@ -15,7 +17,7 @@ public class PlatformUtil {
      * @return
      */
     public static boolean isWxWork(String userAgent){
-        return StrUtil.containsIgnoreCase(userAgent,"wxwork");
+        return CharSequenceUtil.containsIgnoreCase(userAgent,"wxwork");
     }
 
     /**
@@ -24,7 +26,7 @@ public class PlatformUtil {
      * @return
      */
     public static boolean isDingTalk(String userAgent){
-        return StrUtil.containsIgnoreCase(userAgent,"DingTalk");
+        return CharSequenceUtil.containsIgnoreCase(userAgent,"DingTalk");
     }
 
     /**
@@ -33,6 +35,6 @@ public class PlatformUtil {
      * @return
      */
     public static boolean isFeiShu(String userAgent){
-        return StrUtil.containsIgnoreCase(userAgent,"Lark");
+        return CharSequenceUtil.containsIgnoreCase(userAgent,"Lark");
     }
 }
