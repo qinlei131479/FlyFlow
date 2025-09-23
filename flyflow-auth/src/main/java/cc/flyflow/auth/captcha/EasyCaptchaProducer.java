@@ -2,6 +2,7 @@ package cc.flyflow.auth.captcha;
 
 import cc.flyflow.auth.config.CaptchaConfig;
 
+import cc.flyflow.common.exception.BusinessException;
 import com.wf.captcha.*;
 import com.wf.captcha.base.Captcha;
 import lombok.RequiredArgsConstructor;
@@ -51,7 +52,7 @@ public class EasyCaptchaProducer {
                 captcha.setLen(length);
                 break;
             default:
-                throw new RuntimeException("验证码配置信息错误！正确配置查看 CaptchaTypeEnum ");
+                throw new BusinessException("验证码配置信息错误！正确配置查看 CaptchaTypeEnum ");
         }
         captcha.setFont(new Font(fontName, captchaConfig.getFontStyle(), captchaConfig.getFontSize()));
         return captcha;

@@ -2,7 +2,10 @@ package cc.flyflow.inner.api.utils;
 
 import cc.flyflow.common.utils.ThreadLocalUtil;
 import cn.hutool.core.convert.Convert;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 public class ThreadLocalAuthUtil {
 
 

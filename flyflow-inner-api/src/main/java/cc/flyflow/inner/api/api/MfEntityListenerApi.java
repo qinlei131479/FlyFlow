@@ -1,7 +1,5 @@
 package cc.flyflow.inner.api.api;
 
-import cc.flyflow.inner.api.entity.BaseEntity;
-
 /**
  * @className: InsertListernerApi
  * @author: zhj

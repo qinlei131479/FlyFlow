@@ -38,8 +38,8 @@ public class R<T> implements Serializable {
      */
     private T data;
 
-    public static R<?> success() {
-        R<?> r = new R<>();
+    public static R<Object> success() {
+        R<Object> r = new R<>();
         r.setOk(true);
         return r;
     }

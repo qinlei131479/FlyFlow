@@ -23,9 +23,10 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class EasyCaptchaService {
 
+
     private final EasyCaptchaProducer easyCaptchaProducer;
 
-    private final RedisTemplate redisTemplate;
+    private final RedisTemplate<String,String> redisTemplate;
 
     private final CaptchaConfig captchaConfig;
 

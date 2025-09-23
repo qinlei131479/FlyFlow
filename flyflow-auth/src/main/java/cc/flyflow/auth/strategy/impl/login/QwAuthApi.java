@@ -6,7 +6,7 @@ import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.inner.api.api.upms.UserApi;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -62,7 +62,7 @@ public class QwAuthApi implements LoginStrategy, InitializingBean {
             return null;
         }
         String phone = userDto.getPhone();
-        if (StrUtil.isNotBlank(phone)) {
+        if (CharSequenceUtil.isNotBlank(phone)) {
 
             // 获取到手机号了 修改手机号
 

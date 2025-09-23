@@ -1,13 +1,15 @@
 package cc.flyflow.auth.strategy;
 
 import cn.hutool.extra.spring.SpringUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-
+@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 @Slf4j
 public class LoginStrategyFactory {
 
@@ -16,7 +18,6 @@ public class LoginStrategyFactory {
     /**
      * 提供获取策略的方法
      *
-     * @param key
      * @return
      */
     public static LoginStrategy getStrategy() {

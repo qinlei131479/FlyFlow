@@ -32,7 +32,7 @@ public class VoteNode extends SuperUserNode {
      */
 
     @Schema(description = "操作列表")
-    private List operList;
+    private List<Object> operList;
 
 
     /**

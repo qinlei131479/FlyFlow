@@ -8,7 +8,7 @@ import cc.flyflow.common.config.NotWriteLogAnno;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.inner.api.dto.response.LoginTenantDto;
-import cn.dev33.satoken.stp.SaTokenInfo;
+import cc.flyflow.inner.api.dto.response.LoginToken;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -68,7 +68,7 @@ public class LoginController {
     @Operation(summary = "用户登录", description = "用户登录")
     @SneakyThrows
     @PostMapping("index")
-    public R login(@RequestBody LoginDto user) {
+    public R<LoginToken> login(@RequestBody LoginDto user) {
 
         return loginService.login(user);
 
@@ -85,7 +85,7 @@ public class LoginController {
     @Operation(summary = "h5用户登录", description = "h5用户登录")
     @SneakyThrows
     @PostMapping("h5")
-    public R<SaTokenInfo> loginAtH5(@RequestBody LoginDto user) {
+    public R<LoginToken> loginAtH5(@RequestBody LoginDto user) {
 
         return loginService.loginAtH5(user);
 
@@ -101,7 +101,7 @@ public class LoginController {
     @Operation(summary = "用户token自动登录", description = "用户token自动登录")
     @SneakyThrows
     @GetMapping("token")
-    public R<SaTokenInfo> loginByToken(String token) {
+    public R<LoginToken> loginByToken(String token) {
 
         return loginService.loginByToken(token);
 
@@ -116,7 +116,7 @@ public class LoginController {
     @Operation(summary = "用户退出登录", description = "用户退出登录")
     @SneakyThrows
     @PostMapping("logout")
-    public R logout() {
+    public R<Object> logout() {
         return loginService.logout();
     }
 
@@ -129,7 +129,7 @@ public class LoginController {
 
     @Operation(summary = "钉钉登录", description = "钉钉登录")
     @GetMapping("/dd")
-    public R<SaTokenInfo> loginAtDingTalk(String authCode) {
+    public R<LoginToken> loginAtDingTalk(String authCode) {
         return loginService.loginAtDingTalk(authCode);
     }
 
@@ -153,7 +153,7 @@ public class LoginController {
 
     @Operation(summary = "获取登录参数", description = "获取登录参数")
     @PostMapping("/getLoginParam")
-    public R getLoginParam(@RequestBody Map<String, Object> paramMap) {
+    public R<Object> getLoginParam(@RequestBody Map<String, Object> paramMap) {
         return loginService.getLoginParam(paramMap);
     }
 

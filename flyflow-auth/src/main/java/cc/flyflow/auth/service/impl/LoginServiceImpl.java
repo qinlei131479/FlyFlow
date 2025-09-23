@@ -6,6 +6,7 @@ import cc.flyflow.auth.strategy.LoginStrategyFactory;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.LoginPlatEnum;
 import cc.flyflow.common.constants.StatusEnum;
+import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.sync.api.third.LoginApi;
 import cc.flyflow.common.utils.PlatformUtil;
@@ -19,8 +20,7 @@ import cc.flyflow.inner.api.dto.response.LoginUserDto;
 import cc.flyflow.inner.api.utils.PasswordUtil;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.useragent.UserAgent;
 import jakarta.annotation.Resource;
@@ -41,7 +41,7 @@ public class LoginServiceImpl implements ILoginService {
     private Boolean captcha;
 
     @Resource
-    private RedisTemplate redisTemplate;
+    private RedisTemplate<String,String> redisTemplate;
 
 
     @Resource
@@ -69,7 +69,7 @@ public class LoginServiceImpl implements ILoginService {
      * @return
      */
     @Override
-    public R loginAtH5(LoginDto userBizVO) {
+    public R<LoginToken> loginAtH5(LoginDto userBizVO) {
 
         return loginAtWeb(userBizVO, LoginPlatEnum.H5);
     }
@@ -81,17 +81,17 @@ public class LoginServiceImpl implements ILoginService {
      * @param platform
      * @return
      */
-    private R loginAtWeb(LoginDto userBizVO, LoginPlatEnum platform) {
+    private R<LoginToken> loginAtWeb(LoginDto userBizVO, LoginPlatEnum platform) {
 
-        if (captcha) {
+        if (captcha.booleanValue()) {
             //是否开启了验证码
-            Object cacheVerifyCode =
+            String cacheVerifyCode =
                     redisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERIFY_CODE_CACHE_PREFIX + userBizVO.getVerifyCodeKey());
             if (cacheVerifyCode == null) {
                 return R.fail("验证码已过期，请重新输入");
             } else {
                 // 验证码比对
-                if (!StrUtil.equalsIgnoreCase(userBizVO.getVerifyCode(), Convert.toStr(cacheVerifyCode))) {
+                if (!CharSequenceUtil.equalsIgnoreCase(userBizVO.getVerifyCode(), cacheVerifyCode)) {
                     return R.fail("验证码错误");
 
                 }
@@ -111,17 +111,14 @@ public class LoginServiceImpl implements ILoginService {
         String password = userBizVO.getPassword();
         log.info("最终密码：{}", PasswordUtil.produceFinalPassword(password, u.getPasswordKey()));
 
-        {
+
 
             boolean b = userApi.checkUserExistByIdAndPassword(u.getId(), PasswordUtil.produceFinalPassword(password, u.getPasswordKey()));
             if (!b) {
                 return R.fail("账号或者密码错误");
             }
-        }
 
 
-        //记录API日志
-//        ApiLogUtil.write(null, null, null, u.getId(), null, null, "用户登录", "账号密码登录成功", true);
 
         StpUtil.login(u.getId(), platform.getValue());
 
@@ -131,7 +128,7 @@ public class LoginServiceImpl implements ILoginService {
         return (getLoginTokenInfo(tokenInfo));
     }
 
-    private R getLoginTokenInfo(SaTokenInfo saTokenInfo) {
+    private R<LoginToken> getLoginTokenInfo(SaTokenInfo saTokenInfo) {
         LoginToken loginToken = new LoginToken();
         loginToken.setTokenValue(saTokenInfo.getTokenValue());
         loginToken.setTenantId(TenantUtil.get());
@@ -148,7 +145,7 @@ public class LoginServiceImpl implements ILoginService {
     @Override
     public R loginByToken(String token) {
         String userId = LoginStrategyFactory.getStrategy().getUserIdByToken(token);
-        if (StrUtil.isBlank(userId)) {
+        if (CharSequenceUtil.isBlank(userId)) {
             return R.fail("获取用户失败，请重试");
         }
 
@@ -166,8 +163,6 @@ public class LoginServiceImpl implements ILoginService {
             StpUtil.login(userId, LoginPlatEnum.ADMIN.getValue());
         }
 
-        //记录API日志
-//        ApiLogUtil.write(null, null, null, userId, null, null, "用户登录", "通过Token登录成功", true);
 
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
@@ -181,7 +176,7 @@ public class LoginServiceImpl implements ILoginService {
      * @return
      */
     @Override
-    public R logout() {
+    public R<Object> logout() {
         boolean login = StpUtil.isLogin();
         if (login) {
             StpUtil.logout(StpUtil.getLoginId());
@@ -202,16 +197,13 @@ public class LoginServiceImpl implements ILoginService {
         //钉钉企业内部应用
         LoginApi bean = SpringUtil.getBean(LoginApi.class);
         String userId = bean.getUserIdByScanCode(authCode);
-        if(StrUtil.isBlank(userId)){
+        if(CharSequenceUtil.isBlank(userId)){
             return R.fail("获取授权失败");
         }
 
         StpUtil.login(userId, LoginPlatEnum.DING_TALK.getValue());
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
-
-        //记录API日志
-//        ApiLogUtil.write(null, null, null, userId, null, null, "用户登录", "钉钉授权码登录成功", true);
 
         return (getLoginTokenInfo(tokenInfo));
     }
@@ -222,7 +214,7 @@ public class LoginServiceImpl implements ILoginService {
      * @return
      */
     @Override
-    public R getLoginUrl() {
+    public R<LoginUrlDto> getLoginUrl() {
         return R.success(LoginStrategyFactory.getStrategy().getLoginUrl());
     }
 
@@ -232,7 +224,7 @@ public class LoginServiceImpl implements ILoginService {
      * @return
      */
     @Override
-    public R getLoginParam(Map<String, Object> paramMap) {
+    public R<Object> getLoginParam(Map<String, Object> paramMap) {
         return R.success(LoginStrategyFactory.getStrategy().getLoginParam(paramMap));
 
     }
