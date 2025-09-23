@@ -11,6 +11,8 @@ import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.HttpUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
@@ -57,7 +59,7 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static void startNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
-        TenantUtil.setAndReverse(tenantId,  () -> {
+        TenantUtil.setAndReverse(tenantId, () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             R r = remoteService.startNodeEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
@@ -75,7 +77,7 @@ public class BizHttpUtil {
     public static void endNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
 
 
-        TenantUtil.setAndReverse(tenantId,   () -> {
+        TenantUtil.setAndReverse(tenantId, () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             R r = remoteService.endNodeEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
@@ -90,7 +92,7 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static void cancelNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
-        TenantUtil.setAndReverse(tenantId,  () -> {
+        TenantUtil.setAndReverse(tenantId, () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             R r = remoteService.cancelNodeEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
@@ -602,6 +604,7 @@ public class BizHttpUtil {
         }
 
     }
+
     /**
      * 查询流程管理员
      *
@@ -625,6 +628,7 @@ public class BizHttpUtil {
 
     /**
      * 查询印章管理员
+     *
      * @param sealType
      * @param tenantId
      * @return
@@ -646,10 +650,11 @@ public class BizHttpUtil {
 
     /**
      * 保存用户签署记录
+     *
      * @param processInstanceSignContractUserRecordDtoList
      * @return
      */
-    public static void saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList,String  tenantId){
+    public static void saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
@@ -666,14 +671,33 @@ public class BizHttpUtil {
 
     /**
      * 记录签署合同任务数据 并返回签署类型
+     *
      * @param signContractTaskParam
      * @return
      */
-    public static String saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam,String tenantId){
+    public static String saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             return remoteService.saveSignContractTaskDataAndReturnSealType(signContractTaskParam).getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+    }
+
+    /**
+     * 合同签署完成事件通知
+     *
+     * @param param
+     * @param tenantId
+     */
+    public static void signContractFinishedEvent(SignContractFinishedParam param, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            BizApi bizApi = SpringUtil.getBean(BizApi.class);
+            bizApi.signContractFinishedEvent(param);
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -734,7 +758,7 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static R<ProcessDto> queryProcess(String flowId, String tenantId) {
-       return  TenantUtil.setAndReverse(tenantId,()->{
+        return TenantUtil.setAndReverse(tenantId, () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             return remoteService.queryProcess(flowId);
         });
@@ -786,21 +810,22 @@ public class BizHttpUtil {
 
     /**
      * 构建数据标题
+     *
      * @param buildDataTitleParamDto
      * @return
      */
-   public static String buildProcessInstanceDataTitle(BuildDataTitleParamDto buildDataTitleParamDto,String tenantId){
-       boolean b = addTenantIdToThreadLocal(tenantId);
-       try {
-           IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+    public static String buildProcessInstanceDataTitle(BuildDataTitleParamDto buildDataTitleParamDto, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
 
-           return remoteService.buildProcessInstanceDataTitle(buildDataTitleParamDto).getData();
-       } finally {
-           if (b) {
-               TenantUtil.clear();
-           }
-       }
+            return remoteService.buildProcessInstanceDataTitle(buildDataTitleParamDto).getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
     }
 
 
@@ -828,6 +853,7 @@ public class BizHttpUtil {
 
     /**
      * 查询代理人信息
+     *
      * @param userIdSet
      * @param tenantId
      * @return
@@ -839,13 +865,14 @@ public class BizHttpUtil {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
 
 
-            return remoteService.queryAgentUserMap(userIdSet,tenantId).getData();
+            return remoteService.queryAgentUserMap(userIdSet, tenantId).getData();
         } finally {
             if (b) {
                 TenantUtil.clear();
             }
         }
     }
+
     /**
      * 查询用户信息
      *
@@ -1017,11 +1044,12 @@ public class BizHttpUtil {
 
     /**
      * 添加人员异常记录
+     *
      * @param processInstanceAssignUserExceptionRecordParamDto
      * @param tenantId
      */
     public static void addAssignUserExceptionRecord(ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto, String tenantId) {
-        TenantUtil.setAndReverse(tenantId,()->{
+        TenantUtil.setAndReverse(tenantId, () -> {
             IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
             R r = remoteService.addAssignUserExceptionRecord(processInstanceAssignUserExceptionRecordParamDto);
             HttpUtil.checkResult(r);

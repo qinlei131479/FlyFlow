@@ -37,6 +37,8 @@ import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -62,7 +64,7 @@ import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_
 
 @Service
 @Slf4j
-public class RemoteServiceImpl implements IRemoteService {
+public class RemoteServiceImpl implements IRemoteService, BizApi {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -90,10 +92,15 @@ public class RemoteServiceImpl implements IRemoteService {
     @Resource
     private IProcessInstanceSignContractUserRecordService processInstanceSignContractUserRecordService;
 
+    @Resource
+    private IProcessInstanceSignContractRecordService processInstanceSignContractRecordService;
 
     @Resource
     private ProcessInstanceSignContractUserRecordConvert processInstanceSignContractUserRecordConvert;
 
+
+    @Resource
+    private ICorpCertService corpCertService;
 
     @Resource
     private IPeopleRelationDetailService peopleRelationDetailService;
@@ -1338,12 +1345,17 @@ public class RemoteServiceImpl implements IRemoteService {
     @Override
     public R<String> querySealAdministrator(String sealType) {
 
-//        if(sealType==1){
-//            return R.success("225179802422190080");
-//        }
-//        if(sealType==2){
-//            return R.success("225179802422190080");
-//        }
-        return R.success("225179802422190080");
+       return  corpCertService.queryAdminIdBySealType(sealType);
+    }
+
+    /**
+     * 合同签署完成事件通知
+     *
+     * @param param
+     * @return
+     */
+    @Override
+    public R<Object> signContractFinishedEvent(SignContractFinishedParam param) {
+        return processInstanceSignContractRecordService.signContractFinishedEvent(param);
     }
 }

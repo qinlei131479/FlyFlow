@@ -238,9 +238,9 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             if (currentNode!=null&&currentNode.getType() == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
                 SignContractNode signContractNode= (SignContractNode) currentNode;
                 String pdfUrl = signContractNode.getPdfUrl();
+                UploadValue template = signContractNode.getTemplate();
                 if(StrUtil.isBlank(pdfUrl)){
                     //没有生成pdf url
-                    UploadValue template = signContractNode.getTemplate();
                     List<HttpSettingData> paramList = signContractNode.getParamList();
 
                     //生成填充的word然后转成pdfurl
@@ -257,6 +257,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 entity.setNodeId(processInstanceNodeRecordParamDto.getNodeId());
                 entity.setNodeUniqueId(processInstanceNodeRecordParamDto.getNodeUniqueId());
                 entity.setFileUrl(pdfUrl);
+                entity.setFileName(template.getName());
                 processInstanceSignContractNodeFileRecordService.save(entity);
 
             }

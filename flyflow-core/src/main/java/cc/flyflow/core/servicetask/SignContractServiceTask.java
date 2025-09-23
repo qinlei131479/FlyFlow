@@ -1,6 +1,8 @@
 package cc.flyflow.core.servicetask;
 
+import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.ServiceTask;
@@ -35,6 +37,14 @@ public class SignContractServiceTask implements JavaDelegate {
         TaskService taskService = SpringUtil.getBean(TaskService.class);
 
 
+        //记录下签署的合同
+
+        SignContractFinishedParam param = new SignContractFinishedParam();
+        param.setProcessInstanceId(processInstanceId);
+        param.setFlowId(flowId);
+        param.setNodeId(nodeId);
+
+        BizHttpUtil.signContractFinishedEvent(param,tenantId);
 
 
     }

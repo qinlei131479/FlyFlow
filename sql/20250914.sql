@@ -11,11 +11,12 @@ CREATE TABLE `flyflow_process_instance_sign_contract_node_file_record` (
                                                                            `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
                                                                            `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
                                                                            `file_url_col` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '签署之后的文件url',
+                                                                           `file_name_col` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '文件名称',
                                                                            PRIMARY KEY (`id`) USING BTREE,
-                                                                           KEY `idx_flow_id0914` (`flow_id_col`) USING BTREE,
-                                                                           KEY `idx_process_instance_id0914` (`process_instance_id_col`) USING BTREE,
-                                                                           KEY `idx_node_id0914` (`node_id_col`) USING BTREE,
-                                                                           KEY `idx_tenant_id0914` (`tenant_id`) USING BTREE
+                                                                           KEY `idx_flow_id092301` (`flow_id_col`) USING BTREE,
+                                                                           KEY `idx_process_instance_id092301` (`process_instance_id_col`) USING BTREE,
+                                                                           KEY `idx_node_id092301` (`node_id_col`) USING BTREE,
+                                                                           KEY `idx_tenant_id092301` (`tenant_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='签署合同节点下的文件记录';
 
 CREATE TABLE `flyflow_process_instance_sign_contract_user_record` (
@@ -35,12 +36,12 @@ CREATE TABLE `flyflow_process_instance_sign_contract_user_record` (
                                                                       `sign_url_col` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '签署之后的文件url',
                                                                       `config_col` varchar(500) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '签署配置',
                                                                       PRIMARY KEY (`id`) USING BTREE,
-                                                                      KEY `idx_flow_id8` (`flow_id_col`) USING BTREE,
-                                                                      KEY `idx_process_instance_id8` (`process_instance_id_col`) USING BTREE,
-                                                                      KEY `idx_user_id8` (`user_id_col`) USING BTREE,
-                                                                      KEY `idx_node_id8` (`node_id_col`) USING BTREE,
-                                                                      KEY `idx_task_id8` (`task_id_col`) USING BTREE,
-                                                                      KEY `idx_tenant_id8` (`tenant_id`) USING BTREE
+                                                                      KEY `idx_flow_id092302` (`flow_id_col`) USING BTREE,
+                                                                      KEY `idx_process_instance_id092302` (`process_instance_id_col`) USING BTREE,
+                                                                      KEY `idx_user_id092302` (`user_id_col`) USING BTREE,
+                                                                      KEY `idx_node_id092302` (`node_id_col`) USING BTREE,
+                                                                      KEY `idx_task_id092302` (`task_id_col`) USING BTREE,
+                                                                      KEY `idx_tenant_id092302` (`tenant_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='用户签署合同记录';
 
 CREATE TABLE `flyflow_corp_cert` (
@@ -90,3 +91,24 @@ INSERT INTO  `flyflow_dict` (`id`, `del_flag`, `create_time`, `update_time`, `na
 
 INSERT INTO  `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('325772613922680832', '325772356220448768', 'Seal', 1, '/contract/seal', 'contract/seal/index', NULL, '4720fe23115c4ce29b56a6438490669c', 1, 1, 'flyflow:dianziqian', NULL, '2025-09-17 12:05:03.721', '2025-09-17 12:05:03.721', 0, NULL, 1, '印章管理');
 INSERT INTO  `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('325772356220448768', '0', '', 2, '/contract', 'Layout', NULL, 'cc0d28de9a30463ab61d40a3aa614678', 1, 1, 'flyflow:dianziqian', NULL, '2025-09-17 12:04:02.280', '2025-09-17 12:04:02.280', 0, NULL, 1, '合同管理');
+
+CREATE TABLE `flyflow_process_instance_sign_contract_record` (
+                                                                 `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                                 `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                                 `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                                 `update_time` datetime(3) NOT NULL COMMENT '更新时间',
+                                                                 `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                                                                 `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
+                                                                 `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                                 `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
+                                                                 `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
+                                                                 `file_url_col` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '签署之后的文件url',
+                                                                 `file_name_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '文件名称',
+                                                                 `sign_start_time_col` datetime DEFAULT NULL COMMENT '签署开始时间',
+                                                                 `sign_end_time_col` datetime DEFAULT NULL COMMENT '签署结束时间',
+                                                                 PRIMARY KEY (`id`) USING BTREE,
+                                                                 KEY `idx_flow_id092303` (`flow_id_col`) USING BTREE,
+                                                                 KEY `idx_process_instance_id092303` (`process_instance_id_col`) USING BTREE,
+                                                                 KEY `idx_node_id092303` (`node_id_col`) USING BTREE,
+                                                                 KEY `idx_tenant_id092303` (`tenant_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='合同记录';

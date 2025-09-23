@@ -1,0 +1,88 @@
+package cc.flyflow.biz.service.impl;
+
+import cc.flyflow.biz.entity.ProcessInstanceSignContractNodeFileRecord;
+import cc.flyflow.biz.entity.ProcessInstanceSignContractRecord;
+import cc.flyflow.biz.mapper.ProcessInstanceSignContractRecordMapper;
+import cc.flyflow.biz.service.IProcessInstanceSignContractNodeFileRecordService;
+import cc.flyflow.biz.service.IProcessInstanceSignContractRecordService;
+import cc.flyflow.common.dto.PageQueryDto;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+
+/**
+ * @className: ProcessInstanceSignContractRecordServiceImpl
+ * @author: zhj
+ * @date: 2025/9/23 20:29
+ * @Version: 1.0
+ * @description:
+ */
+@Service
+@Slf4j
+public class ProcessInstanceSignContractRecordServiceImpl extends ServiceImpl<ProcessInstanceSignContractRecordMapper, ProcessInstanceSignContractRecord> implements IProcessInstanceSignContractRecordService {
+
+    @Resource
+    private IProcessInstanceSignContractNodeFileRecordService processInstanceSignContractNodeFileRecordService;
+
+    /**
+     * 签署合同完成
+     *
+     * @param param
+     * @return
+     */
+    @Override
+    public R<Object> signContractFinishedEvent(SignContractFinishedParam param) {
+
+        //查询出最新的数据记录
+        ProcessInstanceSignContractNodeFileRecord processInstanceSignContractNodeFileRecord = processInstanceSignContractNodeFileRecordService.queryChain()
+                .eq(ProcessInstanceSignContractNodeFileRecord::getProcessInstanceId, param.getProcessInstanceId())
+                .eq(ProcessInstanceSignContractNodeFileRecord::getNodeId, param.getNodeId())
+                .orderBy(ProcessInstanceSignContractNodeFileRecord::getCreateTime, false)
+                .one();
+
+
+        //第一条记录
+        ProcessInstanceSignContractNodeFileRecord firstRecord = processInstanceSignContractNodeFileRecordService.queryChain()
+                .eq(ProcessInstanceSignContractNodeFileRecord::getProcessInstanceId, param.getProcessInstanceId())
+                .eq(ProcessInstanceSignContractNodeFileRecord::getNodeUniqueId, processInstanceSignContractNodeFileRecord.getNodeUniqueId())
+                .orderBy(ProcessInstanceSignContractNodeFileRecord::getCreateTime, true)
+                .one();
+
+        //入库
+        ProcessInstanceSignContractRecord record = new ProcessInstanceSignContractRecord();
+        record.setFlowId(param.getFlowId());
+        record.setProcessInstanceId(param.getProcessInstanceId());
+        record.setNodeId(param.getNodeId());
+        record.setNodeUniqueId(processInstanceSignContractNodeFileRecord.getNodeUniqueId());
+        record.setFileUrl(processInstanceSignContractNodeFileRecord.getFileUrl());
+        record.setFileName(processInstanceSignContractNodeFileRecord.getFileName());
+        record.setSignEndTime(new Date());
+        record.setSignStartTime(firstRecord.getCreateTime());
+
+        this.save(record);
+
+        return R.success();
+    }
+
+    /**
+     * 查询列表
+     *
+     * @param pageQueryDto
+     * @return
+     */
+    @Override
+    public R<PageResultDto<ProcessInstanceSignContractRecord>> queryList(PageQueryDto pageQueryDto) {
+        Page<ProcessInstanceSignContractRecord> page = this.queryChain().orderBy(ProcessInstanceSignContractRecord::getCreateTime, false)
+                .page(new Page<>(pageQueryDto.getPageNum(), pageQueryDto.getPageSize()));
+
+        PageResultDto<ProcessInstanceSignContractRecord> processInstanceSignContractRecordPageResultDto = new PageResultDto<>(page.getTotalRow(),page.getRecords());
+        return R.success(processInstanceSignContractRecordPageResultDto);
+    }
+}

@@ -24,6 +24,7 @@ import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
@@ -43,7 +44,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -511,8 +511,10 @@ public class TaskServiceImpl implements ITaskService {
             taskService.createAttachment(ApproveAttachmentTypeEnum.CONTRACT.getValue(), task.getId(),
                     task.getProcessInstanceId(), null
                     , null, taskParamDto.getContractUrl());
-        }
 
+
+
+        }
 
         taskService.complete(task.getId());
 

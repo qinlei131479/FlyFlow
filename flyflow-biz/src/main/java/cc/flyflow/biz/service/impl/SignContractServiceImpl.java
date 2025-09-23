@@ -7,7 +7,6 @@ import cc.flyflow.biz.entity.ProcessInstanceSignContractUserRecord;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.PdfUtil;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.PdfInfo;
 import cc.flyflow.biz.vo.contract.inner.CertInfoVo;
 import cc.flyflow.biz.vo.contract.request.SignContractDto;
@@ -22,6 +21,7 @@ import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
@@ -315,6 +315,7 @@ public class SignContractServiceImpl implements ISignContractService {
         entity.setNodeId(taskResultDto.getNodeId());
         entity.setNodeUniqueId(taskResultDto.getNodeUniqueId());
         entity.setFileUrl(finalPdfUrl);
+        entity.setFileName(signContractNode.getTemplate().getName());
         processInstanceSignContractNodeFileRecordService.save(entity);
         //完成任务
 

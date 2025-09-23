@@ -198,4 +198,23 @@ public class CorpCertServiceImpl extends ServiceImpl<CorpCertMapper, CorpCert> i
         List<CorpCert> list = this.queryChain().select(CORP_CERT.DEFAULT_COLUMNS).list();
         return R.success(corpCertConvert.toQueryAllCorpCertVoList(list));
     }
+
+    /**
+     * 根据印章类型 获取印章管理员
+     *
+     * @param sealType
+     * @return
+     */
+    @Override
+    public R<String> queryAdminIdBySealType(String sealType) {
+        CorpCert corpCert = this.queryChain()
+                .ge(CorpCert::getEffectEndTime, DateUtil.offsetMinute(new Date(), 10))
+                .eq(CorpCert::getSealType, sealType)
+                .one();
+        if (corpCert != null) {
+            return R.success(corpCert.getAdminId());
+        }
+
+        return R.fail("未获取到印章管理员");
+    }
 }

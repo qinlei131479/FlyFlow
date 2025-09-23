@@ -41,4 +41,11 @@ public interface ICorpCertService extends IService<CorpCert> {
      * @return
      */
     R<List<QueryAllCorpCertVo>> queryAllCorpCert();
+
+    /**
+     * 根据印章类型 获取印章管理员
+     * @param sealType
+     * @return
+     */
+    R<String> queryAdminIdBySealType(String sealType);
 }

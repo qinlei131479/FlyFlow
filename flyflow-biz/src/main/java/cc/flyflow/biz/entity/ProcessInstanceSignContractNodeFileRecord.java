@@ -56,5 +56,11 @@ public class ProcessInstanceSignContractNodeFileRecord extends BaseEntity {
     @Schema(description = "签署的文件url")
     @com.mybatisflex.annotation.Column("file_url_col")
     private String fileUrl;
+    /**
+     * 文件名称
+     */
+    @Schema(description = "文件名称")
+    @com.mybatisflex.annotation.Column("file_name_col")
+    private String fileName;
 
 }
