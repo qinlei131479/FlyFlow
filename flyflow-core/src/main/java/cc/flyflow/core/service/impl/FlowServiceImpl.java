@@ -5,7 +5,7 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.common.service.core.IFlowService;
-import cc.flyflow.common.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;

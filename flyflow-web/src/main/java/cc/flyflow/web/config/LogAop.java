@@ -1,6 +1,6 @@
 package cc.flyflow.web.config;
 
-import cc.flyflow.common.utils.LogAopUtil;
+import cc.flyflow.inner.api.utils.LogAopUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;

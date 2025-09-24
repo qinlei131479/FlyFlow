@@ -2,7 +2,7 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.sync.api.third.LoginApi;
-import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;

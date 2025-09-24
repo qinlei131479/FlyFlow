@@ -1,10 +1,14 @@
-package cc.flyflow.common.utils;
+package cc.flyflow.inner.api.utils;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.exception.BusinessException;
+import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.common.utils.ThreadLocalUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.http.Header;
 import cn.hutool.http.HttpRequest;
@@ -18,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -139,10 +142,9 @@ public class HttpUtil {
     public static String flowExtensionHttpRequest(ExtensionHttpRequestParams extensionHttpRequestParams) {
         Map<String, String> headerParamMap = new HashMap<>();
 
-        List<HttpSettingData> headerSetting = extensionHttpRequestParams.httpSetting().getHeader();
-        if (headerSetting == null) {
-            headerSetting = new ArrayList<>();
-        }
+        List<HttpSettingData> headerSetting =CollUtil.newArrayList( extensionHttpRequestParams.httpSetting().getHeader());
+
+
         for (HttpSettingData httpSettingData : headerSetting) {
             String field = httpSettingData.getField();
             if (CharSequenceUtil.isBlank(field)) {
@@ -175,10 +177,9 @@ public class HttpUtil {
         if (extensionHttpRequestParams.extraMap() != null) {
             bodyMap.putAll(extensionHttpRequestParams.extraMap());
         }
-        List<HttpSettingData> bodySetting = extensionHttpRequestParams.httpSetting().getBody();
-        if (bodySetting == null) {
-            bodySetting = new ArrayList<>();
-        }
+
+        List<HttpSettingData> bodySetting =CollUtil.newArrayList(extensionHttpRequestParams.httpSetting().getBody()) ;
+
         for (HttpSettingData httpSettingData : bodySetting) {
             String field = httpSettingData.getField();
             if (CharSequenceUtil.isBlank(field)) {
@@ -194,6 +195,22 @@ public class HttpUtil {
 
         log.info("[HTTP] url：{} 请求头：{} 请求体：{} ", extensionHttpRequestParams.httpSetting().getUrl(), JsonUtil.toJSONString(headerParamMap), JsonUtil.toJSONString(bodyMap));
         //通过事务来处理： 触发器 监听器等业务如果已经发送给了某个系统，则需要回滚的时候，需要通知给对应的系统
+        handleExceptionRequest(extensionHttpRequestParams, bodyMap, headerParamMap);
+
+
+        String post = HttpUtil.post(extensionHttpRequestParams.httpSetting().getUrl(), headerParamMap, bodyMap, extensionHttpRequestParams.tenantId());
+        log.info("[HTTP]请求返回值：{}", post);
+        return post;
+
+    }
+
+    /**
+     * 处理异常事务回滚 重新调用
+     * @param extensionHttpRequestParams
+     * @param bodyMap
+     * @param headerParamMap
+     */
+    private static void handleExceptionRequest(ExtensionHttpRequestParams extensionHttpRequestParams, Map<String, Object> bodyMap, Map<String, String> headerParamMap) {
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
             // 注册事务同步
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -214,12 +231,6 @@ public class HttpUtil {
                 }
             });
         }
-
-
-        String post = HttpUtil.post(extensionHttpRequestParams.httpSetting().getUrl(), headerParamMap, bodyMap, extensionHttpRequestParams.tenantId());
-        log.info("[HTTP]请求返回值：{}", post);
-        return post;
-
     }
 
     public static record ExtensionHttpRequestParams(HttpSetting httpSetting, Map<String, Object> paramMap,

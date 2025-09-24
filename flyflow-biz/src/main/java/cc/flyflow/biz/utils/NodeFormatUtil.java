@@ -21,7 +21,7 @@ import cc.flyflow.common.dto.flow.node.InclusiveGatewayNode;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.service.core.IBaseService;
 import cc.flyflow.common.utils.DateUtil;
-import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;

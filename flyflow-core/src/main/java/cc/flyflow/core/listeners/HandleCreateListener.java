@@ -7,7 +7,7 @@ import cc.flyflow.common.dto.flow.Listener;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.HandleNode;
 import cc.flyflow.common.exception.BusinessException;
-import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;

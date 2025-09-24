@@ -9,7 +9,7 @@ import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
 import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
-import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.inner.api.api.biz.BizApi;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;

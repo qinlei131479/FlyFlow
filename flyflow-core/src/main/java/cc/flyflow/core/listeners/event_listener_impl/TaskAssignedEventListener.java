@@ -10,7 +10,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.exception.BusinessException;
-import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;

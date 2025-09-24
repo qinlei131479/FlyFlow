@@ -9,7 +9,7 @@ import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.PeopleRelation;
 import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.common.service.biz.IRemoteService;
-import cc.flyflow.common.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;

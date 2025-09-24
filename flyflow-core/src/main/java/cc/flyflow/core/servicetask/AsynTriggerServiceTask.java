@@ -1,13 +1,13 @@
 package cc.flyflow.core.servicetask;
 
 import cc.flyflow.common.dto.flow.node.TriggerNode;
-import cc.flyflow.common.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.ServiceTask;

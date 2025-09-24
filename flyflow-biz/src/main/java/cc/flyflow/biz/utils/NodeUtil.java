@@ -40,7 +40,7 @@ public class NodeUtil {
      */
     public static int markNodeOrder(Node node, final int parentOrd) {
 
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return parentOrd;
         }
         node.setOrd(parentOrd + 1);
@@ -69,7 +69,7 @@ public class NodeUtil {
      */
     public static void markNodePrefix(Node node, final String parentPrefix) {
 
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return ;
         }
         node.setNodePrefix(parentPrefix);
@@ -97,7 +97,7 @@ public class NodeUtil {
      */
     public static void findCurrentMatchNodeId(Node node, List<String> matchNodeIdList, boolean parentMatch,
                                               String tenantId, Map<String, Object> paramMap) {
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
         if (!parentMatch) {
@@ -192,7 +192,7 @@ public class NodeUtil {
         //从当前节点向上查找所有的节点直到根节点
 
         List<Node> parentNodeUntilRoot = new ArrayList<>();
-        cc.flyflow.common.utils.NodeUtil.getParentNodeUntilRoot(rootNode, nodeId, parentNodeUntilRoot, false);
+        cc.flyflow.inner.api.utils.NodeUtil.getParentNodeUntilRoot(rootNode, nodeId, parentNodeUntilRoot, false);
 
 
 
@@ -202,7 +202,7 @@ public class NodeUtil {
         //是否已经经过分支节点了
         for (Node node : parentNodeUntilRoot) {
             //找到驳回的节点了
-            if (StrUtil.equals(node.getId(), targetNodeId) || cc.flyflow.common.utils.NodeUtil.isSameNode(node.getId()
+            if (StrUtil.equals(node.getId(), targetNodeId) || cc.flyflow.inner.api.utils.NodeUtil.isSameNode(node.getId()
                     , targetNodeId)) {
                 match = true;
                 if (NodeTypeEnum.getByValue(node.getType()).getBranch() && Convert.toBool(node.getMarkIsBranchNode(), false)) {
@@ -256,7 +256,7 @@ public class NodeUtil {
     public static void handleNodeAddExecutionId(Node node, String nodeId, String executionId,
                                                 String nodeUniqueId) {
 
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
 
@@ -331,7 +331,7 @@ public class NodeUtil {
      * @param node 跟节点
      */
     public static void handleCopyNode(Node node, List<FormItemVO> formItemVOList) {
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
 
@@ -365,13 +365,13 @@ public class NodeUtil {
     }
 
     public static void addCommentNode(Node node, String userId, Object value) {
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
         log.info("添加评论节点：{} - {} ", node.getId(), node.getNodeName());
 
         Node childNode = node.getChildNode();
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(childNode)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(childNode)) {
             return;
         }
         log.info("添加评论下级节点：{} - {} ", childNode.getId(), childNode.getNodeName());
@@ -407,11 +407,11 @@ public class NodeUtil {
      */
     public static void handEmptyNode(Node node) {
 
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
 
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node.getChildNode())) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node.getChildNode())) {
             node.setChildNode(null);
             return;
         }
@@ -442,7 +442,7 @@ public class NodeUtil {
      */
     public static void handleClaimNode(Node node, List<FormItemVO> formItemVOList) {
 
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
 
@@ -491,7 +491,7 @@ public class NodeUtil {
      * @param node 跟节点
      */
     public static void handleApproveNode(Node node, List<FormItemVO> formItemVOList) {
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
 
@@ -543,7 +543,7 @@ public class NodeUtil {
      */
     public static void handleSignContraceNode(Node node, List<FormItemVO> formItemVOList) {
 
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
 
@@ -590,7 +590,7 @@ public class NodeUtil {
      * @param node 跟节点
      */
     public static void handleHandleNode(Node node, List<FormItemVO> formItemVOList) {
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
 
@@ -636,7 +636,7 @@ public class NodeUtil {
         Process process = processService.getByFlowId(flowId);
         Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
 
-        Node parentNode = cc.flyflow.common.utils.NodeUtil.getParentNode(node, nodeId, false);
+        Node parentNode = cc.flyflow.inner.api.utils.NodeUtil.getParentNode(node, nodeId, false);
         if (parentNode == null) {
             return null;
         }

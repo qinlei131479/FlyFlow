@@ -22,7 +22,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;

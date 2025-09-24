@@ -18,7 +18,7 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.UploadValue;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;

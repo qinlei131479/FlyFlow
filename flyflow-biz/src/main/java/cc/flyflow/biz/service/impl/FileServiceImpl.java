@@ -2,7 +2,7 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.utils.AvatarUtil;
+import cc.flyflow.inner.api.utils.AvatarUtil;
 import cn.hutool.core.io.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.x.file.storage.core.FileInfo;

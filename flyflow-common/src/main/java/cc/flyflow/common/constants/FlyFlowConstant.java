@@ -4,10 +4,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 @NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
 public class FlyFlowConstant {
-    /**
-     * 判断数据库是否支持数据库层的sql递归
-     */
-    public static  boolean SUPPORT_RECURSION_AT_DB =false;
+
     /**
      * 跨租户的执行人id和租户id的分隔符
      */

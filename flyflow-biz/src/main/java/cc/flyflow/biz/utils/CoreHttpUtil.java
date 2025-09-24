@@ -6,7 +6,7 @@ import cc.flyflow.common.dto.node.ProcessInstanceActivityQueryResultDto;
 import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.common.service.core.*;
-import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.extra.spring.SpringUtil;

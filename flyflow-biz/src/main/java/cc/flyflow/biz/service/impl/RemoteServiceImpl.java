@@ -35,7 +35,7 @@ import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamD
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.inner.api.api.biz.BizApi;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;

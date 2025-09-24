@@ -14,7 +14,7 @@ import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;

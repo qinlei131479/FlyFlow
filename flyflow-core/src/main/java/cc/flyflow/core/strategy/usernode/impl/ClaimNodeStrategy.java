@@ -5,7 +5,7 @@ import cc.flyflow.common.constants.NodeTypeEnum;
 import cc.flyflow.common.dto.flow.Nobody;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.node.ClaimNode;
-import cc.flyflow.common.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.strategy.usernode.NodeStrategy;

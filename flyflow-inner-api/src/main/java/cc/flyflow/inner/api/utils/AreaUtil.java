@@ -1,4 +1,4 @@
-package cc.flyflow.common.utils;
+package cc.flyflow.inner.api.utils;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import lombok.AccessLevel;

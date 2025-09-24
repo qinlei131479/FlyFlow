@@ -1,9 +1,12 @@
-package cc.flyflow.common.utils;
+package cc.flyflow.inner.api.utils;
 
 import cc.flyflow.common.dto.FlowSettingDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.HttpSetting;
 import cc.flyflow.common.dto.flow.NodeUser;
+
+import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import lombok.AccessLevel;
@@ -64,7 +67,7 @@ public class FlowUtil {
 
                 log.info("开始调用接口前置校验：flowId--{}  paramMap---{} flowSettingDto---{}",flowId,
                         JsonUtil.toJSONString(paramMap),JsonUtil.toJSONString(flowSettingDto));
-                String result = HttpUtil.flowExtensionHttpRequest(
+                String result =  HttpUtil.flowExtensionHttpRequest(
                         new HttpUtil.ExtensionHttpRequestParams(frontCheck, paramMap, flowId, processInstanceId, null, null, null, TenantUtil.get(), nodeId, null, getBizDefineUniqueId(paramMap), null));
 
 

@@ -12,13 +12,13 @@ import cc.flyflow.biz.service.IRoleMenuService;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.DeptVO;
 import cc.flyflow.biz.vo.DictTypeQueryVO;
-import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.StatusEnum;
 import cc.flyflow.common.constants.StringPool;
 import cc.flyflow.common.dto.LoginUrlDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.config.InnerConfig;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -308,7 +308,7 @@ public interface ApiStrategy {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
-        Boolean supportRecursionAtDb = FlyFlowConstant.SUPPORT_RECURSION_AT_DB;
+        Boolean supportRecursionAtDb = InnerConfig.getInstance().getSupportRecursionRtDb();
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
@@ -358,7 +358,7 @@ public interface ApiStrategy {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
-        Boolean supportRecursionAtDb = FlyFlowConstant.SUPPORT_RECURSION_AT_DB;
+        Boolean supportRecursionAtDb = InnerConfig.getInstance().getSupportRecursionRtDb();
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
@@ -460,7 +460,7 @@ public interface ApiStrategy {
             return deptDtoList;
         }
 
-        Boolean supportRecursionAtDb = FlyFlowConstant.SUPPORT_RECURSION_AT_DB;
+        Boolean supportRecursionAtDb = InnerConfig.getInstance().getSupportRecursionRtDb();
 
         DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);

@@ -1,4 +1,4 @@
-package cc.flyflow.common.utils;
+package cc.flyflow.inner.api.utils;
 
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;

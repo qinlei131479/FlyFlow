@@ -6,7 +6,7 @@ import cc.flyflow.common.dto.ProcessDto;
 import cc.flyflow.common.dto.flow.*;
 import cc.flyflow.common.dto.flow.node.*;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionStrategyFactory;
 import cc.flyflow.core.flowable.ChinaWorkDayCycleBusinessCalendar;

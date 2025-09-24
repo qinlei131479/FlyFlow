@@ -13,7 +13,7 @@ import cc.flyflow.common.dto.flow.node.ApproveNode;
 import cc.flyflow.common.dto.flow.node.EmptyNode;
 import cc.flyflow.common.dto.flow.node.GatewayNode;
 import cc.flyflow.common.dto.flow.node.RouteNode;
-import cc.flyflow.common.utils.NodeUtil;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
@@ -372,7 +372,7 @@ public class NodeImageUtil {
 
     public static List<NodeImageVO.Node> getNodeShowList(Node node, List<ProcessInstanceNodeRecord> processNodeRecordList) {
         List<NodeImageVO.Node> list = new ArrayList<>();
-        if (!NodeUtil.isNode(node)) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return list;
         }
 
@@ -603,7 +603,7 @@ public class NodeImageUtil {
     public static List<NodeLinkDto> buildLinkList(Node node, Node parentBranchNextNode, boolean effect) {
         List<NodeLinkDto> list = new ArrayList();
 
-        if (!cc.flyflow.common.utils.NodeUtil.isNode(node)) {
+        if (!NodeUtil.isNode(node)) {
             return list;
         }
 
@@ -633,7 +633,7 @@ public class NodeImageUtil {
 
         if (!NodeTypeEnum.getByValue(type).getBranch()) {
 
-            if (cc.flyflow.common.utils.NodeUtil.isNode(childNode) && !StrUtil.equals(node.getId(), childNode.getId())) {
+            if (NodeUtil.isNode(childNode) && !StrUtil.equals(node.getId(), childNode.getId())) {
                 NodeLinkDto build = NodeLinkDto.builder()
                         .prevId(node.getTempId())
                         .prevNodeId(node.getId())

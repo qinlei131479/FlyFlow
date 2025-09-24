@@ -1,6 +1,6 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.common.utils.HttpUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.inner.api.utils.ThreadLocalAuthUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.URLUtil;

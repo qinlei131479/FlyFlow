@@ -1,11 +1,12 @@
 package cc.flyflow.web.config;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.utils.ReflectionsCache;
+import cc.flyflow.inner.api.config.InnerConfig;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryColumnBehavior;
+import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.reflections.Reflections;
@@ -13,7 +14,6 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -82,7 +82,8 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
             if ((databaseMajorVersion >= 8 && StrUtil.containsAnyIgnoreCase(databaseProductName, "mysql"))||
                     StrUtil.equalsAnyIgnoreCase(databaseProductName,"DM DBMS","Oracle","PostgreSQL")) {
                 //判断是否支持数据库层的sql递归
-                FlyFlowConstant.SUPPORT_RECURSION_AT_DB = true;
+
+                InnerConfig.getInstance().setSupportRecursionRtDb(true);
                 log.info("当前数据库支持SQL递归");
             }
         }
