@@ -1,21 +1,32 @@
-/*
- Navicat Premium Data Transfer
 
- Source Server         : 本机docker
- Source Server Type    : MySQL
- Source Server Version : 90200
- Source Host           : localhost:3307
- Source Schema         : flyflow_pro_sp3_ui
-
- Target Server Type    : MySQL
- Target Server Version : 90200
- File Encoding         : 65001
-
- Date: 28/06/2025 18:25:09
-*/
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for flyflow_agent_user
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_agent_user`;
+CREATE TABLE `flyflow_agent_user`  (
+                                       `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                       `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                       `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                       `update_time` datetime(3) NOT NULL COMMENT '更新时间',
+                                       `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '被代理人id',
+                                       `target_user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '代理人id',
+                                       `status_col` int NOT NULL DEFAULT 1 COMMENT '1启用0禁用',
+                                       `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
+                                       `start_date_col` datetime NOT NULL COMMENT '生效开始日期',
+                                       `end_date_col` datetime NOT NULL COMMENT '生效结束日期',
+                                       `user_content_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                       `target_user_content_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                       PRIMARY KEY (`id`) USING BTREE,
+                                       INDEX `idx_user_id22`(`user_id_col` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '代理用户' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_agent_user
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for flyflow_api_log
@@ -48,6 +59,38 @@ CREATE TABLE `flyflow_api_log`  (
 
 -- ----------------------------
 -- Records of flyflow_api_log
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for flyflow_corp_cert
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_corp_cert`;
+CREATE TABLE `flyflow_corp_cert`  (
+                                      `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                      `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                      `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                      `update_time` datetime(3) NOT NULL COMMENT '更新时间',
+                                      `seal_type_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '印章类型',
+                                      `corp_name_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '企业名称',
+                                      `admin_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '印章管理员id',
+                                      `admin_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '印章管理员id',
+                                      `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
+                                      `top_text_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '印章顶部文字',
+                                      `middle_text_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '印章中间文字',
+                                      `cert_subject_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书主题',
+                                      `cert_password_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书密码',
+                                      `unique_code_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书唯一编码',
+                                      `cert_sn_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书序列化',
+                                      `pfx_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '文件内容',
+                                      `effect_start_time_col` datetime NOT NULL COMMENT '证书生效开始日期',
+                                      `effect_end_time_col` datetime NOT NULL COMMENT '证书生效结束日期',
+                                      `url_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '印章图片地址',
+                                      `type_col` int NOT NULL DEFAULT 1 COMMENT '1生成2上传',
+                                      PRIMARY KEY (`id`, `create_time`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '企业签章' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_corp_cert
 -- ----------------------------
 
 -- ----------------------------
@@ -182,6 +225,7 @@ CREATE TABLE `flyflow_dict`  (
 -- ----------------------------
 -- Records of flyflow_dict
 -- ----------------------------
+INSERT INTO `flyflow_dict` VALUES ('326980430541217792', 0, '2025-09-20 20:04:29.643', '2025-09-20 20:04:29.643', '公章', NULL, 1, '1', 'SealType', 'gz', 1, NULL);
 
 -- ----------------------------
 -- Table structure for flyflow_dict_type
@@ -204,6 +248,7 @@ CREATE TABLE `flyflow_dict_type`  (
 -- ----------------------------
 -- Records of flyflow_dict_type
 -- ----------------------------
+INSERT INTO `flyflow_dict_type` VALUES ('326980349133971456', 0, '2025-09-20 20:04:10.235', '2025-09-20 20:04:10.235', '印章类型', '系统默认', 'SealType', 1, '1', 'list');
 
 -- ----------------------------
 -- Table structure for flyflow_external_tenant_config
@@ -335,7 +380,7 @@ INSERT INTO `flyflow_menu_template` VALUES ('1800815503383941121', '180081490004
 INSERT INTO `flyflow_menu_template` VALUES ('1800815578562646018', '1800814900041699329', '', 4, '', NULL, 'sys:dict:delete', '4c68ec4ee5b94e2f862c4ec588a31b72', 1, 1, '', NULL, '2024-06-12 17:01:06.000', '2024-06-12 17:01:06.000', 0, NULL, 1, '字典数据删除');
 INSERT INTO `flyflow_menu_template` VALUES ('1852717692813230081', '5', '', 4, '', NULL, 'sys:dept:sync', '979f3f3b325e4a37b29dd5f0c32f105a', 1, 1, '', NULL, '2024-11-02 22:21:34.454', '2024-11-02 22:21:34.454', 0, NULL, 1, '同步远程部门数据');
 INSERT INTO `flyflow_menu_template` VALUES ('1852718730471464961', '2', '', 4, '', NULL, 'sys:user:sync', 'ce97ba0802af4cbdb6efc08467e7f8ad', 1, 1, '', NULL, '2024-11-02 22:25:41.851', '2024-11-02 22:25:41.851', 0, NULL, 1, '同步远程的用户数据');
-INSERT INTO `flyflow_menu_template` VALUES ('1852720339846881282', '1', '', 4, '', NULL, 'sys:remote:sync', '454a654df07f43279b6acfaaaad99b50', 1, 1, '', NULL, '2024-11-02 22:32:05.556', '2024-11-02 22:32:05.556', 0, NULL, 1, '同步远程数据');
+INSERT INTO `flyflow_menu_template` VALUES ('1852720339846881282', '1', '', 4, '', NULL, 'sys:remote:sync', '454a654df07f43279b6acfaaaad99b50', 1, 1, '', NULL, '2024-11-02 22:32:05.556', '2024-11-02 22:32:05.556', 1, NULL, 1, '同步远程数据');
 INSERT INTO `flyflow_menu_template` VALUES ('1f65962477ffd3a5f2881b2e009d6a12', '91', '', 4, '', NULL, 'flowmain:setmain', '0b6fffe87c4841a182e705fbbbd94870', 1, 1, '', NULL, '2024-06-20 10:58:11.000', '2024-06-20 10:58:11.000', 0, NULL, 1, '设为主流程');
 INSERT INTO `flyflow_menu_template` VALUES ('2', '1', 'User', 1, '/system/user', 'system/user/index', NULL, 'a1c1761e2b1f469f9610f4b753f3fd3e', 1, 1, 'flyflow:address-book', NULL, '2021-08-28 09:12:21.000', '2025-01-07 22:39:45.806', 0, NULL, 1, '用户管理');
 INSERT INTO `flyflow_menu_template` VALUES ('219369329919442944', '1', 'ApiLog', 1, '/system/apilog', 'system/apilog/list', NULL, 'ce7e911b475d4fe693e9f908f66d1dd2', 1, 1, 'flyflow:log', NULL, '2024-11-27 21:16:23.940', '2025-01-07 22:45:47.338', 0, NULL, 1, '访问日志');
@@ -352,8 +397,15 @@ INSERT INTO `flyflow_menu_template` VALUES ('295684783002644480', '2954811543215
 INSERT INTO `flyflow_menu_template` VALUES ('295684876061667328', '295481154321596416', '', 4, '', NULL, 'sys:external_tenant_config:delete_task_recipient', 'ba5347be586e40659e75bcdfa7324fff', 1, 1, '', NULL, '2025-06-26 11:27:08.012', '2025-06-26 11:27:08.012', 0, NULL, 1, '删除配置');
 INSERT INTO `flyflow_menu_template` VALUES ('295684955296264192', '295481154321596416', '', 4, '', NULL, 'sys:external_tenant_config:update_task_recipient', '8ca0a09274be41c48c7ff943a04ca2ac', 1, 1, '', NULL, '2025-06-26 11:27:26.903', '2025-06-26 11:27:26.903', 0, NULL, 1, '修改配置');
 INSERT INTO `flyflow_menu_template` VALUES ('3', '1', 'role', 1, '/system/role', 'system/role/index', NULL, '688c55a7733543e4bff4cdf2e68284ef', 1, 2, 'flyflow:permissions', NULL, '2021-08-28 09:12:21.000', '2025-01-07 22:36:53.302', 0, NULL, 1, '角色管理');
+INSERT INTO `flyflow_menu_template` VALUES ('303792422790033408', '1', 'AgentUser', 1, '/system/agent-user', 'system/agent_user/index', NULL, '04248bfb6371439497bd96c3587e9602', 1, 1, 'flyflow:exchange', NULL, '2025-07-18 20:23:37.783', '2025-07-19 09:12:14.450', 0, NULL, 1, '代理用户配置');
+INSERT INTO `flyflow_menu_template` VALUES ('303829175517204480', '303792422790033408', '', 4, '', NULL, 'sys:agent_user:add', '8a1ad3eaae3540dd92cd5bdd10cfb208', 1, 1, '', NULL, '2025-07-18 22:49:40.322', '2025-07-18 22:49:40.322', 0, NULL, 1, '新增');
+INSERT INTO `flyflow_menu_template` VALUES ('303829315829256192', '303792422790033408', '', 4, '', NULL, 'sys:agent_user:edit', '46b2370fc4b749d18394e54d91c8b004', 1, 1, '', NULL, '2025-07-18 22:50:13.769', '2025-07-18 22:50:13.769', 0, NULL, 1, '编辑');
+INSERT INTO `flyflow_menu_template` VALUES ('303829367758934016', '303792422790033408', '', 4, '', NULL, 'sys:agent_user:delete', 'aadcfc5926394daba33fcd4335173eb7', 1, 1, '', NULL, '2025-07-18 22:50:26.150', '2025-07-18 22:50:26.150', 0, NULL, 1, '删除');
 INSERT INTO `flyflow_menu_template` VALUES ('31', '2', '', 4, '', NULL, 'sys:user:add', 'c8bf47cc2d6f4c9db00f55b13115f1b8', 1, 1, '', '', '2022-10-23 11:04:08.000', '2024-06-01 11:30:44.000', 0, NULL, 1, '用户新增');
 INSERT INTO `flyflow_menu_template` VALUES ('32', '2', '', 4, '', NULL, 'sys:user:edit', '6943b97336544b4780cdad12ee3f40dc', 1, 2, '', '', '2022-10-23 11:04:08.000', '2024-06-01 11:30:44.000', 0, NULL, 1, '用户编辑');
+INSERT INTO `flyflow_menu_template` VALUES ('325772356220448768', '0', '', 2, '/contract', 'Layout', NULL, 'cc0d28de9a30463ab61d40a3aa614678', 1, 1, 'flyflow:dianziqian', NULL, '2025-09-17 12:04:02.280', '2025-09-17 12:04:02.280', 0, NULL, 1, '合同管理');
+INSERT INTO `flyflow_menu_template` VALUES ('325772613922680832', '325772356220448768', 'ContractSeal', 1, '/contract/seal', 'contract/seal/index', NULL, '4720fe23115c4ce29b56a6438490669c', 1, 1, 'flyflow:seal', NULL, '2025-09-17 12:05:03.721', '2025-09-23 21:08:03.379', 0, NULL, 1, '印章管理');
+INSERT INTO `flyflow_menu_template` VALUES ('328082480486232064', '325772356220448768', 'FinishedContract', 1, '/contract/finished', 'contract/finished/index', NULL, '1533752c18f04bbfaa5e123a45d5d485', 1, 1, 'flyflow:edit-one', NULL, '2025-09-23 21:03:38.825', '2025-09-23 21:03:38.825', 0, NULL, 1, '已签署合同');
 INSERT INTO `flyflow_menu_template` VALUES ('36684d49802a7b760780bf9c3ab8372e', 'b0c14a2f6ec3a46b88ae50a05445f4e9', '', 4, '', NULL, 'sys:people_relation_detail:delete', 'a5882605c8504ae4bb3d9f30bc1960e6', 1, 1, '', NULL, '2024-06-28 21:20:48.493', '2024-06-28 21:20:48.493', 0, NULL, 1, '删除人员数据');
 INSERT INTO `flyflow_menu_template` VALUES ('4', '1', 'menu', 1, '/system/menu', 'system/menu/index', NULL, 'dd648a3583204d99b243a0c0d020c21a', 1, 3, 'flyflow:application-menu', NULL, '2021-08-28 09:12:21.000', '2025-01-07 22:36:19.343', 0, NULL, 0, '菜单管理');
 INSERT INTO `flyflow_menu_template` VALUES ('5', '1', 'dept', 1, '/system/dept', 'system/dept/index', NULL, 'fea6715b201d44d4adcecddb5d48ba18', 1, 4, 'flyflow:branch-one', NULL, '2021-08-28 09:12:21.000', '2025-01-07 23:08:47.877', 0, NULL, 1, '部门管理');
@@ -562,6 +614,31 @@ CREATE TABLE `flyflow_people_relation_main`  (
 -- ----------------------------
 
 -- ----------------------------
+-- Table structure for flyflow_personal_cert
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_personal_cert`;
+CREATE TABLE `flyflow_personal_cert`  (
+                                          `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                          `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                          `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                          `update_time` datetime(3) NOT NULL COMMENT '更新时间',
+                                          `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
+                                          `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
+                                          `cert_subject_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书主题',
+                                          `cert_password_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书密码',
+                                          `unique_code_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书唯一编码',
+                                          `cert_sn_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书序列化',
+                                          `pfx_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '文件内容',
+                                          `effect_start_time_col` datetime NOT NULL COMMENT '证书生效开始日期',
+                                          `effect_end_time_col` datetime NOT NULL COMMENT '证书生效结束日期',
+                                          PRIMARY KEY (`id`, `create_time`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '个人签章证书' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_personal_cert
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for flyflow_post
 -- ----------------------------
 DROP TABLE IF EXISTS `flyflow_post`;
@@ -632,9 +709,11 @@ CREATE TABLE `flyflow_process_form`  (
                                          `form_name_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单名称',
                                          `form_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单id',
                                          `form_type_col` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '表单类型',
-                                         `props_col` json NOT NULL COMMENT '表单属性',
                                          `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                          `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
+                                         `content_col` json NOT NULL COMMENT '表单属性',
+                                         `required_col` tinyint(1) NULL DEFAULT NULL COMMENT '是否必填',
+                                         `sort_index` int NULL DEFAULT NULL COMMENT '排序',
                                          PRIMARY KEY (`id`) USING BTREE,
                                          INDEX `idx_flow_id`(`flow_id_col` ASC) USING BTREE,
                                          INDEX `idx_unique_id`(`unique_id_col` ASC) USING BTREE,
@@ -665,6 +744,42 @@ CREATE TABLE `flyflow_process_group`  (
 -- ----------------------------
 
 -- ----------------------------
+-- Table structure for flyflow_process_instance_assign_user_exception_record
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_process_instance_assign_user_exception_record`;
+CREATE TABLE `flyflow_process_instance_assign_user_exception_record`  (
+                                                                          `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                                          `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                                          `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                                          `update_time` datetime(3) NOT NULL COMMENT '更新时间',
+                                                                          `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                                                                          `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
+                                                                          `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点id',
+                                                                          `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点唯一id',
+                                                                          `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 用户id',
+                                                                          `parent_execution_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '执行id',
+                                                                          `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 任务id',
+                                                                          `flow_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流转唯一标识',
+                                                                          `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
+                                                                          `process_tenant_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程所属租户id',
+                                                                          `type_col` int NOT NULL COMMENT '类型',
+                                                                          `content_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '描述内容',
+                                                                          `target_user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 目标关联用户id',
+                                                                          `biz_type_col` int NOT NULL COMMENT '业务类型',
+                                                                          PRIMARY KEY (`id`) USING BTREE,
+                                                                          INDEX `idx_flow_id21`(`flow_id_col` ASC) USING BTREE,
+                                                                          INDEX `idx_process_instance_id21`(`process_instance_id_col` ASC) USING BTREE,
+                                                                          INDEX `idx_user_id21`(`user_id_col` ASC) USING BTREE,
+                                                                          INDEX `idx_node_id21`(`node_id_col` ASC) USING BTREE,
+                                                                          INDEX `idx_task_id21`(`task_id_col` ASC) USING BTREE,
+                                                                          INDEX `idx_tenant_id21`(`tenant_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '执行人异常记录' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_process_instance_assign_user_exception_record
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for flyflow_process_instance_assign_user_record
 -- ----------------------------
 DROP TABLE IF EXISTS `flyflow_process_instance_assign_user_record`;
@@ -677,6 +792,7 @@ CREATE TABLE `flyflow_process_instance_assign_user_record`  (
                                                                 `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
                                                                 `data_col` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '表单数据',
                                                                 `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                                `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点唯一id',
                                                                 `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 用户id',
                                                                 `status_col` int NOT NULL COMMENT '节点状态',
                                                                 `start_time_col` datetime NOT NULL COMMENT '开始时间',
@@ -692,6 +808,7 @@ CREATE TABLE `flyflow_process_instance_assign_user_record`  (
                                                                 `process_tenant_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程所属租户id',
                                                                 `auto_col` tinyint(1) NULL DEFAULT 0 COMMENT '是否是自动完成',
                                                                 `parent_execution_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点执行id',
+                                                                `due_date_col` datetime NULL DEFAULT NULL COMMENT '任务过期时间',
                                                                 PRIMARY KEY (`id`) USING BTREE,
                                                                 INDEX `idx_flow_id8`(`flow_id_col` ASC) USING BTREE,
                                                                 INDEX `idx_process_instance_id8`(`process_instance_id_col` ASC) USING BTREE,
@@ -813,6 +930,8 @@ CREATE TABLE `flyflow_process_instance_node_record`  (
                                                          `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
                                                          `data_col` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '表单数据',
                                                          `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                         `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点唯一id',
+                                                         `main_node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '主节点id',
                                                          `node_type_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点类型',
                                                          `node_name_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点名字',
                                                          `status_col` int NOT NULL COMMENT '节点状态0未开始1进行中2已结束3已撤销',
@@ -859,11 +978,11 @@ CREATE TABLE `flyflow_process_instance_oper_record`  (
                                                          `process_tenant_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程所属租户id',
                                                          `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 任务id',
                                                          PRIMARY KEY (`id`) USING BTREE,
-                                                         INDEX `idx_user_id13`(`user_id_col` ASC) USING BTREE,
-                                                         INDEX `idx_flow_id13`(`flow_id_col` ASC) USING BTREE,
-                                                         INDEX `idx_process_instance_id13`(`process_instance_id_col` ASC) USING BTREE,
-                                                         INDEX `idx_node_id13`(`node_id_col` ASC) USING BTREE,
-                                                         INDEX `idx_tenant_id13`(`tenant_id` ASC) USING BTREE
+                                                         INDEX `idx_user_id15`(`user_id_col` ASC) USING BTREE,
+                                                         INDEX `idx_flow_id15`(`flow_id_col` ASC) USING BTREE,
+                                                         INDEX `idx_process_instance_id15`(`process_instance_id_col` ASC) USING BTREE,
+                                                         INDEX `idx_node_id15`(`node_id_col` ASC) USING BTREE,
+                                                         INDEX `idx_tenant_id15`(`tenant_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '流程人员操作记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -876,7 +995,7 @@ CREATE TABLE `flyflow_process_instance_oper_record`  (
 DROP TABLE IF EXISTS `flyflow_process_instance_record`;
 CREATE TABLE `flyflow_process_instance_record`  (
                                                     `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                                    `name_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名字',
+                                                    `name_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名字',
                                                     `logo_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '头像',
                                                     `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '发起人的用户id',
                                                     `main_dept_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '发起人主部门id',
@@ -898,6 +1017,7 @@ CREATE TABLE `flyflow_process_instance_record`  (
                                                     `result_col` int NULL DEFAULT NULL COMMENT '结果1同意2拒绝3撤销',
                                                     `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                                     `parent_process_node_execution_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '主流程的节点执行id',
+                                                    `parent_process_node_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '主流程的节点id',
                                                     PRIMARY KEY (`id`) USING BTREE,
                                                     INDEX `idx_flow_id14`(`flow_id_col` ASC) USING BTREE,
                                                     INDEX `idx_process_instance_id14`(`process_instance_id_col` ASC) USING BTREE,
@@ -907,6 +1027,95 @@ CREATE TABLE `flyflow_process_instance_record`  (
 
 -- ----------------------------
 -- Records of flyflow_process_instance_record
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for flyflow_process_instance_sign_contract_node_file_record
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_process_instance_sign_contract_node_file_record`;
+CREATE TABLE `flyflow_process_instance_sign_contract_node_file_record`  (
+                                                                            `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                                            `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                                            `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                                            `update_time` datetime(3) NOT NULL COMMENT '更新时间',
+                                                                            `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                                                                            `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
+                                                                            `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                                            `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
+                                                                            `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
+                                                                            `file_url_col` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '签署之后的文件url',
+                                                                            `file_name_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '文件名称',
+                                                                            PRIMARY KEY (`id`) USING BTREE,
+                                                                            INDEX `idx_flow_id092301`(`flow_id_col` ASC) USING BTREE,
+                                                                            INDEX `idx_process_instance_id092301`(`process_instance_id_col` ASC) USING BTREE,
+                                                                            INDEX `idx_node_id092301`(`node_id_col` ASC) USING BTREE,
+                                                                            INDEX `idx_tenant_id092301`(`tenant_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '签署合同节点下的文件记录' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_process_instance_sign_contract_node_file_record
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for flyflow_process_instance_sign_contract_record
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_process_instance_sign_contract_record`;
+CREATE TABLE `flyflow_process_instance_sign_contract_record`  (
+                                                                  `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                                  `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                                  `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                                  `update_time` datetime(3) NOT NULL COMMENT '更新时间',
+                                                                  `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                                                                  `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
+                                                                  `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                                  `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
+                                                                  `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
+                                                                  `file_url_col` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '签署之后的文件url',
+                                                                  `file_name_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '文件名称',
+                                                                  `sign_start_time_col` datetime NULL DEFAULT NULL COMMENT '签署开始时间',
+                                                                  `sign_end_time_col` datetime NULL DEFAULT NULL COMMENT '签署结束时间',
+                                                                  PRIMARY KEY (`id`) USING BTREE,
+                                                                  INDEX `idx_flow_id092303`(`flow_id_col` ASC) USING BTREE,
+                                                                  INDEX `idx_process_instance_id092303`(`process_instance_id_col` ASC) USING BTREE,
+                                                                  INDEX `idx_node_id092303`(`node_id_col` ASC) USING BTREE,
+                                                                  INDEX `idx_tenant_id092303`(`tenant_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '合同记录' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_process_instance_sign_contract_record
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for flyflow_process_instance_sign_contract_user_record
+-- ----------------------------
+DROP TABLE IF EXISTS `flyflow_process_instance_sign_contract_user_record`;
+CREATE TABLE `flyflow_process_instance_sign_contract_user_record`  (
+                                                                       `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                                                       `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
+                                                                       `create_time` datetime(3) NOT NULL COMMENT '创建时间',
+                                                                       `update_time` datetime(3) NOT NULL COMMENT '更新时间',
+                                                                       `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
+                                                                       `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
+                                                                       `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                                                       `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
+                                                                       `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 用户id',
+                                                                       `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 任务id',
+                                                                       `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
+                                                                       `sign_result_col` int NOT NULL COMMENT '签署结果  1未签署2已签署3拒签4签署中',
+                                                                       `seal_type_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0' COMMENT '签章类型',
+                                                                       `sign_url_col` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '签署之后的文件url',
+                                                                       `config_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '签署配置',
+                                                                       PRIMARY KEY (`id`) USING BTREE,
+                                                                       INDEX `idx_flow_id092302`(`flow_id_col` ASC) USING BTREE,
+                                                                       INDEX `idx_process_instance_id092302`(`process_instance_id_col` ASC) USING BTREE,
+                                                                       INDEX `idx_user_id092302`(`user_id_col` ASC) USING BTREE,
+                                                                       INDEX `idx_node_id092302`(`node_id_col` ASC) USING BTREE,
+                                                                       INDEX `idx_task_id092302`(`task_id_col` ASC) USING BTREE,
+                                                                       INDEX `idx_tenant_id092302`(`tenant_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户签署合同记录' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of flyflow_process_instance_sign_contract_user_record
 -- ----------------------------
 
 -- ----------------------------
@@ -1077,8 +1286,15 @@ INSERT INTO `flyflow_role_menu` VALUES ('295685002117279746', 'ROOT', '5cb13fb37
 INSERT INTO `flyflow_role_menu` VALUES ('295685002117279747', 'ROOT', '97b95bdeee3f43c198da4ceebeb47b68', 0, '2025-06-26 11:27:38.067', '2025-06-26 11:27:38.067', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('295685002121474048', 'ROOT', 'ba5347be586e40659e75bcdfa7324fff', 0, '2025-06-26 11:27:38.067', '2025-06-26 11:27:38.067', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('295685002121474049', 'ROOT', '8ca0a09274be41c48c7ff943a04ca2ac', 0, '2025-06-26 11:27:38.067', '2025-06-26 11:27:38.067', '1');
-INSERT INTO `flyflow_role_menu` VALUES ('30a4cd93cf5a6bda59585c4fbdd22129', 'ROOT', '454a654df07f43279b6acfaaaad99b50', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
+INSERT INTO `flyflow_role_menu` VALUES ('303829445018013698', 'ROOT', '04248bfb6371439497bd96c3587e9602', 0, '2025-07-18 22:50:44.570', '2025-07-18 22:50:44.570', '1');
+INSERT INTO `flyflow_role_menu` VALUES ('303829445022208000', 'ROOT', '8a1ad3eaae3540dd92cd5bdd10cfb208', 0, '2025-07-18 22:50:44.571', '2025-07-18 22:50:44.571', '1');
+INSERT INTO `flyflow_role_menu` VALUES ('303829445022208001', 'ROOT', '46b2370fc4b749d18394e54d91c8b004', 0, '2025-07-18 22:50:44.571', '2025-07-18 22:50:44.571', '1');
+INSERT INTO `flyflow_role_menu` VALUES ('303829445022208002', 'ROOT', 'aadcfc5926394daba33fcd4335173eb7', 0, '2025-07-18 22:50:44.571', '2025-07-18 22:50:44.571', '1');
+INSERT INTO `flyflow_role_menu` VALUES ('30a4cd93cf5a6bda59585c4fbdd22129', 'ROOT', '454a654df07f43279b6acfaaaad99b50', 1, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('315cdc03229832665494173a05643e1d', 'ROOT', '502b4bc8119946ab9c04eb69044e987a', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
+INSERT INTO `flyflow_role_menu` VALUES ('328464009882865664', 'ROOT', 'cc0d28de9a30463ab61d40a3aa614678', 0, '2025-09-24 22:19:42.522', '2025-09-24 22:19:42.522', '1');
+INSERT INTO `flyflow_role_menu` VALUES ('328464009887059968', 'ROOT', '4720fe23115c4ce29b56a6438490669c', 0, '2025-09-24 22:19:42.523', '2025-09-24 22:19:42.523', '1');
+INSERT INTO `flyflow_role_menu` VALUES ('328464009891254272', 'ROOT', '1533752c18f04bbfaa5e123a45d5d485', 0, '2025-09-24 22:19:42.524', '2025-09-24 22:19:42.524', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('32c44d4954c73ac00342a6b3ad61e5fd', 'ROOT', 'fbdb786c428c4d4ea4af3a9cd4530bae', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('3390dc162a83c053ca788077e4cd62c0', 'ROOT', '6e27f8094b1b423f821abca94aee8641', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('344f029f3f4668059a524ec88919c315', 'ROOT', '6f0b742898ed4c3dae57ed2af5ebe862', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
@@ -1199,6 +1415,7 @@ CREATE TABLE `flyflow_user`  (
                                  `password_key_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '登录密码校验key',
                                  `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
                                  `password_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '登录密码',
+                                 `email_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '电子邮箱',
                                  `phone_col` varchar(18) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '手机号',
                                  `status_col` int NOT NULL DEFAULT 0 COMMENT '1启用0禁用',
                                  `parent_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '直属领导id',
@@ -1212,44 +1429,44 @@ CREATE TABLE `flyflow_user`  (
 -- ----------------------------
 -- Records of flyflow_user
 -- ----------------------------
-INSERT INTO `flyflow_user` VALUES ('225179799905607680', '段博雅', 'duanboya', 'dby', NULL, 0, '2024-12-13 22:05:07.940', '126e0d365dcb45e89d8035d27779e7ce', '2024-12-13 22:05:07.940', '8dc6182d36d1085f00e69236f68cd2d5', '18959010160', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179800341815296', '陆淮宁', 'luhuaining', 'lhn', NULL, 0, '2024-12-13 22:05:08.039', 'c44fcc51e24d4633aed5020d616c64c1', '2024-12-13 22:05:08.039', '5e3408144a07a4aa5cd05c4811083e93', '18927141271', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179800597667840', '骆成言', 'luochengyan', 'lcy', NULL, 0, '2024-12-13 22:05:08.100', '812294eea8c84799982d6c62bac1de2c', '2024-12-13 22:05:08.100', '41f784a1aafa6b2cee89b878b661cf72', '18956632480', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179800845131776', '晏不寐', 'yanbumei', 'ybm', NULL, 0, '2024-12-13 22:05:08.159', '9623ab08f3364b3ca1b7392cb639cd33', '2024-12-13 22:05:08.159', '41aab0e2b49b332a47d3bd2509ad5bd8', '18944948844', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179801092595712', '唐贞翌', 'tangzhenyi', 'tzy', NULL, 0, '2024-12-13 22:05:08.218', '3495e8d966a34b7ca1af68db1e1eeb10', '2024-12-13 22:05:08.218', 'e351571af51d82c21d6ca3c48c89ae8a', '18925883861', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179801344253952', '程恨风', 'chenghenfeng', 'chf', NULL, 0, '2024-12-13 22:05:08.278', '9e6dde10bcae4789821f56604c09ddd1', '2024-12-13 22:05:08.278', 'a56152382b870fe4b2aca07b23ef3923', '18994612969', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179801604300800', '苏瑾珏', 'sujinjue', 'sjj', NULL, 0, '2024-12-13 22:05:08.340', '6dba91da07a94e7c8634d3aa8edeafee', '2024-12-13 22:05:08.340', '0dac3f9ae3ec8b214d5e931267dfed50', '18953151296', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179801864347648', '顾潇然', 'guxiaoran', 'gxr', NULL, 0, '2024-12-13 22:05:08.402', '5a8069c2003146589691425e55b55082', '2024-12-13 22:05:08.402', 'a23ac822b640bdec848bffade21683cb', '18912825929', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179802136977408', '柳云', 'liuyun', 'ly', NULL, 0, '2024-12-13 22:05:08.467', '77be887d9cfb472abb9d8c6169a1c8cc', '2024-12-13 22:05:08.467', '32c4c763148ee8260192aa013d5b2822', '18974514487', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179802422190080', '宇文荒雪', 'yuwenhuangxue', 'ywhx', NULL, 0, '2024-12-13 22:05:08.535', '42a6d63876184ed6ba36b5d4ca4045e6', '2024-12-13 22:05:08.535', 'c7ca691af59ce491196413fe9a9479f0', '18912914889', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179802673848320', '神傲冥', 'shenaoming', 'sam', NULL, 0, '2024-12-13 22:05:08.597', 'c090287a75744edcad60192a95d78ac3', '2024-12-13 22:05:08.597', '7f82fc20d78e0eff6ceb0d7a8d7bb628', '18973658999', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179802921312256', '习羽皇', 'xiyuhuang', 'xyh', NULL, 0, '2024-12-13 22:05:08.654', 'c3d6488a37b84875a6488e5ac069a9ee', '2024-12-13 22:05:08.654', 'b6ceeb5ec7370bbef594fd84a5269f1c', '18957524902', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179803164581888', '温子然', 'wenziran', 'wzr', NULL, 0, '2024-12-13 22:05:08.712', '6f99f199d70f4c89955d923c3d1e6b53', '2024-12-13 22:05:08.712', '0502832e40e4a0eb4c3cc3691ee66b6c', '18951710470', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179803428823040', '温止陌', 'wenzhimo', 'wzm', NULL, 0, '2024-12-13 22:05:08.775', 'af21e970dce54f8e92f38d234faf4dbb', '2024-12-13 22:05:08.775', '74629a1b99412e9974142c18bf7c8af3', '18979476728', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179803680481280', '君澜殇', 'junlanshang', 'jls', NULL, 0, '2024-12-13 22:05:08.835', '2b553d08ecfa412a8e856830dd834a19', '2024-12-13 22:05:08.835', '38f5e59314b1015b2f80cd42acee90da', '18967207881', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179803919556608', '公冶胤画', 'gongyeyinhua', 'gyyh', NULL, 0, '2024-12-13 22:05:08.892', '8e1835cb102d4b4486c4d336a67771ac', '2024-12-13 22:05:08.892', '28718f33d5f3b14888025808cff134f8', '18984538949', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179804154437632', '冷孤烟', 'lengguyan', 'lgy', NULL, 0, '2024-12-13 22:05:08.948', '3c3425ae1e4b4d02a2f73a5506ae9572', '2024-12-13 22:05:08.948', '3d1c7ae745f6cc4f5611f63773713fbd', '18993723057', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179804393512960', '南宫夜', 'nangongye', 'ngy', NULL, 0, '2024-12-13 22:05:09.005', '53d780c17b6d4309b64eb33aa53145bb', '2024-12-13 22:05:09.005', 'b64c0d8daf620df1ce7e5a2f440b328f', '18912511883', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225179804636782592', '百里宸渊', 'bailichenyuan', 'blcy', NULL, 0, '2024-12-13 22:05:09.063', '3f764ee7a6e0462c8a5a1d830e435983', '2024-12-13 22:05:09.063', '7d195f524c5b462a66bb5fd7d4951979', '18924016361', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180619703222272', '段博雅', 'duanboya', 'dby', NULL, 0, '2024-12-13 22:08:23.395', '420bc2340bd3419dbd9ea790bff636cc', '2024-12-13 22:08:23.395', '91fb3df71a9fc9820c9f5761a7f0734e', '18925200618', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180620181372928', '陆淮宁', 'luhuaining', 'lhn', NULL, 0, '2024-12-13 22:08:23.504', '37ebc6c866c84ad7b9428951956d984b', '2024-12-13 22:08:23.504', '3f6889aba0fd8f433aae27037e32ed1e', '18980373140', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180620428836864', '骆成言', 'luochengyan', 'lcy', NULL, 0, '2024-12-13 22:08:23.563', 'f21e4e11cc54462baf1b0f175e13bc65', '2024-12-13 22:08:23.563', 'ccfb95049f9a310a37421fe64c15700c', '18982647071', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180620680495104', '晏不寐', 'yanbumei', 'ybm', NULL, 0, '2024-12-13 22:08:23.623', '7d41531ffb10449d9c1cab78fb85db1a', '2024-12-13 22:08:23.623', '718dd5e7135b81c8998c01f575520bf8', '18951837171', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180620940541952', '唐贞翌', 'tangzhenyi', 'tzy', NULL, 0, '2024-12-13 22:08:23.685', 'a2a6406dcc7b4f8bb2682dd4e41cdb24', '2024-12-13 22:08:23.685', '77f0a268047b7408b04458665b12ec0b', '18955022168', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180621200588800', '程恨风', 'chenghenfeng', 'chf', NULL, 0, '2024-12-13 22:08:23.747', '0646d84691ed42a9980fd615f52d69ca', '2024-12-13 22:08:23.747', '1504adf98d83345ce517a1e8b7b8ef90', '18946013453', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180621456441344', '苏瑾珏', 'sujinjue', 'sjj', NULL, 0, '2024-12-13 22:08:23.808', '995adf8ce9964274b8deedb5819bc598', '2024-12-13 22:08:23.808', 'bfde5129a53c0995778fb3bab529786e', '18932083282', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180621703905280', '顾潇然', 'guxiaoran', 'gxr', NULL, 0, '2024-12-13 22:08:23.867', '74cb31bb1f02493ab7c09e0379c8c25f', '2024-12-13 22:08:23.867', 'ad2e41334d43e3d7581db8099acbf3ce', '18939792929', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180621955563520', '柳云', 'liuyun', 'ly', NULL, 0, '2024-12-13 22:08:23.927', '50d6f319d8b0495e8be259940bfbf0f5', '2024-12-13 22:08:23.927', '68807207d5d5e7ee342705a7525e4c29', '18925359748', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180622228193280', '宇文荒雪', 'yuwenhuangxue', 'ywhx', NULL, 0, '2024-12-13 22:08:23.992', 'd5c87293db934b17bf7357e31a3bd8b6', '2024-12-13 22:08:23.992', 'b1adc43f3c956cc93e09047af951cb88', '18980104276', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180622500823040', '神傲冥', 'shenaoming', 'sam', NULL, 0, '2024-12-13 22:08:24.057', '572dcec11fe94431add9c6918fcf82f5', '2024-12-13 22:08:24.057', 'd84f3df02458dee52fda5192825af714', '18915418174', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180622735704064', '习羽皇', 'xiyuhuang', 'xyh', NULL, 0, '2024-12-13 22:08:24.113', '20fa6856ed55417ca8297541299339b8', '2024-12-13 22:08:24.113', 'dc9930bf6f3d8f9bf3c72c7c709b2f24', '18969218391', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180622970585088', '温子然', 'wenziran', 'wzr', NULL, 0, '2024-12-13 22:08:24.169', '4f689f100178415499fef4875b91764a', '2024-12-13 22:08:24.169', '8a4832afa2678e46def28ed23b58ca4e', '18954142024', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180623243214848', '温止陌', 'wenzhimo', 'wzm', NULL, 0, '2024-12-13 22:08:24.234', 'f6c4b3f19b9649b981c4ec58efddb419', '2024-12-13 22:08:24.234', '456d70013a870f6dfed6fd1e312004bd', '18934885365', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180623486484480', '君澜殇', 'junlanshang', 'jls', NULL, 0, '2024-12-13 22:08:24.292', '27f830818d7141c48f140d0ca0ddf252', '2024-12-13 22:08:24.292', '1e66f0636f923c1cd20b71491c8d8f34', '18950764586', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180623717171200', '公冶胤画', 'gongyeyinhua', 'gyyh', NULL, 0, '2024-12-13 22:08:24.347', '61adcea5ff1140c1886dbf3f9b95e1e2', '2024-12-13 22:08:24.347', 'dd4711a18bb318acf9213a060db926ab', '18912822326', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180623952052224', '冷孤烟', 'lengguyan', 'lgy', NULL, 0, '2024-12-13 22:08:24.403', '9ba107b286944eb298608e5c01735c18', '2024-12-13 22:08:24.403', 'b530b924c77eaabed9b91dc3fa061d3c', '18974705792', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180624220487680', '南宫夜', 'nangongye', 'ngy', NULL, 0, '2024-12-13 22:08:24.467', '7b5c2ed06ad24831a3343b73c33e2b99', '2024-12-13 22:08:24.467', '5b9f0e47df69a68559cd5f42e7d13593', '18970767241', 1, NULL, '1', 0, 0, 0);
-INSERT INTO `flyflow_user` VALUES ('225180624463757312', '百里宸渊', 'bailichenyuan', 'blcy', NULL, 0, '2024-12-13 22:08:24.525', '82b0b1c1c5d74eee89400b4f1014a4f5', '2024-12-13 22:08:24.525', '7e1fcc15466ef234566c2edaa13d9dfc', '18993033579', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179799905607680', '段博雅', 'duanboya', 'dby', NULL, 0, '2024-12-13 22:05:07.940', '126e0d365dcb45e89d8035d27779e7ce', '2024-12-13 22:05:07.940', '8dc6182d36d1085f00e69236f68cd2d5', NULL, '18959010160', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179800341815296', '陆淮宁', 'luhuaining', 'lhn', NULL, 0, '2024-12-13 22:05:08.039', 'c44fcc51e24d4633aed5020d616c64c1', '2024-12-13 22:05:08.039', '5e3408144a07a4aa5cd05c4811083e93', NULL, '18927141271', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179800597667840', '骆成言', 'luochengyan', 'lcy', NULL, 0, '2024-12-13 22:05:08.100', '812294eea8c84799982d6c62bac1de2c', '2024-12-13 22:05:08.100', '41f784a1aafa6b2cee89b878b661cf72', NULL, '18956632480', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179800845131776', '晏不寐', 'yanbumei', 'ybm', NULL, 0, '2024-12-13 22:05:08.159', '9623ab08f3364b3ca1b7392cb639cd33', '2024-12-13 22:05:08.159', '41aab0e2b49b332a47d3bd2509ad5bd8', NULL, '18944948844', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179801092595712', '唐贞翌', 'tangzhenyi', 'tzy', NULL, 0, '2024-12-13 22:05:08.218', '3495e8d966a34b7ca1af68db1e1eeb10', '2024-12-13 22:05:08.218', 'e351571af51d82c21d6ca3c48c89ae8a', NULL, '18925883861', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179801344253952', '程恨风', 'chenghenfeng', 'chf', NULL, 0, '2024-12-13 22:05:08.278', '9e6dde10bcae4789821f56604c09ddd1', '2024-12-13 22:05:08.278', 'a56152382b870fe4b2aca07b23ef3923', NULL, '18994612969', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179801604300800', '苏瑾珏', 'sujinjue', 'sjj', NULL, 0, '2024-12-13 22:05:08.340', '6dba91da07a94e7c8634d3aa8edeafee', '2024-12-13 22:05:08.340', '0dac3f9ae3ec8b214d5e931267dfed50', NULL, '18953151296', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179801864347648', '顾潇然', 'guxiaoran', 'gxr', NULL, 0, '2024-12-13 22:05:08.402', '5a8069c2003146589691425e55b55082', '2024-12-13 22:05:08.402', 'a23ac822b640bdec848bffade21683cb', NULL, '18912825929', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179802136977408', '柳云', 'liuyun', 'ly', NULL, 0, '2024-12-13 22:05:08.467', '77be887d9cfb472abb9d8c6169a1c8cc', '2024-12-13 22:05:08.467', '32c4c763148ee8260192aa013d5b2822', NULL, '18974514487', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179802422190080', '宇文荒雪', 'yuwenhuangxue', 'ywhx', NULL, 0, '2024-12-13 22:05:08.535', '42a6d63876184ed6ba36b5d4ca4045e6', '2024-12-13 22:05:08.535', 'c7ca691af59ce491196413fe9a9479f0', NULL, '18912914889', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179802673848320', '神傲冥', 'shenaoming', 'sam', NULL, 0, '2024-12-13 22:05:08.597', 'c090287a75744edcad60192a95d78ac3', '2024-12-13 22:05:08.597', '7f82fc20d78e0eff6ceb0d7a8d7bb628', NULL, '18973658999', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179802921312256', '习羽皇', 'xiyuhuang', 'xyh', NULL, 0, '2024-12-13 22:05:08.654', 'c3d6488a37b84875a6488e5ac069a9ee', '2024-12-13 22:05:08.654', 'b6ceeb5ec7370bbef594fd84a5269f1c', NULL, '18957524902', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179803164581888', '温子然', 'wenziran', 'wzr', NULL, 0, '2024-12-13 22:05:08.712', '6f99f199d70f4c89955d923c3d1e6b53', '2024-12-13 22:05:08.712', '0502832e40e4a0eb4c3cc3691ee66b6c', NULL, '18951710470', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179803428823040', '温止陌', 'wenzhimo', 'wzm', NULL, 0, '2024-12-13 22:05:08.775', 'af21e970dce54f8e92f38d234faf4dbb', '2024-12-13 22:05:08.775', '74629a1b99412e9974142c18bf7c8af3', NULL, '18979476728', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179803680481280', '君澜殇', 'junlanshang', 'jls', NULL, 0, '2024-12-13 22:05:08.835', '2b553d08ecfa412a8e856830dd834a19', '2024-12-13 22:05:08.835', '38f5e59314b1015b2f80cd42acee90da', NULL, '18967207881', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179803919556608', '公冶胤画', 'gongyeyinhua', 'gyyh', NULL, 0, '2024-12-13 22:05:08.892', '8e1835cb102d4b4486c4d336a67771ac', '2024-12-13 22:05:08.892', '28718f33d5f3b14888025808cff134f8', NULL, '18984538949', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179804154437632', '冷孤烟', 'lengguyan', 'lgy', NULL, 0, '2024-12-13 22:05:08.948', '3c3425ae1e4b4d02a2f73a5506ae9572', '2024-12-13 22:05:08.948', '3d1c7ae745f6cc4f5611f63773713fbd', NULL, '18993723057', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179804393512960', '南宫夜', 'nangongye', 'ngy', NULL, 0, '2024-12-13 22:05:09.005', '53d780c17b6d4309b64eb33aa53145bb', '2024-12-13 22:05:09.005', 'b64c0d8daf620df1ce7e5a2f440b328f', NULL, '18912511883', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225179804636782592', '百里宸渊', 'bailichenyuan', 'blcy', NULL, 0, '2024-12-13 22:05:09.063', '3f764ee7a6e0462c8a5a1d830e435983', '2024-12-13 22:05:09.063', '7d195f524c5b462a66bb5fd7d4951979', NULL, '18924016361', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180619703222272', '段博雅', 'duanboya', 'dby', NULL, 0, '2024-12-13 22:08:23.395', '420bc2340bd3419dbd9ea790bff636cc', '2024-12-13 22:08:23.395', '91fb3df71a9fc9820c9f5761a7f0734e', NULL, '18925200618', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180620181372928', '陆淮宁', 'luhuaining', 'lhn', NULL, 0, '2024-12-13 22:08:23.504', '37ebc6c866c84ad7b9428951956d984b', '2024-12-13 22:08:23.504', '3f6889aba0fd8f433aae27037e32ed1e', NULL, '18980373140', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180620428836864', '骆成言', 'luochengyan', 'lcy', NULL, 0, '2024-12-13 22:08:23.563', 'f21e4e11cc54462baf1b0f175e13bc65', '2024-12-13 22:08:23.563', 'ccfb95049f9a310a37421fe64c15700c', NULL, '18982647071', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180620680495104', '晏不寐', 'yanbumei', 'ybm', NULL, 0, '2024-12-13 22:08:23.623', '7d41531ffb10449d9c1cab78fb85db1a', '2024-12-13 22:08:23.623', '718dd5e7135b81c8998c01f575520bf8', NULL, '18951837171', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180620940541952', '唐贞翌', 'tangzhenyi', 'tzy', NULL, 0, '2024-12-13 22:08:23.685', 'a2a6406dcc7b4f8bb2682dd4e41cdb24', '2024-12-13 22:08:23.685', '77f0a268047b7408b04458665b12ec0b', NULL, '18955022168', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180621200588800', '程恨风', 'chenghenfeng', 'chf', NULL, 0, '2024-12-13 22:08:23.747', '0646d84691ed42a9980fd615f52d69ca', '2024-12-13 22:08:23.747', '1504adf98d83345ce517a1e8b7b8ef90', NULL, '18946013453', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180621456441344', '苏瑾珏', 'sujinjue', 'sjj', NULL, 0, '2024-12-13 22:08:23.808', '995adf8ce9964274b8deedb5819bc598', '2024-12-13 22:08:23.808', 'bfde5129a53c0995778fb3bab529786e', NULL, '18932083282', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180621703905280', '顾潇然', 'guxiaoran', 'gxr', NULL, 0, '2024-12-13 22:08:23.867', '74cb31bb1f02493ab7c09e0379c8c25f', '2024-12-13 22:08:23.867', 'ad2e41334d43e3d7581db8099acbf3ce', NULL, '18939792929', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180621955563520', '柳云', 'liuyun', 'ly', NULL, 0, '2024-12-13 22:08:23.927', '50d6f319d8b0495e8be259940bfbf0f5', '2024-12-13 22:08:23.927', '68807207d5d5e7ee342705a7525e4c29', NULL, '18925359748', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180622228193280', '宇文荒雪', 'yuwenhuangxue', 'ywhx', NULL, 0, '2024-12-13 22:08:23.992', 'd5c87293db934b17bf7357e31a3bd8b6', '2024-12-13 22:08:23.992', 'b1adc43f3c956cc93e09047af951cb88', NULL, '18980104276', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180622500823040', '神傲冥', 'shenaoming', 'sam', NULL, 0, '2024-12-13 22:08:24.057', '572dcec11fe94431add9c6918fcf82f5', '2024-12-13 22:08:24.057', 'd84f3df02458dee52fda5192825af714', NULL, '18915418174', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180622735704064', '习羽皇', 'xiyuhuang', 'xyh', NULL, 0, '2024-12-13 22:08:24.113', '20fa6856ed55417ca8297541299339b8', '2024-12-13 22:08:24.113', 'dc9930bf6f3d8f9bf3c72c7c709b2f24', NULL, '18969218391', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180622970585088', '温子然', 'wenziran', 'wzr', NULL, 0, '2024-12-13 22:08:24.169', '4f689f100178415499fef4875b91764a', '2024-12-13 22:08:24.169', '8a4832afa2678e46def28ed23b58ca4e', NULL, '18954142024', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180623243214848', '温止陌', 'wenzhimo', 'wzm', NULL, 0, '2024-12-13 22:08:24.234', 'f6c4b3f19b9649b981c4ec58efddb419', '2024-12-13 22:08:24.234', '456d70013a870f6dfed6fd1e312004bd', NULL, '18934885365', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180623486484480', '君澜殇', 'junlanshang', 'jls', NULL, 0, '2024-12-13 22:08:24.292', '27f830818d7141c48f140d0ca0ddf252', '2024-12-13 22:08:24.292', '1e66f0636f923c1cd20b71491c8d8f34', NULL, '18950764586', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180623717171200', '公冶胤画', 'gongyeyinhua', 'gyyh', NULL, 0, '2024-12-13 22:08:24.347', '61adcea5ff1140c1886dbf3f9b95e1e2', '2024-12-13 22:08:24.347', 'dd4711a18bb318acf9213a060db926ab', NULL, '18912822326', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180623952052224', '冷孤烟', 'lengguyan', 'lgy', NULL, 0, '2024-12-13 22:08:24.403', '9ba107b286944eb298608e5c01735c18', '2024-12-13 22:08:24.403', 'b530b924c77eaabed9b91dc3fa061d3c', NULL, '18974705792', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180624220487680', '南宫夜', 'nangongye', 'ngy', NULL, 0, '2024-12-13 22:08:24.467', '7b5c2ed06ad24831a3343b73c33e2b99', '2024-12-13 22:08:24.467', '5b9f0e47df69a68559cd5f42e7d13593', NULL, '18970767241', 1, NULL, '1', 0, 0, 0);
+INSERT INTO `flyflow_user` VALUES ('225180624463757312', '百里宸渊', 'bailichenyuan', 'blcy', NULL, 0, '2024-12-13 22:08:24.525', '82b0b1c1c5d74eee89400b4f1014a4f5', '2024-12-13 22:08:24.525', '7e1fcc15466ef234566c2edaa13d9dfc', NULL, '18993033579', 1, NULL, '1', 0, 0, 0);
 
 -- ----------------------------
 -- Table structure for flyflow_user_field
@@ -1436,216 +1653,3 @@ INSERT INTO `flyflow_work_date` VALUES ('259905708767993856', 0, '2025-03-19 17:
 INSERT INTO `flyflow_work_date` VALUES ('259905708788965376', 0, '2025-03-19 17:53:29.789', '2025-03-19 17:53:29.789', '2025-10-11', 1, '1');
 
 SET FOREIGN_KEY_CHECKS = 1;
-ALTER TABLE  `flyflow_process_instance_node_record`
-    ADD COLUMN `main_node_id_col` varchar(150) NULL COMMENT '主节点id' AFTER `node_id_col`;
-
-ALTER TABLE `flyflow_process_instance_assign_user_record`
-    ADD COLUMN `due_date_col` datetime NULL COMMENT '任务过期时间' AFTER `parent_execution_id_col`;
-
-ALTER TABLE  `flyflow_process_form`
-DROP COLUMN `props_col`,
-ADD COLUMN `content_col` json NOT NULL COMMENT '表单属性' AFTER `flow_id_col`,
-ADD COLUMN `required_col` tinyint(1) NULL COMMENT '是否必填' AFTER `content_col`,
-ADD COLUMN `sort_index` int NULL COMMENT '排序' AFTER `required_col`;
-
-ALTER TABLE  `flyflow_process_instance_record`
-    MODIFY COLUMN `name_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名字' AFTER `id`;
-update flyflow_menu_template set del_flag=1 where unique_id_col='454a654df07f43279b6acfaaaad99b50';
-update flyflow_role_menu set del_flag=1 where menu_id_col='454a654df07f43279b6acfaaaad99b50';
-
-ALTER TABLE  `flyflow_process_instance_oper_record`
-    RENAME INDEX `idx_user_id13` TO `idx_user_id15`,
-    RENAME INDEX `idx_flow_id13` TO `idx_flow_id15`,
-    RENAME INDEX `idx_process_instance_id13` TO `idx_process_instance_id15`,
-    RENAME INDEX `idx_node_id13` TO `idx_node_id15`,
-    RENAME INDEX `idx_tenant_id13` TO `idx_tenant_id15`;
-
-CREATE TABLE `flyflow_process_instance_assign_user_exception_record` (
-                                                                         `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                                                         `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                                         `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                                                         `update_time` datetime(3) NOT NULL COMMENT '更新时间',
-                                                                         `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
-                                                                         `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
-                                                                         `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点id',
-                                                                         `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 用户id',
-                                                                         `parent_execution_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '执行id',
-                                                                         `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT ' 任务id',
-                                                                         `flow_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流转唯一标识',
-                                                                         `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
-                                                                         `process_tenant_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程所属租户id',
-                                                                         `type_col` int NOT NULL COMMENT '类型',
-                                                                         `content_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '描述内容',
-                                                                         `target_user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT ' 目标关联用户id',
-                                                                         `biz_type_col` int NOT NULL COMMENT '业务类型',
-                                                                         PRIMARY KEY (`id`) USING BTREE,
-                                                                         KEY `idx_flow_id21` (`flow_id_col`) USING BTREE,
-                                                                         KEY `idx_process_instance_id21` (`process_instance_id_col`) USING BTREE,
-                                                                         KEY `idx_user_id21` (`user_id_col`) USING BTREE,
-                                                                         KEY `idx_node_id21` (`node_id_col`) USING BTREE,
-                                                                         KEY `idx_task_id21` (`task_id_col`) USING BTREE,
-                                                                         KEY `idx_tenant_id21` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='执行人异常记录';
-
-CREATE TABLE `flyflow_agent_user` (
-                                      `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                      `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                      `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                      `update_time` datetime(3) NOT NULL COMMENT '更新时间',
-                                      `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '被代理人id',
-                                      `target_user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '代理人id',
-                                      `status_col` int NOT NULL DEFAULT '1' COMMENT '1启用0禁用',
-                                      `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
-                                      `start_date_col` datetime NOT NULL COMMENT '生效开始日期',
-                                      `end_date_col` datetime NOT NULL COMMENT '生效结束日期',
-                                      `user_content_col` varchar(500) COLLATE utf8mb4_general_ci NOT NULL,
-                                      `target_user_content_col` varchar(500) COLLATE utf8mb4_general_ci NOT NULL,
-                                      PRIMARY KEY (`id`) USING BTREE,
-                                      KEY `idx_user_id22` (`user_id_col`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='代理用户';
-
-INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('303829367758934016', '303792422790033408', '', 4, '', NULL, 'sys:agent_user:delete', 'aadcfc5926394daba33fcd4335173eb7', 1, 1, '', NULL, '2025-07-18 22:50:26.150', '2025-07-18 22:50:26.150', 0, NULL, 1, '删除');
-INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('303829315829256192', '303792422790033408', '', 4, '', NULL, 'sys:agent_user:edit', '46b2370fc4b749d18394e54d91c8b004', 1, 1, '', NULL, '2025-07-18 22:50:13.769', '2025-07-18 22:50:13.769', 0, NULL, 1, '编辑');
-INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('303829175517204480', '303792422790033408', '', 4, '', NULL, 'sys:agent_user:add', '8a1ad3eaae3540dd92cd5bdd10cfb208', 1, 1, '', NULL, '2025-07-18 22:49:40.322', '2025-07-18 22:49:40.322', 0, NULL, 1, '新增');
-INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('303792422790033408', '1', 'AgentUser', 1, '/system/agent-user', 'system/agent_user/index', NULL, '04248bfb6371439497bd96c3587e9602', 1, 1, 'flyflow:exchange', NULL, '2025-07-18 20:23:37.783', '2025-07-19 09:12:14.450', 0, NULL, 1, '代理用户配置');
-INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('303829445018013698', 'ROOT', '04248bfb6371439497bd96c3587e9602', 0, '2025-07-18 22:50:44.570', '2025-07-18 22:50:44.570', '1');
-INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('303829445022208000', 'ROOT', '8a1ad3eaae3540dd92cd5bdd10cfb208', 0, '2025-07-18 22:50:44.571', '2025-07-18 22:50:44.571', '1');
-INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('303829445022208001', 'ROOT', '46b2370fc4b749d18394e54d91c8b004', 0, '2025-07-18 22:50:44.571', '2025-07-18 22:50:44.571', '1');
-INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('303829445022208002', 'ROOT', 'aadcfc5926394daba33fcd4335173eb7', 0, '2025-07-18 22:50:44.571', '2025-07-18 22:50:44.571', '1');
-
-
-ALTER TABLE  `flyflow_process_instance_record`
-    ADD COLUMN `parent_process_node_id_col` varchar(100) NULL COMMENT '主流程的节点id' AFTER `parent_process_node_execution_id_col`;
-
-
-ALTER TABLE  `flyflow_process_instance_assign_user_exception_record`
-    ADD COLUMN `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点唯一id' AFTER `node_id_col`;
-
-ALTER TABLE  `flyflow_process_instance_node_record`
-    ADD COLUMN `node_unique_id_col` varchar(100) NULL COMMENT '节点唯一id' AFTER `node_id_col`;
-
-ALTER TABLE  `flyflow_process_instance_assign_user_record`
-    ADD COLUMN `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点唯一id' AFTER `node_id_col`;
-
-
-
-ALTER TABLE  `flyflow_user`
-    ADD COLUMN `email_col` varchar(255) NULL COMMENT '电子邮箱' AFTER `password_col`;
-
-
-CREATE TABLE `flyflow_process_instance_sign_contract_node_file_record` (
-                                                                           `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                                                           `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                                           `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                                                           `update_time` datetime(3) NOT NULL COMMENT '更新时间',
-                                                                           `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
-                                                                           `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
-                                                                           `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-                                                                           `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
-                                                                           `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
-                                                                           `file_url_col` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '签署之后的文件url',
-                                                                           `file_name_col` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '文件名称',
-                                                                           PRIMARY KEY (`id`) USING BTREE,
-                                                                           KEY `idx_flow_id092301` (`flow_id_col`) USING BTREE,
-                                                                           KEY `idx_process_instance_id092301` (`process_instance_id_col`) USING BTREE,
-                                                                           KEY `idx_node_id092301` (`node_id_col`) USING BTREE,
-                                                                           KEY `idx_tenant_id092301` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='签署合同节点下的文件记录';
-
-CREATE TABLE `flyflow_process_instance_sign_contract_user_record` (
-                                                                      `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                                                      `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                                      `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                                                      `update_time` datetime(3) NOT NULL COMMENT '更新时间',
-                                                                      `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
-                                                                      `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
-                                                                      `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-                                                                      `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
-                                                                      `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 用户id',
-                                                                      `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT ' 任务id',
-                                                                      `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
-                                                                      `sign_result_col` int NOT NULL COMMENT '签署结果  1未签署2已签署3拒签4签署中',
-                                                                      `seal_type_col` varchar(50) COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0' COMMENT '签章类型',
-                                                                      `sign_url_col` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '签署之后的文件url',
-                                                                      `config_col` varchar(500) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '签署配置',
-                                                                      PRIMARY KEY (`id`) USING BTREE,
-                                                                      KEY `idx_flow_id092302` (`flow_id_col`) USING BTREE,
-                                                                      KEY `idx_process_instance_id092302` (`process_instance_id_col`) USING BTREE,
-                                                                      KEY `idx_user_id092302` (`user_id_col`) USING BTREE,
-                                                                      KEY `idx_node_id092302` (`node_id_col`) USING BTREE,
-                                                                      KEY `idx_task_id092302` (`task_id_col`) USING BTREE,
-                                                                      KEY `idx_tenant_id092302` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='用户签署合同记录';
-
-CREATE TABLE `flyflow_corp_cert` (
-                                     `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                     `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                     `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                     `update_time` datetime(3) NOT NULL COMMENT '更新时间',
-                                     `seal_type_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '印章类型',
-                                     `corp_name_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '企业名称',
-                                     `admin_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '印章管理员id',
-                                     `admin_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '印章管理员id',
-                                     `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
-                                     `top_text_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '印章顶部文字',
-                                     `middle_text_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '印章中间文字',
-                                     `cert_subject_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书主题',
-                                     `cert_password_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书密码',
-                                     `unique_code_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书唯一编码',
-                                     `cert_sn_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书序列化',
-                                     `pfx_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '文件内容',
-                                     `effect_start_time_col` datetime NOT NULL COMMENT '证书生效开始日期',
-                                     `effect_end_time_col` datetime NOT NULL COMMENT '证书生效结束日期',
-                                     `url_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '印章图片地址',
-                                     `type_col` int NOT NULL DEFAULT '1' COMMENT '1生成2上传',
-                                     PRIMARY KEY (`id`,`create_time`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='企业签章';
-
-CREATE TABLE `flyflow_personal_cert` (
-                                         `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                         `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                         `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                         `update_time` datetime(3) NOT NULL COMMENT '更新时间',
-                                         `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户id',
-                                         `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
-                                         `cert_subject_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书主题',
-                                         `cert_password_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书密码',
-                                         `unique_code_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书唯一编码',
-                                         `cert_sn_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '证书序列化',
-                                         `pfx_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '文件内容',
-                                         `effect_start_time_col` datetime NOT NULL COMMENT '证书生效开始日期',
-                                         `effect_end_time_col` datetime NOT NULL COMMENT '证书生效结束日期',
-                                         PRIMARY KEY (`id`,`create_time`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='个人签章证书';
-INSERT INTO  `flyflow_dict_type` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`, `remark_col`, `code_col`, `status_col`, `tenant_id`, `data_type_col`) VALUES ('326980349133971456', 0, '2025-09-20 20:04:10.235', '2025-09-20 20:04:10.235', '印章类型', '系统默认', 'SealType', 1, '1', 'list');
-
-INSERT INTO  `flyflow_dict` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`, `remark_col`, `status_col`, `tenant_id`, `type_code_col`, `value_col`, `sort_col`, `parent_value_col`) VALUES ('326980430541217792', 0, '2025-09-20 20:04:29.643', '2025-09-20 20:04:29.643', '公章', NULL, 1, '1', 'SealType', 'gz', 1, NULL);
-
-
-
-
-INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('328082480486232064', '325772356220448768', 'FinishedContract', 1, '/contract/finished', 'contract/finished/index', NULL, '1533752c18f04bbfaa5e123a45d5d485', 1, 1, 'flyflow:edit-one', NULL, '2025-09-23 21:03:38.825', '2025-09-23 21:03:38.825', 0, NULL, 1, '已签署合同');
-INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('325772613922680832', '325772356220448768', 'ContractSeal', 1, '/contract/seal', 'contract/seal/index', NULL, '4720fe23115c4ce29b56a6438490669c', 1, 1, 'flyflow:seal', NULL, '2025-09-17 12:05:03.721', '2025-09-23 21:08:03.379', 0, NULL, 1, '印章管理');
-INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('325772356220448768', '0', '', 2, '/contract', 'Layout', NULL, 'cc0d28de9a30463ab61d40a3aa614678', 1, 1, 'flyflow:dianziqian', NULL, '2025-09-17 12:04:02.280', '2025-09-17 12:04:02.280', 0, NULL, 1, '合同管理');
-
-
-CREATE TABLE `flyflow_process_instance_sign_contract_record` (
-                                                                 `id` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
-                                                                 `del_flag` tinyint(1) NOT NULL COMMENT '逻辑删除字段',
-                                                                 `create_time` datetime(3) NOT NULL COMMENT '创建时间',
-                                                                 `update_time` datetime(3) NOT NULL COMMENT '更新时间',
-                                                                 `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程id',
-                                                                 `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
-                                                                 `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-                                                                 `node_unique_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
-                                                                 `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
-                                                                 `file_url_col` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '签署之后的文件url',
-                                                                 `file_name_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '文件名称',
-                                                                 `sign_start_time_col` datetime DEFAULT NULL COMMENT '签署开始时间',
-                                                                 `sign_end_time_col` datetime DEFAULT NULL COMMENT '签署结束时间',
-                                                                 PRIMARY KEY (`id`) USING BTREE,
-                                                                 KEY `idx_flow_id092303` (`flow_id_col`) USING BTREE,
-                                                                 KEY `idx_process_instance_id092303` (`process_instance_id_col`) USING BTREE,
-                                                                 KEY `idx_node_id092303` (`node_id_col`) USING BTREE,
-                                                                 KEY `idx_tenant_id092303` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='合同记录';

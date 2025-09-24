@@ -114,3 +114,7 @@ CREATE TABLE `flyflow_process_instance_sign_contract_record` (
                                                                  KEY `idx_node_id092303` (`node_id_col`) USING BTREE,
                                                                  KEY `idx_tenant_id092303` (`tenant_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='合同记录';
+
+INSERT INTO  `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('328464009882865664', 'ROOT', 'cc0d28de9a30463ab61d40a3aa614678', 0, '2025-09-24 22:19:42.522', '2025-09-24 22:19:42.522', '1');
+INSERT INTO  `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('328464009887059968', 'ROOT', '4720fe23115c4ce29b56a6438490669c', 0, '2025-09-24 22:19:42.523', '2025-09-24 22:19:42.523', '1');
+INSERT INTO  `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('328464009891254272', 'ROOT', '1533752c18f04bbfaa5e123a45d5d485', 0, '2025-09-24 22:19:42.524', '2025-09-24 22:19:42.524', '1');
