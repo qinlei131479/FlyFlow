@@ -2,8 +2,6 @@ package cc.flyflow.biz.service.impl;
 
 import cc.flyflow.biz.entity.CorpCert;
 import cc.flyflow.biz.entity.PersonalCert;
-import cc.flyflow.biz.entity.ProcessInstanceSignContractNodeFileRecord;
-import cc.flyflow.biz.entity.ProcessInstanceSignContractUserRecord;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.PdfUtil;
@@ -21,6 +19,10 @@ import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.exception.BusinessException;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.api.contract.ContractNodeFileApi;
+import cc.flyflow.inner.api.api.contract.ContractNodeUserApi;
+import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
+import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
@@ -59,10 +61,11 @@ import static cc.flyflow.common.constants.FlyFlowConstant.SIGN_CONTRACT_PERSONAL
 public class SignContractServiceImpl implements ISignContractService {
 
     @Resource
-    private IProcessInstanceSignContractNodeFileRecordService processInstanceSignContractNodeFileRecordService;
+    private ContractNodeFileApi contractNodeFileApi;
 
     @Resource
-    private IProcessInstanceSignContractUserRecordService processInstanceSignContractUserRecordService;
+    private ContractNodeUserApi contractNodeUserApi;
+
 
     @Resource
     private ICorpCertService corpCertService;
@@ -99,13 +102,8 @@ public class SignContractServiceImpl implements ISignContractService {
         Boolean currentTask = taskResultDto.getCurrentTask();
         if(!currentTask){
             //签署完成了
-            ProcessInstanceSignContractUserRecord processInstanceSignContractUserRecord = processInstanceSignContractUserRecordService.queryChain()
-                    .eq(ProcessInstanceSignContractUserRecord::getUserId, UserUtil.getCurrentUserId())
-                    .eq(ProcessInstanceSignContractUserRecord::getTaskId, taskId)
-                    .eq(ProcessInstanceSignContractUserRecord::getNodeUniqueId, taskResultDto.getNodeUniqueId())
-                    .eq(ProcessInstanceSignContractUserRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                    .eq(ProcessInstanceSignContractUserRecord::getSignResult, SignResultEnum.SUCCESS.getValue())
-                    .one();
+
+            ProcessInstanceSignContractUserRecordDto processInstanceSignContractUserRecord = contractNodeUserApi.queryOne(UserUtil.getCurrentUserId(), taskId, taskResultDto.getProcessInstanceId(), SignResultEnum.SUCCESS.getValue());
             if (processInstanceSignContractUserRecord == null) {
                 return R.fail("未查询到签署信息");
             }
@@ -123,22 +121,14 @@ public class SignContractServiceImpl implements ISignContractService {
         }
         String nodeUniqueId = taskResultDto.getNodeUniqueId();
         //查询待签署的合同
-        ProcessInstanceSignContractNodeFileRecord processInstanceSignContractNodeFileRecord = processInstanceSignContractNodeFileRecordService.queryChain()
-                .eq(ProcessInstanceSignContractNodeFileRecord::getNodeUniqueId, nodeUniqueId)
-                .orderBy(ProcessInstanceSignContractNodeFileRecord::getCreateTime, false)
-                .one();
-        String pdfUrl = processInstanceSignContractNodeFileRecord.getFileUrl();
+        String pdfUrl = contractNodeFileApi.queryLatestByNodeUniqueId(nodeUniqueId, null).getFileUrl();
         //pdf转图片
         List<String> list = PdfUtil.convertToPng(pdfUrl);
 
 
-        ProcessInstanceSignContractUserRecord processInstanceSignContractUserRecord = processInstanceSignContractUserRecordService.queryChain()
-                .eq(ProcessInstanceSignContractUserRecord::getUserId, UserUtil.getCurrentUserId())
-                .eq(ProcessInstanceSignContractUserRecord::getTaskId, taskId)
-                .eq(ProcessInstanceSignContractUserRecord::getNodeUniqueId, taskResultDto.getNodeUniqueId())
-                .eq(ProcessInstanceSignContractUserRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                .eq(ProcessInstanceSignContractUserRecord::getSignResult, SignResultEnum.PROCESSING.getValue())
-                .one();
+ ;
+
+        ProcessInstanceSignContractUserRecordDto processInstanceSignContractUserRecord = contractNodeUserApi.queryOne(UserUtil.getCurrentUserId(), taskId, taskResultDto.getProcessInstanceId(), SignResultEnum.PROCESSING.getValue());
 
         QuerySignContractInfo querySignContractInfo = new QuerySignContractInfo();
         querySignContractInfo.setPdfUrl(pdfUrl);
@@ -173,12 +163,7 @@ public class SignContractServiceImpl implements ISignContractService {
         }
 
         //查询待签署的合同
-        ProcessInstanceSignContractNodeFileRecord processInstanceSignContractNodeFileRecord = processInstanceSignContractNodeFileRecordService.queryChain()
-                .eq(ProcessInstanceSignContractNodeFileRecord::getNodeUniqueId, taskResultDto.getNodeUniqueId())
-                .orderBy(ProcessInstanceSignContractNodeFileRecord::getCreateTime, false)
-                .one();
-
-        if(!StrUtil.equals(pdfUrl,processInstanceSignContractNodeFileRecord.getFileUrl())){
+        if(!StrUtil.equals(pdfUrl, contractNodeFileApi.queryLatestByNodeUniqueId(taskResultDto.getNodeUniqueId(), null).getFileUrl())){
             //文件不一致 说明有人签过了
             return R.fail("当前合同别人已签署 请刷新页面重新签署");
         }
@@ -198,13 +183,10 @@ public class SignContractServiceImpl implements ISignContractService {
 
 
         //找出来人员相关签署信息
-        ProcessInstanceSignContractUserRecord processInstanceSignContractUserRecord = processInstanceSignContractUserRecordService.queryChain()
-                .eq(ProcessInstanceSignContractUserRecord::getUserId, UserUtil.getCurrentUserId())
-                .eq(ProcessInstanceSignContractUserRecord::getTaskId, taskId)
-                .eq(ProcessInstanceSignContractUserRecord::getNodeUniqueId, taskResultDto.getNodeUniqueId())
-                .eq(ProcessInstanceSignContractUserRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                .eq(ProcessInstanceSignContractUserRecord::getSignResult, SignResultEnum.PROCESSING.getValue())
-                .one();
+
+
+        ProcessInstanceSignContractUserRecordDto processInstanceSignContractUserRecord = contractNodeUserApi.queryOne(UserUtil.getCurrentUserId(), taskId, taskResultDto.getProcessInstanceId(), SignResultEnum.PROCESSING.getValue());
+
         if (processInstanceSignContractUserRecord == null) {
             return R.fail("未查询到签署信息");
         }
@@ -305,18 +287,19 @@ public class SignContractServiceImpl implements ISignContractService {
 
         //最终签完字的 pdf
         String finalPdfUrl = fileService.save(finalPdfBytes, FileUtil.getName(pdfUrl)).getData();
-        processInstanceSignContractUserRecord.setSignUrl(finalPdfUrl);
-        processInstanceSignContractUserRecord.setSignResult(SignResultEnum.SUCCESS.getValue());
-        processInstanceSignContractUserRecordService.updateById(processInstanceSignContractUserRecord);
+
+
+        contractNodeUserApi.updateSignUrlAndSignResult(processInstanceSignContractUserRecord.getId(),finalPdfUrl,SignResultEnum.SUCCESS.getValue());
+
         //保存签署url
-        ProcessInstanceSignContractNodeFileRecord entity = new ProcessInstanceSignContractNodeFileRecord();
+        SaveNodeFileRecordAfterNodeStartedEvent entity = new SaveNodeFileRecordAfterNodeStartedEvent();
         entity.setFlowId(taskResultDto.getFlowId());
         entity.setProcessInstanceId(taskResultDto.getProcessInstanceId());
         entity.setNodeId(taskResultDto.getNodeId());
         entity.setNodeUniqueId(taskResultDto.getNodeUniqueId());
         entity.setFileUrl(finalPdfUrl);
         entity.setFileName(signContractNode.getTemplate().getName());
-        processInstanceSignContractNodeFileRecordService.save(entity);
+        contractNodeFileApi.saveFileAfterNodeStarted(entity);
         //完成任务
 
         TaskParamDto taskParamDto = new TaskParamDto();

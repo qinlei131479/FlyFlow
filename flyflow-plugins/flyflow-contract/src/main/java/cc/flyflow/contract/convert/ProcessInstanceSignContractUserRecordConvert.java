@@ -1,7 +1,7 @@
-package cc.flyflow.biz.convert;
+package cc.flyflow.contract.convert;
 
-import cc.flyflow.biz.entity.ProcessInstanceSignContractUserRecord;
-import cc.flyflow.common.dto.sign_contract.ProcessInstanceSignContractUserRecordDto;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractUserRecord;
+import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 
@@ -25,7 +25,6 @@ public interface ProcessInstanceSignContractUserRecordConvert {
      * @return the dept dto
      */
     ProcessInstanceSignContractUserRecordDto toDto(ProcessInstanceSignContractUserRecord user);
-    ProcessInstanceSignContractUserRecord toDb(ProcessInstanceSignContractUserRecordDto user);
 
     default List<ProcessInstanceSignContractUserRecordDto> toDtoList(List<ProcessInstanceSignContractUserRecord> userList){
         List<ProcessInstanceSignContractUserRecordDto> userDtoList=new ArrayList<>(userList.size());
@@ -34,11 +33,14 @@ public interface ProcessInstanceSignContractUserRecordConvert {
         }
         return userDtoList;
     }
+    ProcessInstanceSignContractUserRecord toDb(ProcessInstanceSignContractUserRecordDto user);
     default List<ProcessInstanceSignContractUserRecord> toDbList(List<ProcessInstanceSignContractUserRecordDto> userList){
         List<ProcessInstanceSignContractUserRecord> userDtoList=new ArrayList<>(userList.size());
         for (ProcessInstanceSignContractUserRecordDto user : userList) {
-            userDtoList.add(toDb(user));
+            ProcessInstanceSignContractUserRecord db = toDb(user);
+            userDtoList.add(db);
         }
         return userDtoList;
     }
+    
 }

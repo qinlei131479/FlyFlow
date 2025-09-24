@@ -14,6 +14,7 @@
     <modules>
 
         <module>kaifangqian</module>
+        <module>flyflow-contract</module>
     </modules>
 
     <properties>

@@ -5,7 +5,6 @@ import cc.flyflow.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.convert.ProcessInstanceAssignUserExceptionRecordConvert;
-import cc.flyflow.biz.convert.ProcessInstanceSignContractUserRecordConvert;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
@@ -29,17 +28,13 @@ import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
-import cc.flyflow.common.dto.sign_contract.ProcessInstanceSignContractUserRecordDto;
-import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
 import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cc.flyflow.inner.api.api.biz.BizApi;
-import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -50,7 +45,6 @@ import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.expression.*;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
@@ -64,7 +58,7 @@ import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_
 
 @Service
 @Slf4j
-public class RemoteServiceImpl implements IRemoteService, BizApi {
+public class RemoteServiceImpl implements IRemoteService {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -86,17 +80,6 @@ public class RemoteServiceImpl implements IRemoteService, BizApi {
     @Resource
     private IParamDataService processNodeDataService;
 
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
-
-    @Resource
-    private IProcessInstanceSignContractUserRecordService processInstanceSignContractUserRecordService;
-
-    @Resource
-    private IProcessInstanceSignContractRecordService processInstanceSignContractRecordService;
-
-    @Resource
-    private ProcessInstanceSignContractUserRecordConvert processInstanceSignContractUserRecordConvert;
 
 
     @Resource
@@ -1311,31 +1294,8 @@ public class RemoteServiceImpl implements IRemoteService, BizApi {
         return R.success(value);
     }
 
-    /**
-     * 保存用户签署记录
-     *
-     * @param processInstanceSignContractUserRecordDtoList
-     * @return
-     */
-    @Override
-    public R<Object> saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList) {
 
-        List<ProcessInstanceSignContractUserRecord> dbList = processInstanceSignContractUserRecordConvert.toDbList(processInstanceSignContractUserRecordDtoList);
 
-        processInstanceSignContractUserRecordService.saveBatch(dbList);
-        return R.success();
-    }
-
-    /**
-     * 记录签署合同任务数据 并返回签署类型
-     *
-     * @param signContractTaskParam
-     * @return
-     */
-    @Override
-    public R<String> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam) {
-        return processInstanceSignContractUserRecordService.saveSignContractTaskDataAndReturnSealType(signContractTaskParam);
-    }
 
     /**
      * 根据印章类型 查询印章管理员
@@ -1348,14 +1308,5 @@ public class RemoteServiceImpl implements IRemoteService, BizApi {
        return  corpCertService.queryAdminIdBySealType(sealType);
     }
 
-    /**
-     * 合同签署完成事件通知
-     *
-     * @param param
-     * @return
-     */
-    @Override
-    public R<Object> signContractFinishedEvent(SignContractFinishedParam param) {
-        return processInstanceSignContractRecordService.signContractFinishedEvent(param);
-    }
+
 }

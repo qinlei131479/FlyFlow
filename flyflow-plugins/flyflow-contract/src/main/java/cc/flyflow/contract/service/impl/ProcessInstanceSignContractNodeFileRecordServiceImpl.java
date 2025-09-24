@@ -1,8 +1,8 @@
-package cc.flyflow.biz.service.impl;
+package cc.flyflow.contract.service.impl;
 
-import cc.flyflow.biz.entity.ProcessInstanceSignContractNodeFileRecord;
-import cc.flyflow.biz.mapper.ProcessInstanceSignContractNodeFileRecordMapper;
-import cc.flyflow.biz.service.IProcessInstanceSignContractNodeFileRecordService;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractNodeFileRecord;
+import cc.flyflow.contract.mapper.ProcessInstanceSignContractNodeFileRecordMapper;
+import cc.flyflow.contract.service.IProcessInstanceSignContractNodeFileRecordService;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

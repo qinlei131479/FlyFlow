@@ -1,12 +1,12 @@
-package cc.flyflow.biz.service.impl;
+package cc.flyflow.contract.service.impl;
 
-import cc.flyflow.biz.entity.ProcessInstanceSignContractUserRecord;
-import cc.flyflow.biz.mapper.ProcessInstanceSignContractUserRecordMapper;
-import cc.flyflow.biz.service.IProcessInstanceSignContractUserRecordService;
 import cc.flyflow.common.constants.SignResultEnum;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
 import cc.flyflow.common.exception.BusinessException;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractUserRecord;
+import cc.flyflow.contract.mapper.ProcessInstanceSignContractUserRecordMapper;
+import cc.flyflow.contract.service.IProcessInstanceSignContractUserRecordService;
+import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;

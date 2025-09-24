@@ -4,7 +4,6 @@ import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
-import cc.flyflow.biz.entity.ProcessInstanceSignContractNodeFileRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceNodeRecordMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.WordUtil;
@@ -18,6 +17,8 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.UploadValue;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.inner.api.api.contract.ContractNodeFileApi;
+import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
 import cc.flyflow.inner.api.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -29,7 +30,6 @@ import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -58,9 +58,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     private IProcessService processService;
 
     @Resource
-    private StringRedisTemplate stringRedisTemplate;
-    @Resource
-    private IProcessInstanceSignContractNodeFileRecordService processInstanceSignContractNodeFileRecordService;
+    private ContractNodeFileApi contractNodeFileApi;
 
     /**
      * 节点开始
@@ -251,14 +249,14 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 }
 
                 //保存到节点下的合同签署列表
-                ProcessInstanceSignContractNodeFileRecord entity = new ProcessInstanceSignContractNodeFileRecord();
+                SaveNodeFileRecordAfterNodeStartedEvent entity = new SaveNodeFileRecordAfterNodeStartedEvent();
                 entity.setFlowId(processInstanceNodeRecordParamDto.getFlowId());
                 entity.setProcessInstanceId(processInstanceNodeRecordParamDto.getProcessInstanceId());
                 entity.setNodeId(processInstanceNodeRecordParamDto.getNodeId());
                 entity.setNodeUniqueId(processInstanceNodeRecordParamDto.getNodeUniqueId());
                 entity.setFileUrl(pdfUrl);
                 entity.setFileName(template.getName());
-                processInstanceSignContractNodeFileRecordService.save(entity);
+                contractNodeFileApi.saveFileAfterNodeStarted(entity);
 
             }
 

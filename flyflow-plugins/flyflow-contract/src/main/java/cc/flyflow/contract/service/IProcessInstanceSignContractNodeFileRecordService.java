@@ -1,6 +1,6 @@
-package cc.flyflow.biz.service;
+package cc.flyflow.contract.service;
 
-import cc.flyflow.biz.entity.ProcessInstanceSignContractNodeFileRecord;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractNodeFileRecord;
 import com.mybatisflex.core.service.IService;
 
 /**

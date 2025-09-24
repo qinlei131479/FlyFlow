@@ -1,10 +1,10 @@
-package cc.flyflow.web.controller;
+package cc.flyflow.contract.controller;
 
-import cc.flyflow.biz.entity.ProcessInstanceSignContractRecord;
-import cc.flyflow.biz.service.IProcessInstanceSignContractRecordService;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractRecord;
+import cc.flyflow.contract.service.IProcessInstanceSignContractRecordService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

@@ -1,16 +1,16 @@
-package cc.flyflow.inner.api.api.biz;
+package cc.flyflow.inner.api.api.contract;
 
 import cc.flyflow.common.dto.R;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 
 /**
- * @className: BizApi
+ * @className: ContractApi
  * @author: zhj
- * @date: 2025/9/23 20:54
+ * @date: 2025/9/24 15:58
  * @Version: 1.0
  * @description:
  */
-public interface BizApi {
+public interface ContractApi {
 
     /**
      * 合同签署完成事件通知
@@ -18,5 +18,4 @@ public interface BizApi {
      * @return
      */
     R<Object> signContractFinishedEvent(SignContractFinishedParam param);
-
 }

@@ -1,13 +1,13 @@
-package cc.flyflow.biz.service.impl;
+package cc.flyflow.contract.service.impl;
 
-import cc.flyflow.biz.entity.ProcessInstanceSignContractNodeFileRecord;
-import cc.flyflow.biz.entity.ProcessInstanceSignContractRecord;
-import cc.flyflow.biz.mapper.ProcessInstanceSignContractRecordMapper;
-import cc.flyflow.biz.service.IProcessInstanceSignContractNodeFileRecordService;
-import cc.flyflow.biz.service.IProcessInstanceSignContractRecordService;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractNodeFileRecord;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractRecord;
+import cc.flyflow.contract.mapper.ProcessInstanceSignContractRecordMapper;
+import cc.flyflow.contract.service.IProcessInstanceSignContractNodeFileRecordService;
+import cc.flyflow.contract.service.IProcessInstanceSignContractRecordService;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.spring.service.impl.ServiceImpl;

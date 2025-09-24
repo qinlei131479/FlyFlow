@@ -1,8 +1,8 @@
-package cc.flyflow.biz.service;
+package cc.flyflow.contract.service;
 
-import cc.flyflow.biz.entity.ProcessInstanceSignContractUserRecord;
 import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractUserRecord;
+import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import com.mybatisflex.core.service.IService;
 
 /**

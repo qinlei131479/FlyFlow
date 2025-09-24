@@ -1,4 +1,4 @@
-package cc.flyflow.biz.entity;
+package cc.flyflow.contract.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
@@ -9,11 +9,9 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
-
 /**
  *
- * 合同记录
+ * 签署合同节点下的文件记录
  * @author Vincent
  * @since 2023-07-06
  */
@@ -21,8 +19,8 @@ import java.util.Date;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_instance_sign_contract_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
-public class ProcessInstanceSignContractRecord extends BaseEntity {
+@Table(value = "process_instance_sign_contract_node_file_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+public class ProcessInstanceSignContractNodeFileRecord extends BaseEntity {
 
 
     /**
@@ -64,14 +62,5 @@ public class ProcessInstanceSignContractRecord extends BaseEntity {
     @Schema(description = "文件名称")
     @com.mybatisflex.annotation.Column("file_name_col")
     private String fileName;
-    /**
-     * 签署开始时间
-     */
-    @com.mybatisflex.annotation.Column("sign_start_time_col")
-    private Date signStartTime;
-    /**
-     * 签署结束时间
-     */
-    @com.mybatisflex.annotation.Column("sign_end_time_col")
-    private Date signEndTime;
+
 }

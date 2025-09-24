@@ -1,12 +1,12 @@
 package cc.flyflow.core.listeners;
 
-import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
+import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.common.constants.FlyFlowConstant;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;

@@ -1,13 +1,12 @@
-package cc.flyflow.biz.entity;
+package cc.flyflow.contract.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 /**
  *
@@ -18,7 +17,6 @@ import lombok.experimental.Accessors;
 @Schema(description = "用户签署合同记录")
 @Getter
 @Setter
-@Accessors(chain = true)
 @Table(value = "process_instance_sign_contract_user_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceSignContractUserRecord extends BaseEntity {
 

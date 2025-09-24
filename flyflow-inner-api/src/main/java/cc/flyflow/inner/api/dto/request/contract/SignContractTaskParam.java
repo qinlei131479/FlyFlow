@@ -1,4 +1,4 @@
-package cc.flyflow.common.dto.sign_contract;
+package cc.flyflow.inner.api.dto.request.contract;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;

@@ -24,6 +24,10 @@
     <dependencies>
         <dependency>
             <groupId>cc.flyflow</groupId>
+            <artifactId>flyflow-contract</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cc.flyflow</groupId>
             <artifactId>flyflow-auth</artifactId>
         </dependency>
         <dependency>

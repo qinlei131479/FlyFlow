@@ -4,15 +4,16 @@ import cc.flyflow.common.dto.*;
 import cc.flyflow.common.dto.ProcessInstanceParamDto;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
-import cc.flyflow.common.dto.sign_contract.ProcessInstanceSignContractUserRecordDto;
-import cc.flyflow.common.dto.sign_contract.SignContractTaskParam;
 import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
-import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.inner.api.api.contract.ContractApi;
+import cc.flyflow.inner.api.api.contract.ContractNodeUserApi;
+import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
+import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
@@ -657,7 +658,7 @@ public class BizHttpUtil {
     public static void saveSignContractUserRecordList(List<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
-            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            ContractNodeUserApi remoteService = SpringUtil.getBean(ContractNodeUserApi.class);
 
 
             remoteService.saveSignContractUserRecordList(processInstanceSignContractUserRecordDtoList);
@@ -678,8 +679,8 @@ public class BizHttpUtil {
     public static String saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
-            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
-            return remoteService.saveSignContractTaskDataAndReturnSealType(signContractTaskParam).getData();
+            ContractNodeUserApi contractNodeUserApi = SpringUtil.getBean(ContractNodeUserApi.class);
+            return contractNodeUserApi.saveSignContractTaskDataAndReturnSealType(signContractTaskParam).getData();
         } finally {
             if (b) {
                 TenantUtil.clear();
@@ -696,7 +697,7 @@ public class BizHttpUtil {
     public static void signContractFinishedEvent(SignContractFinishedParam param, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
-            BizApi bizApi = SpringUtil.getBean(BizApi.class);
+            ContractApi bizApi = SpringUtil.getBean(ContractApi.class);
             bizApi.signContractFinishedEvent(param);
         } finally {
             if (b) {

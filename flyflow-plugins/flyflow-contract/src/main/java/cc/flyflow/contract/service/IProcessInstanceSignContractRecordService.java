@@ -1,9 +1,9 @@
-package cc.flyflow.biz.service;
+package cc.flyflow.contract.service;
 
-import cc.flyflow.biz.entity.ProcessInstanceSignContractRecord;
 import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractRecord;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 import com.mybatisflex.core.service.IService;
 

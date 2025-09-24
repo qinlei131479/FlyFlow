@@ -1,6 +1,6 @@
-package cc.flyflow.biz.mapper;
+package cc.flyflow.contract.mapper;
 
-import cc.flyflow.biz.entity.ProcessInstanceSignContractUserRecord;
+import cc.flyflow.contract.entity.ProcessInstanceSignContractUserRecord;
 import com.mybatisflex.core.BaseMapper;
 
 /**
