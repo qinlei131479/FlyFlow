@@ -11,12 +11,10 @@ import cc.flyflow.contract.service.IProcessInstanceSignContractUserRecordService
 import cc.flyflow.inner.api.api.contract.ContractApi;
 import cc.flyflow.inner.api.api.contract.ContractNodeFileApi;
 import cc.flyflow.inner.api.api.contract.ContractNodeUserApi;
-import cc.flyflow.inner.api.dto.ProcessInstanceSignContractNodeFileRecordDto;
 import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
 import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
 import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
-import cn.hutool.core.util.StrUtil;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
@@ -66,22 +64,7 @@ public class ContractApiImpl implements ContractNodeFileApi, ContractNodeUserApi
         processInstanceSignContractNodeFileRecordService.save(entity);
     }
 
-    /**
-     * 获取最新的文件url
-     *
-     * @param nodeUniqueId
-     * @param processInstanceId
-     * @return
-     */
-    @Override
-    public ProcessInstanceSignContractNodeFileRecordDto queryLatestByNodeUniqueId(String nodeUniqueId, String processInstanceId) {
-        ProcessInstanceSignContractNodeFileRecord processInstanceSignContractNodeFileRecord = processInstanceSignContractNodeFileRecordService.queryChain()
-                .eq(ProcessInstanceSignContractNodeFileRecord::getNodeUniqueId, nodeUniqueId, StrUtil.isNotBlank(nodeUniqueId))
-                .eq(ProcessInstanceSignContractNodeFileRecord::getProcessInstanceId, processInstanceId, StrUtil.isNotBlank(processInstanceId))
-                .orderBy(ProcessInstanceSignContractNodeFileRecord::getCreateTime, false)
-                .one();
-        return processInstanceSignContractNodeFileRecordConvert.toDto(processInstanceSignContractNodeFileRecord);
-    }
+
     /**
      * 记录签署合同任务数据 并返回签署类型
      *
@@ -93,41 +76,9 @@ public class ContractApiImpl implements ContractNodeFileApi, ContractNodeUserApi
         return processInstanceSignContractUserRecordService.saveSignContractTaskDataAndReturnSealType(signContractTaskParam);
     }
 
-    /**
-     * 查询一条记录
-     *
-     * @param userId
-     * @param taskId
-     * @param processInstanceId
-     * @param signResult
-     * @return
-     */
-    @Override
-    public ProcessInstanceSignContractUserRecordDto queryOne(String userId, String taskId, String processInstanceId, Integer signResult) {
-        ProcessInstanceSignContractUserRecord processInstanceSignContractUserRecord = processInstanceSignContractUserRecordService.queryChain()
-                .eq(ProcessInstanceSignContractUserRecord::getUserId, userId)
-                .eq(ProcessInstanceSignContractUserRecord::getTaskId, taskId)
-                .eq(ProcessInstanceSignContractUserRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceSignContractUserRecord::getSignResult, signResult)
-                .one();
-        return processInstanceSignContractUserRecordConvert.toDto(processInstanceSignContractUserRecord);
-    }
 
-    /**
-     * 修改签署地址和结果
-     *
-     * @param id
-     * @param signUrl
-     * @param signResult
-     */
-    @Override
-    public void updateSignUrlAndSignResult(String id, String signUrl, int signResult) {
-        processInstanceSignContractUserRecordService.updateChain()
-                .eq(ProcessInstanceSignContractUserRecord::getId,id)
-                .set(ProcessInstanceSignContractUserRecord::getSignUrl,signUrl)
-                .set(ProcessInstanceSignContractUserRecord::getSignResult,signResult)
-                .update();
-    }
+
+
 
     /**
      * 合同签署完成事件通知

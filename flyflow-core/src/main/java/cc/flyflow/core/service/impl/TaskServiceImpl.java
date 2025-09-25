@@ -7,7 +7,6 @@ import cc.flyflow.common.dto.flow.UploadValue;
 import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.vote.VoteResultParamDto;
-import cc.flyflow.common.service.core.ITaskService;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.cmd.AddMultiInstanceAfterCmd;
@@ -15,6 +14,7 @@ import cc.flyflow.core.cmd.InjectRevokeGatewayCmd;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.core.vo.TaskCommentDto;
+import cc.flyflow.inner.api.api.core.TaskApi;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DatePattern;
@@ -57,7 +57,7 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
  */
 @Component("taskServiceAtCore")
 @Slf4j
-public class TaskServiceImpl implements ITaskService {
+public class TaskServiceImpl implements TaskApi {
 
     @Autowired
     private TaskService taskService;

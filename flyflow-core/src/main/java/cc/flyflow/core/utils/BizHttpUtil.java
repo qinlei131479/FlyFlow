@@ -8,6 +8,7 @@ import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamD
 import cc.flyflow.common.dto.third.*;
 import cc.flyflow.common.service.biz.IRemoteService;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.api.cert.CorpCertApi;
 import cc.flyflow.inner.api.api.contract.ContractApi;
 import cc.flyflow.inner.api.api.contract.ContractNodeUserApi;
 import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
@@ -637,10 +638,10 @@ public class BizHttpUtil {
     public static String querySealAdministrator(String sealType, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
-            IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+            CorpCertApi remoteService = SpringUtil.getBean(CorpCertApi.class);
 
 
-            return remoteService.querySealAdministrator(sealType).getData();
+            return remoteService.queryAdminIdBySealType(sealType).getData();
         } finally {
             if (b) {
                 TenantUtil.clear();

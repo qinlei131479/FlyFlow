@@ -18,4 +18,10 @@ public interface TenantApi {
      * @return
      */
     List<LoginTenantDto> queryByPhone(String phone);
+
+    /**
+     * 查询所有的租户id
+     * @return
+     */
+    List<String> queryAllTenantIdList();
 }

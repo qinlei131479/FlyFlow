@@ -13,6 +13,7 @@ import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.utils.NodeImageUtil;
+import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
@@ -71,7 +72,7 @@ import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
 @Slf4j
 public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Resource
-    private IFileService fileService;
+    private FileApi fileApi;
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
     @Resource
@@ -758,9 +759,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //拼装url
 
-        R<String> r = fileService.save(FileUtil.readBytes(format), StrUtil.format("{}.xls", IdUtil.fastSimpleUUID()));
+        String upload = fileApi.upload(FileUtil.readBytes(format), StrUtil.format("{}.xls", IdUtil.fastSimpleUUID()));
 
-        return r;
+        return R.success(upload);
     }
 
     /**
@@ -1040,9 +1041,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //拼装url
 
-        R<String> r = fileService.save(FileUtil.readBytes(format), StrUtil.format("{}.xls", IdUtil.fastSimpleUUID()));
+        String upload = fileApi.upload(FileUtil.readBytes(format), StrUtil.format("{}.xls", IdUtil.fastSimpleUUID()));
 
-        return r;
+        return R.success(upload);
 
     }
 

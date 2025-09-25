@@ -56,17 +56,17 @@ public class ProcessInstanceSignContractRecordServiceImpl extends ServiceImpl<Pr
                 .one();
 
         //入库
-        ProcessInstanceSignContractRecord record = new ProcessInstanceSignContractRecord();
-        record.setFlowId(param.getFlowId());
-        record.setProcessInstanceId(param.getProcessInstanceId());
-        record.setNodeId(param.getNodeId());
-        record.setNodeUniqueId(processInstanceSignContractNodeFileRecord.getNodeUniqueId());
-        record.setFileUrl(processInstanceSignContractNodeFileRecord.getFileUrl());
-        record.setFileName(processInstanceSignContractNodeFileRecord.getFileName());
-        record.setSignEndTime(new Date());
-        record.setSignStartTime(firstRecord.getCreateTime());
+        ProcessInstanceSignContractRecord processInstanceSignContractRecord = new ProcessInstanceSignContractRecord();
+        processInstanceSignContractRecord.setFlowId(param.getFlowId());
+        processInstanceSignContractRecord.setProcessInstanceId(param.getProcessInstanceId());
+        processInstanceSignContractRecord.setNodeId(param.getNodeId());
+        processInstanceSignContractRecord.setNodeUniqueId(processInstanceSignContractNodeFileRecord.getNodeUniqueId());
+        processInstanceSignContractRecord.setFileUrl(processInstanceSignContractNodeFileRecord.getFileUrl());
+        processInstanceSignContractRecord.setFileName(processInstanceSignContractNodeFileRecord.getFileName());
+        processInstanceSignContractRecord.setSignEndTime(new Date());
+        processInstanceSignContractRecord.setSignStartTime(firstRecord.getCreateTime());
 
-        this.save(record);
+        this.save(processInstanceSignContractRecord);
 
         return R.success();
     }

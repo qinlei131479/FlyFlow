@@ -1,6 +1,5 @@
 package org.resrun.sdk.service.pojo;
 
-import org.apache.commons.io.FileUtils;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -10,7 +9,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -36,14 +34,7 @@ public class SelectKeywords extends PDFTextStripper {
         super.setSortByPosition(true);
     }
 
-    public static void main(String[] args) throws Exception {
-        //selectKeyword
-        File file = new File("E:\\work\\tem\\pdfbox\\123456.pdf");
-        byte [] pdf = FileUtils.readFileToByteArray(file);
-//        float [] resus = new SelectKeywords().selectKeyword(IOUtils.toByteArray(file), "948ad938bab14f4e8a2d843f6dd81d57");//66   571
-        new SelectKeywords().selectAllKeyword(pdf,"123456");
-//        System.out.println(resus[0]+"--"+resus[1]+"---"+resus[2]);
-    }
+ 
     /**
      * 查出PDF里所有的关键字
      * @param pdfFile

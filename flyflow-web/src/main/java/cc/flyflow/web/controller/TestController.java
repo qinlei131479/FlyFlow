@@ -1,8 +1,6 @@
 package cc.flyflow.web.controller;
 
 import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.biz.service.IFileService;
-import cc.flyflow.biz.service.ISignatureRecordService;
 import cc.flyflow.common.constants.NodeUserTypeEnum;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.NodeUser;
@@ -20,7 +18,6 @@ import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,10 +28,6 @@ import java.util.Map;
 @RequestMapping("test")
 public class TestController {
 
-    @Resource
-    private IFileService fileService;
-    @Resource
-    private ISignatureRecordService signatureRecordService;
 
     @PostMapping("queryAsyncCascadeOptionsList")
     public Object queryAsyncCascadeOptionsList(@RequestBody Map map){

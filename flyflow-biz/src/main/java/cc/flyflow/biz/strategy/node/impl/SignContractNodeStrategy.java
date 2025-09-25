@@ -5,11 +5,14 @@ import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.*;
+import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.common.constants.NodeTypeEnum;
+import cc.flyflow.common.constants.NodeUserTypeEnum;
+import cc.flyflow.common.constants.SealMethodEnum;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.SignContractNode;
-import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.inner.api.api.cert.CorpCertApi;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -111,9 +114,9 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
             String sealType = freeConfig.getSealType();
             if (!FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY.equals(sealType)) {
-                IRemoteService bean = SpringUtil.getBean(IRemoteService.class);
+                CorpCertApi bean = SpringUtil.getBean(CorpCertApi.class);
                 //根据公章类型查询管理人
-                String userId = bean.querySealAdministrator(sealType).getData();
+                String userId = bean.queryAdminIdBySealType(sealType).getData();
 
                 if (StrUtil.isNotBlank(userId)) {
                     NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).build();

@@ -5,13 +5,13 @@ import cc.flyflow.biz.entity.Tenant;
 import cc.flyflow.biz.entity.User;
 import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.local.service.ILocalUserService;
-import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.sync.api.third.MessageApi;
 import cc.flyflow.common.sync.api.third.UserApi;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.api.FileApi;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -47,8 +47,8 @@ public class LocalApi implements ApiStrategy, InitializingBean {
                 List<User> userList = localUserService.list(QueryWrapper.create().isNull(User::getAvatarUrl));
                 for (User user : userList) {
                     if (StrUtil.isBlank(user.getAvatarUrl())) {
-                        IFileService fileService = SpringUtil.getBean(IFileService.class);
-                        String url = fileService.generateUserNameAvatar(user.getName()).getData();
+                        FileApi fileService = SpringUtil.getBean(FileApi.class);
+                        String url = fileService.generateUserNameAvatar(user.getName());
                         localUserService.updateChain().set(User::getAvatarUrl, url).eq(User::getId, user.getId()).update();
                     }
 

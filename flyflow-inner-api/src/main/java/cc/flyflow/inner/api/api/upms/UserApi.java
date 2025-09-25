@@ -1,6 +1,7 @@
 package cc.flyflow.inner.api.api.upms;
 
 
+import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.inner.api.dto.response.LoginUserDto;
 
 /**
@@ -34,4 +35,11 @@ public interface UserApi {
      * @param phone
      */
     void updateUserPhone(String userId,String phone);
+
+    /**
+     * 获取用户信息
+     * @param userId
+     * @return
+     */
+    UserDto getUser(String userId, String tenantId);
 }

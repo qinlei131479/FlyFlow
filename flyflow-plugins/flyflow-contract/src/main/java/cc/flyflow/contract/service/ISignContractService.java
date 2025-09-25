@@ -1,0 +1,30 @@
+package cc.flyflow.contract.service;
+
+import cc.flyflow.common.dto.R;
+import cc.flyflow.contract.dto.request.SignContractDto;
+import cc.flyflow.contract.dto.response.QuerySignContractInfo;
+
+/**
+ * 签署合同接口
+ * @className: ISignContractService
+ * @author: zhj
+ * @date: 2025/9/13 11:35
+ * @Version: 1.0
+ * @description:
+ */
+public interface ISignContractService {
+    /**
+     * 查询签署合同的信息
+     * @param taskId 任务id
+     * @return
+     */
+    R<QuerySignContractInfo> querySignContractInfo(String taskId);
+
+    /**
+     *
+     * @param signContractDto
+     * @return
+     */
+    R<Object> sign(SignContractDto signContractDto);
+
+}

@@ -6,6 +6,7 @@ import cc.flyflow.common.dto.node.ProcessInstanceActivityQueryResultDto;
 import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.common.service.core.*;
+import cc.flyflow.inner.api.api.core.TaskApi;
 import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -63,7 +64,7 @@ public class CoreHttpUtil {
         variableQueryParamDto.setKeyList(keyList);
         variableQueryParamDto.setTaskId(taskId);
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.queryTaskVariables(variableQueryParamDto);
 
 
@@ -80,7 +81,7 @@ public class CoreHttpUtil {
         VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
         variableQueryParamDto.setTaskId(taskId);
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.queryTaskComments(variableQueryParamDto);
 
 
@@ -94,7 +95,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId) {
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.queryProcessInstanceTaskComments(processInstanceId, processTenantId);
     }
 
@@ -117,7 +118,7 @@ public class CoreHttpUtil {
         variableQueryParamDto.setExecutionId(executionId);
         variableQueryParamDto.setParentExecutionId(parentExecutionId);
         variableQueryParamDto.setContainEmptyAssignee(containEmptyAssignee);
-        ITaskService service = SpringUtil.getBean(ITaskService.class);
+        TaskApi service = SpringUtil.getBean(TaskApi.class);
         return service.queryTaskAssignee(variableQueryParamDto);
 
 
@@ -357,7 +358,7 @@ public class CoreHttpUtil {
      */
     public static R completeTask(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.complete(jsonObject);
 
 
@@ -371,7 +372,7 @@ public class CoreHttpUtil {
      */
     public static R completeHandleTask(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.completeHandleTask(jsonObject);
 
 
@@ -385,7 +386,7 @@ public class CoreHttpUtil {
      */
     public static R completeVoteTask(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.completeVoteTask(jsonObject);
 
 
@@ -399,7 +400,7 @@ public class CoreHttpUtil {
      */
     public static R abstainVoteTask(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.abstainVoteTask(jsonObject);
 
 
@@ -413,7 +414,7 @@ public class CoreHttpUtil {
      */
     public static R completeClaimTask(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.completeClaimTask(jsonObject);
 
 
@@ -427,7 +428,7 @@ public class CoreHttpUtil {
      */
     public static R claimTask(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.claimTask(jsonObject);
 
 
@@ -441,7 +442,7 @@ public class CoreHttpUtil {
      */
     public static R unclaimTask(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.unclaimTask(jsonObject);
 
 
@@ -455,7 +456,7 @@ public class CoreHttpUtil {
      */
     public static R completeSignContractTask(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.completeSignContractTask(jsonObject);
 
 
@@ -470,7 +471,7 @@ public class CoreHttpUtil {
     public static R<Map<String, SignContractInfoDto>> queryTaskSignContractInfo(List<String> taskIdList) {
 
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.queryTaskSignContractInfo(taskIdList);
 
 
@@ -484,7 +485,7 @@ public class CoreHttpUtil {
      */
     public static R setAssignee(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.setAssignee(jsonObject);
 
 
@@ -497,7 +498,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R setAssigneeByAdmin(AdminHandOverDto jsonObject) {
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.setAssigneeByAdmin(jsonObject);
 
 
@@ -510,7 +511,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R addAssignee(TaskParamDto jsonObject) {
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.addAssignee(jsonObject);
 
 
@@ -524,7 +525,7 @@ public class CoreHttpUtil {
      */
     public static R delAssignee(TaskParamDto jsonObject) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.delAssignee(jsonObject);
 
 
@@ -552,7 +553,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R resolveTask(TaskParamDto jsonObject) {
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.resolveTask(jsonObject);
 
     }
@@ -564,7 +565,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R reject(TaskParamDto jsonObject) {
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.reject(jsonObject);
 
     }
@@ -577,7 +578,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R revoke(TaskParamDto jsonObject) {
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.revoke(jsonObject);
 
 
@@ -590,7 +591,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R revokeAtCurrentNode(TaskParamDto jsonObject) {
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.revokeAtCurrentNode(jsonObject);
 
 
@@ -604,7 +605,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R delegateTask(TaskParamDto jsonObject) {
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.delegateTask(jsonObject);
 
 
@@ -621,7 +622,7 @@ public class CoreHttpUtil {
      */
     public static R<TaskResultDto> queryTask(String taskId, String userId, String processTenantId) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.queryTask(taskId, userId,processTenantId );
 
 
@@ -636,7 +637,7 @@ public class CoreHttpUtil {
      */
     public static R<List<String>> queryTaskIdListByExecutionId(String executionId) {
 
-        ITaskService taskService = SpringUtil.getBean(ITaskService.class);
+        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.queryTaskIdListByExecutionId(executionId);
 
 

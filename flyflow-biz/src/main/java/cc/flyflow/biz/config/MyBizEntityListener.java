@@ -1,7 +1,7 @@
 package cc.flyflow.biz.config;
 
-import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.common.constants.YesNoEnum;
+import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.api.MfEntityListenerApi;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import cn.hutool.core.util.StrUtil;
@@ -45,8 +45,8 @@ public class MyBizEntityListener implements MfEntityListenerApi {
             //用户没有头像
             if(StrUtil.isBlank(u.getAvatarUrl())){
                 //自动生成名字头像
-                IFileService fileService = SpringUtil.getBean(IFileService.class);
-                String url = fileService.generateUserNameAvatar(u.getName()).getData();
+                FileApi fileApi = SpringUtil.getBean(FileApi.class);
+                String url = fileApi.generateUserNameAvatar(u.getName());
                 u.setAvatarUrl(url);
             }
         }
@@ -67,8 +67,8 @@ public class MyBizEntityListener implements MfEntityListenerApi {
             //用户没有头像
             if(StrUtil.isBlank(u.getAvatarUrl())&&StrUtil.isNotBlank(u.getName())){
                 //自动生成名字头像
-                IFileService fileService = SpringUtil.getBean(IFileService.class);
-                String url = fileService.generateUserNameAvatar(u.getName()).getData();
+                FileApi fileService = SpringUtil.getBean(FileApi.class);
+                String url = fileService.generateUserNameAvatar(u.getName());
                 u.setAvatarUrl(url);
             }
         }

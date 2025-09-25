@@ -3,7 +3,6 @@ package cc.flyflow.biz.local.service.impl;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.local.mapper.UserMapper;
 import cc.flyflow.biz.local.service.*;
-import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.biz.utils.PinYinUtil;
 import cc.flyflow.biz.vo.UserBizVO;
@@ -16,6 +15,7 @@ import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.dto.third.UserQueryDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.utils.PasswordUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -87,8 +87,8 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
                 for (User user : userList) {
                     if (StrUtil.isBlank(user.getAvatarUrl())) {
 
-                        IFileService fileService = SpringUtil.getBean(IFileService.class);
-                        String url = fileService.generateUserNameAvatar(user.getName()).getData();
+                        FileApi fileService = SpringUtil.getBean(FileApi.class);
+                        String url = fileService.generateUserNameAvatar(user.getName());
                         user.setAvatarUrl(url);
                     }
 

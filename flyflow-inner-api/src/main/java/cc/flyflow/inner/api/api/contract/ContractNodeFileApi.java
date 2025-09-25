@@ -1,7 +1,6 @@
 package cc.flyflow.inner.api.api.contract;
 
 import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
-import cc.flyflow.inner.api.dto.ProcessInstanceSignContractNodeFileRecordDto;
 
 /**
  * @className: NodeFileApi
@@ -17,14 +16,6 @@ public interface ContractNodeFileApi {
      */
     void saveFileAfterNodeStarted(SaveNodeFileRecordAfterNodeStartedEvent recordAfterNodeStartedEvent);
 
-    /**
-     * 获取最新的
-     *
-     * @param nodeUniqueId
-     * @param processInstanceId
-     * @return
-     */
-    ProcessInstanceSignContractNodeFileRecordDto queryLatestByNodeUniqueId(String nodeUniqueId, String processInstanceId);
 
 
 

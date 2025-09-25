@@ -497,9 +497,4 @@ public interface IRemoteService {
     R<String> buildProcessInstanceDataTitle(BuildDataTitleParamDto buildDataTitleParamDto);
 
 
-
-    /**
-     * 根据印章类型 查询印章管理员
-     */
-    R<String> querySealAdministrator(String sealType);
 }

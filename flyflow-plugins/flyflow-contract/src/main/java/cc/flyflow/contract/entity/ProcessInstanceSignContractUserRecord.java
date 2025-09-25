@@ -5,6 +5,7 @@ import cc.flyflow.inner.api.config.UpdateEntityListener;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,6 +18,7 @@ import lombok.Setter;
 @Schema(description = "用户签署合同记录")
 @Getter
 @Setter
+@EqualsAndHashCode
 @Table(value = "process_instance_sign_contract_user_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceSignContractUserRecord extends BaseEntity {
 

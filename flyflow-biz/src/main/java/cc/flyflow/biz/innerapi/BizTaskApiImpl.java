@@ -1,0 +1,33 @@
+package cc.flyflow.biz.innerapi;
+
+import cc.flyflow.biz.service.AbstractTaskBaseService;
+import cc.flyflow.common.dto.R;
+import cc.flyflow.common.dto.TaskParamDto;
+import cc.flyflow.inner.api.api.biz.TaskApi;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Component;
+
+/**
+ * @className: TenantApiImpl
+ * @author: zhj
+ * @date: 2025/9/22 15:53
+ * @Version: 1.0
+ * @description:
+ */
+@Component
+public class BizTaskApiImpl implements TaskApi {
+
+    @Resource
+    private AbstractTaskBaseService signContractTaskServiceImpl;
+
+    /**
+     * 完成任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R completeSignContractTask(TaskParamDto taskParamDto) {
+        return signContractTaskServiceImpl.completeTask(taskParamDto);
+    }
+}

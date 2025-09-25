@@ -22,23 +22,8 @@ public interface ContractNodeUserApi {
      */
     R<String> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam);
 
-    /**
-     * 查询一条记录
-     * @param userId
-     * @param taskId
-     * @param processInstanceId
-     * @param signResult
-     * @return
-     */
-    ProcessInstanceSignContractUserRecordDto queryOne(String userId,String taskId,String processInstanceId,Integer signResult);
 
-    /**
-     * 修改签署地址和结果
-     * @param id
-     * @param signUrl
-     * @param signResult
-     */
-    void updateSignUrlAndSignResult(String id,String signUrl,int signResult);
+
     /**
      * 保存用户签署记录
      * @param processInstanceSignContractUserRecordDtoList

@@ -4,7 +4,6 @@ import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.biz.service.IProcessInstanceService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.service.IReportService;
@@ -20,6 +19,7 @@ import cc.flyflow.common.dto.flow.SelectValue;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.inner.api.api.FileApi;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
@@ -54,7 +54,7 @@ public class ReportServiceImpl implements IReportService {
     private IProcessService processService;
 
     @Resource
-    private IFileService fileService;
+    private FileApi fileApi;
 
 
 
@@ -584,9 +584,9 @@ public class ReportServiceImpl implements IReportService {
         writer.close();
 
 
-        R<String> r = fileService.save(FileUtil.readBytes(format), StrUtil.format("{}-报表.xls", process.getName()));
+        String upload = fileApi.upload(FileUtil.readBytes(format), StrUtil.format("{}-报表.xls", process.getName()));
 
-        return r;
+        return R.success(upload);
 
     }
 

@@ -1,10 +1,10 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.biz.service.IFileService;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.HttpSettingData;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.inner.api.api.FileApi;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -44,7 +44,7 @@ public class WordUtil {
 
         String property = SpringUtil.getProperty("office.base-path");
 
-        IFileService fileApi = SpringUtil.getBean(IFileService.class);
+        FileApi fileApi = SpringUtil.getBean(FileApi.class);
         String tempDir = System.getProperty("java.io.tmpdir");
 
         File inputFile = new File(tempDir, StrUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(wordUrl)));
@@ -58,7 +58,7 @@ public class WordUtil {
                     .convert(inputFile).to(outputFile)
                     .execute();
             //上传文件
-            return fileApi.save(FileUtil.readBytes(outputFile), outputFile.getName()).getData();
+            return fileApi.upload(FileUtil.readBytes(outputFile), outputFile.getName());
         } finally {
             FileUtil.del(inputFile);
             FileUtil.del(outputFile);
@@ -111,8 +111,8 @@ public class WordUtil {
             out.flush();
             PoitlIOUtils.closeQuietlyMulti(template, out);
 
-            IFileService fileApi = SpringUtil.getBean(IFileService.class);
-            String data = fileApi.save(FileUtil.readBytes(outputFile), outputFile.getName()).getData();
+            FileApi fileApi = SpringUtil.getBean(FileApi.class);
+            String data = fileApi.upload(FileUtil.readBytes(outputFile), outputFile.getName());
             return convertToPdf(data);
         } finally {
 

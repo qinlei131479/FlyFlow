@@ -5,9 +5,9 @@ import cc.flyflow.inner.api.config.UpdateEntityListener;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 /**
  *
@@ -18,7 +18,7 @@ import lombok.experimental.Accessors;
 @Schema(description = "签署合同节点下的文件记录")
 @Getter
 @Setter
-@Accessors(chain = true)
+@EqualsAndHashCode
 @Table(value = "process_instance_sign_contract_node_file_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceSignContractNodeFileRecord extends BaseEntity {
 

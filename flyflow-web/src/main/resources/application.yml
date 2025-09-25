@@ -187,3 +187,8 @@ email:
 #office配置  用来word转换pdf的
 office:
   base-path: 'F:\Program Files\libreoffice'
+
+# 盖章加签证书的配置  支持classpath路径或者磁盘绝对路径
+seal:
+  jks-path: classpath:root/root.jks
+  jks-password: 123456

@@ -82,8 +82,6 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
 
-    @Resource
-    private ICorpCertService corpCertService;
 
     @Resource
     private IPeopleRelationDetailService peopleRelationDetailService;
@@ -1296,17 +1294,6 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
 
-
-    /**
-     * 根据印章类型 查询印章管理员
-     *
-     * @param sealType
-     */
-    @Override
-    public R<String> querySealAdministrator(String sealType) {
-
-       return  corpCertService.queryAdminIdBySealType(sealType);
-    }
 
 
 }
