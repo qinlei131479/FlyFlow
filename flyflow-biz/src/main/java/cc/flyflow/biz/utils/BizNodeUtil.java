@@ -21,7 +21,6 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.AccessLevel;
@@ -35,6 +34,7 @@ import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategy
 
 /**
  * 节点格式化显示工具
+ * @author huiju
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -248,11 +248,11 @@ public class BizNodeUtil {
             return;
         }
         Node childNode = node.getChildNode();
-        Boolean isBranch = NodeTypeEnum.getByValue(node.getType()).getBranch();
+        boolean isBranch = NodeTypeEnum.getByValue(node.getType()).getBranch().booleanValue();
 
         List<Node> branchList = new ArrayList<>();
         List<Node> branchs = new ArrayList<>();
-        if (isBranch.booleanValue()) {
+        if (isBranch) {
             GatewayNode gatewayNode = (GatewayNode) node;
             List<Node> temp = gatewayNode.getConditionNodes();
             if (temp != null) {
@@ -264,7 +264,7 @@ public class BizNodeUtil {
 
 
             //找到分支了
-            if (isBranch.booleanValue() && CollUtil.isNotEmpty(branchs)) {
+            if (isBranch && CollUtil.isNotEmpty(branchs)) {
 
                 for (Node branch : branchs) {
 
@@ -296,7 +296,7 @@ public class BizNodeUtil {
             branchList.addAll(branchs);
         }
 
-        if (isBranch.booleanValue()) {
+        if (isBranch) {
             GatewayNode gatewayNode = (GatewayNode) node;
             gatewayNode.setConditionNodes(branchList);
 
@@ -534,7 +534,7 @@ public class BizNodeUtil {
         node.setOrd(parentOrd + 1);
 
         int maxOrder = node.getOrd();
-        if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
+        if (NodeTypeEnum.getByValue(node.getType()).getBranch().booleanValue()) {
             //分支
             GatewayNode gatewayNode = (GatewayNode) node;
             List<Node> conditionNodes = gatewayNode.getConditionNodes();
@@ -562,13 +562,13 @@ public class BizNodeUtil {
         }
         node.setNodePrefix(parentPrefix);
 
-        if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
+        if (NodeTypeEnum.getByValue(node.getType()).getBranch().booleanValue()) {
             //分支
             GatewayNode gatewayNode = (GatewayNode) node;
             List<Node> conditionNodes = gatewayNode.getConditionNodes();
             int index=0;
             for (Node conditionNode : conditionNodes) {
-               markNodePrefix(conditionNode, StrUtil.format("{}:{}",parentPrefix,index));
+               markNodePrefix(conditionNode, CharSequenceUtil.format("{}:{}",parentPrefix,index));
                index++;
             }
         }
@@ -592,7 +592,7 @@ public class BizNodeUtil {
             return;
         }
         matchNodeIdList.add(node.getId());
-        if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
+        if (NodeTypeEnum.getByValue(node.getType()).getBranch().booleanValue()) {
             //当前是分支
             if (node.getType().intValue() == NodeTypeEnum.PARALLEL_GATEWAY.getValue()) {
                 //并行分支
@@ -619,7 +619,7 @@ public class BizNodeUtil {
                     conditionMatchDto.setParamMap(paramMap);
                     Boolean match = baseService.checkConditionMatch(conditionMatchDto, tenantId).getData();
                     index++;
-                    if (match) {
+                    if (match.booleanValue()) {
                         findMatch = true;
                         findCurrentMatchNodeId(conditionNode, matchNodeIdList, true, tenantId, paramMap);
                         break;
@@ -648,7 +648,7 @@ public class BizNodeUtil {
                     conditionMatchDto.setNode(emptyNode);
                     conditionMatchDto.setParamMap(paramMap);
                     Boolean match = baseService.checkConditionMatch(conditionMatchDto, tenantId).getData();
-                    if (match) {
+                    if (match.booleanValue()) {
                         findMatch = true;
                         findCurrentMatchNodeId(conditionNode, matchNodeIdList, true, tenantId, paramMap);
                     }
@@ -690,17 +690,17 @@ public class BizNodeUtil {
         //是否已经经过分支节点了
         for (Node node : parentNodeUntilRoot) {
             //找到驳回的节点了
-            if (StrUtil.equals(node.getId(), targetNodeId) || isSameNode(node.getId()
+            if (CharSequenceUtil.equals(node.getId(), targetNodeId) || isSameNode(node.getId()
                     , targetNodeId)) {
                 match = true;
-                if (NodeTypeEnum.getByValue(node.getType()).getBranch() && Convert.toBool(node.getMarkIsBranchNode(), false)) {
+                if (NodeTypeEnum.getByValue(node.getType()).getBranch().booleanValue() && Convert.toBool(node.getMarkIsBranchNode(), false).booleanValue()) {
                     //是分支
                     gatewayNodeId = node.getId();
                 }
                 break;
             }
 
-            if (NodeTypeEnum.getByValue(node.getType()).getBranch() && Convert.toBool(node.getMarkIsBranchNode(), false)) {
+            if (NodeTypeEnum.getByValue(node.getType()).getBranch().booleanValue() && Convert.toBool(node.getMarkIsBranchNode(), false).booleanValue()) {
                 //有一个是 那就是分支下的节点了
                 gatewayNodeId = node.getId();
             }
@@ -713,7 +713,7 @@ public class BizNodeUtil {
 
 
         //没有经过网关 则可以直接set值
-        if (StrUtil.isBlankIfStr(gatewayNodeId)) {
+        if (CharSequenceUtil.isBlank(gatewayNodeId)) {
             return null;
 
         }
@@ -727,8 +727,7 @@ public class BizNodeUtil {
                         .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
                         .ne(ProcessInstanceNodeRecord::getExecutionId, targetExecutionId)
                         .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
-        ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
-        return processInstanceNodeRecord;
+      return  instanceNodeRecordList.get(0);
 
     }
 
@@ -748,9 +747,9 @@ public class BizNodeUtil {
             return;
         }
 
-        if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) && (((StrUtil.contains(nodeId, node.getId()) && StrUtil.startWith(nodeId,
+        if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) && (((CharSequenceUtil.contains(nodeId, node.getId()) && CharSequenceUtil.startWith(nodeId,
                 FlyFlowConstant.VariableKey.START_NODE)) ||
-                (StrUtil.equals(nodeId, node.getId()))) && StrUtil.isBlank(node.getExecutionId()))) {
+                (CharSequenceUtil.equals(nodeId, node.getId()))) && CharSequenceUtil.isBlank(node.getExecutionId()))) {
             node.setExecutionId(executionId);
             node.setNodeUniqueId(nodeUniqueId);
             return;
@@ -759,7 +758,7 @@ public class BizNodeUtil {
 
         Integer type = node.getType();
 
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
+        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
 
             GatewayNode gatewayNode = (GatewayNode) node;
 
@@ -784,8 +783,8 @@ public class BizNodeUtil {
      * @return
      */
     public static List<String> getFinalNodeIdList(String nodeId) {
-        if (StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
-            return CollUtil.newArrayList(FlyFlowConstant.VariableKey.START_NODE, StrUtil.format("{}_user_task",
+        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+            return CollUtil.newArrayList(FlyFlowConstant.VariableKey.START_NODE, CharSequenceUtil.format("{}_user_task",
                     FlyFlowConstant.VariableKey.START_NODE));
 
         }
@@ -835,7 +834,7 @@ public class BizNodeUtil {
         }
 
 
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
+        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
             GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
@@ -864,13 +863,13 @@ public class BizNodeUtil {
         }
         log.info("添加评论下级节点：{} - {} ", childNode.getId(), childNode.getNodeName());
 
-        if (childNode.getType() != NodeTypeEnum.END.getValue().intValue() && (NodeTypeEnum.COMMENT.getValue().intValue() == childNode.getType() || StrUtil.isNotBlank(childNode.getExecutionId()))) {
+        if (childNode.getType() != NodeTypeEnum.END.getValue().intValue() && (NodeTypeEnum.COMMENT.getValue().intValue() == childNode.getType() || CharSequenceUtil.isNotBlank(childNode.getExecutionId()))) {
             addCommentNode(childNode, userId, value);
             return;
         }
 
 
-        if (StrUtil.isNotBlank(node.getExecutionId()) || NodeTypeEnum.COMMENT.getValue().intValue() == node.getType() || childNode.getType() == NodeTypeEnum.END.getValue().intValue()) {
+        if (CharSequenceUtil.isNotBlank(node.getExecutionId()) || NodeTypeEnum.COMMENT.getValue().intValue() == node.getType() || childNode.getType() == NodeTypeEnum.END.getValue().intValue()) {
             CommentNode tempNode = new CommentNode();
             tempNode.setId("N" + IdUtil.fastSimpleUUID());
             tempNode.setNodeName("评论");
@@ -907,7 +906,7 @@ public class BizNodeUtil {
         Integer type = node.getType();
 
 
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
+        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
             GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
@@ -956,7 +955,7 @@ public class BizNodeUtil {
         }
 
 
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
+        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
             GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
@@ -1007,7 +1006,7 @@ public class BizNodeUtil {
         }
 
 
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
+        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
             GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
@@ -1049,15 +1048,15 @@ public class BizNodeUtil {
             //判断是word 并且没有参数 直接生成pdf
             UploadValue template = signContractNode.getTemplate();
             List<HttpSettingData> paramList = signContractNode.getParamList();
-            if (CollUtil.isEmpty(paramList) && StrUtil.equalsAnyIgnoreCase(FileUtil.getSuffix(template.getUrl()), "docx")) {
+            if (CollUtil.isEmpty(paramList) && CharSequenceUtil.equalsAnyIgnoreCase(FileUtil.getSuffix(template.getUrl()), "docx")) {
                 signContractNode.setPdfUrl(WordUtil.convertToPdf(template.getUrl()));
-            }else if(StrUtil.equalsAnyIgnoreCase(FileUtil.getSuffix(template.getUrl()), "pdf")){
+            }else if(CharSequenceUtil.equalsAnyIgnoreCase(FileUtil.getSuffix(template.getUrl()), "pdf")){
                 signContractNode.setPdfUrl(template.getUrl());
             }
         }
 
 
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
+        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
             GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
@@ -1096,7 +1095,7 @@ public class BizNodeUtil {
         }
 
 
-        if (NodeTypeEnum.getByValue(type).getBranch()) {
+        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
             GatewayNode gatewayNode = (GatewayNode) node;
 
             //分支
@@ -1116,7 +1115,7 @@ public class BizNodeUtil {
 
     public static String getLastNodeId(String flowId, String nodeId, String parentNodeId) {
 
-        if (StrUtil.isNotBlank(parentNodeId)) {
+        if (CharSequenceUtil.isNotBlank(parentNodeId)) {
             return parentNodeId;
         }
 
@@ -1163,7 +1162,7 @@ public class BizNodeUtil {
         }
         for (ProcessInstanceNodeRecord instanceNodeRecord : list) {
             Integer nodeType = instanceNodeRecord.getNodeType();
-            if (NodeTypeEnum.getByValue(nodeType).getBranch()) {
+            if (NodeTypeEnum.getByValue(nodeType).getBranch().booleanValue()) {
                 //分支
                 nodeQueryVO.setContainGateway(true);
                 nodeQueryVO.setGatewayId(list.get(0).getNodeId());
@@ -1172,7 +1171,7 @@ public class BizNodeUtil {
                 NextNodeQueryVO nodeQueryVO1 = queryNextNode(instanceNodeRecord.getProcessInstanceId(),
                         instanceNodeRecord.getNodeId(), instanceNodeRecord.getStartTime());
                 processInstanceNodeRecordList.addAll(nodeQueryVO1.getProcessInstanceNodeRecordList());
-                if (nodeQueryVO1.getContainGateway()) {
+                if (nodeQueryVO1.getContainGateway().booleanValue()) {
                     nodeQueryVO.setContainGateway(true);
                 }
 
