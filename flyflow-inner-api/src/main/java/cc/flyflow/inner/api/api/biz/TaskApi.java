@@ -16,6 +16,6 @@ public interface TaskApi {
      * @param taskParamDto
      * @return
      */
-    R completeSignContractTask(TaskParamDto taskParamDto);
+    R<Object> completeSignContractTask(TaskParamDto taskParamDto);
 
 }

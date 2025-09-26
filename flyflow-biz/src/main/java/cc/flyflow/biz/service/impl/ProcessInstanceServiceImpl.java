@@ -12,9 +12,6 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
-import cc.flyflow.biz.utils.NodeImageUtil;
-import cc.flyflow.inner.api.api.FileApi;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
@@ -30,8 +27,9 @@ import cc.flyflow.common.dto.third.MessageDto;
 import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.api.FileApi;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -47,6 +45,7 @@ import com.baomidou.lock.LockTemplate;
 import com.baomidou.lock.executor.RedisTemplateLockExecutor;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,14 +55,14 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
 import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.START_PROCESS_LIMIT_KEY;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.*;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_GROUP_ID;
+import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
 
 /**
  * 实例进程服务
@@ -643,29 +642,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     }
 
 
-    /**
-     * logicflow的流程图
-     *
-     * @param procInsId 流程实例id
-     * @return
-     */
-    @Override
-    public R<NodeImageVO> showLogicFlowImage(String procInsId) {
-
-
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceId( procInsId);
-
-        String flowId = processInstanceRecord.getFlowId();
-        Process process = processService.getByFlowId(flowId);
-        String content = process.getProcess();
-        Node node = JsonUtil.parseObject(content, Node.class);
-        NodeUtil.addEndNode(node);
-
-
-        NodeImageVO imageVO = NodeImageUtil.initPosition(node, procInsId);
-
-        return R.success(imageVO);
-    }
 
     /**
      * 显示流程实例图片

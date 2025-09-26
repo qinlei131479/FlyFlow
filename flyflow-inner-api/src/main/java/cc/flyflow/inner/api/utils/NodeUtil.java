@@ -179,7 +179,7 @@ public class NodeUtil {
      *
      * @param node
      */
-    public static void setChildNodeRemarkdNodeShow(Node node) {
+    public static void setChildNodeRemarkedNodeShow(Node node) {
         if (!isNode(node)) {
             return;
         }
@@ -193,40 +193,16 @@ public class NodeUtil {
             //条件分支
             List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
-                setChildNodeRemarkdNodeShow(branch);
+                setChildNodeRemarkedNodeShow(branch);
 
 
             }
         }
         Node childNode = node.getChildNode();
-        setChildNodeRemarkdNodeShow(childNode);
+        setChildNodeRemarkedNodeShow(childNode);
 
     }
 
-    /**
-     * 获取最后一个节点
-     *
-     * @param n
-     * @return
-     */
-    public static List<Node> getChildrenNodeListSameBranch(Node n) {
-
-        List<Node> nodeList = new ArrayList<>();
-        nodeList.add(n);
-
-
-        while (true) {
-            Node node = nodeList.get(nodeList.size() - 1);
-            Node c = node.getChildNode();
-
-            if (isNode(c)) {
-                nodeList.add(c);
-            } else {
-                break;
-            }
-        }
-        return nodeList;
-    }
 
     /**
      * 查询所有的上级节点列表
@@ -339,49 +315,7 @@ public class NodeUtil {
         return getParentNode(childNode, nodeId, containEmptyNode);
     }
 
-    public static Node getNode(Node node, String nodeId, boolean containEmptyNode) {
 
-        if (!isNode(node)) {
-            return null;
-        }
-
-
-        if (CharSequenceUtil.equals(node.getId(), nodeId)) {
-            return node;
-        }
-        Node childNode = node.getChildNode();
-
-        Integer type = node.getType();
-
-        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
-
-            GatewayNode gatewayNode = (GatewayNode) node;
-
-            //条件分支
-            List<Node> branchs = gatewayNode.getConditionNodes();
-            for (Node branch : branchs) {
-
-                if (containEmptyNode) {
-
-                    Node parentNode = getNode(branch, nodeId, containEmptyNode);
-                    if (parentNode != null) {
-                        return parentNode;
-                    }
-                    continue;
-                }
-
-                Node children = branch.getChildNode();
-
-                Node parentNode = getNode(children, nodeId, containEmptyNode);
-                if (parentNode != null) {
-                    return parentNode;
-                }
-
-            }
-        }
-
-        return getNode(childNode, nodeId, containEmptyNode);
-    }
 
     /**
      * 添加结束节点
@@ -503,7 +437,7 @@ public class NodeUtil {
         if (checkMatch(rootNode, parentNodeId, parentExecutionId)) {
             if (revoked) {
                 //如果是撤回 则需要将c下面的所有节点标记getChildrenNodeList()
-                setChildNodeRemarkdNodeShow(rootNode);
+                setChildNodeRemarkedNodeShow(rootNode);
 
             }
 
@@ -545,7 +479,7 @@ public class NodeUtil {
             if (CharSequenceUtil.isNotBlank(outGatewayExecutionId) && CharSequenceUtil.equals(outGatewayExecutionId, gatewayNode.getExecutionId()) && CharSequenceUtil.equals(outGatewayNodeId, gatewayNode.getId())) {
 
                 //将网关下面的所有节点标注下 不能使用了  因为网关下面的节点驳回了
-                setChildNodeRemarkdNodeShow(gatewayNode);
+                setChildNodeRemarkedNodeShow(gatewayNode);
 
                 gatewayNode.setChildNode(currentNode);
             }
@@ -647,6 +581,7 @@ public class NodeUtil {
             boolean selfSelect =
                     assignedType == FlyFlowConstant.AssignedTypeClass.OTHER_NODE_SELECT;
             if (selfSelect) {
+                assert fromOtherNodeList != null;
                 for (Node s : fromOtherNodeList) {
                     List<SelectUserNodeConfigDto> list = map.get(s.getId());
                     if (list == null) {

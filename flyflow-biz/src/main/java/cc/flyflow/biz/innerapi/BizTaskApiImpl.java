@@ -27,7 +27,7 @@ public class BizTaskApiImpl implements TaskApi {
      * @return
      */
     @Override
-    public R completeSignContractTask(TaskParamDto taskParamDto) {
+    public R<Object> completeSignContractTask(TaskParamDto taskParamDto) {
         return signContractTaskServiceImpl.completeTask(taskParamDto);
     }
 }
