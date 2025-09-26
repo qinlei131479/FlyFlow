@@ -9,10 +9,10 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.mapper.ProcessMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
+import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FlowUtil;
 import cc.flyflow.biz.utils.FormUtil;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.FlowSettingDto;
@@ -22,8 +22,8 @@ import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.RootNode;
 import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -32,12 +32,12 @@ import com.mybatisflex.core.logicdelete.LogicDeleteManager;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -334,21 +334,21 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         String processStr = processVO.getProcess();
 
         Node node = JsonUtil.parseObject(processStr, Node.class);
-        NodeUtil.handleParentId(node, null);
+        BizNodeUtil.handleParentId(node, null);
 
 
         //计算表单顺序
         FormUtil.calcIdIndexAndMarkFormIndex(formItemVOList, formItemVOPcList);
 
         //处理发起人节点表单权限
-        cc.flyflow.biz.utils.NodeUtil.handleStarterFormPerm((RootNode) node, formItemVOList);
+        BizNodeUtil.handleStarterFormPerm((RootNode) node, formItemVOList);
         //处理抄送节点表单权限
-        cc.flyflow.biz.utils.NodeUtil.handleCopyNode(node, formItemVOList);
-        cc.flyflow.biz.utils.NodeUtil.handleClaimNode(node, formItemVOList);
-        cc.flyflow.biz.utils.NodeUtil.handleApproveNode(node, formItemVOList);
-        cc.flyflow.biz.utils.NodeUtil.handleHandleNode(node, formItemVOList);
-        cc.flyflow.biz.utils.NodeUtil.handleSignContraceNode(node, formItemVOList);
-        cc.flyflow.biz.utils.NodeUtil.handEmptyNode(node);
+        BizNodeUtil.handleCopyNode(node, formItemVOList);
+        BizNodeUtil.handleClaimNode(node, formItemVOList);
+        BizNodeUtil.handleApproveNode(node, formItemVOList);
+        BizNodeUtil.handleHandleNode(node, formItemVOList);
+        BizNodeUtil.handleSignContraceNode(node, formItemVOList);
+        BizNodeUtil.handEmptyNode(node);
 
         //添加责任链处理数据
         NodeChain nodeChain = new NodeChain();
@@ -365,7 +365,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         String flowId = r.getData();
 
         //判断是否有子流程 保存子流程
-        List<String> subProcessIdList = NodeUtil.selectSubProcessId(node);
+        List<String> subProcessIdList = BizNodeUtil.selectSubProcessId(node);
         for (String subFlowId : subProcessIdList) {
             ProcessSubProcess entity = new ProcessSubProcess();
             entity.setFlowId(flowId);

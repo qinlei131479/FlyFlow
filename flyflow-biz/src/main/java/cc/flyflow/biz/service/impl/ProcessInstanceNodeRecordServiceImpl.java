@@ -6,6 +6,7 @@ import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceNodeRecordMapper;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.WordUtil;
 import cc.flyflow.common.constants.FlyFlowConstant;
 import cc.flyflow.common.constants.NodeTypeEnum;
@@ -108,7 +109,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             }
 
             //设置来源的上级id
-            String lastNodeId = cc.flyflow.biz.utils.NodeUtil.getLastNodeId(flowId, nodeId, parentNodeId);
+            String lastNodeId = BizNodeUtil.getLastNodeId(flowId, nodeId, parentNodeId);
             processNodeRecord.setParentNodeId(lastNodeId);
 
             this.save(processNodeRecord);
@@ -132,7 +133,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
             if (currentNodeParentNode != null && currentNodeParentNode.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue() && Convert.toBool(currentNodeParentNode.getMarkIsBranchNode(), false)) {
                 //处理排他分支为线性
-                NodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, currentNodeParentNode.getId(), nodeId);
+                BizNodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, currentNodeParentNode.getId(), nodeId);
                 processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 
             }
@@ -165,16 +166,16 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 Node jumpNode = processNodeDataService.getNode(flowId, parentNodeId).getData();
 
                 //找出来跳转路径的网关执行id
-                ProcessInstanceNodeRecord jumpNodeRelatedGateWayNodeInfo = cc.flyflow.biz.utils.NodeUtil.getJumpNodeRelatedGateWayNodeInfo(rootNode, parentNodeId, nodeId,
+                ProcessInstanceNodeRecord jumpNodeRelatedGateWayNodeInfo = BizNodeUtil.getJumpNodeRelatedGateWayNodeInfo(rootNode, parentNodeId, nodeId,
                         processInstanceId, executionId);
                 String jumpNodeRelatedGatewayExectionId = Opt.ofNullable(jumpNodeRelatedGateWayNodeInfo).map(ProcessInstanceNodeRecord::getExecutionId).get();
                 String jumpNodeRelatedGatewayNodeId = Opt.ofNullable(jumpNodeRelatedGateWayNodeInfo).map(ProcessInstanceNodeRecord::getNodeId).get();
 
                 if (jumpNode != null && NodeTypeEnum.getByValue(jumpNode.getType()).getBranch()) {
-                    NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, true,
+                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, true,
                             jumpNodeRelatedGatewayExectionId, jumpNodeRelatedGatewayNodeId);
                 } else {
-                    NodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, false,
+                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, false,
                             jumpNodeRelatedGatewayExectionId,jumpNodeRelatedGatewayNodeId);
                 }
 
@@ -186,7 +187,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             //设置executionId
             if(!FlyFlowConstant.VariableKey.START_NODE.equals(nodeId)) {
                 //不是发起节点  即不是root节点 才设置执行id
-                cc.flyflow.biz.utils.NodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
+                BizNodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
                         nodeId,
                         executionId,processInstanceNodeRecordParamDto.getNodeUniqueId()
                 );
@@ -203,7 +204,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                     if (node.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue()) {
                         //排他
                         log.info("排他网关汇合网关：{}", processInstanceNodeRecordParamDto.getNodeId());
-                        NodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, node.getId(), null);
+                        BizNodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, node.getId(), null);
                         processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
                     }
                     if (node.getType().intValue() == NodeTypeEnum.INCLUSIVE_GATEWAY.getValue()) {
@@ -218,7 +219,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                         //找到当前这个节点
                         ProcessInstanceNodeRecord p = processNodeRecordList.stream().filter(w -> StrUtil.equals(w.getNodeId(), node.getId())).findFirst().get();
 
-                        NodeUtil.handleInclusiveGatewayAsLine(currentProcessRootNode, node.getId(), p.getExecutionId(),
+                        BizNodeUtil.handleInclusiveGatewayAsLine(currentProcessRootNode, node.getId(), p.getExecutionId(),
                                 processInstanceNodeRecordParamDtos);
                         processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 

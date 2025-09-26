@@ -2,6 +2,7 @@ package cc.flyflow.biz.chain.node.impl;
 
 import cc.flyflow.biz.chain.node.NodeChain;
 import cc.flyflow.biz.chain.node.NodeHandler;
+import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +20,7 @@ public class NodePrefixHandler implements NodeHandler {
     @Override
     public void initNode(Node node, NodeChain nodeChain, List<FormItemVO> formItemVOList) {
         log.info("开始标记节点的前缀");
-        cc.flyflow.biz.utils.NodeUtil.markNodePrefix(node,"P");
+        BizNodeUtil.markNodePrefix(node,"P");
         nodeChain.handle(node, nodeChain,formItemVOList);
     }
 }

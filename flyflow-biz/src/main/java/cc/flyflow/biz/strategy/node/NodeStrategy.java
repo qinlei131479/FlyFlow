@@ -8,7 +8,7 @@ import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.biz.utils.NodeUtil;
+import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
@@ -94,7 +94,7 @@ public interface NodeStrategy {
             //抢单节点 可能没有数据
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
             dbAssignUserNum = processInstanceAssignUserRecordList.stream()
-                    .filter(w -> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
+                    .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
                     .filter(w -> StrUtil.equals(w.getParentExecutionId(), node.getExecutionId()))
                     .count();
         }
@@ -409,7 +409,7 @@ public interface NodeStrategy {
 
 
         List<ProcessInstanceAssignUserExceptionRecord> processInstanceAssignUserExceptionRecordList = tempList.stream()
-                .filter(w -> NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
+                .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
                 .filter(w -> StrUtil.equals(w.getParentExecutionId(), node.getExecutionId())).collect(Collectors.toList());
 
         ArrayList<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecordList = new ArrayList<>();

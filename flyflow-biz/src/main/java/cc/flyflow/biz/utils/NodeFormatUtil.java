@@ -262,7 +262,7 @@ public class NodeFormatUtil {
 
             List<ProcessInstanceNodeRecord> processNodeRecordList = processInstanceNodeRecordList.stream()
                     .filter(w -> StrUtil.equals(w.getExecutionId(), executionId))
-                    .filter(w -> cc.flyflow.biz.utils.NodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
+                    .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
                     .collect(Collectors.toList());
 
             processNodeRecord = processNodeRecordList.get(0);

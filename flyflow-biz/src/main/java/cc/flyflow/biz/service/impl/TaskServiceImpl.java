@@ -7,6 +7,7 @@ import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.*;
+import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
@@ -577,7 +578,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         //查询下级的节点
-        NextNodeQueryVO nodeQueryVO = cc.flyflow.biz.utils.NodeUtil.queryNextNode(processInstanceNodeRecord.getProcessInstanceId(),
+        NextNodeQueryVO nodeQueryVO = BizNodeUtil.queryNextNode(processInstanceNodeRecord.getProcessInstanceId(),
                 processInstanceNodeRecord.getNodeId(), processInstanceNodeRecord.getStartTime());
         List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = nodeQueryVO.getProcessInstanceNodeRecordList();
         if (CollUtil.isEmpty(processInstanceNodeRecordList)) {

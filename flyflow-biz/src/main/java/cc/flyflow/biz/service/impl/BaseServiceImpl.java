@@ -26,7 +26,6 @@ import cc.flyflow.common.dto.third.VotePageResultDto;
 import cc.flyflow.common.dto.vote.VoteResultParamDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.TenantUtil;
-import cc.flyflow.inner.api.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -293,7 +292,7 @@ public class BaseServiceImpl implements IBaseService {
         Node nodeDto = JsonUtil.parseObject(process, Node.class);
 
         //要指定人员的
-        Map<String, List<SelectUserNodeConfigDto>> selectUserNodeConfig = NodeUtil.selectUserNodeId(nodeDto);
+        Map<String, List<SelectUserNodeConfigDto>> selectUserNodeConfig = BizNodeUtil.selectUserNodeId(nodeDto);
         List<SelectUserNodeConfigDto> selectUserNodeIdList = new ArrayList<>();
 
         //禁止指定审批人
@@ -436,7 +435,7 @@ public class BaseServiceImpl implements IBaseService {
                 NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                         false);
             }
-            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
+            BizNodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
                     paramMap);
 
         } else if ((StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) && StrUtil.isBlank(ccId)) {
@@ -446,12 +445,12 @@ public class BaseServiceImpl implements IBaseService {
             paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
             NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                     false);
-            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
+            BizNodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
                     paramMap);
         } else {
             NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                     false);
-            cc.flyflow.biz.utils.NodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
+            BizNodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
                     paramMap);
         }
 
