@@ -121,7 +121,7 @@ public class LocalDeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implemen
     @Override
     public List<DeptDto> queryDeptList(String userId) {
         List<Dept> list = this.queryChain().select(DEPT.DEFAULT_COLUMNS).from(DEPT_USER.as("du"))
-                .leftJoin(DEPT).as("dept").on(DEPT_USER.DEPT_ID.eq(DEPT.ID))
+                .leftJoin(DEPT.as("d")).on(DEPT_USER.DEPT_ID.eq(DEPT.ID))
                 .where(DEPT_USER.USER_ID.eq(userId)).list();
         return deptConvert.toDtoList(list);
     }

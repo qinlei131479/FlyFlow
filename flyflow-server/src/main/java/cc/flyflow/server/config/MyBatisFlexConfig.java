@@ -26,8 +26,7 @@ public class MyBatisFlexConfig implements MyBatisFlexCustomizer {
 
     @Bean
     public TenantFactory tenantFactory(){
-        TenantFactory tenantFactory = new MyTenantFactory();
-        return tenantFactory;
+       return  new MyTenantFactory();
     }
     @Bean
     public DynamicTableProcessor dynamicTableProcessor(){
