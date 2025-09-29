@@ -4,12 +4,12 @@ import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.utils.TableLayoutFormUtil;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.dto.FormChangeRecordDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
+import cc.flyflow.outer.api.dto.FormChangeRecordDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
@@ -174,7 +174,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         if (value == null) {
             return null;
         }
-         List<List<Map<String, Object>>> mapList = JsonUtil.parseObject(cc.flyflow.common.utils.JsonUtil.toJSONString(value),new JsonUtil.TypeReference<List<List<Map<String, Object>>>>(){});
+         List<List<Map<String, Object>>> mapList = JsonUtil.parseObject(JsonUtil.toJSONString(value),new JsonUtil.TypeReference<List<List<Map<String, Object>>>>(){});
 
         Map<String, Object> map = new HashMap<>();
         for (List<Map<String, Object>> maps : mapList) {

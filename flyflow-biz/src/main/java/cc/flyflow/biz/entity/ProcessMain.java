@@ -2,7 +2,7 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import cc.flyflow.common.constants.ValidGroup;
+import cc.flyflow.outer.api.constants.ValidGroup;
 import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;

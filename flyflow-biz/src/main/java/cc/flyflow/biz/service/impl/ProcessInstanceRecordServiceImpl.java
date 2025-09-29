@@ -9,8 +9,8 @@ import cc.flyflow.biz.service.IProcessGroupService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.common.constants.YesNoEnum;
-import cc.flyflow.common.dto.ProcessInstanceRecordParamDto;
+import cc.flyflow.outer.api.constants.YesNoEnum;
+import cc.flyflow.outer.api.dto.ProcessInstanceRecordParamDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
@@ -25,8 +25,8 @@ import java.util.List;
 import java.util.Map;
 
 import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_INSTANCE_CODE;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.PROCESS_INSTANCE_CODE;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY;
 
 /**
  * <p>

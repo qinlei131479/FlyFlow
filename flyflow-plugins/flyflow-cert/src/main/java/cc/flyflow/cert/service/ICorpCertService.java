@@ -5,7 +5,7 @@ import cc.flyflow.cert.dto.request.CreateCorpCertParamVo;
 import cc.flyflow.cert.dto.request.GenerateCorpCertSealUrlParamVo;
 import cc.flyflow.cert.dto.response.QueryAllCorpCertVo;
 import cc.flyflow.cert.entity.CorpCert;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import com.mybatisflex.core.service.IService;
 
 import java.util.List;

@@ -1,33 +1,33 @@
 package cc.flyflow.biz.strategy.node;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.NodeFormatUserVoStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserExceptionRecord;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
-import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.BizNodeUtil;
+import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.*;
-import cc.flyflow.common.dto.SimpleApproveDescDto;
-import cc.flyflow.common.dto.flow.Nobody;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.ClaimNode;
-import cc.flyflow.common.dto.flow.node.HandleNode;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.dto.third.UserPropertyDto;
-import cc.flyflow.common.service.biz.IRemoteService;
-import cc.flyflow.common.utils.DateUtil;
-import cc.flyflow.common.utils.FlowCollUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.constants.*;
+import cc.flyflow.outer.api.dto.SimpleApproveDescDto;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.dto.third.UserPropertyDto;
+import cc.flyflow.outer.api.utils.DateUtil;
+import cc.flyflow.outer.api.utils.FlowCollUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.outer.api.dto.flow.node.ClaimNode;
+import cc.flyflow.outer.api.dto.flow.node.HandleNode;
+import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -35,7 +35,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL;
 
 /**
  * 节点策略
@@ -188,7 +188,7 @@ public interface NodeStrategy {
 
                     if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
                         //指派给管理员
-                        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+                        BizApi remoteService = SpringUtil.getBean(BizApi.class);
                         String adminId = remoteService.queryProcessAdmin(flowId).getData();
 
                         NodeUser nodeUser =
@@ -232,7 +232,7 @@ public interface NodeStrategy {
         List<String> deptIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
                 NodeUserTypeEnum.DEPT.getValue())).map(NodeUser::getId).collect(Collectors.toList());
 
-        IRemoteService iRemoteService = SpringUtil.getBean(IRemoteService.class);
+        BizApi iRemoteService = SpringUtil.getBean(BizApi.class);
 
 
         //每个部门下的用户id集合

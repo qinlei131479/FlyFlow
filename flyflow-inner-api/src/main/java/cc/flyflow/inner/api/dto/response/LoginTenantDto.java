@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  * @description:
  */
 @Data
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = false)
 public class LoginTenantDto {
     /**
      * 租户id

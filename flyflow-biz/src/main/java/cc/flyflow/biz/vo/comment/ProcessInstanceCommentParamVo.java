@@ -1,6 +1,6 @@
 package cc.flyflow.biz.vo.comment;
 
-import cc.flyflow.common.dto.flow.UploadValue;
+import cc.flyflow.outer.api.dto.form.UploadValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

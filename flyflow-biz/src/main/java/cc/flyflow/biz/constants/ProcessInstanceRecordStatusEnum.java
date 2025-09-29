@@ -1,6 +1,6 @@
 package cc.flyflow.biz.constants;
 
-import cc.flyflow.common.constants.IBaseEnum;
+import cc.flyflow.outer.api.constants.IBaseEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

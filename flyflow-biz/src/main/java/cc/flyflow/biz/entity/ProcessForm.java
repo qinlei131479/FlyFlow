@@ -1,10 +1,10 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.biz.config.BoolFieldTypeHandler;
+import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.biz.config.ProcessFormContentFieldTypeHandler;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;

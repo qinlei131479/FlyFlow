@@ -12,7 +12,7 @@ import lombok.EqualsAndHashCode;
  * @description:
  */
 @Data
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = false)
 public class SignCorpCertInfo {
     /**
      * 签章证书

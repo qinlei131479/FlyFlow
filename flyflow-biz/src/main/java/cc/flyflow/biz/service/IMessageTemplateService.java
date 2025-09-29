@@ -3,7 +3,7 @@ package cc.flyflow.biz.service;
 import cc.flyflow.biz.entity.MessageTemplate;
 import cc.flyflow.biz.vo.message_template.MessageTemplateEditParamVO;
 import cc.flyflow.biz.vo.message_template.MessageTemplateResultVO;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import com.mybatisflex.core.service.IService;
 
 import java.util.List;

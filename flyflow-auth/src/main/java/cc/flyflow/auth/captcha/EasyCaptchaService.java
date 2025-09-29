@@ -3,8 +3,8 @@ package cc.flyflow.auth.captcha;
 
 import cc.flyflow.auth.config.CaptchaConfig;
 import cc.flyflow.auth.dto.response.CaptchaResult;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.R;
 import cn.hutool.core.util.IdUtil;
 import com.wf.captcha.base.Captcha;
 import lombok.RequiredArgsConstructor;

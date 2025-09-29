@@ -3,8 +3,8 @@ package cc.flyflow.biz.chain.node.impl;
 import cc.flyflow.biz.chain.node.NodeChain;
 import cc.flyflow.biz.chain.node.NodeHandler;
 import cc.flyflow.biz.utils.BizNodeUtil;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

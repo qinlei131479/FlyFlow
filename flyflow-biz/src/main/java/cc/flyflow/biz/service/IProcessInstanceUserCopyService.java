@@ -3,7 +3,7 @@ package cc.flyflow.biz.service;
 import com.mybatisflex.core.service.IService;
 import cc.flyflow.biz.entity.ProcessInstanceUserCopy;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 
 public interface IProcessInstanceUserCopyService extends IService<ProcessInstanceUserCopy> {
 

@@ -1,15 +1,15 @@
 package cc.flyflow.biz.form;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.FormChangeRecordDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.Condition;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.GroupCondition;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.FormChangeRecordDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.flow.Condition;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.GroupCondition;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;

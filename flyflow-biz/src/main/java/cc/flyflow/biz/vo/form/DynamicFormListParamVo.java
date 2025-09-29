@@ -1,6 +1,6 @@
 package cc.flyflow.biz.vo.form;
 
-import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -1,15 +1,15 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.node.ProcessInstanceActivityQueryResultDto;
-import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
-import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
-import cc.flyflow.common.service.core.*;
-import cc.flyflow.inner.api.api.core.TaskApi;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
+import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
+import cc.flyflow.inner.api.api.core.*;
+import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
 import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;
 
@@ -131,7 +131,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R<IndexPageStatistics> querySimpleData(String userId, String tenantId) {
-        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        ProcessInstanceApi service = SpringUtil.getBean(ProcessInstanceApi.class);
 
         return service.querySimpleData(userId);
 
@@ -147,7 +147,7 @@ public class CoreHttpUtil {
         VariableQueryParamDto v = new VariableQueryParamDto();
         v.setProcessInstanceId(processInstanceId);
 
-        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        cc.flyflow.inner.api.api.core.ProcessInstanceApi service = SpringUtil.getBean(ProcessInstanceApi.class);
 
         return service.queryVariables(v);
 
@@ -164,7 +164,7 @@ public class CoreHttpUtil {
         VariableQueryParamDto v = new VariableQueryParamDto();
         v.setExecutionId(executionId);
 
-        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        ProcessInstanceApi service = SpringUtil.getBean(ProcessInstanceApi.class);
 
         return service.queryExecutionVariablesOfProcessing(v);
 
@@ -180,7 +180,7 @@ public class CoreHttpUtil {
     public static R editFormValue(TaskParamDto taskParamDto) {
 
 
-        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        ProcessInstanceApi service = SpringUtil.getBean(ProcessInstanceApi.class);
 
         return service.editFormValue(taskParamDto);
 
@@ -194,7 +194,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R suspendProcessInstance(String processInstanceId) {
-        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        ProcessInstanceApi service = SpringUtil.getBean(ProcessInstanceApi.class);
         return service.suspend(processInstanceId);
     }
 
@@ -205,7 +205,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R activeProcessInstance(String processInstanceId) {
-        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        ProcessInstanceApi service = SpringUtil.getBean(ProcessInstanceApi.class);
         return service.active(processInstanceId);
     }
 
@@ -217,7 +217,7 @@ public class CoreHttpUtil {
      */
     public static R<ProcessInstanceRecordParamDto> queryProcessInstanceRecord(String processInstanceId,
                                                                               String tenantId) {
-        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        ProcessInstanceApi service = SpringUtil.getBean(ProcessInstanceApi.class);
         return service.queryProcessInstanceRecord(processInstanceId, tenantId);
     }
 
@@ -230,14 +230,14 @@ public class CoreHttpUtil {
      * @return
      */
     public static R<String> createFlow(Node node, String userId, String processName, String tenantId) {
-        CreateFlowDto createFlowDto = new CreateFlowDto();
+        cc.flyflow.inner.api.dto.request.process.CreateFlowDto createFlowDto = new cc.flyflow.inner.api.dto.request.process.CreateFlowDto();
         createFlowDto.setUserId(userId);
         //这里要复制一个对象 是因为在core模块里会默认将node添加一个结束节点  这样会影响到保存的node对象 即流程process表里也会加上这个结束节点了
         createFlowDto.setNode(JsonUtil.parseObject(JsonUtil.toJSONString(node), Node.class));
 
         createFlowDto.setProcessName(processName);
 
-        IFlowService service = SpringUtil.getBean(IFlowService.class);
+        FlowApi service = SpringUtil.getBean(FlowApi.class);
 
         return service.create(createFlowDto);
 
@@ -252,7 +252,7 @@ public class CoreHttpUtil {
      */
     public static R<String> startProcess(ProcessInstanceParamDto jsonObject) {
 
-        IFlowService service = SpringUtil.getBean(IFlowService.class);
+        FlowApi service = SpringUtil.getBean(FlowApi.class);
 
         return service.start(jsonObject);
 
@@ -269,23 +269,13 @@ public class CoreHttpUtil {
     public static R notifyMsgEvent(ProcessNotifyMessageDto jsonObject) {
 
 
-        IFlowService service = SpringUtil.getBean(IFlowService.class);
+        FlowApi service = SpringUtil.getBean(FlowApi.class);
 
         return service.notifyMsg(jsonObject);
 
 
     }
-
-    /**
-     * 查询流程的节点数据
-     *
-     * @param processInstanceId
-     * @return
-     */
-    public static List<ProcessInstanceActivityQueryResultDto> queryNodeListByProcessInstanceId(String processInstanceId) {
-        IActivityService service = SpringUtil.getBean(IActivityService.class);
-        return service.queryListByProcessInstanceId(processInstanceId).getData();
-    }
+ 
 
 
     /**
@@ -297,7 +287,7 @@ public class CoreHttpUtil {
     public static R clearProcess(ClearProcessParamDto jsonObject) {
 
 
-        IFlowService service = SpringUtil.getBean(IFlowService.class);
+        FlowApi service = SpringUtil.getBean(FlowApi.class);
 
         return service.clearProcess(jsonObject);
 
@@ -310,10 +300,10 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryTodoTask(TodoTaskQueryParamDto jsonObject) {
+    public static R<PageResultDto<TaskDto>> queryTodoTask(TodoTaskQueryParamDto jsonObject) {
 
 
-        IFlowService service = SpringUtil.getBean(IFlowService.class);
+        FlowApi service = SpringUtil.getBean(FlowApi.class);
 
         return service.queryTodoTask(jsonObject);
 
@@ -326,9 +316,9 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> queryCompletedTask(QueryFinishedTaskParamDto jsonObject) {
+    public static R<PageResultDto<TaskDto>> queryCompletedTask(QueryFinishedTaskParamDto jsonObject) {
 
-        IFlowService service = SpringUtil.getBean(IFlowService.class);
+        FlowApi service = SpringUtil.getBean(FlowApi.class);
 
         return service.queryCompletedTask(jsonObject);
 
@@ -341,9 +331,9 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<cc.flyflow.common.dto.third.PageResultDto<String>> queryCompletedProcessInstance(ProcessQueryParamDto jsonObject) {
+    public static R<PageResultDto<String>> queryCompletedProcessInstance(ProcessQueryParamDto jsonObject) {
 
-        IFlowService service = SpringUtil.getBean(IFlowService.class);
+        FlowApi service = SpringUtil.getBean(FlowApi.class);
 
         return service.queryCompletedProcessInstance(jsonObject);
 
@@ -539,7 +529,7 @@ public class CoreHttpUtil {
      */
     public static R stopProcessInstance(ProcessInstanceParamDto jsonObject) {
 
-        IProcessInstanceService service = SpringUtil.getBean(IProcessInstanceService.class);
+        ProcessInstanceApi service = SpringUtil.getBean(ProcessInstanceApi.class);
 
         return service.delete(jsonObject);
 
@@ -650,7 +640,7 @@ public class CoreHttpUtil {
      * @return
      */
     public static R<List<String>> queryChildrenExecutionIdList(String processInstanceId, String executionId) {
-        IExecutionService bean = SpringUtil.getBean(IExecutionService.class);
+        ExecutionApi bean = SpringUtil.getBean(ExecutionApi.class);
         return bean.queryChildrenExecutionIdList(processInstanceId, executionId);
     }
 
@@ -663,7 +653,7 @@ public class CoreHttpUtil {
      */
     public static R<Boolean> checkConditionMatch(CheckConditionMatchDto processInstanceParamDto) {
 
-        IBaseService service = SpringUtil.getBean(IBaseService.class);
+        BaseApi service = SpringUtil.getBean(BaseApi.class);
 
         return service.checkConditionMatch(processInstanceParamDto, TenantUtil.get());
 

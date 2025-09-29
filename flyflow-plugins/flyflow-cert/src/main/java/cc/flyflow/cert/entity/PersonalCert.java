@@ -21,7 +21,7 @@ import java.util.Date;
 @Schema(description = "个人签章证书")
 @Getter
 @Setter
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = true)
 @Table(value = "personal_cert",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class PersonalCert extends BaseEntity {
 

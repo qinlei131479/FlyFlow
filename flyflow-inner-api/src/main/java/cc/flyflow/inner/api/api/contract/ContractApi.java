@@ -1,6 +1,6 @@
 package cc.flyflow.inner.api.api.contract;
 
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 
 /**

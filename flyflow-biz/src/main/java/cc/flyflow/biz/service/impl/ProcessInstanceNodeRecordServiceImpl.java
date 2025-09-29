@@ -8,16 +8,16 @@ import cc.flyflow.biz.mapper.ProcessInstanceNodeRecordMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.WordUtil;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.HttpSettingData;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.UploadValue;
-import cc.flyflow.common.dto.flow.node.SignContractNode;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.UploadValue;
+import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.inner.api.api.contract.ContractNodeFileApi;
 import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
 import cc.flyflow.inner.api.utils.NodeUtil;
@@ -36,7 +36,7 @@ import org.springframework.stereotype.Service;
 import java.util.Date;
 import java.util.List;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
 
 /**
  * <p>

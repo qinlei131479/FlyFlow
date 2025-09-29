@@ -1,14 +1,14 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.inner.api.utils.UserUtil;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -53,7 +53,7 @@ public class ParentMultiLevelLeaderStrategyImpl implements ApprovalNodeAssignedT
         if (StrUtil.isBlank(startUserId)) {
             startUserId = UserUtil.getCurrentUserId();
         }
-        IRemoteService bean = SpringUtil.getBean(IRemoteService.class);
+        BizApi bean = SpringUtil.getBean(BizApi.class);
         List<String> userIdList = new ArrayList<>();
 
         if (querySortAsc) {

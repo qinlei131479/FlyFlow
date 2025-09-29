@@ -1,6 +1,6 @@
 package cc.flyflow.biz.vo;
 
-import cc.flyflow.common.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import lombok.Data;
 
 import java.util.Map;

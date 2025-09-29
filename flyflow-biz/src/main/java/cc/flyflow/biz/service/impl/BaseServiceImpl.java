@@ -1,6 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
@@ -9,23 +9,23 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.*;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.*;
-import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.SelectValue;
-import cc.flyflow.common.dto.flow.node.ApproveNode;
-import cc.flyflow.common.dto.flow.node.RootNode;
-import cc.flyflow.common.dto.flow.node.SignContractNode;
-import cc.flyflow.common.dto.flow.node.VoteNode;
-import cc.flyflow.common.dto.node.SelectUserNodeConfigDto;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.dto.third.VotePageResultDto;
-import cc.flyflow.common.dto.vote.VoteResultParamDto;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.constants.*;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.form.SelectValue;
+import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
+import cc.flyflow.outer.api.dto.flow.node.RootNode;
+import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
+import cc.flyflow.outer.api.dto.flow.node.VoteNode;
+import cc.flyflow.outer.api.dto.node.SelectUserNodeConfigDto;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.dto.third.VotePageResultDto;
+import cc.flyflow.outer.api.dto.vote.VoteResultParamDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -48,7 +48,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.TASK_TYPE;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.TASK_TYPE;
 
 @Component
 @Slf4j

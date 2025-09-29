@@ -1,8 +1,8 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
-import cc.flyflow.common.dto.ProcessInstanceAssignUserRecordParamDto;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
+import cc.flyflow.outer.api.dto.R;
 import com.mybatisflex.core.service.IService;
 
 /**

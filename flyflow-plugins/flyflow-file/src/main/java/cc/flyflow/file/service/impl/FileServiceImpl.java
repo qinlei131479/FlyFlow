@@ -1,6 +1,6 @@
 package cc.flyflow.file.service.impl;
 
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.file.service.IFileService;
 import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.utils.AvatarUtil;

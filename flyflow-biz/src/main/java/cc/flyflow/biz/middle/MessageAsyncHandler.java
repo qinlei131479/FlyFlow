@@ -1,6 +1,6 @@
 package cc.flyflow.biz.middle;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.biz.service.IMessageTemplateService;
@@ -8,9 +8,9 @@ import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
 import cc.flyflow.biz.utils.EmailUtil;
 import cc.flyflow.biz.vo.message_template.MessageTemplateResultVO;
-import cc.flyflow.common.dto.third.MessageDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.dto.third.MessageDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.Opt;
 import cn.hutool.core.util.StrUtil;

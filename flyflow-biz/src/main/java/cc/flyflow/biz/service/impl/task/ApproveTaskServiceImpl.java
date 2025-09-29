@@ -3,10 +3,10 @@ package cc.flyflow.biz.service.impl.task;
 import cc.flyflow.biz.service.AbstractTaskBaseService;
 import cc.flyflow.biz.service.IProcessInstanceOperRecordService;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.OperTypeEnum;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.TaskParamDto;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.constants.OperTypeEnum;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.TaskParamDto;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Resource;

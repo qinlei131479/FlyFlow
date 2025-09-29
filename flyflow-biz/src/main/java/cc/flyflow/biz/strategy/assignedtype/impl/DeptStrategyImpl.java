@@ -1,19 +1,17 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -27,8 +25,6 @@ import java.util.stream.Collectors;
 @Slf4j
 public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
 
-    @Resource
-    private IRemoteService remoteService;
 
     @Override
     public void afterPropertiesSet() throws Exception {

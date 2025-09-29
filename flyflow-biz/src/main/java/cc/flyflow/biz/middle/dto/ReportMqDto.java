@@ -1,7 +1,7 @@
 package cc.flyflow.biz.middle.dto;
 
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
-import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import lombok.Data;
 
 import java.util.Date;

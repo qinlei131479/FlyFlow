@@ -1,6 +1,6 @@
 package cc.flyflow.contract.controller;
 
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.contract.dto.request.SignContractDto;
 import cc.flyflow.contract.dto.response.QuerySignContractInfo;
 import cc.flyflow.contract.service.ISignContractService;

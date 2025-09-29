@@ -14,7 +14,7 @@ import java.util.Date;
  * @description:
  */
 @Data
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = false)
 public class ProcessInstanceSignContractNodeFileRecordDto {
 
 

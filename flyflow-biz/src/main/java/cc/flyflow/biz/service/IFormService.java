@@ -3,8 +3,8 @@ package cc.flyflow.biz.service;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 
 import java.util.List;
 import java.util.Map;

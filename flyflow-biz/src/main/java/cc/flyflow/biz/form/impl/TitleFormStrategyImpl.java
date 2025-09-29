@@ -1,8 +1,8 @@
 package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;

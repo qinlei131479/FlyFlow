@@ -8,11 +8,11 @@ import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFact
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.CopyNode;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.flow.node.CopyNode;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;

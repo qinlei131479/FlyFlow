@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.entity.typehandler;
 
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import org.apache.ibatis.type.JdbcType;
 import org.apache.ibatis.type.TypeHandler;
 

@@ -1,8 +1,8 @@
 package cc.flyflow.contract.controller;
 
-import cc.flyflow.common.dto.PageQueryDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.outer.api.dto.PageQueryDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.contract.entity.ProcessInstanceSignContractRecord;
 import cc.flyflow.contract.service.IProcessInstanceSignContractRecordService;
 import jakarta.annotation.Resource;

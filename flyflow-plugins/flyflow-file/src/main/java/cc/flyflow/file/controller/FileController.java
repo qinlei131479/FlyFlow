@@ -1,7 +1,7 @@
 package cc.flyflow.file.controller;
 
-import cc.flyflow.common.config.NotWriteLogAnno;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.inner.api.config.log.NotWriteLogAnno;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.file.dto.request.UploadBase64Dto;
 import cc.flyflow.file.service.IFileService;
 import cn.hutool.core.codec.Base64;

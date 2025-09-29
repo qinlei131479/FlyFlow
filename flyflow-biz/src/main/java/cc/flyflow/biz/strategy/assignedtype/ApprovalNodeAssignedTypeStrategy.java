@@ -1,15 +1,15 @@
 package cc.flyflow.biz.strategy.assignedtype;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.UserPropertyDto;
-import cc.flyflow.common.dto.third.UserQueryDto;
-import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.third.UserPropertyDto;
+import cc.flyflow.outer.api.dto.third.UserQueryDto;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
@@ -85,7 +85,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
             }
         } else if (FlyFlowConstant.AssignedTypeFormDeptUserTypeClass.LEADER.equals(deptUserType)) {
             //部门主管
-            List<DeptDto> deptDtoList = SpringUtil.getBean(IRemoteService.class).queryDeptList(deptIdList).getData();
+            List<DeptDto> deptDtoList = SpringUtil.getBean(BizApi.class).queryDeptList(deptIdList).getData();
             for (String deptId : deptIdList) {
                 DeptDto deptDto = deptDtoList.stream().filter(w -> StrUtil.equals(w.getId(), deptId)).findFirst().orElse(null);
                 if (deptDto == null) {

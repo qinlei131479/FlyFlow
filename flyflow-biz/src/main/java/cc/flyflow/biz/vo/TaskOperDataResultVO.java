@@ -1,6 +1,6 @@
 package cc.flyflow.biz.vo;
 
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

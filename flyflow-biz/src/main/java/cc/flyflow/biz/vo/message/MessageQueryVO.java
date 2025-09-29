@@ -1,6 +1,6 @@
 package cc.flyflow.biz.vo.message;
 
-import cc.flyflow.common.dto.PageQueryDto;
+import cc.flyflow.outer.api.dto.PageQueryDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

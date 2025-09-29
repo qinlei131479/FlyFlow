@@ -8,13 +8,13 @@
     <version>V3.0.1</version>
     <packaging>pom</packaging>
     <modules>
-        <module>flyflow-core</module>
         <module>flyflow-biz</module>
-        <module>flyflow-common</module>
-        <module>flyflow-web</module>
+        <module>flyflow-outer-api</module>
+        <module>flyflow-server</module>
         <module>flyflow-plugins</module>
         <module>flyflow-inner-api</module>
         <module>flyflow-auth</module>
+        <module>flyflow-upms</module>
     </modules>
 
     <properties>
@@ -29,7 +29,7 @@
         <poi.version>5.2.4</poi.version>
         <easy-captcha.version>1.6.2</easy-captcha.version>
         <flowable-version>7.0.0</flowable-version>
-        <mybatis-flex.version>1.10.9</mybatis-flex.version>
+        <mybatis-flex.version>1.11.3</mybatis-flex.version>
         <weixin-java-cp.version>4.5.0</weixin-java-cp.version>
 
         <anyline.version>8.7.2-jdk17-20250630</anyline.version>
@@ -95,6 +95,16 @@
     <dependencyManagement>
 
         <dependencies>
+            <dependency>
+                <groupId>cc.flyflow</groupId>
+                <artifactId>flyflow-flowable</artifactId>
+                <version>V3.0.1</version>
+            </dependency>
+            <dependency>
+                <groupId>cc.flyflow</groupId>
+                <artifactId>flyflow-upms</artifactId>
+                <version>V3.0.1</version>
+            </dependency>
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-cert</artifactId>
@@ -380,7 +390,7 @@
             </dependency>
             <dependency>
                 <groupId>cc.flyflow</groupId>
-                <artifactId>flyflow-common</artifactId>
+                <artifactId>flyflow-outer-api</artifactId>
                 <version>${common.version}</version>
             </dependency>
             <!--为了支持jdk17 如果使用jdk17 请引入-->

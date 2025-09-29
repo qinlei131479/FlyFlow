@@ -6,16 +6,19 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.dto.CheckConditionMatchDto;
-import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
-import cc.flyflow.common.dto.flow.*;
-import cc.flyflow.common.dto.flow.node.*;
-import cc.flyflow.common.dto.node.SelectUserNodeConfigDto;
-import cc.flyflow.common.service.core.IBaseService;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.inner.api.api.core.BaseApi;
+import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
 import cc.flyflow.inner.api.utils.NodeUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
+import cc.flyflow.outer.api.dto.flow.node.*;
+import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.form.UploadValue;
+import cc.flyflow.outer.api.dto.node.SelectUserNodeConfigDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.FileUtil;
@@ -29,8 +32,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS;
-import static cc.flyflow.common.constants.FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE;
 
 /**
  * 节点格式化显示工具
@@ -613,7 +616,7 @@ public class BizNodeUtil {
                         break;
                     }
                     EmptyNode emptyNode = (EmptyNode) conditionNode;
-                    IBaseService baseService = SpringUtil.getBean(IBaseService.class);
+                    BaseApi baseService = SpringUtil.getBean(BaseApi.class);
                     CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
                     conditionMatchDto.setNode(emptyNode);
                     conditionMatchDto.setParamMap(paramMap);
@@ -643,7 +646,7 @@ public class BizNodeUtil {
                         break;
                     }
                     EmptyNode emptyNode = (EmptyNode) conditionNode;
-                    IBaseService baseService = SpringUtil.getBean(IBaseService.class);
+                    BaseApi baseService = SpringUtil.getBean(BaseApi.class);
                     CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
                     conditionMatchDto.setNode(emptyNode);
                     conditionMatchDto.setParamMap(paramMap);
@@ -1028,7 +1031,7 @@ public class BizNodeUtil {
      * @param node
      * @param formItemVOList
      */
-    public static void handleSignContraceNode(Node node, List<FormItemVO> formItemVOList) {
+    public static void handleSignContractNode(Node node, List<FormItemVO> formItemVOList) {
 
         if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
@@ -1064,12 +1067,12 @@ public class BizNodeUtil {
             for (Node branch : branchs) {
                 branch.setParentId(node.getId());
                 Node children = branch.getChildNode();
-                handleSignContraceNode(children, formItemVOList);
+                handleSignContractNode(children, formItemVOList);
             }
 
         }
 
-        handleSignContraceNode(node.getChildNode(), formItemVOList);
+        handleSignContractNode(node.getChildNode(), formItemVOList);
     }
     /**
      * 处理办理任务节点

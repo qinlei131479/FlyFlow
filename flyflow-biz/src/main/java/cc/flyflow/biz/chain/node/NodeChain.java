@@ -1,7 +1,7 @@
 package cc.flyflow.biz.chain.node;
 
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 

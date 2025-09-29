@@ -24,7 +24,7 @@
         </dependency>
         <dependency>
             <groupId>cc.flyflow</groupId>
-            <artifactId>flyflow-common</artifactId>
+            <artifactId>flyflow-outer-api</artifactId>
         </dependency>
     </dependencies>
 

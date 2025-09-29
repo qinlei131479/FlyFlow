@@ -1,8 +1,8 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
-import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.flow.FormItemVO;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 
 import java.util.List;
 

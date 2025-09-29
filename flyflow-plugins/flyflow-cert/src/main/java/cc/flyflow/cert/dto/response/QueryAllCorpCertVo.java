@@ -1,6 +1,6 @@
 package cc.flyflow.cert.dto.response;
 
-import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -16,7 +16,7 @@ import java.util.List;
  * @description:
  */
 @Data
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = false)
 public class QueryAllCorpCertVo {
 
     private String id;

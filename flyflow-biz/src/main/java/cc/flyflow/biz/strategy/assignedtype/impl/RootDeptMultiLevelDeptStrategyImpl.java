@@ -1,13 +1,13 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -56,7 +56,7 @@ public class RootDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssignedT
 
         //去获取部门
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        BizApi remoteService = SpringUtil.getBean(BizApi.class);
         List<DeptDto> deptDtoList = null;
         if (querySortAsc) {
             String deptId = MapUtil.getStr(paramMap,

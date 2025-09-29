@@ -3,7 +3,7 @@ package cc.flyflow.biz.service.impl;
 import cc.flyflow.biz.entity.MessageTemplateVariable;
 import cc.flyflow.biz.mapper.MessageTemplateVariableMapper;
 import cc.flyflow.biz.service.IMessageTemplateVariableService;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;

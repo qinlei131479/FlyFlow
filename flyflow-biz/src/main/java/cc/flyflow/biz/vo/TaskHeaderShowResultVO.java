@@ -1,6 +1,6 @@
 package cc.flyflow.biz.vo;
 
-import cc.flyflow.common.constants.ApproveResultEnum;
+import cc.flyflow.outer.api.constants.ApproveResultEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

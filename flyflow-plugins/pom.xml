@@ -17,6 +17,7 @@
         <module>flyflow-contract</module>
         <module>flyflow-file</module>
         <module>flyflow-cert</module>
+        <module>flyflow-flowable</module>
     </modules>
 
     <properties>

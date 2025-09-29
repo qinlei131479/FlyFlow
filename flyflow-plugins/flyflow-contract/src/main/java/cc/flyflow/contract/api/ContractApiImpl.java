@@ -1,6 +1,6 @@
 package cc.flyflow.contract.api;
 
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.contract.convert.ProcessInstanceSignContractNodeFileRecordConvert;
 import cc.flyflow.contract.convert.ProcessInstanceSignContractUserRecordConvert;
 import cc.flyflow.contract.entity.ProcessInstanceSignContractNodeFileRecord;

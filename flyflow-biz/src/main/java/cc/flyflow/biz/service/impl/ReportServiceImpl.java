@@ -1,6 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
@@ -9,16 +9,16 @@ import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.service.IReportService;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.vo.ExcelPicVo;
-import cc.flyflow.common.constants.ApproveResultEnum;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.IBaseEnum;
-import cc.flyflow.common.dto.ProcessInstanceParamDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.SelectValue;
-import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.constants.ApproveResultEnum;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
+import cc.flyflow.outer.api.constants.IBaseEnum;
+import cc.flyflow.outer.api.dto.ProcessInstanceParamDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.form.SelectValue;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.inner.api.api.FileApi;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -44,7 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.PAGE_MAX_COUNT;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.PAGE_MAX_COUNT;
 
 @Slf4j
 @Service

@@ -1,7 +1,7 @@
 package cc.flyflow.biz.config;
 
-import cc.flyflow.common.dto.FlowSettingDto;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.dto.FlowSettingDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import org.apache.ibatis.type.JdbcType;
 import org.apache.ibatis.type.TypeHandler;
 

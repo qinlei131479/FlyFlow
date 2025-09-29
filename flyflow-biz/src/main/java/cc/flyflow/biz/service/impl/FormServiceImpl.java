@@ -1,6 +1,11 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceCopy;
 import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
@@ -15,23 +20,22 @@ import cc.flyflow.biz.vo.DynamicFormIndexVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.FormChangeRecordDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.TaskResultDto;
-import cc.flyflow.common.dto.flow.*;
-import cc.flyflow.common.dto.flow.node.CopyNode;
-import cc.flyflow.common.dto.flow.node.RootNode;
-import cc.flyflow.common.dto.flow.node.VoteNode;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.exception.BusinessException;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.FormChangeRecordDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.TaskResultDto;
+import cc.flyflow.outer.api.dto.flow.node.CopyNode;
+import cc.flyflow.outer.api.dto.flow.node.RootNode;
+import cc.flyflow.outer.api.dto.flow.node.VoteNode;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -57,7 +61,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 
 @Service
 @Slf4j

@@ -18,7 +18,7 @@ import lombok.Setter;
 @Schema(description = "用户签署合同记录")
 @Getter
 @Setter
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = true)
 @Table(value = "process_instance_sign_contract_user_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceSignContractUserRecord extends BaseEntity {
 

@@ -1,6 +1,5 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceAssignUserRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
@@ -8,7 +7,6 @@ import cc.flyflow.biz.convert.ProcessInstanceAssignUserExceptionRecordConvert;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.biz.local.service.ILocalTenantService;
 import cc.flyflow.biz.middle.MessageAsyncHandler;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
@@ -18,22 +16,21 @@ import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.constants.PeopleRelationDetailBizTypeEnum;
-import cc.flyflow.common.constants.TaskTypeEnum;
-import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.ProcessInstanceParamDto;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.processinstance.BuildDataTitleParamDto;
-import cc.flyflow.common.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
-import cc.flyflow.common.dto.third.*;
-import cc.flyflow.common.service.biz.IRemoteService;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.constants.TaskTypeEnum;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.processinstance.BuildDataTitleParamDto;
+import cc.flyflow.outer.api.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
+import cc.flyflow.outer.api.dto.third.*;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.inner.api.dto.request.AssignUserParamDto;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -58,7 +55,7 @@ import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_
 
 @Service
 @Slf4j
-public class RemoteServiceImpl implements IRemoteService {
+public class RemoteServiceImpl implements BizApi {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
@@ -84,92 +81,13 @@ public class RemoteServiceImpl implements IRemoteService {
 
 
     @Resource
-    private IPeopleRelationDetailService peopleRelationDetailService;
-
-    @Resource
     private MessageAsyncHandler asyncHanler;
     @Resource
     private ProcessInstanceAssignUserExceptionRecordConvert processInstanceAssignUserExceptionRecordConvert;
     @Resource
     private IProcessInstanceAssignUserExceptionService processInstanceAssignUserExceptionService;
 
-    @Resource
-    private ILocalTenantService localTenantService;
-    @Resource
-    private IWorkDateService workDateService;
 
-    /**
-     * 查询业务关联表的经办人
-     *
-     * @param bizCode
-     * @param userIdList
-     * @return
-     */
-    @Override
-    public R<List<String>> queryPeopleRelationBizHandleUserIdList(String bizCode, List<String> userIdList) {
-        List<PeopleRelationDetail> list = peopleRelationDetailService.list(QueryWrapper.create().eq(PeopleRelationDetail::getBizCode, bizCode));
-        if (list.isEmpty()) {
-            return R.success(new ArrayList<>());
-        }
-        //查询部门id
-        Map<String, UserDto> userDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(userIdList), null);
-        Set<String> deptIdSet = new LinkedHashSet<>();
-        for (Map.Entry<String, UserDto> entry : userDtoMap.entrySet()) {
-            deptIdSet.addAll(entry.getValue().getDeptIdList());
-        }
-        //查询匹配的数据
-        List<String> mainCodeList = list.stream().filter(w -> StrUtil.equals(w.getBizType(), PeopleRelationDetailBizTypeEnum.JOIN.getValue()))
-                .filter(w -> ((StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue()) && CollUtil.contains(userIdList, w.getTypeId())) || (
-                        StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getValue()) && CollUtil.contains(deptIdSet,
-                                w.getTypeId())
-                ))).map(PeopleRelationDetail::getMainCode).collect(Collectors.toList());
-
-        Set<String> userIdSet = list.stream().filter(w -> StrUtil.equals(w.getBizType(), PeopleRelationDetailBizTypeEnum.HANDLE.getValue()))
-                .filter(w -> mainCodeList.contains(w.getMainCode())).map(PeopleRelationDetail::getTypeId).collect(Collectors.toSet());
-
-        return R.success(CollUtil.newArrayList(userIdSet));
-    }
-
-    /**
-     * 查询业务关联的参与人
-     *
-     * @param bizCode
-     * @param userIdList
-     * @return
-     */
-    @Override
-    public R<List<String>> queryPeopleRelationBizJoinUserIdList(String bizCode, List<String> userIdList) {
-        List<PeopleRelationDetail> list = peopleRelationDetailService.list(QueryWrapper.create().eq(PeopleRelationDetail::getBizCode, bizCode));
-        if (list.isEmpty()) {
-            return R.success(new ArrayList<>());
-        }
-
-        //查询匹配的数据
-        List<String> mainCodeList = list.stream().filter(w -> StrUtil.equals(w.getBizType(),
-                        PeopleRelationDetailBizTypeEnum.HANDLE.getValue()))
-                .filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue()) && CollUtil.contains(userIdList, w.getTypeId())
-                ).map(PeopleRelationDetail::getMainCode).collect(Collectors.toList());
-
-        Set<String> userIdSet = list.stream().filter(w -> StrUtil.equals(w.getBizType(),
-                        PeopleRelationDetailBizTypeEnum.JOIN.getValue()))
-                .filter(w -> mainCodeList.contains(w.getMainCode()))
-                .filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue()))
-                .map(PeopleRelationDetail::getTypeId)
-                .collect(Collectors.toSet());
-        Set<String> deptIdSet = list.stream().filter(w -> StrUtil.equals(w.getBizType(),
-                        PeopleRelationDetailBizTypeEnum.JOIN.getValue()))
-                .filter(w -> mainCodeList.contains(w.getMainCode()))
-                .filter(w -> StrUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getValue()))
-                .map(PeopleRelationDetail::getTypeId)
-                .collect(Collectors.toSet());
-
-        if (CollUtil.isNotEmpty(deptIdSet)) {
-            List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(UserQueryDto.builder().deptIdList(CollUtil.newArrayList(deptIdSet)).build());
-            userIdSet.addAll(userPropertyDtos.stream().map(UserPropertyDto::getUserId).collect(Collectors.toSet()));
-        }
-
-        return R.success(CollUtil.newArrayList(userIdSet));
-    }
 
     /**
      * 根据用户id查询角色id集合
@@ -1174,26 +1092,8 @@ public class RemoteServiceImpl implements IRemoteService {
         return R.success(userIdList);
     }
 
-    /**
-     * 查询所有的租户id
-     *
-     * @return
-     */
-    @Override
-    public R<List<String>> queryAllTenantIdList() {
-        return localTenantService.queryAllTenantIdList();
-    }
 
-    /**
-     * 根据当前日期计算多少个工作日之后的日期
-     *
-     * @param day
-     * @return
-     */
-    @Override
-    public R<Date> getDueDateFromNow(int day, Date startDate) {
-        return workDateService.getDueDateFromNow(day, startDate);
-    }
+
 
     /**
      * 构建数据标题

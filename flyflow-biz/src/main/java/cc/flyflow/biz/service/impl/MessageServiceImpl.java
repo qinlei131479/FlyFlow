@@ -1,22 +1,21 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Message;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.MessageMapper;
 import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
-import cc.flyflow.biz.service.ITenantClearService;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.message.MessageQueryVO;
-import cc.flyflow.common.constants.IBaseEnum;
-import cc.flyflow.common.constants.MessageTypeEnum;
-import cc.flyflow.common.constants.YesNoEnum;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.MessageDto;
-import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.outer.api.constants.IBaseEnum;
+import cc.flyflow.outer.api.constants.MessageTypeEnum;
+import cc.flyflow.outer.api.constants.YesNoEnum;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.MessageDto;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -43,7 +42,7 @@ import java.util.List;
  */
 @Service
 public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements IMessageService,
-        IProcessClearService, ITenantClearService<Message> {
+        IProcessClearService {
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;

@@ -1,6 +1,6 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.common.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.third.DeptDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 

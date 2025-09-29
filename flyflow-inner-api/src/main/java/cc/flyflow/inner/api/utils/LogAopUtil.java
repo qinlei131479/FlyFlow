@@ -1,8 +1,8 @@
 package cc.flyflow.inner.api.utils;
 
-import cc.flyflow.common.config.NotWriteLogAnno;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.inner.api.config.log.NotWriteLogAnno;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.RandomUtil;
 import com.yomahub.tlog.context.TLogContext;

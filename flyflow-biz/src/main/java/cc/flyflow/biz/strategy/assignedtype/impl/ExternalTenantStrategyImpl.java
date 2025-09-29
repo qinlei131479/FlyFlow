@@ -1,12 +1,12 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
-import cc.flyflow.biz.service.IExternalTenantConfigService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.inner.api.api.upms.ExternalTenantConfigApi;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL;
 
 /**
  * @author zhj
@@ -56,7 +56,7 @@ public class ExternalTenantStrategyImpl implements ApprovalNodeAssignedTypeStrat
         String targetTenantId = superUserNode.getTargetTenantId();
 
         //查询任务接收人
-        IExternalTenantConfigService externalTenantConfigService = SpringUtil.getBean(IExternalTenantConfigService.class);
+        ExternalTenantConfigApi externalTenantConfigService = SpringUtil.getBean(ExternalTenantConfigApi.class);
         String userId = externalTenantConfigService.getExternalTaskRecipientIdOfEnable(targetTenantId, processTenantId).getData();
         if(StrUtil.isNotBlank(userId)){
             NodeUser nodeUser =

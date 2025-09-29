@@ -1,13 +1,13 @@
 package cc.flyflow.inner.api.utils;
 
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.HttpSetting;
-import cc.flyflow.common.dto.flow.HttpSettingData;
-import cc.flyflow.common.exception.BusinessException;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
-import cc.flyflow.common.utils.ThreadLocalUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
+import cc.flyflow.outer.api.utils.ThreadLocalUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.http.Header;

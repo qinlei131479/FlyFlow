@@ -1,15 +1,15 @@
 package cc.flyflow.contract.service.impl;
 
-import cc.flyflow.common.constants.SealMethodEnum;
-import cc.flyflow.common.constants.SignResultEnum;
-import cc.flyflow.common.constants.StringPool;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.TaskParamDto;
-import cc.flyflow.common.dto.TaskResultDto;
-import cc.flyflow.common.dto.flow.node.SignContractNode;
-import cc.flyflow.common.exception.BusinessException;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.constants.SealMethodEnum;
+import cc.flyflow.outer.api.constants.SignResultEnum;
+import cc.flyflow.outer.api.constants.StringPool;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.TaskParamDto;
+import cc.flyflow.outer.api.dto.TaskResultDto;
+import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.contract.dto.request.SignContractDto;
 import cc.flyflow.contract.dto.response.CertInfoInnerVo;
 import cc.flyflow.contract.dto.response.PdfInfo;
@@ -52,7 +52,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY;
 
 /**
  * @className: SignContractServiceImpl

@@ -2,7 +2,7 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.ProcessGroup;
 import com.mybatisflex.core.service.IService;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 
 import java.util.List;
 

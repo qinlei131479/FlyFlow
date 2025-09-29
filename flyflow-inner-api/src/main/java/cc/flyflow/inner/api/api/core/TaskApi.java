@@ -1,9 +1,9 @@
 package cc.flyflow.inner.api.api.core;
 
-import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.task.QueryTaskAssigneeDto;
-import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.dto.vote.VoteResultParamDto;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
+import cc.flyflow.outer.api.dto.vote.VoteResultParamDto;
 
 import java.util.List;
 import java.util.Map;
@@ -206,6 +206,6 @@ public interface TaskApi {
      * @param taskParamDto
      * @return
      */
-    R<List<TaskDto>> queryTaskAssignee( QueryTaskAssigneeDto taskParamDto);
+    R<List<TaskDto>> queryTaskAssignee(QueryTaskAssigneeDto taskParamDto);
 
 }

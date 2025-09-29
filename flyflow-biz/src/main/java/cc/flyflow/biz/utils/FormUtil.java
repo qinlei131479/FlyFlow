@@ -1,20 +1,20 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.vo.DynamicFormIndexVo;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.CheckConditionMatchDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.HttpSetting;
-import cc.flyflow.common.dto.flow.HttpSettingData;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.RootNode;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
+import cc.flyflow.outer.api.dto.flow.node.RootNode;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -28,7 +28,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.*;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 
 @Slf4j
 public class FormUtil {

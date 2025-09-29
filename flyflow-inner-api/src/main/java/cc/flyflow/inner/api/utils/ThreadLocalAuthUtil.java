@@ -1,6 +1,6 @@
 package cc.flyflow.inner.api.utils;
 
-import cc.flyflow.common.utils.ThreadLocalUtil;
+import cc.flyflow.outer.api.utils.ThreadLocalUtil;
 import cn.hutool.core.convert.Convert;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

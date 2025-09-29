@@ -14,15 +14,15 @@ import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FlowUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.vo.ProcessVO;
-import cc.flyflow.common.constants.YesNoEnum;
-import cc.flyflow.common.dto.FlowSettingDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.RootNode;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.constants.YesNoEnum;
+import cc.flyflow.outer.api.dto.FlowSettingDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.flow.node.RootNode;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -347,7 +347,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         BizNodeUtil.handleClaimNode(node, formItemVOList);
         BizNodeUtil.handleApproveNode(node, formItemVOList);
         BizNodeUtil.handleHandleNode(node, formItemVOList);
-        BizNodeUtil.handleSignContraceNode(node, formItemVOList);
+        BizNodeUtil.handleSignContractNode(node, formItemVOList);
         BizNodeUtil.handEmptyNode(node);
 
         //添加责任链处理数据

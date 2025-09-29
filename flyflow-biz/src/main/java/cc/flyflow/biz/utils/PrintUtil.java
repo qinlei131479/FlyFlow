@@ -1,18 +1,18 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.vo.PrintDataResultVO;
-import cc.flyflow.common.constants.ApproveResultEnum;
-import cc.flyflow.common.constants.IBaseEnum;
-import cc.flyflow.common.constants.StringPool;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.constants.ApproveResultEnum;
+import cc.flyflow.outer.api.constants.IBaseEnum;
+import cc.flyflow.outer.api.constants.StringPool;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
@@ -32,8 +32,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC;
-import static cc.flyflow.common.constants.FlyFlowConstant.PREFIX_OF_PRINT_TEMPLATE_FORM;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.PREFIX_OF_PRINT_TEMPLATE_FORM;
 
 /**
  * 打印工具类

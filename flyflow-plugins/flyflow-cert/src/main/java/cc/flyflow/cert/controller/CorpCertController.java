@@ -4,7 +4,7 @@ import cc.flyflow.cert.dto.request.CreateCorpCertParamVo;
 import cc.flyflow.cert.dto.request.GenerateCorpCertSealUrlParamVo;
 import cc.flyflow.cert.dto.response.QueryAllCorpCertVo;
 import cc.flyflow.cert.service.ICorpCertService;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;

@@ -1,8 +1,8 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.entity.*;
-import cc.flyflow.common.dto.SimpleApproveDescDto;
-import cc.flyflow.common.utils.ThreadLocalUtil;
+import cc.flyflow.outer.api.dto.SimpleApproveDescDto;
+import cc.flyflow.outer.api.utils.ThreadLocalUtil;
 
 import java.util.List;
 import java.util.Map;

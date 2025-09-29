@@ -2,7 +2,7 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.ProcessInstanceComment;
 import cc.flyflow.biz.vo.comment.ProcessInstanceCommentParamVo;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import com.mybatisflex.core.service.IService;
 
 public interface IProcessInstanceCommentService extends IService<ProcessInstanceComment> {

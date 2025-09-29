@@ -2,8 +2,8 @@ package cc.flyflow.biz.service;
 
 import com.mybatisflex.core.service.IService;
 import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.TaskParamDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.TaskParamDto;
 
 /**
  * @author Huijun Zhao

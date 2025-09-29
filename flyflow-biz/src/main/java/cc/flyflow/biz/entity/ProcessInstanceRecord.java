@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.biz.config.BoolFieldTypeHandler;
+import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
 import com.mybatisflex.annotation.Table;

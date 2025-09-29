@@ -1,11 +1,11 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.biz.config.BoolFieldTypeHandler;
+import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.biz.config.ProcessSettingFieldTypeHandler;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import cc.flyflow.common.constants.ValidGroup;
-import cc.flyflow.common.dto.FlowSettingDto;
+import cc.flyflow.outer.api.constants.ValidGroup;
+import cc.flyflow.outer.api.dto.FlowSettingDto;
 import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -46,7 +46,7 @@ public class Process  extends BaseEntity {
      */
 
     @Schema(description = "表单名称", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {cc.flyflow.common.constants.ValidGroup.Crud.Create.class},message = "表单名称不能为空_col")
+    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "表单名称不能为空_col")
     @com.mybatisflex.annotation.Column("name_col")
     private String name;
 
@@ -164,7 +164,7 @@ public class Process  extends BaseEntity {
 
     @Schema(description = "唯一性id", requiredMode = Schema.RequiredMode.REQUIRED)
     @com.mybatisflex.annotation.Column("unique_id_col")
-    @NotBlank(groups = {cc.flyflow.common.constants.ValidGroup.Crud.Create.class},message = "流程id不能为空_col")
+    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "流程id不能为空_col")
     private String uniqueId;
 
 

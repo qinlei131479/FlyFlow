@@ -1,6 +1,6 @@
 package cc.flyflow.auth.strategy;
 
-import cc.flyflow.common.dto.LoginUrlDto;
+import cc.flyflow.outer.api.dto.LoginUrlDto;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.extra.spring.SpringUtil;

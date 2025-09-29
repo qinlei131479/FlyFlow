@@ -1,7 +1,7 @@
 package cc.flyflow.auth.strategy.impl.login;
 
 import cc.flyflow.auth.strategy.LoginStrategy;
-import cc.flyflow.common.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

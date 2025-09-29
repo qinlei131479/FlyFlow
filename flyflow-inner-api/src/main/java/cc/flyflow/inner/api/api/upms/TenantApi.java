@@ -1,6 +1,6 @@
 package cc.flyflow.inner.api.api.upms;
 
-import cc.flyflow.inner.api.dto.response.LoginTenantDto;
+import cc.flyflow.outer.api.dto.third.TenantDto;
 
 import java.util.List;
 
@@ -17,11 +17,19 @@ public interface TenantApi {
      * @param phone
      * @return
      */
-    List<LoginTenantDto> queryByPhone(String phone);
+    List<TenantDto> queryByPhone(String phone);
 
     /**
      * 查询所有的租户id
      * @return
      */
     List<String> queryAllTenantIdList();
+
+    /**
+     * 获取租户信息
+     *
+     * @param tenantId
+     * @return
+     */
+    TenantDto getTenant(String tenantId);
 }

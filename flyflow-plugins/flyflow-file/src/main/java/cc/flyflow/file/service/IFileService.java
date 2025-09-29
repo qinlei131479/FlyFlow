@@ -1,6 +1,6 @@
 package cc.flyflow.file.service;
 
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 
 /**
  * @author Huijun Zhao

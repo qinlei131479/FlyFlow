@@ -1,10 +1,10 @@
 package cc.flyflow.auth.strategy.impl.login;
 
 import cc.flyflow.auth.strategy.LoginStrategy;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.sync.api.third.LoginApi;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.LoginUrlDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.sync.api.third.LoginApi;
 import cc.flyflow.inner.api.api.upms.UserApi;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;

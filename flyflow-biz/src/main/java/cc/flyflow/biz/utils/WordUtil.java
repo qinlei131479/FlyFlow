@@ -1,9 +1,9 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.HttpSettingData;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.inner.api.api.FileApi;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;

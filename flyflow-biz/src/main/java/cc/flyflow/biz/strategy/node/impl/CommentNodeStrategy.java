@@ -1,18 +1,18 @@
 package cc.flyflow.biz.strategy.node.impl;
 
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
-import cc.flyflow.common.constants.IBaseEnum;
-import cc.flyflow.common.dto.flow.node.CommentNode;
-import cc.flyflow.common.utils.DateUtil;
+import cc.flyflow.outer.api.constants.IBaseEnum;
+import cc.flyflow.outer.api.dto.flow.node.CommentNode;
+import cc.flyflow.outer.api.utils.DateUtil;
 import cn.hutool.core.convert.Convert;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.ApproveDescTypeEnum;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.dto.SimpleApproveDescDto;
-import cc.flyflow.common.dto.flow.Node;
+import cc.flyflow.outer.api.constants.ApproveDescTypeEnum;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.dto.SimpleApproveDescDto;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;

@@ -18,7 +18,7 @@ import lombok.Setter;
 @Schema(description = "签署合同节点下的文件记录")
 @Getter
 @Setter
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = true)
 @Table(value = "process_instance_sign_contract_node_file_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceSignContractNodeFileRecord extends BaseEntity {
 

@@ -1,6 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.convert.ProcessInstanceCommentConvert;
 import cc.flyflow.biz.entity.ProcessInstanceComment;
 import cc.flyflow.biz.entity.ProcessInstanceCopy;
@@ -11,13 +11,13 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.comment.ProcessInstanceCommentParamVo;
 import cc.flyflow.biz.vo.comment.ProcessInstanceCommentResultVO;
-import cc.flyflow.common.constants.MessageTypeEnum;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.MessageDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.DateUtil;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.constants.MessageTypeEnum;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.MessageDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.DateUtil;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;

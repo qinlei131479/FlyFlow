@@ -2,8 +2,8 @@ package cc.flyflow.biz.service;
 
 import com.mybatisflex.core.service.IService;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
-import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
+import cc.flyflow.outer.api.dto.R;
 
 /**
  * <p>

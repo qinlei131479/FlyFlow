@@ -8,9 +8,9 @@ import cc.flyflow.cert.dto.response.QueryAllCorpCertVo;
 import cc.flyflow.cert.entity.CorpCert;
 import cc.flyflow.cert.mapper.CorpCertMapper;
 import cc.flyflow.cert.service.ICorpCertService;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.exception.BusinessException;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.api.cert.CorpCertApi;
 import cc.flyflow.inner.api.api.upms.TenantApi;
@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static cc.flyflow.cert.entity.table.CorpCertTableDef.CORP_CERT;
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.REFRESH_CERT_BY_TASK_KEY;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.REFRESH_CERT_BY_TASK_KEY;
 
 /**
  * @className: CorpCertServiceImpl

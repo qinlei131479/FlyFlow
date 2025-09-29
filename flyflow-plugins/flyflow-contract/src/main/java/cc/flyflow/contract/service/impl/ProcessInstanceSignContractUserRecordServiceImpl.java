@@ -1,8 +1,8 @@
 package cc.flyflow.contract.service.impl;
 
-import cc.flyflow.common.constants.SignResultEnum;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.exception.BusinessException;
+import cc.flyflow.outer.api.constants.SignResultEnum;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.contract.entity.ProcessInstanceSignContractUserRecord;
 import cc.flyflow.contract.mapper.ProcessInstanceSignContractUserRecordMapper;
 import cc.flyflow.contract.service.IProcessInstanceSignContractUserRecordService;

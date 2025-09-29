@@ -1,9 +1,9 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.*;
-import cc.flyflow.common.dto.IndexPageStatistics;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.vote.VoteResultParamDto;
+import cc.flyflow.outer.api.dto.IndexPageStatistics;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.vote.VoteResultParamDto;
 
 public interface IBaseService {
 

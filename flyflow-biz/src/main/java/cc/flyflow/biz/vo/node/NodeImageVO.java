@@ -23,7 +23,7 @@ public class NodeImageVO   {
     private List<Edge> edges;
 
     private Map<String, Integer> nodeStatuMap;
-    private cc.flyflow.common.dto.flow.Node node;
+    private cc.flyflow.outer.api.dto.flow.node.Node node;
 
 
     @Data

@@ -1,6 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceUserCopy;
 import cc.flyflow.biz.mapper.ProcessInstanceUserCopyMapper;
 import cc.flyflow.biz.service.IProcessClearService;
@@ -9,9 +9,9 @@ import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.dto.third.UserDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
 import cn.hutool.core.collection.CollUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;

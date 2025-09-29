@@ -5,10 +5,10 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
@@ -136,7 +136,7 @@ public class DateFormStrategyImpl implements InitializingBean, FormStrategy {
 
         String dateVal = value.toString();
 
-        boolean date = cc.flyflow.common.utils.DateUtil.isDate(dateVal);
+        boolean date = cc.flyflow.outer.api.utils.DateUtil.isDate(dateVal);
         return date?R.success():R.fail("字段格式错误");
     }
 

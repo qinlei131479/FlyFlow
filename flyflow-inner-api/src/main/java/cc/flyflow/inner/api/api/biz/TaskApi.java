@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.api.biz;
 
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.TaskParamDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.TaskParamDto;
 
 /**
  * @className: TaskApi

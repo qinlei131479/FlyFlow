@@ -1,6 +1,6 @@
 package cc.flyflow.inner.api.api.cert;
 
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.response.cert.SignCorpCertInfo;
 
 /**

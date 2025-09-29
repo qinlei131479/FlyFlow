@@ -1,6 +1,6 @@
 package cc.flyflow.cert.entity;
 
-import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
 import cc.flyflow.inner.api.entity.BaseEntity;
@@ -24,7 +24,7 @@ import java.util.List;
 @Schema(description = "企业签章")
 @Getter
 @Setter
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = true)
 @Table(value = "corp_cert",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class CorpCert extends BaseEntity {
     /**

@@ -1,19 +1,19 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 public class MultiParentFixedDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, InitializingBean {
 
     @Resource
-    private IRemoteService remoteService;
+    private BizApi bizApi;
 
     @Override
     public void afterPropertiesSet() throws Exception {
@@ -62,7 +62,7 @@ public class MultiParentFixedDeptStrategyImpl implements ApprovalNodeAssignedTyp
 
         Set<String> list = new LinkedHashSet<>();
         for (String s : deptIdList) {
-            List<DeptDto> data = remoteService.queryParentDeptListAtUntilFixDeptId(deptId, s).getData();
+            List<DeptDto> data = bizApi.queryParentDeptListAtUntilFixDeptId(deptId, s).getData();
             list.addAll(data.stream().map(DeptDto::getId).collect(Collectors.toList()));
         }
 

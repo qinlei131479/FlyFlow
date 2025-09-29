@@ -1,8 +1,8 @@
 package cc.flyflow.auth.service;
 
 import cc.flyflow.auth.dto.request.LoginDto;
-import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.LoginUrlDto;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.response.LoginTenantDto;
 import cc.flyflow.inner.api.dto.response.LoginToken;
 

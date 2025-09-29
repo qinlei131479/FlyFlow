@@ -1,13 +1,13 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.common.dto.third.UserPropertyDto;
-import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.third.UserPropertyDto;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -55,7 +55,7 @@ public class PostStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
         List<String> postIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
-        IRemoteService remoteService = SpringUtil.getBean(IRemoteService.class);
+        BizApi remoteService = SpringUtil.getBean(BizApi.class);
 
         List<UserPropertyDto> data = remoteService.queryUserPropertyListByPostIdList(postIdList).getData();
         for (String postId : postIdList) {

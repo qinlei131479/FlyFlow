@@ -1,8 +1,8 @@
 package cc.flyflow.biz.vo;
 
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
-import cc.flyflow.common.constants.ApproveDescTypeEnum;
-import cc.flyflow.common.dto.flow.UploadValue;
+import cc.flyflow.outer.api.constants.ApproveDescTypeEnum;
+import cc.flyflow.outer.api.dto.form.UploadValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

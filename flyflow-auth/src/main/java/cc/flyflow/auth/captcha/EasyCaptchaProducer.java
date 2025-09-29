@@ -2,7 +2,7 @@ package cc.flyflow.auth.captcha;
 
 import cc.flyflow.auth.config.CaptchaConfig;
 
-import cc.flyflow.common.exception.BusinessException;
+import cc.flyflow.outer.api.exception.BusinessException;
 import com.wf.captcha.*;
 import com.wf.captcha.base.Captcha;
 import lombok.RequiredArgsConstructor;

@@ -1,5 +1,6 @@
 package cc.flyflow.biz.vo;
 
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -19,7 +20,7 @@ public class AuthConfiguration {
     /**
      * 默认web 就是登录认证
      * 也可以是custom  用户id从header取值
-     * {@link cc.flyflow.common.constants.FlyFlowConstant.UserAuthType}
+     * {@link FlyFlowConstant.UserAuthType}
      */
     private String type;
 

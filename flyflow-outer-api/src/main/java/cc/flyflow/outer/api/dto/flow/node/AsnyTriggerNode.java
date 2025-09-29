@@ -1,0 +1,15 @@
+package cc.flyflow.outer.api.dto.flow.node;
+
+import com.fasterxml.jackson.annotation.JsonTypeName;
+import lombok.Data;
+
+/**
+ * @author zhj
+ * @version 1.0
+ * @date 2024/4/3 16:56
+ */
+@JsonTypeName("11")
+@Data
+public class AsnyTriggerNode extends TriggerNode {
+
+}

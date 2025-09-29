@@ -1,6 +1,6 @@
 package cc.flyflow.biz.strategy.message;
 
-import cc.flyflow.common.dto.third.MessageDto;
+import cc.flyflow.outer.api.dto.third.MessageDto;
 
 /**
  * 节点策略

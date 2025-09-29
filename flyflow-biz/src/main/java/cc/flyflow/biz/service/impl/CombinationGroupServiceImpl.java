@@ -1,32 +1,33 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.biz.local.service.ILocalUserService;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
-import cc.flyflow.common.constants.*;
-import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserRootNode;
-import cc.flyflow.common.dto.task.QueryFinishedTaskParamDto;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.dto.third.UserPropertyDto;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
-import cc.flyflow.common.utils.ThreadLocalUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.constants.RequestFromEnum;
+import cc.flyflow.outer.api.constants.YesNoEnum;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserRootNode;
+import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
+import cc.flyflow.outer.api.utils.ThreadLocalUtil;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -36,33 +37,26 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
-import static cc.flyflow.biz.entity.table.DeptUserTableDef.DEPT_USER;
 import static cc.flyflow.biz.entity.table.ProcessFormTableDef.PROCESS_FORM;
 import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
-import static cc.flyflow.biz.entity.table.UserLabelTableDef.USER_LABEL;
-import static cc.flyflow.biz.entity.table.UserPostTableDef.USER_POST;
-import static cc.flyflow.biz.entity.table.UserRoleTableDef.USER_ROLE;
-import static cc.flyflow.biz.entity.table.UserTableDef.USER;
+
 
 @Service
 @Slf4j
 public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Resource
     private IProcessGroupService processGroupService;
-
-    @Resource
-    private ILocalUserService userService;
 
     @Resource
     private IProcessMainService processMainService;
@@ -91,54 +85,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Resource
     private IProcessInstanceCopyService processCopyService;
 
-    /**
-     * 根据部门id集合和角色id集合 获取用户列表
-     *
-     * @param deptIdList  部门id集合
-     * @param roleIdList  角色key集合
-     * @param postIdList
-     * @param labelIdList
-     * @return
-     */
-    @Override
-    public R<List<UserPropertyDto>> queryUserListByDeptIdListAndRoleIdList(List<String> deptIdList, List<String> roleIdList, List<String> postIdList, List<List<String>> labelIdList) {
-
-
-        QueryWrapper queryWrapper = QueryWrapper.create().select(USER.ID.as(UserPropertyDto::getUserId), USER.NAME.as(UserPropertyDto::getUserName))
-                .from(USER.as("u"));
-        if (CollUtil.isNotEmpty(deptIdList)) {
-            queryWrapper.select(DEPT_USER.DEPT_ID.as(UserPropertyDto::getDeptId))
-                    .innerJoin(DEPT_USER.as("du")).on(DEPT_USER.USER_ID.eq(USER.ID))
-                    .where(DEPT_USER.DEPT_ID.in(deptIdList));
-        }
-        if (CollUtil.isNotEmpty(roleIdList)) {
-
-            queryWrapper.select(USER_ROLE.ROLE_ID.as(UserPropertyDto::getRoleId))
-                    .innerJoin(USER_ROLE.as("ur")).on(USER_ROLE.USER_ID.eq(USER.ID))
-                    .where(USER_ROLE.ROLE_ID.in(roleIdList));
-        }
-        if (CollUtil.isNotEmpty(postIdList)) {
-
-            queryWrapper.select(USER_POST
-                            .POST_ID.as(UserPropertyDto::getPostId))
-                    .innerJoin(USER_POST.as("up")).on(USER_POST.USER_ID.eq(USER.ID))
-                    .where(USER_POST.POST_ID.in(postIdList));
-        }
-        if (CollUtil.isNotEmpty(labelIdList)) {
-            Set<String> collect =
-                    labelIdList.stream().map(w -> StrUtil.format("{}{}{}", w.get(0), StringPool.PIPE, w.get(1))).collect(Collectors.toSet());
-
-            queryWrapper.select(USER_LABEL
-                                    .LABEL_KEY.as(UserPropertyDto::getLabelId),
-                            USER_LABEL
-                                    .LABEL_GROUP_KEY.as(UserPropertyDto::getLabelGroupId)
-                    )
-                    .innerJoin(USER_LABEL.as("ul")).on(USER_LABEL.USER_ID.eq(USER.ID))
-                    .where(USER_LABEL.QUERY_LABEL_KEY.in(collect));
-        }
-        List<UserPropertyDto> userPropertyDtos = userService.listAs(queryWrapper, UserPropertyDto.class);
-        return R.success(userPropertyDtos);
-    }
 
     /**
      * 查询表单组包含流程
@@ -672,10 +618,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         pageVO.setAssign(UserUtil.getCurrentUserId());
 
-        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(pageVO);
+        R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryTodoTask(pageVO);
 
 
-        cc.flyflow.common.dto.third.PageResultDto<TaskDto> pageResultDto = r.getData();
+        PageResultDto<TaskDto> pageResultDto = r.getData();
         List<TaskDto> records = pageResultDto.getRecords();
         if (CollUtil.isEmpty(records)) {
             return R.success(pageResultDto);
@@ -735,7 +681,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 record.setRootUserName(startUser.getName());
                 record.setRootUserAvatarUrl(startUser.getAvatarUrl());
                 record.setStartTime(processInstanceRecord.getCreateTime());
-                record.setStartTimeShow(cc.flyflow.common.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
+                record.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
                 record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
 
@@ -816,7 +762,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     public R queryFinishedTaskList(QueryFinishedTaskParamDto pageVO) {
         pageVO.setCurrentUserId(UserUtil.getCurrentUserId());
 
-        R<cc.flyflow.common.dto.third.PageResultDto<TaskDto>> r = CoreHttpUtil.queryCompletedTask(pageVO);
+        R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryCompletedTask(pageVO);
 
 
         PageResultDto<TaskDto> pageResultDto = r.getData();
@@ -884,7 +830,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 record.setRootUserName(startUser.getName());
                 record.setRootUserAvatarUrl(startUser.getAvatarUrl());
                 record.setStartTime(processInstanceRecord.getCreateTime());
-                record.setStartTimeShow(cc.flyflow.common.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
+                record.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
                 record.setProcessInstanceResult(processInstanceRecord.getResult());
                 record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
@@ -1029,7 +975,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             record.setFormData(null);
             record.setProcess(null);
-            record.setStartTimeShow(cc.flyflow.common.utils.DateUtil.dateShow(record.getCreateTime()));
+            record.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(record.getCreateTime()));
             record.setRootUserAvatarUrl(userDto.getAvatarUrl());
             record.setRootUserName(userDto.getName());
             record.setCancelEnable(false);
@@ -1175,7 +1121,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     }
                 }
                 record.setFormData(null);
-                record.setStartTimeShow(cc.flyflow.common.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
+                record.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
                 record.setProcessInstanceResult(processInstanceRecord.getResult());
                 record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 

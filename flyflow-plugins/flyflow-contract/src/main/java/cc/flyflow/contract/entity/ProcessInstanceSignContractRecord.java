@@ -20,7 +20,7 @@ import java.util.Date;
 @Schema(description = "签署合同节点下的文件记录")
 @Getter
 @Setter
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = true)
 @Table(value = "process_instance_sign_contract_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceSignContractRecord extends BaseEntity {
 

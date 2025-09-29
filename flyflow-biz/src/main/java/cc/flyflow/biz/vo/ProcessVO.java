@@ -1,7 +1,7 @@
 package cc.flyflow.biz.vo;
 
 import cc.flyflow.biz.entity.Process;
-import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

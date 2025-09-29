@@ -4,7 +4,7 @@ import cc.flyflow.biz.entity.SignatureRecord;
 import cc.flyflow.biz.mapper.SignatureRecordMapper;
 import cc.flyflow.biz.service.ISignatureRecordService;
 import cc.flyflow.inner.api.utils.UserUtil;
-import cc.flyflow.common.dto.R;
+import cc.flyflow.outer.api.dto.R;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;

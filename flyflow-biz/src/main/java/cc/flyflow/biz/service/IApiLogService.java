@@ -2,9 +2,9 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.ApiLog;
 import cc.flyflow.biz.vo.apilog.ApiLogResultVo;
-import cc.flyflow.common.dto.PageQueryDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.third.PageResultDto;
+import cc.flyflow.outer.api.dto.PageQueryDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 import com.mybatisflex.core.service.IService;
 
 /**

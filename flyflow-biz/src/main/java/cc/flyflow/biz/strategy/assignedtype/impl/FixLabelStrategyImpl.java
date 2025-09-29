@@ -1,13 +1,13 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.NodeUserTypeEnum;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.common.dto.third.UserPropertyDto;
-import cc.flyflow.common.service.biz.IRemoteService;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.third.UserPropertyDto;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -47,7 +46,7 @@ public class FixLabelStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
 
         List<List<String>> labelIdList = superUserNode.getLabelIdList();
 
-        IRemoteService bean = SpringUtil.getBean(IRemoteService.class);
+        BizApi bean = SpringUtil.getBean(BizApi.class);
         List<UserPropertyDto> userPropertyDtoList = bean.queryUserPropertyListByLabelIdList(labelIdList).getData();
 
         //返回的数据
@@ -57,7 +56,7 @@ public class FixLabelStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
             List<UserPropertyDto> dtoList = userPropertyDtoList.stream()
                     .filter(w -> StrUtil.equals(w.getLabelId(), l.get(1)))
                     .filter(w -> StrUtil.equals(w.getLabelGroupId(), l.get(0)))
-                    .collect(Collectors.toList());
+                    .toList();
             for (UserPropertyDto userPropertyDto : dtoList) {
                 String userId = userPropertyDto.getUserId();
                 boolean anyMatch = dataList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));

@@ -1,7 +1,7 @@
 package cc.flyflow.biz.vo.node;
 
 import cc.flyflow.biz.constants.NodeFormatUserVoStatusEnum;
-import cc.flyflow.common.constants.TaskTypeEnum;
+import cc.flyflow.outer.api.constants.TaskTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

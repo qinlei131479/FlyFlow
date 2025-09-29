@@ -3,15 +3,16 @@ package cc.flyflow.auth.service.impl;
 import cc.flyflow.auth.dto.request.LoginDto;
 import cc.flyflow.auth.service.ILoginService;
 import cc.flyflow.auth.strategy.LoginStrategyFactory;
-import cc.flyflow.common.constants.FlyFlowConstant;
-import cc.flyflow.common.constants.LoginPlatEnum;
-import cc.flyflow.common.constants.StatusEnum;
-import cc.flyflow.common.dto.LoginUrlDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.sync.api.third.LoginApi;
-import cc.flyflow.common.utils.PlatformUtil;
-import cc.flyflow.common.utils.TenantUtil;
-import cc.flyflow.common.utils.ThreadLocalUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.LoginPlatEnum;
+import cc.flyflow.outer.api.constants.StatusEnum;
+import cc.flyflow.outer.api.dto.LoginUrlDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.TenantDto;
+import cc.flyflow.outer.api.sync.api.third.LoginApi;
+import cc.flyflow.outer.api.utils.PlatformUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
+import cc.flyflow.outer.api.utils.ThreadLocalUtil;
 import cc.flyflow.inner.api.api.upms.TenantApi;
 import cc.flyflow.inner.api.api.upms.UserApi;
 import cc.flyflow.inner.api.dto.response.LoginTenantDto;
@@ -29,6 +30,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -237,7 +239,16 @@ public class LoginServiceImpl implements ILoginService {
      */
     @Override
     public R<List<LoginTenantDto>> queryTenantListByPhone(String phone) {
-        List<LoginTenantDto> loginTenantDtos = tenantApi.queryByPhone(phone);
+        List<TenantDto> list = tenantApi.queryByPhone(phone);
+
+        List<LoginTenantDto> loginTenantDtos = new ArrayList<>();
+
+        for (TenantDto tenant : list) {
+            LoginTenantDto tenantDto = new LoginTenantDto();
+            tenantDto.setTenantId(tenant.getTenantId());
+            tenantDto.setName(tenant.getName());
+            loginTenantDtos.add(tenantDto);
+        }
         return R.success(loginTenantDtos);
     }
 }

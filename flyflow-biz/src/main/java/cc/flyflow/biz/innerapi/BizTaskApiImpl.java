@@ -1,8 +1,8 @@
 package cc.flyflow.biz.innerapi;
 
 import cc.flyflow.biz.service.AbstractTaskBaseService;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.TaskParamDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.TaskParamDto;
 import cc.flyflow.inner.api.api.biz.TaskApi;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;

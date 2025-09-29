@@ -5,10 +5,10 @@ import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.form.FormStrategy;
-import cc.flyflow.common.constants.FormTypeEnum;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
@@ -137,7 +137,7 @@ public class DateTimeFormStrategyImpl implements InitializingBean, FormStrategy 
     public R checkValue(Object value, FormItemVO formItemVO) {
         String dateVal = value.toString();
 
-        boolean date = cc.flyflow.common.utils.DateUtil.isDateTime(dateVal);
+        boolean date = cc.flyflow.outer.api.utils.DateUtil.isDateTime(dateVal);
         return date?R.success():R.fail("字段格式错误");
     }
 

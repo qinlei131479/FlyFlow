@@ -1,12 +1,12 @@
 package cc.flyflow.inner.api.utils;
 
-import cc.flyflow.common.dto.FlowSettingDto;
-import cc.flyflow.common.dto.R;
-import cc.flyflow.common.dto.flow.HttpSetting;
-import cc.flyflow.common.dto.flow.NodeUser;
+import cc.flyflow.outer.api.dto.FlowSettingDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import lombok.AccessLevel;
@@ -15,8 +15,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
 
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.STARTER_USER;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.STARTER_USER;
 
 /**
  * @author zhj

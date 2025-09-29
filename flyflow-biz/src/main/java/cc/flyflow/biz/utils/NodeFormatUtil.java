@@ -1,6 +1,5 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
@@ -10,19 +9,16 @@ import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.common.constants.NodeTypeEnum;
-import cc.flyflow.common.dto.CheckConditionMatchDto;
-import cc.flyflow.common.dto.ProcessInstanceNodeRecordParamDto;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.node.EmptyNode;
-import cc.flyflow.common.dto.flow.node.ExclusiveGatewayNode;
-import cc.flyflow.common.dto.flow.node.GatewayNode;
-import cc.flyflow.common.dto.flow.node.InclusiveGatewayNode;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.service.core.IBaseService;
-import cc.flyflow.common.utils.DateUtil;
+import cc.flyflow.inner.api.api.core.BaseApi;
+import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.NodeUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
+import cc.flyflow.outer.api.dto.flow.node.*;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.DateUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -73,11 +69,10 @@ public class NodeFormatUtil {
                     } else if (index < branchNumAtSameLevel) {
                         IParamDataService paramDataService = SpringUtil.getBean(IParamDataService.class);
                         Node node = paramDataService.getNode(flowId, nodeShowVo.getId()).getData();
-                        if (node instanceof EmptyNode && needCheck) {
-                            EmptyNode emptyNode = (EmptyNode) node;
-                            IBaseService baseService = SpringUtil.getBean(IBaseService.class);
+                        if (node instanceof EmptyNode emptyNode && needCheck) {
+                            BaseApi baseService = SpringUtil.getBean(BaseApi.class);
 
-                            CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
+                            cc.flyflow.inner.api.dto.CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
                             conditionMatchDto.setNode(emptyNode);
 
                             conditionMatchDto.setParamMap(paramMap);

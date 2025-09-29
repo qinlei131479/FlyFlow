@@ -1,0 +1,16 @@
+package cc.flyflow.upms.service;
+
+import cc.flyflow.upms.entity.UserPost;
+import com.mybatisflex.core.service.IService;
+
+/**
+ * <p>
+ * 用户-岗位 服务类
+ * </p>
+ *
+ * @author Vincent
+ * @since 2023-06-08
+ */
+public interface ILocalUserPostService extends IService<UserPost> {
+
+}

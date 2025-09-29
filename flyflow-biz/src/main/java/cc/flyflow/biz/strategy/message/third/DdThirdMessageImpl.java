@@ -1,12 +1,12 @@
 package cc.flyflow.biz.strategy.message.third;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
-import cc.flyflow.common.constants.YesNoEnum;
-import cc.flyflow.common.dto.third.MessageDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.constants.YesNoEnum;
+import cc.flyflow.outer.api.dto.third.MessageDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import com.dingtalk.api.DefaultDingTalkClient;

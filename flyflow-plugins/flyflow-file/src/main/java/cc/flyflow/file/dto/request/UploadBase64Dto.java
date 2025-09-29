@@ -6,7 +6,7 @@ import lombok.EqualsAndHashCode;
 /**
  * @author huiju
  */
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = false)
 @Data
 public class UploadBase64Dto {
 

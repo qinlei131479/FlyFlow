@@ -1,6 +1,6 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.biz.api.ApiStrategyFactory;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.*;
@@ -16,18 +16,18 @@ import cc.flyflow.biz.vo.ExportDataVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
-import cc.flyflow.common.constants.*;
-import cc.flyflow.common.dto.*;
-import cc.flyflow.common.dto.flow.FormItemVO;
-import cc.flyflow.common.dto.flow.Node;
-import cc.flyflow.common.dto.flow.NodeUser;
-import cc.flyflow.common.dto.flow.node.RootNode;
-import cc.flyflow.common.dto.third.DeptDto;
-import cc.flyflow.common.dto.third.MessageDto;
-import cc.flyflow.common.dto.third.PageResultDto;
-import cc.flyflow.common.dto.third.UserDto;
-import cc.flyflow.common.utils.JsonUtil;
-import cc.flyflow.common.utils.TenantUtil;
+import cc.flyflow.outer.api.constants.*;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.flow.node.RootNode;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.third.MessageDto;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -59,10 +59,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
-import static cc.flyflow.common.constants.FlyFlowConstant.RedisKeyClass.START_PROCESS_LIMIT_KEY;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_GROUP_ID;
-import static cc.flyflow.common.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.START_PROCESS_LIMIT_KEY;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_GROUP_ID;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.PROCESS_DEFINE_UNIQUE_ID;
 
 /**
  * 实例进程服务
@@ -312,9 +312,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         processQueryParamDto.setAssign(UserUtil.getCurrentUserId());
         processQueryParamDto.setFlowIdList(flowIdList);
         processQueryParamDto.setStatusList(pageVO.getStatusList());
-        R<cc.flyflow.common.dto.third.PageResultDto<String>> r = CoreHttpUtil.queryCompletedProcessInstance(processQueryParamDto);
+        R<PageResultDto<String>> r = CoreHttpUtil.queryCompletedProcessInstance(processQueryParamDto);
 
-        cc.flyflow.common.dto.third.PageResultDto<String> pageResultDto = r.getData();
+        PageResultDto<String> pageResultDto = r.getData();
         List<String> records = pageResultDto.getRecords();
         if (CollUtil.isEmpty(records)) {
             return R.success(pageResultDto);
@@ -1046,7 +1046,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 .set("审批结果", result == null ? "" : (IBaseEnum.getLabelByValue(result, ApproveResultEnum.class)))
                 .set("发起时间", processInstanceRecord.getCreateTime())
                 .set("完成时间", endTime)
-                .set("耗时", cc.flyflow.common.utils.DateUtil.getDate(duration))
+                .set("耗时", cc.flyflow.outer.api.utils.DateUtil.getDate(duration))
                 .set("发起人UserID", user.getId())
                 .set("发起人姓名", user.getName())
                 .set("发起人部门", deptName)

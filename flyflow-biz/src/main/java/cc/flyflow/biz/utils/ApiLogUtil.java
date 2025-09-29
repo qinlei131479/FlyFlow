@@ -2,8 +2,8 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.entity.ApiLog;
 import cc.flyflow.biz.service.IApiLogService;
-import cc.flyflow.common.utils.TenantUtil;
-import cc.flyflow.common.utils.ThreadLocalUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
+import cc.flyflow.outer.api.utils.ThreadLocalUtil;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.useragent.Browser;
