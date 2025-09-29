@@ -1,21 +1,22 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.outer.api.constants.ApproveResultEnum;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.constants.IBaseEnum;
-import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.outer.api.dto.flow.node.config.FormMappingData;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.form.SelectValue;
-import cc.flyflow.outer.api.dto.flow.node.SubProcessNode;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.outer.api.constants.ApproveResultEnum;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.IBaseEnum;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.SubProcessNode;
+import cc.flyflow.outer.api.dto.flow.node.config.FormMappingData;
+import cc.flyflow.outer.api.dto.form.SelectValue;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -32,7 +33,6 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -81,8 +81,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
 
-
-        saveNodeEndEventContent(flowId,processInstanceId,activityId,activityName,executionId,tenantId,
+        saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, executionId, tenantId,
                 variables);
 
 
@@ -142,21 +141,21 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
                             Map<String, Object> processVariables =
                                     list.stream().collect(Collectors.toMap(HistoricVariableInstance::getVariableName,
-                                            HistoricVariableInstance::getValue,(a,b)->b));
+                                            HistoricVariableInstance::getValue, (a, b) -> b));
 
                             //设置变量：子流程审批结果
                             {
-                                Integer finalResult = MapUtil.getInt(processVariables,StrUtil.format("{}_{}",
+                                Integer finalResult = MapUtil.getInt(processVariables, StrUtil.format("{}_{}",
                                         subProcessNode.getSubFlowId(),
-                                                APPROVE_RESULT));
+                                        APPROVE_RESULT));
                                 if (finalResult == null) {
                                     //没有结果
-                                    processVariables.put(APPROVE_RESULT,new ArrayList<>());
-                                }else{
+                                    processVariables.put(APPROVE_RESULT, new ArrayList<>());
+                                } else {
                                     SelectValue selectValue = new SelectValue();
                                     selectValue.setKey(String.valueOf(finalResult));
                                     selectValue.setValue(IBaseEnum.getLabelByValue(finalResult, ApproveResultEnum.class));
-                                    processVariables.put(APPROVE_RESULT,CollUtil.newArrayList(selectValue));
+                                    processVariables.put(APPROVE_RESULT, CollUtil.newArrayList(selectValue));
 
                                 }
                             }
@@ -179,17 +178,17 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                                 //这说明是最后一个子流程实例 事务还未提交  获取其变量存储
                                 Map<String, Object> processVariables = subProcessInstance.getVariables();
                                 {
-                                    Integer finalResult = MapUtil.getInt(processVariables,StrUtil.format("{}_{}",
-                                             subProcessInstance.getProcessDefinitionKey(),
+                                    Integer finalResult = MapUtil.getInt(processVariables, StrUtil.format("{}_{}",
+                                            subProcessInstance.getProcessDefinitionKey(),
                                             APPROVE_RESULT));
                                     if (finalResult == null) {
                                         //没有结果
-                                        processVariables.put(APPROVE_RESULT,new ArrayList<>());
-                                    }else{
+                                        processVariables.put(APPROVE_RESULT, new ArrayList<>());
+                                    } else {
                                         SelectValue selectValue = new SelectValue();
                                         selectValue.setKey(String.valueOf(finalResult));
                                         selectValue.setValue(IBaseEnum.getLabelByValue(finalResult, ApproveResultEnum.class));
-                                        processVariables.put(APPROVE_RESULT,CollUtil.newArrayList(selectValue));
+                                        processVariables.put(APPROVE_RESULT, CollUtil.newArrayList(selectValue));
 
                                     }
                                 }
@@ -212,7 +211,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
         //将当前节点的执行id存入到redis里
         stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY
-                ,activityId),executionId, Duration.ofMinutes(1));
+                , activityId), executionId, Duration.ofMinutes(1));
 
     }
 

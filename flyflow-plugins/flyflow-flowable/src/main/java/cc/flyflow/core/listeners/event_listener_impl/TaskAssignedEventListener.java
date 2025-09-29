@@ -1,22 +1,22 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.constants.MessageTypeEnum;
-import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
-import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.flow.HttpSetting;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.third.MessageDto;
-import cc.flyflow.outer.api.exception.BusinessException;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
-import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
-import cc.flyflow.outer.api.dto.flow.node.config.Listener;
 import cc.flyflow.inner.api.utils.HttpUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.MessageTypeEnum;
+import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.config.Listener;
+import cc.flyflow.outer.api.dto.third.MessageDto;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -70,7 +70,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
 
         //跨租户的 要分开
-        if(StrUtil.contains(assignee,CROSS_ASSIGNEE_SPLIT_SYMBOL)){
+        if (StrUtil.contains(assignee, CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
             return;
         }
 
@@ -90,13 +90,13 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         String processTenantId = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult().getTenantId();
 
         //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId,processTenantId);
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
 
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
-        processInstanceAssignUserRecordParamDto.setNodeUniqueId((String) runtimeService.getVariableLocal(parentExecutionId,FlyFlowConstant.VariableKey.NODE_UNIQUE_ID));
+        processInstanceAssignUserRecordParamDto.setNodeUniqueId((String) runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID));
         processInstanceAssignUserRecordParamDto.setUserId((taskAssgnee));
         processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
@@ -115,8 +115,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setParentExecutionId(parentExecutionId);
         processInstanceAssignUserRecordParamDto.setDueDate(task.getDueDate());
 
-        BizHttpUtil.createTaskEvent(processInstanceAssignUserRecordParamDto,taskTenantId);
-
+        BizHttpUtil.createTaskEvent(processInstanceAssignUserRecordParamDto, taskTenantId);
 
 
         //待办消息
@@ -167,9 +166,9 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                                 .set("taskId", taskId);
                         String s = HttpUtil.flowExtensionHttpRequest(
                                 new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, null, set, taskTenantId, null, null, null, null));
-                        if(StrUtil.isNotBlank(s)){
+                        if (StrUtil.isNotBlank(s)) {
                             R r = JsonUtil.parseObject(s, R.class);
-                            if(!r.isOk()){
+                            if (!r.isOk()) {
                                 throw new BusinessException(r.getMsg());
                             }
                         }

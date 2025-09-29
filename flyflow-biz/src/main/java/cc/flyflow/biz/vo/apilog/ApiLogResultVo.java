@@ -13,7 +13,7 @@ import lombok.Data;
 public class ApiLogResultVo extends ApiLog {
 
     /**
-     *用户姓名
+     * 用户姓名
      */
     private String userName;
 

@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
  * @since 2023-07-11
  */
 @Service
-public class ProcessSubProcessServiceImpl extends ServiceImpl<ProcessSubProcessMapper, ProcessSubProcess> implements IProcessSubProcessService  {
+public class ProcessSubProcessServiceImpl extends ServiceImpl<ProcessSubProcessMapper, ProcessSubProcess> implements IProcessSubProcessService {
 
 
 }

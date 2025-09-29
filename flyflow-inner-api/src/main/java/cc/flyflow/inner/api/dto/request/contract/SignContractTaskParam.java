@@ -8,6 +8,7 @@ import lombok.experimental.Accessors;
 /**
  *
  * 用户签署合同任务参数
+ *
  * @author Vincent
  * @since 2023-07-06
  */
@@ -40,7 +41,6 @@ public class SignContractTaskParam {
      */
     @Schema(description = "节点唯一id")
     private String nodeUniqueId;
-
 
 
 }

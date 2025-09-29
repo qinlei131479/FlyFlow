@@ -42,6 +42,4 @@ public class UserPropertyDto {
     private String userName;
 
 
-
-
 }

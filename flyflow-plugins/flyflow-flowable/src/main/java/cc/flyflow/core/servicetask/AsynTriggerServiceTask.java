@@ -1,14 +1,14 @@
 package cc.flyflow.core.servicetask;
 
-import cc.flyflow.outer.api.dto.flow.node.TriggerNode;
-import cc.flyflow.inner.api.utils.FlowUtil;
+import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
+import cc.flyflow.inner.api.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.core.param.ParamDataStoreFactory;
+import cc.flyflow.outer.api.dto.flow.node.TriggerNode;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -38,7 +38,7 @@ public class AsynTriggerServiceTask implements JavaDelegate {
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
-        TriggerNode triggerNode= (TriggerNode) node;
+        TriggerNode triggerNode = (TriggerNode) node;
 
         String messageId = StrUtil.format("message_notify_{}", node.getId());
 
@@ -48,8 +48,8 @@ public class AsynTriggerServiceTask implements JavaDelegate {
         Map<String, Object> variables = execution.getVariables();
 
         String s = IdUtil.fastSimpleUUID();
-        ParamDataStoreFactory.getInstance().saveAll("msgId",s,messageId, tenantId);
-        ParamDataStoreFactory.getInstance().saveAll("nodeId",s,node.getId(), tenantId);
+        ParamDataStoreFactory.getInstance().saveAll("msgId", s, messageId, tenantId);
+        ParamDataStoreFactory.getInstance().saveAll("nodeId", s, node.getId(), tenantId);
 
 
         //判断后置事件
@@ -67,7 +67,7 @@ public class AsynTriggerServiceTask implements JavaDelegate {
             log.error("触发器异常", e);
         }
 
-        if(StrUtil.isBlank(result)){
+        if (StrUtil.isBlank(result)) {
             throw new RuntimeException("网络连接异常");
         }
 

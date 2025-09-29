@@ -6,8 +6,8 @@ import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.HandleNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -76,7 +76,7 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
 
                 if (nodeVo.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
-                    List<NodeFormatUserVo> list=new ArrayList<>();
+                    List<NodeFormatUserVo> list = new ArrayList<>();
                     buildNoExecutionNodeInfo(node, paramMap, processInstanceId, list, flowId, tenantId, processTenantId);
 
 //                    if(taskIdSet.size()>=list.size()){
@@ -84,12 +84,12 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
 //                    }
 
                     //最大的问题是如何定位到未执行的人员  因为涉及到转办 委派等 甚至一段时间之后 重新计算的人员和当时创建节点的人员不一样
-                    List<NodeFormatUserVo> tempList=new ArrayList<>();
+                    List<NodeFormatUserVo> tempList = new ArrayList<>();
 
                     for (NodeFormatUserVo nodeFormatUserVo : list) {
                         //用户存在了 就不处理了
                         boolean b = nodeFormatUserVoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), nodeFormatUserVo.getId()));
-                        if(b){
+                        if (b) {
                             continue;
                         }
                         tempList.add(nodeFormatUserVo);
@@ -97,7 +97,6 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
 
                     }
                     nodeFormatUserVoList.addAll(tempList);
-
 
 
                 }

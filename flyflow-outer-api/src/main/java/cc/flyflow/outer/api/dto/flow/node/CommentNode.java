@@ -13,8 +13,6 @@ import lombok.Data;
 public class CommentNode extends Node {
 
 
-
-
     private Object value;
 
 }

@@ -9,8 +9,8 @@ import lombok.Getter;
 public enum SealMethodEnum implements IBaseEnum<Integer> {
 
     KEYWORDS(1, "关键字"),
-    COORDINATES (2, "坐标"),
-    FREE (3, "自由拖动");
+    COORDINATES(2, "坐标"),
+    FREE(3, "自由拖动");
 
     @Getter
     private Integer value;

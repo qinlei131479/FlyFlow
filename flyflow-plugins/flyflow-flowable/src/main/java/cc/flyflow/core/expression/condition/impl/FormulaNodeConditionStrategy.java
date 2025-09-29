@@ -1,10 +1,10 @@
 package cc.flyflow.core.expression.condition.impl;
 
+import cc.flyflow.core.expression.ExpressionHandler;
 import cc.flyflow.core.expression.condition.NodeConditionStrategy;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.flow.Condition;
-import cc.flyflow.core.expression.ExpressionHandler;
+import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -33,7 +33,7 @@ public class FormulaNodeConditionStrategy implements NodeConditionStrategy, Init
 
         ExpressionHandler bean = SpringUtil.getBean(ExpressionHandler.class);
 
-        return bean.numberHandler(id,compare,value,paramMap.get(id));
+        return bean.numberHandler(id, compare, value, paramMap.get(id));
     }
 
     @Override

@@ -10,8 +10,6 @@ import java.util.Map;
 public class ThreadLocalBizUtil {
 
 
-
-
     public static void putProcessInstanceApproveDesc(Map<String, List<SimpleApproveDescDto>> map) {
         ThreadLocalUtil.put("processInstanceApproveDesc", map);
     }
@@ -19,7 +17,7 @@ public class ThreadLocalBizUtil {
 
     public static Map<String, List<SimpleApproveDescDto>> getProcessInstanceApproveDesc() {
         Object o = ThreadLocalUtil.get("processInstanceApproveDesc");
-        if(o==null){
+        if (o == null) {
             return null;
         }
         return (Map<String, List<SimpleApproveDescDto>>) o;
@@ -51,6 +49,7 @@ public class ThreadLocalBizUtil {
         Object o = ThreadLocalUtil.get("processInstanceAssignUserRecordList");
         return o == null ? null : (List<ProcessInstanceAssignUserRecord>) o;
     }
+
     public static void putProcessInstanceAssignUserExceptionRecordList(List<ProcessInstanceAssignUserExceptionRecord> processInstanceAssignUserRecordList) {
         ThreadLocalUtil.put("processInstanceAssignUserExceptionRecordList", processInstanceAssignUserRecordList);
     }

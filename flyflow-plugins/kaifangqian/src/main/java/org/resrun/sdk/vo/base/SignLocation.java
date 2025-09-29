@@ -15,25 +15,25 @@ public class SignLocation implements Serializable {
 
 
     //文件宽度
-    private Number pageWidth ;
+    private Number pageWidth;
 
     //文件高度
-    private Number pageHeight ;
+    private Number pageHeight;
 
     //页码
     private Integer page;
 
     //偏移量-X坐标
-    private Number offsetX ;
+    private Number offsetX;
 
     //偏移量-Y坐标
-    private Number offsetY ;
+    private Number offsetY;
 
     //签章宽度
-    private Number signWidth ;
+    private Number signWidth;
 
     //签章高度
-    private Number signHeight ;
+    private Number signHeight;
 
 
     public Number getPageWidth() {

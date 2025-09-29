@@ -33,39 +33,33 @@ import java.io.OutputStream;
  *
  * @author Thomas Chojecki
  */
-class CMSProcessableInputStream implements CMSTypedData
-{
+class CMSProcessableInputStream implements CMSTypedData {
     private final InputStream in;
     private final ASN1ObjectIdentifier contentType;
 
-    CMSProcessableInputStream(InputStream is)
-    {
+    CMSProcessableInputStream(InputStream is) {
         this(new ASN1ObjectIdentifier(CMSObjectIdentifiers.data.getId()), is);
     }
 
-    CMSProcessableInputStream(ASN1ObjectIdentifier type, InputStream is)
-    {
+    CMSProcessableInputStream(ASN1ObjectIdentifier type, InputStream is) {
         contentType = type;
         in = is;
     }
 
     @Override
-    public Object getContent()
-    {
+    public Object getContent() {
         return in;
     }
 
     @Override
-    public void write(OutputStream out) throws IOException, CMSException
-    {
+    public void write(OutputStream out) throws IOException, CMSException {
         // read the content only one time
         IOUtils.copy(in, out);
         in.close();
     }
 
     @Override
-    public ASN1ObjectIdentifier getContentType()
-    {
+    public ASN1ObjectIdentifier getContentType() {
         return contentType;
     }
 }

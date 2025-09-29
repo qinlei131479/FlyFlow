@@ -2,15 +2,16 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 /**
- *参数数据
+ * 参数数据
+ *
  * @author Vincent
  * @since 2023-07-06
  */
@@ -18,7 +19,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "param_data",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "param_data", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ParamData extends BaseEntity {
 
 
@@ -40,7 +41,6 @@ public class ParamData extends BaseEntity {
     @Schema(hidden = true)
     @com.mybatisflex.annotation.Column("param_key_col")
     private String paramKey;
-
 
 
 }

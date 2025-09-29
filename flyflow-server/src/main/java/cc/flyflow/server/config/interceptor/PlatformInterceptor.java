@@ -47,7 +47,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
 
                         String userId = UserUtil.getCurrentUserId();
 
-                        if(!StrUtil.equalsAny(request.getRequestURI(),"/message/unreadNum")) {
+                        if (!StrUtil.equalsAny(request.getRequestURI(), "/message/unreadNum")) {
                             logger.info("请求地址：{} 请求参数：{} 当前用户id：{} userAgent：{} 请求ip：{}",
                                     request.getRequestURI(), JsonUtil.toJSONString(request.getParameterMap())
                                     , userId,
@@ -68,7 +68,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
                     @Override
                     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
                         ThreadLocalUtil.clear();
-                        if(!StrUtil.equalsAny(request.getRequestURI(),"/message/unreadNum")) {
+                        if (!StrUtil.equalsAny(request.getRequestURI(), "/message/unreadNum")) {
                             logger.info("请求结束");
                         }
                     }

@@ -1,9 +1,9 @@
 package cc.flyflow.contract.controller;
 
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.contract.dto.request.SignContractDto;
 import cc.flyflow.contract.dto.response.QuerySignContractInfo;
 import cc.flyflow.contract.service.ISignContractService;
+import cc.flyflow.outer.api.dto.R;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;

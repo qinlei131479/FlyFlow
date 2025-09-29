@@ -1,5 +1,11 @@
 package cc.flyflow.core.service.impl;
 
+import cc.flyflow.core.cmd.AddMultiInstanceAfterCmd;
+import cc.flyflow.core.cmd.InjectRevokeGatewayCmd;
+import cc.flyflow.core.utils.ExecutionUtil;
+import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.core.vo.TaskCommentDto;
+import cc.flyflow.inner.api.api.core.TaskApi;
 import cc.flyflow.outer.api.constants.*;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.NodeUser;
@@ -9,12 +15,6 @@ import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.dto.vote.VoteResultParamDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.core.cmd.AddMultiInstanceAfterCmd;
-import cc.flyflow.core.cmd.InjectRevokeGatewayCmd;
-import cc.flyflow.core.utils.ExecutionUtil;
-import cc.flyflow.core.utils.FlowableUtils;
-import cc.flyflow.core.vo.TaskCommentDto;
-import cc.flyflow.inner.api.api.core.TaskApi;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DatePattern;
@@ -72,6 +72,86 @@ public class TaskServiceImpl implements TaskApi {
 
     @Resource
     private RuntimeService runtimeService;
+
+    private static List<SimpleApproveDescDto> getApproveDescDtoList(List<Comment> taskComments, List<Attachment> taskAttachments, String tenantId) {
+        List<SimpleApproveDescDto> simpleApproveDescDtoList = new ArrayList<>();
+
+
+        for (Comment comment : taskComments) {
+            String id = comment.getId();
+            Date time = comment.getTime();
+            String fullMessage = comment.getFullMessage();
+            TaskCommentDto taskCommentDto = JsonUtil.parseObject(fullMessage, TaskCommentDto.class);
+
+
+            String userId = taskCommentDto.getUserId();
+            Boolean isSys = taskCommentDto.getSys();
+
+
+            SimpleApproveDescDto simpleApproveDescDto = new SimpleApproveDescDto();
+            simpleApproveDescDto.setDate(time);
+            simpleApproveDescDto.setMsgId(id);
+            simpleApproveDescDto.setSys(isSys);
+            simpleApproveDescDto.setUserId(userId);
+            simpleApproveDescDto.setType(comment.getType());
+            simpleApproveDescDto.setMessage(fullMessage);
+            simpleApproveDescDto.setTenantId(tenantId);
+
+
+            //图片文件
+            {
+                List<Attachment> collect = taskAttachments.stream()
+                        .filter(w -> StrUtil.equals(w.getDescription(), id))
+                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.IMAGE.getValue()))
+                        .collect(Collectors.toList());
+                List<UploadValue> approveImageList = new ArrayList<>();
+                for (Attachment attachment : collect) {
+                    UploadValue uploadValue = new UploadValue();
+                    uploadValue.setUrl(attachment.getUrl());
+                    uploadValue.setName(attachment.getName());
+                    approveImageList.add(uploadValue);
+                }
+                simpleApproveDescDto.setApproveImageList(approveImageList);
+            }
+
+            {
+                List<Attachment> collect = taskAttachments.stream()
+                        .filter(w -> StrUtil.equals(w.getDescription(), id))
+                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.FILE.getValue()))
+                        .collect(Collectors.toList());
+                List<UploadValue> approveImageList = new ArrayList<>();
+                for (Attachment attachment : collect) {
+                    UploadValue uploadValue = new UploadValue();
+                    uploadValue.setUrl(attachment.getUrl());
+                    uploadValue.setName(attachment.getName());
+                    approveImageList.add(uploadValue);
+                }
+                simpleApproveDescDto.setApproveFileList(approveImageList);
+            }
+
+            {
+                List<Attachment> collect = taskAttachments.stream()
+                        .filter(w -> StrUtil.equals(w.getDescription(), id))
+                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue()))
+                        .collect(Collectors.toList());
+
+                simpleApproveDescDto.setSignUrlList(collect.stream().map(Attachment::getUrl).collect(Collectors.toList()));
+            }
+            //合同
+            {
+                List<Attachment> collect = taskAttachments.stream()
+                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.CONTRACT.getValue()))
+                        .collect(Collectors.toList());
+                List<String> collect1 = collect.stream().map(Attachment::getUrl).collect(Collectors.toList());
+                simpleApproveDescDto.setContractUrlList(collect1);
+            }
+
+            simpleApproveDescDtoList.add(simpleApproveDescDto);
+
+
+        }
+        return simpleApproveDescDtoList;
+    }
 
     /**
      * 完成任务
@@ -301,7 +381,6 @@ public class TaskServiceImpl implements TaskApi {
                 TaskTypeEnum.ABSTAIN_VOTE.getValue());
 
 
-
         String descType = ApproveDescTypeEnum.ABSTAIN_VOTE.getValue();
         String commentId = null;
         if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
@@ -441,7 +520,7 @@ public class TaskServiceImpl implements TaskApi {
         }
 
         String assignee = task.getAssignee();
-        if(!StrUtil.equals(assignee,taskParamDto.getUserId())){
+        if (!StrUtil.equals(assignee, taskParamDto.getUserId())) {
             //不是同一个人
             return R.fail("您无权限退单");
         }
@@ -511,7 +590,6 @@ public class TaskServiceImpl implements TaskApi {
             taskService.createAttachment(ApproveAttachmentTypeEnum.CONTRACT.getValue(), task.getId(),
                     task.getProcessInstanceId(), null
                     , null, taskParamDto.getContractUrl());
-
 
 
         }
@@ -878,7 +956,7 @@ public class TaskServiceImpl implements TaskApi {
             managementService.executeCommand(addMultiInstanceAfterCmd);
 
             return R.success();
-        }else{
+        } else {
             for (String s : targetUserIdList) {
 
                 runtimeService.addMultiInstanceExecution(task.getTaskDefinitionKey(), task.getProcessInstanceId(),
@@ -886,7 +964,6 @@ public class TaskServiceImpl implements TaskApi {
                 );
             }
         }
-
 
 
         return R.success();
@@ -976,7 +1053,7 @@ public class TaskServiceImpl implements TaskApi {
 
         runtimeService.createChangeActivityStateBuilder()
                 .processInstanceId(taskParamDto.getProcessInstanceId())
-                .moveActivityIdTo(task.getTaskDefinitionKey(),targetKey)
+                .moveActivityIdTo(task.getTaskDefinitionKey(), targetKey)
                 .changeState();
         return R.success();
     }
@@ -1253,7 +1330,7 @@ public class TaskServiceImpl implements TaskApi {
                 nodeUniqueId = historicVariableInstanceOfNodeUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfNodeUniqueId.getValue());
 
                 for (HistoricVariableInstance historicVariableInstance : list) {
-                    variableAll.put(historicVariableInstance.getVariableName(),historicVariableInstance.getValue());
+                    variableAll.put(historicVariableInstance.getVariableName(), historicVariableInstance.getValue());
                 }
 
             } else {
@@ -1274,8 +1351,6 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-
-
         //表单处理
 
 
@@ -1286,11 +1361,10 @@ public class TaskServiceImpl implements TaskApi {
             variableAll.putAll(variables);
 
         }
-        if(StrUtil.isBlank(processTenantId)){
+        if (StrUtil.isBlank(processTenantId)) {
             processTenantId = MapUtil.getStr(variableAll, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
 
         }
-
 
 
         //流程id
@@ -1361,88 +1435,8 @@ public class TaskServiceImpl implements TaskApi {
         List<Attachment> taskAttachments = taskService.getTaskAttachments(taskId);
 
 
-        List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments,task.getTenantId());
+        List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments, task.getTenantId());
         return R.success(simpleApproveDescDtoList);
-    }
-
-    private static List<SimpleApproveDescDto> getApproveDescDtoList(List<Comment> taskComments, List<Attachment> taskAttachments, String tenantId) {
-        List<SimpleApproveDescDto> simpleApproveDescDtoList = new ArrayList<>();
-
-
-        for (Comment comment : taskComments) {
-            String id = comment.getId();
-            Date time = comment.getTime();
-            String fullMessage = comment.getFullMessage();
-            TaskCommentDto taskCommentDto = JsonUtil.parseObject(fullMessage, TaskCommentDto.class);
-
-
-            String userId = taskCommentDto.getUserId();
-            Boolean isSys = taskCommentDto.getSys();
-
-
-            SimpleApproveDescDto simpleApproveDescDto = new SimpleApproveDescDto();
-            simpleApproveDescDto.setDate(time);
-            simpleApproveDescDto.setMsgId(id);
-            simpleApproveDescDto.setSys(isSys);
-            simpleApproveDescDto.setUserId(userId);
-            simpleApproveDescDto.setType(comment.getType());
-            simpleApproveDescDto.setMessage(fullMessage);
-            simpleApproveDescDto.setTenantId(tenantId);
-
-
-            //图片文件
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getDescription(), id))
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.IMAGE.getValue()))
-                        .collect(Collectors.toList());
-                List<UploadValue> approveImageList = new ArrayList<>();
-                for (Attachment attachment : collect) {
-                    UploadValue uploadValue = new UploadValue();
-                    uploadValue.setUrl(attachment.getUrl());
-                    uploadValue.setName(attachment.getName());
-                    approveImageList.add(uploadValue);
-                }
-                simpleApproveDescDto.setApproveImageList(approveImageList);
-            }
-
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getDescription(), id))
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.FILE.getValue()))
-                        .collect(Collectors.toList());
-                List<UploadValue> approveImageList = new ArrayList<>();
-                for (Attachment attachment : collect) {
-                    UploadValue uploadValue = new UploadValue();
-                    uploadValue.setUrl(attachment.getUrl());
-                    uploadValue.setName(attachment.getName());
-                    approveImageList.add(uploadValue);
-                }
-                simpleApproveDescDto.setApproveFileList(approveImageList);
-            }
-
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getDescription(), id))
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue()))
-                        .collect(Collectors.toList());
-
-                simpleApproveDescDto.setSignUrlList(collect.stream().map(Attachment::getUrl).collect(Collectors.toList()));
-            }
-            //合同
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.CONTRACT.getValue()))
-                        .collect(Collectors.toList());
-                List<String> collect1 = collect.stream().map(Attachment::getUrl).collect(Collectors.toList());
-                simpleApproveDescDto.setContractUrlList(collect1);
-            }
-
-            simpleApproveDescDtoList.add(simpleApproveDescDto);
-
-
-        }
-        return simpleApproveDescDtoList;
     }
 
     /**
@@ -1455,7 +1449,7 @@ public class TaskServiceImpl implements TaskApi {
     @Override
     public R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId) {
         List<Comment> processInstanceComments = taskService.getProcessInstanceComments(processInstanceId);
-        if(CollUtil.isEmpty(processInstanceComments)){
+        if (CollUtil.isEmpty(processInstanceComments)) {
 
             return R.success(new HashMap<>());
         }
@@ -1464,17 +1458,17 @@ public class TaskServiceImpl implements TaskApi {
         List<Attachment> processInstanceAttachments = taskService.getProcessInstanceAttachments(processInstanceId);
 
 
-        Map<String,String> taskTenantIdMap=new HashMap<>();
+        Map<String, String> taskTenantIdMap = new HashMap<>();
 
 
         List<Task> taskList = taskService.createTaskQuery().taskIds(taskIdSet).list();
         for (Task task : taskList) {
-            taskTenantIdMap.put(task.getId(),task.getTenantId());
+            taskTenantIdMap.put(task.getId(), task.getTenantId());
         }
         List<HistoricVariableInstance> historicVariableInstanceList = historyService.createHistoricVariableInstanceQuery().taskIds(taskIdSet).list();
         for (HistoricVariableInstance historicVariableInstance : historicVariableInstanceList) {
-            if(StrUtil.equals(historicVariableInstance.getVariableName(),FlyFlowConstant.VariableKey.TASK_TENANT_ID)){
-                taskTenantIdMap.put(historicVariableInstance.getTaskId(),Convert.toStr(historicVariableInstance.getValue()));
+            if (StrUtil.equals(historicVariableInstance.getVariableName(), FlyFlowConstant.VariableKey.TASK_TENANT_ID)) {
+                taskTenantIdMap.put(historicVariableInstance.getTaskId(), Convert.toStr(historicVariableInstance.getValue()));
             }
         }
 
@@ -1495,7 +1489,7 @@ public class TaskServiceImpl implements TaskApi {
             }
 
 
-            List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments, MapUtil.getStr(taskTenantIdMap,s,TenantUtil.get()));
+            List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments, MapUtil.getStr(taskTenantIdMap, s, TenantUtil.get()));
 
             map.put(s, simpleApproveDescDtoList);
 
@@ -1511,7 +1505,7 @@ public class TaskServiceImpl implements TaskApi {
      * @return
      */
     @Override
-    public R<PageResultDto<Map<String,Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto) {
+    public R<PageResultDto<Map<String, Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto) {
 
         String processInstanceId = voteResultParamDto.getProcessInstanceId();
         Integer pageNum = voteResultParamDto.getPageNum();
@@ -1528,51 +1522,48 @@ public class TaskServiceImpl implements TaskApi {
                 historicTaskInstanceList.stream().filter(w -> executionIdList.contains(w.getExecutionId())).collect(Collectors.toList());
 
 
-        PageResultDto<Map<String,Object>> pageResultDto=new PageResultDto<>();
+        PageResultDto<Map<String, Object>> pageResultDto = new PageResultDto<>();
 
 
         //总人数
         pageResultDto.setTotal(Long.valueOf(matchHistoryTaskList.size()));
 
-        List<Map<String,Object>> list=new ArrayList();
-
-
+        List<Map<String, Object>> list = new ArrayList();
 
 
         for (HistoricTaskInstance task : matchHistoryTaskList) {
 
 
-            Map userMap=new HashMap();
-
+            Map userMap = new HashMap();
 
 
             List<HistoricVariableInstance> list1 = historyService.createHistoricVariableInstanceQuery().executionId(task.getExecutionId()).list();
 
             Map<String, Object> taskLocalVariables = new HashMap<>();
             for (HistoricVariableInstance historicVariableInstance : list1) {
-                taskLocalVariables.put(historicVariableInstance.getVariableName(),historicVariableInstance.getValue());
+                taskLocalVariables.put(historicVariableInstance.getVariableName(), historicVariableInstance.getValue());
             }
 //                投票人
             String assignee = task.getAssignee();
-            userMap.put("userId",assignee);
-            userMap.put("status","processing");
-            userMap.put("endTime",task.getEndTime());
+            userMap.put("userId", assignee);
+            userMap.put("status", "processing");
+            userMap.put("endTime", task.getEndTime());
 
-            if(task.getEndTime()!=null){
+            if (task.getEndTime() != null) {
                 String taskType = MapUtil.getStr(taskLocalVariables, TASK_TYPE);
-                if(StrUtil.equals(taskType,TaskTypeEnum.ABSTAIN_VOTE.getValue())){
-                    userMap.put("status","abstain");
+                if (StrUtil.equals(taskType, TaskTypeEnum.ABSTAIN_VOTE.getValue())) {
+                    userMap.put("status", "abstain");
 
                 }
-                if(StrUtil.equals(taskType,TaskTypeEnum.VOTE.getValue())){
-                    userMap.put("status","completed");
+                if (StrUtil.equals(taskType, TaskTypeEnum.VOTE.getValue())) {
+                    userMap.put("status", "completed");
 
                     //投票值
                     Map<String, Object> voteValue = MapUtil.get(taskLocalVariables, VOTE_TASK_VARIABLES,
                             new TypeReference<Map<String, Object>>() {
                             });
 
-                    userMap.put("voteValue",voteValue);
+                    userMap.put("voteValue", voteValue);
 
                 }
             }
@@ -1580,8 +1571,6 @@ public class TaskServiceImpl implements TaskApi {
 
             list.add(userMap);
         }
-
-
 
 
         pageResultDto.setRecords(list);
@@ -1724,7 +1713,7 @@ public class TaskServiceImpl implements TaskApi {
         //查询下级的执行id集合
         if (StrUtil.isNotBlank(parentExecutionId)) {
             executionIdList = ExecutionUtil.getChildExecutionIdList(parentExecutionId,
-                    taskParamDto.getProcessInstanceId(),TenantUtil.get());
+                    taskParamDto.getProcessInstanceId(), TenantUtil.get());
             if (CollUtil.isEmpty(executionIdList)) {
                 return R.success(new ArrayList<>());
             }
@@ -1743,8 +1732,8 @@ public class TaskServiceImpl implements TaskApi {
                 }
             }
             String assignee = task.getAssignee();
-            if(!containEmptyAssignee){
-                if(StrUtil.isBlank(assignee)){
+            if (!containEmptyAssignee) {
+                if (StrUtil.isBlank(assignee)) {
                     continue;
                 }
             }
@@ -1766,7 +1755,7 @@ public class TaskServiceImpl implements TaskApi {
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = FlowableUtils.getFlowId(processDefinitionId, StrUtil.blankToDefault(processTenantId,task.getTenantId()));
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, StrUtil.blankToDefault(processTenantId, task.getTenantId()));
 
             taskDto.setFlowId(flowId);
             taskDtoList.add(taskDto);

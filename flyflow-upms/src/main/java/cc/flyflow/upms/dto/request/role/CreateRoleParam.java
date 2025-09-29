@@ -9,7 +9,7 @@ import lombok.Data;
  * @date 2024/10/21 16:19
  */
 @Data
-public class CreateRoleParam   {
+public class CreateRoleParam {
     /**
      * 角色名字
      */

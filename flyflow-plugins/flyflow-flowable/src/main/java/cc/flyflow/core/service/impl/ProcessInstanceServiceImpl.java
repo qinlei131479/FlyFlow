@@ -1,9 +1,9 @@
 package cc.flyflow.core.service.impl;
 
-import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.api.core.ProcessInstanceApi;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import jakarta.annotation.Resource;
 import org.flowable.engine.HistoryService;
@@ -62,7 +62,7 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
 //        }
 
         //批量删除
-        if(CollUtil.isNotEmpty(processInstanceIdList)) {
+        if (CollUtil.isNotEmpty(processInstanceIdList)) {
             //删除进行中的数据
             runtimeService.bulkDeleteProcessInstances(processInstanceIdList, processInstanceParamDto.getReason());
 //            //删除历史数据
@@ -109,7 +109,7 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
 //                        .processInstanceTenantId(TenantUtil.get())
                         .processInstanceId(paramDto.getProcessInstanceId())
                         .count();
-        if(count>0){
+        if (count > 0) {
 
             Map<String, Object> variables = runtimeService.getVariables(paramDto.getProcessInstanceId());
 
@@ -120,9 +120,9 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
         List<HistoricVariableInstance> list =
                 historyService.createHistoricVariableInstanceQuery().processInstanceId(paramDto.getProcessInstanceId()).list();
 
-        Map<String, Object> variables=new HashMap<>();
+        Map<String, Object> variables = new HashMap<>();
         for (HistoricVariableInstance historicVariableInstance : list) {
-            variables.put(historicVariableInstance.getVariableName(),historicVariableInstance.getValue());
+            variables.put(historicVariableInstance.getVariableName(), historicVariableInstance.getValue());
         }
 
         return R.success(variables);
@@ -155,7 +155,7 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
         if (runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count() > 0) {
             runtimeService.setVariables(processInstanceId, paramMap);
         } else {
-           return R.fail("流程已结束，不能修改表单");
+            return R.fail("流程已结束，不能修改表单");
         }
         return R.success();
     }
@@ -174,7 +174,7 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
         if (processInstance == null) {
             return R.fail("流程实例不存在");
         }
-        if(processInstance.isSuspended()){
+        if (processInstance.isSuspended()) {
             return R.fail("当前流程已挂起");
         }
         runtimeService.suspendProcessInstanceById(processInstanceId);
@@ -191,7 +191,7 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
     public R<Object> active(String processInstanceId) {
         String tenantId = TenantUtil.get();
         ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
-        if(!processInstance.isSuspended()){
+        if (!processInstance.isSuspended()) {
             return R.fail("当前流程未挂起，无需激活");
         }
         runtimeService.activateProcessInstanceById(processInstanceId);
@@ -211,7 +211,7 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
         ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
         if (processInstance != null) {
             String businessStatus = processInstance.getBusinessStatus();
-            ProcessInstanceRecordParamDto processInstanceRecordParamDto=new ProcessInstanceRecordParamDto();
+            ProcessInstanceRecordParamDto processInstanceRecordParamDto = new ProcessInstanceRecordParamDto();
             String startUserId = processInstance.getStartUserId();
             processInstanceRecordParamDto.setUserId(startUserId);
             processInstanceRecordParamDto.setFlowId(FlowableUtils.getFlowId(processInstance.getProcessDefinitionId(),
@@ -223,7 +223,7 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
         }
         HistoricProcessInstance historicProcessInstance = historyService.createHistoricProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
         if (historicProcessInstance != null) {
-            ProcessInstanceRecordParamDto processInstanceRecordParamDto=new ProcessInstanceRecordParamDto();
+            ProcessInstanceRecordParamDto processInstanceRecordParamDto = new ProcessInstanceRecordParamDto();
             String startUserId = historicProcessInstance.getStartUserId();
             processInstanceRecordParamDto.setUserId(startUserId);
             processInstanceRecordParamDto.setFlowId(FlowableUtils.getFlowId(historicProcessInstance.getProcessDefinitionId(),

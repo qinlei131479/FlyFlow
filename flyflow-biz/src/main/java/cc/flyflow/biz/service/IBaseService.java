@@ -10,6 +10,7 @@ public interface IBaseService {
 
     /**
      * 修改前端版本号
+     *
      * @param webVersionVO
      * @return
      */
@@ -17,6 +18,7 @@ public interface IBaseService {
 
     /**
      * 获取当前系统前端版本号
+     *
      * @return
      */
     R getWebVersion();
@@ -44,12 +46,14 @@ public interface IBaseService {
 
     /**
      * 加载所有部门数据
+     *
      * @return
      */
     R loadRemoteDept();
 
     /**
      * 同步所有用户数据
+     *
      * @return
      */
     R loadRemoteUser(String phone);
@@ -95,7 +99,8 @@ public interface IBaseService {
     R getUserSignContractUrl(String taskId);
 
     /**
-     *  查询投票结果信息
+     * 查询投票结果信息
+     *
      * @param taskParamDto
      * @return
      */
@@ -103,6 +108,7 @@ public interface IBaseService {
 
     /**
      * 查询投票的选项的统计数据
+     *
      * @param taskParamDto
      * @return
      */

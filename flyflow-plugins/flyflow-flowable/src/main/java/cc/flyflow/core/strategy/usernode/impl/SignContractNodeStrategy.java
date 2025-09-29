@@ -1,20 +1,20 @@
 package cc.flyflow.core.strategy.usernode.impl;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.outer.api.constants.SealMethodEnum;
-import cc.flyflow.outer.api.constants.SignResultEnum;
-import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.form.NodeUser;
-import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
-import cc.flyflow.outer.api.exception.BusinessException;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.strategy.usernode.NodeStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.constants.SealMethodEnum;
+import cc.flyflow.outer.api.constants.SignResultEnum;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
+import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -100,7 +100,7 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
             ArrayList<ProcessInstanceSignContractUserRecordDto> processInstanceSignContractUserRecordDtoList = new ArrayList<>();
 
-            List<SignContractNode.FreeConfig> configList=new ArrayList<>();
+            List<SignContractNode.FreeConfig> configList = new ArrayList<>();
             if (sealMethod == SealMethodEnum.KEYWORDS.getValue().intValue()) {
                 //关键字
                 List<SignContractNode.KeywordsConfig> keywordsConfigList = signContractNode.getKeywordsConfigList();
@@ -125,11 +125,10 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
             Map<String, Object> variables = execution.getVariables();
 
 
-
             for (SignContractNode.FreeConfig freeConfig : configList) {
 
                 String sealType = freeConfig.getSealType();
-                ProcessInstanceSignContractUserRecordDto processInstanceSignContractUserRecordDto=new ProcessInstanceSignContractUserRecordDto();
+                ProcessInstanceSignContractUserRecordDto processInstanceSignContractUserRecordDto = new ProcessInstanceSignContractUserRecordDto();
                 processInstanceSignContractUserRecordDto.setFlowId(flowId);
                 processInstanceSignContractUserRecordDto.setProcessInstanceId(processInstanceId);
                 processInstanceSignContractUserRecordDto.setNodeId(nodeId);
@@ -160,9 +159,8 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
             }
 
 
-
             //保存签署记录
-            BizHttpUtil.saveSignContractUserRecordList(processInstanceSignContractUserRecordDtoList,tenantId);
+            BizHttpUtil.saveSignContractUserRecordList(processInstanceSignContractUserRecordDtoList, tenantId);
 
         } else {
             //默认值

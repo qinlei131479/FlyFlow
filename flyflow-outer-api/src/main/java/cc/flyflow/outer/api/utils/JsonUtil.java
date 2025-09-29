@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @Slf4j
-@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
+@NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class JsonUtil {
 
 
@@ -36,29 +36,29 @@ public class JsonUtil {
 
     @SneakyThrows
     public static <T> List<T> parseArray(String json, Class<T> tClass) {
-        if(CharSequenceUtil.isBlank(json)){
+        if (CharSequenceUtil.isBlank(json)) {
             return new ArrayList<>();
         }
-        ObjectMapper objectMapper =buildObjectWrapper();
+        ObjectMapper objectMapper = buildObjectWrapper();
 
         JavaType javaType = objectMapper.getTypeFactory().constructParametricType(List.class, tClass);
 
-       return objectMapper.readValue(json, javaType);
+        return objectMapper.readValue(json, javaType);
 
     }
 
     @SneakyThrows
-    public static List<Map<Object,Object>> parseArrayOfMap(String json) {
+    public static List<Map<Object, Object>> parseArrayOfMap(String json) {
 
-        ObjectMapper objectMapper =buildObjectWrapper();
+        ObjectMapper objectMapper = buildObjectWrapper();
 
-        return objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List<Map<Object,Object>>>() {
+        return objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List<Map<Object, Object>>>() {
         });
     }
 
     @SneakyThrows
     public static List<Object> parseOriArray(String json) {
-        ObjectMapper objectMapper =buildObjectWrapper();
+        ObjectMapper objectMapper = buildObjectWrapper();
 
         return objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {
         });
@@ -66,13 +66,13 @@ public class JsonUtil {
     }
 
     @SneakyThrows
-    public static Map<Object,Object> parseObject(String json) {
+    public static Map<Object, Object> parseObject(String json) {
         if (CharSequenceUtil.isBlank(json)) {
             return new HashMap<>();
         }
-        ObjectMapper objectMapper =buildObjectWrapper();
+        ObjectMapper objectMapper = buildObjectWrapper();
 
-        return objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<Map<Object,Object>>() {
+        return objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<Map<Object, Object>>() {
         });
     }
 
@@ -81,13 +81,13 @@ public class JsonUtil {
         if (CharSequenceUtil.isBlank(json)) {
             return null;
         }
-        ObjectMapper objectMapper =buildObjectWrapper();
+        ObjectMapper objectMapper = buildObjectWrapper();
 
-        return objectMapper.readValue(json,tClass);
+        return objectMapper.readValue(json, tClass);
     }
 
-    private static ObjectMapper buildObjectWrapper(){
-        return  SpringUtil.getBean(ObjectMapper.class);
+    private static ObjectMapper buildObjectWrapper() {
+        return SpringUtil.getBean(ObjectMapper.class);
     }
 
     @SneakyThrows
@@ -95,7 +95,7 @@ public class JsonUtil {
         if (CharSequenceUtil.isBlank(json)) {
             return null;
         }
-        ObjectMapper objectMapper =buildObjectWrapper();
+        ObjectMapper objectMapper = buildObjectWrapper();
 
         return objectMapper.readValue(json, tTypeReference);
 
@@ -132,10 +132,10 @@ public class JsonUtil {
             return Convert.toStr(obj);
         }
         //基础类型
-        if(DataUtil.isBaseType(obj)){
+        if (DataUtil.isBaseType(obj)) {
             return Convert.toStr(obj);
         }
-        ObjectMapper objectMapper =buildObjectWrapper();
+        ObjectMapper objectMapper = buildObjectWrapper();
 
         return objectMapper.writeValueAsString(obj);
 

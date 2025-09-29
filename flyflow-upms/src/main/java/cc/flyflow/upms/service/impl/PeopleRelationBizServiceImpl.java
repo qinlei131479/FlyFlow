@@ -55,7 +55,7 @@ public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizM
         }
 
         // 持久化
-         this.save(peopleRelationBiz);
+        this.save(peopleRelationBiz);
         return R.success();
     }
 

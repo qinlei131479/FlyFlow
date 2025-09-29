@@ -15,14 +15,14 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.Organization.DEFAUL
  * 租户工具
  */
 @Slf4j
-@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
+@NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class TenantUtil {
 
     private static final TransmittableThreadLocal<String> THREAD_LOCAL = new TransmittableThreadLocal<>();
 
 
     public static void put(String id) {
-        log.debug("当前设置的租户id是：{}",id);
+        log.debug("当前设置的租户id是：{}", id);
         THREAD_LOCAL.set(id);
     }
 
@@ -36,10 +36,11 @@ public class TenantUtil {
 
     /**
      * 获取默认租户id
+     *
      * @return
      */
-    public static String getDefaultTenantId(){
-        return SpringUtil.getProperty("tenant.default-value",DEFAULT_TENANT_ID);
+    public static String getDefaultTenantId() {
+        return SpringUtil.getProperty("tenant.default-value", DEFAULT_TENANT_ID);
     }
 
     public static void clear() {
@@ -49,12 +50,12 @@ public class TenantUtil {
     }
 
 
-    public static <T> T setAndReverse(String tenantId, Supplier<T> supplier){
+    public static <T> T setAndReverse(String tenantId, Supplier<T> supplier) {
         String s = get();
 
         try {
 
-            if(CharSequenceUtil.isNotBlank(tenantId)) {
+            if (CharSequenceUtil.isNotBlank(tenantId)) {
                 put(tenantId);
             }
             return supplier.get();
@@ -64,11 +65,12 @@ public class TenantUtil {
         }
 
     }
-    public static void setAndReverse(String tenantId, Runnable runnable){
+
+    public static void setAndReverse(String tenantId, Runnable runnable) {
         String s = get();
 
         try {
-            if(CharSequenceUtil.isNotBlank(tenantId)) {
+            if (CharSequenceUtil.isNotBlank(tenantId)) {
                 put(tenantId);
             }
 

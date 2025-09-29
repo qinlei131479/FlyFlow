@@ -21,5 +21,4 @@ public class GatewayNode extends Node {
     private List<Node> conditionNodes;
 
 
-
 }

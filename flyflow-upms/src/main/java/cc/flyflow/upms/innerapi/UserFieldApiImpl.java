@@ -1,7 +1,7 @@
 package cc.flyflow.upms.innerapi;
 
-import cc.flyflow.outer.api.dto.third.UserFieldDto;
 import cc.flyflow.inner.api.api.upms.UserFieldApi;
+import cc.flyflow.outer.api.dto.third.UserFieldDto;
 import cc.flyflow.upms.entity.UserField;
 import cc.flyflow.upms.entity.UserFieldData;
 import cc.flyflow.upms.service.ILocalUserFieldDataService;

@@ -13,12 +13,14 @@ public interface RoleApi {
 
     /**
      * 查询所有的角色
+     *
      * @return
      */
     List<RoleDto> queryAllRole();
 
     /**
      * 根据角色查询用户id列表
+     *
      * @param roleId
      * @return
      */

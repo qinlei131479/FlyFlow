@@ -1,10 +1,10 @@
 package cc.flyflow.core.strategy.usernode.impl;
 
+import cc.flyflow.core.strategy.usernode.NodeStrategy;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.VoteNode;
-import cc.flyflow.core.strategy.usernode.NodeStrategy;
+import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.beans.factory.InitializingBean;

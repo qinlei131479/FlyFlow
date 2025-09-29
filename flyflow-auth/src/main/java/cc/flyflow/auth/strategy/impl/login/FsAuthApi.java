@@ -43,8 +43,6 @@ public class FsAuthApi implements LoginStrategy, InitializingBean {
     }
 
 
-
-
     /**
      * 根据token获取用户id
      * 处理登录接口请求的

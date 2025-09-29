@@ -1,12 +1,12 @@
 package cc.flyflow.biz.form.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.RichTextValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -36,17 +36,17 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if(StrUtil.isAllBlank(jsonString1,jsonString2)){
+        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if(StrUtil.isBlank(jsonString1)||StrUtil.isBlank(jsonString2)){
+        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
             return false;
         }
 
 
-        return StrUtil.equals(jsonString1,jsonString2);
+        return StrUtil.equals(jsonString1, jsonString2);
     }
 
     /**
@@ -109,7 +109,7 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
      */
     @Override
     public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        if(value==null){
+        if (value == null) {
             return null;
         }
 
@@ -128,7 +128,7 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
      */
     @Override
     public String printShow(FormItemVO formItemVO, Object value) {
-        if(value==null){
+        if (value == null) {
             return null;
         }
 
@@ -184,7 +184,7 @@ public class RichTextFormStrategyImpl implements InitializingBean, FormStrategy 
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
 

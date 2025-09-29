@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
     <property name="ENCODER_PATTERN"
-              value="%d{yyyy-MM-dd  HH:mm:ss.SSS}| %-5level |%10.30thread |%X{X-B3-TraceId}| %logger|%method|%line|%msg%n" />aio
+              value="%d{yyyy-MM-dd  HH:mm:ss.SSS}| %-5level |%10.30thread |%X{X-B3-TraceId}| %logger|%method|%line|%msg%n"/>
+    aio
 
     <property name="LOG_DIR" value="/tmp/flyflow/web/log"/>
-
 
 
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
@@ -12,10 +12,9 @@
                           ch.qos.logback.classic.encoder.PatternLayoutEncoder by default -->
         <encoder class="com.yomahub.tlog.core.enhance.logback.AspectLogbackEncoder">
 
-        <pattern>${ENCODER_PATTERN}</pattern>
+            <pattern>${ENCODER_PATTERN}</pattern>
         </encoder>
     </appender>
-
 
 
     <appender name="RECORD" class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -36,7 +35,7 @@
         　　　
     </appender>
     <logger name="RECORDLogger" level="INFO" additivity="false">
-        <appender-ref ref="RECORD" />
+        <appender-ref ref="RECORD"/>
 
     </logger>
     <appender name="INFO" class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -106,12 +105,12 @@
     </appender>
 
     <root>
-        <level value="info" />
-        <appender-ref ref="STDOUT" />
-        <appender-ref ref="INFO" />
-        <appender-ref ref="DEBUG" />
-        <appender-ref ref="ERROR" />
-        <appender-ref ref="WARN" />
+        <level value="info"/>
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="INFO"/>
+        <appender-ref ref="DEBUG"/>
+        <appender-ref ref="ERROR"/>
+        <appender-ref ref="WARN"/>
     </root>
 </configuration>
 

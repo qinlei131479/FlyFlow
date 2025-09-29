@@ -1,12 +1,12 @@
 package cc.flyflow.upms.controller;
 
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.SelectValue;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
@@ -114,7 +114,7 @@ public class TestController {
     }
 
     @PostMapping("triggerTest")
-    public R<Object> triggerTest(@RequestBody Map<String,Object> map, @RequestHeader Map<String,Object> headermap) {
+    public R<Object> triggerTest(@RequestBody Map<String, Object> map, @RequestHeader Map<String, Object> headermap) {
         log.info("参数值：{} 请求头：{}", JsonUtil.toJSONString(map), JsonUtil.toJSONString(headermap));
 
         return R.success();

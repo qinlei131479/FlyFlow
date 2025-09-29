@@ -7,7 +7,6 @@ import java.util.Map;
 public interface IReportService {
 
 
-
     /**
      * 查询数据列表
      *

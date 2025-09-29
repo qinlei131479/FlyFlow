@@ -17,6 +17,6 @@ public interface LabelGroupApi {
      *
      * @return
      */
-     List<LabelGroupDto> loadAllLabelGroup();
+    List<LabelGroupDto> loadAllLabelGroup();
 
 }

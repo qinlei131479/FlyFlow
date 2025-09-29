@@ -51,19 +51,19 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                             ProcessInstanceAssignUserRecordStatusEnum.YJS.getValue())
                     .set(ProcessInstanceAssignUserRecord::getTaskType,
                             processInstanceAssignUserRecordParamDto.getTaskType())
-                    .set(ProcessInstanceAssignUserRecord::getEndTime,new Date())
+                    .set(ProcessInstanceAssignUserRecord::getEndTime, new Date())
                     .update();
         }
 
         //新增一条数据
         //如果是抢单之后的退单 则没有用户id
-        if(StrUtil.isNotBlank(processInstanceAssignUserRecordParamDto.getUserId())) {
+        if (StrUtil.isNotBlank(processInstanceAssignUserRecordParamDto.getUserId())) {
             ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = BeanUtil.copyProperties(processInstanceAssignUserRecordParamDto, ProcessInstanceAssignUserRecord.class);
             processInstanceAssignUserRecord.setStartTime(new Date());
             processInstanceAssignUserRecord.setStatus(ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue());
             processInstanceAssignUserRecord.setTaskType("");
             this.save(processInstanceAssignUserRecord);
-        }else{
+        } else {
             //没有用户--说明退单了 删除该任务
             this
                     .remove(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getTaskId,
@@ -107,10 +107,10 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
 
-                .set( ProcessInstanceAssignUserRecord::getStatus,
-                        ProcessInstanceAssignUserRecordStatusEnum.YJS.getValue(),!processInstanceAssignUserRecordParamDto.getAuto())
-                .set( ProcessInstanceAssignUserRecord::getStatus,
-                        ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue(),processInstanceAssignUserRecordParamDto.getAuto())
+                .set(ProcessInstanceAssignUserRecord::getStatus,
+                        ProcessInstanceAssignUserRecordStatusEnum.YJS.getValue(), !processInstanceAssignUserRecordParamDto.getAuto())
+                .set(ProcessInstanceAssignUserRecord::getStatus,
+                        ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue(), processInstanceAssignUserRecordParamDto.getAuto())
                 .set(ProcessInstanceAssignUserRecord::getEndTime, new Date())
                 .set(ProcessInstanceAssignUserRecord::getData, processInstanceAssignUserRecordParamDto.getData())
                 .set(ProcessInstanceAssignUserRecord::getLocalData, processInstanceAssignUserRecordParamDto.getLocalData())
@@ -130,7 +130,7 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
      */
     @Override
     public R taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = this.getOne(QueryWrapper.create()  .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
+        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = this.getOne(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceAssignUserRecord::getStatus,
@@ -163,8 +163,8 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
         TenantManager.withoutTenantCondition(() -> {
             this
 
-                    .remove(QueryWrapper.create() .in(ProcessInstanceAssignUserRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
-                            .in(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                    .remove(QueryWrapper.create().in(ProcessInstanceAssignUserRecord::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
+                            .in(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceIdList, CollUtil.isNotEmpty(processInstanceIdList))
                             .eq(ProcessInstanceAssignUserRecord::getProcessTenantId, tenantId));
         });
 

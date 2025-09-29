@@ -16,12 +16,12 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Slf4j
 @MapperScan(basePackages = {"cc.flyflow.*.mapper"})
-@SpringBootApplication(scanBasePackages = {"cc.flyflow.*","org.resrun.sdk"})
+@SpringBootApplication(scanBasePackages = {"cc.flyflow.*", "org.resrun.sdk"})
 @EnableCaching
 @EnableFileStorage
 @EnableScheduling
 public class WebApp {
-    public static void main(String[] args) throws Exception{
+    public static void main(String[] args) throws Exception {
 
         //开启审计功能
         AuditManager.setAuditEnable(true);
@@ -34,7 +34,7 @@ public class WebApp {
         SpringApplication.run(WebApp.class, args);
         String port = SpringUtil.getProperty("server.port");
         String name = SpringUtil.getProperty("spring.application.name");
-        String str = StrUtil.format("====================={} 启动成功 端口：{}========================",name, port);
+        String str = StrUtil.format("====================={} 启动成功 端口：{}========================", name, port);
         Console.log(str);
         log.info(str);
     }

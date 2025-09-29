@@ -1,6 +1,5 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.form.FormStrategyFactory;
@@ -9,6 +8,8 @@ import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.service.IReportService;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.vo.ExcelPicVo;
+import cc.flyflow.inner.api.api.FileApi;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.ApproveResultEnum;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.constants.IBaseEnum;
@@ -19,7 +20,6 @@ import cc.flyflow.outer.api.dto.form.SelectValue;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.inner.api.api.FileApi;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
@@ -31,11 +31,11 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.poi.excel.ExcelWriter;
+import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.Resource;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
@@ -55,8 +55,6 @@ public class ReportServiceImpl implements IReportService {
 
     @Resource
     private FileApi fileApi;
-
-
 
 
     /**
@@ -342,7 +340,7 @@ public class ReportServiceImpl implements IReportService {
 
         List<ExcelPicVo> excelPicVoList = new ArrayList<>();
 
-        if(true){
+        if (true) {
 
             List<String> processInstanceIdList = new ArrayList<>();
 
@@ -375,7 +373,7 @@ public class ReportServiceImpl implements IReportService {
                     page, PAGE_MAX_COUNT).getData();
             List<Map<String, Object>> dataList = pageResultDto.getRecords();
 
-            if(CollUtil.isEmpty(dataList)){
+            if (CollUtil.isEmpty(dataList)) {
                 break;
             }
 
@@ -383,11 +381,11 @@ public class ReportServiceImpl implements IReportService {
             int index = 1;
             for (Map<String, Object> map : dataList) {
 
-                String userId = MapUtil.getStr(map,"userId");
+                String userId = MapUtil.getStr(map, "userId");
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
-                Integer status = MapUtil.getInt(map,"status");
-                Integer result = MapUtil.getInt(map,"result");
+                Integer status = MapUtil.getInt(map, "status");
+                Integer result = MapUtil.getInt(map, "result");
 
                 //每个数据长度数组
                 List<Integer> lengthList = new ArrayList<>();

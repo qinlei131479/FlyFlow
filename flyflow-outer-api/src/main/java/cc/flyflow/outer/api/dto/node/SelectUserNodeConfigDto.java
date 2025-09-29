@@ -4,6 +4,7 @@ import lombok.Data;
 
 /**
  * 需要其他节点选择人员的节点配置
+ *
  * @author zhj
  * @version 1.0
  * @date 2024/11/20 18:50

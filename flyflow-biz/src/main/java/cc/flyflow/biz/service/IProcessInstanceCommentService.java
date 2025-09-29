@@ -9,6 +9,7 @@ public interface IProcessInstanceCommentService extends IService<ProcessInstance
 
     /**
      * 保存评论
+     *
      * @param processInstanceCommentParamVo
      * @return
      */
@@ -16,6 +17,7 @@ public interface IProcessInstanceCommentService extends IService<ProcessInstance
 
     /**
      * 获取评论列表
+     *
      * @param processInstanceId
      * @return
      */

@@ -1,11 +1,11 @@
 package cc.flyflow.upms.api.impl;
 
+import cc.flyflow.inner.api.strategy.ApiStrategy;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.sync.api.third.MessageApi;
-import cc.flyflow.inner.api.strategy.ApiStrategy;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.api.QwSyncServiceImpl;
 import cc.flyflow.upms.service.ILocalUserService;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -41,7 +41,7 @@ public class QwApi implements ApiStrategy, InitializingBean {
         long count = localUserService.count();
         log.info("数据库用户数量：{}", count);
         if (count <= 0) {
-          ApiStrategyFactory.getStrategy().loadRemoteData();
+            ApiStrategyFactory.getStrategy().loadRemoteData();
         }
     }
 
@@ -52,7 +52,7 @@ public class QwApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getDeptRootId() {
-       return SpringUtil.getProperty("dept.rootId");
+        return SpringUtil.getProperty("dept.rootId");
     }
 
     /**

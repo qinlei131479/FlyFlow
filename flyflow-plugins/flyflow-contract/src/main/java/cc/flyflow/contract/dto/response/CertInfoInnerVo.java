@@ -5,6 +5,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 内部生成的签章信息
+ *
  * @className: CertInfoVo
  * @author: zhj
  * @date: 2025/9/20 16:17
@@ -21,7 +22,7 @@ public class CertInfoInnerVo {
     /**
      * 证书密码
      */
-    private String  password;
+    private String password;
     /**
      * 签章图片
      */

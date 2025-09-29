@@ -1,26 +1,26 @@
 package cc.flyflow.core.expression;
 
-import cc.flyflow.outer.api.constants.*;
-import cc.flyflow.outer.api.dto.flow.Condition;
-import cc.flyflow.outer.api.dto.form.AreaFormValue;
-import cc.flyflow.outer.api.dto.form.CascadeFormValue;
-import cc.flyflow.outer.api.dto.form.NodeUser;
-import cc.flyflow.outer.api.dto.form.SelectValue;
-import cc.flyflow.outer.api.dto.flow.node.EmptyNode;
-import cc.flyflow.outer.api.dto.flow.node.SubProcessNode;
-import cc.flyflow.outer.api.dto.third.DeptDto;
-import cc.flyflow.outer.api.dto.third.UserDto;
-import cc.flyflow.outer.api.dto.third.UserFieldDto;
-import cc.flyflow.outer.api.exception.BusinessException;
-import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.expression.condition.NodeExpressionResultStrategyFactory;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.DataUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.utils.AreaUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
+import cc.flyflow.outer.api.constants.*;
+import cc.flyflow.outer.api.dto.flow.Condition;
+import cc.flyflow.outer.api.dto.flow.node.EmptyNode;
+import cc.flyflow.outer.api.dto.flow.node.SubProcessNode;
 import cc.flyflow.outer.api.dto.flow.node.config.FormMappingData;
+import cc.flyflow.outer.api.dto.form.AreaFormValue;
+import cc.flyflow.outer.api.dto.form.CascadeFormValue;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.form.SelectValue;
+import cc.flyflow.outer.api.dto.third.DeptDto;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.dto.third.UserFieldDto;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.codec.Base64;
@@ -848,7 +848,7 @@ public class ExpressionHandler {
 
             } else {
 
-                UserDto userDto  = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId);
+                UserDto userDto = BizHttpUtil.queryUserInfo(nodeUserDto.getId(), tenantId);
 
                 List<String> deptIdList = userDto.getDeptIdList();
 
@@ -992,7 +992,7 @@ public class ExpressionHandler {
      */
     public Object callActivityVariables(String key, DelegateExecution execution, int flag,
                                         String param1) {
-        if(flag==8){
+        if (flag == 8) {
             //主流程向子流程传递节点id
             return param1;
         }
@@ -1009,7 +1009,7 @@ public class ExpressionHandler {
             Object variable = execution.getVariable(key);
             NodeUser nodeUser = BeanUtil.toBean(variable, NodeUser.class, CopyOptions.create());
             String deptId = nodeUser.getDeptId();
-            if(StrUtil.isNotBlank(deptId)){
+            if (StrUtil.isNotBlank(deptId)) {
                 return deptId;
             }
             UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());
@@ -1034,7 +1034,7 @@ public class ExpressionHandler {
                 Integer starterModeEmptyMode = subProcessNode.getStarterModeEmptyMode();
                 if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_STARTER) {
                     //同主流程发起人
-                    return  execution.getVariable(STARTER_USER);
+                    return execution.getVariable(STARTER_USER);
                 }
                 if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_SUB_ADMIN) {
                     //子流程管理员
@@ -1078,13 +1078,13 @@ public class ExpressionHandler {
                 Integer starterModeEmptyMode = subProcessNode.getStarterModeEmptyMode();
                 if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_MAIN_STARTER) {
                     //同主流程发起人
-                   return  execution.getVariable(START_USER_MAIN_DEPTID_KEY);
+                    return execution.getVariable(START_USER_MAIN_DEPTID_KEY);
                 }
                 if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_SUB_ADMIN) {
                     //子流程管理员
                     NodeUser nodeUser = BizHttpUtil.queryProcessAdminNodeUser(param1, execution.getTenantId()).getData();
                     String deptId = nodeUser.getDeptId();
-                    if(StrUtil.isNotBlank(deptId)){
+                    if (StrUtil.isNotBlank(deptId)) {
                         return deptId;
                     }
                     UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());
@@ -1095,7 +1095,7 @@ public class ExpressionHandler {
                     //主流程管理员
                     NodeUser nodeUser = BizHttpUtil.queryProcessAdminNodeUser(flowId, execution.getTenantId()).getData();
                     String deptId = nodeUser.getDeptId();
-                    if(StrUtil.isNotBlank(deptId)){
+                    if (StrUtil.isNotBlank(deptId)) {
                         return deptId;
                     }
                     UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());
@@ -1108,7 +1108,7 @@ public class ExpressionHandler {
             List<NodeUser> nodeUsers = JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class);
             for (NodeUser nodeUser : nodeUsers) {
                 String deptId = nodeUser.getDeptId();
-                if(StrUtil.isNotBlank(deptId)){
+                if (StrUtil.isNotBlank(deptId)) {
                     return deptId;
                 }
                 UserDto userDto = BizHttpUtil.queryUserInfo(nodeUser.getId(), execution.getTenantId());

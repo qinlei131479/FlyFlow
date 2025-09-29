@@ -1,8 +1,8 @@
 package cc.flyflow.upms.controller;
 
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.DictDto;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.entity.Dict;
 import cc.flyflow.upms.service.ILocalDictService;
 import cn.dev33.satoken.annotation.SaCheckPermission;

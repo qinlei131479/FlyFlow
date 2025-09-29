@@ -1,6 +1,5 @@
 package cc.flyflow.biz.middle;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.biz.service.IMessageTemplateService;
@@ -8,6 +7,7 @@ import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
 import cc.flyflow.biz.utils.EmailUtil;
 import cc.flyflow.biz.vo.message_template.MessageTemplateResultVO;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.TenantUtil;
@@ -18,6 +18,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.expression.*;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
@@ -26,7 +27,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
@@ -44,23 +44,18 @@ import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_
 @Slf4j
 public class MessageAsyncHandler {
 
-    @Resource
-    private IProcessInstanceRecordService processInstanceRecordService;
-
-    @Resource
-    private IMessageService messageService;
-
-    @Resource
-    private Executor flyflowThreadPoolConfig;
-
-    @Resource
-    private IMessageTemplateService messageTemplateService;
-
     //TODO 发送mq队列  排队  为了第三方接口有qps 建议对接第三方接口时使用mq限流
     private static final LinkedBlockingQueue<MessageDto> THIRD_MSG_QUEUE = new LinkedBlockingQueue<>();
     //邮箱队列
     private static final LinkedBlockingQueue<MessageDto> EMAIL_QUEUE = new LinkedBlockingQueue<>();
-
+    @Resource
+    private IProcessInstanceRecordService processInstanceRecordService;
+    @Resource
+    private IMessageService messageService;
+    @Resource
+    private Executor flyflowThreadPoolConfig;
+    @Resource
+    private IMessageTemplateService messageTemplateService;
 
     @PostConstruct
     public void init() {
@@ -86,7 +81,7 @@ public class MessageAsyncHandler {
                     String userId = messageDto.getUserId();
                     UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, messageDto.getCurrentUserTenantId());
                     String email = Opt.ofNullable(userDto).map(UserDto::getEmail).orElse(null);
-                    if(StrUtil.isNotBlank(email)) {
+                    if (StrUtil.isNotBlank(email)) {
                         EmailUtil.sendEmail(email, messageDto.getTitle(), messageDto.getContent());
                     }
                 } catch (Exception e) {

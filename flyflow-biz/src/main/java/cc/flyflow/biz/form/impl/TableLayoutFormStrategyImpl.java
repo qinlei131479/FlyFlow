@@ -174,7 +174,8 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         if (value == null) {
             return null;
         }
-         List<List<Map<String, Object>>> mapList = JsonUtil.parseObject(JsonUtil.toJSONString(value),new JsonUtil.TypeReference<List<List<Map<String, Object>>>>(){});
+        List<List<Map<String, Object>>> mapList = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<Map<String, Object>>>>() {
+        });
 
         Map<String, Object> map = new HashMap<>();
         for (List<Map<String, Object>> maps : mapList) {
@@ -552,7 +553,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
 
                 for (List<FormItemVO> a : formItemVOS) {
 
-                    List<FormItemVO> l3=new ArrayList<>();
+                    List<FormItemVO> l3 = new ArrayList<>();
                     for (FormItemVO itemVO : a) {
                         FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, processParamMap);
                         l3.add(itemVO);
@@ -562,7 +563,6 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
                 }
                 l1.add(l2);
             }
-
 
 
             formItemVOProps.setValue(l1);
@@ -710,7 +710,6 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         }
         formItemVOProps.setValue(list);
     }
-
 
 
     /**

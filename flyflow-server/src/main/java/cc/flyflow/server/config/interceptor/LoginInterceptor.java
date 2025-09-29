@@ -1,7 +1,9 @@
 package cc.flyflow.server.config.interceptor;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.vo.AuthConfiguration;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.inner.api.utils.ThreadLocalAuthUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.ResultCode;
 import cc.flyflow.outer.api.constants.StatusEnum;
@@ -9,8 +11,6 @@ import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.utils.ThreadLocalAuthUtil;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -48,7 +48,6 @@ public class LoginInterceptor implements WebMvcConfigurer {
         registry.addInterceptor(new HandlerInterceptor() {
                     @Override
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-
 
 
                         AuthConfiguration authConfiguration = SpringUtil.getBean(AuthConfiguration.class);

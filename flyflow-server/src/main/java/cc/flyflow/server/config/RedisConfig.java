@@ -24,6 +24,7 @@ public class RedisConfig {
     /**
      * TODO 此处是修改redis的序列化方式，若产品还未上线建议此处打开注释@Bean  这样在redis客户端里可以看到字符串，非乱码
      * 若产品已上线  请注释掉@Bean 否则读取redis已存在数据为null
+     *
      * @param connectionFactory
      * @return
      */
@@ -50,6 +51,7 @@ public class RedisConfig {
 
     /**
      * 此处是缓存的配置
+     *
      * @return
      */
     @Bean

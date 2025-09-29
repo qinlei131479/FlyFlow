@@ -37,6 +37,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.UserTaskNobodyStrat
 
 /**
  * 节点格式化显示工具
+ *
  * @author huiju
  */
 @Slf4j
@@ -295,7 +296,7 @@ public class BizNodeUtil {
             }
 
 
-        } else{
+        } else {
             branchList.addAll(branchs);
         }
 
@@ -396,6 +397,7 @@ public class BizNodeUtil {
         list.addAll(next);
         return list;
     }
+
     /**
      * 判断是否是同一个节点 主要是针对发起人节点
      *
@@ -420,6 +422,7 @@ public class BizNodeUtil {
     public static List<String> selectSubProcessId(Node node) {
         return selectIdByType(node, NodeTypeEnum.SUB_PROCESS.getValue().intValue());
     }
+
     /**
      * 需要发起人选择用户的节点
      *
@@ -548,20 +551,21 @@ public class BizNodeUtil {
                 }
             }
         }
-        log.info("名称：{} 顺序：{}",node.getNodeName(),maxOrder);
+        log.info("名称：{} 顺序：{}", node.getNodeName(), maxOrder);
         Node childNode = node.getChildNode();
         return markNodeOrder(childNode, maxOrder);
     }
 
     /**
      * 标记节点的前缀
-     * @param node 节点
+     *
+     * @param node         节点
      * @param parentPrefix 上级节点的前缀
      */
     public static void markNodePrefix(Node node, final String parentPrefix) {
 
         if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
-            return ;
+            return;
         }
         node.setNodePrefix(parentPrefix);
 
@@ -569,10 +573,10 @@ public class BizNodeUtil {
             //分支
             GatewayNode gatewayNode = (GatewayNode) node;
             List<Node> conditionNodes = gatewayNode.getConditionNodes();
-            int index=0;
+            int index = 0;
             for (Node conditionNode : conditionNodes) {
-               markNodePrefix(conditionNode, CharSequenceUtil.format("{}:{}",parentPrefix,index));
-               index++;
+                markNodePrefix(conditionNode, CharSequenceUtil.format("{}:{}", parentPrefix, index));
+                index++;
             }
         }
         Node childNode = node.getChildNode();
@@ -686,7 +690,6 @@ public class BizNodeUtil {
         cc.flyflow.inner.api.utils.NodeUtil.getParentNodeUntilRoot(rootNode, nodeId, parentNodeUntilRoot, false);
 
 
-
         String gatewayNodeId = null;
         boolean match = false;
 
@@ -714,7 +717,6 @@ public class BizNodeUtil {
         }
 
 
-
         //没有经过网关 则可以直接set值
         if (CharSequenceUtil.isBlank(gatewayNodeId)) {
             return null;
@@ -730,7 +732,7 @@ public class BizNodeUtil {
                         .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
                         .ne(ProcessInstanceNodeRecord::getExecutionId, targetExecutionId)
                         .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
-      return  instanceNodeRecordList.get(0);
+        return instanceNodeRecordList.get(0);
 
     }
 
@@ -775,7 +777,7 @@ public class BizNodeUtil {
             }
         }
 
-        handleNodeAddExecutionId(node.getChildNode(), nodeId, executionId,nodeUniqueId );
+        handleNodeAddExecutionId(node.getChildNode(), nodeId, executionId, nodeUniqueId);
     }
 
     /**
@@ -1028,6 +1030,7 @@ public class BizNodeUtil {
 
     /**
      * 处理签署合同节点
+     *
      * @param node
      * @param formItemVOList
      */
@@ -1053,7 +1056,7 @@ public class BizNodeUtil {
             List<HttpSettingData> paramList = signContractNode.getParamList();
             if (CollUtil.isEmpty(paramList) && CharSequenceUtil.equalsAnyIgnoreCase(FileUtil.getSuffix(template.getUrl()), "docx")) {
                 signContractNode.setPdfUrl(WordUtil.convertToPdf(template.getUrl()));
-            }else if(CharSequenceUtil.equalsAnyIgnoreCase(FileUtil.getSuffix(template.getUrl()), "pdf")){
+            } else if (CharSequenceUtil.equalsAnyIgnoreCase(FileUtil.getSuffix(template.getUrl()), "pdf")) {
                 signContractNode.setPdfUrl(template.getUrl());
             }
         }
@@ -1074,6 +1077,7 @@ public class BizNodeUtil {
 
         handleSignContractNode(node.getChildNode(), formItemVOList);
     }
+
     /**
      * 处理办理任务节点
      *

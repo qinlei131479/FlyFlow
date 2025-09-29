@@ -40,8 +40,7 @@ import java.util.Calendar;
 import java.util.Enumeration;
 import java.util.GregorianCalendar;
 
-public abstract class SignatureBase implements SignatureInterface
-{
+public abstract class SignatureBase implements SignatureInterface {
     private PrivateKey privateKey;
     private Certificate[] certificateChain;
     private String tsaUrl;
@@ -51,15 +50,14 @@ public abstract class SignatureBase implements SignatureInterface
      * Initialize the signature creator with a keystore (pkcs12) and pin that should be used for the
      * signature.
      *
-     * @throws KeyStoreException if the keystore has not been initialized (loaded)
-     * @throws NoSuchAlgorithmException if the algorithm for recovering the key cannot be found
+     * @throws KeyStoreException         if the keystore has not been initialized (loaded)
+     * @throws NoSuchAlgorithmException  if the algorithm for recovering the key cannot be found
      * @throws UnrecoverableKeyException if the given password is wrong
-     * @throws CertificateException if the certificate is not valid as signing time
-     * @throws IOException if no certificate could be found
+     * @throws CertificateException      if the certificate is not valid as signing time
+     * @throws IOException               if no certificate could be found
      */
     public SignatureBase(CertificateInfo certInfo)
-            throws KeyStoreException, UnrecoverableKeyException, NoSuchAlgorithmException, IOException, CertificateException
-    {
+            throws KeyStoreException, UnrecoverableKeyException, NoSuchAlgorithmException, IOException, CertificateException {
 
         KeyStore keystore = KeyStore.getInstance(certInfo.getCertType().name());
         ByteArrayInputStream certInput = new ByteArrayInputStream(certInfo.getCert());
@@ -67,60 +65,52 @@ public abstract class SignatureBase implements SignatureInterface
         Enumeration<String> aliases = keystore.aliases();
         String alias;
         Certificate cert = null;
-        while (cert == null && aliases.hasMoreElements())
-        {
+        while (cert == null && aliases.hasMoreElements()) {
             alias = aliases.nextElement();
             setPrivateKey((PrivateKey) keystore.getKey(alias, certInfo.getPassword().toCharArray()));
             Certificate[] certChain = keystore.getCertificateChain(alias);
-            if (certChain != null)
-            {
+            if (certChain != null) {
                 setCertificateChain(certChain);
                 cert = certChain[0];
-                if (cert instanceof X509Certificate)
-                {
+                if (cert instanceof X509Certificate) {
                     // 将当前时间往后推60s  防止签发时间大于当前时间
                     Calendar calendar = new GregorianCalendar();
-                    calendar.add(Calendar.SECOND,60);
+                    calendar.add(Calendar.SECOND, 60);
                     ((X509Certificate) cert).checkValidity(calendar.getTime());
                     SigUtils.checkCertificateUsage((X509Certificate) cert);
                 }
             }
         }
 
-        if (cert == null)
-        {
+        if (cert == null) {
             throw new IOException("Could not find certificate");
         }
     }
 
-    public final void setPrivateKey(PrivateKey privateKey)
-    {
+    public final void setPrivateKey(PrivateKey privateKey) {
         this.privateKey = privateKey;
     }
 
-    public final void setCertificateChain(final Certificate[] certificateChain)
-    {
-        this.certificateChain = certificateChain;
-    }
-
-    public Certificate[] getCertificateChain()
-    {
+    public Certificate[] getCertificateChain() {
         return certificateChain;
     }
 
-    public void setTsaUrl(String tsaUrl)
-    {
+    public final void setCertificateChain(final Certificate[] certificateChain) {
+        this.certificateChain = certificateChain;
+    }
+
+    public void setTsaUrl(String tsaUrl) {
         this.tsaUrl = tsaUrl;
     }
 
     /**
      * SignatureInterface sample implementation.
-     *<p>
+     * <p>
      * This method will be called from inside of the pdfbox and create the PKCS #7 signature.
      * The given InputStream contains the bytes that are given by the byte range.
-     *<p>
+     * <p>
      * This method is for internal use only.
-     *<p>
+     * <p>
      * Use your favorite cryptographic library to implement PKCS #7 signature creation.
      * If you want to create the hash and the signature separately (e.g. to transfer only the hash
      * to an external application), read <a href="https://stackoverflow.com/questions/41767351">this
@@ -129,11 +119,9 @@ public abstract class SignatureBase implements SignatureInterface
      * @throws IOException
      */
     @Override
-    public byte[] sign(InputStream content) throws IOException
-    {
+    public byte[] sign(InputStream content) throws IOException {
         // cannot be done private (interface)
-        try
-        {
+        try {
             CMSSignedDataGenerator gen = new CMSSignedDataGenerator();
             X509Certificate cert = (X509Certificate) certificateChain[0];
             ContentSigner sha1Signer = new JcaContentSignerBuilder("SHA256WithRSA").build(privateKey);
@@ -147,28 +135,25 @@ public abstract class SignatureBase implements SignatureInterface
 //                signedData = validation.addSignedTimeStamp(signedData);
 //            }
             return signedData.getEncoded();
-        }
-        catch (GeneralSecurityException | CMSException | OperatorCreationException  e)
-        {
+        } catch (GeneralSecurityException | CMSException | OperatorCreationException e) {
             throw new IOException(e);
         }
+    }
+
+    public boolean isExternalSigning() {
+        return externalSigning;
     }
 
     /**
      * Set if external signing scenario should be used.
      * If {@code false}, SignatureInterface would be used for signing.
      * <p>
-     *     Default: {@code false}
+     * Default: {@code false}
      * </p>
+     *
      * @param externalSigning {@code true} if external signing should be performed
      */
-    public void setExternalSigning(boolean externalSigning)
-    {
+    public void setExternalSigning(boolean externalSigning) {
         this.externalSigning = externalSigning;
-    }
-
-    public boolean isExternalSigning()
-    {
-        return externalSigning;
     }
 }

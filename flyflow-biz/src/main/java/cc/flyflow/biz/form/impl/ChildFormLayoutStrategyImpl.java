@@ -279,7 +279,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
 
 
                     }
-                    String formatTd = StrUtil.format("<td valign='top' style=\"width:{}%\" colspan={} rowspan={}>{}</td>",colWidth, colspan, rowspan, innerSb.toString());
+                    String formatTd = StrUtil.format("<td valign='top' style=\"width:{}%\" colspan={} rowspan={}>{}</td>", colWidth, colspan, rowspan, innerSb.toString());
 
                     tdSb.append(formatTd.toString());
                 }
@@ -575,10 +575,10 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
                     List<List<List<FormItemVO>>> l1 = new ArrayList<>();
 
                     for (List<List<FormItemVO>> formItemVOS : oriList) {
-                        List<List<FormItemVO>> l2=new ArrayList<>();
+                        List<List<FormItemVO>> l2 = new ArrayList<>();
 
                         for (List<FormItemVO> a : formItemVOS) {
-                            List<FormItemVO> l3=new ArrayList<>();
+                            List<FormItemVO> l3 = new ArrayList<>();
                             for (FormItemVO itemVO : a) {
                                 FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, map);
                                 l3.add(itemVO);
@@ -831,7 +831,6 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
         List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                 new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
                 });
-
 
 
         int y = 0;

@@ -15,13 +15,13 @@ public class AllEventListener implements FlowableEventListener {
      */
     @Override
     public void onEvent(FlowableEvent event) {
-        log.debug("监听器类型：{} {}",event.getType(),event.getClass().getCanonicalName());
+        log.debug("监听器类型：{} {}", event.getType(), event.getClass().getCanonicalName());
         EventListenerStrategy strategy = EventListenerStrategyFactory.getStrategy(event.getType().name());
         if (strategy != null) {
             try {
                 strategy.handle(event);
             } catch (Exception e) {
-                log.error("工作流事件异常:",e);
+                log.error("工作流事件异常:", e);
                 throw e;
             }
         }

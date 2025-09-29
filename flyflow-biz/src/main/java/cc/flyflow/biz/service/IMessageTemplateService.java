@@ -18,12 +18,14 @@ public interface IMessageTemplateService extends IService<MessageTemplate> {
     /**
      * 查询当前的消息模板
      * 若没有 取默认配置
+     *
      * @return
      */
     R<List<MessageTemplateResultVO>> queryCurrentList(String type);
 
     /**
      * 编辑数据
+     *
      * @param messageTemplate
      * @return
      */

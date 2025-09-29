@@ -1,8 +1,8 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -48,7 +48,7 @@ public class MultiInstanceActivityCancelledEventListener implements EventListene
 
         processInstanceNodeRecordParamDto.setTenantId(execution.getTenantId());
 
-        BizHttpUtil.cancelNodeEvent(processInstanceNodeRecordParamDto,tenantId);
+        BizHttpUtil.cancelNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
     }
 

@@ -23,27 +23,31 @@ import java.util.List;
 public class SelectKeywords extends PDFTextStripper {
 
     private static ThreadLocal<KeyWorkPair> keyWorkPair = new ThreadLocal<KeyWorkPair>();
-
-    private Logger logger = LoggerFactory.getLogger(SelectKeywords.class);
+    PDDocument document = null;
 
 //    private float docHeight;
-
-    PDDocument document = null;
+    private Logger logger = LoggerFactory.getLogger(SelectKeywords.class);
+    private StringBuilder tWord = new StringBuilder();
+    private boolean is1stChar = true;
+    private boolean lineMatch;
+    private int pageNo = 0;
+    private double lastYVal;
+    private TextPosition itext;
 
     public SelectKeywords() throws IOException {
         super.setSortByPosition(true);
     }
 
- 
     /**
      * 查出PDF里所有的关键字
+     *
      * @param pdfFile
      * @param KEY_WORD
      * @return
      * @auther zzk
      * 2017年6月21日上午10:58:02
      */
-    public List<float[]> selectAllKeyword(byte [] pdfFile, String KEY_WORD) {
+    public List<float[]> selectAllKeyword(byte[] pdfFile, String KEY_WORD) {
         keyWorkPair.set(new KeyWorkPair(KEY_WORD.split(",")));
         ByteArrayInputStream in = null;
 
@@ -55,53 +59,55 @@ public class SelectKeywords extends PDFTextStripper {
             return allResu;
         } catch (Exception e) {
             logger.error("Error", e);
-        }finally{
+        } finally {
             try {
-                if(in!=null) in.close();
-                if(document!=null) document.close();
+                if (in != null) in.close();
+                if (document != null) document.close();
             } catch (IOException e) {
             }
         }
         return null;
     }
 
-    private float getDocHeight(int index){
-        if(index > document.getPages().getCount()){
+    private float getDocHeight(int index) {
+        if (index > document.getPages().getCount()) {
             throw new RuntimeException("页码不能大于PDF总页码");
         }
-        if(document.getPage(index-1).getRotation() ==  90 || document.getPage(index-1).getRotation() == 270){
-            return document.getPage(index-1).getCropBox().getWidth();
-        }else{
-            return document.getPage(index-1).getCropBox().getHeight();
+        if (document.getPage(index - 1).getRotation() == 90 || document.getPage(index - 1).getRotation() == 270) {
+            return document.getPage(index - 1).getCropBox().getWidth();
+        } else {
+            return document.getPage(index - 1).getCropBox().getHeight();
         }
     }
 
-    private PDPage getPage(int index){
-        if(index > document.getPages().getCount()){
+    private PDPage getPage(int index) {
+        if (index > document.getPages().getCount()) {
             throw new RuntimeException("页码不能大于PDF总页码");
         }
-        return document.getPage(index-1);
+        return document.getPage(index - 1);
     }
 
-    private List<float[]> getAllResult(){
+    private List<float[]> getAllResult() {
         KeyWorkPair pair = keyWorkPair.get();
-        if(pair!=null && pair.getResu()!=null){
+        if (pair != null && pair.getResu() != null) {
             keyWorkPair.set(null);
             return pair.getAllResu();
-        }else{
+        } else {
             keyWorkPair.set(null);
             return null;
         }
     }
+
     /**
      * 查出PDF里最后一个关键字
+     *
      * @param pdfFile
      * @param KEY_WORD
      * @return
      * @auther zzk
      * 2017年6月21日上午10:58:46
      */
-    public float [] selectKeyword(byte [] pdfFile,String KEY_WORD) {
+    public float[] selectKeyword(byte[] pdfFile, String KEY_WORD) {
         keyWorkPair.set(new KeyWorkPair(KEY_WORD.split(",")));
         ByteArrayInputStream in = null;
         PDDocument document = null;
@@ -113,22 +119,22 @@ public class SelectKeywords extends PDFTextStripper {
             return resu;
         } catch (Exception e) {
             e.printStackTrace();
-        }finally{
+        } finally {
             try {
-                if(in!=null) in.close();
-                if(document!=null) document.close();
+                if (in != null) in.close();
+                if (document != null) document.close();
             } catch (IOException e) {
             }
         }
         return null;
     }
 
-    private float[] getResult(){
+    private float[] getResult() {
         KeyWorkPair pair = keyWorkPair.get();
-        if(pair!=null && pair.getResu()!=null){
+        if (pair != null && pair.getResu() != null) {
             keyWorkPair.set(null);
             return pair.getResu();
-        }else{
+        } else {
             keyWorkPair.set(null);
             return null;
         }
@@ -153,6 +159,7 @@ public class SelectKeywords extends PDFTextStripper {
         }
         endWord();
     }
+
     protected void appendChar(String tChar) {
         tWord.append(tChar);
         is1stChar = false;
@@ -202,68 +209,65 @@ public class SelectKeywords extends PDFTextStripper {
                     PDPage page = getPage(getCurrentPageNo());
 //                    float offset = itext.getFontSizeInPt() * pair.getSeekA()[0].length();
 
-                    if(page.getRotation() == 90){
-                        if(itext.getDir() == 0){
-                            resu[0] =  page.getCropBox().getHeight() - (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
-                            resu[1] =  page.getCropBox().getWidth()-(float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
+                    if (page.getRotation() == 90) {
+                        if (itext.getDir() == 0) {
+                            resu[0] = page.getCropBox().getHeight() - (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
+                            resu[1] = page.getCropBox().getWidth() - (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
                         } else if (itext.getDir() == 90) {
                             resu[0] = (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
                             resu[1] = page.getCropBox().getWidth() - (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
-                        }
-                        else if (itext.getDir() == 180) {
-                            resu[1] =  (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
-                            resu[0] =  (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
+                        } else if (itext.getDir() == 180) {
+                            resu[1] = (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
+                            resu[0] = (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                         } else if (itext.getDir() == 270) {
                             resu[0] = page.getCropBox().getHeight() - (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
                             resu[1] = (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                         }
                     } else if (page.getRotation() == 180) {
-                        if(itext.getDir() == 0){
-                            resu[0] = page.getCropBox().getWidth()- (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
-                            resu[1] =  (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
+                        if (itext.getDir() == 0) {
+                            resu[0] = page.getCropBox().getWidth() - (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
+                            resu[1] = (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                         } else if (itext.getDir() == 90) {
                             resu[0] = page.getCropBox().getWidth() - (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
-                            resu[1] =  page.getCropBox().getHeight()- (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
-                        }
-                        else if (itext.getDir() == 180) {
-                            resu[0] =  (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
-                            resu[1] =  page.getCropBox().getHeight()-  (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
+                            resu[1] = page.getCropBox().getHeight() - (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
+                        } else if (itext.getDir() == 180) {
+                            resu[0] = (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
+                            resu[1] = page.getCropBox().getHeight() - (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                         } else if (itext.getDir() == 270) {
-                            resu[0] =  (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
-                            resu[1] =  (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
-                        }
-                    } else if(page.getRotation() == 270){
-                        if(itext.getDir() == 0){
                             resu[0] = (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
-                            resu[1] = (float) (roundVal(Float.valueOf(itext.getXDirAdj()))  + 0.0F);
+                            resu[1] = (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
+                        }
+                    } else if (page.getRotation() == 270) {
+                        if (itext.getDir() == 0) {
+                            resu[0] = (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
+                            resu[1] = (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
                         } else if (itext.getDir() == 90) {
                             resu[1] = (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                             resu[0] = page.getCropBox().getHeight() - (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
                         } else if (itext.getDir() == 180) {
                             resu[0] = page.getCropBox().getHeight() - (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                             resu[1] = page.getCropBox().getWidth() - (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
-                        }else if (itext.getDir() == 270) {
+                        } else if (itext.getDir() == 270) {
                             resu[0] = (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
                             resu[1] = page.getCropBox().getWidth() - (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                         }
-                    }else{
-                        if(itext.getDir() == 0){
+                    } else {
+                        if (itext.getDir() == 0) {
                             resu[0] = (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
                             resu[1] = page.getCropBox().getHeight() - (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                         } else if (itext.getDir() == 90) {
                             resu[0] = (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
-                            resu[1] =  (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
-                        }
-                        else if (itext.getDir() == 180) {
+                            resu[1] = (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
+                        } else if (itext.getDir() == 180) {
                             resu[0] = page.getCropBox().getWidth() - (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
-                            resu[1] =  (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
+                            resu[1] = (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                         } else if (itext.getDir() == 270) {
                             resu[0] = page.getCropBox().getWidth() - (float) (roundVal(Float.valueOf(itext.getYDirAdj())) + 0.0F);
                             resu[1] = page.getCropBox().getHeight() - (float) (roundVal(Float.valueOf(itext.getXDirAdj())) + 0.0F);
                         }
                     }
-                    logger.info("PDF关键字坐标：[页数:{}][W:{}][H:{}][X:{}][Y:{}",resu[2],page.getCropBox().getWidth(),page.getCropBox().getHeight(),itext.getXDirAdj(),itext.getYDirAdj());
-                    logger.info("PDF计算后坐标：[页数:{}][X:{}][Y:{}][旋转度数:{}][字体方向:{}]",resu[2],resu[0],resu[1],page.getRotation(),itext.getDir());
+                    logger.info("PDF关键字坐标：[页数:{}][W:{}][H:{}][X:{}][Y:{}", resu[2], page.getCropBox().getWidth(), page.getCropBox().getHeight(), itext.getXDirAdj(), itext.getYDirAdj());
+                    logger.info("PDF计算后坐标：[页数:{}][X:{}][Y:{}][旋转度数:{}][字体方向:{}]", resu[2], resu[0], resu[1], page.getRotation(), itext.getDir());
                     pair.setResu(resu);
                     pair.addResuList(resu);//把每一次找出的关键字放在一个集合里
                     keyWorkPair.set(pair);
@@ -278,42 +282,46 @@ public class SelectKeywords extends PDFTextStripper {
         is1stChar = true;
     }
 
-    private StringBuilder tWord = new StringBuilder();
-    private boolean is1stChar = true;
-    private boolean lineMatch;
-    private int pageNo = 0;
-    private double lastYVal;
-
-    private TextPosition itext;
-
     /**
      * 关键字和返回的位置信息类
+     *
      * @author zzk
      * 2017年3月10日下午7:14:37
      */
     class KeyWorkPair {
 
+        private String[] seekA;
+        private float[] resu;
+        //所有的位置
+        private List<float[]> resuAll = new ArrayList<>();
+
         public KeyWorkPair(String[] seekA) {
             super();
             this.seekA = seekA;
         }
+
         public KeyWorkPair(String[] seekA, float[] resu) {
             super();
             this.seekA = seekA;
             this.resu = resu;
         }
+
         public KeyWorkPair() {
             super();
         }
+
         public String[] getSeekA() {
             return seekA;
         }
+
         public void setSeekA(String[] seekA) {
             this.seekA = seekA;
         }
+
         public float[] getResu() {
             return resu;
         }
+
         public void setResu(float[] resu) {
             this.resu = resu;
         }
@@ -321,13 +329,9 @@ public class SelectKeywords extends PDFTextStripper {
         public void addResuList(float[] resu) {
             resuAll.add(resu);
         }
+
         public List<float[]> getAllResu() {
             return resuAll;
         }
-
-        private String[] seekA;
-        private float[] resu;
-        //所有的位置
-        private List<float[]> resuAll = new ArrayList<>();
     }
 }

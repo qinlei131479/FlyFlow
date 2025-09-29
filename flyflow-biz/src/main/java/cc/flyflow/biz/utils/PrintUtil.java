@@ -1,11 +1,11 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.constants.ProcessInstanceRecordStatusEnum;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.vo.PrintDataResultVO;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.ApproveResultEnum;
 import cc.flyflow.outer.api.constants.IBaseEnum;
 import cc.flyflow.outer.api.constants.StringPool;
@@ -43,7 +43,7 @@ public class PrintUtil {
 
     public static String fillContent(String content, String currentUserId,
                                      ProcessInstanceRecord processInstanceRecord, Process process,
-                                     List<PrintDataResultVO.Approve> approveList,String tenantId){
+                                     List<PrintDataResultVO.Approve> approveList, String tenantId) {
 
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
 
@@ -60,8 +60,8 @@ public class PrintUtil {
             for (Element element : mention) {
                 String attr = element.attr("data-info");
                 Map<Object, Object> jsonObject = JsonUtil.parseObject(URLDecoder.decode(attr, Charset.defaultCharset()));
-                String id = MapUtil.getStr(jsonObject,"id");
-                String printData = getPrintData(id, userDto, starterUserDto, deptDtoList, processInstanceRecord, process,approveList);
+                String id = MapUtil.getStr(jsonObject, "id");
+                String printData = getPrintData(id, userDto, starterUserDto, deptDtoList, processInstanceRecord, process, approveList);
                 if (printData == null) {
                     printData = "";
                 }
@@ -73,12 +73,11 @@ public class PrintUtil {
             String s =
                     " <tr>" +
                             "<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>" +
-                            "<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td></tr>"
-                    ;
+                            "<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td></tr>";
             Elements mention = doc.getElementsByAttributeValue("data-w-e-type", "approve-record");
             for (Element element : mention) {
 
-                StrBuilder strBuilder=new StrBuilder();
+                StrBuilder strBuilder = new StrBuilder();
                 for (PrintDataResultVO.Approve approve : approveList) {
                     String format = StrUtil.format(s, approve.getNodeName(), approve.getDesc(), "");
                     strBuilder.append(format);
@@ -92,7 +91,7 @@ public class PrintUtil {
 
                         "{}</tbody>" +
                         "</table>");
-                element.html(StrUtil.format(format,strBuilder.toString()));
+                element.html(StrUtil.format(format, strBuilder.toString()));
             }
         }
         return doc.html();
@@ -100,51 +99,51 @@ public class PrintUtil {
 
     public static String getPrintData(String field, UserDto userDto, UserDto startUser,
                                       List<DeptDto> starterDeptDtoList,
-                                      ProcessInstanceRecord processInstanceRecord, Process process,List<PrintDataResultVO.Approve> approveList){
-        if(StrUtil.equals("starterName",field)){
+                                      ProcessInstanceRecord processInstanceRecord, Process process, List<PrintDataResultVO.Approve> approveList) {
+        if (StrUtil.equals("starterName", field)) {
             return startUser.getName();
         }
-        if(StrUtil.equals("starterDeptName",field)){
+        if (StrUtil.equals("starterDeptName", field)) {
             String collect = starterDeptDtoList.stream().map(w -> w.getName()).collect(Collectors.joining(","));
             return collect;
         }
-        if(StrUtil.equals("processName",field)){
+        if (StrUtil.equals("processName", field)) {
             return processInstanceRecord.getName();
         }
-        if(StrUtil.equals("processBizNo",field)){
+        if (StrUtil.equals("processBizNo", field)) {
             return processInstanceRecord.getProcessInstanceBizCode();
         }
-        if(StrUtil.equals("startTime",field)){
+        if (StrUtil.equals("startTime", field)) {
             return DateUtil.formatDateTime(processInstanceRecord.getCreateTime());
         }
-        if(StrUtil.equals("finishTime",field)){
+        if (StrUtil.equals("finishTime", field)) {
             return DateUtil.formatDateTime(processInstanceRecord.getEndTime());
         }
-        if(StrUtil.equals("printUserName",field)){
+        if (StrUtil.equals("printUserName", field)) {
             return userDto.getName();
         }
-        if(StrUtil.equals("printTime",field)){
+        if (StrUtil.equals("printTime", field)) {
             return DateUtil.formatDateTime(new Date());
         }
-        if(StrUtil.equals("processStatus",field)){
-            return IBaseEnum.getLabelByValue(processInstanceRecord.getStatus(),ProcessInstanceRecordStatusEnum.class);
+        if (StrUtil.equals("processStatus", field)) {
+            return IBaseEnum.getLabelByValue(processInstanceRecord.getStatus(), ProcessInstanceRecordStatusEnum.class);
         }
-        if(StrUtil.equals("processResult",field)&&processInstanceRecord.getResult()!=null){
-            return IBaseEnum.getLabelByValue(processInstanceRecord.getResult(),ApproveResultEnum.class);
+        if (StrUtil.equals("processResult", field) && processInstanceRecord.getResult() != null) {
+            return IBaseEnum.getLabelByValue(processInstanceRecord.getResult(), ApproveResultEnum.class);
         }
 
 
-        if(StrUtil.startWith(field,PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC)){
+        if (StrUtil.startWith(field, PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC)) {
             //审批意见
             String nodeId = StrUtil.subAfter(field, StringPool.PIPE, false);
             List<PrintDataResultVO.Approve> commentList = approveList.stream()
                     .filter(w -> StrUtil.equals(w.getNodeId(), nodeId))
-                    .filter(w->StrUtil.isNotBlank(w.getComment()))
+                    .filter(w -> StrUtil.isNotBlank(w.getComment()))
                     .collect(Collectors.toList());
-            if(CollUtil.isEmpty(commentList)){
+            if (CollUtil.isEmpty(commentList)) {
                 return "";
             }
-            if(commentList.size()==1){
+            if (commentList.size() == 1) {
                 return commentList.get(0).getComment();
             }
             return commentList.stream().map(PrintDataResultVO.Approve::getComment).collect(Collectors.joining("<br/>"));
@@ -153,7 +152,7 @@ public class PrintUtil {
 
         String formId;
 
-        if(StrUtil.startWith(field,PREFIX_OF_PRINT_TEMPLATE_FORM)){
+        if (StrUtil.startWith(field, PREFIX_OF_PRINT_TEMPLATE_FORM)) {
             formId = StrUtil.subAfter(field, StringPool.PIPE, false);
         } else {
             formId = field;
@@ -162,19 +161,19 @@ public class PrintUtil {
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
         FormItemVO formItemVO = formItemVOS.stream().filter(w -> StrUtil.equals(w.getId(), formId)).findFirst().orElse(null);
-        if(formItemVO==null){
+        if (formItemVO == null) {
             return "";
         }
-        Map<Object, Object> paramMap=new HashMap<>();
+        Map<Object, Object> paramMap = new HashMap<>();
         //表单数据
-       {
+        {
             Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceRecord.getProcessInstanceId()).getData();
             paramMap.putAll(data);
 
         }
         Object o = paramMap.get(formId);
         String s = FormStrategyFactory.getStrategy(formItemVO.getType()).printShow(formItemVO, o);
-        if(StrUtil.isBlank(s)){
+        if (StrUtil.isBlank(s)) {
             return "";
         }
         return s;

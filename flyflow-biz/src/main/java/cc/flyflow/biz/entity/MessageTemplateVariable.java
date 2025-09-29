@@ -2,9 +2,9 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
+import cc.flyflow.inner.api.entity.BaseEntity;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
-import cc.flyflow.inner.api.entity.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -15,7 +15,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "message_template_variable",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "message_template_variable", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class MessageTemplateVariable extends BaseEntity {
 
 
@@ -32,11 +32,10 @@ public class MessageTemplateVariable extends BaseEntity {
     private String key;
 
     /**
-     *  类型
+     * 类型
      */
     @Column("type_col")
     private String type;
-
 
 
 }

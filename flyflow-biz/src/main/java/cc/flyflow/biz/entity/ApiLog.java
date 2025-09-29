@@ -17,7 +17,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "api_log",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "api_log", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ApiLog extends BaseEntity {
 
 
@@ -41,14 +41,14 @@ public class ApiLog extends BaseEntity {
 
 
     /**
-     *  用户id
+     * 用户id
      */
     @Schema(description = "用户id")
     @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
     /**
-     *  任务id
+     * 任务id
      */
     @Schema(description = "任务id")
     @com.mybatisflex.annotation.Column("task_id_col")
@@ -100,7 +100,7 @@ public class ApiLog extends BaseEntity {
     /**
      * 是否成功了
      */
-    @Column(value = "success_col",typeHandler = BoolFieldTypeHandler.class)
+    @Column(value = "success_col", typeHandler = BoolFieldTypeHandler.class)
     private Boolean success;
     /**
      * 链路追踪id

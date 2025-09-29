@@ -1,20 +1,20 @@
 package cc.flyflow.core.strategy.usernode;
 
+import cc.flyflow.core.node.AssignUserStrategyFactory;
+import cc.flyflow.core.param.ParamDataStoreFactory;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.outer.api.constants.ApproveAssignUserExceptionBizTypeEnum;
 import cc.flyflow.outer.api.constants.ApproveAssignUserExceptionTypeEnum;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
-import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.core.node.AssignUserStrategyFactory;
-import cc.flyflow.core.param.ParamDataStoreFactory;
-import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
@@ -245,7 +245,7 @@ public interface NodeStrategy {
 
             Map<String, String> userMap = BizHttpUtil.queryAgentUserMap(CollUtil.newHashSet(split.get(1)), split.get(0));
             for (Map.Entry<String, String> entry : userMap.entrySet()) {
-                agentMap.put(StrUtil.format("{}{}{}",split.get(0),CROSS_ASSIGNEE_SPLIT_SYMBOL,entry.getKey()),StrUtil.format("{}{}{}",split.get(0),CROSS_ASSIGNEE_SPLIT_SYMBOL,entry.getValue()));
+                agentMap.put(StrUtil.format("{}{}{}", split.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL, entry.getKey()), StrUtil.format("{}{}{}", split.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL, entry.getValue()));
 
             }
 
@@ -268,23 +268,22 @@ public interface NodeStrategy {
             if (NodeTypeEnum.isCrossTenant(node.getType())) {
                 List<String> keySplit = StrUtil.split(key, CROSS_ASSIGNEE_SPLIT_SYMBOL);
                 List<String> valueSplit = StrUtil.split(value, CROSS_ASSIGNEE_SPLIT_SYMBOL);
-                saveRemovedUserToBiz(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, keySplit.get(0), processTenantId,nodeUniqueId);
+                saveRemovedUserToBiz(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, keySplit.get(0), processTenantId, nodeUniqueId);
                 //添加代理记录
                 //查询代理人信息
                 UserDto userDto = BizHttpUtil.queryUserInfo(valueSplit.get(1), valueSplit.get(0));
                 if (userDto != null) {
-                    saveAssignUserExceptionRecord(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』处理", userDto.getName()), processTenantId, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(),valueSplit.get(0), nodeUniqueId);
+                    saveAssignUserExceptionRecord(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』处理", userDto.getName()), processTenantId, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), valueSplit.get(0), nodeUniqueId);
                 }
-            }else{
-                saveRemovedUserToBiz(key, flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, processTenantId, processTenantId,nodeUniqueId);
+            } else {
+                saveRemovedUserToBiz(key, flowId, processInstanceId, node.getId(), executionId, node, flowUniqueId, processTenantId, processTenantId, nodeUniqueId);
                 //添加代理记录
                 //查询代理人信息
                 UserDto userDto = BizHttpUtil.queryUserInfo(value, processTenantId);
                 if (userDto != null) {
-                    saveAssignUserExceptionRecord(key, flowId, processInstanceId, node.getId(), executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』处理", userDto.getName()), value, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(),processTenantId,nodeUniqueId );
+                    saveAssignUserExceptionRecord(key, flowId, processInstanceId, node.getId(), executionId, flowUniqueId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』处理", userDto.getName()), value, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), processTenantId, nodeUniqueId);
                 }
             }
-
 
 
             if (assignSet.contains(value)) {
@@ -307,7 +306,7 @@ public interface NodeStrategy {
     }
 
     default void saveRemovedUserToBiz(String userId, String flowId, String processInstanceId, String nodeId, String executionId,
-                                      Node node, String flowUniqueId, String tenantId, String processTenantId,String nodeUniqueId) {
+                                      Node node, String flowUniqueId, String tenantId, String processTenantId, String nodeUniqueId) {
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);

@@ -1,9 +1,9 @@
 package cc.flyflow.core.expression.condition.impl;
 
-import cc.flyflow.outer.api.constants.FormTypeEnum;
-import cc.flyflow.outer.api.dto.flow.Condition;
 import cc.flyflow.core.expression.ExpressionHandler;
 import cc.flyflow.core.expression.condition.NodeConditionStrategy;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
+import cc.flyflow.outer.api.dto.flow.Condition;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateTime;
@@ -40,20 +40,20 @@ public class DateTimeRangeNodeConditionStrategy implements NodeConditionStrategy
         Object value1 = paramMap.get(id);
 
 
-        List<String> list = StrUtil.isBlankIfStr(value1)?null:((List<String>) value1);
+        List<String> list = StrUtil.isBlankIfStr(value1) ? null : ((List<String>) value1);
         String v = null;
         if (CollUtil.isNotEmpty(list) && list.size() == 2) {
             DateTime d0 = DateUtil.parseDateTime(list.get(0));
             DateTime d1 = DateUtil.parseDateTime(list.get(1));
-            long s0 = d0.getTime()/1000;
-            long s1 = d1.getTime()/1000;
-            v = Convert.toStr(s1-s0);
+            long s0 = d0.getTime() / 1000;
+            long s1 = d1.getTime() / 1000;
+            v = Convert.toStr(s1 - s0);
         }
 
 
         ExpressionHandler bean = SpringUtil.getBean(ExpressionHandler.class);
 
-        return bean.numberHandler(id,compare,value, v);
+        return bean.numberHandler(id, compare, value, v);
 
     }
 

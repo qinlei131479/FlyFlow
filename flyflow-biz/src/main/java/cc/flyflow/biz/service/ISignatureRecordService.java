@@ -1,8 +1,8 @@
 package cc.flyflow.biz.service;
 
-import com.mybatisflex.core.service.IService;
 import cc.flyflow.biz.entity.SignatureRecord;
 import cc.flyflow.outer.api.dto.R;
+import com.mybatisflex.core.service.IService;
 
 import java.util.List;
 
@@ -14,6 +14,7 @@ import java.util.List;
 public interface ISignatureRecordService extends IService<SignatureRecord> {
     /**
      * 保存记录
+     *
      * @param signatureRecord
      * @return
      */
@@ -21,12 +22,14 @@ public interface ISignatureRecordService extends IService<SignatureRecord> {
 
     /**
      * 获取用户上次的签名数据
+     *
      * @return
      */
     R<String> getUserLatestUrl();
 
     /**
      * 查询用户最新的记录列表 默认10个
+     *
      * @return
      */
     R<List<String>> getUserLatestUrlList();

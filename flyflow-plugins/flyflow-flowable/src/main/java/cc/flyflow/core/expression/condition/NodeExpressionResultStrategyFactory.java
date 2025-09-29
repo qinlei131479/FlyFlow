@@ -44,7 +44,6 @@ public class NodeExpressionResultStrategyFactory {
     }
 
 
-
     /**
      * 表达式结果处理
      *
@@ -95,7 +94,7 @@ public class NodeExpressionResultStrategyFactory {
     }
 
 
-    public static boolean handle(EmptyNode emptyNode, Map<String, Object> paramMap, String  tenantId) {
+    public static boolean handle(EmptyNode emptyNode, Map<String, Object> paramMap, String tenantId) {
         List<Boolean> exps = new ArrayList<>();
 
 
@@ -104,7 +103,7 @@ public class NodeExpressionResultStrategyFactory {
             return true;
         }
         for (GroupCondition group : groups) {
-            boolean s = handleGroupConditionResult(group,paramMap, tenantId);
+            boolean s = handleGroupConditionResult(group, paramMap, tenantId);
             exps.add(s);
         }
 

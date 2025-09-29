@@ -27,8 +27,7 @@ public interface NodeConditionStrategy {
      * @param tenantId
      * @return
      */
-    boolean handleResult(Condition condition, Map<String,Object> paramMap,String  tenantId);
-
+    boolean handleResult(Condition condition, Map<String, Object> paramMap, String tenantId);
 
 
 }

@@ -43,11 +43,10 @@ public class ProcessInstanceAssignUserExceptionRecordParamDto {
      */
     private String nodeUniqueId;
     /**
-     *  用户id
+     * 用户id
      */
     @Schema(description = "用户id")
     private String userId;
-
 
 
     /**
@@ -57,11 +56,10 @@ public class ProcessInstanceAssignUserExceptionRecordParamDto {
     private String parentExecutionId;
 
     /**
-     *  任务id
+     * 任务id
      */
     @Schema(description = "任务id")
     private String taskId;
-
 
 
     /**

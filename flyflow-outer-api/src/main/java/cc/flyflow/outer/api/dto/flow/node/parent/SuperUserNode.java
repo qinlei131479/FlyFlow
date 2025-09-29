@@ -2,9 +2,9 @@ package cc.flyflow.outer.api.dto.flow.node.parent;
 
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
-import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.flow.node.FromOtherNodeScope;
 import cc.flyflow.outer.api.dto.flow.node.config.PeopleRelationConfig;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -101,7 +101,7 @@ public class SuperUserNode extends SuperUserRootNode {
     /**
      * 查询升序用在了 发起人的部门和发起人的连续多级部门
      */
-    private Boolean querySortAsc=true;
+    private Boolean querySortAsc = true;
 
     /**
      * 标签id集合
@@ -113,7 +113,7 @@ public class SuperUserNode extends SuperUserRootNode {
      */
     private String targetTenantId;
     /**
-     *  其他租户名称
+     * 其他租户名称
      */
     private String targetTenantName;
 

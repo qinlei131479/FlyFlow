@@ -1,16 +1,16 @@
 package cc.flyflow.core.servicetask;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.ProcessDto;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
-import cc.flyflow.outer.api.dto.form.SelectValue;
-import cc.flyflow.outer.api.dto.flow.node.VoteNode;
-import cc.flyflow.outer.api.exception.BusinessException;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.ProcessDto;
+import cc.flyflow.outer.api.dto.flow.node.VoteNode;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.form.SelectValue;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
@@ -75,7 +75,7 @@ public class VoteServiceTask implements JavaDelegate {
                 //主节点的执行id
                 String mainExecutionId = stringRedisTemplate.opsForValue().get(StrUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY, nodeId));
                 List<String> childExecutionIdList = ExecutionUtil.getChildExecutionIdList(mainExecutionId,
-                        processInstanceId,tenantId);
+                        processInstanceId, tenantId);
 
                 //userList 投票人列表
                 //totalNum  总人数
@@ -86,11 +86,11 @@ public class VoteServiceTask implements JavaDelegate {
                 Invocable env = (Invocable) engine;
 
                 //处理参数
-                List userList=new ArrayList();
+                List userList = new ArrayList();
                 for (String s : childExecutionIdList) {
 
                     Boolean voteResult = runtimeService.getVariableLocal(s, FlyFlowConstant.VariableKey.VOTE_RESULT
-                            ,Boolean.class);
+                            , Boolean.class);
                     if (voteResult == null) {
                         continue;
                     }
@@ -102,27 +102,24 @@ public class VoteServiceTask implements JavaDelegate {
                             .singleResult();
 
 
-
-
                     List<FormItemVO> formList = voteNode.getFormList();
 
 
-
                     Dict set = Dict.create().set("id", historicTaskInstance.getAssignee()).set("isSubmit", voteResult);
-                    if(voteResult){
-                        List<Dict> formValueList =new ArrayList();
+                    if (voteResult) {
+                        List<Dict> formValueList = new ArrayList();
 
                         //处理表单的问题
                         HistoricVariableInstance historicVariableInstance = historyService.createHistoricVariableInstanceQuery()
                                 .taskId(historicTaskInstance.getId())
                                 .variableName(FlyFlowConstant.VariableKey.VOTE_TASK_VARIABLES).singleResult();
-                        Map<String,Object> value = (Map<String, Object>) historicVariableInstance.getValue();
+                        Map<String, Object> value = (Map<String, Object>) historicVariableInstance.getValue();
                         for (FormItemVO formItemVO : formList) {
                             Dict valueSet = Dict.create().set("id", formItemVO.getId()).set("value",
                                     value.get(formItemVO.getId()));
                             formValueList.add(valueSet);
                         }
-                        set.set("formValueList",formValueList);
+                        set.set("formValueList", formValueList);
                     }
 
                     userList.add(set);

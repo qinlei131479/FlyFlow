@@ -10,17 +10,17 @@ import lombok.NoArgsConstructor;
 /**
  * @author huiju
  */
-@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
+@NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class ThreadLocalUtil {
 
     private static final TransmittableThreadLocal<Dict> THREAD_LOCAL = new TransmittableThreadLocal<>();
 
 
-    public static void clear(){
+    public static void clear() {
         THREAD_LOCAL.remove();
     }
 
-    public static void put(String key,Object object) {
+    public static void put(String key, Object object) {
         Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
             dict = new Dict();
@@ -28,13 +28,15 @@ public class ThreadLocalUtil {
         dict.set(key, object);
         THREAD_LOCAL.set(dict);
     }
+
     public static Object get(String key) {
         Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
             return null;
         }
-       return dict.get(key);
+        return dict.get(key);
     }
+
     public static void putUserAgent(UserAgent userAgent) {
         Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
@@ -55,7 +57,6 @@ public class ThreadLocalUtil {
     }
 
 
-
     public static void putIp(String userAgent) {
         Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
@@ -67,6 +68,7 @@ public class ThreadLocalUtil {
 
     /**
      * 页面来源 PC or H5
+     *
      * @param requestFrom
      */
     public static void putRequestFrom(String requestFrom) {
@@ -77,7 +79,6 @@ public class ThreadLocalUtil {
         dict.set("requestFrom", requestFrom);
         THREAD_LOCAL.set(dict);
     }
-
 
 
     public static UserAgent getUserAgent() {
@@ -93,7 +94,6 @@ public class ThreadLocalUtil {
     }
 
 
-
     public static String getClientIp() {
         Dict dict = THREAD_LOCAL.get();
         if (dict == null) {
@@ -103,7 +103,7 @@ public class ThreadLocalUtil {
         if (o == null) {
             return null;
         }
-        return  Convert.toStr(o);
+        return Convert.toStr(o);
     }
 
     public static String getRequestFrom() {
@@ -115,9 +115,8 @@ public class ThreadLocalUtil {
         if (o == null) {
             return null;
         }
-        return  Convert.toStr(o);
+        return Convert.toStr(o);
     }
-
 
 
     public static String getUserAgentStr() {

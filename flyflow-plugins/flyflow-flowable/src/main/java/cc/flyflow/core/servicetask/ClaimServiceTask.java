@@ -10,7 +10,8 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 
-import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.REJECT_PASS_AUTO_BACK_KEY;
 
 /**
  * 抢单任务处理器--java服务任务
@@ -31,7 +32,6 @@ public class ClaimServiceTask implements JavaDelegate {
         String nodeId = FlowableUtils.getNodeIdFromExtension(currentFlowElement);
 
 
-
         //审批通过自动跳转节点
         String autoJumpBackNodeId = execution.getVariable(StrUtil.format(REJECT_PASS_AUTO_BACK_KEY,
                 nodeId), String.class);
@@ -43,8 +43,7 @@ public class ClaimServiceTask implements JavaDelegate {
         runtimeService.removeVariable(processInstanceId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
 
 
-
-       {
+        {
             //审批通过
 
             if (StrUtil.isNotBlank(autoJumpBackNodeId)) {

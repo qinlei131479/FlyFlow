@@ -18,6 +18,7 @@ public class WebVersionLowException extends RuntimeException {
         super(message);
         this.code = code;
     }
+
     public WebVersionLowException(ResultCode resultCode) {
         super(resultCode.getLabel());
         this.code = resultCode.getValue();

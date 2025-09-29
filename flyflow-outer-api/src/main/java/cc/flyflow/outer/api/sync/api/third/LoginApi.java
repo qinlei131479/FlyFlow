@@ -13,6 +13,7 @@ public interface LoginApi {
 
     /**
      * 普通code登录
+     *
      * @param code
      * @return
      */
@@ -20,6 +21,7 @@ public interface LoginApi {
 
     /**
      * 这个方法 主要是企微那里 登录之后获取手机号
+     *
      * @param code
      * @return
      */
@@ -27,6 +29,7 @@ public interface LoginApi {
 
     /**
      * 扫码code登录
+     *
      * @param code
      * @return
      */
@@ -34,9 +37,10 @@ public interface LoginApi {
 
     /**
      * 获取登录参数
+     *
      * @param param
      * @return
      */
-    Object getLoginParam(Map<String,Object> param);
+    Object getLoginParam(Map<String, Object> param);
 
 }

@@ -15,9 +15,8 @@ import lombok.NoArgsConstructor;
 @Data
 public class InnerConfig {
 
-    private Boolean supportRecursionRtDb;
-
     private static final InnerConfig INSTANCE = new InnerConfig();
+    private Boolean supportRecursionRtDb;
 
     public static InnerConfig getInstance() {
         return INSTANCE;

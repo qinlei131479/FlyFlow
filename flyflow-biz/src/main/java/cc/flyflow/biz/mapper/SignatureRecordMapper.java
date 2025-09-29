@@ -7,5 +7,4 @@ import com.mybatisflex.core.BaseMapper;
 public interface SignatureRecordMapper extends BaseMapper<SignatureRecord> {
 
 
-
 }

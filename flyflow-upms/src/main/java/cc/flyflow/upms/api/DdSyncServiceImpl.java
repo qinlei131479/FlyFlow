@@ -1,6 +1,8 @@
 package cc.flyflow.upms.api;
 
 
+import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.constants.YesNoEnum;
@@ -15,8 +17,6 @@ import cc.flyflow.outer.api.sync.api.third.DeptApi;
 import cc.flyflow.outer.api.sync.api.third.UserApi;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.entity.BaseEntity;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.dto.request.dept.CreateOrEditDeptParam;
 import cc.flyflow.upms.entity.*;
 import cc.flyflow.upms.service.*;
@@ -87,8 +87,8 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         List<DeptDto> deptDtoList = listDept("1");
 
 
-                DeptDto d1 = deptApi.queryDetail("1");
-                deptDtoList.add(d1);
+        DeptDto d1 = deptApi.queryDetail("1");
+        deptDtoList.add(d1);
 
 
         String deptRootId = ApiStrategyFactory.getStrategy().getDeptRootId();
@@ -167,7 +167,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     public void syncUser(List<String> allDeptIdList) {
         //同步下来的用户id
- 
+
 
         for (String s1 : allDeptIdList) {
             List<UserDto> userDtoList = userApi.queryUserListByDept(s1);
@@ -201,7 +201,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             }
         }
 
- 
+
     }
 
     /**
@@ -249,7 +249,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         entity.setDdAccount(YesNoEnum.YES.getValue());
 
         localUserService.save(entity);
- 
+
 
     }
 
@@ -347,11 +347,11 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     public R<Object> createUser(String userId) {
 
 
-            //删除
-            long count = localUserService.count(QueryWrapper.create().eq(User::getId, userId));
-            if (count > 0) {
-                return R.success();
-            }
+        //删除
+        long count = localUserService.count(QueryWrapper.create().eq(User::getId, userId));
+        if (count > 0) {
+            return R.success();
+        }
 
 
         UserDto userDto = userApi.queryDetail(userId);

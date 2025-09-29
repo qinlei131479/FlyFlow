@@ -1,13 +1,13 @@
 package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.RelatedProcessValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -63,6 +63,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
 
         return true;
     }
+
     /**
      * 获取表单空值
      *
@@ -73,6 +74,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
     public Object getBlankValue(FormItemVO formItemVO) {
         return new ArrayList<>();
     }
+
     /**
      * 获取创建表的列
      *

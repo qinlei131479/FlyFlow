@@ -1,7 +1,7 @@
 package cc.flyflow.biz.utils;
 
-import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.outer.api.dto.third.UserDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 
@@ -90,9 +90,10 @@ public class DataUtil {
         return list;
 
     }
+
     public static Set<String> getUserChildIdUntilFixLevel(String userId, int level, int circleNum) {
 
-        Set<String> set=new LinkedHashSet<>();
+        Set<String> set = new LinkedHashSet<>();
 
         List<String> childUserList = ApiStrategyFactory.getStrategy().getChildUserIdList(userId);
         if (CollUtil.isEmpty(childUserList)) {

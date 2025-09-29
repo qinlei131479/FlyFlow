@@ -13,11 +13,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class MyMessageCollector implements MessageCollector {
 
-    private  SqlDebugPrinter printer = (sql, tookTimeMillis) -> {
+    private SqlDebugPrinter printer = (sql, tookTimeMillis) -> {
         if (tookTimeMillis != null) {
-           log.info("Flex exec sql took " + tookTimeMillis + " ms >>>  " + sql);
+            log.info("Flex exec sql took " + tookTimeMillis + " ms >>>  " + sql);
         } else {
-          log.info("Flex exec sql >>>  " + sql);
+            log.info("Flex exec sql >>>  " + sql);
         }
     };
 

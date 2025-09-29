@@ -10,7 +10,7 @@ import java.util.List;
  * @date 2024/6/16 21:24
  */
 @Data
-public class UserDetailDto extends UserDto{
+public class UserDetailDto extends UserDto {
     /**
      * 是部门主管的部门id列表
      */

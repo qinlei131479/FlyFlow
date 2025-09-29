@@ -15,13 +15,12 @@ public enum NodeExpireSettingTypeEnum implements IBaseEnum<Integer> {
     ;
 
 
+    private String label;
+    private Integer value;
     NodeExpireSettingTypeEnum(String label, int value) {
         this.label = label;
         this.value = value;
     }
-
-    private String label;
-    private Integer value;
 
 
 }

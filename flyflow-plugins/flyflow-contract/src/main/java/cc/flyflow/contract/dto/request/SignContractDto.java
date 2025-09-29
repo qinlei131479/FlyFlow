@@ -13,7 +13,7 @@ import lombok.Data;
 public class SignContractDto {
     /**
      * 任务id
-      */
+     */
     private String taskId;
 
     /**

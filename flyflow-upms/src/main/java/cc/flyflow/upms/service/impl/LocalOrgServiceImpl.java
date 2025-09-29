@@ -1,9 +1,9 @@
 package cc.flyflow.upms.service.impl;
 
 
+import cc.flyflow.inner.api.api.upms.DeptApi;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.DeptDto;
-import cc.flyflow.inner.api.api.upms.DeptApi;
 import cc.flyflow.upms.entity.Dept;
 import cc.flyflow.upms.entity.DeptUser;
 import cc.flyflow.upms.service.ILocalDeptService;
@@ -28,6 +28,7 @@ public class LocalOrgServiceImpl implements ILocalOrgService {
     private ILocalDeptUserService deptUserService;
     @Resource
     private ILocalDeptService deptService;
+
     /**
      * 删除部门
      *

@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 public class SignContractTaskServiceImpl extends AbstractTaskBaseService {
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
+
     /**
      * 检查节点是否正确
      *
@@ -28,7 +29,7 @@ public class SignContractTaskServiceImpl extends AbstractTaskBaseService {
      */
     @Override
     protected R checkNodeRight(int nodeType) {
-        if(nodeType!= NodeTypeEnum.SIGN_CONTRACT.getValue()){
+        if (nodeType != NodeTypeEnum.SIGN_CONTRACT.getValue()) {
             return R.fail("非投票节点");
         }
         return R.success();

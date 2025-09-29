@@ -1,12 +1,12 @@
 package cc.flyflow.biz.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import com.mybatisflex.core.query.QueryWrapper;
-import com.mybatisflex.spring.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessInstanceCopy;
 import cc.flyflow.biz.mapper.ProcessInstanceCopyMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceCopyService;
+import cn.hutool.core.collection.CollUtil;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -37,9 +37,9 @@ public class ProcessInstanceCopyServiceImpl extends ServiceImpl<ProcessInstanceC
 
         this
 
-                .remove(QueryWrapper.create()  .in(ProcessInstanceCopy::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                .remove(QueryWrapper.create().in(ProcessInstanceCopy::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
                         .in(ProcessInstanceCopy::getProcessInstanceId,
-                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                                processInstanceIdList, CollUtil.isNotEmpty(processInstanceIdList))
                         .eq(ProcessInstanceCopy::getTenantId, tenantId));
     }
 }

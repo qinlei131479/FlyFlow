@@ -18,22 +18,26 @@ public class PositionSignPage implements Serializable {
     private String yScale;
 
 
-
     public int getPageNum() {
         return pageNum;
     }
+
     public void setPageNum(int pageNum) {
         this.pageNum = pageNum;
     }
+
     public String getxScale() {
         return xScale;
     }
+
     public void setxScale(String xScale) {
         this.xScale = xScale;
     }
+
     public String getyScale() {
         return yScale;
     }
+
     public void setyScale(String yScale) {
         this.yScale = yScale;
     }

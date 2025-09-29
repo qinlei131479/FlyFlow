@@ -20,5 +20,5 @@ public interface NotifyApi {
      * @return
      */
     R<Object> receive(String msgSignature, String timestamp, String nonce,
-              String echostr, InputStream inputStream);
+                      String echostr, InputStream inputStream);
 }

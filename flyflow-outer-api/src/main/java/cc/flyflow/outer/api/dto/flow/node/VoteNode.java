@@ -1,8 +1,8 @@
 package cc.flyflow.outer.api.dto.flow.node;
 
-import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

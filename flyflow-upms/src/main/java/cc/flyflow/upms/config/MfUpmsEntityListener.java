@@ -1,9 +1,9 @@
 package cc.flyflow.upms.config;
 
-import cc.flyflow.outer.api.constants.YesNoEnum;
 import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.api.MfEntityListenerApi;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.outer.api.constants.YesNoEnum;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.stereotype.Component;

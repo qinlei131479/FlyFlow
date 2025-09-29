@@ -18,9 +18,9 @@ import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
@@ -52,12 +52,12 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
      */
     @Override
     public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId) {
-        return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId));
+        return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId));
     }
 
     @Override
     public ProcessInstanceRecord getByProcessInstanceIdWithoutLargeData(String processInstanceId) {
-        return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId));
+        return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId));
 
     }
 
@@ -65,8 +65,8 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
     public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId, String tenantId) {
         return TenantManager.withoutTenantCondition(() -> {
             return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS)
-                    .eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId)
-                    .eq(ProcessInstanceRecord::getTenantId,tenantId, StrUtil.isNotBlank(tenantId)));
+                    .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                    .eq(ProcessInstanceRecord::getTenantId, tenantId, StrUtil.isNotBlank(tenantId)));
 
         });
     }
@@ -75,8 +75,8 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
     public ProcessInstanceRecord getByProcessInstanceIdWithoutLargeData(String processInstanceId, String tenantId) {
         return TenantManager.withoutTenantCondition(() -> {
             return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS)
-                    .eq(ProcessInstanceRecord::getProcessInstanceId,processInstanceId)
-                    .eq(ProcessInstanceRecord::getTenantId,tenantId, StrUtil.isNotBlank(tenantId)));
+                    .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                    .eq(ProcessInstanceRecord::getTenantId, tenantId, StrUtil.isNotBlank(tenantId)));
 
         });
     }
@@ -95,11 +95,10 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
 
         this
 
-                .remove(QueryWrapper.create() .in(ProcessInstanceRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                .remove(QueryWrapper.create().in(ProcessInstanceRecord::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
                         .in(ProcessInstanceRecord::getProcessInstanceId,
-                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                                processInstanceIdList, CollUtil.isNotEmpty(processInstanceIdList))
                         .eq(ProcessInstanceRecord::getTenantId, tenantId));
-
 
 
     }
@@ -154,7 +153,7 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
         ProcessInstanceRecord processInstanceRecord = BeanUtil.copyProperties(processInstanceRecordParamDto, ProcessInstanceRecord.class);
         processInstanceRecord.setMainDeptId(MapUtil.getStr(variables,
                 START_USER_MAIN_DEPTID_KEY));
-        processInstanceRecord.setProcessInstanceBizCode(MapUtil.getStr(variables,PROCESS_INSTANCE_CODE));
+        processInstanceRecord.setProcessInstanceBizCode(MapUtil.getStr(variables, PROCESS_INSTANCE_CODE));
         processInstanceRecord.setName(process.getName());
         processInstanceRecord.setGroupName(processGroup.getGroupName());
 

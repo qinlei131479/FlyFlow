@@ -1,7 +1,7 @@
 package cc.flyflow.biz.strategy.message.third;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.strategy.message.ThirdMessageStrategy;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.YesNoEnum;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
@@ -9,6 +9,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
+import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import me.chanjar.weixin.cp.api.WxCpMessageService;
@@ -21,8 +22,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
-
 /**
  * @author zhj
  * @version 1.0
@@ -31,7 +30,7 @@ import jakarta.annotation.Resource;
  */
 @Slf4j
 @Component
-@ConditionalOnBean(value = WxCpServiceImpl.class,name = "cpBizMsgServiceApp")
+@ConditionalOnBean(value = WxCpServiceImpl.class, name = "cpBizMsgServiceApp")
 public class QwThirdMessageImpl implements ThirdMessageStrategy, InitializingBean {
 
     @Resource
@@ -61,8 +60,8 @@ public class QwThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
 
             //根据手机号获取企微对应的id
             String wxCpUserId = cpBizMsgServiceApp.getUserService().getUserId(phone);
-            log.info("获取用户：{} 的企微对应的用户id：{}",userId,wxCpUserId);
-            if(StrUtil.isBlank(wxCpUserId)){
+            log.info("获取用户：{} 的企微对应的用户id：{}", userId, wxCpUserId);
+            if (StrUtil.isBlank(wxCpUserId)) {
                 return;
             }
 
@@ -78,7 +77,7 @@ public class QwThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
             WxCpMessageSendResult send = messageService.send(message);
             log.info("发送企微消息 返回值：{}", JsonUtil.toJSONString(send));
         } catch (Exception e) {
-            log.error("发送企微消息异常:",e);
+            log.error("发送企微消息异常:", e);
         }
     }
 
@@ -93,6 +92,6 @@ public class QwThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
      */
     @Override
     public void afterPropertiesSet() throws Exception {
-            afterPropertiesSet("qwThirdMessage");
+        afterPropertiesSet("qwThirdMessage");
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
@@ -41,12 +41,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
-<!--        对接钉钉-->
+        <!--        对接钉钉-->
         <dependency>
             <groupId>com.aliyun</groupId>
             <artifactId>alibaba-dingtalk-service-sdk</artifactId>
         </dependency>
-<!--        对接企微-->
+        <!--        对接企微-->
         <dependency>
             <groupId>com.github.binarywang</groupId>
             <artifactId>weixin-java-cp</artifactId>
@@ -62,38 +62,38 @@
             <artifactId>mybatis-flex-processor</artifactId>
         </dependency>
 
-<!--        <dependency>-->
-<!--            <groupId>com.dameng</groupId>-->
-<!--            <artifactId>DmJdbcDriver18</artifactId>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>com.dameng</groupId>-->
-<!--            <artifactId>DmJdbcDriver18</artifactId>-->
-<!--        </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>com.dameng</groupId>-->
+        <!--            <artifactId>DmJdbcDriver18</artifactId>-->
+        <!--        </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>com.dameng</groupId>-->
+        <!--            <artifactId>DmJdbcDriver18</artifactId>-->
+        <!--        </dependency>-->
 
         <!--        飞书对接-->
-<!--        <dependency>-->
-<!--            <groupId>cc.flyflow</groupId>-->
-<!--            <artifactId>flyflow-feishu</artifactId>-->
-<!--        </dependency>-->
-<!--        企微对接-->
-<!--        <dependency>-->
-<!--            <groupId>cc.flyflow</groupId>-->
-<!--            <artifactId>flyflow-wxcp</artifactId>-->
-<!--        </dependency>-->
-<!--        钉钉对接-->
-<!--                <dependency>-->
-<!--                    <groupId>cc.flyflow</groupId>-->
-<!--                    <artifactId>flyflow-dd</artifactId>-->
-<!--                </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>cc.flyflow</groupId>-->
+        <!--            <artifactId>flyflow-feishu</artifactId>-->
+        <!--        </dependency>-->
+        <!--        企微对接-->
+        <!--        <dependency>-->
+        <!--            <groupId>cc.flyflow</groupId>-->
+        <!--            <artifactId>flyflow-wxcp</artifactId>-->
+        <!--        </dependency>-->
+        <!--        钉钉对接-->
+        <!--                <dependency>-->
+        <!--                    <groupId>cc.flyflow</groupId>-->
+        <!--                    <artifactId>flyflow-dd</artifactId>-->
+        <!--                </dependency>-->
 
-<!--为了支持jdk17 如果使用jdk17 请引入-->
+        <!--为了支持jdk17 如果使用jdk17 请引入-->
         <dependency>
             <groupId>org.openjdk.nashorn</groupId>
             <artifactId>nashorn-core</artifactId>
         </dependency>
 
-<!--        pdf文件处理-->
+        <!--        pdf文件处理-->
         <!-- https://mvnrepository.com/artifact/com.baomidou/lock4j-redis-template-spring-boot-starter -->
         <dependency>
             <groupId>com.baomidou</groupId>
@@ -119,15 +119,15 @@
             <artifactId>anyline-environment-spring-data-jdbc</artifactId>
         </dependency>
 
-<!--        <dependency>-->
-<!--            <groupId>org.anyline</groupId>-->
-<!--            <artifactId>anyline-data-jdbc-postgresql</artifactId>-->
-<!--        </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>org.anyline</groupId>-->
+        <!--            <artifactId>anyline-data-jdbc-postgresql</artifactId>-->
+        <!--        </dependency>-->
 
-<!--        <dependency>-->
-<!--            <groupId>org.anyline</groupId>-->
-<!--            <artifactId>anyline-data-jdbc-dm</artifactId>-->
-<!--        </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>org.anyline</groupId>-->
+        <!--            <artifactId>anyline-data-jdbc-dm</artifactId>-->
+        <!--        </dependency>-->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aop</artifactId>
@@ -150,7 +150,6 @@
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
         </dependency>
-
 
 
         <dependency>
@@ -236,8 +235,8 @@
                     <annotationProcessorPaths>
                         <path>
 
-                                <groupId>com.mybatis-flex</groupId>
-                                <artifactId>mybatis-flex-processor</artifactId>
+                            <groupId>com.mybatis-flex</groupId>
+                            <artifactId>mybatis-flex-processor</artifactId>
                             <version>${mybatis-flex.version}</version>
 
 
@@ -261,7 +260,6 @@
 
         </plugins>
     </build>
-
 
 
 </project>

@@ -1,11 +1,5 @@
 package cc.flyflow.core.utils;
 
-import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.form.NodeUser;
-import cc.flyflow.outer.api.dto.processinstance.BuildDataTitleParamDto;
-import cc.flyflow.outer.api.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
-import cc.flyflow.outer.api.dto.third.*;
-import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.inner.api.api.biz.BizApi;
 import cc.flyflow.inner.api.api.cert.CorpCertApi;
 import cc.flyflow.inner.api.api.contract.ContractApi;
@@ -16,6 +10,12 @@ import cc.flyflow.inner.api.dto.request.AssignUserParamDto;
 import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 import cc.flyflow.inner.api.utils.HttpUtil;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.processinstance.BuildDataTitleParamDto;
+import cc.flyflow.outer.api.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
+import cc.flyflow.outer.api.dto.third.*;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 

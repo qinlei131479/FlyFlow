@@ -23,7 +23,7 @@ public class FlowUtil {
     private static String buildDefaultFlowCode() {
         RedisTemplate redisTemplate = SpringUtil.getBean(RedisTemplate.class);
 
-       //按小时增长
+        //按小时增长
         String redisKey = StrUtil.format(DEFAULT_BIZ_CODE, DateUtil.format(new Date(), "yyyyMMddHH"));
 
         Long increment = redisTemplate.opsForValue().increment(redisKey);

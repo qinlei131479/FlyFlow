@@ -13,6 +13,7 @@ public interface UserSyncEventApi {
 
     /**
      * 新增用户
+     *
      * @param userId
      * @return
      */
@@ -20,6 +21,7 @@ public interface UserSyncEventApi {
 
     /**
      * 用户删除
+     *
      * @param userId
      * @return
      */
@@ -27,6 +29,7 @@ public interface UserSyncEventApi {
 
     /**
      * 修改用户
+     *
      * @param userId
      * @return
      */
@@ -34,6 +37,7 @@ public interface UserSyncEventApi {
 
     /**
      * 修改了用户部门
+     *
      * @param userId
      * @param deptIdList
      * @return
@@ -42,12 +46,12 @@ public interface UserSyncEventApi {
 
     /**
      * 修改用户角色
+     *
      * @param userId
      * @param roleIdList
      * @return
      */
     R<Object> changeUserRole(String userId, List<String> roleIdList);
-
 
 
 }

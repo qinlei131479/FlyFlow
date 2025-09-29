@@ -12,7 +12,7 @@ import java.util.List;
  * @date 2024/8/10 0:16
  */
 @Data
-public class TodoTaskQueryParamDto extends PageQueryDto{
+public class TodoTaskQueryParamDto extends PageQueryDto {
     /**
      * 流程名称
      */

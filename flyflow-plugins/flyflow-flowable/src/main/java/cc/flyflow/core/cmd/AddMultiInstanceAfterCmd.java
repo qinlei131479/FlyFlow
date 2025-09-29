@@ -60,11 +60,11 @@ public class AddMultiInstanceAfterCmd implements Command {
         BpmnModel bpmnModel = ProcessDefinitionUtil.getBpmnModel(multiExecutionEntity.getProcessDefinitionId());
         Activity miActivityElement = (Activity) bpmnModel.getFlowElement(multiExecutionEntity.getCurrentActivityId());
         MultiInstanceLoopCharacteristics loopCharacteristics = miActivityElement.getLoopCharacteristics();
-        if(loopCharacteristics == null){
+        if (loopCharacteristics == null) {
             throw new FlowableException("此节点不是多实例节点");
         }
         //判断是否是串行行多实例
-        if(!loopCharacteristics.isSequential()){
+        if (!loopCharacteristics.isSequential()) {
             throw new FlowableException("此节点非串行节点");
         }
 
@@ -72,7 +72,6 @@ public class AddMultiInstanceAfterCmd implements Command {
 
         //查询多实例用户的变量
         List<String> assigneeList = (List<String>) runtimeService.getVariableLocal(multiExecutionEntity.getId(), ASSIGNEE_LIST);
-
 
 
         //获取当前任务在多实例中的次序
@@ -85,7 +84,7 @@ public class AddMultiInstanceAfterCmd implements Command {
             int size = sub.size();
 
             List<String> sub1 = CollUtil.removeAny(sub, ArrayUtil.toArray(addUserTaskAssign, String.class));
-            if(sub1.size()!= size){
+            if (sub1.size() != size) {
                 throw new BusinessException("加签人员已存在于节点未执行人员中，请勿重复添加");
             }
 
@@ -93,14 +92,14 @@ public class AddMultiInstanceAfterCmd implements Command {
         //操作多实例用户的变量
         List<String> list = CollUtil.reverseNew(addUserTaskAssign);
         for (String s : list) {
-            assigneeList.add(loopCounter +1,s );
+            assigneeList.add(loopCounter + 1, s);
 
         }
         runtimeService.setVariableLocal(multiExecutionEntity.getId(), ASSIGNEE_LIST, assigneeList);
 
         //多实例实例数内置变量+1
         Integer nrOfInstances = (Integer) multiExecutionEntity.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
-        multiExecutionEntity.setVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES,nrOfInstances + addUserTaskAssign.size());
+        multiExecutionEntity.setVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES, nrOfInstances + addUserTaskAssign.size());
 
         return null;
     }

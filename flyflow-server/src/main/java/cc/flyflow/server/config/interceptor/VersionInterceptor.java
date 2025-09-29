@@ -33,14 +33,13 @@ public class VersionInterceptor implements WebMvcConfigurer {
 
     //创建缓存，默认10秒过期
     public static TimedCache<String, String> timedCache = CacheUtil.newTimedCache(10000);
+    @Autowired
+    private StringRedisTemplate redisTemplate;
 
     @PostConstruct
     public void init() {
         timedCache.schedulePrune(3000);
     }
-
-    @Autowired
-    private StringRedisTemplate redisTemplate;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
@@ -70,7 +69,7 @@ public class VersionInterceptor implements WebMvcConfigurer {
                         return true;
                     }
                 })
-                .addPathPatterns("/process/**", "/process-instance/**", "/qw/**","/task/**");
+                .addPathPatterns("/process/**", "/process-instance/**", "/qw/**", "/task/**");
     }
 
 

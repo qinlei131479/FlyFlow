@@ -12,59 +12,67 @@ import java.io.Serializable;
 public class PositionProperty implements Serializable {
 
 
-        private static final long serialVersionUID = 8586984409612483553L;
+    private static final long serialVersionUID = 8586984409612483553L;
 
-        /** 签章左下角x坐标 */
-        private  float startx;
+    /**
+     * 签章左下角x坐标
+     */
+    private float startx;
 
-        /** 签章左下角y坐标*/
-        private  float starty;
+    /**
+     * 签章左下角y坐标
+     */
+    private float starty;
 
-        /** 签章右上角x坐标*/
-        private  float endx;
+    /**
+     * 签章右上角x坐标
+     */
+    private float endx;
 
-        /** 签章右上角x坐标*/
-        private  float endy;
+    /**
+     * 签章右上角x坐标
+     */
+    private float endy;
 
-        private  int pageNum;
+    private int pageNum;
 
-        public float getStartx() {
-                return startx;
-        }
+    public float getStartx() {
+        return startx;
+    }
 
-        public void setStartx(float startx) {
-                this.startx = startx;
-        }
+    public void setStartx(float startx) {
+        this.startx = startx;
+    }
 
-        public float getStarty() {
-                return starty;
-        }
+    public float getStarty() {
+        return starty;
+    }
 
-        public void setStarty(float starty) {
-                this.starty = starty;
-        }
+    public void setStarty(float starty) {
+        this.starty = starty;
+    }
 
-        public float getEndx() {
-                return endx;
-        }
+    public float getEndx() {
+        return endx;
+    }
 
-        public void setEndx(float endx) {
-                this.endx = endx;
-        }
+    public void setEndx(float endx) {
+        this.endx = endx;
+    }
 
-        public float getEndy() {
-                return endy;
-        }
+    public float getEndy() {
+        return endy;
+    }
 
-        public void setEndy(float endy) {
-                this.endy = endy;
-        }
+    public void setEndy(float endy) {
+        this.endy = endy;
+    }
 
-        public int getPageNum() {
-                return pageNum;
-        }
+    public int getPageNum() {
+        return pageNum;
+    }
 
-        public void setPageNum(int pageNum) {
-                this.pageNum = pageNum;
-        }
+    public void setPageNum(int pageNum) {
+        this.pageNum = pageNum;
+    }
 }

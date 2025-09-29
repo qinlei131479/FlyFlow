@@ -9,39 +9,38 @@ package org.resrun.sdk.enums;
 public enum ControlPropertyTypePageConfigEnum {
 
 
-    ODD_NUMBER("odd_number","奇数页"),
-    EVEN_NUMBER("even_number","偶数页"),
-    ALL("all","全部页"),
-    CUSTOM("custom","指定页"),
+    ODD_NUMBER("odd_number", "奇数页"),
+    EVEN_NUMBER("even_number", "偶数页"),
+    ALL("all", "全部页"),
+    CUSTOM("custom", "指定页"),
 
     ;
 
-    private String  code  ;
+    private String code;
 
-    private String name ;
+    private String name;
 
-    ControlPropertyTypePageConfigEnum(String code, String name){
-        this.code = code ;
+    ControlPropertyTypePageConfigEnum(String code, String name) {
+        this.code = code;
         this.name = name;
     }
 
+    public static ControlPropertyTypePageConfigEnum getValue(String code) {
+        ControlPropertyTypePageConfigEnum[] values = ControlPropertyTypePageConfigEnum.values();
+        for (ControlPropertyTypePageConfigEnum pageConfigEnum : values) {
+            if (pageConfigEnum.getCode().equals(code)) {
+                return pageConfigEnum;
+            }
+        }
+        return null;
+    }
 
-    public String getCode(){
+    public String getCode() {
         return this.code;
     }
 
-    public String getName(){
-        return this.name ;
-    }
-
-    public static ControlPropertyTypePageConfigEnum getValue(String code){
-        ControlPropertyTypePageConfigEnum[] values = ControlPropertyTypePageConfigEnum.values();
-        for(ControlPropertyTypePageConfigEnum pageConfigEnum : values){
-            if(pageConfigEnum.getCode().equals(code)){
-                return pageConfigEnum ;
-            }
-        }
-        return null ;
+    public String getName() {
+        return this.name;
     }
 
 }

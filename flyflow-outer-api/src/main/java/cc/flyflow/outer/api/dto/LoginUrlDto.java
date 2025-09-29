@@ -34,6 +34,6 @@ public class LoginUrlDto {
     /**
      * 是否开启租户
      */
-    private Boolean tenantEnable=true;
+    private Boolean tenantEnable = true;
 
 }

@@ -1,10 +1,10 @@
 package cc.flyflow.inner.api.api.upms;
 
 
+import cc.flyflow.inner.api.dto.response.LoginUserDto;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
-import cc.flyflow.inner.api.dto.response.LoginUserDto;
 
 import java.util.List;
 import java.util.Map;
@@ -111,13 +111,15 @@ public interface UserApi {
      * @return 第一个值是标签组id  第二个是标签id
      */
     List<List<String>> loadLabelIdListByUserId(String userId);
+
     /**
      * 查询子级的用户id
      *
      * @param userId 用户id
      * @return
      */
-     List<String> getChildUserIdList(String userId);
+    List<String> getChildUserIdList(String userId);
+
     /**
      * 批量获取用户
      *
@@ -125,7 +127,8 @@ public interface UserApi {
      * @param tenantId
      * @return
      */
-     Map<String, UserDto> batchGetUser(Set<String> userIdList, String tenantId);
+    Map<String, UserDto> batchGetUser(Set<String> userIdList, String tenantId);
+
     /**
      * 根据名字或者部门id搜索用户
      *
@@ -133,7 +136,7 @@ public interface UserApi {
      * @param deptId
      * @return
      */
-     List<UserDto> searchUser(String name, String deptId);
+    List<UserDto> searchUser(String name, String deptId);
 
 
 }

@@ -12,7 +12,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class LoginToken  {
+public class LoginToken {
 
     /**
      * 登录token
@@ -22,8 +22,6 @@ public class LoginToken  {
      * 租户id
      */
     private String tenantId;
-
-
 
 
 }

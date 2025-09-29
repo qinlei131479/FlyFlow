@@ -21,7 +21,7 @@ public class ThreadPoolConfig {
     //参数初始化
     private static final int CPU_COUNT = Runtime.getRuntime().availableProcessors();
     //核心线程数量大小
-    private static final int corePoolSize = Math.max(2, Math.min(CPU_COUNT-1,4));
+    private static final int corePoolSize = Math.max(2, Math.min(CPU_COUNT - 1, 4));
     //线程池最大容纳线程数
     private static final int maxPoolSize = CPU_COUNT * 2 + 1;
     //阻塞队列
@@ -35,11 +35,10 @@ public class ThreadPoolConfig {
 
         //jdk17 启用如下代码
         //----------------------------------------------------------------
-        ThreadPoolExecutor threadPoolTaskExecutor = new ThreadPoolExecutor(corePoolSize,maxPoolSize,keepAliveTime,
-                TimeUnit.SECONDS,new LinkedBlockingQueue<Runnable>(workQueue),new NamedThreadFactory("flyflow-thread" +
-                "-pool-",false),
+        ThreadPoolExecutor threadPoolTaskExecutor = new ThreadPoolExecutor(corePoolSize, maxPoolSize, keepAliveTime,
+                TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(workQueue), new NamedThreadFactory("flyflow-thread" +
+                "-pool-", false),
                 new ThreadPoolExecutor.CallerRunsPolicy());
-
 
 
         return threadPoolTaskExecutor;

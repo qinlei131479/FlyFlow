@@ -46,8 +46,6 @@ public class ProcessGroupController {
      */
 
 
-
-
     @SaCheckPermission({"flow:group:add"})
     @Operation(summary = "新增流程分组", description = "新增流程分组")
     @PostMapping("create")
@@ -55,14 +53,13 @@ public class ProcessGroupController {
     public R create(@RequestBody ProcessGroup processGroup) {
         return processGroupService.create(processGroup);
     }
+
     /**
      * 上移排序
      *
      * @param processGroup 分组名
      * @return 添加结果
      */
-
-
 
 
     @SaCheckPermission({"flow:group:sort"})
@@ -72,13 +69,13 @@ public class ProcessGroupController {
     public R topSort(@RequestBody ProcessGroup processGroup) {
         return processGroupService.topSort(processGroup);
     }
+
     /**
      * 下移排序
      *
      * @param processGroup 分组名
      * @return 添加结果
      */
-
 
 
     @SaCheckPermission({"flow:group:sort"})
@@ -97,7 +94,6 @@ public class ProcessGroupController {
      */
 
 
-
     @SaCheckPermission({"flow:group:edit"})
     @Operation(summary = "修改流程分组", description = "修改流程分组")
     @PostMapping("edit")
@@ -108,11 +104,11 @@ public class ProcessGroupController {
 
 
     /**
-     *  删除分组
+     * 删除分组
+     *
      * @param id
      * @return
      */
-
 
 
     @SaCheckPermission({"flow:group:delete"})
@@ -120,7 +116,7 @@ public class ProcessGroupController {
     @Operation(summary = "删除分组", description = "删除分组")
     @DeleteMapping("delete/{id}")
     @ApiLogAnno(title = "流程分组", desc = "'删除分组:'+#id")
-    public R delete(@PathVariable String id){
+    public R delete(@PathVariable String id) {
         return processGroupService.delete(id);
     }
 }

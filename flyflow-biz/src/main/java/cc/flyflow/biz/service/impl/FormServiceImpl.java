@@ -1,11 +1,5 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.outer.api.dto.flow.HttpSetting;
-import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
-import cc.flyflow.outer.api.dto.form.NodeUser;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceCopy;
 import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
@@ -15,25 +9,31 @@ import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.DynamicFormIndexVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.inner.api.utils.HttpUtil;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.FormChangeRecordDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskResultDto;
+import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.flow.node.CopyNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.RootNode;
 import cc.flyflow.outer.api.dto.flow.node.VoteNode;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.exception.BusinessException;
-import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanPath;
@@ -50,11 +50,11 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -262,7 +262,7 @@ public class FormServiceImpl implements IFormService {
         String taskId = taskDto.getTaskId();
         String processInstanceId = taskDto.getProcessInstanceId();
         String ccId = taskDto.getCcId();
-        String processTenantId  = TenantUtil.get();
+        String processTenantId = TenantUtil.get();
 
         TaskResultDto taskResultDto = null;
         if (StrUtil.isNotBlank(taskId)) {
@@ -270,11 +270,11 @@ public class FormServiceImpl implements IFormService {
             R<String> processTenantIdR = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
 
 
-            taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId(),processTenantIdR.getData() ).getData();
+            taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId(), processTenantIdR.getData()).getData();
 
         }
         if (taskResultDto != null) {
-            processTenantId=taskResultDto.getProcessTenantId();
+            processTenantId = taskResultDto.getProcessTenantId();
         }
 
         if (StrUtil.isBlank(flowId)) {
@@ -285,25 +285,25 @@ public class FormServiceImpl implements IFormService {
             } else if (StrUtil.isNotBlank(taskId)) {
                 flowId = taskResultDto.getFlowId();
                 processInstanceId = taskResultDto.getProcessInstanceId();
-                processTenantId=taskResultDto.getProcessTenantId();
+                processTenantId = taskResultDto.getProcessTenantId();
 
             } else if (StrUtil.isNotBlank(processInstanceId)) {
 
-                final String processInstanceIdFinal =processInstanceId;
+                final String processInstanceIdFinal = processInstanceId;
 
-                ProcessInstanceRecord processInstanceRecord =     TenantManager.withoutTenantCondition(() -> {
-                   return  processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceIdFinal);
+                ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> {
+                    return processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceIdFinal);
 
                 });
                 flowId = processInstanceRecord.getFlowId();
-                processTenantId=processInstanceRecord.getTenantId();
+                processTenantId = processInstanceRecord.getTenantId();
 
 
             }
         }
 
 
-        Process process = processService.getByFlowId(flowId,StrUtil.blankToDefault(processTenantId,TenantUtil.get()));
+        Process process = processService.getByFlowId(flowId, StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
         if (process == null) {
             return R.fail("流程不存在");
         }
@@ -385,7 +385,7 @@ public class FormServiceImpl implements IFormService {
             }
 
         } else if (StrUtil.isNotBlank(processInstanceId) && StrUtil.isNotBlank(taskId) && taskResultDto.getCurrentTask()) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId,StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
             String mainDeptId = processInstanceRecord.getMainDeptId();
             if (StrUtil.isBlank(mainDeptId)) {
                 set.put("selectStartDept", true);
@@ -677,7 +677,7 @@ public class FormServiceImpl implements IFormService {
 
     /**
      * 我发起的流程表单
-     *
+     * <p>
      * 只有流程实例id 则查看所有的表单
      *
      * @param processInstanceId
@@ -742,7 +742,7 @@ public class FormServiceImpl implements IFormService {
         String flowId = taskResultDto.getFlowId();
 
         String processInstanceId = taskResultDto.getProcessInstanceId();
-        Process oaForms = processService.getByFlowId(flowId,StrUtil.blankToDefault(taskResultDto.getProcessTenantId(),TenantUtil.get()));
+        Process oaForms = processService.getByFlowId(flowId, StrUtil.blankToDefault(taskResultDto.getProcessTenantId(), TenantUtil.get()));
 
 
         //变量
@@ -761,7 +761,7 @@ public class FormServiceImpl implements IFormService {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
 
-        Node node = paramDataService.getNode(flowId, nodeId,oaForms.getTenantId()).getData();
+        Node node = paramDataService.getNode(flowId, nodeId, oaForms.getTenantId()).getData();
         Map<String, String> formPerms = null;
 
         if (node instanceof RootNode) {

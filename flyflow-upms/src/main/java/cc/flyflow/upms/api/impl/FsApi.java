@@ -1,11 +1,11 @@
 package cc.flyflow.upms.api.impl;
 
+import cc.flyflow.inner.api.strategy.ApiStrategy;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.sync.api.third.MessageApi;
-import cc.flyflow.inner.api.strategy.ApiStrategy;
 import cc.flyflow.upms.api.FsSyncServiceImpl;
 import cc.flyflow.upms.service.ILocalUserService;
 import cn.hutool.core.collection.CollUtil;
@@ -51,7 +51,7 @@ public class FsApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getDeptRootId() {
-        return  SpringUtil.getProperty("dept.rootId");
+        return SpringUtil.getProperty("dept.rootId");
     }
 
 

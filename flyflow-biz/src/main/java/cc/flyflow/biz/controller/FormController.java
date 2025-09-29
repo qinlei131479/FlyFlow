@@ -34,8 +34,6 @@ public class FormController {
      */
 
 
-
-
     @Operation(summary = "获取下拉选项", description = "获取下拉选项")
     @PostMapping("selectOptions")
     public R selectOptions(@RequestBody FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
@@ -59,8 +57,6 @@ public class FormController {
      */
 
 
-
-
     @Operation(summary = "获取表单数据", description = "获取表单数据")
     @PostMapping("getFormList")
     public R<List<FormItemVO>> getFormList(@RequestBody QueryFormListParamVo taskDto) {
@@ -75,21 +71,18 @@ public class FormController {
      */
 
 
-
-
     @Operation(summary = "获取表单详细数据", description = "获取表单详细数据")
     @PostMapping("getFormDetail")
     public R getFormDetail(@RequestBody QueryFormListParamVo taskDto) {
         return formService.getFormDetail(taskDto);
     }
+
     /**
      * 动态表单
      *
      * @param dynamicFormListParamVo
      * @return
      */
-
-
 
 
     @Operation(summary = "动态表单", description = "动态表单")

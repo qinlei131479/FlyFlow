@@ -14,6 +14,7 @@ import java.util.List;
 public interface TenantApi {
     /**
      * 根据手机号 获取用户所属的租户列表
+     *
      * @param phone
      * @return
      */
@@ -21,6 +22,7 @@ public interface TenantApi {
 
     /**
      * 查询所有的租户id
+     *
      * @return
      */
     List<String> queryAllTenantIdList();

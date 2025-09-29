@@ -159,7 +159,7 @@ public class DateTimeRangeFormStrategyImpl implements InitializingBean, FormStra
 
         List<String> strings = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
 
-        if(CollUtil.isEmpty(strings)){
+        if (CollUtil.isEmpty(strings)) {
             return null;
         }
         return CollUtil.newArrayList(DateUtil.parseDateTime(strings.get(0)), DateUtil.parseDateTime(strings.get(1)),
@@ -208,7 +208,7 @@ public class DateTimeRangeFormStrategyImpl implements InitializingBean, FormStra
 
         List<String> list = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
 
-        return CollUtil.join(list,",");
+        return CollUtil.join(list, ",");
     }
 
     /**
@@ -232,7 +232,7 @@ public class DateTimeRangeFormStrategyImpl implements InitializingBean, FormStra
     @Override
     public String getExcelDataShow(String s, int index) {
         List<String> list = JsonUtil.parseArray(s, String.class);
-        return CollUtil.join(list,",");
+        return CollUtil.join(list, ",");
 
     }
 
@@ -245,7 +245,7 @@ public class DateTimeRangeFormStrategyImpl implements InitializingBean, FormStra
     @Override
     public String getProcessInstanceExcelShow(String s) {
         List<String> list = JsonUtil.parseArray(s, String.class);
-        return CollUtil.join(list,",");
+        return CollUtil.join(list, ",");
     }
 
     /**
@@ -258,12 +258,12 @@ public class DateTimeRangeFormStrategyImpl implements InitializingBean, FormStra
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null||StrUtil.isBlankIfStr(value)){
+        if (value == null || StrUtil.isBlankIfStr(value)) {
 
             return true;
         }
         List<String> list = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
-        if(list.size()!=2){
+        if (list.size() != 2) {
             return true;
         }
         boolean b = list.stream().anyMatch(StrUtil::isBlank);

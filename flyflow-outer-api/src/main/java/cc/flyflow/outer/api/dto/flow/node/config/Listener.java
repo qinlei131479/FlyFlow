@@ -23,7 +23,7 @@ public class Listener {
     @Schema(description = "指派人")
     private HttpSetting assign;
     /**
-     *  完成
+     * 完成
      */
 
     @Schema(description = "完成")

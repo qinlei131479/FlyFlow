@@ -5,7 +5,7 @@ import cn.hutool.core.convert.Convert;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
+@NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class ThreadLocalAuthUtil {
 
 
@@ -21,6 +21,7 @@ public class ThreadLocalAuthUtil {
         Object o = ThreadLocalUtil.get("tokenValue");
         return Convert.toStr(o);
     }
+
     public static String getUserId() {
         Object o = ThreadLocalUtil.get("currentUserId");
         return Convert.toStr(o);

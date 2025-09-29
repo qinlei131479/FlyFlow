@@ -1,6 +1,8 @@
 package cc.flyflow.upms.api;
 
 
+import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.constants.YesNoEnum;
@@ -14,14 +16,15 @@ import cc.flyflow.outer.api.sync.api.biz.UserSyncEventApi;
 import cc.flyflow.outer.api.sync.api.third.DeptApi;
 import cc.flyflow.outer.api.sync.api.third.UserApi;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.inner.api.entity.BaseEntity;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.dto.request.dept.CreateOrEditDeptParam;
 import cc.flyflow.upms.entity.Dept;
 import cc.flyflow.upms.entity.DeptLeader;
 import cc.flyflow.upms.entity.DeptUser;
 import cc.flyflow.upms.entity.User;
-import cc.flyflow.upms.service.*;
+import cc.flyflow.upms.service.ILocalDeptLeaderService;
+import cc.flyflow.upms.service.ILocalDeptService;
+import cc.flyflow.upms.service.ILocalDeptUserService;
+import cc.flyflow.upms.service.ILocalUserService;
 import cc.flyflow.upms.utils.PinYinUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -211,7 +214,6 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     }
 
 
-
     private void saveUserToDb(Integer status, String userDtoName, String userid, String mobile, String parentUserId,
                               String avatar) {
 
@@ -303,11 +305,11 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Override
     public R<Object> createUser(String userId) {
 
-            //删除
-            long count = localUserService.count(QueryWrapper.create().eq(User::getId, userId));
-            if (count > 0) {
-                return R.success();
-            }
+        //删除
+        long count = localUserService.count(QueryWrapper.create().eq(User::getId, userId));
+        if (count > 0) {
+            return R.success();
+        }
 
 
         UserDto userDto = userApi.queryDetail(userId);

@@ -13,13 +13,13 @@ public class DocumentSignResponse implements Serializable {
     private static final long serialVersionUID = 620669287901843970L;
 
     //签署后的文件
-    private byte [] documentFile ;
+    private byte[] documentFile;
 
-    public byte [] getDocumentFile() {
+    public byte[] getDocumentFile() {
         return documentFile;
     }
 
-    public void setDocumentFile(byte [] documentFile) {
+    public void setDocumentFile(byte[] documentFile) {
         this.documentFile = documentFile;
     }
 }

@@ -1,12 +1,12 @@
 package cc.flyflow.core.servicetask;
 
-import cc.flyflow.outer.api.dto.form.FormItemVO;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.inner.api.api.core.BaseApi;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
 import cc.flyflow.outer.api.dto.flow.node.EditDataNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -23,30 +23,6 @@ import java.util.Map;
  */
 @Slf4j
 public class EditDataServiceTask implements JavaDelegate {
-    @Override
-    public void execute(DelegateExecution execution) {
-
-        ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        String nodeId = entity.getActivityId();
-        String flowId = entity.getProcessDefinitionKey();
-        String processInstanceId = entity.getProcessInstanceId();
-
-        String tenantId = entity.getTenantId();
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
-        EditDataNode editDataNode = (EditDataNode) node;
-
-
-        Map<String, Object> variables = execution.getVariables();
-
-
-        Map<String, Object> map = handleDynamicConfigData(execution.getTenantId(), variables, editDataNode.getDynamicFormConfig());
-        log.info("修改数据的参数集合--{}:{}", execution.getId(), JsonUtil.toJSONString(map));
-
-        execution.setVariables(map);
-
-    }
-
-
     public static Map<String, Object> handleDynamicConfigData(String tenantId,
                                                               Map<String, Object> paramMap, List<FormItemVO.DynamicFormConfig> dynamicFormConfig1) {
 
@@ -80,6 +56,29 @@ public class EditDataServiceTask implements JavaDelegate {
         }
 
         return valueMap;
+    }
+
+    @Override
+    public void execute(DelegateExecution execution) {
+
+        ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
+        String nodeId = entity.getActivityId();
+        String flowId = entity.getProcessDefinitionKey();
+        String processInstanceId = entity.getProcessInstanceId();
+
+        String tenantId = entity.getTenantId();
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        EditDataNode editDataNode = (EditDataNode) node;
+
+
+        Map<String, Object> variables = execution.getVariables();
+
+
+        Map<String, Object> map = handleDynamicConfigData(execution.getTenantId(), variables, editDataNode.getDynamicFormConfig());
+        log.info("修改数据的参数集合--{}:{}", execution.getId(), JsonUtil.toJSONString(map));
+
+        execution.setVariables(map);
+
     }
 
 }

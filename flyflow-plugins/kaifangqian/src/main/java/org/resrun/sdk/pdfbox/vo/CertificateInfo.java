@@ -11,7 +11,7 @@ public class CertificateInfo {
     /**
      * 证书文集   PFX格式
      */
-    private byte [] cert;
+    private byte[] cert;
 
 
     /**
@@ -42,9 +42,10 @@ public class CertificateInfo {
     public void setCert(byte[] cert) {
         this.cert = cert;
     }
+
     public enum CertTypeEnum {
 
-        PKCS12,JKS
+        PKCS12, JKS
 
     }
 

@@ -13,12 +13,12 @@ import lombok.Data;
  */
 
 @Schema(description = "节点对象")
-@JsonTypeInfo(use = JsonTypeInfo.Id.CUSTOM,property = "type",defaultImpl = Node.class
-        ,visible = true)
+@JsonTypeInfo(use = JsonTypeInfo.Id.CUSTOM, property = "type", defaultImpl = Node.class
+        , visible = true)
 @JsonTypeIdResolver(NodeJacksonTypeIdResolver.class)
 @Data
 @JsonTypeName("-1")
-public class Node  {
+public class Node {
     /**
      * 节点唯一id
      */
@@ -110,22 +110,11 @@ public class Node  {
     private Node childNode;
 
 
-
-
-
-
-
-
-
-
-
-
     /**
      * 在渲染流程节点显示是，如果是true表示被标记了 不能再次被标记，即使没有执行id
      */
     @Schema(description = "在渲染流程节点显示是，如果是true表示被标记了 不能再次被标记，即使没有执行id")
     private boolean remarkedAtNodeShow = false;
-
 
 
     //以下几个字段 是配置logicflow流程图使用的 非业务字段

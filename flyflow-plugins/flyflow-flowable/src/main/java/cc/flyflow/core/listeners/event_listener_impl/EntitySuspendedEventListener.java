@@ -25,14 +25,14 @@ public class EntitySuspendedEventListener implements EventListenerStrategy, Init
     @Override
     public void handle(FlowableEvent event) {
 
-        org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl flowableEntityEvent= (org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl) event;
+        org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl flowableEntityEvent = (org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl) event;
         Object entity = flowableEntityEvent.getEntity();
-        if(entity instanceof ExecutionEntityImpl){
+        if (entity instanceof ExecutionEntityImpl) {
             ExecutionEntityImpl executionEntity = (ExecutionEntityImpl) entity;
             String processInstanceId = executionEntity.getProcessInstanceId();
             String activityId = executionEntity.getActivityId();
-            if(StrUtil.isBlank(activityId)){
-                BizHttpUtil.suspendProcessInstanceId(processInstanceId,executionEntity.getTenantId());
+            if (StrUtil.isBlank(activityId)) {
+                BizHttpUtil.suspendProcessInstanceId(processInstanceId, executionEntity.getTenantId());
             }
 
         }

@@ -6,6 +6,7 @@ import java.util.Map;
 
 /**
  * 构造数据标题参数
+ *
  * @className: BuildDataTitleParamDto
  * @author: zhj
  * @date: 2025/7/7 22:46
@@ -18,6 +19,6 @@ public class BuildDataTitleParamDto {
     private String flowId;
     private String tenantId;
     private String startUserId;
-    private Map<String,Object> variables;
+    private Map<String, Object> variables;
 
 }

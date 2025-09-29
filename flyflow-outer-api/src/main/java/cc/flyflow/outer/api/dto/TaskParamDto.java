@@ -4,9 +4,9 @@ import cc.flyflow.outer.api.constants.ValidGroup;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
-import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.Map;
 
@@ -133,12 +133,11 @@ public class TaskParamDto {
      */
 
     @Schema(description = "参数")
-    private Map<String,Object> paramMap;
+    private Map<String, Object> paramMap;
     /**
      * 投票值
      */
-    private Map<String,Object> voteValue;
-
+    private Map<String, Object> voteValue;
 
 
     /**
@@ -146,7 +145,7 @@ public class TaskParamDto {
      */
 
     @Schema(description = "目标节点", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.HandleTask.Reject.class},message = "节点不能为空")
+    @NotBlank(groups = {ValidGroup.HandleTask.Reject.class}, message = "节点不能为空")
     private String targetNodeId;
     /**
      * 节点id集合
@@ -213,7 +212,7 @@ public class TaskParamDto {
 
     @Schema(description = "签署合同签章图片信息")
     @Data
-    public static class SignContractImg{
+    public static class SignContractImg {
         /**
          * 页面的宽度
          */

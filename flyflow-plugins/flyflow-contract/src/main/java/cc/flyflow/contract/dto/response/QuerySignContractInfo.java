@@ -6,6 +6,7 @@ import java.util.List;
 
 /**
  * 页面查询签约合同信息
+ *
  * @className: QuerySignContractInfoResult
  * @author: zhj
  * @date: 2025/9/13 11:37

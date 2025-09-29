@@ -1,5 +1,6 @@
 package cc.flyflow.upms.service.impl;
 
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.IBaseEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.constants.PeopleRelationDetailBizTypeEnum;
@@ -9,7 +10,6 @@ import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.entity.PeopleRelationDetail;
 import cc.flyflow.upms.entity.PeopleRelationMain;
 import cc.flyflow.upms.mapper.PeopleRelationDetailMapper;

@@ -12,13 +12,12 @@ import java.util.List;
 public class ProcessInstanceCopyDto {
 
 
-
     /**
      * 当前节点时间
      */
 
     @Schema(description = "当前节点时间")
-    @JsonFormat( timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date nodeTime;
 
     /**
@@ -66,7 +65,7 @@ public class ProcessInstanceCopyDto {
 
 
     /**
-     *  抄送人
+     * 抄送人
      */
     @Schema(description = "抄送人")
     private List<String> userIdList;

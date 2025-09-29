@@ -27,9 +27,9 @@ public class TaskDto {
      */
 
     @Schema(description = "参数集合")
-    private Map<String,Object> paramMap;
+    private Map<String, Object> paramMap;
     /**
-     *  表单值显示
+     * 表单值显示
      */
 
     @Schema(description = "表单值显示")

@@ -2,8 +2,8 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,9 +21,8 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_instance_oper_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "process_instance_oper_record", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceOperRecord extends BaseEntity {
-
 
 
     /**
@@ -106,13 +105,13 @@ public class ProcessInstanceOperRecord extends BaseEntity {
      */
     @Schema(description = "签名的url")
     @com.mybatisflex.annotation.Column("sign_url_col")
-    private String  signUrl;
+    private String signUrl;
 
     /**
      * 任务id
      */
     @Schema(description = "任务id")
     @com.mybatisflex.annotation.Column("task_id_col")
-    private String  taskId;
+    private String taskId;
 
 }

@@ -8,13 +8,13 @@ import cc.flyflow.cert.dto.response.QueryAllCorpCertVo;
 import cc.flyflow.cert.entity.CorpCert;
 import cc.flyflow.cert.mapper.CorpCertMapper;
 import cc.flyflow.cert.service.ICorpCertService;
-import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.exception.BusinessException;
-import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.api.cert.CorpCertApi;
 import cc.flyflow.inner.api.api.upms.TenantApi;
 import cc.flyflow.inner.api.dto.response.cert.SignCorpCertInfo;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.RandomUtil;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -49,7 +49,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.REFRE
  */
 @Slf4j
 @Service
-public class CorpCertServiceImpl extends ServiceImpl<CorpCertMapper, CorpCert> implements ICorpCertService , CorpCertApi {
+public class CorpCertServiceImpl extends ServiceImpl<CorpCertMapper, CorpCert> implements ICorpCertService, CorpCertApi {
 
     @Resource
     private SDKService sdkService;
@@ -237,14 +237,14 @@ public class CorpCertServiceImpl extends ServiceImpl<CorpCertMapper, CorpCert> i
      */
     @Override
     public SignCorpCertInfo queryCertInfoBySealType(String sealType) {
-                    CorpCert corpCert = this.queryChain()
-                    .select(CORP_CERT.ALL_COLUMNS)
-                    .eq(CorpCert::getSealType,sealType)
-                    .one();
+        CorpCert corpCert = this.queryChain()
+                .select(CORP_CERT.ALL_COLUMNS)
+                .eq(CorpCert::getSealType, sealType)
+                .one();
         if (corpCert == null) {
             return null;
         }
-        SignCorpCertInfo signCorpCertInfo=new SignCorpCertInfo();
+        SignCorpCertInfo signCorpCertInfo = new SignCorpCertInfo();
         signCorpCertInfo.setPfx(corpCert.getPfx());
         signCorpCertInfo.setPassword(corpCert.getCertPassword());
         signCorpCertInfo.setImgUrl(corpCert.getUrl());

@@ -5,6 +5,7 @@ import lombok.Data;
 
 /**
  * 流程实例变量
+ *
  * @author zhj
  */
 @Schema(description = "流程实例变量")

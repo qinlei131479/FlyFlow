@@ -11,6 +11,7 @@ import java.util.List;
 
 /**
  * 用户对象
+ *
  * @author huiju
  */
 

@@ -18,5 +18,5 @@ public interface PostApi {
      *
      * @return
      */
-     List<PostDto> loadAllPost() ;
+    List<PostDto> loadAllPost();
 }

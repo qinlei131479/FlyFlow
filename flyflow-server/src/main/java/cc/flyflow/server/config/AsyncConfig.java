@@ -2,18 +2,19 @@ package cc.flyflow.server.config;
 
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.util.StrUtil;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.annotation.EnableAsync;
 
-import jakarta.annotation.Resource;
 import java.lang.reflect.Method;
 import java.util.concurrent.Executor;
 
 /**
  * 自定义线程池配置
+ *
  * @author zhj
  * @version 1.0
  * @description: TODO
@@ -35,7 +36,7 @@ public class AsyncConfig implements AsyncConfigurer {
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
         return (Throwable ex, Method method, Object... params) -> {
-            log.error(StrUtil.format("异步线程池异常,方法名:{} 参数：{}",method.getName(), JsonUtil.toJSONString(params)), ex);
+            log.error(StrUtil.format("异步线程池异常,方法名:{} 参数：{}", method.getName(), JsonUtil.toJSONString(params)), ex);
         };
     }
 }

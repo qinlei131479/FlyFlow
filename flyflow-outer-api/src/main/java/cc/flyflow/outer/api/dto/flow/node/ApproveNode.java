@@ -49,12 +49,11 @@ public class ApproveNode extends HandleNode {
     /**
      * 是否需要填写审批意见
      */
-    private Boolean needApproveDesc=false;
+    private Boolean needApproveDesc = false;
     /**
      * 审批结果回传表单
      */
     private String backFormOfApproveResultConfig;
-
 
 
 }

@@ -15,5 +15,4 @@ public class GroupCondition {
     private List<Condition> conditionList;
 
 
-
 }

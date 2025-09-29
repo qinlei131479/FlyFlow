@@ -4,11 +4,11 @@ package cc.flyflow.cert.service.impl;
 import cc.flyflow.cert.entity.PersonalCert;
 import cc.flyflow.cert.mapper.PersonalCertMapper;
 import cc.flyflow.cert.service.IPersonalCertService;
-import cc.flyflow.outer.api.dto.third.UserDto;
-import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.inner.api.api.cert.PersonalCertApi;
 import cc.flyflow.inner.api.api.upms.UserApi;
 import cc.flyflow.inner.api.dto.response.cert.SignPersonalCertInfo;
+import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.exception.BusinessException;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.RandomUtil;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -59,7 +59,7 @@ public class PersonalCertServiceImpl extends ServiceImpl<PersonalCertMapper, Per
                 .gt(PersonalCert::getEffectEndTime, DateUtil.offsetMinute(new Date(), 10))
                 .one();
         if (personalCert != null) {
-            SignPersonalCertInfo personalCertInfo=new SignPersonalCertInfo();
+            SignPersonalCertInfo personalCertInfo = new SignPersonalCertInfo();
             personalCertInfo.setPfx(personalCert.getPfx());
             personalCertInfo.setPassword(personalCert.getCertPassword());
 
@@ -89,11 +89,11 @@ public class PersonalCertServiceImpl extends ServiceImpl<PersonalCertMapper, Per
         cert.setUniqueCode(certEventRequest.getUniqueCode());
         cert.setCertSn(data.getCertSN());
         cert.setPfx(data.getPfx());
-        cert.setEffectStartTime(DateUtil.parse(data.getCertValidityNotBefore(),"yyyyMMddHHmmss"));
-        cert.setEffectEndTime(DateUtil.parse(data.getCertValidityNotAfter(),"yyyyMMddHHmmss"));
+        cert.setEffectStartTime(DateUtil.parse(data.getCertValidityNotBefore(), "yyyyMMddHHmmss"));
+        cert.setEffectEndTime(DateUtil.parse(data.getCertValidityNotAfter(), "yyyyMMddHHmmss"));
         this.save(cert);
 
-        SignPersonalCertInfo personalCertInfo=new SignPersonalCertInfo();
+        SignPersonalCertInfo personalCertInfo = new SignPersonalCertInfo();
         personalCertInfo.setPfx(cert.getPfx());
         personalCertInfo.setPassword(cert.getCertPassword());
 

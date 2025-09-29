@@ -1,9 +1,9 @@
 package cc.flyflow.upms.innerapi;
 
+import cc.flyflow.inner.api.api.upms.TenantApi;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.dto.third.TenantDto;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.api.upms.TenantApi;
 import cc.flyflow.upms.entity.Tenant;
 import cc.flyflow.upms.entity.User;
 import cc.flyflow.upms.service.ILocalTenantService;

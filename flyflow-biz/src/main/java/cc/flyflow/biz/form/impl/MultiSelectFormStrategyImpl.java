@@ -62,7 +62,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
 //            if (!relatedProcessValue1.getKey().equals(relatedProcessValue2.getKey())) {
 //                return false;
 //            }
-            if(!StrUtil.equals(relatedProcessValue1.getKey(),relatedProcessValue2.getKey())){
+            if (!StrUtil.equals(relatedProcessValue1.getKey(), relatedProcessValue2.getKey())) {
                 return false;
             }
         }
@@ -70,6 +70,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
 
         return true;
     }
+
     /**
      * 获取表单空值
      *
@@ -80,6 +81,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
     public Object getBlankValue(FormItemVO formItemVO) {
         return new ArrayList<>();
     }
+
     /**
      * 获取创建表的列
      *

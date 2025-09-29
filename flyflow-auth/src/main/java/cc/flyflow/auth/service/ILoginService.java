@@ -1,10 +1,10 @@
 package cc.flyflow.auth.service;
 
 import cc.flyflow.auth.dto.request.LoginDto;
-import cc.flyflow.outer.api.dto.LoginUrlDto;
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.response.LoginTenantDto;
 import cc.flyflow.inner.api.dto.response.LoginToken;
+import cc.flyflow.outer.api.dto.LoginUrlDto;
+import cc.flyflow.outer.api.dto.R;
 
 import java.util.List;
 import java.util.Map;

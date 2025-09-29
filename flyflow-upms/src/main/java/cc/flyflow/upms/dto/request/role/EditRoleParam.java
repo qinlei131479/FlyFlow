@@ -12,5 +12,5 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-public class EditRoleParam extends CreateRoleParam{
+public class EditRoleParam extends CreateRoleParam {
 }

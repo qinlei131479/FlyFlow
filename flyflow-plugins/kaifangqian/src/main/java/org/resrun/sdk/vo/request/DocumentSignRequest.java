@@ -20,15 +20,15 @@ public class DocumentSignRequest extends APIRequest implements Serializable {
     private static final long serialVersionUID = -8454045874267119629L;
 
     //待签署文件
-    private String documentFile ;
+    private String documentFile;
 
     //待签署文件网络地址
-    private String documentNetworkURL ;
+    private String documentNetworkURL;
 
     //签署类型 1:关键字签署；2:指定位置签署
 //    @NotNull(message = "param_missing",groups = ValidationSorts.SortB1.class)
 //    @SignTypeValid(message = "param_format",groups = ValidationSorts.SortB2.class)
-    private Integer signType ;
+    private Integer signType;
 
 //    //方法名称必须是get开头，才会走到注解中
 //    @SignTypeValid(message = "param_format",groups = ValidationSorts.SortB2.class)
@@ -41,29 +41,29 @@ public class DocumentSignRequest extends APIRequest implements Serializable {
 //    }
 
     //关键字 当signType为1时，必传
-    private String keywords ;
+    private String keywords;
 
     //签署位置集合
-    private List<SignLocation> signLocationList ;
+    private List<SignLocation> signLocationList;
 
     //签章图片
-    private String signatureFile ;
+    private String signatureFile;
 
     //签章图片网络地址
-    private String signatureNetworkURL ;
+    private String signatureNetworkURL;
 
     //签名证书
-    private String pfx ;
+    private String pfx;
 
     //签名证书网络地址
-    private String pfxNetworkURL ;
+    private String pfxNetworkURL;
 
     //证书密码 长度32
 //    @NotNull(message = "param_missing",groups = ValidationSorts.SortC1.class)
 //    @NotBlank(message = "param_blank",groups = ValidationSorts.SortC2.class)
 //    @Size(message = "param_format",max = 32,groups = ValidationSorts.SortC3.class)
 //    @Pattern(message = "param_format",regexp = "^[^ ]+$",groups = ValidationSorts.SortC4.class)
-    private String certPassword ;
+    private String certPassword;
 
     /**
      * 关键字签署签章固定宽度  高度根据图片宽高比自适应
@@ -94,18 +94,18 @@ public class DocumentSignRequest extends APIRequest implements Serializable {
 
     @Override
     public Map<String, String> paramNameMap() {
-        Map<String,String> map = new HashMap<>();
-        map.put("uniqueCode","uniqueCode");
-        map.put("documentFile","documentFile");
-        map.put("documentNetworkURL","documentNetworkURL");
-        map.put("signType","signType");
-        map.put("keywords","keywords");
-        map.put("signLocationList","signLocationList");
-        map.put("signatureFile","signatureFile");
-        map.put("signatureNetworkURL","signatureNetworkURL");
-        map.put("pfx","pfx");
-        map.put("pfxNetworkURL","pfxNetworkURL");
-        map.put("certPassword","certPassword");
+        Map<String, String> map = new HashMap<>();
+        map.put("uniqueCode", "uniqueCode");
+        map.put("documentFile", "documentFile");
+        map.put("documentNetworkURL", "documentNetworkURL");
+        map.put("signType", "signType");
+        map.put("keywords", "keywords");
+        map.put("signLocationList", "signLocationList");
+        map.put("signatureFile", "signatureFile");
+        map.put("signatureNetworkURL", "signatureNetworkURL");
+        map.put("pfx", "pfx");
+        map.put("pfxNetworkURL", "pfxNetworkURL");
+        map.put("certPassword", "certPassword");
         return map;
     }
 

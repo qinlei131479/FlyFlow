@@ -1,7 +1,7 @@
 package cc.flyflow.outer.api.dto.flow.node;
 
-import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.dto.flow.node.config.Listener;
+import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -46,8 +46,6 @@ public class HandleNode extends SuperUserNode {
 
     @Schema(description = "审批节点--审批人是来自其他审批节点指定 此处存储的就是可以指定的其他审批节点id")
     private List<Node> fromOtherNodeList;
-
-
 
 
 }

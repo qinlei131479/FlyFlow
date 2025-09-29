@@ -32,16 +32,18 @@ public interface ReportStrategy {
      * @param uniqueId
      * @return
      */
-    void createDbTable(List<FormItemVO> formItemVOList, String processName, String uniqueId );
+    void createDbTable(List<FormItemVO> formItemVOList, String processName, String uniqueId);
 
     /**
      * 修改表结构
+     *
      * @param formItemVOList
      * @param processName
      * @param uniqueId
      * @return
      */
-    void updateDbTable(List<FormItemVO> formItemVOList,String processName,String uniqueId );
+    void updateDbTable(List<FormItemVO> formItemVOList, String processName, String uniqueId);
+
     /**
      * 保存报表数据到数据库
      *
@@ -51,7 +53,7 @@ public interface ReportStrategy {
      * @param paramMap
      * @return
      */
-    void saveDataToDb(List<FormItemVO> formItemVOList, ProcessInstanceRecord processInstanceRecord, String uniqueId, Map<String,Object> paramMap);
+    void saveDataToDb(List<FormItemVO> formItemVOList, ProcessInstanceRecord processInstanceRecord, String uniqueId, Map<String, Object> paramMap);
 
     /**
      * 修改报表数据
@@ -68,7 +70,7 @@ public interface ReportStrategy {
      * @return
      */
     void updateDataToDb(List<FormItemVO> formItemVOList, String flowId, String processInstanceId, String uniqueId,
-                     Map<String,Object> paramMap, Integer status, Integer result, Date finishTime,String userId);
+                        Map<String, Object> paramMap, Integer status, Integer result, Date finishTime, String userId);
 
 
     /**

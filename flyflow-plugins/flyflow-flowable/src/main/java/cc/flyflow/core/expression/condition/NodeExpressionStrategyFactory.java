@@ -1,11 +1,11 @@
 package cc.flyflow.core.expression.condition;
 
+import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.outer.api.dto.flow.Condition;
 import cc.flyflow.outer.api.dto.flow.GroupCondition;
-import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.EmptyNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.core.param.ParamDataStoreFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
@@ -18,7 +18,6 @@ import java.util.Map;
 
 @Slf4j
 public class NodeExpressionStrategyFactory {
-
 
 
     /**
@@ -34,7 +33,6 @@ public class NodeExpressionStrategyFactory {
         return StrUtil.format("(expressionHandler.handle(execution,\"{}\"))", s);
 
     }
-
 
 
     /**
@@ -77,8 +75,8 @@ public class NodeExpressionStrategyFactory {
         if (checkFrom) {
             //远程的处理
             String s = IdUtil.fastSimpleUUID();
-            ParamDataStoreFactory.getInstance().saveAll(s,s,node,null);
-            return StrUtil.format( "${expressionHandler.httpHandler(execution,\"{}\")}", s);
+            ParamDataStoreFactory.getInstance().saveAll(s, s, node, null);
+            return StrUtil.format("${expressionHandler.httpHandler(execution,\"{}\")}", s);
         }
 
 
@@ -152,7 +150,7 @@ public class NodeExpressionStrategyFactory {
                 break;
             }
 
-            EmptyNode emptyNode= (EmptyNode) branch;
+            EmptyNode emptyNode = (EmptyNode) branch;
 
             String exp = handle(emptyNode);
             String s = StrUtil.subBetween(exp, "${", "}");

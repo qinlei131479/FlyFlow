@@ -1,9 +1,9 @@
 package cc.flyflow.core.service.impl;
 
-import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.inner.api.api.core.ExecutionApi;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -25,7 +25,7 @@ public class ExecutionServiceImpl implements ExecutionApi {
      */
     @Override
     public R<List<String>> queryChildrenExecutionIdList(String processInstanceId, String executionId) {
-        List<String> childExecutionIdList = ExecutionUtil.getChildExecutionIdList(executionId,processInstanceId,
+        List<String> childExecutionIdList = ExecutionUtil.getChildExecutionIdList(executionId, processInstanceId,
                 TenantUtil.get());
         return R.success(childExecutionIdList);
     }

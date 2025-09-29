@@ -16,13 +16,13 @@ import java.util.List;
  */
 public class CutImage {
 
-    public List<byte[]> cutImage(byte[] originImage,int number){
+    public List<byte[]> cutImage(byte[] originImage, int number) {
         List<byte[]> imageList = new ArrayList<>();
 
         // 加载图像
         BufferedImage originalImage = null;
-        int cols = number ;
-        int rows = 1 ;
+        int cols = number;
+        int rows = 1;
         try {
             originalImage = ImageIO.read(new ByteArrayInputStream(originImage));
             int tileSizeX = originalImage.getWidth() / cols;
@@ -35,7 +35,7 @@ public class CutImage {
                     slicedImages[i * cols + j] = originalImage.getSubimage(j * tileSizeX, i * tileSizeY, tileSizeX, tileSizeY);
                 }
             }
-            for(int i = 0 ; i < slicedImages.length ; i++){
+            for (int i = 0; i < slicedImages.length; i++) {
                 ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
                 ImageIO.write(slicedImages[i], "png", outputStream);
                 imageList.add(outputStream.toByteArray());
@@ -45,7 +45,6 @@ public class CutImage {
         }
 
 
-
-        return imageList ;
+        return imageList;
     }
 }

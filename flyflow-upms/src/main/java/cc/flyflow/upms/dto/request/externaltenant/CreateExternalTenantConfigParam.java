@@ -1,7 +1,7 @@
 package cc.flyflow.upms.dto.request.externaltenant;
 
-import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.constants.StatusEnum;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

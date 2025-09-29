@@ -39,19 +39,19 @@ public class AsyncCascadeFormStrategyImpl implements InitializingBean, FormStrat
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if(StrUtil.isAllBlank(jsonString1,jsonString2)){
+        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if(StrUtil.isBlank(jsonString1)||StrUtil.isBlank(jsonString2)){
+        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
             return false;
         }
         //都不为空
         CascadeFormValue areaFormValue1 = JsonUtil.parseObject(jsonString1, CascadeFormValue.class);
         CascadeFormValue areaFormValue2 = JsonUtil.parseObject(jsonString2, CascadeFormValue.class);
 
-        return StrUtil.equals(areaFormValue1.getKey(),areaFormValue2.getKey());
+        return StrUtil.equals(areaFormValue1.getKey(), areaFormValue2.getKey());
 
     }
 
@@ -227,10 +227,10 @@ public class AsyncCascadeFormStrategyImpl implements InitializingBean, FormStrat
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
-        log.info("异步级联数据:{}",JsonUtil.toJSONString(value));
+        log.info("异步级联数据:{}", JsonUtil.toJSONString(value));
         CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
         return CollUtil.isEmpty(areaFormValue.getValue());
     }

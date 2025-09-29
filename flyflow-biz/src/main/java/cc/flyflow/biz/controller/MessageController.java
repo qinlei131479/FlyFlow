@@ -30,18 +30,19 @@ public class MessageController {
      */
 
     @Operation(summary = "获取未读数量", description = "获取未读数量")
-    @NotWriteLogAnno(printResultLog = false,exclude = true)
+    @NotWriteLogAnno(printResultLog = false, exclude = true)
     @SneakyThrows
     @GetMapping("/unreadNum")
     public R queryUnreadNum(String lastId) {
         return messageService.queryUnreadNum(lastId);
     }
+
     /**
      * 获取未读数据
      */
 
     @Operation(summary = "获取未读数据", description = "获取未读数据")
-    @NotWriteLogAnno(printResultLog = false,exclude = true)
+    @NotWriteLogAnno(printResultLog = false, exclude = true)
     @SneakyThrows
     @GetMapping("/unreadData")
     public R queryUnreadData(String lastId) {
@@ -54,8 +55,6 @@ public class MessageController {
      * @param pageDto
      * @return
      */
-
-
 
 
     @Operation(summary = "查询列表", description = "查询列表")
@@ -72,8 +71,6 @@ public class MessageController {
      */
 
 
-
-
     @Operation(summary = "删除消息", description = "删除消息")
     @DeleteMapping("delete")
     public R delete(@RequestBody MessageQueryVO messageDto) {
@@ -88,8 +85,6 @@ public class MessageController {
      */
 
 
-
-
     @Operation(summary = "置为已读", description = "置为已读")
     @PostMapping("read")
     public R read(@RequestBody MessageQueryVO messageDto) {
@@ -98,6 +93,7 @@ public class MessageController {
 
     /**
      * 全部已读
+     *
      * @return
      */
     @Operation(summary = "全部已读", description = "全部已读")

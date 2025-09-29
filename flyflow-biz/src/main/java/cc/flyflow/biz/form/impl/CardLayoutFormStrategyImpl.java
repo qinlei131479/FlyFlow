@@ -518,7 +518,6 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         formItemVOProps.setOriForm(list);
 
 
-
         if (StrUtil.isNotBlank(processInstanceId)) {
             //重新发起的
 
@@ -529,8 +528,6 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
                 l1.add(itemVO);
 
             }
-
-
 
 
             formItemVOProps.setValue(l1);
@@ -699,7 +696,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         List<FormItemVO> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                 new JsonUtil.TypeReference<List<FormItemVO>>() {
                 });
-        for (FormItemVO itemVO : formList){
+        for (FormItemVO itemVO : formList) {
             FormStrategyFactory.getStrategy(itemVO.getType()).initFormAtCreated(itemVO);
         }
         formItemVO.getProps().setOriForm(formList);

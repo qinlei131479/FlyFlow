@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>cc.flyflow</groupId>
@@ -29,7 +29,7 @@
         <poi.version>5.2.4</poi.version>
         <easy-captcha.version>1.6.2</easy-captcha.version>
         <flowable-version>7.0.0</flowable-version>
-        <mybatis-flex.version>1.11.3</mybatis-flex.version>
+        <mybatis-flex.version>1.10.9</mybatis-flex.version>
         <weixin-java-cp.version>4.5.0</weixin-java-cp.version>
 
         <anyline.version>8.7.2-jdk17-20250630</anyline.version>
@@ -141,11 +141,11 @@
                 <artifactId>bcpkix-jdk18on</artifactId>
                 <version>1.82</version>
             </dependency>
-<!--            <dependency>-->
-<!--                <groupId>org.bouncycastle</groupId>-->
-<!--                <artifactId>bcprov-ext-jdk15on</artifactId>-->
-<!--                <version>1.70</version>-->
-<!--            </dependency>-->
+            <!--            <dependency>-->
+            <!--                <groupId>org.bouncycastle</groupId>-->
+            <!--                <artifactId>bcprov-ext-jdk15on</artifactId>-->
+            <!--                <version>1.70</version>-->
+            <!--            </dependency>-->
             <dependency>
                 <groupId>org.resrun</groupId>
                 <artifactId>kaifangqian</artifactId>
@@ -303,7 +303,6 @@
                 <artifactId>mysql-connector-java</artifactId>
                 <version>8.0.21</version>
             </dependency>
-
 
 
             <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->

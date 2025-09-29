@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 
-
 @AllArgsConstructor
 public enum ResultCode implements IBaseEnum<Integer> {
 

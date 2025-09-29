@@ -1,9 +1,9 @@
 package cc.flyflow.upms.selectorg.common;
 
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.third.RoleDto;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.dto.response.OrgDataVo;
 import cc.flyflow.upms.dto.response.OrgSelectShowVo;
 import cc.flyflow.upms.selectorg.OrgStrategy;
@@ -64,6 +64,6 @@ public class RoleImpl implements OrgStrategy, InitializingBean {
             orgTreeDataVo.setSelected(false);
             orgs.add(orgTreeDataVo);
         }
-       return  new OrgSelectShowVo(new ArrayList<>(), orgs, new ArrayList<>(), orgs, new ArrayList<>());
+        return new OrgSelectShowVo(new ArrayList<>(), orgs, new ArrayList<>(), orgs, new ArrayList<>());
     }
 }

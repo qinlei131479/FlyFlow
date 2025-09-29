@@ -16,22 +16,22 @@ import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import cc.flyflow.biz.utils.DataUtil;
 import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.inner.api.dto.request.AssignUserParamDto;
+import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.TaskTypeEnum;
 import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.processinstance.BuildDataTitleParamDto;
 import cc.flyflow.outer.api.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.outer.api.dto.third.*;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.api.biz.BizApi;
-import cc.flyflow.inner.api.dto.request.AssignUserParamDto;
-import cc.flyflow.inner.api.entity.BaseEntity;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
-import cc.flyflow.inner.api.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -78,15 +78,12 @@ public class RemoteServiceImpl implements BizApi {
     private IParamDataService processNodeDataService;
 
 
-
-
     @Resource
     private MessageAsyncHandler asyncHanler;
     @Resource
     private ProcessInstanceAssignUserExceptionRecordConvert processInstanceAssignUserExceptionRecordConvert;
     @Resource
     private IProcessInstanceAssignUserExceptionService processInstanceAssignUserExceptionService;
-
 
 
     /**
@@ -865,7 +862,7 @@ public class RemoteServiceImpl implements BizApi {
      */
     @Transactional
     @Override
-    public R<Object>    cancelNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
+    public R<Object> cancelNodeEvent(ProcessInstanceNodeRecordParamDto recordParamDto) {
 
 
         //处理任务
@@ -1093,8 +1090,6 @@ public class RemoteServiceImpl implements BizApi {
     }
 
 
-
-
     /**
      * 构建数据标题
      *
@@ -1133,7 +1128,7 @@ public class RemoteServiceImpl implements BizApi {
             Object o = variables.get(formItemVO.getId());
             if (o == null) {
                 params.set(StrUtil.format("FORM{}", formItemVO.getId()), "");
-            }else{
+            } else {
                 String s = FormStrategyFactory.getStrategy(formItemVO.getType()).printShow(formItemVO, o);
                 params.set(StrUtil.format("FORM{}", formItemVO.getId()), s);
 
@@ -1191,9 +1186,6 @@ public class RemoteServiceImpl implements BizApi {
         String value = (String) parser.parseExpression(dataTitle, parserContext).getValue(context);
         return R.success(value);
     }
-
-
-
 
 
 }

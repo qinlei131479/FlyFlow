@@ -54,15 +54,13 @@ import java.util.*;
 
 /**
  * Utility class for the signature / timestamp examples.
- * 
+ *
  * @author Tilman Hausherr
  */
-public class SigUtils
-{
+public class SigUtils {
     private static final Log LOG = LogFactory.getLog(SigUtils.class);
 
-    private SigUtils()
-    {
+    private SigUtils() {
     }
 
     /**
@@ -75,33 +73,24 @@ public class SigUtils
      * return values are 1, 2 or 3. 2 is also returned if the DocMDP transform parameters dictionary
      * is found but did not contain a /P entry, or if the value is outside the valid range.
      */
-    public static int getMDPPermission(PDDocument doc)
-    {
+    public static int getMDPPermission(PDDocument doc) {
         COSDictionary permsDict = doc.getDocumentCatalog().getCOSObject()
                 .getCOSDictionary(COSName.PERMS);
-        if (permsDict != null)
-        {
+        if (permsDict != null) {
             COSDictionary signatureDict = permsDict.getCOSDictionary(COSName.DOCMDP);
-            if (signatureDict != null)
-            {
+            if (signatureDict != null) {
                 COSArray refArray = signatureDict.getCOSArray(COSName.REFERENCE);
-                if (refArray != null)
-                {
-                    for (int i = 0; i < refArray.size(); ++i)
-                    {
+                if (refArray != null) {
+                    for (int i = 0; i < refArray.size(); ++i) {
                         COSBase base = refArray.getObject(i);
-                        if (base instanceof COSDictionary)
-                        {
+                        if (base instanceof COSDictionary) {
                             COSDictionary sigRefDict = (COSDictionary) base;
-                            if (COSName.DOCMDP.equals(sigRefDict.getDictionaryObject(COSName.TRANSFORM_METHOD)))
-                            {
+                            if (COSName.DOCMDP.equals(sigRefDict.getDictionaryObject(COSName.TRANSFORM_METHOD))) {
                                 base = sigRefDict.getDictionaryObject(COSName.TRANSFORM_PARAMS);
-                                if (base instanceof COSDictionary)
-                                {
+                                if (base instanceof COSDictionary) {
                                     COSDictionary transformDict = (COSDictionary) base;
                                     int accessPermissions = transformDict.getInt(COSName.P, 2);
-                                    if (accessPermissions < 1 || accessPermissions > 3)
-                                    {
+                                    if (accessPermissions < 1 || accessPermissions > 3) {
                                         accessPermissions = 2;
                                     }
                                     return accessPermissions;
@@ -120,25 +109,20 @@ public class SigUtils
      * DocMDP transform parameters dictionary. Details are described in the table "Entries in the
      * DocMDP transform parameters dictionary" in the PDF specification.
      *
-     * @param doc The document.
-     * @param signature The signature object.
+     * @param doc               The document.
+     * @param signature         The signature object.
      * @param accessPermissions The permission value (1, 2 or 3).
-     *
      * @throws IOException if a signature exists.
      */
     public static void setMDPPermission(PDDocument doc, PDSignature signature, int accessPermissions)
-            throws IOException
-    {
-        for (PDSignature sig : doc.getSignatureDictionaries())
-        {
+            throws IOException {
+        for (PDSignature sig : doc.getSignatureDictionaries()) {
             // "Approval signatures shall follow the certification signature if one is present"
             // thus we don't care about timestamp signatures
-            if (COSName.DOC_TIME_STAMP.equals(sig.getCOSObject().getItem(COSName.TYPE)))
-            {
+            if (COSName.DOC_TIME_STAMP.equals(sig.getCOSObject().getItem(COSName.TYPE))) {
                 continue;
             }
-            if (sig.getCOSObject().containsKey(COSName.CONTENTS))
-            {
+            if (sig.getCOSObject().containsKey(COSName.CONTENTS)) {
                 throw new IOException("DocMDP transform method not allowed if an approval signature exists");
             }
         }
@@ -181,18 +165,16 @@ public class SigUtils
      * Log if the certificate is not valid for signature usage. Doing this
      * anyway results in Adobe Reader failing to validate the PDF.
      *
-     * @param x509Certificate 
+     * @param x509Certificate
      * @throws CertificateParsingException
      */
     public static void checkCertificateUsage(X509Certificate x509Certificate)
-            throws CertificateParsingException
-    {
+            throws CertificateParsingException {
         // Check whether signer certificate is "valid for usage"
         // https://stackoverflow.com/a/52765021/535646
         // https://www.adobe.com/devnet-docs/acrobatetk/tools/DigSig/changes.html#id1
         boolean[] keyUsage = x509Certificate.getKeyUsage();
-        if (keyUsage != null && !keyUsage[0] && !keyUsage[1])
-        {
+        if (keyUsage != null && !keyUsage[0] && !keyUsage[1]) {
             // (unclear what "signTransaction" is)
             // https://tools.ietf.org/html/rfc5280#section-4.2.1.3
             LOG.error("Certificate key usage does not include " +
@@ -200,13 +182,12 @@ public class SigUtils
         }
         List<String> extendedKeyUsage = x509Certificate.getExtendedKeyUsage();
         if (extendedKeyUsage != null &&
-            !extendedKeyUsage.contains(KeyPurposeId.id_kp_emailProtection.toString()) &&
-            !extendedKeyUsage.contains(KeyPurposeId.id_kp_codeSigning.toString()) &&
-            !extendedKeyUsage.contains(KeyPurposeId.anyExtendedKeyUsage.toString()) &&
-            !extendedKeyUsage.contains("1.2.840.113583.1.1.5") &&
-            // not mentioned in Adobe document, but tolerated in practice
-            !extendedKeyUsage.contains("1.3.6.1.4.1.311.10.3.12"))
-        {
+                !extendedKeyUsage.contains(KeyPurposeId.id_kp_emailProtection.toString()) &&
+                !extendedKeyUsage.contains(KeyPurposeId.id_kp_codeSigning.toString()) &&
+                !extendedKeyUsage.contains(KeyPurposeId.anyExtendedKeyUsage.toString()) &&
+                !extendedKeyUsage.contains("1.2.840.113583.1.1.5") &&
+                // not mentioned in Adobe document, but tolerated in practice
+                !extendedKeyUsage.contains("1.3.6.1.4.1.311.10.3.12")) {
             LOG.error("Certificate extended key usage does not include " +
                     "emailProtection, nor codeSigning, nor anyExtendedKeyUsage, " +
                     "nor 'Adobe Authentic Documents Trust'");
@@ -216,17 +197,15 @@ public class SigUtils
     /**
      * Log if the certificate is not valid for timestamping.
      *
-     * @param x509Certificate 
+     * @param x509Certificate
      * @throws CertificateParsingException
      */
     public static void checkTimeStampCertificateUsage(X509Certificate x509Certificate)
-            throws CertificateParsingException
-    {
+            throws CertificateParsingException {
         List<String> extendedKeyUsage = x509Certificate.getExtendedKeyUsage();
         // https://tools.ietf.org/html/rfc5280#section-4.2.1.12
         if (extendedKeyUsage != null &&
-            !extendedKeyUsage.contains(KeyPurposeId.id_kp_timeStamping.toString()))
-        {
+                !extendedKeyUsage.contains(KeyPurposeId.id_kp_timeStamping.toString())) {
             LOG.error("Certificate extended key usage does not include timeStamping");
         }
     }
@@ -234,17 +213,15 @@ public class SigUtils
     /**
      * Log if the certificate is not valid for responding.
      *
-     * @param x509Certificate 
+     * @param x509Certificate
      * @throws CertificateParsingException
      */
     public static void checkResponderCertificateUsage(X509Certificate x509Certificate)
-            throws CertificateParsingException
-    {
+            throws CertificateParsingException {
         List<String> extendedKeyUsage = x509Certificate.getExtendedKeyUsage();
         // https://tools.ietf.org/html/rfc5280#section-4.2.1.12
         if (extendedKeyUsage != null &&
-            !extendedKeyUsage.contains(KeyPurposeId.id_kp_OCSPSigning.toString()))
-        {
+                !extendedKeyUsage.contains(KeyPurposeId.id_kp_OCSPSigning.toString())) {
             LOG.error("Certificate extended key usage does not include OCSP responding");
         }
     }
@@ -255,8 +232,7 @@ public class SigUtils
      * @param document to get its last signature
      * @return last signature or null when none found
      */
-    public static PDSignature getLastRelevantSignature(PDDocument document)
-    {
+    public static PDSignature getLastRelevantSignature(PDDocument document) {
         Comparator<PDSignature> comparatorByOffset =
                 Comparator.comparing(sig -> sig.getByteRange()[1]);
 
@@ -265,12 +241,10 @@ public class SigUtils
         // we get the last in time by looking at the offset in the PDF file.
         Optional<PDSignature> optLastSignature =
                 document.getSignatureDictionaries().stream().max(comparatorByOffset);
-        if (optLastSignature.isPresent())
-        {
+        if (optLastSignature.isPresent()) {
             PDSignature lastSignature = optLastSignature.get();
             COSBase type = lastSignature.getCOSObject().getItem(COSName.TYPE);
-            if (type == null || COSName.SIG.equals(type) || COSName.DOC_TIME_STAMP.equals(type))
-            {
+            if (type == null || COSName.SIG.equals(type) || COSName.DOC_TIME_STAMP.equals(type)) {
                 return lastSignature;
             }
         }
@@ -278,18 +252,15 @@ public class SigUtils
     }
 
     public static TimeStampToken extractTimeStampTokenFromSignerInformation(SignerInformation signerInformation)
-            throws CMSException, IOException, TSPException
-    {
-        if (signerInformation.getUnsignedAttributes() == null)
-        {
+            throws CMSException, IOException, TSPException {
+        if (signerInformation.getUnsignedAttributes() == null) {
             return null;
         }
         AttributeTable unsignedAttributes = signerInformation.getUnsignedAttributes();
         // https://stackoverflow.com/questions/1647759/how-to-validate-if-a-signed-jar-contains-a-timestamp
         Attribute attribute = unsignedAttributes.get(
                 PKCSObjectIdentifiers.id_aa_signatureTimeStampToken);
-        if (attribute == null)
-        {
+        if (attribute == null) {
             return null;
         }
         ASN1Object obj = (ASN1Object) attribute.getAttrValues().getObjectAt(0);
@@ -298,14 +269,13 @@ public class SigUtils
     }
 
     public static void validateTimestampToken(TimeStampToken timeStampToken)
-            throws TSPException, CertificateException, OperatorCreationException, IOException
-    {
+            throws TSPException, CertificateException, OperatorCreationException, IOException {
         // https://stackoverflow.com/questions/42114742/
         @SuppressWarnings("unchecked") // TimeStampToken.getSID() is untyped
         Collection<X509CertificateHolder> tstMatches =
                 timeStampToken.getCertificates().getMatches(timeStampToken.getSID());
         X509CertificateHolder certificateHolder = tstMatches.iterator().next();
-        SignerInformationVerifier siv = 
+        SignerInformationVerifier siv =
                 new JcaSimpleSignerInfoVerifierBuilder().setProvider(SecurityProvider.getProvider()).build(certificateHolder);
         timeStampToken.validate(siv);
     }
@@ -322,17 +292,14 @@ public class SigUtils
      * @throws CertificateException
      */
     public static void verifyCertificateChain(Store<X509CertificateHolder> certificatesStore,
-            X509Certificate certFromSignedData, Date signDate)
-            throws Exception
-    {
+                                              X509Certificate certFromSignedData, Date signDate)
+            throws Exception {
         Collection<X509CertificateHolder> certificateHolders = certificatesStore.getMatches(null);
         Set<X509Certificate> additionalCerts = new HashSet<>();
         JcaX509CertificateConverter certificateConverter = new JcaX509CertificateConverter();
-        for (X509CertificateHolder certHolder : certificateHolders)
-        {
+        for (X509CertificateHolder certHolder : certificateHolders) {
             X509Certificate certificate = certificateConverter.getCertificate(certHolder);
-            if (!certificate.equals(certFromSignedData))
-            {
+            if (!certificate.equals(certFromSignedData)) {
                 additionalCerts.add(certificate);
             }
         }
@@ -345,17 +312,15 @@ public class SigUtils
 
     /**
      * Get certificate of a TSA.
-     * 
+     *
      * @param tsaUrl URL
      * @return the X.509 certificate.
-     *
      * @throws GeneralSecurityException
-     * @throws IOException 
-     * @throws URISyntaxException 
+     * @throws IOException
+     * @throws URISyntaxException
      */
     public static X509Certificate getTsaCertificate(String tsaUrl)
-            throws GeneralSecurityException, IOException, URISyntaxException
-    {
+            throws GeneralSecurityException, IOException, URISyntaxException {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         TSAClient tsaClient = new TSAClient(new URI(tsaUrl).toURL(), null, null, digest);
         InputStream emptyStream = new ByteArrayInputStream(new byte[0]);
@@ -365,13 +330,13 @@ public class SigUtils
 
     /**
      * Extract X.509 certificate from a timestamp
+     *
      * @param timeStampToken
      * @return the X.509 certificate.
-     * @throws CertificateException 
+     * @throws CertificateException
      */
     public static X509Certificate getCertificateFromTimeStampToken(TimeStampToken timeStampToken)
-            throws CertificateException
-    {
+            throws CertificateException {
         @SuppressWarnings("unchecked") // TimeStampToken.getSID() is untyped
         Collection<X509CertificateHolder> tstMatches =
                 timeStampToken.getCertificates().getMatches(timeStampToken.getSID());
@@ -385,19 +350,15 @@ public class SigUtils
      *
      * @param doc document.
      */
-    public static void checkCrossReferenceTable(PDDocument doc)
-    {
+    public static void checkCrossReferenceTable(PDDocument doc) {
         TreeSet<COSObjectKey> set = new TreeSet<>(doc.getDocument().getXrefTable().keySet());
-        if (set.size() != set.last().getNumber())
-        {
+        if (set.size() != set.last().getNumber()) {
             long n = 0;
-            for (COSObjectKey key : set)
-            {
+            for (COSObjectKey key : set) {
                 ++n;
-                while (n < key.getNumber())
-                {
+                while (n < key.getNumber()) {
                     LOG.warn("Object " + n + " missing, signature verification may fail in " +
-                             "Adobe Reader, see https://stackoverflow.com/questions/71267471/");
+                            "Adobe Reader, see https://stackoverflow.com/questions/71267471/");
                     ++n;
                 }
             }
@@ -409,8 +370,8 @@ public class SigUtils
      *
      * @param urlString
      * @return
-     * @throws IOException 
-     * @throws URISyntaxException 
+     * @throws IOException
+     * @throws URISyntaxException
      */
 //    public static InputStream openURL(String urlString) throws IOException, URISyntaxException
 //    {

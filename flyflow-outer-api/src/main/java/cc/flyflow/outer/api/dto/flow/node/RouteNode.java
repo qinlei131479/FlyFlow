@@ -20,9 +20,8 @@ public class RouteNode extends Node {
      * 路由节点中用到了--分支跳转
      */
     @Schema(description = "路由节点中用到了--分支跳转")
-    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME,property = "type",defaultImpl = EmptyNode.class)
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", defaultImpl = EmptyNode.class)
     private List<EmptyNode> list;
-
 
 
 }

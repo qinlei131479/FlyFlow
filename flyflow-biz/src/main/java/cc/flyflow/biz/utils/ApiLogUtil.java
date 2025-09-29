@@ -46,7 +46,7 @@ public class ApiLogUtil {
 
                 }
             } catch (Exception e) {
-                log.error("线程里消费变量变化队列数据失败：",e);
+                log.error("线程里消费变量变化队列数据失败：", e);
             }
         });
         ThreadUtil.execute(() -> {
@@ -63,10 +63,11 @@ public class ApiLogUtil {
 
                 }
             } catch (Exception e) {
-                log.error("线程里消费变量变化队列数据失败：",e);
+                log.error("线程里消费变量变化队列数据失败：", e);
             }
         });
     }
+
     /**
      * 记录日志入库
      *
@@ -122,11 +123,12 @@ public class ApiLogUtil {
 
     /**
      * 修改请求结果
+     *
      * @param traceId
      * @param result
      */
     @SneakyThrows
-    public static void updateResult(String traceId,boolean result){
+    public static void updateResult(String traceId, boolean result) {
 
         ApiLog apiLog = new ApiLog();
 

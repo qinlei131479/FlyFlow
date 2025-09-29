@@ -1,8 +1,8 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.outer.api.dto.ProcessInstanceVariableDto;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.outer.api.dto.ProcessInstanceVariableDto;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import jakarta.annotation.PostConstruct;
@@ -42,7 +42,7 @@ public class VariableUpdatedEventListener implements EventListenerStrategy, Init
                     BizHttpUtil.variableUpdatedEvent(take, take.getTenantId());
                 }
             } catch (Exception e) {
-                log.error("线程里消费变量变化队列数据失败：",e);
+                log.error("线程里消费变量变化队列数据失败：", e);
             }
         });
     }
@@ -56,12 +56,12 @@ public class VariableUpdatedEventListener implements EventListenerStrategy, Init
     @SneakyThrows
     @Override
     public void handle(FlowableEvent event) {
-        log.info("变量修改了：{}",event.getClass().getCanonicalName());
-        org.flowable.variable.service.event.impl.FlowableVariableEventImpl flowableVariableEvent= (FlowableVariableEventImpl) event;
+        log.info("变量修改了：{}", event.getClass().getCanonicalName());
+        org.flowable.variable.service.event.impl.FlowableVariableEventImpl flowableVariableEvent = (FlowableVariableEventImpl) event;
         String variableName = flowableVariableEvent.getVariableName();
         Object variableValue = flowableVariableEvent.getVariableValue();
         String processInstanceId = flowableVariableEvent.getProcessInstanceId();
-        log.info("变量：{} {}",variableName,variableValue);
+        log.info("变量：{} {}", variableName, variableValue);
 
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);

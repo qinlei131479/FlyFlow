@@ -7,9 +7,8 @@ import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.OperTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskParamDto;
-import org.springframework.stereotype.Component;
-
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Component;
 
 /**
  * @author zhj
@@ -21,6 +20,7 @@ import jakarta.annotation.Resource;
 public class HandleTaskServiceImpl extends AbstractTaskBaseService {
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
+
     /**
      * 检查节点是否正确
      *
@@ -29,7 +29,7 @@ public class HandleTaskServiceImpl extends AbstractTaskBaseService {
      */
     @Override
     protected R checkNodeRight(int nodeType) {
-        if(nodeType!= NodeTypeEnum.HANDLE.getValue()&&nodeType!= NodeTypeEnum.CROSS_TENANT_HANDLE.getValue()){
+        if (nodeType != NodeTypeEnum.HANDLE.getValue() && nodeType != NodeTypeEnum.CROSS_TENANT_HANDLE.getValue()) {
             return R.fail("非办理节点");
         }
         return R.success();

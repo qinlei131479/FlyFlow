@@ -28,7 +28,6 @@ public class ProcessInstanceAssignUserRecordParamDto {
     private String processInstanceId;
 
 
-
     /**
      * 表单数据
      */

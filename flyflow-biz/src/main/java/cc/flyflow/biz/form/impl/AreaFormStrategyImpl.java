@@ -37,19 +37,19 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if(StrUtil.isAllBlank(jsonString1,jsonString2)){
+        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if(StrUtil.isBlank(jsonString1)||StrUtil.isBlank(jsonString2)){
+        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
             return false;
         }
         //都不为空
         AreaFormValue areaFormValue1 = JsonUtil.parseObject(jsonString1, AreaFormValue.class);
         AreaFormValue areaFormValue2 = JsonUtil.parseObject(jsonString2, AreaFormValue.class);
 
-        return StrUtil.equals(areaFormValue1.getCode(),areaFormValue2.getCode());
+        return StrUtil.equals(areaFormValue1.getCode(), areaFormValue2.getCode());
     }
 
     /**
@@ -106,7 +106,7 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public Object getBlankValue(FormItemVO formItemVO) {
-        return  new AreaFormValue();
+        return new AreaFormValue();
     }
 
     /**
@@ -199,6 +199,7 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
         AreaFormValue areaFormValue = JsonUtil.parseObject(s, AreaFormValue.class);
         return areaFormValue.getName();
     }
+
     /**
      * 判断是否为空
      *
@@ -209,7 +210,7 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
         AreaFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), AreaFormValue.class);

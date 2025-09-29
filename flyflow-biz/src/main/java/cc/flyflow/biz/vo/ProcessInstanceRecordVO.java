@@ -18,7 +18,7 @@ import java.util.List;
 public class ProcessInstanceRecordVO extends ProcessInstanceRecord {
 
     /**
-     *  表单值显示
+     * 表单值显示
      */
 
     @Schema(description = "表单值显示")

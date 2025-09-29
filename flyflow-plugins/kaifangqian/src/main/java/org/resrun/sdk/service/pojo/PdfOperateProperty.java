@@ -13,17 +13,17 @@ public class PdfOperateProperty implements Serializable {
     private static final long serialVersionUID = 136217989504135671L;
 
     //pdf文件数据
-    private byte[] pdfFile ;
+    private byte[] pdfFile;
     //图片数据
-    private byte[] imageFile ;
+    private byte[] imageFile;
     //文本数据
-    private String value ;
+    private String value;
     //横坐标偏移量
-    private Float offsetX ;
+    private Float offsetX;
     //纵坐标偏移量
-    private Float offsetY ;
+    private Float offsetY;
     //页码
-    private Integer pageNum ;
+    private Integer pageNum;
 
 
     public byte[] getPdfFile() {

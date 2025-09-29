@@ -42,18 +42,18 @@ public class LocalUserFieldServiceImpl extends ServiceImpl<UserFieldMapper, User
     public R<Object> save(List<UserFieldParamVO> userFieldParamVOList) {
 
 
-            //先查询所有的
-            List<UserField> userFieldListDb = this.list();
-            //判断是否删除了
-            for (UserField userField : userFieldListDb) {
-                boolean b = userFieldParamVOList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getKey(), userField.getKey()));
-                if (!b) {
-                    Long count = userFieldDataService.count(QueryWrapper.create().eq(UserFieldData::getKey, userField.getKey()));
-                    if (count > 0) {
-                        return R.fail(CharSequenceUtil.format("字段[{}]已被使用，不能删除", userField.getName()));
-                    }
+        //先查询所有的
+        List<UserField> userFieldListDb = this.list();
+        //判断是否删除了
+        for (UserField userField : userFieldListDb) {
+            boolean b = userFieldParamVOList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getKey(), userField.getKey()));
+            if (!b) {
+                Long count = userFieldDataService.count(QueryWrapper.create().eq(UserFieldData::getKey, userField.getKey()));
+                if (count > 0) {
+                    return R.fail(CharSequenceUtil.format("字段[{}]已被使用，不能删除", userField.getName()));
                 }
             }
+        }
 
         this.remove(QueryWrapper.create());
         for (UserFieldParamVO userFieldParamVO : userFieldParamVOList) {

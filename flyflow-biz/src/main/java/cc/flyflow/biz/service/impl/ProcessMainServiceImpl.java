@@ -9,6 +9,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
-public class ProcessMainServiceImpl extends ServiceImpl<ProcessMainMapper, ProcessMain> implements IProcessMainService  {
+public class ProcessMainServiceImpl extends ServiceImpl<ProcessMainMapper, ProcessMain> implements IProcessMainService {
 
 }

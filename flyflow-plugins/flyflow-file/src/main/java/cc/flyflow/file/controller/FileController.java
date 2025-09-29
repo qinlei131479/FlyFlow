@@ -1,9 +1,9 @@
 package cc.flyflow.file.controller;
 
-import cc.flyflow.inner.api.config.log.NotWriteLogAnno;
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.file.dto.request.UploadBase64Dto;
 import cc.flyflow.file.service.IFileService;
+import cc.flyflow.inner.api.config.log.NotWriteLogAnno;
+import cc.flyflow.outer.api.dto.R;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
@@ -40,9 +40,9 @@ public class FileController {
     private IFileService fileService;
 
 
-
     /**
      * 上传文件
+     *
      * @param file
      * @return
      */
@@ -51,20 +51,20 @@ public class FileController {
     @SneakyThrows
 
     @PostMapping("upload")
-    @NotWriteLogAnno(exclude = false,all = true)
-    public R<String> upload(MultipartFile file){
+    @NotWriteLogAnno(exclude = false, all = true)
+    public R<String> upload(MultipartFile file) {
 
 
         String originalFilename = file.getOriginalFilename();
 
-        return fileService.save(file.getBytes(),originalFilename);
+        return fileService.save(file.getBytes(), originalFilename);
 
     }
 
 
-
     /**
      * 上传文件
+     *
      * @param file
      * @return
      */
@@ -72,15 +72,15 @@ public class FileController {
     @SneakyThrows
 
     @PostMapping("uploadBase64")
-    @NotWriteLogAnno(exclude = false,all = true)
-    public R<String> uploadBase64(@RequestBody UploadBase64Dto file){
+    @NotWriteLogAnno(exclude = false, all = true)
+    public R<String> uploadBase64(@RequestBody UploadBase64Dto file) {
 
-        File f=new File(CharSequenceUtil.format("/tmp/{}_{}", IdUtil.fastSimpleUUID(),file.getFileName()));
+        File f = new File(CharSequenceUtil.format("/tmp/{}_{}", IdUtil.fastSimpleUUID(), file.getFileName()));
 
         try {
-            Base64.decodeToFile(file.getBase64(),f);
+            Base64.decodeToFile(file.getBase64(), f);
 
-            return fileService.save(FileUtil.readBytes(f),file.getFileName());
+            return fileService.save(FileUtil.readBytes(f), file.getFileName());
         } finally {
             FileUtil.del(f);
         }
@@ -89,6 +89,7 @@ public class FileController {
 
     /**
      * 显示文件
+     *
      * @param key
      */
 
@@ -96,32 +97,33 @@ public class FileController {
     @Operation(summary = "显示文件", description = "显示文件")
     @SneakyThrows
     @GetMapping("/show/{key}")
-    @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")
-    public void show(@PathVariable("key") String key, HttpServletResponse response){
+    @NotWriteLogAnno(exclude = false, all = false, printResultLog = false, paramsExclude = "response")
+    public void show(@PathVariable("key") String key, HttpServletResponse response) {
         LocalPlusFileStorage fileStorage = fileStorageService.getFileStorage();
         String format = CharSequenceUtil.format("{}{}", fileStorage.getStoragePath(), key);
         boolean exist = FileUtil.exist(format);
-        if(exist){
-            IoUtil.write(response.getOutputStream(),true,FileUtil.readBytes(format));
+        if (exist) {
+            IoUtil.write(response.getOutputStream(), true, FileUtil.readBytes(format));
         }
     }
 
     /**
      * 显示文件
+     *
      * @param key
      */
 
     @Operation(summary = "显示文件", description = "显示文件")
     @SneakyThrows
     @GetMapping("/show/{s}/{key}")
-    @NotWriteLogAnno(exclude = false,all = false,printResultLog = false,paramsExclude = "response")
-    public void show(@PathVariable("key") String key,@PathVariable("s") String s, HttpServletResponse response){
+    @NotWriteLogAnno(exclude = false, all = false, printResultLog = false, paramsExclude = "response")
+    public void show(@PathVariable("key") String key, @PathVariable("s") String s, HttpServletResponse response) {
         LocalPlusFileStorage fileStorage = fileStorageService.getFileStorage();
 
-        String format = CharSequenceUtil.format("{}{}/{}", fileStorage.getStoragePath(),s, key);
-        if(!FileUtil.exist(format)){
+        String format = CharSequenceUtil.format("{}{}/{}", fileStorage.getStoragePath(), s, key);
+        if (!FileUtil.exist(format)) {
             return;
         }
-        IoUtil.write(response.getOutputStream(),true,FileUtil.readBytes(format));
+        IoUtil.write(response.getOutputStream(), true, FileUtil.readBytes(format));
     }
 }

@@ -1,7 +1,7 @@
 package cc.flyflow.core.listeners;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +23,6 @@ public class CrossTenantApprovalCreateListener implements TaskListener {
         TaskService taskService = SpringUtil.getBean(TaskService.class);
 
 
-
         String assignee = delegateTask.getAssignee();
         String name = delegateTask.getName();
         log.info("跨租户审批人创建了 任务{}-执行人:{}", name, assignee);
@@ -35,14 +34,13 @@ public class CrossTenantApprovalCreateListener implements TaskListener {
 
         String processTenantId = taskEntity.getTenantId();
 
-        if(split.size()>1){
+        if (split.size() > 1) {
             //如果跨租户审批人不存在 那会找到主流程的审批人替换 所以就没有跨租户的分隔了
             //处理跨租户的租户id和执行人id
             taskEntity.setTenantId(split.get(0));
             //设置执行人--这样设置 可以将历史人物的审批人改了
-            taskService.setAssignee(taskId,split.get(1));
+            taskService.setAssignee(taskId, split.get(1));
         }
-
 
 
         String nodeId = taskEntity.getTaskDefinitionKey();

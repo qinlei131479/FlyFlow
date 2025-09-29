@@ -1,12 +1,12 @@
 package cc.flyflow.biz.controller;
 
+import cc.flyflow.inner.api.api.biz.BizApi;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.dto.third.UserFieldDto;
 import cc.flyflow.outer.api.dto.third.UserQueryDto;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.api.biz.BizApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +25,7 @@ import java.util.Map;
 @RequestMapping("remote")
 @RequiredArgsConstructor
 public class RemoteController {
-    private  final BizApi bizApi;
-
+    private final BizApi bizApi;
 
 
     /**
@@ -405,7 +404,6 @@ public class RemoteController {
     }
 
 
-
     /**
      * 获取节点数据
      *
@@ -419,7 +417,6 @@ public class RemoteController {
     public R<String> getNodeData(String flowId, String nodeId) {
         return bizApi.getParamValue(flowId, nodeId, TenantUtil.get());
     }
-
 
 
 }

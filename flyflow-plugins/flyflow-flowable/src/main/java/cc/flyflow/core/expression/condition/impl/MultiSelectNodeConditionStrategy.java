@@ -1,12 +1,12 @@
 package cc.flyflow.core.expression.condition.impl;
 
-import cn.hutool.core.util.EscapeUtil;
-import cn.hutool.extra.spring.SpringUtil;
+import cc.flyflow.core.expression.ExpressionHandler;
+import cc.flyflow.core.expression.condition.NodeConditionStrategy;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.flow.Condition;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.core.expression.ExpressionHandler;
-import cc.flyflow.core.expression.condition.NodeConditionStrategy;
+import cn.hutool.core.util.EscapeUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -35,7 +35,7 @@ public class MultiSelectNodeConditionStrategy implements NodeConditionStrategy, 
         Object value = condition.getValue();
 
         ExpressionHandler bean = SpringUtil.getBean(ExpressionHandler.class);
-        return bean.selectHandler( id,paramMap,
+        return bean.selectHandler(id, paramMap,
                 EscapeUtil.escape(JsonUtil.toJSONString(value)), compare);
     }
 

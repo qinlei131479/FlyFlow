@@ -10,6 +10,7 @@ import java.util.Map;
 
 /**
  * 登录策略
+ *
  * @className: LoginStrategy
  * @author: zhj
  * @date: 2025/9/22 14:41
@@ -43,6 +44,7 @@ public interface LoginStrategy {
     default Object getLoginParam(Map<String, Object> paramMap) {
         return new HashMap<>();
     }
+
     /**
      * 根据token获取用户id
      * 处理自动登录接口请求的
@@ -51,10 +53,10 @@ public interface LoginStrategy {
      * @param token
      * @return
      */
-  default   String getUserIdByToken(String token){
-      Object loginIdByToken = StpUtil.getLoginIdByToken(token);
-      return loginIdByToken == null ? null : loginIdByToken.toString();
-  }
+    default String getUserIdByToken(String token) {
+        Object loginIdByToken = StpUtil.getLoginIdByToken(token);
+        return loginIdByToken == null ? null : loginIdByToken.toString();
+    }
 
     /**
      * 策略注册方法

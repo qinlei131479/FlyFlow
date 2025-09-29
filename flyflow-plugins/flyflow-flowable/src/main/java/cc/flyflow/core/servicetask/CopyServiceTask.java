@@ -1,16 +1,16 @@
 package cc.flyflow.core.servicetask;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.constants.MessageTypeEnum;
-import cc.flyflow.outer.api.dto.ProcessInstanceCopyDto;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.flow.node.CopyNode;
-import cc.flyflow.outer.api.dto.third.MessageDto;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.MessageTypeEnum;
+import cc.flyflow.outer.api.dto.ProcessInstanceCopyDto;
+import cc.flyflow.outer.api.dto.flow.node.CopyNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.third.MessageDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -38,7 +38,7 @@ public class CopyServiceTask implements JavaDelegate {
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
 
-        log.info("CopyServiceTask抄送节点执行id：{}",execution.getId());
+        log.info("CopyServiceTask抄送节点执行id：{}", execution.getId());
 
 //发起人
         String rootUserId = FlowableUtils.getStartUserId(execution);
@@ -52,11 +52,10 @@ public class CopyServiceTask implements JavaDelegate {
             Integer assignedType = copyNode.getAssignedType();
 
             List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
-                    variables, tenantId, assignedType,processInstanceId,flowId );
+                    variables, tenantId, assignedType, processInstanceId, flowId);
 
 
-
-            log.info("抄送人数量：{}",userIdList.size());
+            log.info("抄送人数量：{}", userIdList.size());
             if (CollUtil.isNotEmpty(userIdList)) {
 
                 //存储到本地变量

@@ -22,6 +22,7 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.row.Db;
 import com.mybatisflex.core.row.Row;
+import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.metadata.Column;
@@ -32,7 +33,6 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -44,6 +44,117 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
 
     @Resource
     public AnylineService anylineService;
+
+    /**
+     * 构建mybatis-flex的查询条件
+     *
+     * @param param
+     * @param formItemVOList
+     * @return
+     */
+    private static QueryWrapper buildSqlConditionListOfMF(Map param, List<FormItemVO> formItemVOList) {
+
+        QueryWrapper queryWrapper = QueryWrapper.create();
+
+        for (Object key : param.keySet()) {
+            String k = key.toString();
+            if (StrUtil.equalsAny(k, "pageNum", "pageSize")) {
+                continue;
+            }
+            Object o = param.get(k);
+            if (o == null) {
+                continue;
+            }
+            if (StrUtil.equalsAny(k, "user_id")) {
+
+                List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, o);
+
+                if (CollUtil.isNotEmpty(nodeUserList)) {
+                    List<String> collect = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
+                    queryWrapper.in(k, collect);
+
+                }
+
+            } else if (StrUtil.equalsAny(k, "status", "result")) {
+                List<SelectValue> list = JsonUtil.toList(SelectValue.class, o);
+                if (CollUtil.isNotEmpty(list)) {
+                    queryWrapper.in(k, list.stream().map(SelectValue::getKey).collect(Collectors.toSet()));
+                }
+
+            } else if (StrUtil.equalsAny(k, "create_time", "finish_time")) {
+                List<String> list = JsonUtil.toList(String.class, o);
+                if (CollUtil.isNotEmpty(list)) {
+                    queryWrapper.ge(StrUtil.format("{}", k), list.get(0));
+                    queryWrapper.le(StrUtil.format("{}", k), list.get(1));
+                }
+
+            } else {
+                FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), k)).findFirst().orElse(null);
+
+                if (formItemVO == null) {
+                    continue;
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getValue()
+                )) {
+                    //多选
+                    List<SelectValue> list = JsonUtil.toList(SelectValue.class, o);
+
+                    if (CollUtil.isNotEmpty(list)) {
+
+                        queryWrapper.in(StrUtil.format("{}_key", k), list.stream().map(SelectValue::getKey).collect(Collectors.toSet()));
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getValue(),
+                        FormTypeEnum.SELECT_DEPT.getValue()
+                )) {
+
+                    List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, o);
+
+                    if (CollUtil.isNotEmpty(nodeUserList)) {
+                        List<String> collect = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
+
+                        queryWrapper.in(StrUtil.format("{}_id", k), collect);
+
+
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getValue())) {
+                    List<String> list = JsonUtil.toList(String.class, o);
+
+
+                    if (CollUtil.isNotEmpty(list)) {
+                        queryWrapper.ge(k, DateUtil.parseDate(list.get(0)));
+                        queryWrapper.le(k, DateUtil.endOfDay(DateUtil.parseDate(list.get(1))));
+
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE_TIME.getValue()
+                )) {
+                    List<String> list = JsonUtil.toList(String.class, o);
+
+
+                    if (CollUtil.isNotEmpty(list)) {
+                        queryWrapper.ge(k, DateUtil.parseDateTime(list.get(0)));
+                        queryWrapper.le(k, DateUtil.parseDateTime(list.get(1)));
+
+                    }
+                }
+                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getValue()
+                )) {
+                    List<String> list = JsonUtil.toList(String.class, o);
+                    if (CollUtil.isNotEmpty(list)) {
+                        queryWrapper.ge(StrUtil.format("{}_db", k),
+                                DateUtil.parseDateTime(StrUtil.format("2000-01-01 {}", list.get(0))));
+                        queryWrapper.le(StrUtil.format("{}_db", k),
+                                DateUtil.parseDateTime(StrUtil.format("2000-01-01 {}", list.get(1))));
+
+                    }
+                }
+
+            }
+        }
+        return queryWrapper;
+    }
 
     @Override
     public void afterPropertiesSet() throws Exception {
@@ -75,7 +186,6 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
         }
     }
 
-
     /**
      * 修改表结构
      *
@@ -92,7 +202,7 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
         Table table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId));
         if (table == null) {
             //表不存在
-            createDbTable(formItemVOList,  processName,uniqueId);
+            createDbTable(formItemVOList, processName, uniqueId);
             table = anylineService.metadata().table(StrUtil.format("tb_{}", uniqueId));
         }
         for (FormItemVO formItemVO : formItemVOList) {
@@ -219,7 +329,7 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
 
                 //默认去小写 mysql8返回了大写
                 Object value = entry.getValue();
-                log.debug("报表数据类型：{}",value==null?null:value.getClass().getCanonicalName());
+                log.debug("报表数据类型：{}", value == null ? null : value.getClass().getCanonicalName());
                 map.put(entry.getKey().toLowerCase(), value);
             }
             records.add(map);
@@ -228,117 +338,6 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
 
         PageResultDto pageResultDto = new PageResultDto<>(paginated.getTotalRow(), records);
         return R.success(pageResultDto);
-    }
-
-    /**
-     * 构建mybatis-flex的查询条件
-     *
-     * @param param
-     * @param formItemVOList
-     * @return
-     */
-    private static QueryWrapper buildSqlConditionListOfMF(Map param, List<FormItemVO> formItemVOList) {
-
-        QueryWrapper queryWrapper = QueryWrapper.create();
-
-        for (Object key : param.keySet()) {
-            String k = key.toString();
-            if (StrUtil.equalsAny(k, "pageNum", "pageSize")) {
-                continue;
-            }
-            Object o = param.get(k);
-            if (o == null) {
-                continue;
-            }
-            if (StrUtil.equalsAny(k, "user_id")) {
-
-                List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, o);
-
-                if (CollUtil.isNotEmpty(nodeUserList)) {
-                    List<String> collect = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
-                    queryWrapper.in(k, collect);
-
-                }
-
-            } else if (StrUtil.equalsAny(k, "status", "result")) {
-                List<SelectValue> list = JsonUtil.toList(SelectValue.class, o);
-                if (CollUtil.isNotEmpty(list)) {
-                    queryWrapper.in(k, list.stream().map(SelectValue::getKey).collect(Collectors.toSet()));
-                }
-
-            }  else if (StrUtil.equalsAny(k, "create_time", "finish_time")) {
-                List<String> list = JsonUtil.toList(String.class, o);
-                if (CollUtil.isNotEmpty(list)) {
-                    queryWrapper.ge(StrUtil.format("{}", k), list.get(0));
-                    queryWrapper.le(StrUtil.format("{}", k), list.get(1));
-                }
-
-            } else {
-                FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), k)).findFirst().orElse(null);
-
-                if (formItemVO == null) {
-                    continue;
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getValue()
-                )) {
-                    //多选
-                    List<SelectValue> list = JsonUtil.toList(SelectValue.class, o);
-
-                    if (CollUtil.isNotEmpty(list)) {
-
-                        queryWrapper.in(StrUtil.format("{}_key", k), list.stream().map(SelectValue::getKey).collect(Collectors.toSet()));
-                    }
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getValue(),
-                        FormTypeEnum.SELECT_DEPT.getValue()
-                )) {
-
-                    List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, o);
-
-                    if (CollUtil.isNotEmpty(nodeUserList)) {
-                        List<String> collect = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
-
-                        queryWrapper.in(StrUtil.format("{}_id", k), collect);
-
-
-                    }
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getValue())) {
-                    List<String> list = JsonUtil.toList(String.class, o);
-
-
-                    if (CollUtil.isNotEmpty(list)) {
-                        queryWrapper.ge(k, DateUtil.parseDate(list.get(0)));
-                        queryWrapper.le(k, DateUtil.endOfDay(DateUtil.parseDate(list.get(1))));
-
-                    }
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE_TIME.getValue()
-                )) {
-                    List<String> list = JsonUtil.toList(String.class, o);
-
-
-                    if (CollUtil.isNotEmpty(list)) {
-                        queryWrapper.ge(k, DateUtil.parseDateTime(list.get(0)));
-                        queryWrapper.le(k, DateUtil.parseDateTime(list.get(1)));
-
-                    }
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.TIME.getValue()
-                )) {
-                    List<String> list = JsonUtil.toList(String.class, o);
-                    if (CollUtil.isNotEmpty(list)) {
-                        queryWrapper.ge(StrUtil.format("{}_db", k),
-                                DateUtil.parseDateTime(StrUtil.format("2000-01-01 {}", list.get(0))));
-                        queryWrapper.le(StrUtil.format("{}_db", k),
-                                DateUtil.parseDateTime(StrUtil.format("2000-01-01 {}", list.get(1))));
-
-                    }
-                }
-
-            }
-        }
-        return queryWrapper;
     }
 
 }

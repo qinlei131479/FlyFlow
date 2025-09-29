@@ -8,17 +8,15 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ProcessInstanceNodeRecordStatusEnum implements IBaseEnum<Integer> {
 
-    WKS(0,"未开始"),
-    JXZ(1,"进行中"),
-    YJS(2,"已结束"),
-    YCX(3,"已撤销"),
+    WKS(0, "未开始"),
+    JXZ(1, "进行中"),
+    YJS(2, "已结束"),
+    YCX(3, "已撤销"),
     ;
 
     private Integer value;
 
     private String label;
-
-
 
 
 }

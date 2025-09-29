@@ -1,8 +1,8 @@
 package cc.flyflow.inner.api.api.core;
 
+import cc.flyflow.inner.api.dto.request.process.CreateFlowDto;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
-import cc.flyflow.inner.api.dto.request.process.CreateFlowDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 
 /**
@@ -66,5 +66,5 @@ public interface FlowApi {
      * @param processQueryParamDto
      * @return
      */
-     R<PageResultDto<String>> queryCompletedProcessInstance(ProcessQueryParamDto processQueryParamDto);
+    R<PageResultDto<String>> queryCompletedProcessInstance(ProcessQueryParamDto processQueryParamDto);
 }

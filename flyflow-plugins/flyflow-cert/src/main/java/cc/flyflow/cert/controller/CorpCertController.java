@@ -26,13 +26,15 @@ public class CorpCertController {
 
     /**
      * 新增签章
+     *
      * @param createCorpCertParamVo
      * @return
      */
     @PostMapping("create")
-    public R<Object> create(@RequestBody CreateCorpCertParamVo createCorpCertParamVo){
+    public R<Object> create(@RequestBody CreateCorpCertParamVo createCorpCertParamVo) {
         return corpCertService.create(createCorpCertParamVo);
     }
+
     /**
      * 生成印章图片url
      *
@@ -47,10 +49,11 @@ public class CorpCertController {
 
     /**
      * 获取所有的印章
+     *
      * @return
      */
     @GetMapping("queryAllCorpCert")
-    public R<List<QueryAllCorpCertVo>> queryAllCorpCert(){
+    public R<List<QueryAllCorpCertVo>> queryAllCorpCert() {
         return corpCertService.queryAllCorpCert();
     }
 }

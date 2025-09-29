@@ -42,7 +42,7 @@ public class ProcessInstanceParamDto {
      */
 
     @Schema(description = "参数集合")
-    private Map<String,Object> paramMap=new HashMap<>();
+    private Map<String, Object> paramMap = new HashMap<>();
     /**
      * 发起人
      */

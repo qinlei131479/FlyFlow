@@ -1,8 +1,8 @@
 package cc.flyflow.inner.api.api.contract;
 
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
 import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
+import cc.flyflow.outer.api.dto.R;
 
 import java.util.List;
 
@@ -17,15 +17,16 @@ public interface ContractNodeUserApi {
 
     /**
      * 记录签署合同任务数据 并返回签署类型
+     *
      * @param signContractTaskParam
      * @return
      */
     R<String> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam);
 
 
-
     /**
      * 保存用户签署记录
+     *
      * @param processInstanceSignContractUserRecordDtoList
      * @return
      */

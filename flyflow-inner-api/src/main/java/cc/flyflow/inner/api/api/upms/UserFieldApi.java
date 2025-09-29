@@ -20,6 +20,7 @@ public interface UserFieldApi {
      * @return
      */
     List<UserFieldDto> queryUserFieldList();
+
     /**
      * 查询用户属性值
      *

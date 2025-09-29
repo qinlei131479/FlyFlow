@@ -37,10 +37,11 @@ import java.util.List;
 
 public class AssinaturaPDF extends SignatureBase {
 
-//    Logger log = LoggerFactory.getLogger(getClass());
+    //    Logger log = LoggerFactory.getLogger(getClass());
     private SignatureOptions signatureOptions;
 
     private AssinaturaModel assinatura;
+
     public AssinaturaPDF(AssinaturaModel assinaturaModel) throws KeyStoreException, UnrecoverableKeyException, NoSuchAlgorithmException, IOException, CertificateException {
         super(assinaturaModel.getCertInfo());
         this.assinatura = assinaturaModel;
@@ -49,7 +50,7 @@ public class AssinaturaPDF extends SignatureBase {
         }
     }
 
-    public byte [] assina() throws Exception {
+    public byte[] assina() throws Exception {
 
         if (assinatura.getPdf() == null || assinatura.getPdf().length == 0) {
             throw new Exception("pdf file null");
@@ -66,8 +67,7 @@ public class AssinaturaPDF extends SignatureBase {
             }
 
             int accessPermissions = SigUtils.getMDPPermission(doc);
-            if (accessPermissions == 1)
-            {
+            if (accessPermissions == 1) {
                 throw new IllegalStateException("No changes to the document are permitted due to DocMDP transform parameters dictionary");
             }
 
@@ -78,10 +78,10 @@ public class AssinaturaPDF extends SignatureBase {
             // TODO  签名域的位置  可能需要再计算
             PDPage page = doc.getPage(assinatura.getPosition().getPage());
             Rectangle2D humanRect = null;
-            if (page.getRotation() == 90 || page.getRotation() == 270){
+            if (page.getRotation() == 90 || page.getRotation() == 270) {
                 humanRect = new Rectangle2D.Float(assinatura.getPosition().getParseX(), assinatura.getPosition().getParseY(),
                         assinatura.getPosition().getSignHeightFloat(), assinatura.getPosition().getSignWidthFloat());
-            }else{
+            } else {
                 humanRect = new Rectangle2D.Float(assinatura.getPosition().getParseX(), assinatura.getPosition().getParseY(),
                         assinatura.getPosition().getSignWidthFloat(), assinatura.getPosition().getSignHeightFloat());
             }
@@ -89,26 +89,21 @@ public class AssinaturaPDF extends SignatureBase {
 //            log.info("page={},x={},y={}",assinatura.getPosition().getPage(),assinatura.getPosition().getParseX(), assinatura.getPosition().getParseY());
 
 
-
             // sign a PDF with an existing empty signature, as created by the CreateEmptySignatureForm example.
-            if (acroForm != null)
-            {
+            if (acroForm != null) {
                 signature = findExistingSignature(acroForm, assinatura.getSignatureKey());
-                if (signature != null)
-                {
+                if (signature != null) {
                     rect = acroForm.getField(assinatura.getSignatureKey()).getWidgets().get(0).getRectangle();
                 }
             }
 
 
-            if (signature == null)
-            {
+            if (signature == null) {
                 // create signature dictionary
                 signature = new PDSignature();
             }
 
-            if (rect == null)
-            {
+            if (rect == null) {
                 rect = createSignatureRectangle(page, humanRect);
             }
 
@@ -118,21 +113,17 @@ public class AssinaturaPDF extends SignatureBase {
 //                SigUtils.setMDPPermission(doc, signature, 2);
 //            }
 
-            if (acroForm != null && acroForm.getNeedAppearances())
-            {
+            if (acroForm != null && acroForm.getNeedAppearances()) {
                 // PDFBOX-3738 NeedAppearances true results in visible signature becoming invisible
                 // with Adobe Reader
-                if (acroForm.getFields().isEmpty())
-                {
+                if (acroForm.getFields().isEmpty()) {
                     // we can safely delete it if there are no fields
                     acroForm.getCOSObject().removeItem(COSName.NEED_APPEARANCES);
                     // note that if you've set MDP permissions, the removal of this item
                     // may result in Adobe Reader claiming that the document has been changed.
                     // and/or that field content won't be displayed properly.
                     // ==> decide what you prefer and adjust your code accordingly.
-                }
-                else
-                {
+                } else {
                     System.out.println("/NeedAppearances is set, signature may be ignored by Adobe Reader");
                 }
             }
@@ -165,11 +156,10 @@ public class AssinaturaPDF extends SignatureBase {
 //            return null;
         }
     }
+
     private InputStream createVisualSignatureTemplate(PDPage srcPage,
-                                                      PDRectangle rect, PDSignature signature) throws IOException
-    {
-        try (PDDocument doc = new PDDocument())
-        {
+                                                      PDRectangle rect, PDSignature signature) throws IOException {
+        try (PDDocument doc = new PDDocument()) {
             PDPage page = new PDPage(srcPage.getMediaBox());
             doc.addPage(page);
             PDAcroForm acroForm = new PDAcroForm(doc);
@@ -193,8 +183,7 @@ public class AssinaturaPDF extends SignatureBase {
             PDRectangle bbox = new PDRectangle(rect.getWidth(), rect.getHeight());
             float height = bbox.getHeight();
             Matrix initialScale = null;
-            switch (srcPage.getRotation())
-            {
+            switch (srcPage.getRotation()) {
                 case 90:
                     form.setMatrix(AffineTransform.getQuadrantRotateInstance(1));
                     initialScale = Matrix.getScaleInstance(bbox.getWidth() / bbox.getHeight(), bbox.getHeight() / bbox.getWidth());
@@ -222,13 +211,11 @@ public class AssinaturaPDF extends SignatureBase {
             appearance.setNormalAppearance(appearanceStream);
             widget.setAppearance(appearance);
 
-            try (PDPageContentStream cs = new PDPageContentStream(doc, appearanceStream))
-            {
+            try (PDPageContentStream cs = new PDPageContentStream(doc, appearanceStream)) {
                 // for 90° and 270° scale ratio of width / height
                 // not really sure about this
                 // why does scale have no effect when done in the form matrix???
-                if (initialScale != null)
-                {
+                if (initialScale != null) {
                     cs.transform(initialScale);
                 }
 
@@ -237,21 +224,20 @@ public class AssinaturaPDF extends SignatureBase {
 //                cs.addRect(-5000, -5000, 10000, 10000);
                 cs.fill();
 
-                if (assinatura.getSignatureImage() != null)
-                {
+                if (assinatura.getSignatureImage() != null) {
 
-                    PDImageXObject img =  PDImageXObject.createFromByteArray(doc,assinatura.getSignatureImage(),"test");
+                    PDImageXObject img = PDImageXObject.createFromByteArray(doc, assinatura.getSignatureImage(), "test");
                     int imgHeight = img.getHeight();
                     int imgWidth = img.getWidth();
                     cs.saveGraphicsState();
-                    if(srcPage.getRotation() == 90 || srcPage.getRotation()== 270){
-                        cs.transform(Matrix.getScaleInstance(rect.getHeight()/imgWidth*1.0f,rect.getWidth()/imgHeight*1.0f));
-                    }else{
-                        cs.transform(Matrix.getScaleInstance(rect.getWidth()/imgWidth*1.0f,rect.getHeight()/imgHeight*1.0f));
+                    if (srcPage.getRotation() == 90 || srcPage.getRotation() == 270) {
+                        cs.transform(Matrix.getScaleInstance(rect.getHeight() / imgWidth * 1.0f, rect.getWidth() / imgHeight * 1.0f));
+                    } else {
+                        cs.transform(Matrix.getScaleInstance(rect.getWidth() / imgWidth * 1.0f, rect.getHeight() / imgHeight * 1.0f));
                     }
 
 
-                    cs.drawImage(img, 0,0);
+                    cs.drawImage(img, 0, 0);
                     cs.restoreGraphicsState();
 
 
@@ -275,8 +261,7 @@ public class AssinaturaPDF extends SignatureBase {
         }
     }
 
-    private PDRectangle createSignatureRectangle(PDPage page, Rectangle2D humanRect)
-    {
+    private PDRectangle createSignatureRectangle(PDPage page, Rectangle2D humanRect) {
         float x = (float) humanRect.getX();
         float y = (float) humanRect.getY();
         float width = (float) humanRect.getWidth();
@@ -285,8 +270,7 @@ public class AssinaturaPDF extends SignatureBase {
         PDRectangle pageRect = page.getCropBox();
         PDRectangle rect = new PDRectangle();
         // signing should be at the same position regardless of page rotation.
-        switch (page.getRotation())
-        {
+        switch (page.getRotation()) {
             case 90:
                 rect.setLowerLeftY(x);
                 rect.setUpperRightY(x + width);
@@ -316,27 +300,21 @@ public class AssinaturaPDF extends SignatureBase {
         return rect;
     }
 
-    private PDSignature findExistingSignature(PDAcroForm acroForm, String sigFieldName)
-    {
+    private PDSignature findExistingSignature(PDAcroForm acroForm, String sigFieldName) {
         PDSignature signature = null;
         PDSignatureField signatureField;
-        if (acroForm != null)
-        {
+        if (acroForm != null) {
             signatureField = (PDSignatureField) acroForm.getField(sigFieldName);
-            if (signatureField != null)
-            {
+            if (signatureField != null) {
                 // retrieve signature dictionary
                 signature = signatureField.getSignature();
-                if (signature == null)
-                {
+                if (signature == null) {
                     signature = new PDSignature();
                     // after solving PDFBOX-3524
                     // signatureField.setValue(signature)
                     // until then:
                     signatureField.getCOSObject().setItem(COSName.V, signature);
-                }
-                else
-                {
+                } else {
                     throw new IllegalStateException("The signature field " + sigFieldName + " is already signed.");
                 }
             }

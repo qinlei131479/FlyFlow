@@ -11,6 +11,7 @@ import java.io.Serializable;
 
 /**
  * 节点用户对象
+ *
  * @author zhj
  */
 @Schema(description = "节点用户对象")

@@ -21,7 +21,7 @@ public class IOUtils {
             byte[] buffer = new byte[1024];
 
             int len;
-            while((len = is.read(buffer)) > 0) {
+            while ((len = is.read(buffer)) > 0) {
                 fos.write(buffer, 0, len);
             }
         } catch (Exception var13) {
@@ -44,7 +44,7 @@ public class IOUtils {
         byte[] b = new byte[4096];
 
         int n;
-        while((n = in.read(b)) != -1) {
+        while ((n = in.read(b)) != -1) {
             out.append(new String(b, 0, n));
         }
 
@@ -74,7 +74,7 @@ public class IOUtils {
         int temp = number;
         byte[] b = new byte[2];
 
-        for(int i = 0; i < b.length; ++i) {
+        for (int i = 0; i < b.length; ++i) {
             b[i] = (new Integer(temp & 255)).byteValue();
             temp >>= 8;
         }
@@ -92,7 +92,7 @@ public class IOUtils {
 //    }
 
     public static byte[] intToByte(int i) {
-        byte[] bt = new byte[]{(byte)(255 & i), (byte)(('\uff00' & i) >> 8), (byte)((16711680 & i) >> 16), (byte)((-16777216 & i) >> 24)};
+        byte[] bt = new byte[]{(byte) (255 & i), (byte) (('\uff00' & i) >> 8), (byte) ((16711680 & i) >> 16), (byte) ((-16777216 & i) >> 24)};
         return bt;
     }
 
@@ -108,7 +108,7 @@ public class IOUtils {
         long temp = number;
         byte[] b = new byte[8];
 
-        for(int i = 0; i < b.length; ++i) {
+        for (int i = 0; i < b.length; ++i) {
             b[i] = (new Long(temp & 255L)).byteValue();
             temp >>= 8;
         }
@@ -118,14 +118,14 @@ public class IOUtils {
 
     public static long byteToLong(byte[] b) {
         long s = 0L;
-        long s0 = (long)(b[0] & 255);
-        long s1 = (long)(b[1] & 255);
-        long s2 = (long)(b[2] & 255);
-        long s3 = (long)(b[3] & 255);
-        long s4 = (long)(b[4] & 255);
-        long s5 = (long)(b[5] & 255);
-        long s6 = (long)(b[6] & 255);
-        long s7 = (long)(b[7] & 255);
+        long s0 = (long) (b[0] & 255);
+        long s1 = (long) (b[1] & 255);
+        long s2 = (long) (b[2] & 255);
+        long s3 = (long) (b[3] & 255);
+        long s4 = (long) (b[4] & 255);
+        long s5 = (long) (b[5] & 255);
+        long s6 = (long) (b[6] & 255);
+        long s7 = (long) (b[7] & 255);
         s1 <<= 8;
         s2 <<= 16;
         s3 <<= 24;
@@ -138,7 +138,7 @@ public class IOUtils {
     }
 
     public static byte[] toByteArray(File file) throws IOException {
-        ByteArrayOutputStream bos = new ByteArrayOutputStream((int)file.length());
+        ByteArrayOutputStream bos = new ByteArrayOutputStream((int) file.length());
         BufferedInputStream in = null;
 
         try {
@@ -148,7 +148,7 @@ public class IOUtils {
             boolean var5 = false;
 
             int len;
-            while(-1 != (len = in.read(buffer, 0, buf_size))) {
+            while (-1 != (len = in.read(buffer, 0, buf_size))) {
                 bos.write(buffer, 0, len);
             }
 

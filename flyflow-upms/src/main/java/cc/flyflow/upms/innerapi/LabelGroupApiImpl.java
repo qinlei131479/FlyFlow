@@ -1,8 +1,8 @@
 package cc.flyflow.upms.innerapi;
 
+import cc.flyflow.inner.api.api.upms.LabelGroupApi;
 import cc.flyflow.outer.api.dto.third.LabelDto;
 import cc.flyflow.outer.api.dto.third.LabelGroupDto;
-import cc.flyflow.inner.api.api.upms.LabelGroupApi;
 import cc.flyflow.upms.entity.Label;
 import cc.flyflow.upms.entity.LabelGroup;
 import cc.flyflow.upms.service.ILocalLabelGroupService;

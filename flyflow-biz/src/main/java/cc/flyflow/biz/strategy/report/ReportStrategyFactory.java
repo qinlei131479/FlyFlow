@@ -1,8 +1,8 @@
 package cc.flyflow.biz.strategy.report;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
@@ -59,7 +59,7 @@ public class ReportStrategyFactory {
     public static void createDbTable(List<FormItemVO> formItemVOList, String processName, String uniqueId) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if(!bool){
+        if (!bool) {
             return;
         }
 
@@ -77,7 +77,7 @@ public class ReportStrategyFactory {
     public static void updateDbTable(List<FormItemVO> formItemVOList, String processName, String uniqueId) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if(!bool){
+        if (!bool) {
             return;
         }
         getStrategy().updateDbTable(formItemVOList, processName, uniqueId);
@@ -98,7 +98,7 @@ public class ReportStrategyFactory {
                                     Map<String, Object> paramMap) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if(!bool){
+        if (!bool) {
             return;
         }
         getStrategy().saveDataToDb(formItemVOList, processInstanceRecord, uniqueId, paramMap);
@@ -124,7 +124,7 @@ public class ReportStrategyFactory {
                                       String userId) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if(!bool){
+        if (!bool) {
             return;
         }
         getStrategy().updateDataToDb(formItemVOList, flowId, processInstanceId, uniqueId, paramMap, status, result,
@@ -149,13 +149,13 @@ public class ReportStrategyFactory {
 
         String enable = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(enable, true);
-        if(!bool){
-            return R.success(new PageResultDto<>(0L,new ArrayList<>()));
+        if (!bool) {
+            return R.success(new PageResultDto<>(0L, new ArrayList<>()));
         }
         R<PageResultDto<Map>> pageResultDtoR = getStrategy().queryDataList(param, process, pageNum, pageSize);
 
 
-        List<Map<String,Object>> records = new ArrayList();
+        List<Map<String, Object>> records = new ArrayList();
 
         PageResultDto<Map> pageResultDtoRData = pageResultDtoR.getData();
         List<Map> rows = pageResultDtoRData.getRecords();
@@ -215,14 +215,15 @@ public class ReportStrategyFactory {
                 if (formItemVO.getType().equals(FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
                     //明细
                     Object oriForm = formItemVO.getProps().getOriForm();
-                   List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>(){});
+                    List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                    });
 
-                    List<FormItemVO> subFormItemVoList=new ArrayList<>();
+                    List<FormItemVO> subFormItemVoList = new ArrayList<>();
 
                     for (List<List<FormItemVO>> lists : formList) {
                         for (List<FormItemVO> list : lists) {
                             for (FormItemVO itemVO : list) {
-                                if(!itemVO.getType().equals(FormTypeEnum.EMPTY.getValue())){
+                                if (!itemVO.getType().equals(FormTypeEnum.EMPTY.getValue())) {
                                     subFormItemVoList.add(itemVO);
                                 }
                             }
@@ -268,12 +269,12 @@ public class ReportStrategyFactory {
 
                 }
             }
-            Date createTime = MapUtil.getDate(row,"create_time");
-            Date finishTime = MapUtil.getDate(row,"finish_time");
-            String userId = MapUtil.getStr(row,"user_id");
-            String processInstanceId = MapUtil.getStr(row,"process_instance_id");
-            dict.set("userId",userId);
-            dict.set("processInstanceId",processInstanceId);
+            Date createTime = MapUtil.getDate(row, "create_time");
+            Date finishTime = MapUtil.getDate(row, "finish_time");
+            String userId = MapUtil.getStr(row, "user_id");
+            String processInstanceId = MapUtil.getStr(row, "process_instance_id");
+            dict.set("userId", userId);
+            dict.set("processInstanceId", processInstanceId);
             dict.set("createTime", DateUtil.formatDateTime(createTime));
             dict.set("finishTime", DateUtil.formatDateTime(finishTime));
             UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
@@ -281,7 +282,7 @@ public class ReportStrategyFactory {
             records.add(dict);
             index++;
         }
-        PageResultDto<Map<String, Object>> pageResultDto=new PageResultDto<>(pageResultDtoRData.getTotal(),records);
+        PageResultDto<Map<String, Object>> pageResultDto = new PageResultDto<>(pageResultDtoRData.getTotal(), records);
         return R.success(pageResultDto);
     }
 

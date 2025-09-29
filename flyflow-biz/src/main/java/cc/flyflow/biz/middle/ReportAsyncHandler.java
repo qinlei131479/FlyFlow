@@ -3,11 +3,11 @@ package cc.flyflow.biz.middle;
 import cc.flyflow.biz.middle.dto.ReportMqDto;
 import cc.flyflow.biz.strategy.report.ReportStrategyFactory;
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -22,13 +22,10 @@ import java.util.concurrent.LinkedBlockingQueue;
 public class ReportAsyncHandler {
 
 
-
-    @Resource
-    private Executor flyflowThreadPoolConfig;
-
     //TODO 发送mq队列  排队  为了第三方接口有qps 建议对接第三方接口时使用mq限流
     private static final LinkedBlockingQueue<ReportMqDto> QUEUE = new LinkedBlockingQueue<>();
-
+    @Resource
+    private Executor flyflowThreadPoolConfig;
 
     @PostConstruct
     public void init() {

@@ -46,7 +46,7 @@ public class EmptyNode extends Node {
     /**
      * 检查类型  false表示页面静态检查  true表示远程检查
      */
-    private Boolean checkFrom=false;
+    private Boolean checkFrom = false;
     /**
      * 远程配置
      */
@@ -62,7 +62,6 @@ public class EmptyNode extends Node {
 
     @Schema(description = "条件列表")
     private List<GroupCondition> conditionList;
-
 
 
 }

@@ -1,18 +1,18 @@
 package cc.flyflow.core.utils;
 
 
+import cc.flyflow.core.param.ParamDataStoreFactory;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.TaskTypeEnum;
 import cc.flyflow.outer.api.dto.ParamDataDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskDto;
-import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.inner.api.utils.NodeUtil;
-import cc.flyflow.core.param.ParamDataStoreFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
@@ -36,7 +36,10 @@ import org.flowable.engine.repository.ProcessDefinitionQuery;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.flowable.variable.api.history.HistoricVariableInstanceQuery;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID;
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.STARTER_USER;
@@ -346,16 +349,6 @@ public class FlowableUtils {
         return flowUniqueId;
     }
 
-    @AllArgsConstructor
-    @Data
-    private static class SortFlowUniqueId {
-        private String nodeId;
-
-        private String flowUniqueId;
-
-        private Double score;
-    }
-
     public static List<String> handleNobodyAssign(Nobody nobody, String flowId,
                                                   String tenantId) {
 
@@ -388,5 +381,15 @@ public class FlowableUtils {
 
 
         return new ArrayList<>();
+    }
+
+    @AllArgsConstructor
+    @Data
+    private static class SortFlowUniqueId {
+        private String nodeId;
+
+        private String flowUniqueId;
+
+        private Double score;
     }
 }

@@ -18,9 +18,10 @@ public interface ThirdMessageStrategy {
 
     /**
      * 发送消息
+     *
      * @param messageDto
      */
-    void  sendMessage(MessageDto messageDto);
+    void sendMessage(MessageDto messageDto);
 
 
 }

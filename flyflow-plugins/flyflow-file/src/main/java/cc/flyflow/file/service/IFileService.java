@@ -17,5 +17,4 @@ public interface IFileService {
     R<String> save(byte[] data, String fileName);
 
 
-
 }

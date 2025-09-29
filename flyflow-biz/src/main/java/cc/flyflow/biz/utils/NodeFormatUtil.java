@@ -35,12 +35,14 @@ import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_
 
 /**
  * 节点格式化显示工具
+ *
  * @author zhj
  */
 @Slf4j
 public class NodeFormatUtil {
     /**
      * 标记是否是当前分支
+     *
      * @param nodeShowVoList
      * @param branchNumAtSameLevel
      * @param tenantId
@@ -135,11 +137,11 @@ public class NodeFormatUtil {
             List<NodeShowVo> branch = nodeShowVo.getBranch();
             List<NodeShowVo> children = nodeShowVo.getChildren();
             if (CollUtil.isNotEmpty(branch)) {
-               //是分支
+                //是分支
                 markIsCurrentBranch(branch, branch.size(), tenantId, true, null, flowId, paramMap, true);
 
             }
-            if(CollUtil.isNotEmpty(children)){
+            if (CollUtil.isNotEmpty(children)) {
                 markIsCurrentBranch(children, null, tenantId, false, null, flowId, paramMap, false);
 
             }
@@ -289,7 +291,7 @@ public class NodeFormatUtil {
         if (strategy != null) {
 
 
-            TenantUtil.setAndReverse(processTenantId,()->{
+            TenantUtil.setAndReverse(processTenantId, () -> {
 
                 //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
                 strategy.handleNodeShow(paramMap, node.getId(), nodeFormatUserVoList, processInstanceId,

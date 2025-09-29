@@ -44,15 +44,17 @@ public class AssinaturaPosition {
     public String getOffsetX() {
         return offsetX;
     }
-    public Float getParseX() {
-        return Float.parseFloat(offsetX);
-    }
-    public Float getParseY() {
-        return Float.parseFloat(offsetY);
-    }
 
     public void setOffsetX(String offsetX) {
         this.offsetX = offsetX;
+    }
+
+    public Float getParseX() {
+        return Float.parseFloat(offsetX);
+    }
+
+    public Float getParseY() {
+        return Float.parseFloat(offsetY);
     }
 
     public String getOffsetY() {
@@ -90,14 +92,16 @@ public class AssinaturaPosition {
     public String getSignHeight() {
         return signHeight;
     }
-    public Float getSignHeightFloat() {
-        return Float.parseFloat(signHeight);
-    }
-    public Float getSignWidthFloat() {
-        return Float.parseFloat(signWidth);
-    }
 
     public void setSignHeight(String signHeight) {
         this.signHeight = signHeight;
+    }
+
+    public Float getSignHeightFloat() {
+        return Float.parseFloat(signHeight);
+    }
+
+    public Float getSignWidthFloat() {
+        return Float.parseFloat(signWidth);
     }
 }

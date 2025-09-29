@@ -55,7 +55,7 @@ public class NodeJacksonTypeIdResolver implements TypeIdResolver {
         Class<?> clazz = getSubType(type);
         if (clazz == null) {
 
-             throw new IllegalStateException("cannot find class '" + type + "'");
+            throw new IllegalStateException("cannot find class '" + type + "'");
         }
         return databindContext.constructSpecializedType(baseType, clazz);
     }

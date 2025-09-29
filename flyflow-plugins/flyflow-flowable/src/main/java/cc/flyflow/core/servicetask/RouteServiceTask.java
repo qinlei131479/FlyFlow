@@ -45,7 +45,7 @@ public class RouteServiceTask implements JavaDelegate {
         String tenantId = entity.getTenantId();
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
-        RouteNode rn= (RouteNode) node;
+        RouteNode rn = (RouteNode) node;
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
@@ -56,9 +56,9 @@ public class RouteServiceTask implements JavaDelegate {
 
             boolean match = NodeExpressionResultStrategyFactory.handle(routeNode, execution.getVariables(),
                     tenantId);
-            if(match){
+            if (match) {
 
-              //  RouteNode r= (RouteNode) routeNode;
+                //  RouteNode r= (RouteNode) routeNode;
 
                 //判断发起人
                 String targetKey = routeNode.getNodeId();
@@ -69,7 +69,7 @@ public class RouteServiceTask implements JavaDelegate {
                 }
 
                 runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
-               // runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
+                // runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
 
 
                 //跳转
@@ -80,8 +80,6 @@ public class RouteServiceTask implements JavaDelegate {
                 break;
             }
         }
-
-
 
 
     }

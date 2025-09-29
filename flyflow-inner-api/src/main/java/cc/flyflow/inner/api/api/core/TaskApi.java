@@ -26,6 +26,7 @@ public interface TaskApi {
 
     /**
      * 办理任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -33,6 +34,7 @@ public interface TaskApi {
 
     /**
      * 投票任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -40,6 +42,7 @@ public interface TaskApi {
 
     /**
      * 发起投票任务--弃权
+     *
      * @param taskParamDto
      * @return
      */
@@ -47,6 +50,7 @@ public interface TaskApi {
 
     /**
      * 完成抢单任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -54,6 +58,7 @@ public interface TaskApi {
 
     /**
      * 抢单
+     *
      * @param taskParamDto
      * @return
      */
@@ -61,6 +66,7 @@ public interface TaskApi {
 
     /**
      * 退单
+     *
      * @param taskParamDto
      * @return
      */
@@ -68,6 +74,7 @@ public interface TaskApi {
 
     /**
      * 完成任务签署合同
+     *
      * @param taskParamDto
      * @return
      */
@@ -75,6 +82,7 @@ public interface TaskApi {
 
     /**
      * 查询签署合同的url
+     *
      * @param taskIdList
      * @return
      */
@@ -138,6 +146,7 @@ public interface TaskApi {
 
     /**
      * 当前节点撤回
+     *
      * @param taskParamDto 撤回参数对象
      * @return
      */
@@ -155,10 +164,12 @@ public interface TaskApi {
 
     /**
      * 根据执行id查询所有的任务id
+     *
      * @param executionId
      * @return
      */
     R<List<String>> queryTaskIdListByExecutionId(String executionId);
+
     /**
      * 查询任务评论
      *
@@ -178,11 +189,11 @@ public interface TaskApi {
 
     /**
      * 查询投票节点投票结果
+     *
      * @param voteResultParamDto
      * @return
      */
-    R<PageResultDto<Map<String,Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto);
-
+    R<PageResultDto<Map<String, Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto);
 
 
     /**
@@ -196,6 +207,7 @@ public interface TaskApi {
 
     /**
      * 管理员设置执行人--转交
+     *
      * @param adminHandOverDto
      * @return
      */
@@ -203,6 +215,7 @@ public interface TaskApi {
 
     /**
      * 查询任务的执行人
+     *
      * @param taskParamDto
      * @return
      */

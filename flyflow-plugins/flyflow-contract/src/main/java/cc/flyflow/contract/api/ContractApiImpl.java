@@ -1,6 +1,5 @@
 package cc.flyflow.contract.api;
 
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.contract.convert.ProcessInstanceSignContractNodeFileRecordConvert;
 import cc.flyflow.contract.convert.ProcessInstanceSignContractUserRecordConvert;
 import cc.flyflow.contract.entity.ProcessInstanceSignContractNodeFileRecord;
@@ -15,6 +14,7 @@ import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
 import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
 import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
+import cc.flyflow.outer.api.dto.R;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
@@ -75,9 +75,6 @@ public class ContractApiImpl implements ContractNodeFileApi, ContractNodeUserApi
     public R<String> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam) {
         return processInstanceSignContractUserRecordService.saveSignContractTaskDataAndReturnSealType(signContractTaskParam);
     }
-
-
-
 
 
     /**

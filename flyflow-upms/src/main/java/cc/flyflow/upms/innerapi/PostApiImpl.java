@@ -1,7 +1,7 @@
 package cc.flyflow.upms.innerapi;
 
-import cc.flyflow.outer.api.dto.third.PostDto;
 import cc.flyflow.inner.api.api.upms.PostApi;
+import cc.flyflow.outer.api.dto.third.PostDto;
 import cc.flyflow.upms.entity.Post;
 import cc.flyflow.upms.service.ILocalPostService;
 import cn.hutool.extra.spring.SpringUtil;

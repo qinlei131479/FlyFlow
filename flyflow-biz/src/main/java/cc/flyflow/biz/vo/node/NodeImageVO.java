@@ -17,7 +17,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class NodeImageVO   {
+public class NodeImageVO {
 
     private List<Node> nodes;
     private List<Edge> edges;
@@ -30,12 +30,12 @@ public class NodeImageVO   {
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
-    public static class Node{
+    public static class Node {
         private Integer x;
         private Integer y;
 
-        private Integer width=100;
-        private Integer height=50;
+        private Integer width = 100;
+        private Integer height = 50;
 
         private String id;
 
@@ -58,17 +58,18 @@ public class NodeImageVO   {
         private double x4;
         private double y4;
     }
+
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
-    public static class Edge{
+    public static class Edge {
 
 
         private String sourceNodeId;
         private String targetNodeId;
 
-        private String type="polyline";
+        private String type = "polyline";
 
         private String text;
 
@@ -77,7 +78,7 @@ public class NodeImageVO   {
     }
 
     @Data
-    public static class EdgePoint{
+    public static class EdgePoint {
         private Integer x;
         private Integer y;
         private String id;

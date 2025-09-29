@@ -3,8 +3,8 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -14,6 +14,7 @@ import java.util.Map;
 
 /**
  * 指定成员
+ *
  * @author zhj
  */
 @Component
@@ -41,7 +42,7 @@ public class UserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         SuperUserNode superUserNode = (SuperUserNode) node;
 
         List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
-        nodeUserList.forEach(a->a.setTenantId(processTenantId));
+        nodeUserList.forEach(a -> a.setTenantId(processTenantId));
         return nodeUserList;
 
     }

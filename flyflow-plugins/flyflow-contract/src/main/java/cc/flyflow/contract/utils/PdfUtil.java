@@ -37,11 +37,12 @@ public class PdfUtil {
 
     /**
      * 将pdf转png
+     *
      * @param pdfUrl
      * @return
      */
     @SneakyThrows
-    public static List<String> convertToPng(String pdfUrl){
+    public static List<String> convertToPng(String pdfUrl) {
 
         FileApi fileService = SpringUtil.getBean(FileApi.class);
 
@@ -49,14 +50,14 @@ public class PdfUtil {
 
         File pdfFile = new File(tempDir, CharSequenceUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(pdfUrl)));
         File outputDir = new File(tempDir, CharSequenceUtil.format("{}", IdUtil.fastSimpleUUID()));
-        if(!FileUtil.exist(outputDir)){
+        if (!FileUtil.exist(outputDir)) {
             FileUtil.mkdir(outputDir);
         }
 
 
-        HttpUtil.downloadFile(pdfUrl,pdfFile);
+        HttpUtil.downloadFile(pdfUrl, pdfFile);
 
-        List<String> pngList=new ArrayList<>();
+        List<String> pngList = new ArrayList<>();
 
         try (PDDocument document = Loader.loadPDF(pdfFile)) {
             PDFRenderer pdfRenderer = new PDFRenderer(document);
@@ -80,7 +81,7 @@ public class PdfUtil {
                 String data = fileService.upload(FileUtil.readBytes(outputFile), outputFile.getName());
                 pngList.add(data);
             }
-        }finally {
+        } finally {
             FileUtil.del(pdfFile);
             FileUtil.del(outputDir);
         }
@@ -90,30 +91,31 @@ public class PdfUtil {
 
     /**
      * 获取pdf文件基础信息
+     *
      * @param pdfFileByte 文件字节流
-     * @param p 页码 从1开始
+     * @param p           页码 从1开始
      * @return
      */
     @SneakyThrows
-    public static PdfInfo getPdfInfo(byte[] pdfFileByte, int p){
+    public static PdfInfo getPdfInfo(byte[] pdfFileByte, int p) {
         //将pdf文件读入PdfReader工具类
         PDDocument document = Loader.loadPDF(pdfFileByte);
-        if(document == null){
+        if (document == null) {
             throw new BusinessException(APIResultEnum.BUSINESS_ERROR, BusinessErrorEnum.SIGN_POSITION_CALCULATE_ERROR);
         }
-        PDPage page = document.getPage(p-1);
-        if(page == null){
+        PDPage page = document.getPage(p - 1);
+        if (page == null) {
             throw new BusinessException(APIResultEnum.BUSINESS_ERROR, BusinessErrorEnum.SIGN_POSITION_CALCULATE_ERROR);
         }
         PDRectangle mediaBox = page.getMediaBox();
-        if(mediaBox == null){
+        if (mediaBox == null) {
             throw new BusinessException(APIResultEnum.BUSINESS_ERROR, BusinessErrorEnum.SIGN_POSITION_CALCULATE_ERROR);
         }
         //获取真实pdf文件指定页的真实文档宽高
         float realPdfHeight = mediaBox.getHeight();
         float realPdfWidth = mediaBox.getWidth();
 
-        PdfInfo pdfInfo=new PdfInfo();
+        PdfInfo pdfInfo = new PdfInfo();
         pdfInfo.setPageWidth(realPdfWidth);
         pdfInfo.setPageHeight(realPdfHeight);
 

@@ -9,9 +9,9 @@ import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.TaskResultDto;
+import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
-import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
@@ -46,11 +46,11 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
         ApproveNode approveNode = (ApproveNode) node;
 
         //判断任务过期的时间  同一个节点 才去查询 提高效率
-        if (StrUtil.isNotBlank(currentTaskId)&&StrUtil.equals(currentNodeIdOfTask,nodeId)) {
+        if (StrUtil.isNotBlank(currentTaskId) && StrUtil.equals(currentNodeIdOfTask, nodeId)) {
             TaskResultDto taskResultDto = CoreHttpUtil.queryTask(currentTaskId, null, processTenantId).getData();
             Date dueDate = taskResultDto.getDueDate();
             if (dueDate != null) {
-                nodeVo.setTaskDueDate(DateUtil.format(dueDate,"yyyy-MM-dd HH:mm"));
+                nodeVo.setTaskDueDate(DateUtil.format(dueDate, "yyyy-MM-dd HH:mm"));
             }
         }
 

@@ -9,32 +9,35 @@ import lombok.NoArgsConstructor;
  * @version 1.0
  * @date 2024/3/11 22:30
  */
-@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
+@NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class PlatformUtil {
     /**
      * 判断是否在企微里
+     *
      * @param userAgent
      * @return
      */
-    public static boolean isWxWork(String userAgent){
-        return CharSequenceUtil.containsIgnoreCase(userAgent,"wxwork");
+    public static boolean isWxWork(String userAgent) {
+        return CharSequenceUtil.containsIgnoreCase(userAgent, "wxwork");
     }
 
     /**
      * 判断是否在钉钉里
+     *
      * @param userAgent
      * @return
      */
-    public static boolean isDingTalk(String userAgent){
-        return CharSequenceUtil.containsIgnoreCase(userAgent,"DingTalk");
+    public static boolean isDingTalk(String userAgent) {
+        return CharSequenceUtil.containsIgnoreCase(userAgent, "DingTalk");
     }
 
     /**
      * 判断是否在飞书里
+     *
      * @param userAgent
      * @return
      */
-    public static boolean isFeiShu(String userAgent){
-        return CharSequenceUtil.containsIgnoreCase(userAgent,"Lark");
+    public static boolean isFeiShu(String userAgent) {
+        return CharSequenceUtil.containsIgnoreCase(userAgent, "Lark");
     }
 }

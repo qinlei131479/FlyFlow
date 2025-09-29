@@ -17,17 +17,27 @@ public class ConvertImage {
 
 
     /**
+     * 图片格式为jpg类型
+     **/
+    public static final String IMG_JPE = "jpg";
+    /**
+     * 图片格式为png类型
+     **/
+    public static final String IMG_PNG = "png";
+    /**
      * 图片清晰度
      */
-    private Float resolution = 90f ;
-    /**图片格式为jpg类型**/
-    public static final String IMG_JPE = "jpg";
-    /**图片格式为png类型**/
-    public static final String IMG_PNG = "png";
+    private Float resolution = 90f;
 
-    public List<byte[]> convertImage(byte[] signFileByte){
-        if(signFileByte == null){
-            return null ;
+    public static void main(String[] args) throws IOException {
+        byte[] pdf = FileUtils.readFileToByteArray(new File("22222.pdf"));
+        List<byte[]> images = new ConvertImage().convertImage(pdf);
+        System.out.println("图片：" + images.size());
+    }
+
+    public List<byte[]> convertImage(byte[] signFileByte) {
+        if (signFileByte == null) {
+            return null;
         }
         List<byte[]> responseList = new ArrayList<>();
         PDDocument doc = null;
@@ -36,37 +46,31 @@ public class ConvertImage {
             doc = Loader.loadPDF(signFileByte);
             PDFRenderer renderer = new PDFRenderer(doc);
             int pageCount = doc.getNumberOfPages();
-            if(pageCount == 0){
+            if (pageCount == 0) {
                 return responseList;
             }
 
             for (int i = 0; i < pageCount; ++i) {
-                int page = i ;
+                int page = i;
                 BufferedImage image = renderer.renderImageWithDPI(page, resolution);
-                ByteArrayOutputStream stream =  new ByteArrayOutputStream();
+                ByteArrayOutputStream stream = new ByteArrayOutputStream();
                 ImageIO.write(image, IMG_PNG, stream);
                 byte[] bytes = stream.toByteArray();
-                if(bytes != null){
+                if (bytes != null) {
 
                     responseList.add(bytes);
 
                 }
             }
-        }catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
-        if(responseList.size() == 0){
+        if (responseList.size() == 0) {
             throw new RuntimeException("图片转换失败");
         }
 
 
-        return responseList ;
-    }
-
-    public static void main(String[] args) throws IOException {
-        byte [] pdf = FileUtils.readFileToByteArray(new File("22222.pdf"));
-        List<byte[]> images = new ConvertImage().convertImage(pdf);
-        System.out.println("图片："+images.size());
+        return responseList;
     }
 
 }

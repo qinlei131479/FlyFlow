@@ -1,15 +1,15 @@
 package cc.flyflow.biz.form;
 
 import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.FormChangeRecordDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.Condition;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.flow.GroupCondition;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
@@ -154,7 +154,7 @@ public interface FormStrategy {
      */
     default void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList,
                                        Map<String, String> permMap) {
-        if(StrUtil.isBlank(s)){
+        if (StrUtil.isBlank(s)) {
             formValueShowList.add(Dict.create().set("key", formItemVO.getName()).set("label", ""));
             return;
         }
@@ -201,19 +201,20 @@ public interface FormStrategy {
         }
         return false;
     }
+
     /**
      * 获取当前表单受影响的上级表单id
      *
      * @param formItemVO
      * @return
      */
-    default void handleDynamicParentFormId(FormItemVO formItemVO,Map<String,List<String>> resultMap) {
+    default void handleDynamicParentFormId(FormItemVO formItemVO, Map<String, List<String>> resultMap) {
 
         List<FormItemVO.DynamicFormConfig> dynamicFormConfig1 = formItemVO.getDynamicFormConfig();
         if (CollUtil.isEmpty(dynamicFormConfig1)) {
             return;
         }
-        List<String> list=new ArrayList<>();
+        List<String> list = new ArrayList<>();
         for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
             if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
                 continue;
@@ -229,7 +230,7 @@ public interface FormStrategy {
 
 
         }
-        resultMap.put(formItemVO.getId(),list);
+        resultMap.put(formItemVO.getId(), list);
     }
 
     /**
@@ -275,8 +276,6 @@ public interface FormStrategy {
     }
 
 
-
-
     /**
      * 处理发起表单 默认值是发起人相关的 或者发起时间
      *
@@ -285,7 +284,6 @@ public interface FormStrategy {
     default void handleStartNodeDefaultValue(FormItemVO formItemVO) {
 
     }
-
 
 
     /**
@@ -331,6 +329,7 @@ public interface FormStrategy {
 
     /**
      * 获取表单空值
+     *
      * @param formItemVO
      * @return
      */
@@ -409,30 +408,33 @@ public interface FormStrategy {
 
     /**
      * 数据表单抽取到集合中 这是为了在动态表单中获取最新的配置
+     *
      * @param formItemVO
      * @param formItemVOMap
      */
-    default void putDataFormToMap(FormItemVO formItemVO,Map<String,FormItemVO> formItemVOMap){
-        formItemVOMap.put(formItemVO.getId(),formItemVO);
+    default void putDataFormToMap(FormItemVO formItemVO, Map<String, FormItemVO> formItemVOMap) {
+        formItemVOMap.put(formItemVO.getId(), formItemVO);
     }
 
     /**
      * 将表单配置抽离到map中
      * 原始配置 不包含表单数据
+     *
      * @param formItemVO
      * @param formItemVOMap
-     * @param  formIdList 表单id集合
+     * @param formIdList    表单id集合
      */
-    default void putFormConfigToMap(FormItemVO formItemVO,Map<String,FormItemVO> formItemVOMap,List<String> formIdList){
-        formItemVOMap.put(formItemVO.getId(),formItemVO);
+    default void putFormConfigToMap(FormItemVO formItemVO, Map<String, FormItemVO> formItemVOMap, List<String> formIdList) {
+        formItemVOMap.put(formItemVO.getId(), formItemVO);
         formIdList.add(formItemVO.getId());
     }
 
     /**
      * 初始化表单配置
+     *
      * @param formItemVO
      */
-    default void initFormAtCreated(FormItemVO formItemVO){
+    default void initFormAtCreated(FormItemVO formItemVO) {
 
     }
 }

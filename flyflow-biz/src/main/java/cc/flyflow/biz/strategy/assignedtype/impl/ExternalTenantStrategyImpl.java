@@ -1,12 +1,12 @@
 package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.inner.api.api.upms.ExternalTenantConfigApi;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.inner.api.api.upms.ExternalTenantConfigApi;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.RequiredArgsConstructor;
@@ -51,16 +51,16 @@ public class ExternalTenantStrategyImpl implements ApprovalNodeAssignedTypeStrat
         //返回的数据
         List<NodeUser> dataList = new ArrayList<>();
 
-        SuperUserNode superUserNode= (SuperUserNode) node;
+        SuperUserNode superUserNode = (SuperUserNode) node;
 
         String targetTenantId = superUserNode.getTargetTenantId();
 
         //查询任务接收人
         ExternalTenantConfigApi externalTenantConfigService = SpringUtil.getBean(ExternalTenantConfigApi.class);
         String userId = externalTenantConfigService.getExternalTaskRecipientIdOfEnable(targetTenantId, processTenantId).getData();
-        if(StrUtil.isNotBlank(userId)){
+        if (StrUtil.isNotBlank(userId)) {
             NodeUser nodeUser =
-                    NodeUser.builder().id(StrUtil.format("{}{}{}",targetTenantId,CROSS_ASSIGNEE_SPLIT_SYMBOL,userId))
+                    NodeUser.builder().id(StrUtil.format("{}{}{}", targetTenantId, CROSS_ASSIGNEE_SPLIT_SYMBOL, userId))
                             .tenantId(targetTenantId)
                             .type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
             dataList.add(nodeUser);

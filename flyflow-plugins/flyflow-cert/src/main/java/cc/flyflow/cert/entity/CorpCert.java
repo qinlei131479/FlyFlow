@@ -1,10 +1,10 @@
 package cc.flyflow.cert.entity;
 
-import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import cc.flyflow.inner.api.entity.typehandler.NodeUserListFieldTypeHandler;
+import cc.flyflow.outer.api.dto.form.NodeUser;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.EqualsAndHashCode;
@@ -17,6 +17,7 @@ import java.util.List;
 /**
  *
  * 企业签章
+ *
  * @author Vincent
  * @since 2023-07-06
  */
@@ -25,7 +26,7 @@ import java.util.List;
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = true)
-@Table(value = "corp_cert",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "corp_cert", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class CorpCert extends BaseEntity {
     /**
      * 印章类型
@@ -46,7 +47,7 @@ public class CorpCert extends BaseEntity {
     private String corpName;
 
 
-    @com.mybatisflex.annotation.Column(value = "admin_col",typeHandler = NodeUserListFieldTypeHandler.class)
+    @com.mybatisflex.annotation.Column(value = "admin_col", typeHandler = NodeUserListFieldTypeHandler.class)
     private List<NodeUser> admin;
 
     /**
@@ -97,7 +98,7 @@ public class CorpCert extends BaseEntity {
      * 文件内容
      */
     @Schema(description = "文件内容")
-    @com.mybatisflex.annotation.Column(value = "pfx_col",isLarge = true)
+    @com.mybatisflex.annotation.Column(value = "pfx_col", isLarge = true)
     private String pfx;
 
     /**
@@ -118,8 +119,6 @@ public class CorpCert extends BaseEntity {
      */
     @com.mybatisflex.annotation.Column("url_col")
     private String url;
-
-
 
 
 }

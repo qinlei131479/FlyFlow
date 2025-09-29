@@ -94,7 +94,7 @@ public class FlowSettingDto {
      * 数据标题配置
      */
     @Data
-    public static class DataTileConfig{
+    public static class DataTileConfig {
         /**
          * html内容
          */

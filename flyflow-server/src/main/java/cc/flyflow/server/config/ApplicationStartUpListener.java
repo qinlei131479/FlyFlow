@@ -1,9 +1,9 @@
 package cc.flyflow.server.config;
 
+import cc.flyflow.inner.api.config.InnerConfig;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.utils.ReflectionsCache;
-import cc.flyflow.inner.api.config.InnerConfig;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryColumnBehavior;
 import jakarta.annotation.Resource;
@@ -26,6 +26,8 @@ import java.sql.DatabaseMetaData;
 public class ApplicationStartUpListener implements ApplicationListener<ApplicationReadyEvent> {
 
 
+    @Resource
+    private DataSource dataSource;
 
     @SneakyThrows
     @Override
@@ -47,11 +49,7 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
         checkIsMysql8Plus();
 
 
-
     }
-
-    @Resource
-    private DataSource dataSource;
 
     /**
      * 检查当前数据库是否是mysql8+
@@ -77,10 +75,10 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
             String databaseProductName = metaData.getDatabaseProductName();
             String databaseProductVersion = metaData.getDatabaseProductVersion();
 
-            log.info("数据库名称：{}",databaseProductName);
+            log.info("数据库名称：{}", databaseProductName);
 
-            if ((databaseMajorVersion >= 8 && StrUtil.containsAnyIgnoreCase(databaseProductName, "mysql"))||
-                    StrUtil.equalsAnyIgnoreCase(databaseProductName,"DM DBMS","Oracle","PostgreSQL")) {
+            if ((databaseMajorVersion >= 8 && StrUtil.containsAnyIgnoreCase(databaseProductName, "mysql")) ||
+                    StrUtil.equalsAnyIgnoreCase(databaseProductName, "DM DBMS", "Oracle", "PostgreSQL")) {
                 //判断是否支持数据库层的sql递归
 
                 InnerConfig.getInstance().setSupportRecursionRtDb(true);

@@ -14,6 +14,7 @@ import java.util.List;
 
 /**
  * 节点审批描述对象
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-08-10 10:15
@@ -75,7 +76,7 @@ public class ProcessFormatNodeApproveDescVo {
     @Schema(description = "评论的文件")
     private List<UploadValue> approveFileList;
     /**
-     *  评论的图片
+     * 评论的图片
      */
 
     @Schema(description = "评论的图片")

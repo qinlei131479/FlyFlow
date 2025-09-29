@@ -10,12 +10,12 @@ public class AssinaturaModel {
     /**
      * 待签名PDF文件
      */
-    private byte [] pdf;
+    private byte[] pdf;
 
     /**
      * 签名图片
      */
-    private byte [] signatureImage;
+    private byte[] signatureImage;
 
 
     /**

@@ -12,11 +12,10 @@ import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStar
 public interface ContractNodeFileApi {
     /**
      * 签署合同节点开始了 存储第一个合同文件
+     *
      * @param recordAfterNodeStartedEvent
      */
     void saveFileAfterNodeStarted(SaveNodeFileRecordAfterNodeStartedEvent recordAfterNodeStartedEvent);
-
-
 
 
 }

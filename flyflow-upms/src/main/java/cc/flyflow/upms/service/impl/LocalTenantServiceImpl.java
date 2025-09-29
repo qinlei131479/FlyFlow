@@ -1,16 +1,16 @@
 package cc.flyflow.upms.service.impl;
 
 
+import cc.flyflow.inner.api.entity.BaseEntity;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.dto.PageQueryDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
+import cc.flyflow.outer.api.dto.third.TenantDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.entity.BaseEntity;
-import cc.flyflow.outer.api.dto.third.TenantDto;
 import cc.flyflow.upms.dto.request.CreateUserDto;
 import cc.flyflow.upms.dto.request.dept.CreateOrEditDeptParam;
 import cc.flyflow.upms.dto.request.role.CreateRoleParam;

@@ -14,6 +14,9 @@ import java.util.List;
 @Builder
 public class PageResultDto<T> {
 
+    private Long total;
+    private List<T> records;
+
     public PageResultDto(Long total, List<T> records) {
         this.total = total;
         this.records = records;
@@ -21,10 +24,6 @@ public class PageResultDto<T> {
 
     public PageResultDto() {
     }
-
-    private Long total;
-
-    private List<T> records;
 
 
 }

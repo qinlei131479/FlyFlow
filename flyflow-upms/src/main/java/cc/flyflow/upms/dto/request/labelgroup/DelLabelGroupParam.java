@@ -14,6 +14,6 @@ import lombok.EqualsAndHashCode;
 @Data
 public class DelLabelGroupParam {
 
-    private String  key;
+    private String key;
 
 }

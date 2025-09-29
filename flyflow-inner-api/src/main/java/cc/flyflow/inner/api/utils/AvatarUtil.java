@@ -21,13 +21,13 @@ import java.io.File;
  * @description: 头像工具类
  * @date 2024/3/16 15:22
  */
-@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
+@NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class AvatarUtil {
 
     //图片宽度
-    private static final int WIDTH=100;
+    private static final int WIDTH = 100;
     //图片高度
-    private static final int HEIGHT=100;
+    private static final int HEIGHT = 100;
 
 
     //得到该字体字符串的长度
@@ -66,7 +66,6 @@ public class AvatarUtil {
         g2.setBackground(getRandomColor());
         g2.clearRect(0, 0, WIDTH, HEIGHT);
         g2.setPaint(Color.WHITE);
-
 
 
         // 两个字及以上
@@ -114,8 +113,8 @@ public class AvatarUtil {
      * @description: 生成随机颜色
      */
     private static Color getRandomColor() {
-        String[] beautifulColors = new String[]{"2,168,250","51,153,204","51,102,255","102,0,204","102,102,51","99," +
-                "00,99","204,51,204","255,153,102"};
+        String[] beautifulColors = new String[]{"2,168,250", "51,153,204", "51,102,255", "102,0,204", "102,102,51", "99," +
+                "00,99", "204,51,204", "255,153,102"};
         int len = beautifulColors.length;
         String[] color = beautifulColors[RandomUtil.randomInt(len)].split(",");
         return new Color(Integer.parseInt(color[0]), Integer.parseInt(color[1]), Integer.parseInt(color[2]));

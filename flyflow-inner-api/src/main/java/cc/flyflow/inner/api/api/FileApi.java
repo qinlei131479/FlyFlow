@@ -10,13 +10,16 @@ package cc.flyflow.inner.api.api;
 public interface FileApi {
     /**
      * 上传文件
+     *
      * @param bytes
      * @param fileName
      * @return
      */
     String upload(byte[] bytes, String fileName);
+
     /**
      * 生成名字头像 返回url地址
+     *
      * @param name 名字
      * @return
      */

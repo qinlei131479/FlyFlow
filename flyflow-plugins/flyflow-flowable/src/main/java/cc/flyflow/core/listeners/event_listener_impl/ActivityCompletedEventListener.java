@@ -16,6 +16,7 @@ import java.util.Map;
 
 /**
  * 实例节点结束了
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-10-10 10:12
@@ -55,13 +56,11 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
             //上级是多实例
         } else {
 
-            saveNodeEndEventContent(flowId,processInstanceId,activityId,activityName,executionId,tenantId,
+            saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, executionId, tenantId,
                     variables);
 
 
         }
-
-
 
 
     }

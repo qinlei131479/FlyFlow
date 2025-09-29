@@ -60,6 +60,7 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
 
         return true;
     }
+
     /**
      * 获取表单空值
      *
@@ -70,6 +71,7 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
     public Object getBlankValue(FormItemVO formItemVO) {
         return new ArrayList<>();
     }
+
     /**
      * 获取创建表的列
      *
@@ -156,11 +158,11 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
 
         List<String> strings = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
 
-        if(CollUtil.isEmpty(strings)){
+        if (CollUtil.isEmpty(strings)) {
             return null;
         }
-        return CollUtil.newArrayList(DateUtil.parseDateTime("2000-01-01 "+strings.get(0)), DateUtil.parseDateTime(
-                "2000-01-01 "+strings.get(1)),
+        return CollUtil.newArrayList(DateUtil.parseDateTime("2000-01-01 " + strings.get(0)), DateUtil.parseDateTime(
+                        "2000-01-01 " + strings.get(1)),
                 JsonUtil.toJSONString(value));
 
     }
@@ -206,7 +208,7 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
 
         List<String> list = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
 
-        return CollUtil.join(list,",");
+        return CollUtil.join(list, ",");
     }
 
     /**
@@ -230,7 +232,7 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
     @Override
     public String getExcelDataShow(String s, int index) {
         List<String> list = JsonUtil.parseArray(s, String.class);
-        return CollUtil.join(list,",");
+        return CollUtil.join(list, ",");
 
     }
 
@@ -243,7 +245,7 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
     @Override
     public String getProcessInstanceExcelShow(String s) {
         List<String> list = JsonUtil.parseArray(s, String.class);
-        return CollUtil.join(list,",");
+        return CollUtil.join(list, ",");
     }
 
     /**
@@ -256,12 +258,12 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null||StrUtil.isBlankIfStr(value)){
+        if (value == null || StrUtil.isBlankIfStr(value)) {
 
             return true;
         }
         List<String> list = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
-        if(list.size()!=2){
+        if (list.size() != 2) {
             return true;
         }
         boolean b = list.stream().anyMatch(StrUtil::isBlank);

@@ -37,17 +37,17 @@ public class FormulaFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if(StrUtil.isAllBlank(jsonString1,jsonString2)){
+        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if(StrUtil.isBlank(jsonString1)||StrUtil.isBlank(jsonString2)){
+        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
             return false;
         }
 
 
-        return Convert.toBigDecimal(v1).compareTo(Convert.toBigDecimal(v2))==0;
+        return Convert.toBigDecimal(v1).compareTo(Convert.toBigDecimal(v2)) == 0;
     }
 
     /**
@@ -60,7 +60,7 @@ public class FormulaFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public R checkValue(Object value, FormItemVO formItemVO) {
         boolean validNumber = NumberUtil.isNumber(Convert.toStr(value));
-        if(validNumber){
+        if (validNumber) {
             return R.success();
         }
         return R.fail("非数字类型");
@@ -89,10 +89,10 @@ public class FormulaFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
-        List<Column> list=new ArrayList<>();
+        List<Column> list = new ArrayList<>();
 
         {
-            Column column=new Column(StrUtil.format("{}_db",formItemVO.getId()),"decimal",30);
+            Column column = new Column(StrUtil.format("{}_db", formItemVO.getId()), "decimal", 30);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
             column.setScale(10);
@@ -100,7 +100,7 @@ public class FormulaFormStrategyImpl implements InitializingBean, FormStrategy {
         }
 
         {
-            Column column=new Column(StrUtil.format("{}",formItemVO.getId()),"varchar",50);
+            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "varchar", 50);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -118,7 +118,7 @@ public class FormulaFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}_db", formItemVO.getId()),StrUtil.format("{}",
+        return CollUtil.newArrayList(StrUtil.format("{}_db", formItemVO.getId()), StrUtil.format("{}",
                 formItemVO.getId()));
     }
 

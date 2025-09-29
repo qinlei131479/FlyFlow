@@ -17,7 +17,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-public class UserFieldDto  {
+public class UserFieldDto {
 
 
     /**

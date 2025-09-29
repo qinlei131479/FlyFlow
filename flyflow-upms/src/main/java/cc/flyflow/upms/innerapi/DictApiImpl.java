@@ -1,7 +1,7 @@
 package cc.flyflow.upms.innerapi;
 
-import cc.flyflow.outer.api.dto.third.DictDto;
 import cc.flyflow.inner.api.api.upms.DictApi;
+import cc.flyflow.outer.api.dto.third.DictDto;
 import cc.flyflow.upms.entity.Dict;
 import cc.flyflow.upms.service.ILocalDictService;
 import cn.hutool.core.bean.BeanUtil;

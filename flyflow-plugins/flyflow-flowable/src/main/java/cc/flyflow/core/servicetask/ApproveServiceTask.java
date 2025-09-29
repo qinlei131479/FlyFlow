@@ -1,17 +1,17 @@
 package cc.flyflow.core.servicetask;
 
-import cc.flyflow.outer.api.constants.ApproveResultEnum;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.ProcessDto;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.form.SelectValue;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.outer.api.constants.ApproveResultEnum;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.ProcessDto;
 import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.config.Refuse;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.form.SelectValue;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -71,7 +71,7 @@ public class ApproveServiceTask implements JavaDelegate {
 
                 ApproveNode approveNode = (ApproveNode) node;
                 String backFormOfApproveResultConfig = approveNode.getBackFormOfApproveResultConfig();
-                if(StrUtil.isNotBlank(backFormOfApproveResultConfig)){
+                if (StrUtil.isNotBlank(backFormOfApproveResultConfig)) {
 
                     //查询表单
                     ProcessDto processDto = BizHttpUtil.queryProcess(flowId, execution.getTenantId()).getData();
@@ -86,7 +86,7 @@ public class ApproveServiceTask implements JavaDelegate {
                         SelectValue selectValueOfOption = selectValueList.stream().filter(w -> StrUtil.equals(w.getKey(), String.valueOf(result))).findFirst().orElse(null);
 
                         if (selectValueOfOption != null) {
-                            SelectValue selectValue=new SelectValue();
+                            SelectValue selectValue = new SelectValue();
                             selectValue.setKey(String.valueOf(result));
                             selectValue.setValue(selectValueOfOption.getValue());
 

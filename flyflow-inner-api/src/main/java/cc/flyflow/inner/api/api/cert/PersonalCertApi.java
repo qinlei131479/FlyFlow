@@ -14,6 +14,7 @@ public interface PersonalCertApi {
 
     /**
      * 返回个人印章信息 若没有就生成新的返回
+     *
      * @param sealType
      * @return
      */

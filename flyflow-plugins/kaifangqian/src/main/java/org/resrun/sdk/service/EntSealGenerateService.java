@@ -19,21 +19,6 @@ import java.io.IOException;
 public class EntSealGenerateService {
 
 
-
-    /**
-     * @Description #生成企业签章
-     * @Param [topText, middleText]
-     * @return byte[]
-     **/
-    public byte[] generateEntSeal(String topText,String middleText){
-
-        byte[] bytes = export2pic("png", middleText,topText);
-        return bytes;
-    }
-
-
-
-
     /**
      * 印章名称距中心点偏移量,按照y轴方向
      */
@@ -55,13 +40,13 @@ public class EntSealGenerateService {
      */
     private Color nameColor = Color.RED;
     /**
-     * 印章所属单位
-     */
-//    private String firm;
-    /**
      * 印章所属单位颜色
      */
     private Color firmColor = Color.RED;
+    /**
+     * 印章所属单位
+     */
+//    private String firm;
     private float firmScale = 0.7F;
     /**
      * 边框线宽
@@ -83,9 +68,21 @@ public class EntSealGenerateService {
      * 印章标记填充颜色
      */
     private Color signFillColor = Color.RED;
+    private Font nameFont = new Font("宋体", Font.PLAIN, 19);
+    private int firmAngle;
 
+    /**
+     * @return byte[]
+     * @Description #生成企业签章
+     * @Param [topText, middleText]
+     **/
+    public byte[] generateEntSeal(String topText, String middleText) {
 
-    public void draw(Graphics2D g2d,String middleText,String topText) {
+        byte[] bytes = export2pic("png", middleText, topText);
+        return bytes;
+    }
+
+    public void draw(Graphics2D g2d, String middleText, String topText) {
         // 把绘制起点挪到圆中心点
         g2d.translate(width / 2, height / 2);
 
@@ -114,7 +111,7 @@ public class EntSealGenerateService {
         FontMetrics fm = g2d.getFontMetrics();
         int h = fm.getHeight();// 名称高度
         int y = fm.getAscent() - h / 2;// 求得中心线经过字体的高度的一半时的字体的起绘点
-        if(middleText != null && middleText.length() > 0){
+        if (middleText != null && middleText.length() > 0) {
 
             int w = fm.stringWidth(middleText);// 名称宽度
 
@@ -133,15 +130,15 @@ public class EntSealGenerateService {
         float angle;
         float start;
 
-        if(count>1 && count <=10){
+        if (count > 1 && count <= 10) {
             angle = 20f;// 字间角度
-            start = 90+(360 - angle*(count-1))/2;// 以x轴正向为0,顺时针旋转
-        }else if(count > 10){
-            angle = (360 - firmAngle) / (count-1);// 字间角度
-            start = 90+(360 - angle*(count-1))/2;// 以x轴正向为0,顺时针旋转
-        }else{
+            start = 90 + (360 - angle * (count - 1)) / 2;// 以x轴正向为0,顺时针旋转
+        } else if (count > 10) {
+            angle = (360 - firmAngle) / (count - 1);// 字间角度
+            start = 90 + (360 - angle * (count - 1)) / 2;// 以x轴正向为0,顺时针旋转
+        } else {
             angle = 0f;// 字间角度
-            start = 90+(360 - angle*(2-1))/2;// 以x轴正向为0,顺时针旋转
+            start = 90 + (360 - angle * (2 - 1)) / 2;// 以x轴正向为0,顺时针旋转
         }
         double vr = Math.toRadians(90);// 垂直旋转弧度
         char[] chars = topText.toCharArray();
@@ -168,8 +165,7 @@ public class EntSealGenerateService {
     /**
      * 获取具有指定半径外接圆的五角星顶点
      *
-     * @param radius
-     *            圆半径
+     * @param radius 圆半径
      */
     private Polygon getPentaclePoints(float radius) {
         if (radius <= 0)
@@ -202,70 +198,58 @@ public class EntSealGenerateService {
         return height;
     }
 
-
-    private Font nameFont = new Font("宋体", Font.PLAIN, 19);
-
-    private Font getFirmFont(String topText){
+    private Font getFirmFont(String topText) {
         Font font = null;
         int len = topText.length();
-        if(len==1){
+        if (len == 1) {
             setFirmAngle(355);
             font = new Font("宋体", Font.PLAIN, 25);
-        }else if(len>1 && len<=3){
+        } else if (len > 1 && len <= 3) {
             setFirmAngle(310);
             font = new Font("宋体", Font.PLAIN, 25);
-        }else if(len>3 && len<=6){
+        } else if (len > 3 && len <= 6) {
             setFirmAngle(250);
             font = new Font("宋体", Font.PLAIN, 25);
-        }else if(len>6 && len <=10){
+        } else if (len > 6 && len <= 10) {
             setFirmAngle(200);
             font = new Font("宋体", Font.PLAIN, 25);
-        }else if(len>10 && len<=13){
+        } else if (len > 10 && len <= 13) {
             setFirmAngle(180);
             font = new Font("宋体", Font.PLAIN, 25);
-        }
-        else if(len>13 && len<=20){
+        } else if (len > 13 && len <= 20) {
             font = new Font("宋体", Font.PLAIN, 25);
             setFirmAngle(120);
-        }else if(len>20 && len <= 25){
+        } else if (len > 20 && len <= 25) {
             font = new Font("宋体", Font.PLAIN, 23);
 
             setFirmAngle(80);
-        }else if(len>25 && len < 30){
+        } else if (len > 25 && len < 30) {
             setFirmAngle(80);
             font = new Font("宋体", Font.PLAIN, 19);
-        }else if(len>=30 && len <= 40){
+        } else if (len >= 30 && len <= 40) {
             setFirmAngle(80);
             font = new Font("宋体", Font.PLAIN, 19);
-        }else{
+        } else {
             setFirmAngle(10);
             font = new Font("宋体", Font.PLAIN, 17);
         }
         return font;
     }
 
-
-
-    private int firmAngle;
-    public void setFirmAngle(int firmAngle){
+    public void setFirmAngle(int firmAngle) {
         this.firmAngle = firmAngle;
     }
-
-
-
 
 
     /**
      * 导出此印章为透明背景的图片字节数组.
      *
-     * @param format
-     *            图片类型,如果为null,则默认为png
+     * @param format 图片类型,如果为null,则默认为png
      * @return 数组
      * @throws FileNotFoundException
-     * @throws IOException
-     *             写出图像数据出现问题
+     * @throws IOException           写出图像数据出现问题
      */
-    public byte[] export2pic(String format,String middleText,String topText)  {
+    public byte[] export2pic(String format, String middleText, String topText) {
         int fix = 5;// 宽高修正,如果宽高就为图片宽高,可能边框线被切割
         BufferedImage bi = new BufferedImage(getWidth() + fix * 2, getHeight()
                 + fix * 2, 3);
@@ -275,25 +259,23 @@ public class EntSealGenerateService {
         //防锯齿状毛刺算法
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.translate(fix, fix);
-        draw(g2d,middleText,topText);
+        draw(g2d, middleText, topText);
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try {
             ImageIO.write(bi, format == null ? "png" : format, baos);
             return baos.toByteArray();
         } catch (IOException e) {
-            throw new RuntimeException(topText+"：生成企业签章失败",e);
-        }finally {
+            throw new RuntimeException(topText + "：生成企业签章失败", e);
+        } finally {
             try {
-                if(baos!=null)
+                if (baos != null)
                     baos.close();
             } catch (IOException e) {
             }
         }
 
     }
-
-
 
 
 }

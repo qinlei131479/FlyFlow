@@ -1,10 +1,10 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.form.FormStrategyFactory;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
-import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.inner.api.api.FileApi;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -69,6 +69,7 @@ public class WordUtil {
 
     /**
      * 替换word字段 并生成pdf返回url
+     *
      * @param variables
      * @param paramList
      * @param wordUrl
@@ -81,7 +82,6 @@ public class WordUtil {
         File outputFile = new File(tempDir, StrUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(wordUrl)));
 
 
-
         Map<String, Object> wordVariables = new HashMap<>();
 
         for (HttpSettingData httpSettingData : paramList) {
@@ -90,13 +90,13 @@ public class WordUtil {
             if (httpSettingData.getValueMode()) {
                 wordVariables.put(field, value);
 
-            }else{
+            } else {
                 FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), value)).findFirst().orElse(null);
                 if (formItemVO != null) {
                     Object o = variables.get(value);
                     if (o != null) {
                         String processInstanceExcelShow = FormStrategyFactory.getStrategy(formItemVO.getType()).getProcessInstanceExcelShow(JsonUtil.toJSONString(o));
-                        wordVariables.put(field,processInstanceExcelShow);
+                        wordVariables.put(field, processInstanceExcelShow);
                     }
                 }
 

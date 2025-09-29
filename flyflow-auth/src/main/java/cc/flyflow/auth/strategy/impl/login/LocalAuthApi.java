@@ -13,11 +13,6 @@ import org.springframework.stereotype.Component;
 public class LocalAuthApi implements LoginStrategy, InitializingBean {
 
 
-
-
-
-
-
     @Override
     public void afterPropertiesSet() throws Exception {
         afterPropertiesSet(FlyFlowConstant.AppPlatformClass.LOCAL);

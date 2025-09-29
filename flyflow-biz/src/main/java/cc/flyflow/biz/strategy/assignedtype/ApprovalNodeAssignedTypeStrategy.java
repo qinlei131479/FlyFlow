@@ -1,15 +1,15 @@
 package cc.flyflow.biz.strategy.assignedtype;
 
+import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
 import cc.flyflow.outer.api.dto.third.UserQueryDto;
-import cc.flyflow.inner.api.api.biz.BizApi;
-import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
@@ -203,7 +203,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
             }
         }
-        dataList.forEach(a->a.setTenantId(processTenantId));
+        dataList.forEach(a -> a.setTenantId(processTenantId));
         return dataList;
     }
 

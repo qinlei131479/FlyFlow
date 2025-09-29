@@ -1,14 +1,14 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.ProcessGroup;
-import com.mybatisflex.core.service.IService;
 import cc.flyflow.outer.api.dto.R;
+import com.mybatisflex.core.service.IService;
 
 import java.util.List;
 
 /**
  * <p>
- *  服务类
+ * 服务类
  * </p>
  *
  * @author Vincent
@@ -17,6 +17,7 @@ import java.util.List;
 public interface IProcessGroupService extends IService<ProcessGroup> {
     /**
      * 组列表
+     *
      * @return
      */
     R<List<ProcessGroup>> queryList();
@@ -31,6 +32,7 @@ public interface IProcessGroupService extends IService<ProcessGroup> {
 
     /**
      * 上移
+     *
      * @param processGroup
      * @return
      */
@@ -38,6 +40,7 @@ public interface IProcessGroupService extends IService<ProcessGroup> {
 
     /**
      * 下移
+     *
      * @param processGroup
      * @return
      */
@@ -45,13 +48,15 @@ public interface IProcessGroupService extends IService<ProcessGroup> {
 
     /**
      * 修改组
+     *
      * @param processGroup
      * @return
      */
     R edit(ProcessGroup processGroup);
 
     /**
-     *  删除分组
+     * 删除分组
+     *
      * @param id
      * @return
      */

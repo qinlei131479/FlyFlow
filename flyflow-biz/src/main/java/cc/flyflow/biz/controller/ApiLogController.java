@@ -25,11 +25,12 @@ public class ApiLogController {
 
     /**
      * 查询日志列表
+     *
      * @param pageQueryDto
      * @return
      */
     @PostMapping("queryList")
-    public R<PageResultDto<ApiLogResultVo>> queryList(@RequestBody PageQueryDto pageQueryDto){
+    public R<PageResultDto<ApiLogResultVo>> queryList(@RequestBody PageQueryDto pageQueryDto) {
         return apiLogService.queryList(pageQueryDto);
     }
 

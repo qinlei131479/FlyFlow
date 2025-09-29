@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMapper,SignatureRecord> implements ISignatureRecordService {
+public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMapper, SignatureRecord> implements ISignatureRecordService {
     /**
      * 保存记录
      *
@@ -45,7 +45,7 @@ public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMappe
                 .getOne(QueryWrapper.create()
                         .eq(SignatureRecord::getUserId, UserUtil.getCurrentUserId())
                         .orderBy(SignatureRecord::getCreateTime, false));
-        if (one!=null) {
+        if (one != null) {
             return R.success(one.getUrl());
 
         }

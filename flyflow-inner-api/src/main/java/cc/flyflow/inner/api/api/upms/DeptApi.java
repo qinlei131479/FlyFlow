@@ -14,12 +14,14 @@ import java.util.List;
 public interface DeptApi {
     /**
      * 查询下级的部门 包括本部门
-     * @param deptId 部门id
-     * @param level  指定的层级
+     *
+     * @param deptId   部门id
+     * @param level    指定的层级
      * @param maxLevel 最大层级
      * @return
      */
     List<DeptDto> loadChildDept(String deptId, Integer level, Integer maxLevel);
+
     /**
      * 根据父级id获取所有的部门
      * 若父级id为空 则获取所有的部门
@@ -28,7 +30,8 @@ public interface DeptApi {
      * @param tenantId
      * @return
      */
-      List<DeptDto> loadAllDept(String parentDeptId, String tenantId);
+    List<DeptDto> loadAllDept(String parentDeptId, String tenantId);
+
     /**
      * 查询上级部门 包含当前查询的部门
      *
@@ -36,14 +39,15 @@ public interface DeptApi {
      * @param tenantId
      * @return
      */
-      List<DeptDto> loadParentDept(String deptId, String tenantId);
+    List<DeptDto> loadParentDept(String deptId, String tenantId);
+
     /**
      * 批量查询下级部门
      *
      * @param deptIdList
      * @return
      */
-     List<DeptDto> batchLoadChildDept(List<String> deptIdList);
+    List<DeptDto> batchLoadChildDept(List<String> deptIdList);
 
     /**
      * 批量获取部门集合
@@ -51,5 +55,5 @@ public interface DeptApi {
      * @param deptIdList 部门id集合
      * @return
      */
-     List<DeptDto> getDeptList(List<String> deptIdList);
+    List<DeptDto> getDeptList(List<String> deptIdList);
 }

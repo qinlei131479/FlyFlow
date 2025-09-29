@@ -1,24 +1,23 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
-import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.biz.config.ProcessFormContentFieldTypeHandler;
+import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
+import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import com.mybatisflex.annotation.Table;
-import cc.flyflow.inner.api.entity.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 
-
 @Schema
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_form",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "process_form", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ProcessForm extends BaseEntity {
 
 
@@ -68,14 +67,14 @@ public class ProcessForm extends BaseEntity {
      */
 
     @Schema(description = "表单属性")
-    @com.mybatisflex.annotation.Column(value = "content_col",isLarge = true,typeHandler = ProcessFormContentFieldTypeHandler.class)
+    @com.mybatisflex.annotation.Column(value = "content_col", isLarge = true, typeHandler = ProcessFormContentFieldTypeHandler.class)
     private FormItemVO content;
 
     /**
      * 是否必填
      */
     @Schema(description = "是否必填")
-    @com.mybatisflex.annotation.Column(value = "required_col",typeHandler = BoolFieldTypeHandler.class)
+    @com.mybatisflex.annotation.Column(value = "required_col", typeHandler = BoolFieldTypeHandler.class)
     private Boolean required;
     /**
      * 排序

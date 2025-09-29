@@ -1,10 +1,10 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,8 +22,8 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_starter",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
-public class ProcessStarter  extends BaseEntity {
+@Table(value = "process_starter", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
+public class ProcessStarter extends BaseEntity {
 
 
     /**
@@ -34,7 +34,7 @@ public class ProcessStarter  extends BaseEntity {
     private String typeId;
 
     /**
-     *  类型 user dept
+     * 类型 user dept
      */
     @Schema(description = "类型 user dept")
     @com.mybatisflex.annotation.Column("type_col")
@@ -65,7 +65,7 @@ public class ProcessStarter  extends BaseEntity {
      * 是否包含下级部门
      */
     @Schema(description = "是否包含下级部门")
-    @com.mybatisflex.annotation.Column(value = "contain_children_dept_col",typeHandler = BoolFieldTypeHandler.class)
+    @com.mybatisflex.annotation.Column(value = "contain_children_dept_col", typeHandler = BoolFieldTypeHandler.class)
     private Boolean containChildrenDept;
 
 

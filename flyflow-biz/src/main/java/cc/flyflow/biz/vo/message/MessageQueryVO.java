@@ -19,7 +19,7 @@ public class MessageQueryVO extends PageQueryDto {
     @Schema(description = "是否已读")
     private Boolean readed;
     /**
-     *  id
+     * id
      */
 
     @Schema(description = "id")

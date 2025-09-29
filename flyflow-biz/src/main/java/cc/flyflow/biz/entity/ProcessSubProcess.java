@@ -21,8 +21,8 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_sub_process",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
-public class ProcessSubProcess extends BaseEntity   {
+@Table(value = "process_sub_process", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
+public class ProcessSubProcess extends BaseEntity {
 
 
     /**

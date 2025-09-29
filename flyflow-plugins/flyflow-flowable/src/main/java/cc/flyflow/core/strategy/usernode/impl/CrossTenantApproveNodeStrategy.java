@@ -14,5 +14,4 @@ public class CrossTenantApproveNodeStrategy extends ApproveNodeStrategy {
     }
 
 
-
 }

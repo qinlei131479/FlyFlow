@@ -47,6 +47,6 @@ public class NodeFormatParamVo {
      */
 
     @Schema(description = "参数集合")
-    private Map<String,Object> paramMap;
+    private Map<String, Object> paramMap;
 
 }

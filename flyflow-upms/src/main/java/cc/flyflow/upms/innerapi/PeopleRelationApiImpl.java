@@ -1,13 +1,13 @@
 package cc.flyflow.upms.innerapi;
 
+import cc.flyflow.inner.api.api.upms.PeopleRelationApi;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.constants.PeopleRelationDetailBizTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
 import cc.flyflow.outer.api.dto.third.UserQueryDto;
-import cc.flyflow.inner.api.api.upms.PeopleRelationApi;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.entity.PeopleRelationDetail;
 import cc.flyflow.upms.service.IPeopleRelationDetailService;
 import cn.hutool.core.collection.CollUtil;

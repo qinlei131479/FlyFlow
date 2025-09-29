@@ -1,16 +1,16 @@
 package cc.flyflow.core.servicetask;
 
+import cc.flyflow.core.param.ParamDataStoreFactory;
+import cc.flyflow.inner.api.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.outer.api.dto.flow.node.TriggerNode;
 import cc.flyflow.outer.api.dto.flow.node.config.ExceptionHandlerConfig;
-import cc.flyflow.inner.api.utils.FlowUtil;
-import cc.flyflow.inner.api.utils.HttpUtil;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -31,6 +31,39 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.NODE_JU
  */
 @Slf4j
 public class TriggerServiceTask implements JavaDelegate {
+    private static void handleException(String executionId, Integer rule, String returnMsg,
+
+                                        String processInstanceId, String currentNodeId, String defaultJumpNodeId) {
+        if (rule == FlyFlowConstant.TriggerNodeExceptionRule.THORW_EXCEPTION) {
+            throw new RuntimeException(returnMsg);
+        }
+        if (rule == FlyFlowConstant.TriggerNodeExceptionRule.IGNORE) {
+            //忽略异常了 不管了
+        }
+        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+
+        if (rule == FlyFlowConstant.TriggerNodeExceptionRule.END) {
+            //终止流程
+            String targetKey = FlyFlowConstant.VariableKey.END_NODE_ID;
+            runtimeService.createChangeActivityStateBuilder()
+                    .processInstanceId(processInstanceId)
+                    .moveActivityIdTo(currentNodeId, targetKey)
+                    .changeState();
+        }
+        if (rule == FlyFlowConstant.TriggerNodeExceptionRule.JUMP_NODE) {
+            //跳转节点
+
+            //添加跳转变量 为了记录从哪里跳转的 也是为了画图
+            runtimeService.setVariable(executionId, StrUtil.format(NODE_JUMP_KEY, defaultJumpNodeId), currentNodeId);
+
+            //跳转
+            runtimeService.createChangeActivityStateBuilder()
+                    .processInstanceId(processInstanceId)
+                    .moveActivityIdTo(currentNodeId, defaultJumpNodeId)
+                    .changeState();
+        }
+    }
+
     @Override
     public void execute(DelegateExecution execution) {
 
@@ -108,38 +141,5 @@ public class TriggerServiceTask implements JavaDelegate {
         }
 
 
-    }
-
-    private static void handleException(String executionId, Integer rule, String returnMsg,
-
-                                        String processInstanceId, String currentNodeId, String defaultJumpNodeId) {
-        if (rule == FlyFlowConstant.TriggerNodeExceptionRule.THORW_EXCEPTION) {
-            throw new RuntimeException(returnMsg);
-        }
-        if (rule == FlyFlowConstant.TriggerNodeExceptionRule.IGNORE) {
-            //忽略异常了 不管了
-        }
-        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-
-        if (rule == FlyFlowConstant.TriggerNodeExceptionRule.END) {
-            //终止流程
-            String targetKey = FlyFlowConstant.VariableKey.END_NODE_ID;
-            runtimeService.createChangeActivityStateBuilder()
-                    .processInstanceId(processInstanceId)
-                    .moveActivityIdTo(currentNodeId, targetKey)
-                    .changeState();
-        }
-        if (rule == FlyFlowConstant.TriggerNodeExceptionRule.JUMP_NODE) {
-            //跳转节点
-
-            //添加跳转变量 为了记录从哪里跳转的 也是为了画图
-            runtimeService.setVariable(executionId, StrUtil.format(NODE_JUMP_KEY, defaultJumpNodeId), currentNodeId);
-
-            //跳转
-            runtimeService.createChangeActivityStateBuilder()
-                    .processInstanceId(processInstanceId)
-                    .moveActivityIdTo(currentNodeId, defaultJumpNodeId)
-                    .changeState();
-        }
     }
 }

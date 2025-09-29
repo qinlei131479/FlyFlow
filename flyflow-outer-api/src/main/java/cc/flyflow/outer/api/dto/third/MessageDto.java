@@ -19,8 +19,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class MessageDto  {
-
+public class MessageDto {
 
 
     /**
@@ -79,7 +78,7 @@ public class MessageDto  {
     @Schema(description = "流程id")
     private String flowId;
     /**
-     *  流程实例id
+     * 流程实例id
      */
 
     @Schema(description = "流程实例id")

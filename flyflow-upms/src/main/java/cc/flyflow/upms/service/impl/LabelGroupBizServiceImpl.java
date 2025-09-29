@@ -1,8 +1,8 @@
 package cc.flyflow.upms.service.impl;
 
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.LabelGroupDto;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.service.ILabelGroupBizService;
 import org.springframework.stereotype.Service;
 

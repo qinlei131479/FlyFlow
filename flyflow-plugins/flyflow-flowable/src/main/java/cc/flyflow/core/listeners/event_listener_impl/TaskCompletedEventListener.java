@@ -1,19 +1,19 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
-import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.flow.HttpSetting;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.exception.BusinessException;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
-import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
-import cc.flyflow.outer.api.dto.flow.node.config.Listener;
 import cc.flyflow.inner.api.utils.HttpUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.config.Listener;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
@@ -70,7 +70,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         String tenantId = task.getTenantId();
         Map<String, Object> variables = taskService.getVariables(task.getId());
 
-        String processTenantId = MapUtil.getStr(variables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID,tenantId);
+        String processTenantId = MapUtil.getStr(variables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID, tenantId);
 
         String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
@@ -112,16 +112,16 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
 
 
-        if(node instanceof ApproveNode){
+        if (node instanceof ApproveNode) {
             //任务监听器
-            ApproveNode approveNode= (ApproveNode) node;
+            ApproveNode approveNode = (ApproveNode) node;
 
             Listener listener = approveNode.getListener();
-            if(listener!=null){
+            if (listener != null) {
                 HttpSetting complete = listener.getComplete();
-                if(complete!=null){
+                if (complete != null) {
                     Boolean enable = complete.getEnable();
-                    if(enable){
+                    if (enable) {
                         Dict set = Dict.create()
                                 .set("userId", assignee)
                                 .set("nodeId", nodeId)
@@ -133,9 +133,9 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                                 .set("taskId", task.getId());
                         String s = HttpUtil.flowExtensionHttpRequest(
                                 new HttpUtil.ExtensionHttpRequestParams(complete, variables, flowId, processInstanceId, null, null, set, tenantId, null, null, null, null));
-                        if(StrUtil.isNotBlank(s)){
+                        if (StrUtil.isNotBlank(s)) {
                             R r = JsonUtil.parseObject(s, R.class);
-                            if(!r.isOk()){
+                            if (!r.isOk()) {
                                 throw new BusinessException(r.getMsg());
                             }
                         }

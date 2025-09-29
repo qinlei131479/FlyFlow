@@ -141,7 +141,7 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
     @Override
     public R<List<ParamDataDto>> queryByGroupKey(String paramGroupKey, String tenantId) {
 
-        List<ParamData> paramDataList =  TenantManager.withoutTenantCondition(() -> {
+        List<ParamData> paramDataList = TenantManager.withoutTenantCondition(() -> {
             return this.
                     list(QueryWrapper.create()
                             .eq(ParamData::getTenantId, tenantId)

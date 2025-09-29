@@ -12,5 +12,5 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-public class EditPostParam extends CreatePostParam{
+public class EditPostParam extends CreatePostParam {
 }

@@ -30,7 +30,7 @@ public class ChinaWorkDayDurationBusinessCalendar extends BusinessCalendarImpl {
             String duedate = StrUtil.replace(duedateDescription, "W", "");
             Period period = Period.parse(duedate);
             int days = period.getDays();
-            Date dueDateOnlyWorkDate = BizHttpUtil.getDueDateOnlyWorkDate(days, null,new Date());
+            Date dueDateOnlyWorkDate = BizHttpUtil.getDueDateOnlyWorkDate(days, null, new Date());
             return dueDateOnlyWorkDate;
         } catch (Exception e) {
             throw new FlowableException("couldn't resolve duedate: " + e.getMessage(), e);

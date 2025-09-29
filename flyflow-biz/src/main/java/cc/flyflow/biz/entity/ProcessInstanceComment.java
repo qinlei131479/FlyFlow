@@ -2,8 +2,8 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,9 +21,8 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_instance_comment",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "process_instance_comment", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceComment extends BaseEntity {
-
 
 
     /**
@@ -57,7 +56,6 @@ public class ProcessInstanceComment extends BaseEntity {
     private String flowId;
 
 
-
     /**
      * 流程实例id
      */
@@ -71,7 +69,6 @@ public class ProcessInstanceComment extends BaseEntity {
     @Schema(description = "评论内容")
     @com.mybatisflex.annotation.Column("content_col")
     private String content;
-
 
 
     /**

@@ -1,14 +1,14 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.inner.api.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
 import cc.flyflow.outer.api.dto.ProcessInstanceParamDto;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.inner.api.utils.FlowUtil;
-import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.core.listeners.EventListenerStrategy;
-import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
@@ -30,6 +30,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.PARENT_
 
 /**
  * 流程结束了
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-10-10 10:12
@@ -83,7 +84,6 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                                         APPROVE_RESULT, finalResult), tenantId, null, null, FlowUtil.getBizDefineUniqueId(variables), MapUtil.getStr(variables, PARENT_PROCESS_INSTANCE_ID)));
 
 
-
                         if (StrUtil.isNotBlank(result)) {
                             Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
                             });
@@ -94,7 +94,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                                 BeanPath beanPath = new BeanPath(httpSettingData.getField());
                                 Object o = beanPath.get(resultMap);
 
-                                execution.setVariable(httpSettingData.getValue(),o);
+                                execution.setVariable(httpSettingData.getValue(), o);
                             }
                         }
 
@@ -102,7 +102,6 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                 }
             }
         }
-
 
 
     }

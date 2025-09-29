@@ -13,11 +13,15 @@ public class CertificateProperty implements Serializable {
     private static final long serialVersionUID = -2073805779543816269L;
 
 
-    private  byte[] certFile;
-    /** 证书的类型 比如：PKCS12和jks*/
-    private  String certType;
-    /** 证书密码 */
-    private  String password;
+    private byte[] certFile;
+    /**
+     * 证书的类型 比如：PKCS12和jks
+     */
+    private String certType;
+    /**
+     * 证书密码
+     */
+    private String password;
 
 
     public byte[] getCertFile() {
@@ -44,5 +48,5 @@ public class CertificateProperty implements Serializable {
         this.password = password;
     }
 
-    
+
 }

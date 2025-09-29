@@ -2,9 +2,9 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
+import cc.flyflow.inner.api.entity.BaseEntity;
 import cc.flyflow.outer.api.constants.ValidGroup;
 import com.mybatisflex.annotation.Table;
-import cc.flyflow.inner.api.entity.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,11 +21,8 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_main",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "process_main", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ProcessMain extends BaseEntity {
-
-
-
 
 
     /**
@@ -33,7 +30,7 @@ public class ProcessMain extends BaseEntity {
      */
 
     @Schema(description = "表单名称", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "表单名称不能为空_col")
+    @NotBlank(groups = {ValidGroup.Crud.Create.class}, message = "表单名称不能为空_col")
     @com.mybatisflex.annotation.Column("name_col")
     private String name;
 
@@ -42,10 +39,9 @@ public class ProcessMain extends BaseEntity {
      */
 
     @Schema(description = "图标配置", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class},message = "表单头像不能为空_col")
+    @NotBlank(groups = {ValidGroup.Crud.Create.class}, message = "表单头像不能为空_col")
     @com.mybatisflex.annotation.Column("logo_col")
     private String logo;
-
 
 
     /**
@@ -53,18 +49,14 @@ public class ProcessMain extends BaseEntity {
      */
 
     @Schema(description = "分组ID", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(groups = {ValidGroup.Crud.Create.class},message = "请设置分组_col")
+    @NotNull(groups = {ValidGroup.Crud.Create.class}, message = "请设置分组_col")
     @com.mybatisflex.annotation.Column("group_id_col")
     private String groupId;
-
-
-
 
 
     @Schema(hidden = true)
     @com.mybatisflex.annotation.Column("sort_col")
     private Integer sort;
-
 
 
     /**
@@ -82,8 +74,6 @@ public class ProcessMain extends BaseEntity {
     @Schema(description = "唯一性id")
     @com.mybatisflex.annotation.Column("unique_id_col")
     private String uniqueId;
-
-
 
 
 }

@@ -40,5 +40,4 @@ public class DictDto {
     private Integer status;
 
 
-
 }

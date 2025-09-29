@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.api.cert;
 
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.response.cert.SignCorpCertInfo;
+import cc.flyflow.outer.api.dto.R;
 
 /**
  * @className: CorpCertApi
@@ -14,6 +14,7 @@ public interface CorpCertApi {
 
     /**
      * 根据印章类型 获取印章管理员
+     *
      * @param sealType
      * @return
      */
@@ -21,6 +22,7 @@ public interface CorpCertApi {
 
     /**
      * 根据印章类型 返回印章信息来加签
+     *
      * @param sealType
      * @return
      */

@@ -7,6 +7,7 @@ import java.util.List;
 
 /**
  * 其他节点指定的人员范围
+ *
  * @author zhj
  * @version 1.0
  * @date 2024/11/16 20:09
@@ -17,7 +18,7 @@ public class FromOtherNodeScope {
     /**
      * 范围
      */
-    private int type =1;
+    private int type = 1;
     /**
      * 选项
      */

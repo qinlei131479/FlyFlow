@@ -25,6 +25,7 @@ public interface IMessageService extends IService<Message> {
 
     /**
      * 查询未读数据 并返回消息数据
+     *
      * @param lastId
      * @return
      */

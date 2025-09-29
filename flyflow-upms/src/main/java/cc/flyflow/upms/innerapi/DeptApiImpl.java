@@ -1,10 +1,10 @@
 package cc.flyflow.upms.innerapi;
 
+import cc.flyflow.inner.api.api.upms.DeptApi;
+import cc.flyflow.inner.api.config.InnerConfig;
 import cc.flyflow.outer.api.constants.StringPool;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.api.upms.DeptApi;
-import cc.flyflow.inner.api.config.InnerConfig;
 import cc.flyflow.upms.convert.DeptConvert;
 import cc.flyflow.upms.dto.response.DbDeptInnerVO;
 import cc.flyflow.upms.entity.Dept;

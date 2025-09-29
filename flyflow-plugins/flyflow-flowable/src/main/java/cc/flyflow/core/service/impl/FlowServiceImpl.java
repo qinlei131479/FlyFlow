@@ -1,11 +1,5 @@
 package cc.flyflow.core.service.impl;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.form.NodeUser;
-import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
-import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
@@ -13,7 +7,13 @@ import cc.flyflow.core.utils.ModelUtil;
 import cc.flyflow.inner.api.api.core.FlowApi;
 import cc.flyflow.inner.api.dto.request.process.CreateFlowDto;
 import cc.flyflow.inner.api.utils.FlowUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
@@ -25,7 +25,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.common.engine.impl.identity.Authentication;
-import org.flowable.engine.*;
+import org.flowable.engine.HistoryService;
+import org.flowable.engine.RepositoryService;
+import org.flowable.engine.RuntimeService;
+import org.flowable.engine.TaskService;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.history.HistoricProcessInstanceQuery;
 import org.flowable.engine.runtime.Execution;
@@ -61,8 +64,6 @@ public class FlowServiceImpl implements FlowApi {
 
     @Resource
     private RuntimeService runtimeService;
-
-
 
 
     /**
@@ -257,8 +258,8 @@ public class FlowServiceImpl implements FlowApi {
         //流程发起时间
         if (CollUtil.isNotEmpty(taskQueryParamDto.getProcessStartTime())) {
             taskQuery = taskQuery
-                    .processVariableValueGreaterThanOrEqual(START_PROCESS_TIME,DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(0)))
-                    .processVariableValueLessThanOrEqual(START_PROCESS_TIME,DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(1)));
+                    .processVariableValueGreaterThanOrEqual(START_PROCESS_TIME, DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(0)))
+                    .processVariableValueLessThanOrEqual(START_PROCESS_TIME, DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(1)));
 
         }
         if (CollUtil.isNotEmpty(taskQueryParamDto.getStartUser())) {
@@ -308,7 +309,7 @@ public class FlowServiceImpl implements FlowApi {
             taskDto.setAssign(task.getAssignee());
             taskDto.setTaskName(task.getName());
             taskDto.setTaskTenantId(task.getTenantId());
-            taskDto.setProcessTenantId(StrUtil.blankToDefault(processTenantId,task.getTenantId()));
+            taskDto.setProcessTenantId(StrUtil.blankToDefault(processTenantId, task.getTenantId()));
             taskDto.setNodeType(MapUtil.getInt(taskServiceVariables, NODE_TYPE));
             taskDtoList.add(taskDto);
 
@@ -334,8 +335,7 @@ public class FlowServiceImpl implements FlowApi {
                 .taskVariableValueEquals(TASK_TENANT_ID, TenantUtil.get())
                 .taskAssignee(taskQueryParamDto.getCurrentUserId())
                 .taskWithoutDeleteReason()
-                .finished()
-              ;
+                .finished();
 
         if (StrUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
             historicTaskInstanceQuery = historicTaskInstanceQuery.processDefinitionNameLike(StrUtil.format("%{}%", taskQueryParamDto.getFlowName()));
@@ -346,8 +346,8 @@ public class FlowServiceImpl implements FlowApi {
         //流程发起时间
         if (CollUtil.isNotEmpty(taskQueryParamDto.getProcessStartTime())) {
             historicTaskInstanceQuery = historicTaskInstanceQuery
-                    .processVariableValueGreaterThanOrEqual(START_PROCESS_TIME,DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(0)))
-                    .processVariableValueLessThanOrEqual(START_PROCESS_TIME,DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(1)));
+                    .processVariableValueGreaterThanOrEqual(START_PROCESS_TIME, DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(0)))
+                    .processVariableValueLessThanOrEqual(START_PROCESS_TIME, DateUtil.parseDateTime(taskQueryParamDto.getProcessStartTime().get(1)));
 
         }
         if (CollUtil.isNotEmpty(taskQueryParamDto.getTaskStartTime())) {

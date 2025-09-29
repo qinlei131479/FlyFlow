@@ -1,5 +1,6 @@
 package cc.flyflow.upms.service.impl;
 
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.dto.PageQueryDto;
 import cc.flyflow.outer.api.dto.R;
@@ -7,7 +8,6 @@ import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.dto.request.agentuser.AgentUserCreateParam;
 import cc.flyflow.upms.dto.request.agentuser.AgentUserEditParam;
 import cc.flyflow.upms.dto.response.AgentUserQueryListResult;

@@ -2,10 +2,10 @@ package cc.flyflow.server.config.interceptor;
 
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.ResultCode;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.TenantDto;
-import cc.flyflow.outer.api.constants.ResultCode;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
@@ -39,10 +39,10 @@ public class TenantInterceptor implements WebMvcConfigurer {
 
                         //获取请求头的租户id
                         String tenantId = request.getHeader(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY);
-                        if (StrUtil.isNotBlank(tenantId)&&!StrUtil.equals(tenantId,
-                               TenantUtil.getDefaultTenantId())) {
+                        if (StrUtil.isNotBlank(tenantId) && !StrUtil.equals(tenantId,
+                                TenantUtil.getDefaultTenantId())) {
                             TenantUtil.put(tenantId);
-                            if(!StrUtil.containsAny(servletPath,"/remote")) {
+                            if (!StrUtil.containsAny(servletPath, "/remote")) {
                                 //判断租户是否存在
                                 TenantDto tenant = ApiStrategyFactory.getStrategy().getTenant(tenantId);
 

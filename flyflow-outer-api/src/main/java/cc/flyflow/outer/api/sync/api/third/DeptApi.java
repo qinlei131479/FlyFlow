@@ -13,6 +13,7 @@ public interface DeptApi {
 
     /**
      * 查询子级部门列表
+     *
      * @param parentId
      * @return
      */
@@ -20,6 +21,7 @@ public interface DeptApi {
 
     /**
      * 查询部门详细数据
+     *
      * @param id
      * @return
      */

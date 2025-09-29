@@ -1,13 +1,13 @@
 package cc.flyflow.upms.innerapi;
 
 
+import cc.flyflow.inner.api.api.upms.UserApi;
+import cc.flyflow.inner.api.dto.response.LoginUserDto;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.constants.StringPool;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.api.upms.UserApi;
-import cc.flyflow.inner.api.dto.response.LoginUserDto;
 import cc.flyflow.upms.convert.UserConvert;
 import cc.flyflow.upms.entity.*;
 import cc.flyflow.upms.enums.MenuTypeEnum;
@@ -321,7 +321,7 @@ public class UserApiImpl implements UserApi {
 
         }
 
-        List<User> userList =queryChain.list();
+        List<User> userList = queryChain.list();
         UserConvert userConvert = SpringUtil.getBean(UserConvert.class);
 
         return userConvert.toDtoList(userList);

@@ -18,7 +18,7 @@ public class FormRemoteSelectOptionParamVo {
 
     private HttpSetting httpSetting;
 
-    private Map<String,Object> paramMap;
+    private Map<String, Object> paramMap;
     /**
      * 上级id
      */

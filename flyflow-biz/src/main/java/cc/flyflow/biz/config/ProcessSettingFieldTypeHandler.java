@@ -33,20 +33,20 @@ public class ProcessSettingFieldTypeHandler implements TypeHandler<FlowSettingDt
     @Override
     public FlowSettingDto getResult(ResultSet rs, String columnName) throws SQLException {
         String result = rs.getString(columnName);
-        return JsonUtil.parseObject(result,FlowSettingDto.class);
+        return JsonUtil.parseObject(result, FlowSettingDto.class);
     }
 
     @Override
     public FlowSettingDto getResult(ResultSet rs, int columnIndex) throws SQLException {
         final String result = rs.getString(columnIndex);
-        return JsonUtil.parseObject(result,FlowSettingDto.class);
+        return JsonUtil.parseObject(result, FlowSettingDto.class);
 
     }
 
     @Override
     public FlowSettingDto getResult(CallableStatement cs, int columnIndex) throws SQLException {
         final String result = cs.getString(columnIndex);
-        return JsonUtil.parseObject(result,FlowSettingDto.class);
+        return JsonUtil.parseObject(result, FlowSettingDto.class);
 
     }
 }

@@ -18,6 +18,7 @@ public class BusinessException extends RuntimeException {
         super(message);
         this.code = code;
     }
+
     public BusinessException(ResultCode resultCode) {
         super(resultCode.getLabel());
         this.code = resultCode.getValue();

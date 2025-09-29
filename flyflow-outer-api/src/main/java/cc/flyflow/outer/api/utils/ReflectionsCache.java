@@ -9,16 +9,16 @@ import org.reflections.Reflections;
  * @version 1.0
  * @date 2024/4/4 18:04
  */
-@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
+@NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class ReflectionsCache {
 
     private static Reflections reflections;
 
-    public static void setReflections(Reflections r) {
-        reflections = r;
-    }
-
     public static Reflections getReflections() {
         return reflections;
+    }
+
+    public static void setReflections(Reflections r) {
+        reflections = r;
     }
 }

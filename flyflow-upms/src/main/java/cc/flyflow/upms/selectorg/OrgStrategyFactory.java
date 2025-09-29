@@ -23,12 +23,12 @@ public class OrgStrategyFactory {
      * @return
      */
     public static OrgStrategy getStrategy(String key) {
-       return COMMON_MAP.get(key);
+        return COMMON_MAP.get(key);
 
     }
 
     public static OrgScopeStrategy getScopeStrategy(int key) {
-       return  SCOPE_MAP.get(key);
+        return SCOPE_MAP.get(key);
     }
 
     /**

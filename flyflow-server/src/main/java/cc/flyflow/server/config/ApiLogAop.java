@@ -1,8 +1,8 @@
 package cc.flyflow.server.config;
 
 import cc.flyflow.biz.utils.ApiLogUtil;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.util.StrUtil;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.SneakyThrows;

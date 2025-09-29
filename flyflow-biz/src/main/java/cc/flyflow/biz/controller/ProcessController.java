@@ -28,39 +28,39 @@ public class ProcessController {
 
     @Resource
     private IProcessService processService;
+
     /**
      * 根据流程唯一标识查询流程列表
+     *
      * @param uniqueId
      * @return
      */
-
-
 
 
     @SaCheckPermission({"flowmain:manage"})
     @Parameter(name = "uniqueId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "根据流程唯一标识查询流程列表", description = "根据流程唯一标识查询流程列表")
     @GetMapping("/getListByUniqueId/{uniqueId}")
-    public R<List<ProcessVO>> getListByUniqueId(@PathVariable String uniqueId){
+    public R<List<ProcessVO>> getListByUniqueId(@PathVariable String uniqueId) {
         return processService.getListByUniqueId(uniqueId);
     }
 
     /**
      * 设置主流程
+     *
      * @param flowId
      * @return
      */
 
 
-
-
     @Parameter(name = "flowId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "设置主流程", description = "设置主流程")
     @PostMapping("setMainProcess/{flowId}")
-    @ApiLogAnno(title = "流程管理", desc = "'设置主流程:'+#flowId",flowId = "#flowId")
-    public R setMainProcess(@PathVariable String flowId){
+    @ApiLogAnno(title = "流程管理", desc = "'设置主流程:'+#flowId", flowId = "#flowId")
+    public R setMainProcess(@PathVariable String flowId) {
         return processService.setMainProcess(flowId);
     }
+
     /**
      * 获取详细数据
      *
@@ -82,45 +82,41 @@ public class ProcessController {
      */
 
 
-
-
     @SaCheckPermission({"flow:edit"})
     @Operation(summary = "创建流程", description = "创建流程")
     @PostMapping("create")
-    @ApiLogAnno(title = "流程管理", desc = "'创建/修改流程:'+#processVO.flowId",flowId = "#processVO.flowId",uniqueId = "#processVO.uniqueId")
-    public R create(@Validated(value= ValidGroup.Crud.Create.class) @RequestBody ProcessVO processVO) {
+    @ApiLogAnno(title = "流程管理", desc = "'创建/修改流程:'+#processVO.flowId", flowId = "#processVO.flowId", uniqueId = "#processVO.uniqueId")
+    public R create(@Validated(value = ValidGroup.Crud.Create.class) @RequestBody ProcessVO processVO) {
         return processService.create(processVO);
     }
 
 
-
-
-
     /**
      * 停用流程
+     *
      * @param flowId
      * @return
      */
     @SaCheckPermission({"flow:stop"})
     @PutMapping("stop/{flowId}")
-    @ApiLogAnno(title = "流程管理", desc = "'停用流程:'+#flowId",flowId = "#flowId")
-   public R stop(@PathVariable String flowId){
+    @ApiLogAnno(title = "流程管理", desc = "'停用流程:'+#flowId", flowId = "#flowId")
+    public R stop(@PathVariable String flowId) {
         return processService.update(flowId, "stop", null);
     }
 
 
     /**
      * 启用流程
+     *
      * @param flowId
      * @return
      */
     @SaCheckPermission({"flow:restart"})
     @PutMapping("restart/{flowId}")
-    @ApiLogAnno(title = "流程管理", desc = "'启用流程:'+#flowId",flowId = "#flowId")
-   public R restart(@PathVariable String flowId){
+    @ApiLogAnno(title = "流程管理", desc = "'启用流程:'+#flowId", flowId = "#flowId")
+    public R restart(@PathVariable String flowId) {
         return processService.update(flowId, "using", null);
     }
-
 
 
 }

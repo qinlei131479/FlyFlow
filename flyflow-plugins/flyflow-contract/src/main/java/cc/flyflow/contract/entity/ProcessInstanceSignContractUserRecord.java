@@ -12,6 +12,7 @@ import lombok.Setter;
 /**
  *
  * 用户签署合同记录
+ *
  * @author Vincent
  * @since 2023-07-06
  */
@@ -19,7 +20,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = true)
-@Table(value = "process_instance_sign_contract_user_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "process_instance_sign_contract_user_record", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceSignContractUserRecord extends BaseEntity {
 
 

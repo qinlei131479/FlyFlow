@@ -31,24 +31,26 @@ public class CreatedPDFForm {
 
     private PDDocument document;
     private PDAcroForm acroForm;
-    public CreatedPDFForm(byte [] pdf){
+
+    public CreatedPDFForm(byte[] pdf) {
         try {
             document = Loader.loadPDF(pdf);
             acroForm = new PDAcroForm(document);
         } catch (IOException e) {
-            throw new RuntimeException("load pdf error:",e);
-        }
-    }
-    public CreatedPDFForm(File pdf){
-        try {
-            document = Loader.loadPDF(pdf);
-            acroForm = new PDAcroForm(document);
-        } catch (IOException e) {
-            throw new RuntimeException("load pdf error:",e);
+            throw new RuntimeException("load pdf error:", e);
         }
     }
 
-    public byte [] addForms(List<FormField> fields) throws IOException {
+    public CreatedPDFForm(File pdf) {
+        try {
+            document = Loader.loadPDF(pdf);
+            acroForm = new PDAcroForm(document);
+        } catch (IOException e) {
+            throw new RuntimeException("load pdf error:", e);
+        }
+    }
+
+    public byte[] addForms(List<FormField> fields) throws IOException {
 
         PDResources resources = new PDResources();
 
@@ -62,7 +64,7 @@ public class CreatedPDFForm {
 
         acroForm.setDefaultResources(resources);
 
-        for (FormField field: fields) {
+        for (FormField field : fields) {
 
             PDTextField textBox = new PDTextField(acroForm);
             textBox.setPartialName(field.getInterfaceParamName());
@@ -73,7 +75,7 @@ public class CreatedPDFForm {
             //设置控件边框
             PDAppearanceCharacteristicsDictionary fieldAppearance
                     = new PDAppearanceCharacteristicsDictionary(new COSDictionary());
-            fieldAppearance.setBorderColour(new PDColor(new float[]{0,0,0}, PDDeviceRGB.INSTANCE));
+            fieldAppearance.setBorderColour(new PDColor(new float[]{0, 0, 0}, PDDeviceRGB.INSTANCE));
 
 
             //设置控件位置
@@ -89,16 +91,16 @@ public class CreatedPDFForm {
 
 
             //内容居左
-            if( field.getTextAlign() == null){
+            if (field.getTextAlign() == null) {
                 textBox.setQ(PDVariableText.QUADDING_LEFT);
             } else if (field.getTextAlign().equals("left")) {
                 textBox.setQ(PDVariableText.QUADDING_LEFT);
-            }else if (field.getTextAlign().equals("center")) {
+            } else if (field.getTextAlign().equals("center")) {
                 textBox.setQ(PDVariableText.QUADDING_CENTERED);
-            }else if (field.getTextAlign().equals("right")) {
+            } else if (field.getTextAlign().equals("right")) {
                 textBox.setQ(PDVariableText.QUADDING_RIGHT);
             }
-            if( field.getControlType() != null && field.getControlType().equals("multiline-text")){
+            if (field.getControlType() != null && field.getControlType().equals("multiline-text")) {
                 textBox.setMultiline(true);
             }
 //            textBox.setValue(field.getValue());
@@ -120,9 +122,9 @@ public class CreatedPDFForm {
 
         PDDocumentCatalog docCatalog = document.getDocumentCatalog();
         PDAcroForm acroForm = docCatalog.getAcroForm();
-        for (FormField item:fields) {
+        for (FormField item : fields) {
             PDField field = acroForm.getField(item.getInterfaceParamName());
-            if(field != null){
+            if (field != null) {
                 field.setValue(item.getValue());
             }
 

@@ -12,7 +12,7 @@ import com.mybatisflex.core.tenant.TenantFactory;
 public class MyTenantFactory implements TenantFactory {
 
     @Override
-    public Object[] getTenantIds(){
+    public Object[] getTenantIds() {
 
         String s = TenantUtil.get();
         return new Object[]{s};

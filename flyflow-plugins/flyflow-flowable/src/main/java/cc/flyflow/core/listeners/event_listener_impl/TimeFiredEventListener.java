@@ -1,19 +1,19 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.constants.MessageTypeEnum;
-import cc.flyflow.outer.api.constants.NodeExpireSettingTypeEnum;
-import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.third.MessageDto;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.MessageTypeEnum;
+import cc.flyflow.outer.api.constants.NodeExpireSettingTypeEnum;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
 import cc.flyflow.outer.api.dto.flow.node.CrossTenantApproveNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.config.ExpireSetting;
+import cc.flyflow.outer.api.dto.third.MessageDto;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -71,7 +71,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
         //定时器的节点id
         String jobHandlerConfiguration = jobEntity.getJobHandlerConfiguration();
         Map<Object, Object> jsonObject = JsonUtil.parseObject(jobHandlerConfiguration);
-        String activityId = MapUtil.getStr(jsonObject,"activityId");
+        String activityId = MapUtil.getStr(jsonObject, "activityId");
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
 
@@ -84,11 +84,11 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
         if (node != null) {
-            if (node.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()||node.getType().intValue() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
+            if (node.getType().intValue() == NodeTypeEnum.APPROVAL.getValue() || node.getType().intValue() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
 
-                ApproveNode approveNode= (ApproveNode) node;
-                if(node.getType().intValue() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()){
-                    CrossTenantApproveNode crossTenantApproveNode= (CrossTenantApproveNode) node;
+                ApproveNode approveNode = (ApproveNode) node;
+                if (node.getType().intValue() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
+                    CrossTenantApproveNode crossTenantApproveNode = (CrossTenantApproveNode) node;
                     taskTenantId = crossTenantApproveNode.getTargetTenantId();
                 }
 
@@ -103,7 +103,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                 ExpireSetting expireSetting = approveNode.getExpireSetting();
                 if (expireSetting != null && expireSetting.getEnable()) {
                     //启用了
-                    if(expireSetting.getType()== NodeExpireSettingTypeEnum.PASS.getValue().intValue()){
+                    if (expireSetting.getType() == NodeExpireSettingTypeEnum.PASS.getValue().intValue()) {
                         //自动通过
                         for (Task task : taskList) {
                             runtimeService.setVariableLocal(task.getExecutionId(),
@@ -114,7 +114,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                         }
 
                     }
-                    if(expireSetting.getType()== NodeExpireSettingTypeEnum.REFUSE.getValue().intValue()){
+                    if (expireSetting.getType() == NodeExpireSettingTypeEnum.REFUSE.getValue().intValue()) {
                         //自动拒绝
                         for (Task task : taskList) {
                             runtimeService.setVariableLocal(task.getExecutionId(),
@@ -125,7 +125,7 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
                         }
 
                     }
-                    if(expireSetting.getType()== NodeExpireSettingTypeEnum.NOTIFY.getValue().intValue()){
+                    if (expireSetting.getType() == NodeExpireSettingTypeEnum.NOTIFY.getValue().intValue()) {
                         //发送消息
                         for (Task task : taskList) {
                             Map<String, Object> processVariables = runtimeService.getVariables(task.getExecutionId());

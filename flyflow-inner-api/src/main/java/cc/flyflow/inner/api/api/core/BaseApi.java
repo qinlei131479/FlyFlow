@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.api.core;
 
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
+import cc.flyflow.outer.api.dto.R;
 
 /**
  * @className: BaseApi

@@ -1,7 +1,7 @@
 package cc.flyflow.upms.innerapi;
 
-import cc.flyflow.outer.api.dto.third.DictTypeDto;
 import cc.flyflow.inner.api.api.upms.DictTypeApi;
+import cc.flyflow.outer.api.dto.third.DictTypeDto;
 import cc.flyflow.upms.dto.request.DictTypeQueryVO;
 import cc.flyflow.upms.entity.DictType;
 import cc.flyflow.upms.service.ILocalDictTypeService;

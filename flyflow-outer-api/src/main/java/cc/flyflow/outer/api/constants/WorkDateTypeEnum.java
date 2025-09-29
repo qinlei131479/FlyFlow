@@ -8,17 +8,13 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum WorkDateTypeEnum implements IBaseEnum<Integer>{
+public enum WorkDateTypeEnum implements IBaseEnum<Integer> {
 
-    WORK(1,"工作日"),
-    REST(2,"休息日"),
-
+    WORK(1, "工作日"),
+    REST(2, "休息日"),
 
 
     ;
-
-
-
 
 
     private Integer value;

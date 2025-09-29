@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
@@ -124,55 +124,55 @@
                         <nonFilteredFileExtension>otf</nonFilteredFileExtension>
                     </nonFilteredFileExtensions>
                 </configuration>
-<!--                <executions>-->
-<!--                    <execution>-->
-<!--                        <id>copy-font</id>-->
-<!--                        <phase>package</phase>-->
-<!--                        <goals>-->
-<!--                            <goal>copy-resources</goal>-->
-<!--                        </goals>-->
-<!--                        <configuration>-->
-<!--                            <encoding>UTF-8</encoding>-->
-<!--                            <outputDirectory>../distribution</outputDirectory>-->
-<!--                            <resources>-->
-<!--                                <resource>-->
-<!--                                    <directory>src/main/resources/bin</directory>-->
-<!--                                    <includes>-->
-<!--                                        <include>Dockerfile</include>-->
-<!--                                        <include>*.sh</include>-->
-<!--                                        <include>*.bat</include>-->
-<!--                                    </includes>-->
-<!--                                </resource>-->
-<!--                                <resource>-->
-<!--                                    <directory>src/main/resources/fonts</directory>-->
-<!--                                    <includes>-->
-<!--                                        <include>*.ttc</include>-->
-<!--                                        <include>*.otf</include>-->
-<!--                                    </includes>-->
-<!--                                </resource>-->
-<!--                            </resources>-->
-<!--                        </configuration>-->
-<!--                    </execution>-->
-<!--                    <execution>-->
-<!--                        <id>copy-dist-jar</id>-->
-<!--                        <phase>package</phase>-->
-<!--                        <goals>-->
-<!--                            <goal>copy-resources</goal>-->
-<!--                        </goals>-->
-<!--                        <configuration>-->
-<!--                            <encoding>UTF-8</encoding>-->
-<!--                            <outputDirectory>../distribution/</outputDirectory>-->
-<!--                            <resources>-->
-<!--                                <resource>-->
-<!--                                    <directory>target</directory>-->
-<!--                                    <includes>-->
-<!--                                        <include>*.jar</include>-->
-<!--                                    </includes>-->
-<!--                                </resource>-->
-<!--                            </resources>-->
-<!--                        </configuration>-->
-<!--                    </execution>-->
-<!--                </executions>-->
+                <!--                <executions>-->
+                <!--                    <execution>-->
+                <!--                        <id>copy-font</id>-->
+                <!--                        <phase>package</phase>-->
+                <!--                        <goals>-->
+                <!--                            <goal>copy-resources</goal>-->
+                <!--                        </goals>-->
+                <!--                        <configuration>-->
+                <!--                            <encoding>UTF-8</encoding>-->
+                <!--                            <outputDirectory>../distribution</outputDirectory>-->
+                <!--                            <resources>-->
+                <!--                                <resource>-->
+                <!--                                    <directory>src/main/resources/bin</directory>-->
+                <!--                                    <includes>-->
+                <!--                                        <include>Dockerfile</include>-->
+                <!--                                        <include>*.sh</include>-->
+                <!--                                        <include>*.bat</include>-->
+                <!--                                    </includes>-->
+                <!--                                </resource>-->
+                <!--                                <resource>-->
+                <!--                                    <directory>src/main/resources/fonts</directory>-->
+                <!--                                    <includes>-->
+                <!--                                        <include>*.ttc</include>-->
+                <!--                                        <include>*.otf</include>-->
+                <!--                                    </includes>-->
+                <!--                                </resource>-->
+                <!--                            </resources>-->
+                <!--                        </configuration>-->
+                <!--                    </execution>-->
+                <!--                    <execution>-->
+                <!--                        <id>copy-dist-jar</id>-->
+                <!--                        <phase>package</phase>-->
+                <!--                        <goals>-->
+                <!--                            <goal>copy-resources</goal>-->
+                <!--                        </goals>-->
+                <!--                        <configuration>-->
+                <!--                            <encoding>UTF-8</encoding>-->
+                <!--                            <outputDirectory>../distribution/</outputDirectory>-->
+                <!--                            <resources>-->
+                <!--                                <resource>-->
+                <!--                                    <directory>target</directory>-->
+                <!--                                    <includes>-->
+                <!--                                        <include>*.jar</include>-->
+                <!--                                    </includes>-->
+                <!--                                </resource>-->
+                <!--                            </resources>-->
+                <!--                        </configuration>-->
+                <!--                    </execution>-->
+                <!--                </executions>-->
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

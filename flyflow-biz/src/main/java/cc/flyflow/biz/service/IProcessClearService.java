@@ -12,7 +12,7 @@ public interface IProcessClearService {
      * @param tenantId              租户id
      * @param processInstanceIdList 流程实例id集合
      */
-    void clearProcess(String uniqueId, List<String>flowIdList, List<String> processIdList, String tenantId,
+    void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId,
                       List<String> processInstanceIdList);
 
 }

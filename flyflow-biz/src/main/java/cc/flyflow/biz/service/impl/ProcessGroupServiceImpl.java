@@ -26,7 +26,6 @@ import java.util.List;
 public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, ProcessGroup> implements IProcessGroupService {
 
 
-
     /**
      * 组列表
      *
@@ -102,7 +101,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
                 .list(QueryWrapper.create().lt(ProcessGroup::getSort, sort)
                         .eq(ProcessGroup::getTenantId, TenantUtil.get())
                         .orderBy(ProcessGroup::getSort, false));
-        if(CollUtil.isEmpty(list)){
+        if (CollUtil.isEmpty(list)) {
             return R.fail("已经是最下方了，不能移动了");
         }
         ProcessGroup pg1 = list.get(0);

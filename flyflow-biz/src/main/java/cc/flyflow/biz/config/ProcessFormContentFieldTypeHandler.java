@@ -33,20 +33,20 @@ public class ProcessFormContentFieldTypeHandler implements TypeHandler<FormItemV
     @Override
     public FormItemVO getResult(ResultSet rs, String columnName) throws SQLException {
         String result = rs.getString(columnName);
-        return JsonUtil.parseObject(result,FormItemVO.class);
+        return JsonUtil.parseObject(result, FormItemVO.class);
     }
 
     @Override
     public FormItemVO getResult(ResultSet rs, int columnIndex) throws SQLException {
         final String result = rs.getString(columnIndex);
-        return JsonUtil.parseObject(result,FormItemVO.class);
+        return JsonUtil.parseObject(result, FormItemVO.class);
 
     }
 
     @Override
     public FormItemVO getResult(CallableStatement cs, int columnIndex) throws SQLException {
         final String result = cs.getString(columnIndex);
-        return JsonUtil.parseObject(result,FormItemVO.class);
+        return JsonUtil.parseObject(result, FormItemVO.class);
 
     }
 }

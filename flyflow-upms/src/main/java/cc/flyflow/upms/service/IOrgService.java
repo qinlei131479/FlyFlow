@@ -28,7 +28,7 @@ public interface IOrgService {
      *
      * @return
      */
-    R< Object> getOrgTreeDataAll(String keywords, Integer status);
+    R<Object> getOrgTreeDataAll(String keywords, Integer status);
 
     /**
      * 模糊搜索用户

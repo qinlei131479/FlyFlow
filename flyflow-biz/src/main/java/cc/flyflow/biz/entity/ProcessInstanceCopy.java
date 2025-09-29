@@ -2,8 +2,8 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,13 +23,12 @@ import java.util.Date;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_instance_copy",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "process_instance_copy", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceCopy extends BaseEntity {
 
 
-
     /**
-     *  流程发起时间
+     * 流程发起时间
      */
     @Schema(description = "流程发起时间")
     @com.mybatisflex.annotation.Column("start_time_col")

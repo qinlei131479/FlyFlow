@@ -1,6 +1,8 @@
 package cc.flyflow.upms.api;
 
 
+import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.constants.YesNoEnum;
@@ -15,8 +17,6 @@ import cc.flyflow.outer.api.sync.api.biz.UserSyncEventApi;
 import cc.flyflow.outer.api.sync.api.third.DeptApi;
 import cc.flyflow.outer.api.sync.api.third.UserApi;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.entity.BaseEntity;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.dto.request.dept.CreateOrEditDeptParam;
 import cc.flyflow.upms.entity.*;
 import cc.flyflow.upms.service.*;
@@ -138,7 +138,6 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     }
 
     public void syncUser() {
-
 
 
         String cursor = null;
@@ -356,11 +355,11 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     @Override
     public R<Object> createUser(String userId) {
 
-            //删除
-            long count = localUserService.count(QueryWrapper.create().eq(User::getId, userId));
-            if (count > 0) {
-                return R.success();
-            }
+        //删除
+        long count = localUserService.count(QueryWrapper.create().eq(User::getId, userId));
+        if (count > 0) {
+            return R.success();
+        }
 
 
         UserDto userDto = userApi.queryDetail(userId);

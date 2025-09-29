@@ -232,7 +232,7 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
                 divBuilder.append(formatTd);
 
             }
-            tdSb.append(StrUtil.format("<td border='0' style='border:0px !important' valign='top'>{}</td>",divBuilder.toString()));
+            tdSb.append(StrUtil.format("<td border='0' style='border:0px !important' valign='top'>{}</td>", divBuilder.toString()));
 
         }
         return StrUtil.format("<table border='0' style=\"width:100%;border:none\"><tbody><tr style='border:0px !important'>{}</tr></tbody></table>", tdSb.toString());
@@ -572,9 +572,6 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
                 }
                 l1.add(l2);
             }
-
-
-
 
 
             formItemVOProps.setValue(l1);

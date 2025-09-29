@@ -20,6 +20,7 @@ public interface ITaskService {
 
     /**
      * 拒绝任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -27,6 +28,7 @@ public interface ITaskService {
 
     /**
      * 办理任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -34,6 +36,7 @@ public interface ITaskService {
 
     /**
      * 完成抢单任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -41,6 +44,7 @@ public interface ITaskService {
 
     /**
      * 完成投票任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -48,6 +52,7 @@ public interface ITaskService {
 
     /**
      * 放弃投票任务--弃权
+     *
      * @param taskParamDto
      * @return
      */
@@ -56,6 +61,7 @@ public interface ITaskService {
 
     /**
      * 抢单
+     *
      * @param taskParamDto
      * @return
      */
@@ -63,6 +69,7 @@ public interface ITaskService {
 
     /**
      * 退单
+     *
      * @param taskParamDto
      * @return
      */
@@ -78,7 +85,8 @@ public interface ITaskService {
     R delegateTask(TaskParamDto taskParamDto);
 
     /**
-     *  加签完成任务
+     * 加签完成任务
+     *
      * @param taskParamDto
      * @return
      */
@@ -94,6 +102,7 @@ public interface ITaskService {
 
     /**
      * 添加执行人
+     *
      * @param taskParamDto
      * @return
      */
@@ -101,16 +110,16 @@ public interface ITaskService {
 
     /**
      * 减少执行人
+     *
      * @param taskParamDto
      * @return
      */
     R delAssignee(TaskParamDto taskParamDto);
 
 
-
-
     /**
      * 退回
+     *
      * @param taskParamDto
      * @return
      */
@@ -118,6 +127,7 @@ public interface ITaskService {
 
     /**
      * 撤回
+     *
      * @param taskParamDto
      * @return
      */
@@ -125,6 +135,7 @@ public interface ITaskService {
 
     /**
      * 管理员设置执行人--转交
+     *
      * @param adminHandOverDto
      * @return
      */
@@ -132,6 +143,7 @@ public interface ITaskService {
 
     /**
      * 获取任务信息
+     *
      * @param taskId 任务id
      * @return
      */

@@ -10,12 +10,14 @@ package cc.flyflow.inner.api.api;
 public interface MfEntityListenerApi {
     /**
      * 插入
+     *
      * @param entity
      */
     void onInsert(Object entity);
 
     /**
      * 更新
+     *
      * @param entity
      */
     void onUpdate(Object entity);

@@ -11,5 +11,4 @@ import com.mybatisflex.core.BaseMapper;
 public interface ProcessInstanceSignContractNodeFileRecordMapper extends BaseMapper<ProcessInstanceSignContractNodeFileRecord> {
 
 
-
 }

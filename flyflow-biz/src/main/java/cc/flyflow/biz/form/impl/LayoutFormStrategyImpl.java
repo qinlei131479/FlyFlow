@@ -54,7 +54,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
         //先判断本身是否是动态表单
         boolean self = FormStrategy.super.containDynamicForm(formItemVO);
-        if(self){
+        if (self) {
             return true;
         }
 
@@ -88,13 +88,13 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public void handleDynamicParentFormId(FormItemVO formItemVO, Map<String, List<String>> resultMap) {
         //先处理本身的
-        FormStrategy.super.handleDynamicParentFormId(formItemVO,resultMap);
+        FormStrategy.super.handleDynamicParentFormId(formItemVO, resultMap);
         Object oriForm = formItemVO.getProps().getOriForm();
         List<FormItemVO> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                 new JsonUtil.TypeReference<List<FormItemVO>>() {
                 });
         for (FormItemVO itemVO : list) {
-             FormStrategyFactory.getStrategy(itemVO.getType()).handleDynamicParentFormId(itemVO,resultMap);
+            FormStrategyFactory.getStrategy(itemVO.getType()).handleDynamicParentFormId(itemVO, resultMap);
         }
     }
 
@@ -138,7 +138,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
             for (FormItemVO itemVO : subList) {
                 Object o = map.get(itemVO.getId());
-                if(o==null||StrUtil.isBlankIfStr(o)){
+                if (o == null || StrUtil.isBlankIfStr(o)) {
                     continue;
                 }
                 R r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(o, itemVO);
@@ -231,7 +231,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
                         .set("formValue", value1);
                 //处理表单显示
                 String printShow = FormStrategyFactory.getStrategy(itemVO.getType()).printShow(itemVO, value1);
-                formItem.set("formValueShow", Convert.toStr(printShow,""));
+                formItem.set("formValueShow", Convert.toStr(printShow, ""));
 
                 l.add(formItem);
 
@@ -332,7 +332,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
             for (FormItemVO itemVO : subItemList) {
                 FormStrategyFactory.getStrategy(itemVO.getType()).buildTaskListFormShow(itemVO,
-                       JsonUtil.toJSONString( map.get(itemVO.getId())),formValueShowList, permMap);
+                        JsonUtil.toJSONString(map.get(itemVO.getId())), formValueShowList, permMap);
             }
         }
 
@@ -469,8 +469,8 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             String perm = formPerms.get(formItemVO.getId());
 
 
-            if(StrUtil.isBlank(perm)){
-                StaticLog.info("表单id：{} 权限为空",formItemVO.getId());
+            if (StrUtil.isBlank(perm)) {
+                StaticLog.info("表单id：{} 权限为空", formItemVO.getId());
             }
 
             formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
@@ -505,7 +505,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         Object oriForm = formItemVO.getProps().getOriForm();
         List<FormItemVO> subFormItemVoList = JsonUtil.toList(FormItemVO.class, oriForm);
         for (FormItemVO itemVO : subFormItemVoList) {
-            FormStrategyFactory.getStrategy(itemVO.getType()).handleFormPermAtCreateNode(itemVO,formPerms,defaultPerm);
+            FormStrategyFactory.getStrategy(itemVO.getType()).handleFormPermAtCreateNode(itemVO, formPerms, defaultPerm);
         }
         formPerms.putIfAbsent(formItemVO.getId(), defaultPerm);
 
@@ -546,15 +546,16 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         FormItemVO.Props props = formItemVO.getProps();
         Object value = props.getValue();
 
-        List<List<FormItemVO>> vList= JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                new JsonUtil.TypeReference<List<List<FormItemVO>>>(){});
+        List<List<FormItemVO>> vList = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                });
 
-        List<Map<String,Object>> list=new ArrayList<>();
+        List<Map<String, Object>> list = new ArrayList<>();
         for (List<FormItemVO> formItemVOS : vList) {
-            Map<String,Object> m=new HashMap<>();
+            Map<String, Object> m = new HashMap<>();
             for (FormItemVO itemVO : formItemVOS) {
                 Object formMapValue = FormStrategyFactory.getStrategy(itemVO.getType()).getFormMapValue(itemVO);
-                m.put(itemVO.getId(),formMapValue);
+                m.put(itemVO.getId(), formMapValue);
             }
             list.add(m);
         }
@@ -571,7 +572,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public void putFormConfigToMap(FormItemVO formItemVO, Map<String, FormItemVO> formItemVOMap, List<String> formIdList) {
-        formItemVOMap.put(formItemVO.getId(),formItemVO);
+        formItemVOMap.put(formItemVO.getId(), formItemVO);
         formIdList.add(formItemVO.getId());
 
 

@@ -1,14 +1,14 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.entity.Message;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.MessageMapper;
 import cc.flyflow.biz.service.IMessageService;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.message.MessageQueryVO;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.IBaseEnum;
 import cc.flyflow.outer.api.constants.MessageTypeEnum;
 import cc.flyflow.outer.api.constants.YesNoEnum;
@@ -25,9 +25,9 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -67,15 +67,15 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         }
 
         Long num = this
-              .count(QueryWrapper.create()  .eq(Message::getReaded, YesNoEnum.NO.getValue())
+                .count(QueryWrapper.create().eq(Message::getReaded, YesNoEnum.NO.getValue())
 
-                      .eq(Message::getUserId, userId));
+                        .eq(Message::getUserId, userId));
 
         Message message = this.getOne(QueryWrapper.create()
-                .gt( Message::getCreateTime, lastCreateTime,lastCreateTime != null)
+                .gt(Message::getCreateTime, lastCreateTime, lastCreateTime != null)
                 .eq(Message::getUserId, userId)
-                .ne(Message::getId, lastId,StrUtil.isNotBlank(lastId))
-                .orderBy(Message::getCreateTime,false));
+                .ne(Message::getId, lastId, StrUtil.isNotBlank(lastId))
+                .orderBy(Message::getCreateTime, false));
 
         Dict set = Dict.create().set("num", num)
                 .set("maxId", message == null ? null : message.getId())
@@ -105,15 +105,15 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         }
 
         Long num = this
-                .count(QueryWrapper.create()  .eq(Message::getReaded, YesNoEnum.NO.getValue())
+                .count(QueryWrapper.create().eq(Message::getReaded, YesNoEnum.NO.getValue())
 
                         .eq(Message::getUserId, userId));
 
         Message message = this.getOne(QueryWrapper.create()
-                .gt( Message::getCreateTime, lastCreateTime,lastCreateTime != null)
+                .gt(Message::getCreateTime, lastCreateTime, lastCreateTime != null)
                 .eq(Message::getUserId, userId)
-                .ne(Message::getId, lastId,StrUtil.isNotBlank(lastId))
-                .orderBy(Message::getCreateTime,false));
+                .ne(Message::getId, lastId, StrUtil.isNotBlank(lastId))
+                .orderBy(Message::getCreateTime, false));
 
         Dict set = Dict.create().set("num", num)
                 .set("maxId", message == null ? null : message.getId())
@@ -122,22 +122,21 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
         //查询待办消息
         {
-            List list=new ArrayList();
+            List list = new ArrayList();
             List<Message> messageList = this
-                    .page(new Page<>(1,10),QueryWrapper.create()
+                    .page(new Page<>(1, 10), QueryWrapper.create()
                             .eq(Message::getReaded, YesNoEnum.NO.getValue())
                             .eq(Message::getType, MessageTypeEnum.TODO_TASK.getValue())
                             .eq(Message::getUserId, userId)
                             .orderBy(Message::getCreateTime, false)
-                    ).getRecords()
-                    ;
+                    ).getRecords();
             for (Message message1 : messageList) {
                 String processInstanceId = message1.getProcessInstanceId();
 
-                ProcessInstanceRecord processInstanceRecord =  TenantManager.withoutTenantCondition(() -> {
+                ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> {
                     return
 
-                             processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId,message1.getProcessTenantId());
+                            processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, message1.getProcessTenantId());
 
                 });
 
@@ -150,19 +149,18 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
                         .set("datetime", DateUtil.formatDateTime(message1.getCreateTime()));
                 list.add(set1);
             }
-            set.set("todoMsgList",list);
+            set.set("todoMsgList", list);
         }
-   //查询通知消息
+        //查询通知消息
         {
-            List list=new ArrayList();
+            List list = new ArrayList();
             List<Message> messageList = this
-                    .page(new Page<>(1,10),QueryWrapper.create()
+                    .page(new Page<>(1, 10), QueryWrapper.create()
                             .eq(Message::getReaded, YesNoEnum.NO.getValue())
                             .ne(Message::getType, MessageTypeEnum.TODO_TASK.getValue())
                             .eq(Message::getUserId, userId)
                             .orderBy(Message::getCreateTime, false)
-                    ).getRecords()
-                    ;
+                    ).getRecords();
             for (Message message1 : messageList) {
 
                 Dict set1 = Dict.create()
@@ -172,7 +170,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
                         .set("datetime", DateUtil.formatDateTime(message1.getCreateTime()));
                 list.add(set1);
             }
-            set.set("notifyMsgList",list);
+            set.set("notifyMsgList", list);
         }
 
         return R.success(set);
@@ -201,11 +199,11 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public R<PageResultDto<Message>> queryList(MessageQueryVO pageDto) {
         com.mybatisflex.core.paginate.Page<Message> page = this.page(new com.mybatisflex.core.paginate.Page<>(pageDto.getPageNum(), pageDto.getPageSize()), QueryWrapper.create().eq(Message::getUserId, UserUtil.getCurrentUserId())
 
-                .eq(Message::getReaded,YesNoEnum.convertFromBoolean(pageDto.getReaded()),
+                .eq(Message::getReaded, YesNoEnum.convertFromBoolean(pageDto.getReaded()),
                         pageDto.getReaded() != null)
                 .orderBy(Message::getCreateTime, false));
 
-        return R.success(new PageResultDto<>(page.getTotalRow(),page.getRecords()));
+        return R.success(new PageResultDto<>(page.getTotalRow(), page.getRecords()));
     }
 
     /**
@@ -272,8 +270,8 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         TenantManager.withoutTenantCondition(() -> {
             this
 
-                    .remove(QueryWrapper.create()  .in(Message::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
-                            .in(Message::getProcessInstanceId, processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                    .remove(QueryWrapper.create().in(Message::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
+                            .in(Message::getProcessInstanceId, processInstanceIdList, CollUtil.isNotEmpty(processInstanceIdList))
                             .eq(Message::getProcessTenantId, tenantId));
         });
 

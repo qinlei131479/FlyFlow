@@ -1,5 +1,6 @@
 package cc.flyflow.upms.service.impl;
 
+import cc.flyflow.inner.api.utils.PasswordUtil;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.constants.StringPool;
 import cc.flyflow.outer.api.dto.R;
@@ -7,7 +8,6 @@ import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.dto.third.UserQueryDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.inner.api.utils.PasswordUtil;
 import cc.flyflow.upms.dto.request.CreateUserDto;
 import cc.flyflow.upms.dto.request.EditUserDto;
 import cc.flyflow.upms.dto.request.EditUserPasswordDto;
@@ -67,8 +67,6 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
     private ILocalUserLabelService userLabelService;
     @Resource
     private ILocalDeptService localDeptService;
-
-
 
 
     /**

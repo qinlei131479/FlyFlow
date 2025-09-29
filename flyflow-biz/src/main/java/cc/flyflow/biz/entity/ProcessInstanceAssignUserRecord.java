@@ -1,10 +1,10 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,7 +24,7 @@ import java.util.Date;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_instance_assign_user_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "process_instance_assign_user_record", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceAssignUserRecord extends BaseEntity {
 
 
@@ -64,7 +64,7 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
     private String nodeUniqueId;
 
     /**
-     *  用户id
+     * 用户id
      */
     @Schema(description = "用户id")
     @com.mybatisflex.annotation.Column("user_id_col")
@@ -99,7 +99,7 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
     private String executionId;
 
     /**
-     *  任务id
+     * 任务id
      */
     @Schema(description = "任务id")
     @com.mybatisflex.annotation.Column("task_id_col")
@@ -113,7 +113,7 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
     private String approveDesc;
 
     /**
-     *  节点名称
+     * 节点名称
      */
     @Schema(description = "节点名称")
     @com.mybatisflex.annotation.Column("node_name_col")
@@ -137,7 +137,7 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
      * 是否是自动完成
      */
     @Schema(description = "是否是自动完成")
-    @com.mybatisflex.annotation.Column(value = "auto_col",typeHandler = BoolFieldTypeHandler.class)
+    @com.mybatisflex.annotation.Column(value = "auto_col", typeHandler = BoolFieldTypeHandler.class)
     private Boolean auto;
 
 

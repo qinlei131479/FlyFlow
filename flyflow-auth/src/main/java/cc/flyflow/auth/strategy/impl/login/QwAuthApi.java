@@ -1,11 +1,11 @@
 package cc.flyflow.auth.strategy.impl.login;
 
 import cc.flyflow.auth.strategy.LoginStrategy;
+import cc.flyflow.inner.api.api.upms.UserApi;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.LoginUrlDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.sync.api.third.LoginApi;
-import cc.flyflow.inner.api.api.upms.UserApi;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -68,7 +68,7 @@ public class QwAuthApi implements LoginStrategy, InitializingBean {
 
 
             UserApi userApi = SpringUtil.getBean(UserApi.class);
-            userApi.updateUserPhone(userDto.getId(),phone);
+            userApi.updateUserPhone(userDto.getId(), phone);
 
 
         }

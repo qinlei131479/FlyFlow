@@ -3,6 +3,12 @@ package cc.flyflow.auth.service.impl;
 import cc.flyflow.auth.dto.request.LoginDto;
 import cc.flyflow.auth.service.ILoginService;
 import cc.flyflow.auth.strategy.LoginStrategyFactory;
+import cc.flyflow.inner.api.api.upms.TenantApi;
+import cc.flyflow.inner.api.api.upms.UserApi;
+import cc.flyflow.inner.api.dto.response.LoginTenantDto;
+import cc.flyflow.inner.api.dto.response.LoginToken;
+import cc.flyflow.inner.api.dto.response.LoginUserDto;
+import cc.flyflow.inner.api.utils.PasswordUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.LoginPlatEnum;
 import cc.flyflow.outer.api.constants.StatusEnum;
@@ -13,12 +19,6 @@ import cc.flyflow.outer.api.sync.api.third.LoginApi;
 import cc.flyflow.outer.api.utils.PlatformUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.outer.api.utils.ThreadLocalUtil;
-import cc.flyflow.inner.api.api.upms.TenantApi;
-import cc.flyflow.inner.api.api.upms.UserApi;
-import cc.flyflow.inner.api.dto.response.LoginTenantDto;
-import cc.flyflow.inner.api.dto.response.LoginToken;
-import cc.flyflow.inner.api.dto.response.LoginUserDto;
-import cc.flyflow.inner.api.utils.PasswordUtil;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -114,12 +114,10 @@ public class LoginServiceImpl implements ILoginService {
         log.info("最终密码：{}", PasswordUtil.produceFinalPassword(password, u.getPasswordKey()));
 
 
-
-            boolean b = userApi.checkUserExistByIdAndPassword(u.getId(), PasswordUtil.produceFinalPassword(password, u.getPasswordKey()));
-            if (!b) {
-                return R.fail("账号或者密码错误");
-            }
-
+        boolean b = userApi.checkUserExistByIdAndPassword(u.getId(), PasswordUtil.produceFinalPassword(password, u.getPasswordKey()));
+        if (!b) {
+            return R.fail("账号或者密码错误");
+        }
 
 
         StpUtil.login(u.getId(), platform.getValue());
@@ -166,7 +164,6 @@ public class LoginServiceImpl implements ILoginService {
         }
 
 
-
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
 
         return (getLoginTokenInfo(tokenInfo));
@@ -199,7 +196,7 @@ public class LoginServiceImpl implements ILoginService {
         //钉钉企业内部应用
         LoginApi bean = SpringUtil.getBean(LoginApi.class);
         String userId = bean.getUserIdByScanCode(authCode);
-        if(CharSequenceUtil.isBlank(userId)){
+        if (CharSequenceUtil.isBlank(userId)) {
             return R.fail("获取授权失败");
         }
 

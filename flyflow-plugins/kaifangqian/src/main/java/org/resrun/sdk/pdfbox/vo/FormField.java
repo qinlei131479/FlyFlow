@@ -12,38 +12,38 @@ public class FormField implements Serializable {
 
     private static final long serialVersionUID = 2391149595568705819L;
 
-    private String name ;
+    private String name;
 
-    private String offsetX ;
+    private String offsetX;
 
-    private String offsetY ;
+    private String offsetY;
 
-    private String width ;
+    private String width;
 
-    private String height ;
+    private String height;
 
-    private Integer page ;
+    private Integer page;
 
     private Integer isRequired;
 
-    private String fontFamily ;
+    private String fontFamily;
 
     private String controlType;
 
-    private String textAlign ;
+    private String textAlign;
 
-    private Integer fontSize ;
-
-
-    private String  interfaceParamName;
+    private Integer fontSize;
 
 
-    private String value ;
+    private String interfaceParamName;
 
 
-    private String pageWidth ;
+    private String value;
 
-    private String pageHeight ;
+
+    private String pageWidth;
+
+    private String pageHeight;
 
     public String getName() {
         return name;

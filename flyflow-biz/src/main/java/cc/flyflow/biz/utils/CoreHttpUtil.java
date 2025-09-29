@@ -1,15 +1,15 @@
 package cc.flyflow.biz.utils;
 
+import cc.flyflow.inner.api.api.core.*;
+import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.api.core.*;
-import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
-import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.core.env.Environment;
 
@@ -91,7 +91,7 @@ public class CoreHttpUtil {
      * 根据流程实例id 获取评论列表
      *
      * @param processInstanceId
-     * @param processTenantId 流程租户id
+     * @param processTenantId   流程租户id
      * @return
      */
     public static R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId) {
@@ -275,7 +275,6 @@ public class CoreHttpUtil {
 
 
     }
- 
 
 
     /**
@@ -613,7 +612,7 @@ public class CoreHttpUtil {
     public static R<TaskResultDto> queryTask(String taskId, String userId, String processTenantId) {
 
         TaskApi taskService = SpringUtil.getBean(TaskApi.class);
-        return taskService.queryTask(taskId, userId,processTenantId );
+        return taskService.queryTask(taskId, userId, processTenantId);
 
 
     }
@@ -632,6 +631,7 @@ public class CoreHttpUtil {
 
 
     }
+
     /**
      * 查询下级执行id集合
      *

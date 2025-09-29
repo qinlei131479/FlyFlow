@@ -5,6 +5,7 @@ import lombok.Getter;
 
 /**
  * 登录失效
+ *
  * @author : vincent
  * @date : 2023/5/11
  */
@@ -17,8 +18,9 @@ public class LoginExpiredException extends RuntimeException {
     public LoginExpiredException(String message, int code, String description) {
         super(message);
         this.code = code;
-        this.description=description;
+        this.description = description;
     }
+
     public LoginExpiredException(ResultCode resultCode, String description) {
         super(resultCode.getLabel());
         this.code = resultCode.getValue();

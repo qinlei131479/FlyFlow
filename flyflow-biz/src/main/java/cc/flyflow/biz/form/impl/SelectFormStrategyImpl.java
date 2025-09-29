@@ -66,6 +66,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
 
         return true;
     }
+
     /**
      * 获取表单空值
      *
@@ -76,6 +77,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
     public Object getBlankValue(FormItemVO formItemVO) {
         return new ArrayList<>();
     }
+
     /**
      * 获取创建表的列
      *
@@ -128,7 +130,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         String key = StrUtil.format("{}_key", formItemVO.getId());
         value.addColumn(key);
         value.setUnique(false);
-        value.setName(StrUtil.format("idx_{}",key));
+        value.setName(StrUtil.format("idx_{}", key));
         return CollUtil.newArrayList(value);
     }
 
@@ -191,7 +193,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
             return selectValueList.stream().map(w -> w.getValue()).collect(Collectors.joining(","));
         }
         String collect = selectValueList.subList(0, 3).stream().map(w -> w.getValue()).collect(Collectors.joining(","));
-        return StrUtil.format("{}等{}个",collect,selectValueList.size());
+        return StrUtil.format("{}等{}个", collect, selectValueList.size());
     }
 
     /**
@@ -255,7 +257,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         if (CollUtil.isEmpty(list)) {
             return R.success();
         }
-        if(list.size()>1){
+        if (list.size() > 1) {
             return R.fail("数量不能超过1个");
         }
 
@@ -270,6 +272,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
 
         return R.success();
     }
+
     /**
      * 判断是否为空
      *
@@ -280,7 +283,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
 

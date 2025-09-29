@@ -15,11 +15,15 @@ import java.sql.SQLException;
  * @date 2024/11/9 10:28
  */
 public class BoolFieldTypeHandler implements TypeHandler<Boolean> {
+    private static Boolean getABoolean(Integer result) {
+        return result == null ? null : (Convert.toInt(result) == 1);
+    }
+
     @Override
     public void setParameter(PreparedStatement ps, int i, Boolean parameter, JdbcType jdbcType) throws SQLException {
-        if(parameter!=null) {
-            ps.setInt(i, Convert.toBool(parameter).booleanValue()?1:0);
-        }else{
+        if (parameter != null) {
+            ps.setInt(i, Convert.toBool(parameter).booleanValue() ? 1 : 0);
+        } else {
             ps.setNull(i, jdbcType.TYPE_CODE);
 
         }
@@ -38,10 +42,6 @@ public class BoolFieldTypeHandler implements TypeHandler<Boolean> {
     public Boolean getResult(ResultSet rs, String columnName) throws SQLException {
         Integer result = rs.getInt(columnName);
         return getABoolean(result);
-    }
-
-    private static Boolean getABoolean(Integer result) {
-        return result == null ? null : (Convert.toInt(result) == 1);
     }
 
     @Override

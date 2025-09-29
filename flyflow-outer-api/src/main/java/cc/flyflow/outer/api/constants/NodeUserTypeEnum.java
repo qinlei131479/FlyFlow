@@ -8,12 +8,12 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum NodeUserTypeEnum implements IBaseEnum<String>  {
+public enum NodeUserTypeEnum implements IBaseEnum<String> {
 
-    USER("user","用户"),
-    DEPT("dept","部门"),
-    ROLE("role","角色"),
-    POST("post","岗位"),
+    USER("user", "用户"),
+    DEPT("dept", "部门"),
+    ROLE("role", "角色"),
+    POST("post", "岗位"),
     ;
 
     private String value;

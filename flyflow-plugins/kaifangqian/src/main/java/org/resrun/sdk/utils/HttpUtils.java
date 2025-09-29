@@ -8,7 +8,7 @@ import java.util.Map;
 
 public class HttpUtils {
 
-//    public static final String TOKEN = "SESSION";
+    //    public static final String TOKEN = "SESSION";
     public static final String TOKEN = "token";
 
 
@@ -18,26 +18,25 @@ public class HttpUtils {
     }
 
 
-
-    public static String executePost(String url, String jsonParam, Map<String,String> headers) throws Exception{
+    public static String executePost(String url, String jsonParam, Map<String, String> headers) throws Exception {
 
         HttpRequest httpRequest = HttpRequest.post(url)
                 .body(jsonParam);
-        if(headers != null){
-            for(String key : headers.keySet()){
+        if (headers != null) {
+            for (String key : headers.keySet()) {
                 String value = headers.get(key);
-                httpRequest.header(key,value);
+                httpRequest.header(key, value);
             }
         }
         HttpResponse httpResponse = httpRequest.execute();
-       return  httpResponse.body();
+        return httpResponse.body();
 
     }
 
 
     public static byte[] download(String url) {
 
-       return HttpUtil.downloadBytes(url);
+        return HttpUtil.downloadBytes(url);
 
     }
 

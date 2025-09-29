@@ -1,7 +1,7 @@
 package cc.flyflow.core.listeners;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.TaskService;
@@ -39,7 +39,6 @@ public class VoteCreateListener implements TaskListener {
         taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
                 FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
         );
-
 
 
     }

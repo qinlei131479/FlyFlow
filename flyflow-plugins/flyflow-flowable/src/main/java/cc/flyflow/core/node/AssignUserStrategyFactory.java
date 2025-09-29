@@ -1,13 +1,12 @@
 package cc.flyflow.core.node;
 
-import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.outer.api.dto.flow.node.Node;
 
 import java.util.List;
 import java.util.Map;
 
 public class AssignUserStrategyFactory {
-
 
 
     /**
@@ -23,7 +22,7 @@ public class AssignUserStrategyFactory {
      * @return
      */
     public static List<String> getUserIdList(Node node, String rootUserId, Map<String, Object> variables, String tenantId,
-                                       Integer type, String processInstanceId, String flowId){
+                                             Integer type, String processInstanceId, String flowId) {
 
 
         cc.flyflow.inner.api.dto.request.AssignUserParamDto assignUserParamDto = new cc.flyflow.inner.api.dto.request.AssignUserParamDto();
@@ -34,10 +33,8 @@ public class AssignUserStrategyFactory {
         assignUserParamDto.setRootUserId(rootUserId);
         assignUserParamDto.setFlowId(flowId);
 
-        return BizHttpUtil.queryAssignUserIdList(assignUserParamDto,tenantId);
+        return BizHttpUtil.queryAssignUserIdList(assignUserParamDto, tenantId);
     }
-
-
 
 
 }

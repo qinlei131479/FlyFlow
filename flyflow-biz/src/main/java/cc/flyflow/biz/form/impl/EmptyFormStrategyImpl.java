@@ -193,6 +193,6 @@ public class EmptyFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public Object getFormMapValue(FormItemVO formItemVO) {
-         return null;
+        return null;
     }
 }

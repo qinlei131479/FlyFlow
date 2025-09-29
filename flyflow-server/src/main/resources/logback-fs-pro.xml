@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
     <property name="ENCODER_PATTERN"
-              value="%d{yyyy-MM-dd  HH:mm:ss.SSS}| %-5level |%10.30thread |%X{X-B3-TraceId}| %logger|%method|%line|%msg%n" />aio
+              value="%d{yyyy-MM-dd  HH:mm:ss.SSS}| %-5level |%10.30thread |%X{X-B3-TraceId}| %logger|%method|%line|%msg%n"/>
+    aio
 
-    <springProperty scope="context"  name="APP_ENV" source="env"/>
+    <springProperty scope="context" name="APP_ENV" source="env"/>
     <property name="LOG_DIR" value="/home/flyflow/logs/fs"/>
 
 
@@ -25,7 +26,7 @@
         　　　
     </appender>
     <logger name="RECORDLogger" level="INFO" additivity="false">
-        <appender-ref ref="RECORD" />
+        <appender-ref ref="RECORD"/>
 
     </logger>
     <appender name="INFO" class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -94,13 +95,13 @@
         </encoder>
     </appender>
 
-    <root >
-        <level value="INFO" />
+    <root>
+        <level value="INFO"/>
 
-        <appender-ref ref="INFO" />
-        <appender-ref ref="DEBUG" />
-        <appender-ref ref="ERROR" />
-        <appender-ref ref="WARN" />
+        <appender-ref ref="INFO"/>
+        <appender-ref ref="DEBUG"/>
+        <appender-ref ref="ERROR"/>
+        <appender-ref ref="WARN"/>
     </root>
 </configuration>
 

@@ -13,8 +13,6 @@ import java.util.stream.Collectors;
 public class DeptUtil {
 
 
-
-
     /**
      * 根据当前部门id，向上查找所有的部门
      *
@@ -23,7 +21,7 @@ public class DeptUtil {
      * @return 返回包括自己部门在内的所有父级部门
      */
     public static List<DeptDto> selectParentByDept(String deptId, List<DeptDto> allDeptList) {
-        List<DeptDto> list=new ArrayList<>();
+        List<DeptDto> list = new ArrayList<>();
         DeptDto dept = allDeptList.stream().filter(w -> w.getId().equals(deptId)).findAny().orElse(null);
         if (dept == null || dept.getParentId() == null) {
             return list;
@@ -44,8 +42,8 @@ public class DeptUtil {
      * @return 返回包括自己部门在内的所有子级部门
      */
     public static List<DeptDto> selectChildrenByDept(String deptId, List<DeptDto> allDeptList) {
-        List<DeptDto> list=new ArrayList<>();
-        list.add(allDeptList.stream().filter(w->w.getId().equals(deptId)).findFirst().get());
+        List<DeptDto> list = new ArrayList<>();
+        list.add(allDeptList.stream().filter(w -> w.getId().equals(deptId)).findFirst().get());
 
         List<DeptDto> collect =
                 allDeptList.stream().filter(w -> w.getParentId().equals(deptId)).collect(Collectors.toList());
@@ -62,24 +60,25 @@ public class DeptUtil {
 
     /**
      * 给所有指定的部门 标记层级
+     *
      * @param allDeptList 所有的部门
-     * @param pId 初始部门
-     * @param level 层级
+     * @param pId         初始部门
+     * @param level       层级
      * @return
      */
-    public static Map<String,Integer> markLevel( List<DeptDto> allDeptList,String pId,int level){
+    public static Map<String, Integer> markLevel(List<DeptDto> allDeptList, String pId, int level) {
 
-        Map<String,Integer> map=new HashMap<>();
+        Map<String, Integer> map = new HashMap<>();
 
         boolean parentMatch = allDeptList.stream().anyMatch(w -> StrUtil.equals(w.getId(), pId));
-        if(parentMatch){
-            map.put(pId,level);
+        if (parentMatch) {
+            map.put(pId, level);
         }
 
         List<DeptDto> collect = allDeptList.stream().filter(w -> w.getParentId().equals(pId)).collect(Collectors.toList());
         for (DeptDto deptDto : collect) {
 //            map.put(deptDto.getId(),level);
-            Map<String, Integer> m = markLevel(allDeptList, deptDto.getId(), parentMatch?(level + 1):level);
+            Map<String, Integer> m = markLevel(allDeptList, deptDto.getId(), parentMatch ? (level + 1) : level);
             map.putAll(m);
 
         }

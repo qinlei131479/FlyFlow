@@ -38,5 +38,5 @@ public class ProcessVO extends Process {
      */
 
     @Schema(description = "是否直接发布")
-    private Boolean publish=true;
+    private Boolean publish = true;
 }

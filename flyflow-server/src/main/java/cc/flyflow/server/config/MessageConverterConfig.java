@@ -21,10 +21,10 @@ public class MessageConverterConfig {
     public Jackson2ObjectMapperBuilderCustomizer jackson2ObjectMapperBuilderCustomizer() {
         Jackson2ObjectMapperBuilderCustomizer customizer = jacksonObjectMapperBuilder ->
         {
-             jacksonObjectMapperBuilder
+            jacksonObjectMapperBuilder
                     .serializerByType(Long.class, ToStringSerializer.instance)
                     .serializerByType(Long.TYPE, ToStringSerializer.instance);
-             //TODO  如果是达梦数据库 请打开注释
+            //TODO  如果是达梦数据库 请打开注释
 //             jacksonObjectMapperBuilder.serializerByType(DmdbNClob.class,DmdbNClobToStringSerializer.instance);
         };
         return customizer;

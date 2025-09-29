@@ -1,9 +1,9 @@
 package cc.flyflow.core.utils;
 
+import cc.flyflow.core.cmd.ExpressCmd;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.core.cmd.ExpressCmd;
 import org.flowable.engine.ManagementService;
 
 /**
@@ -13,7 +13,7 @@ import org.flowable.engine.ManagementService;
  */
 public class DataUtil {
 
-    public static boolean expression(String symbol, Dict value){
+    public static boolean expression(String symbol, Dict value) {
         ManagementService managementService = SpringUtil.getBean(ManagementService.class);
 
 

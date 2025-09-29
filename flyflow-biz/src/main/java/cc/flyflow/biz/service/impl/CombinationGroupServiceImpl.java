@@ -10,14 +10,17 @@ import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
+import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.constants.RequestFromEnum;
 import cc.flyflow.outer.api.constants.YesNoEnum;
 import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserRootNode;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
@@ -25,9 +28,6 @@ import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.outer.api.utils.ThreadLocalUtil;
-import cc.flyflow.inner.api.entity.BaseEntity;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -720,7 +720,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 if (!taskDtoList.isEmpty()) {
                     //当前节点处理人
                     Set<String> taskAssign =
-                            taskDtoList.stream().filter(w->StrUtil.equals(w.getNodeId(),nodeId)).map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
+                            taskDtoList.stream().filter(w -> StrUtil.equals(w.getNodeId(), nodeId)).map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
                     if (CollUtil.isNotEmpty(taskAssign)) {
                         //有人员
                         record.setContainTaskAssigneeOfCurrentNode(true);

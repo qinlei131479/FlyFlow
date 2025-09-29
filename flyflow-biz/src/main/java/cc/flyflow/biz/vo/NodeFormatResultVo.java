@@ -42,6 +42,6 @@ public class NodeFormatResultVo {
     /**
      * 当前匹配的分支的所有节点id
      */
-    private  List<String> currentMatchBranchNodeIdList;
+    private List<String> currentMatchBranchNodeIdList;
 
 }

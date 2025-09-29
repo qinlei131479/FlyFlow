@@ -9,28 +9,28 @@ package org.resrun.sdk.enums;
 public enum SDKSignTypeEnum {
 
 
-    KEYWORDS(1,"关键字签署"),
-    POSITION(2,"指定位置签署"),
+    KEYWORDS(1, "关键字签署"),
+    POSITION(2, "指定位置签署"),
 
 
     ;
 
-    private Integer code  ;
+    private Integer code;
 
-    private String name ;
+    private String name;
 
-    SDKSignTypeEnum(Integer code, String name){
-        this.code = code ;
+    SDKSignTypeEnum(Integer code, String name) {
+        this.code = code;
         this.name = name;
     }
 
 
-    public Integer getCode(){
+    public Integer getCode() {
         return this.code;
     }
 
-    public String getName(){
-        return this.name ;
+    public String getName() {
+        return this.name;
     }
 
 

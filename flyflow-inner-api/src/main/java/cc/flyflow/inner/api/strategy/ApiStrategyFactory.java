@@ -24,21 +24,19 @@ public class ApiStrategyFactory {
     public static ApiStrategy getStrategy() {
         Environment environment = SpringUtil.getBean(Environment.class);
         String property = environment.getProperty("api.ori", "local");
-       return  STRATEGY_CONCURRENT_HASH_MAP.get(property);
+        return STRATEGY_CONCURRENT_HASH_MAP.get(property);
 
     }
 
     /**
      * 在Bean属性初始化后执行该方法
      *
-     * @param key                  批次类型枚举
+     * @param key         批次类型枚举
      * @param apiStrategy 表达式处理接口
      */
     public static void register(String key, ApiStrategy apiStrategy) {
         STRATEGY_CONCURRENT_HASH_MAP.put(key, apiStrategy);
     }
-
-
 
 
 }

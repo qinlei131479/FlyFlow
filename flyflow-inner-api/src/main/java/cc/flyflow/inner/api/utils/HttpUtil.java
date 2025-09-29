@@ -31,12 +31,11 @@ import java.util.Map;
 public class HttpUtil {
 
 
-    private static TLogHutoolhttpInterceptor tLogHutoolhttpInterceptor = new TLogHutoolhttpInterceptor();
     /**
      * 请求超时时间
      */
     public static final int TIME_OUT = 60000;
-
+    private static TLogHutoolhttpInterceptor tLogHutoolhttpInterceptor = new TLogHutoolhttpInterceptor();
 
     public static String post(Object object, String url, String baseUrl, String tenantId) {
 
@@ -142,7 +141,7 @@ public class HttpUtil {
     public static String flowExtensionHttpRequest(ExtensionHttpRequestParams extensionHttpRequestParams) {
         Map<String, String> headerParamMap = new HashMap<>();
 
-        List<HttpSettingData> headerSetting =CollUtil.newArrayList( extensionHttpRequestParams.httpSetting().getHeader());
+        List<HttpSettingData> headerSetting = CollUtil.newArrayList(extensionHttpRequestParams.httpSetting().getHeader());
 
 
         for (HttpSettingData httpSettingData : headerSetting) {
@@ -154,7 +153,7 @@ public class HttpUtil {
                 headerParamMap.put(field, httpSettingData.getValue());
             } else if (extensionHttpRequestParams.paramMap() != null) {
                 Object object = extensionHttpRequestParams.paramMap().get(httpSettingData.getValue());
-                headerParamMap.put(field,  JsonUtil.toJSONString(object));
+                headerParamMap.put(field, JsonUtil.toJSONString(object));
             }
         }
 
@@ -178,7 +177,7 @@ public class HttpUtil {
             bodyMap.putAll(extensionHttpRequestParams.extraMap());
         }
 
-        List<HttpSettingData> bodySetting =CollUtil.newArrayList(extensionHttpRequestParams.httpSetting().getBody()) ;
+        List<HttpSettingData> bodySetting = CollUtil.newArrayList(extensionHttpRequestParams.httpSetting().getBody());
 
         for (HttpSettingData httpSettingData : bodySetting) {
             String field = httpSettingData.getField();
@@ -189,7 +188,7 @@ public class HttpUtil {
                 bodyMap.put(field, httpSettingData.getValue());
             } else if (extensionHttpRequestParams.paramMap() != null) {
                 Object object = extensionHttpRequestParams.paramMap().get(httpSettingData.getValue());
-                bodyMap.put(field,  JsonUtil.toJSONString(object));
+                bodyMap.put(field, JsonUtil.toJSONString(object));
             }
         }
 
@@ -206,6 +205,7 @@ public class HttpUtil {
 
     /**
      * 处理异常事务回滚 重新调用
+     *
      * @param extensionHttpRequestParams
      * @param bodyMap
      * @param headerParamMap

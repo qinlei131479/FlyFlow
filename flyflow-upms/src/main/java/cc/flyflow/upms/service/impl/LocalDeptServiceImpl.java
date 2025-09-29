@@ -1,10 +1,10 @@
 package cc.flyflow.upms.service.impl;
 
 
+import cc.flyflow.inner.api.api.upms.DeptApi;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
-import cc.flyflow.inner.api.api.upms.DeptApi;
 import cc.flyflow.upms.convert.DeptConvert;
 import cc.flyflow.upms.dto.request.dept.CreateOrEditDeptParam;
 import cc.flyflow.upms.entity.Dept;

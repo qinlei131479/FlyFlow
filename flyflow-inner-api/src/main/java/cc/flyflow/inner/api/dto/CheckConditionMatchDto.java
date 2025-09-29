@@ -16,13 +16,13 @@ public class CheckConditionMatchDto {
      */
 
     @Schema(description = "节点条件")
-    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME,property = "type",defaultImpl = EmptyNode.class)
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", defaultImpl = EmptyNode.class)
     private EmptyNode node;
     /**
      * 参数
      */
 
     @Schema(description = "参数")
-    private Map<String,Object> paramMap;
+    private Map<String, Object> paramMap;
 
 }

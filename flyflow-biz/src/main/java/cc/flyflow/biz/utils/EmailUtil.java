@@ -19,15 +19,16 @@ import java.util.Properties;
 public class EmailUtil {
     /**
      * 发送邮件
-     * @param email 收件人
-     * @param title 标题
+     *
+     * @param email   收件人
+     * @param title   标题
      * @param content 内容
      */
     public static void sendEmail(String email, String title, String content) {
         EmailConfig emailConfig = SpringUtil.getBean(EmailConfig.class);
 
 
-        if(!ObjUtil.defaultIfNull(emailConfig.getEnable(),false)){
+        if (!ObjUtil.defaultIfNull(emailConfig.getEnable(), false)) {
             return;
         }
 
@@ -42,6 +43,7 @@ public class EmailUtil {
 
         mailSender.send(message);
     }
+
     /**
      * 创建JavaMailSender实例
      */

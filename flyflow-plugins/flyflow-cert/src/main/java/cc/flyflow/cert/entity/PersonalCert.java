@@ -14,6 +14,7 @@ import java.util.Date;
 /**
  *
  * 个人签章证书
+ *
  * @author Vincent
  * @since 2023-07-06
  */
@@ -22,7 +23,7 @@ import java.util.Date;
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = true)
-@Table(value = "personal_cert",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "personal_cert", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class PersonalCert extends BaseEntity {
 
     /**
@@ -64,7 +65,7 @@ public class PersonalCert extends BaseEntity {
      * 文件内容
      */
     @Schema(description = "文件内容")
-    @com.mybatisflex.annotation.Column(value = "pfx_col",isLarge = true)
+    @com.mybatisflex.annotation.Column(value = "pfx_col", isLarge = true)
     private String pfx;
 
     /**
@@ -80,8 +81,6 @@ public class PersonalCert extends BaseEntity {
     @Schema(description = "证书生效结束日期")
     @com.mybatisflex.annotation.Column("effect_end_time_col")
     private Date effectEndTime;
-
-
 
 
 }

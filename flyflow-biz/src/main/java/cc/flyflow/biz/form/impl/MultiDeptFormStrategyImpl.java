@@ -1,7 +1,7 @@
 package cc.flyflow.biz.form.impl;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
@@ -179,14 +179,14 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
             return null;
         }
         List<NodeUser> nodeUserList = BeanUtil.copyToList(JsonUtil.toList(value), NodeUser.class);
-        if(CollUtil.isEmpty(nodeUserList)){
+        if (CollUtil.isEmpty(nodeUserList)) {
             return null;
         }
         if (nodeUserList.size() < 3) {
             return nodeUserList.stream().map(w -> w.getName()).collect(Collectors.joining(","));
         }
         String collect = nodeUserList.subList(0, 2).stream().map(w -> w.getName()).collect(Collectors.joining(","));
-        return StrUtil.format("{} 等{}个",collect,nodeUserList.size());
+        return StrUtil.format("{} 等{}个", collect, nodeUserList.size());
     }
 
     /**
@@ -201,16 +201,16 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
         if (value == null) {
             return R.success();
         }
-        List<NodeUser> nodeUserList =  JsonUtil.toList(NodeUser.class,value);
+        List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, value);
 
-        if(CollUtil.isEmpty(nodeUserList)){
+        if (CollUtil.isEmpty(nodeUserList)) {
             return R.success();
         }
         long count = nodeUserList.stream().filter(Objects::isNull).count();
         if (count > 0) {
             return R.fail("字段值不能为空");
         }
-        count = nodeUserList.stream().filter(w->StrUtil.hasBlank(w.getId())).count();
+        count = nodeUserList.stream().filter(w -> StrUtil.hasBlank(w.getId())).count();
         if (count > 0) {
             return R.fail("字段值不能为空");
         }
@@ -254,7 +254,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
     @Override
     public String getProcessInstanceExcelShow(String s) {
         List<NodeUser> nodeUserList = JsonUtil.parseArray(s, NodeUser.class);
-        return nodeUserList.stream().map(w->w.getName()).collect(Collectors.joining(","));
+        return nodeUserList.stream().map(w -> w.getName()).collect(Collectors.joining(","));
     }
 
     /**
@@ -267,7 +267,7 @@ public class MultiDeptFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
         List<NodeUser> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), NodeUser.class);

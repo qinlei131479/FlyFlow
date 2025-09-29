@@ -7,11 +7,11 @@ import lombok.Data;
  * 结果类
  * 统一返回值
  *
- * @author zhj
  * @param <T> 数据对象
+ * @author zhj
  */
 @Data
-public class R<T>   {
+public class R<T> {
 
     /**
      * 链路id
@@ -54,16 +54,17 @@ public class R<T>   {
         r.setMsg(msg);
         return r;
     }
-    public static <T> R<T> fail(int code,String msg) {
+
+    public static <T> R<T> fail(int code, String msg) {
         R<T> r = fail(msg);
         r.setCode(code);
         return r;
     }
 
-    public static <T> R<T> fail(String msg,Object ...params) {
+    public static <T> R<T> fail(String msg, Object... params) {
         R<T> r = new R<>();
         r.setOk(false);
-        r.setMsg(CharSequenceUtil.format(msg,params));
+        r.setMsg(CharSequenceUtil.format(msg, params));
         return r;
     }
 

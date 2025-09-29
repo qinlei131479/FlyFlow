@@ -13,13 +13,24 @@ public class ApplyCert implements Serializable {
 
     private static final long serialVersionUID = -2734385624897679135L;
 
-    private Integer code ;
+    private Integer code;
 
-    private String message ;
+    private String message;
 
-    private String uniqueCode ;
+    private String uniqueCode;
 
-    private ApplyCertData data ;
+    private ApplyCertData data;
+
+    public ApplyCert() {
+        super();
+    }
+
+    public ApplyCert(Integer code, String message, String uniqueCode, ApplyCertData data) {
+        this.code = code;
+        this.message = message;
+        this.uniqueCode = uniqueCode;
+        this.data = data;
+    }
 
     public Integer getCode() {
         return code;
@@ -50,17 +61,6 @@ public class ApplyCert implements Serializable {
     }
 
     public void setData(ApplyCertData data) {
-        this.data = data;
-    }
-
-    public ApplyCert() {
-        super();
-    }
-
-    public ApplyCert(Integer code, String message, String uniqueCode, ApplyCertData data) {
-        this.code = code;
-        this.message = message;
-        this.uniqueCode = uniqueCode;
         this.data = data;
     }
 }

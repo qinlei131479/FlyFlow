@@ -1,14 +1,14 @@
 package cc.flyflow.upms.service.impl;
 
+import cc.flyflow.inner.api.config.RolePermissionConfigVO;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TenantDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.dto.third.UserQueryDto;
-import cc.flyflow.inner.api.config.RolePermissionConfigVO;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.upms.dto.request.UserListQueryVO;
 import cc.flyflow.upms.dto.response.CurrentUserDetail;
 import cc.flyflow.upms.dto.response.UserListDto;

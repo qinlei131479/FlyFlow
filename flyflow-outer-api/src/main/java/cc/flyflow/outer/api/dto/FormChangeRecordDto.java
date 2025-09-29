@@ -9,7 +9,7 @@ import lombok.Data;
  * @date 2024/2/19 16:12
  */
 @Data
-public class FormChangeRecordDto  {
+public class FormChangeRecordDto {
     /**
      * 表单id
      */

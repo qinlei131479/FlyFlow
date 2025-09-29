@@ -1,11 +1,11 @@
 package cc.flyflow.core.expression.condition.impl;
 
-import cn.hutool.core.convert.Convert;
-import cn.hutool.extra.spring.SpringUtil;
-import cc.flyflow.outer.api.constants.FormTypeEnum;
-import cc.flyflow.outer.api.dto.flow.Condition;
 import cc.flyflow.core.expression.ExpressionHandler;
 import cc.flyflow.core.expression.condition.NodeConditionStrategy;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
+import cc.flyflow.outer.api.dto.flow.Condition;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -33,7 +33,7 @@ public class TextareaNodeConditionStrategy implements NodeConditionStrategy, Ini
         Object value = condition.getValue();
 
         ExpressionHandler bean = SpringUtil.getBean(ExpressionHandler.class);
-        return bean.stringHandler(id, Convert.toStr(value),paramMap.get(id),compare);
+        return bean.stringHandler(id, Convert.toStr(value), paramMap.get(id), compare);
     }
 
     @Override

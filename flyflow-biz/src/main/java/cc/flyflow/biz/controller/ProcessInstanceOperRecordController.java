@@ -23,11 +23,12 @@ public class ProcessInstanceOperRecordController {
 
     /**
      * 根据流程实例id查询操作记录
+     *
      * @param processInstanceId
      * @return
      */
     @GetMapping("queryList")
-    public R<PageResultDto<ApiLogResultVo>> queryList(String processInstanceId){
+    public R<PageResultDto<ApiLogResultVo>> queryList(String processInstanceId) {
         return iProcessInstanceOperRecordService.queryList(processInstanceId);
     }
 

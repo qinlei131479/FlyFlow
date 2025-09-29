@@ -6,6 +6,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 登录的时候 查询租户列表
+ *
  * @className: LoginTenantDto
  * @author: zhj
  * @date: 2025/9/22 15:39

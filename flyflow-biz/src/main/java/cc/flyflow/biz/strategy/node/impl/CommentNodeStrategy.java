@@ -1,18 +1,18 @@
 package cc.flyflow.biz.strategy.node.impl;
 
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
-import cc.flyflow.outer.api.constants.IBaseEnum;
-import cc.flyflow.outer.api.dto.flow.node.CommentNode;
-import cc.flyflow.outer.api.utils.DateUtil;
-import cn.hutool.core.convert.Convert;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.outer.api.constants.ApproveDescTypeEnum;
+import cc.flyflow.outer.api.constants.IBaseEnum;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.SimpleApproveDescDto;
+import cc.flyflow.outer.api.dto.flow.node.CommentNode;
 import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.utils.DateUtil;
+import cn.hutool.core.convert.Convert;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -39,9 +39,9 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
         buildCommentDesc(node, nodeVo);
     }
 
-    private   void buildCommentDesc(Node node, NodeShowVo nodeVo) {
+    private void buildCommentDesc(Node node, NodeShowVo nodeVo) {
 
-        CommentNode commentNode= (CommentNode) node;
+        CommentNode commentNode = (CommentNode) node;
 
         //处理用户评论
         {
@@ -60,7 +60,7 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
                         .desc(simpleApproveDescDto.getMessage())
                         .descType(simpleApproveDescDto.getType())
                         .sys(simpleApproveDescDto.getSys())
-                        .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(),ApproveDescTypeEnum.class))
+                        .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), ApproveDescTypeEnum.class))
                         .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
                         .date(simpleApproveDescDto.getDate())
                         .approveImageList(simpleApproveDescDto.getApproveImageList())

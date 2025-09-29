@@ -38,6 +38,7 @@ public interface ProcessInstanceApi {
 
     /**
      * 查询进行中的执行变量
+     *
      * @param paramDto
      * @return
      */
@@ -45,6 +46,7 @@ public interface ProcessInstanceApi {
 
     /**
      * 修改流程变量
+     *
      * @param taskParamDto
      * @return
      */
@@ -52,6 +54,7 @@ public interface ProcessInstanceApi {
 
     /**
      * 挂起流程实例
+     *
      * @param processInstanceId
      * @return
      */
@@ -59,6 +62,7 @@ public interface ProcessInstanceApi {
 
     /**
      * 激活挂起的流程实例
+     *
      * @param processInstanceId
      * @return
      */

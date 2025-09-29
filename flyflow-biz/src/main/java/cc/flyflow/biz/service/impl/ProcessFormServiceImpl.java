@@ -9,9 +9,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
-public class ProcessFormServiceImpl extends ServiceImpl<ProcessFormMapper,ProcessForm> implements IProcessFormService
-         {
-
+public class ProcessFormServiceImpl extends ServiceImpl<ProcessFormMapper, ProcessForm> implements IProcessFormService {
 
 
 }

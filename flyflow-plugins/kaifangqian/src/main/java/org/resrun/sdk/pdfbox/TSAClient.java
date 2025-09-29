@@ -39,33 +39,30 @@ import java.util.Random;
 
 /**
  * Time Stamping Authority (TSA) Client [RFC 3161].
+ *
  * @author Vakhtang Koroghlishvili
  * @author John Hewson
  */
-public class TSAClient
-{
+public class TSAClient {
     private static final Log LOG = LogFactory.getLog(TSAClient.class);
 
     private static final DigestAlgorithmIdentifierFinder ALGORITHM_OID_FINDER =
             new DefaultDigestAlgorithmIdentifierFinder();
-
+    // SecureRandom.getInstanceStrong() would be better, but sometimes blocks on Linux
+    private static final Random RANDOM = new SecureRandom();
     private final URL url;
     private final String username;
     private final String password;
     private final MessageDigest digest;
 
-    // SecureRandom.getInstanceStrong() would be better, but sometimes blocks on Linux
-    private static final Random RANDOM = new SecureRandom();
-
     /**
      *
-     * @param url the URL of the TSA service
+     * @param url      the URL of the TSA service
      * @param username user name of TSA
      * @param password password of TSA
-     * @param digest the message digest to use
+     * @param digest   the message digest to use
      */
-    public TSAClient(URL url, String username, String password, MessageDigest digest)
-    {
+    public TSAClient(URL url, String username, String password, MessageDigest digest) {
         this.url = url;
         this.username = username;
         this.password = password;
@@ -79,12 +76,10 @@ public class TSAClient
      * @throws IOException if there was an error with the connection or data from the TSA server,
      *                     or if the time stamp response could not be validated
      */
-    public TimeStampToken getTimeStampToken(InputStream content) throws IOException
-    {
+    public TimeStampToken getTimeStampToken(InputStream content) throws IOException {
         digest.reset();
         DigestInputStream dis = new DigestInputStream(content, digest);
-        while (dis.read() != -1)
-        {
+        while (dis.read() != -1) {
             // do nothing
         }
         byte[] hash = digest.digest();
@@ -102,19 +97,15 @@ public class TSAClient
         byte[] tsaResponse = getTSAResponse(request.getEncoded());
 
         TimeStampResponse response;
-        try
-        {
+        try {
             response = new TimeStampResponse(tsaResponse);
             response.validate(request);
-        }
-        catch (TSPException e)
-        {
+        } catch (TSPException e) {
             throw new IOException(e);
         }
 
         TimeStampToken timeStampToken = response.getTimeStampToken();
-        if (timeStampToken == null)
-        {
+        if (timeStampToken == null) {
             // https://www.ietf.org/rfc/rfc3161.html#section-2.4.2
             throw new IOException("Response from " + url +
                     " does not have a time stamp token, status: " + response.getStatus() +
@@ -126,8 +117,7 @@ public class TSAClient
 
     // gets response data for the given encoded TimeStampRequest data
     // throws IOException if a connection to the TSA cannot be established
-    private byte[] getTSAResponse(byte[] request) throws IOException
-    {
+    private byte[] getTSAResponse(byte[] request) throws IOException {
         LOG.debug("Opening connection to TSA server");
 
         // todo: support proxy servers
@@ -138,25 +128,20 @@ public class TSAClient
 
         LOG.debug("Established connection to TSA server");
 
-        if (username != null && password != null && !username.isEmpty() && !password.isEmpty())
-        {
+        if (username != null && password != null && !username.isEmpty() && !password.isEmpty()) {
             String contentEncoding = connection.getContentEncoding();
-            if (contentEncoding == null)
-            {
+            if (contentEncoding == null) {
                 contentEncoding = StandardCharsets.UTF_8.name();
             }
-            connection.setRequestProperty("Authorization", 
+            connection.setRequestProperty("Authorization",
                     "Basic " + new String(Base64.getEncoder().encode((username + ":" + password).
                             getBytes(contentEncoding))));
         }
 
         // read response
-        try (OutputStream output = connection.getOutputStream())
-        {
+        try (OutputStream output = connection.getOutputStream()) {
             output.write(request);
-        }
-        catch (IOException ex)
-        {
+        } catch (IOException ex) {
             LOG.error("Exception when writing to " + this.url, ex);
             throw ex;
         }
@@ -164,12 +149,9 @@ public class TSAClient
         LOG.debug("Waiting for response from TSA server");
 
         byte[] response;
-        try (InputStream input = connection.getInputStream())
-        {
+        try (InputStream input = connection.getInputStream()) {
             response = IOUtils.toByteArray(input);
-        }
-        catch (IOException ex)
-        {
+        } catch (IOException ex) {
             LOG.error("Exception when reading from " + this.url, ex);
             throw ex;
         }

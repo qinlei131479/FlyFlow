@@ -13,7 +13,7 @@ import java.util.List;
  * @date 2025/4/4 22:45
  */
 @Data
-public class MessageTemplateResultVO  extends MessageTemplate {
+public class MessageTemplateResultVO extends MessageTemplate {
     /**
      * 类型名称
      */

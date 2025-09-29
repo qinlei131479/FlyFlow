@@ -32,7 +32,7 @@ public class DynamicFormListParamVo {
      */
 
     @Schema(description = "参数集合")
-    private Map<String,Object> paramMap;
+    private Map<String, Object> paramMap;
 
 
     /**
@@ -84,7 +84,7 @@ public class DynamicFormListParamVo {
     private PageChangeData pageChangeData;
 
     @Data
-    public static class PageChangeData{
+    public static class PageChangeData {
         private FormItemVO form;
         private Integer layoutIndex;
         private Integer formIndex;

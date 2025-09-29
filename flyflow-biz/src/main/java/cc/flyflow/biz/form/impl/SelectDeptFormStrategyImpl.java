@@ -1,7 +1,7 @@
 package cc.flyflow.biz.form.impl;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
@@ -71,6 +71,7 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
 
         return true;
     }
+
     /**
      * 获取表单空值
      *
@@ -81,6 +82,7 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
     public Object getBlankValue(FormItemVO formItemVO) {
         return new ArrayList<>();
     }
+
     /**
      * 获取创建表的列
      *
@@ -193,18 +195,18 @@ public class SelectDeptFormStrategyImpl implements InitializingBean, FormStrateg
         if (value == null) {
             return R.success();
         }
-        List<NodeUser> nodeUserList =  JsonUtil.toList(NodeUser.class,value);
-        if(CollUtil.isEmpty(nodeUserList)){
+        List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, value);
+        if (CollUtil.isEmpty(nodeUserList)) {
             return R.success();
         }
-        if(nodeUserList.size()>1){
+        if (nodeUserList.size() > 1) {
             return R.fail("数量不能超过1个");
         }
         long count = nodeUserList.stream().filter(Objects::isNull).count();
         if (count > 0) {
             return R.fail("字段值不能为空");
         }
-        count = nodeUserList.stream().filter(w->StrUtil.hasBlank(w.getId())).count();
+        count = nodeUserList.stream().filter(w -> StrUtil.hasBlank(w.getId())).count();
         if (count > 0) {
             return R.fail("字段值不能为空");
         }

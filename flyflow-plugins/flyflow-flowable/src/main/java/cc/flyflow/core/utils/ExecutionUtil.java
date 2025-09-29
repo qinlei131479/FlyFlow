@@ -36,15 +36,16 @@ public class ExecutionUtil {
 
     /**
      * 查询上级所有的执行id
+     *
      * @param executionId
      * @return
      */
-    public static List<String> getParentExecutionIdList(String executionId){
+    public static List<String> getParentExecutionIdList(String executionId) {
 
-        List<String> list=new ArrayList<>();
+        List<String> list = new ArrayList<>();
 
         String parentExecutionId = getParentExecutionId(executionId);
-        if(StrUtil.isBlank(parentExecutionId)){
+        if (StrUtil.isBlank(parentExecutionId)) {
             return list;
         }
         List<String> parentExecutionIdList = getParentExecutionIdList(parentExecutionId);
@@ -56,6 +57,7 @@ public class ExecutionUtil {
 
     /**
      * 获取同一级的所有执行id
+     *
      * @param executionId 执行id
      * @return
      */
@@ -67,7 +69,7 @@ public class ExecutionUtil {
             return new ArrayList<>();
         }
         String executionParentId = execution.getParentId();
-        if(StrUtil.isBlank(executionParentId)){
+        if (StrUtil.isBlank(executionParentId)) {
             return new ArrayList<>();
         }
 
@@ -80,10 +82,11 @@ public class ExecutionUtil {
 
     /**
      * 获取子级执行id集合
+     *
      * @param executionId
      * @return
      */
-    public static List<String> getChildExecutionIdList(String executionId,String processInstanceId,String tenantId) {
+    public static List<String> getChildExecutionIdList(String executionId, String processInstanceId, String tenantId) {
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 

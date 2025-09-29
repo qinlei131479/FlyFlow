@@ -1,13 +1,13 @@
 package cc.flyflow.core.expression.condition.impl;
 
+import cc.flyflow.core.expression.ExpressionHandler;
 import cc.flyflow.core.expression.condition.NodeConditionStrategy;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.EscapeUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.flow.Condition;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.core.expression.ExpressionHandler;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.EscapeUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -42,8 +42,8 @@ public class SelectUserNodeConditionStrategy implements NodeConditionStrategy, I
         ExpressionHandler bean = SpringUtil.getBean(ExpressionHandler.class);
 
 
-        return bean.userCompare( id,
-                EscapeUtil.escape(JsonUtil.toJSONString(list)),compare,paramMap,condition.getUserKey(), tenantId);
+        return bean.userCompare(id,
+                EscapeUtil.escape(JsonUtil.toJSONString(list)), compare, paramMap, condition.getUserKey(), tenantId);
     }
 
     @Override

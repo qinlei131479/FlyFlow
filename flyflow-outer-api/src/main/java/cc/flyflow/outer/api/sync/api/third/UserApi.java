@@ -17,6 +17,7 @@ public interface UserApi {
     /**
      * 根据部门查询用户列表
      * 钉钉sass用了这种方式
+     *
      * @param deptId
      * @return
      */
@@ -25,6 +26,7 @@ public interface UserApi {
     /**
      * 根据游标查询用户id和部门列表
      * 企微用了
+     *
      * @param cursor
      * @return key是用户id value是部门id
      */
@@ -32,6 +34,7 @@ public interface UserApi {
 
     /**
      * 获取用户详情
+     *
      * @param userId
      * @return
      */
@@ -39,6 +42,7 @@ public interface UserApi {
 
     /**
      * 根据手机号获取用户id
+     *
      * @param phone
      * @return
      */

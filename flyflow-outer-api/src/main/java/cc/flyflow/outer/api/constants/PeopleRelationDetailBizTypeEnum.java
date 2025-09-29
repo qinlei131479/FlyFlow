@@ -8,17 +8,13 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum PeopleRelationDetailBizTypeEnum implements IBaseEnum<String>{
+public enum PeopleRelationDetailBizTypeEnum implements IBaseEnum<String> {
 
-    JOIN("join","参与人"),
-    HANDLE("handle","经办人"),
-
+    JOIN("join", "参与人"),
+    HANDLE("handle", "经办人"),
 
 
     ;
-
-
-
 
 
     private String value;

@@ -9,13 +9,15 @@ import java.util.List;
 /**
  * 流程实例进程
  */
-public interface IProcessInstanceService  {
+public interface IProcessInstanceService {
     /**
      * 消息通知事件
+     *
      * @param messageDto
      * @return
      */
     R notifyMsgEvent(ProcessNotifyMessageDto messageDto);
+
     /**
      * 启动流程
      *
@@ -25,9 +27,9 @@ public interface IProcessInstanceService  {
     R startProcessInstance(ProcessInstanceParamDto processInstanceParamDto);
 
 
-
     /**
-     *  查询已办任务的流程实例
+     * 查询已办任务的流程实例
+     *
      * @param pageVO
      * @return
      */
@@ -43,6 +45,7 @@ public interface IProcessInstanceService  {
 
     /**
      * 变量修改了事件
+     *
      * @param processInstanceVariableDto 流程实例变量对象
      * @return
      */
@@ -51,6 +54,7 @@ public interface IProcessInstanceService  {
 
     /**
      * 查询流程实例
+     *
      * @param pageDto
      * @return
      */
@@ -58,11 +62,11 @@ public interface IProcessInstanceService  {
 
     /**
      * 查询流程实例详情
+     *
      * @param processInstanceId
      * @return
      */
     R queryDetailByProcessInstanceId(String processInstanceId);
-
 
 
     /**
@@ -74,10 +78,9 @@ public interface IProcessInstanceService  {
     R showImg(String procInsId);
 
 
-
-
     /**
      * 导出流程实例数据
+     *
      * @param processInstanceId
      * @return
      */
@@ -85,6 +88,7 @@ public interface IProcessInstanceService  {
 
     /**
      * 批量导出
+     *
      * @param processInstanceParamDto
      * @return
      */
@@ -92,12 +96,15 @@ public interface IProcessInstanceService  {
 
     /**
      * 终止流程
+     *
      * @param processInstanceId
      * @return
      */
     R stopProcessInstance(String processInstanceId);
+
     /**
      * 催办
+     *
      * @param taskParamDto
      * @return
      */
@@ -105,6 +112,7 @@ public interface IProcessInstanceService  {
 
     /**
      * 查询处理中的任务
+     *
      * @param processInstanceId
      * @return
      */
@@ -112,6 +120,7 @@ public interface IProcessInstanceService  {
 
     /**
      * 查询流程实例变量
+     *
      * @param processInstanceId
      * @return
      */
@@ -119,6 +128,7 @@ public interface IProcessInstanceService  {
 
     /**
      * 修改流程变量
+     *
      * @param taskParamDto
      * @return
      */
@@ -126,6 +136,7 @@ public interface IProcessInstanceService  {
 
     /**
      * 挂起流程实例
+     *
      * @param processInstanceId
      * @return
      */
@@ -133,6 +144,7 @@ public interface IProcessInstanceService  {
 
     /**
      * 激活挂起的流程实例
+     *
      * @param processInstanceId
      * @return
      */

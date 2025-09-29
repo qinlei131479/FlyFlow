@@ -1,15 +1,5 @@
 package cc.flyflow.contract.service.impl;
 
-import cc.flyflow.outer.api.constants.SealMethodEnum;
-import cc.flyflow.outer.api.constants.SignResultEnum;
-import cc.flyflow.outer.api.constants.StringPool;
-import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.TaskParamDto;
-import cc.flyflow.outer.api.dto.TaskResultDto;
-import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
-import cc.flyflow.outer.api.exception.BusinessException;
-import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.contract.dto.request.SignContractDto;
 import cc.flyflow.contract.dto.response.CertInfoInnerVo;
 import cc.flyflow.contract.dto.response.PdfInfo;
@@ -28,6 +18,16 @@ import cc.flyflow.inner.api.api.core.TaskApi;
 import cc.flyflow.inner.api.dto.response.cert.SignCorpCertInfo;
 import cc.flyflow.inner.api.dto.response.cert.SignPersonalCertInfo;
 import cc.flyflow.inner.api.utils.UserUtil;
+import cc.flyflow.outer.api.constants.SealMethodEnum;
+import cc.flyflow.outer.api.constants.SignResultEnum;
+import cc.flyflow.outer.api.constants.StringPool;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.TaskParamDto;
+import cc.flyflow.outer.api.dto.TaskResultDto;
+import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -65,30 +65,26 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.SIGN_CONTRACT_PERSO
 @AllArgsConstructor
 public class SignContractServiceImpl implements ISignContractService {
 
+    private final cc.flyflow.inner.api.api.biz.TaskApi bizTaskApi;
     @Resource
     private IProcessInstanceSignContractNodeFileRecordService processInstanceSignContractNodeFileRecordService;
-
     @Resource
     private CorpCertApi corpCertApi;
     @Resource
     private IProcessInstanceSignContractUserRecordService processInstanceSignContractUserRecordService;
-
     @Resource
     private PersonalCertApi personalCertApi;
     @Resource
     private ParamDataApi paramDataService;
     @Resource
     private CalculatePositionService calculatePositionService;
-
     @Resource
     private SDKService sdkService;
-
     @Resource
     private FileApi fileService;
-    private final cc.flyflow.inner.api.api.biz.TaskApi bizTaskApi;
-
     @Resource
     private TaskApi taskApi;
+
     /**
      * 查询签署合同的信息
      *
@@ -103,7 +99,7 @@ public class SignContractServiceImpl implements ISignContractService {
         }
         TaskResultDto taskResultDto = taskResultDtoR.getData();
         Boolean currentTask = taskResultDto.getCurrentTask();
-        if(!currentTask.booleanValue()){
+        if (!currentTask.booleanValue()) {
             //签署完成了
             ProcessInstanceSignContractUserRecord processInstanceSignContractUserRecord = processInstanceSignContractUserRecordService.queryChain()
                     .eq(ProcessInstanceSignContractUserRecord::getUserId, UserUtil.getCurrentUserId())
@@ -136,7 +132,6 @@ public class SignContractServiceImpl implements ISignContractService {
         String pdfUrl = processInstanceSignContractNodeFileRecord.getFileUrl();
         //pdf转图片
         List<String> list = PdfUtil.convertToPng(pdfUrl);
-
 
 
         ProcessInstanceSignContractUserRecord processInstanceSignContractUserRecord = processInstanceSignContractUserRecordService.queryChain()
@@ -182,7 +177,7 @@ public class SignContractServiceImpl implements ISignContractService {
                 .orderBy(ProcessInstanceSignContractNodeFileRecord::getCreateTime, false)
                 .one();
         //查询待签署的合同
-        if(!CharSequenceUtil.equals(pdfUrl,processInstanceSignContractNodeFileRecord.getFileUrl())){
+        if (!CharSequenceUtil.equals(pdfUrl, processInstanceSignContractNodeFileRecord.getFileUrl())) {
             //文件不一致 说明有人签过了
             return R.fail("当前合同别人已签署 请刷新页面重新签署");
         }
@@ -244,7 +239,6 @@ public class SignContractServiceImpl implements ISignContractService {
             org.resrun.sdk.vo.base.Result<DocumentSignResponse> signResponse = sdkService.documentSign(signRequest);
 
 
-
             if (signResponse.getCode().equals(APIResultEnum.SUCCESS.getCode())) {
                 finalPdfBytes = signResponse.getData().getDocumentFile();
 
@@ -289,12 +283,11 @@ public class SignContractServiceImpl implements ISignContractService {
             signLocation.setPage(keywordsConfig.getPage());
             signLocation.setPageHeight(pdfInfo.getPageHeight());
             signLocation.setPageWidth(pdfInfo.getPageWidth());
-            signLocation.setSignHeight(Float.valueOf(pdfInfo.getPageWidth()/6));
-            signLocation.setSignWidth(Float.valueOf(pdfInfo.getPageWidth()/6));
+            signLocation.setSignHeight(Float.valueOf(pdfInfo.getPageWidth() / 6));
+            signLocation.setSignWidth(Float.valueOf(pdfInfo.getPageWidth() / 6));
             signLocationList.add(signLocation);
             signRequest.setSignLocationList(signLocationList);
             org.resrun.sdk.vo.base.Result<DocumentSignResponse> signResponse = sdkService.documentSign(signRequest);
-
 
 
             if (signResponse.getCode().equals(APIResultEnum.SUCCESS.getCode())) {
@@ -339,26 +332,26 @@ public class SignContractServiceImpl implements ISignContractService {
         String certPassword = null;
         String certPfx = null;
         String fileUrl = null;
-        if(CharSequenceUtil.equals(sealType,SIGN_CONTRACT_PERSONAL_SEAL_KEY)){
+        if (CharSequenceUtil.equals(sealType, SIGN_CONTRACT_PERSONAL_SEAL_KEY)) {
             //个人签章
             SignPersonalCertInfo signCorpCertInfo = personalCertApi.queryPersonalCertAndWithoutProduceNew(UserUtil.getCurrentUserId());
             certPassword = signCorpCertInfo.getPassword();
             certPfx = signCorpCertInfo.getPfx();
             fileUrl = signContractDto.getPersonalSignUrl();
-        }else{
+        } else {
             //企业签章
             //查询企业印章类型
 
             SignCorpCertInfo signCorpCertInfo = corpCertApi.queryCertInfoBySealType(sealType);
             if (signCorpCertInfo == null) {
-               throw new BusinessException("未查询到企业印章");
+                throw new BusinessException("未查询到企业印章");
             }
             certPassword = signCorpCertInfo.getPassword();
             certPfx = signCorpCertInfo.getPfx();
             fileUrl = signCorpCertInfo.getImgUrl();
         }
 
-        CertInfoInnerVo certInfoVo=new CertInfoInnerVo();
+        CertInfoInnerVo certInfoVo = new CertInfoInnerVo();
         certInfoVo.setPfx(certPfx);
         certInfoVo.setPassword(certPassword);
         certInfoVo.setImgUrl(fileUrl);

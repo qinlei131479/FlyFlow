@@ -20,21 +20,23 @@ public class ProcessInstanceCommentController {
 
     /**
      * 保存评论
+     *
      * @param processInstanceCommentParamVo
      * @return
      */
     @PostMapping("save")
-    public R saveComment(@RequestBody ProcessInstanceCommentParamVo processInstanceCommentParamVo){
+    public R saveComment(@RequestBody ProcessInstanceCommentParamVo processInstanceCommentParamVo) {
         return processInstanceCommentService.saveComment(processInstanceCommentParamVo);
     }
 
     /**
      * 获取评论列表
+     *
      * @param processInstanceId
      * @return
      */
     @GetMapping("queryList")
-   public R getCommentList(String processInstanceId){
+    public R getCommentList(String processInstanceId) {
         return processInstanceCommentService.getCommentList(processInstanceId);
     }
 

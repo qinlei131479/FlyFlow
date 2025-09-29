@@ -35,50 +35,115 @@ import java.util.*;
 @Service
 public class CertHttpService {
 
+    public static final String keyName = "myKey";
+    private static KeyPairGenerator kpg = null;
     @Autowired(required = false)
     private SDKClientConfig config;
 
-    public static final String keyName = "myKey";
+    public static void p7bToJks(CertificationInfo info) {
+        try {
 
-    private static KeyPairGenerator kpg = null;
+            KeyStore inputKeyStore = KeyStore.getInstance("JKS");
+            InputStream jksInput = new ByteArrayInputStream(info.getJksFile());
+            inputKeyStore.load(jksInput, info.getPassword().toCharArray());
 
-    public ApplyCert applyCert(byte[] p10,String uniqueCode){
-        if(config != null && config.getProd()){
-            return certIndividual(p10,uniqueCode);
-        }else{
+
+            InputStream caFis = new ByteArrayInputStream(info.getP7bFile());
+            CertificateFactory cf = CertificateFactory.getInstance("X.509");
+            List<X509Certificate> chains = (List<X509Certificate>) cf.generateCertificates(caFis);// 获取ca颁发的证书
+//            Collections.reverse(chains);
+            chains = CertificateSort.sort(chains);
+
+
+            KeyStore outputKeyStore = KeyStore.getInstance("JKS");
+            outputKeyStore.load(null, null);
+            Key key = inputKeyStore.getKey(info.getKeyName(), info.getPassword().toCharArray());
+            outputKeyStore.setKeyEntry("root", key, info.getPassword().toCharArray(), chains.toArray(new Certificate[chains.size()]));
+
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            outputKeyStore.store(outputStream, info.getPassword().toCharArray());
+            info.setCertFile(outputStream.toByteArray());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    public static byte[] coverToPfx(byte[] jks, String password) {
+        try {
+            Security.addProvider(new org.bouncycastle.jce.provider.BouncyCastleProvider());
+            KeyStore inputKeyStore = KeyStore.getInstance("JKS");
+            ByteArrayInputStream inputStream = new ByteArrayInputStream(jks);
+            inputKeyStore.load(inputStream, password.toCharArray());
+
+            KeyStore outputKeyStore = KeyStore.getInstance("PKCS12", "BC");
+
+            outputKeyStore.load(null, password.toCharArray());
+
+            Enumeration enums = inputKeyStore.aliases();
+
+            while (enums.hasMoreElements()) { //   we   are   readin   just   one   certificate.
+
+                String keyAlias = (String) enums.nextElement();
+
+                if (inputKeyStore.isKeyEntry(keyAlias)) {
+                    Key key = inputKeyStore.getKey(keyAlias, password.toCharArray());
+                    Certificate[] certChain = inputKeyStore
+                            .getCertificateChain(keyAlias);
+
+                    outputKeyStore.setKeyEntry("", key, password
+                            .toCharArray(), certChain);
+                }
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            outputKeyStore.store(out, password.toCharArray());
+            out.close();
+            return out.toByteArray();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public ApplyCert applyCert(byte[] p10, String uniqueCode) {
+        if (config != null && config.getProd()) {
+            return certIndividual(p10, uniqueCode);
+        } else {
             try {
                 //本地生成证书
-                ApplyCertData applyCertData =  SystemCertIuss.issuance(p10);
+                ApplyCertData applyCertData = SystemCertIuss.issuance(p10);
                 ApplyCert applyCert = new ApplyCert();
                 applyCert.setCode(APIResultEnum.SUCCESS.getCode());
                 applyCert.setUniqueCode(uniqueCode);
                 applyCert.setData(applyCertData);
                 return applyCert;
-            }catch (Exception e){
-                throw new RuntimeException("生成本地证书异常",e);
+            } catch (Exception e) {
+                throw new RuntimeException("生成本地证书异常", e);
             }
         }
     }
 
-    public ApplyCert certIndividual(byte[] p10,String uniqueCode){
-        ApplyCert cert = null ;
-        if(p10 != null && p10 != null){
+    public ApplyCert certIndividual(byte[] p10, String uniqueCode) {
+        ApplyCert cert = null;
+        if (p10 != null && p10 != null) {
             JSONObject jsonObject = new JSONObject();
-            jsonObject.put("token",config.getToken());
+            jsonObject.put("token", config.getToken());
             jsonObject.put("p10", Base64.encode(p10));
             jsonObject.put("uniqueCode", uniqueCode);
-            String returnJson = null ;
+            String returnJson = null;
             try {
-                returnJson  = HttpUtils.executePost(config.getCertApplyUrl(), jsonObject.toJSONString(), new HashMap<String,String>());
-                if(returnJson != null && returnJson.length() > 0){
+                returnJson = HttpUtils.executePost(config.getCertApplyUrl(), jsonObject.toJSONString(), new HashMap<String, String>());
+                if (returnJson != null && returnJson.length() > 0) {
                     cert = JSONObject.parseObject(returnJson, ApplyCert.class);
-                    return cert ;
+                    return cert;
                 }
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
-        return cert ;
+        return cert;
     }
 
     public CertificationInfo generateP10(CertificationInfo certificationInfo) {
@@ -119,7 +184,7 @@ public class CertHttpService {
             certGen.setSignatureAlgorithm(signAlgorithm);
             cert = certGen.generateX509Certificate(keyPair.getPrivate(), "BC");
             // 将证书信息写入到jks中
-            store.setKeyEntry(keyName, keyPair.getPrivate(), certificationInfo.getPassword().toCharArray(), new Certificate[] { cert });
+            store.setKeyEntry(keyName, keyPair.getPrivate(), certificationInfo.getPassword().toCharArray(), new Certificate[]{cert});
             PKCS10CertificationRequest p10CertificationRequest = new PKCS10CertificationRequest(signAlgorithm, xp,
                     keyPair.getPublic(), null, keyPair.getPrivate());
             // 得到p10格式数据
@@ -131,81 +196,11 @@ public class CertHttpService {
 
             if (keystoreFile != null)
                 keystoreFile.close();
-        }catch (Exception e){
-            e.printStackTrace();
-        }
-
-        return certificationInfo ;
-
-    }
-
-
-
-    public static void p7bToJks(CertificationInfo info) {
-        try {
-
-            KeyStore inputKeyStore = KeyStore.getInstance("JKS");
-            InputStream jksInput = new ByteArrayInputStream(info.getJksFile());
-            inputKeyStore.load(jksInput, info.getPassword().toCharArray());
-
-
-
-            InputStream caFis = new ByteArrayInputStream(info.getP7bFile());
-            CertificateFactory cf = CertificateFactory.getInstance("X.509");
-            List<X509Certificate> chains = (List<X509Certificate>) cf.generateCertificates(caFis);// 获取ca颁发的证书
-//            Collections.reverse(chains);
-            chains = CertificateSort.sort(chains);
-
-
-            KeyStore outputKeyStore = KeyStore.getInstance("JKS");
-            outputKeyStore.load(null, null);
-            Key key = inputKeyStore.getKey(info.getKeyName(), info.getPassword().toCharArray());
-            outputKeyStore.setKeyEntry("root", key, info.getPassword().toCharArray(), chains.toArray(new Certificate[chains.size()]));
-
-            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-            outputKeyStore.store(outputStream,info.getPassword().toCharArray());
-            info.setCertFile(outputStream.toByteArray());
-
-        }catch (Exception e){
-            e.printStackTrace();
-        }
-
-    }
-
-    public static byte [] coverToPfx(byte [] jks, String password) {
-        try {
-            Security.addProvider(new org.bouncycastle.jce.provider.BouncyCastleProvider());
-            KeyStore inputKeyStore = KeyStore.getInstance("JKS");
-            ByteArrayInputStream inputStream = new ByteArrayInputStream(jks);
-            inputKeyStore.load(inputStream, password.toCharArray());
-
-            KeyStore outputKeyStore = KeyStore.getInstance("PKCS12","BC");
-
-            outputKeyStore.load(null, password.toCharArray());
-
-            Enumeration enums = inputKeyStore.aliases();
-
-            while (enums.hasMoreElements()) { //   we   are   readin   just   one   certificate.
-
-                String keyAlias = (String) enums.nextElement();
-
-                if (inputKeyStore.isKeyEntry(keyAlias)) {
-                    Key key = inputKeyStore.getKey(keyAlias, password.toCharArray());
-                    Certificate[] certChain = inputKeyStore
-                            .getCertificateChain(keyAlias);
-
-                    outputKeyStore.setKeyEntry("", key, password
-                            .toCharArray(), certChain);
-                }
-            }
-
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            outputKeyStore.store(out, password.toCharArray());
-            out.close();
-            return out.toByteArray();
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return null;
+
+        return certificationInfo;
+
     }
 }

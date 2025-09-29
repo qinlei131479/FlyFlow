@@ -60,11 +60,11 @@ public class ProcessInstanceController {
     @Operation(summary = "启动流程", description = "启动流程")
     @SneakyThrows
     @PostMapping("startProcessInstance")
-    @ApiLogAnno(title = "发起流程",desc = "'发起了一个流程实例:'+#processInstanceParamDto.uniqueId",flowId =
+    @ApiLogAnno(title = "发起流程", desc = "'发起了一个流程实例:'+#processInstanceParamDto.uniqueId", flowId =
             "#processInstanceParamDto" +
-            ".flowId",uniqueId =
+                    ".flowId", uniqueId =
             "#processInstanceParamDto" +
-            ".uniqueId")
+                    ".uniqueId")
     public R startProcessInstance(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
         return processInstanceService.startProcessInstance(processInstanceParamDto);
     }
@@ -137,7 +137,6 @@ public class ProcessInstanceController {
      * @param procInsId 流程实例id
      * @return
      */
-
 
 
     @Operation(summary = "显示流程图", description = "显示流程图")
@@ -255,23 +254,26 @@ public class ProcessInstanceController {
     public R editFormValue(@RequestBody TaskParamDto taskParamDto) {
         return processInstanceService.editFormValue(taskParamDto);
     }
+
     /**
      * 挂起流程实例
+     *
      * @param processInstanceId
      * @return
      */
     @PutMapping("suspend/{processInstanceId}")
-    public R suspend(@PathVariable String processInstanceId){
+    public R suspend(@PathVariable String processInstanceId) {
         return processInstanceService.suspend(processInstanceId);
     }
 
     /**
      * 激活挂起的流程实例
+     *
      * @param processInstanceId
      * @return
      */
     @PutMapping("active/{processInstanceId}")
-   public R active(@PathVariable String processInstanceId){
+    public R active(@PathVariable String processInstanceId) {
         return processInstanceService.active(processInstanceId);
 
     }

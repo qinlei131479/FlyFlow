@@ -5,6 +5,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 查询印章的信息 用来盖章加签的
+ *
  * @className: SignCertInfo
  * @author: zhj
  * @date: 2025/9/25 21:49
@@ -21,7 +22,7 @@ public class SignPersonalCertInfo {
     /**
      * 证书密码
      */
-    private String  password;
+    private String password;
 
 
 }

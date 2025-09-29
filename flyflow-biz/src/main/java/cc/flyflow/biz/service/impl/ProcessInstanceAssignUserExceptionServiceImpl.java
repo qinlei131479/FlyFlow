@@ -39,8 +39,8 @@ public class ProcessInstanceAssignUserExceptionServiceImpl extends ServiceImpl<P
         TenantManager.withoutTenantCondition(() -> {
             this
 
-                    .remove(QueryWrapper.create() .in(ProcessInstanceAssignUserExceptionRecord::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
-                            .in(ProcessInstanceAssignUserExceptionRecord::getProcessInstanceId, processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                    .remove(QueryWrapper.create().in(ProcessInstanceAssignUserExceptionRecord::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
+                            .in(ProcessInstanceAssignUserExceptionRecord::getProcessInstanceId, processInstanceIdList, CollUtil.isNotEmpty(processInstanceIdList))
                             .eq(ProcessInstanceAssignUserExceptionRecord::getProcessTenantId, tenantId));
         });
     }

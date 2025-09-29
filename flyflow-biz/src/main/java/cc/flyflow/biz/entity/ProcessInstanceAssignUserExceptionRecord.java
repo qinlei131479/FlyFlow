@@ -2,8 +2,8 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +19,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_instance_assign_user_exception_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "process_instance_assign_user_exception_record", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceAssignUserExceptionRecord extends BaseEntity {
 
 
@@ -48,12 +48,11 @@ public class ProcessInstanceAssignUserExceptionRecord extends BaseEntity {
     @com.mybatisflex.annotation.Column("node_unique_id_col")
     private String nodeUniqueId;
     /**
-     *  用户id
+     * 用户id
      */
     @Schema(description = "用户id")
     @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
-
 
 
     /**
@@ -64,13 +63,11 @@ public class ProcessInstanceAssignUserExceptionRecord extends BaseEntity {
     private String parentExecutionId;
 
     /**
-     *  任务id
+     * 任务id
      */
     @Schema(description = "任务id")
     @com.mybatisflex.annotation.Column("task_id_col")
     private String taskId;
-
-
 
 
     /**

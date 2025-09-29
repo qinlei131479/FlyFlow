@@ -1,8 +1,8 @@
 package cc.flyflow.auth.service.impl;
 
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.inner.api.config.RolePermissionConfigVO;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cn.dev33.satoken.stp.StpInterface;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -33,15 +33,15 @@ public class StpInterfaceImpl implements StpInterface {
      */
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
-        if(rolePermissionConfigVO.getAllPermission()){
+        if (rolePermissionConfigVO.getAllPermission()) {
             List<String> list = ApiStrategyFactory.getStrategy().loadAllPermissionIdList();
-            return  list;
+            return list;
 
         }
         List<String> list = ApiStrategyFactory.getStrategy().loadPermissionIdListByUserId(Convert.toStr(loginId));
 
         List<String> disablePermission = rolePermissionConfigVO.getDisablePermission();
-        if(CollUtil.isNotEmpty(disablePermission)){
+        if (CollUtil.isNotEmpty(disablePermission)) {
             list.removeAll(disablePermission);
         }
         return list;
@@ -56,7 +56,7 @@ public class StpInterfaceImpl implements StpInterface {
      */
     @Override
     public List<String> getRoleList(Object loginId, String loginType) {
-        if(rolePermissionConfigVO.getAllPermission()){
+        if (rolePermissionConfigVO.getAllPermission()) {
             return CollUtil.newArrayList(FlyFlowConstant.Organization.ROOT_ROLE);
         }
         List<String> strings = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(Convert.toStr(loginId));

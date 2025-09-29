@@ -42,5 +42,4 @@ public class IndexPageStatistics {
     private Long completedNum;
 
 
-
 }

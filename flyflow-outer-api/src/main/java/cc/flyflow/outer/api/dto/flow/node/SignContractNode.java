@@ -1,9 +1,9 @@
 package cc.flyflow.outer.api.dto.flow.node;
 
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
+import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.UploadValue;
-import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -12,6 +12,7 @@ import java.util.List;
 
 /**
  * 签署合同节点配置
+ *
  * @author zhj
  * @version 1.0
  * @description:
@@ -71,14 +72,15 @@ public class SignContractNode extends SuperUserNode {
 
     @Schema
     @Data
-    public static class KeywordsConfig extends FreeConfig{
+    public static class KeywordsConfig extends FreeConfig {
         @Schema(hidden = true)
         private String keyword;
 
     }
+
     @Schema
     @Data
-    public static class CoordinatesConfig extends FreeConfig{
+    public static class CoordinatesConfig extends FreeConfig {
         /**
          * 坐标 逗号分隔
          */
@@ -88,9 +90,10 @@ public class SignContractNode extends SuperUserNode {
         private Integer page;
 
     }
+
     @Schema
     @Data
-    public static class FreeConfig{
+    public static class FreeConfig {
         /**
          * 如果是个人盖章  则要指定到具体人
          */

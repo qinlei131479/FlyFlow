@@ -1,17 +1,17 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
-import cc.flyflow.outer.api.constants.ApproveResultEnum;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
-import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
-import cc.flyflow.outer.api.dto.flow.node.HandleNode;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.outer.api.constants.ApproveResultEnum;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
+import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
+import cc.flyflow.outer.api.dto.flow.node.HandleNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -114,7 +114,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
                     RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
                     Map<String, Object> variables = runtimeService.getVariables(executionId);
-                    saveNodeEndEventContent(flowId,processInstanceId,activityId,activityName,executionId,tenantId,
+                    saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, executionId, tenantId,
                             variables);
 
                 }
@@ -134,7 +134,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             String tenantId = task.getTenantId();
             Map<String, Object> variables = taskService.getVariables(task.getId());
 
-            String processTenantId = MapUtil.getStr(variables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID,tenantId);
+            String processTenantId = MapUtil.getStr(variables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID, tenantId);
 
             //nodeid
             String nodeId = task.getTaskDefinitionKey();

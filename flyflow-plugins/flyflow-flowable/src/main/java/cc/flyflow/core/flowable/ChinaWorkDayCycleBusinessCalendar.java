@@ -58,7 +58,7 @@ public class ChinaWorkDayCycleBusinessCalendar extends BusinessCalendarImpl {
                         new FlyFlowDurationHelper(duedateDescription, maxIterations,
                                 clockReader).getDateAfter();
 
-                log.info("计算下一个过期日期：{}",DateUtil.formatDateTime(dateAfter));
+                log.info("计算下一个过期日期：{}", DateUtil.formatDateTime(dateAfter));
                 return dateAfter;
             } else {
                 CronExpression ce = new CronExpression(duedateDescription, clockReader);
@@ -77,7 +77,7 @@ public class ChinaWorkDayCycleBusinessCalendar extends BusinessCalendarImpl {
             String duedate = StrUtil.replace(expression, "W", "");
             Period period = Period.parse(duedate);
             int days = period.getDays();
-            return BizHttpUtil.getDueDateOnlyWorkDate(days, null,null);
+            return BizHttpUtil.getDueDateOnlyWorkDate(days, null, null);
         } else {
             org.flowable.common.engine.impl.calendar.DurationHelper dh =
                     new org.flowable.common.engine.impl.calendar.DurationHelper(expression, clockReader);

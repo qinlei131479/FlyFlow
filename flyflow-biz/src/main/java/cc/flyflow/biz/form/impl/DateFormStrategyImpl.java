@@ -1,14 +1,14 @@
 package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
@@ -39,17 +39,17 @@ public class DateFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if(StrUtil.isAllBlank(jsonString1,jsonString2)){
+        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if(StrUtil.isBlank(jsonString1)||StrUtil.isBlank(jsonString2)){
+        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
             return false;
         }
 
 
-        return StrUtil.equals(jsonString1,jsonString2);
+        return StrUtil.equals(jsonString1, jsonString2);
     }
 
     /**
@@ -78,6 +78,7 @@ public class DateFormStrategyImpl implements InitializingBean, FormStrategy {
 
         return list;
     }
+
     /**
      * 获取索引
      *
@@ -90,9 +91,10 @@ public class DateFormStrategyImpl implements InitializingBean, FormStrategy {
         String key = StrUtil.format("{}_db", formItemVO.getId());
         value.addColumn(key);
         value.setUnique(false);
-        value.setName(StrUtil.format("idx_{}",key));
+        value.setName(StrUtil.format("idx_{}", key));
         return CollUtil.newArrayList(value);
     }
+
     /**
      * 查询sql的表字段
      *
@@ -137,7 +139,7 @@ public class DateFormStrategyImpl implements InitializingBean, FormStrategy {
         String dateVal = value.toString();
 
         boolean date = cc.flyflow.outer.api.utils.DateUtil.isDate(dateVal);
-        return date?R.success():R.fail("字段格式错误");
+        return date ? R.success() : R.fail("字段格式错误");
     }
 
     /**

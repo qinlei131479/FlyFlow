@@ -1,11 +1,12 @@
 package cc.flyflow.contract.service;
 
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.contract.dto.request.SignContractDto;
 import cc.flyflow.contract.dto.response.QuerySignContractInfo;
+import cc.flyflow.outer.api.dto.R;
 
 /**
  * 签署合同接口
+ *
  * @className: ISignContractService
  * @author: zhj
  * @date: 2025/9/13 11:35
@@ -15,6 +16,7 @@ import cc.flyflow.contract.dto.response.QuerySignContractInfo;
 public interface ISignContractService {
     /**
      * 查询签署合同的信息
+     *
      * @param taskId 任务id
      * @return
      */

@@ -19,7 +19,7 @@ public class ProcessInstanceCopyVo extends ProcessInstanceCopy {
     @Schema(description = "发起人头像")
     private String startUserAvatarUrl;
     /**
-     *  表单值显示
+     * 表单值显示
      */
     @Schema(description = "表单值显示")
     private List<Dict> formValueShowList;

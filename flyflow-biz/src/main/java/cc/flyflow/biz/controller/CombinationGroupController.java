@@ -86,9 +86,6 @@ public class CombinationGroupController {
      */
 
 
-
-
-
     @SaCheckPermission({"flowmain:delete"})
     @Parameter(name = "uniqueId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "删除主流程", description = "删除主流程")
@@ -105,8 +102,6 @@ public class CombinationGroupController {
      */
 
 
-
-
     @Parameter(name = "uniqueId", description = "流程唯一id", in = ParameterIn.PATH, required = true)
     @Operation(summary = "清理流程", description = "清理流程")
     @SaCheckPermission({"flow:clear"})
@@ -117,6 +112,7 @@ public class CombinationGroupController {
 
     /**
      * 删除流程实例
+     *
      * @param processInstanceId
      * @return
      */

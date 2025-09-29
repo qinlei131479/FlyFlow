@@ -1,8 +1,8 @@
 package cc.flyflow.upms.controller;
 
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.DictTypeDto;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.dto.request.DictTypeQueryVO;
 import cc.flyflow.upms.entity.DictType;
 import cc.flyflow.upms.service.ILocalDictTypeService;

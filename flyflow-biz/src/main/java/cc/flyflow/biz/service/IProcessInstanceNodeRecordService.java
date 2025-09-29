@@ -1,9 +1,9 @@
 package cc.flyflow.biz.service;
 
-import com.mybatisflex.core.service.IService;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.outer.api.dto.R;
+import com.mybatisflex.core.service.IService;
 
 /**
  * <p>
@@ -16,6 +16,7 @@ import cc.flyflow.outer.api.dto.R;
 public interface IProcessInstanceNodeRecordService extends IService<ProcessInstanceNodeRecord> {
     /**
      * 节点开始
+     *
      * @param processInstanceNodeRecordParamDto
      * @return
      */
@@ -23,6 +24,7 @@ public interface IProcessInstanceNodeRecordService extends IService<ProcessInsta
 
     /**
      * 节点结束
+     *
      * @param processInstanceNodeRecordParamDto
      * @return
      */
@@ -30,6 +32,7 @@ public interface IProcessInstanceNodeRecordService extends IService<ProcessInsta
 
     /**
      * 节点取消
+     *
      * @param processInstanceNodeRecordParamDto
      * @return
      */

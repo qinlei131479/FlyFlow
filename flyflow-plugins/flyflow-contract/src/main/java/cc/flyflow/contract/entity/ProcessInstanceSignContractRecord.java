@@ -14,6 +14,7 @@ import java.util.Date;
 /**
  *
  * 合同记录
+ *
  * @author Vincent
  * @since 2023-07-06
  */
@@ -21,7 +22,7 @@ import java.util.Date;
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = true)
-@Table(value = "process_instance_sign_contract_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
+@Table(value = "process_instance_sign_contract_record", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 public class ProcessInstanceSignContractRecord extends BaseEntity {
 
 

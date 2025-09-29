@@ -1,15 +1,15 @@
 package cc.flyflow.biz.service;
 
-import com.mybatisflex.core.service.IService;
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.outer.api.dto.R;
+import com.mybatisflex.core.service.IService;
 
 import java.util.List;
 
 /**
  * <p>
- *  服务类
+ * 服务类
  * </p>
  *
  * @author xiaoge
@@ -36,21 +36,25 @@ public interface IProcessService extends IService<Process> {
 
     /**
      * 设置主流程
+     *
      * @param flowId
      * @return
      */
     R setMainProcess(String flowId);
 
     Process getByFlowId(String flowId);
-    Process getByFlowId(String flowId,String tenantId);
+
+    Process getByFlowId(String flowId, String tenantId);
 
     /**
      * 查询流程数据 包括已经被删除的
      * 慎用
+     *
      * @param flowId
      * @return
      */
     Process getByFlowIdContainDeleted(String flowId);
+
     Process getByUniqueId(String uniqueId);
 
     void updateByFlowId(Process process);
@@ -66,22 +70,19 @@ public interface IProcessService extends IService<Process> {
     R create(ProcessVO processVO);
 
 
-
-
     /**
      * 编辑表单
      *
      * @param flowId 摸板ID
-     * @param type       类型 stop using delete
+     * @param type   类型 stop using delete
      * @return 操作结果
      */
     R update(String flowId, String type, String groupId);
 
 
-
-
     /**
      * 查询所有关联的流程id
+     *
      * @param flowIdList
      * @return
      */
@@ -89,6 +90,7 @@ public interface IProcessService extends IService<Process> {
 
     /**
      * 根据主流程id集合 获取flowIdList
+     *
      * @param uniqueIdList
      * @return
      */

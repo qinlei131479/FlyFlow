@@ -10,12 +10,14 @@ import cc.flyflow.outer.api.dto.R;
 public interface TenantSyncEventApi {
     /**
      * 新增租户授权了
+     *
      * @return
      */
-    R<Object> auth(String tenantId,String tenantName,String adminId,Object params);
+    R<Object> auth(String tenantId, String tenantName, String adminId, Object params);
 
     /**
      * 租户取消授权了
+     *
      * @param tenantId
      * @return
      */

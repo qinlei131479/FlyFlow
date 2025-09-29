@@ -1,10 +1,10 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
-import com.mybatisflex.annotation.Table;
 import cc.flyflow.inner.api.entity.BaseEntity;
+import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
+import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,9 +25,8 @@ import java.util.Date;
 @Getter
 @Setter
 @Accessors(chain = true)
-@Table(value = "process_instance_record",onInsert = InsertEntityListener.class,onUpdate = UpdateEntityListener.class)
-public class ProcessInstanceRecord  extends BaseEntity {
-
+@Table(value = "process_instance_record", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
+public class ProcessInstanceRecord extends BaseEntity {
 
 
     /**
@@ -50,7 +49,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      * 是否挂起了
      */
     @Schema(description = "是否挂起了")
-    @com.mybatisflex.annotation.Column(value = "suspend_col",typeHandler = BoolFieldTypeHandler.class)
+    @com.mybatisflex.annotation.Column(value = "suspend_col", typeHandler = BoolFieldTypeHandler.class)
     private Boolean suspend;
     /**
      * 头像
@@ -106,7 +105,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "表单数据")
-    @com.mybatisflex.annotation.Column(value = "form_data_col",isLarge = true)
+    @com.mybatisflex.annotation.Column(value = "form_data_col", isLarge = true)
     private String formData;
 
     /**
@@ -153,7 +152,7 @@ public class ProcessInstanceRecord  extends BaseEntity {
      */
 
     @Schema(description = "流程节点内容")
-    @com.mybatisflex.annotation.Column(value = "process_col",isLarge = true)
+    @com.mybatisflex.annotation.Column(value = "process_col", isLarge = true)
     private String process;
     /**
      * 结果

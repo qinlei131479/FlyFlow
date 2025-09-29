@@ -20,6 +20,7 @@ public interface IParamDataService extends IService<ParamData> {
 
     /**
      * 保存流程节点数据
+     *
      * @param paramDataDto
      * @return
      */
@@ -27,6 +28,7 @@ public interface IParamDataService extends IService<ParamData> {
 
     /**
      * 保存或者更新数据 并清理缓存
+     *
      * @param paramDataDto
      * @return
      */
@@ -39,11 +41,12 @@ public interface IParamDataService extends IService<ParamData> {
      * @param tenantId
      * @return
      */
-    R<String> getParamValue(String paramGroupKey, String paramKey,String tenantId);
+    R<String> getParamValue(String paramGroupKey, String paramKey, String tenantId);
 
 
     R<Node> getNode(String paramGroupKey, String paramKey);
-    R<Node> getNode(String paramGroupKey, String paramKey,String   tenantId);
+
+    R<Node> getNode(String paramGroupKey, String paramKey, String tenantId);
 
     /**
      * 根据条件组key查询 所有内容

@@ -9,15 +9,13 @@ import lombok.Getter;
 public enum ApproveAttachmentTypeEnum implements IBaseEnum<String> {
 
 
-    IMAGE("image","图片"),
-    SIGN_IMAGE("sign","签名图片"),
-    FILE("file","文件"),
-    CONTRACT("contract","合同"),
+    IMAGE("image", "图片"),
+    SIGN_IMAGE("sign", "签名图片"),
+    FILE("file", "文件"),
+    CONTRACT("contract", "合同"),
 
 
     ;
-
-
 
 
     private String value;

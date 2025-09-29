@@ -7,13 +7,14 @@ import lombok.Setter;
 /**
  *
  * 用户签署合同记录
+ *
  * @author Vincent
  * @since 2023-07-06
  */
 @Schema(description = "用户签署合同记录")
 @Getter
 @Setter
-public class ProcessInstanceSignContractUserRecordDto  {
+public class ProcessInstanceSignContractUserRecordDto {
 
     private String id;
 

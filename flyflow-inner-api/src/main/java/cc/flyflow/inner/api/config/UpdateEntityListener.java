@@ -25,7 +25,7 @@ public class UpdateEntityListener implements UpdateListener {
      */
     @Override
     public void onUpdate(Object entity) {
-        BaseEntity baseEntity= (BaseEntity) entity;
+        BaseEntity baseEntity = (BaseEntity) entity;
         baseEntity.setUpdateTime(new Date());
 
         Map<String, MfEntityListenerApi> entityListenerApiMap = SpringUtil.getBeansOfType(MfEntityListenerApi.class);

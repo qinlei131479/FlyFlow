@@ -15,7 +15,6 @@ import java.util.List;
 public interface ICombinationGroupService {
 
 
-
     /**
      * 查询表单组包含流程
      *
@@ -32,6 +31,7 @@ public interface ICombinationGroupService {
 
     /**
      * 搜索流程
+     *
      * @param word 关键词
      * @return
      */
@@ -62,6 +62,7 @@ public interface ICombinationGroupService {
 
     /**
      * 删除流程实例
+     *
      * @param processInstanceId
      * @return
      */

@@ -1,10 +1,10 @@
 spring:
   elasticsearch:
-#    bboss:
-#      elasticsearch:
-#        showTemplate: true
-#        rest:
-#          hostNames: 127.0.0.1:9200
+  #    bboss:
+  #      elasticsearch:
+  #        showTemplate: true
+  #        rest:
+  #          hostNames: 127.0.0.1:9200
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
@@ -155,9 +155,9 @@ knife4j:
 
 ## 认证方式 如果是web 则是satoken拦截器拦截请求头实现  如果是custom的方式 则是header的传入jwt方式验证
 auth:
-#  cc.flyflow.common.constants.FlyFlowConstant.UserAuthType
+  #  cc.flyflow.common.constants.FlyFlowConstant.UserAuthType
   type: web
-#  type=custom限制客户端访问的ip地址 必填
+  #  type=custom限制客户端访问的ip地址 必填
   ipList:
     - 127.0.0.1
 
@@ -165,7 +165,7 @@ auth:
 ##报表配置
 report:
   enable: true
-#  存储介质
+  #  存储介质
   store: mysql
 ##租户配置
 tenant:

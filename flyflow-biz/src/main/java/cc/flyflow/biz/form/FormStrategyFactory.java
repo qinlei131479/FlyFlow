@@ -215,8 +215,8 @@ public class FormStrategyFactory {
      * @return
      */
     public static Row buildInsertSql(List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
-                                         Map<String, Object> paramMap, String tenantId, int processInstanceStatus,
-                                         String userId) {
+                                     Map<String, Object> paramMap, String tenantId, int processInstanceStatus,
+                                     String userId) {
         Row dataRow = new Row();
 
         for (FormItemVO formItemVO : formItemVOList) {
@@ -253,7 +253,7 @@ public class FormStrategyFactory {
         dataRow.put("user_id", userId);
         dataRow.put("status", processInstanceStatus);
         dataRow.put("create_time", new Date());
-        dataRow.put("update_time",new Date());
+        dataRow.put("update_time", new Date());
 
 
         return dataRow;
@@ -296,10 +296,10 @@ public class FormStrategyFactory {
             for (String s : fieldList) {
                 Object value1 = valueList.get(index);
 
-                if(dataRow.get(s.toUpperCase())!=null){
+                if (dataRow.get(s.toUpperCase()) != null) {
                     dataRow.set(s.toUpperCase(), value1);
 
-                }else{
+                } else {
                     dataRow.set(s, value1);
                 }
 
@@ -309,43 +309,43 @@ public class FormStrategyFactory {
 
         }
         if (processInstanceStatus != null) {
-            String s="status";
+            String s = "status";
 
-            if(dataRow.get(s.toUpperCase())!=null){
+            if (dataRow.get(s.toUpperCase()) != null) {
                 dataRow.set(s.toUpperCase(), processInstanceStatus);
 
-            }else{
+            } else {
                 dataRow.set(s, processInstanceStatus);
             }
         }
         if (result != null) {
 
-            String s="result";
+            String s = "result";
 
-            if(dataRow.get(s.toUpperCase())!=null){
+            if (dataRow.get(s.toUpperCase()) != null) {
                 dataRow.set(s.toUpperCase(), result);
 
-            }else{
+            } else {
                 dataRow.set(s, result);
             }
 
         }
         {
-            String s="update_time";
+            String s = "update_time";
 
-            if(dataRow.get(s.toUpperCase())!=null){
+            if (dataRow.get(s.toUpperCase()) != null) {
                 dataRow.set(s.toUpperCase(), new Date());
 
-            }else{
+            } else {
                 dataRow.set(s, new Date());
             }
         }
         if (finishTime != null) {
-            String s="finish_time";
-            if(dataRow.get(s.toUpperCase())!=null){
+            String s = "finish_time";
+            if (dataRow.get(s.toUpperCase()) != null) {
                 dataRow.set(s.toUpperCase(), finishTime);
 
-            }else{
+            } else {
                 dataRow.set(s, finishTime);
             }
         }

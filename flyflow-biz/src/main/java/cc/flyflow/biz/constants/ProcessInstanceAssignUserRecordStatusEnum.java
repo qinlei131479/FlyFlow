@@ -9,18 +9,17 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum ProcessInstanceAssignUserRecordStatusEnum  implements IBaseEnum<Integer> {
+public enum ProcessInstanceAssignUserRecordStatusEnum implements IBaseEnum<Integer> {
 
 
-    JXZ(1,"进行中"),
-    YJS(2,"已结束"),
-    WCL(3,"未处理"),
+    JXZ(1, "进行中"),
+    YJS(2, "已结束"),
+    WCL(3, "未处理"),
     ;
 
     private Integer value;
 
     private String label;
-
 
 
 }

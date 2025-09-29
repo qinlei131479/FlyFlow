@@ -1,13 +1,13 @@
 package cc.flyflow.upms.api.impl;
 
+import cc.flyflow.inner.api.api.FileApi;
+import cc.flyflow.inner.api.strategy.ApiStrategy;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.sync.api.third.MessageApi;
 import cc.flyflow.outer.api.sync.api.third.UserApi;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.api.FileApi;
-import cc.flyflow.inner.api.strategy.ApiStrategy;
 import cc.flyflow.upms.entity.Tenant;
 import cc.flyflow.upms.entity.User;
 import cc.flyflow.upms.service.ILocalTenantService;
@@ -76,7 +76,7 @@ public class LocalApi implements ApiStrategy, InitializingBean {
      */
     @Override
     public String getDeptRootId() {
-      return  SpringUtil.getProperty("dept.rootId");
+        return SpringUtil.getProperty("dept.rootId");
     }
 
     /**

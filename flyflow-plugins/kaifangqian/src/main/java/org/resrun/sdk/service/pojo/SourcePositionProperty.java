@@ -12,21 +12,21 @@ public class SourcePositionProperty implements Serializable {
 
     private static final long serialVersionUID = 725976764583634367L;
 
-    private Float offsetX ;
-    private Float offsetY ;
-    private Float width ;
-    private Float height ;
-    private Float pageWidth ;
-    private Float pageHeight ;
-    private Integer page ;
+    private Float offsetX;
+    private Float offsetY;
+    private Float width;
+    private Float height;
+    private Float pageWidth;
+    private Float pageHeight;
+    private Integer page;
 
-    private Float realWidth ;
-    private Float realHeight ;
+    private Float realWidth;
+    private Float realHeight;
 
-    private String value ;
+    private String value;
     private String align;
-    private String fontFamily ;
-    private Integer fontSize ;
+    private String fontFamily;
+    private Integer fontSize;
 
 
     public Float getOffsetX() {

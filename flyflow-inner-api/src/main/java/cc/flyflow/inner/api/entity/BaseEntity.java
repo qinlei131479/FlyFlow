@@ -19,7 +19,7 @@ public class BaseEntity {
      */
 
     @Schema(description = "租户id")
-    @Column(value = "tenant_id",tenantId = true)
+    @Column(value = "tenant_id", tenantId = true)
     private String tenantId;
 
 
@@ -28,7 +28,7 @@ public class BaseEntity {
      */
 
     @Schema(description = "主键id")
-    @Id(keyType = KeyType.Generator,value = KeyGenerators.snowFlakeId)
+    @Id(keyType = KeyType.Generator, value = KeyGenerators.snowFlakeId)
     private String id;
 
     /**
@@ -36,7 +36,7 @@ public class BaseEntity {
      */
 
     @Schema(description = "逻辑删除字段")
-    @Column(isLogicDelete = true,onInsertValue = "0")
+    @Column(isLogicDelete = true, onInsertValue = "0")
     private Integer delFlag;
     /**
      * 创建时间

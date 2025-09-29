@@ -1,10 +1,10 @@
 package cc.flyflow.contract.controller;
 
+import cc.flyflow.contract.entity.ProcessInstanceSignContractRecord;
+import cc.flyflow.contract.service.IProcessInstanceSignContractRecordService;
 import cc.flyflow.outer.api.dto.PageQueryDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
-import cc.flyflow.contract.entity.ProcessInstanceSignContractRecord;
-import cc.flyflow.contract.service.IProcessInstanceSignContractRecordService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,14 +25,14 @@ public class ProcessInstanceSignContractRecordController {
 
     /**
      * 查询列表
+     *
      * @param pageQueryDto
      * @return
      */
     @PostMapping("queryList")
-    public R<PageResultDto<ProcessInstanceSignContractRecord>> queryList(@RequestBody PageQueryDto pageQueryDto){
+    public R<PageResultDto<ProcessInstanceSignContractRecord>> queryList(@RequestBody PageQueryDto pageQueryDto) {
         return processInstanceSignContractRecordService.queryList(pageQueryDto);
     }
-
 
 
 }

@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Date;
 
 @Slf4j
-@NoArgsConstructor(force = true,access = AccessLevel.PRIVATE)
+@NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class DateUtil {
 
     /**
@@ -19,16 +19,18 @@ public class DateUtil {
      * @return
      */
     public static String getDate(Integer seconds) {
-        if(seconds==null){
+        if (seconds == null) {
             return null;
         }
         int h = seconds / 3600;
         int m = (seconds % 3600) / 60;
         int s = (seconds % 3600) % 60;
-        return h + ":" + m + ":" + s ;
+        return h + ":" + m + ":" + s;
     }
+
     /**
      * 日期显示
+     *
      * @param date
      * @return
      */
@@ -44,7 +46,7 @@ public class DateUtil {
         if (cn.hutool.core.date.DateUtil.year(date) == cn.hutool.core.date.DateUtil.year(currentDate)) {
             return cn.hutool.core.date.DateUtil.format(date, "MM-dd HH:mm");
         }
-        if(cn.hutool.core.date.DateUtil.offsetMonth(date,6).isAfterOrEquals(currentDate)){
+        if (cn.hutool.core.date.DateUtil.offsetMonth(date, 6).isAfterOrEquals(currentDate)) {
             //半年内
             return cn.hutool.core.date.DateUtil.format(date, "MM-dd HH:mm");
         }
@@ -53,26 +55,28 @@ public class DateUtil {
     }
 
 
-    public static boolean isDate(String s){
-        if(CharSequenceUtil.isBlank(s)){
+    public static boolean isDate(String s) {
+        if (CharSequenceUtil.isBlank(s)) {
             return false;
         }
 
-        return ReUtil.isMatch("^\\d{4}-\\d{2}-\\d{2}$",s);
+        return ReUtil.isMatch("^\\d{4}-\\d{2}-\\d{2}$", s);
     }
-    public static boolean isDateTime(String s){
-        if(CharSequenceUtil.isBlank(s)){
+
+    public static boolean isDateTime(String s) {
+        if (CharSequenceUtil.isBlank(s)) {
             return false;
         }
 
-        return ReUtil.isMatch("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}(:\\d{2})$",s);
+        return ReUtil.isMatch("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}(:\\d{2})$", s);
     }
-    public static boolean isTime(String s){
-        if(CharSequenceUtil.isBlank(s)){
+
+    public static boolean isTime(String s) {
+        if (CharSequenceUtil.isBlank(s)) {
             return false;
         }
 
-        return ReUtil.isMatch("^\\d{2}:\\d{2}:\\d{2}$",s);
+        return ReUtil.isMatch("^\\d{2}:\\d{2}:\\d{2}$", s);
     }
 
 }

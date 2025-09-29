@@ -1,14 +1,14 @@
 package cc.flyflow.biz.form.impl;
 
+import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
-import cc.flyflow.biz.form.FormStrategy;
-import cc.flyflow.outer.api.constants.FormTypeEnum;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -37,17 +37,17 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if(StrUtil.isAllBlank(jsonString1,jsonString2)){
+        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if(StrUtil.isBlank(jsonString1)||StrUtil.isBlank(jsonString2)){
+        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
             return false;
         }
 
 
-        return Convert.toBigDecimal(v1).compareTo(Convert.toBigDecimal(v2))==0;
+        return Convert.toBigDecimal(v1).compareTo(Convert.toBigDecimal(v2)) == 0;
     }
 
     /**
@@ -58,10 +58,10 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
-        List<Column> list=new ArrayList<>();
+        List<Column> list = new ArrayList<>();
 
         {
-            Column column=new Column(StrUtil.format("{}_db",formItemVO.getId()),"decimal",30);
+            Column column = new Column(StrUtil.format("{}_db", formItemVO.getId()), "decimal", 30);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
             column.setScale(10);
@@ -69,7 +69,7 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
         }
 
         {
-            Column column=new Column(StrUtil.format("{}",formItemVO.getId()),"varchar",50);
+            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "varchar", 50);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
 
@@ -89,7 +89,7 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public R checkValue(Object value, FormItemVO formItemVO) {
         boolean validNumber = NumberUtil.isNumber(Convert.toStr(value));
-        if(validNumber){
+        if (validNumber) {
             return R.success();
         }
         return R.fail("非数字类型");
@@ -104,7 +104,7 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public Object handleBlankValue(Object value) {
         if (StrUtil.isBlankIfStr(value)) {
-           return null;
+            return null;
 
         }
         return value;
@@ -118,7 +118,7 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}_db", formItemVO.getId()),StrUtil.format("{}",
+        return CollUtil.newArrayList(StrUtil.format("{}_db", formItemVO.getId()), StrUtil.format("{}",
                 formItemVO.getId()));
     }
 
@@ -131,7 +131,7 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
-        return value == null ? null : CollUtil.newArrayList(Convert.toBigDecimal(value),Convert.toBigDecimal(value));
+        return value == null ? null : CollUtil.newArrayList(Convert.toBigDecimal(value), Convert.toBigDecimal(value));
     }
 
     /**

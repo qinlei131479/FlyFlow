@@ -92,6 +92,7 @@ public class BaseController {
 
     /**
      * 同步远程的用户数据
+     *
      * @return
      */
     @SaCheckPermission({"sys:user:sync"})
@@ -103,6 +104,7 @@ public class BaseController {
 
     /**
      * 同步远程的部门数据
+     *
      * @return
      */
     @Operation(summary = "同步远程的部门数据", description = "同步远程的部门数据")
@@ -162,7 +164,7 @@ public class BaseController {
 
     @Operation(summary = "查询打印数据", description = "查询打印数据")
     @GetMapping("queryPrintData")
-    public R<PrintDataResultVO> queryPrintData(String processInstanceId,String ccId) {
+    public R<PrintDataResultVO> queryPrintData(String processInstanceId, String ccId) {
         return baseService.queryPrintData(processInstanceId, ccId);
     }
 
@@ -190,6 +192,7 @@ public class BaseController {
     public R queryVoteResult(@RequestBody VoteResultParamDto taskParamDto) {
         return baseService.queryVoteResult(taskParamDto);
     }
+
     /**
      * 查询投票结果--选项信息
      *

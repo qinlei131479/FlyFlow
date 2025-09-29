@@ -1,7 +1,7 @@
 package cc.flyflow.upms.innerapi;
 
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.api.upms.ExternalTenantConfigApi;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.upms.service.IExternalTenantConfigService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

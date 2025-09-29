@@ -1,14 +1,14 @@
 package cc.flyflow.contract.service.impl;
 
-import cc.flyflow.outer.api.dto.PageQueryDto;
-import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.contract.entity.ProcessInstanceSignContractNodeFileRecord;
 import cc.flyflow.contract.entity.ProcessInstanceSignContractRecord;
 import cc.flyflow.contract.mapper.ProcessInstanceSignContractRecordMapper;
 import cc.flyflow.contract.service.IProcessInstanceSignContractNodeFileRecordService;
 import cc.flyflow.contract.service.IProcessInstanceSignContractRecordService;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
+import cc.flyflow.outer.api.dto.PageQueryDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
@@ -82,7 +82,7 @@ public class ProcessInstanceSignContractRecordServiceImpl extends ServiceImpl<Pr
         Page<ProcessInstanceSignContractRecord> page = this.queryChain().orderBy(ProcessInstanceSignContractRecord::getCreateTime, false)
                 .page(new Page<>(pageQueryDto.getPageNum(), pageQueryDto.getPageSize()));
 
-        PageResultDto<ProcessInstanceSignContractRecord> processInstanceSignContractRecordPageResultDto = new PageResultDto<>(page.getTotalRow(),page.getRecords());
+        PageResultDto<ProcessInstanceSignContractRecord> processInstanceSignContractRecordPageResultDto = new PageResultDto<>(page.getTotalRow(), page.getRecords());
         return R.success(processInstanceSignContractRecordPageResultDto);
     }
 }

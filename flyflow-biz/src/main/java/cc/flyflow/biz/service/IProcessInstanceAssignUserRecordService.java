@@ -16,6 +16,7 @@ import com.mybatisflex.core.service.IService;
 public interface IProcessInstanceAssignUserRecordService extends IService<ProcessInstanceAssignUserRecord> {
     /**
      * 设置执行人
+     *
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
@@ -23,6 +24,7 @@ public interface IProcessInstanceAssignUserRecordService extends IService<Proces
 
     /**
      * 添加一个取消的任务--主要场景是节点审批人和发起人一致 不处理 但是要显示
+     *
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
@@ -30,6 +32,7 @@ public interface IProcessInstanceAssignUserRecordService extends IService<Proces
 
     /**
      * 任务完成通知
+     *
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
@@ -37,12 +40,11 @@ public interface IProcessInstanceAssignUserRecordService extends IService<Proces
 
     /**
      * 任务结束
+     *
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
     R taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
-
-
 
 
 }

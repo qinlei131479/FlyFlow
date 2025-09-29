@@ -8,19 +8,19 @@ import cc.flyflow.biz.mapper.ProcessInstanceNodeRecordMapper;
 import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.WordUtil;
+import cc.flyflow.inner.api.api.contract.ContractNodeFileApi;
+import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
+import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.inner.api.api.contract.ContractNodeFileApi;
-import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
-import cc.flyflow.inner.api.utils.NodeUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -67,10 +67,10 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
      * @param processInstanceNodeRecordParamDto
      * @return
      */
-    @Lock4j(keys = {"#p0.processInstanceId"}, expire = 60000, acquireTimeout = 60000,name = "startNodeEvent")
+    @Lock4j(keys = {"#p0.processInstanceId"}, expire = 60000, acquireTimeout = 60000, name = "startNodeEvent")
     @Override
     public R startNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
-        log.info("节点开始事件开始了：{}",processInstanceNodeRecordParamDto.getProcessInstanceId());
+        log.info("节点开始事件开始了：{}", processInstanceNodeRecordParamDto.getProcessInstanceId());
 
         try {
             String flowId = processInstanceNodeRecordParamDto.getFlowId();
@@ -84,16 +84,16 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             {
                 //判断是否存在同一个节点 执行中了
                 Long count = this
-                 .count(QueryWrapper.create()       .eq(ProcessInstanceNodeRecord::getProcessInstanceId,
-                                 processInstanceId)
-                         .eq(ProcessInstanceNodeRecord::getNodeId,
-                                 processInstanceNodeRecordParamDto.getNodeId())
-                         .eq(
-                                 ProcessInstanceNodeRecord::getTenantId,
-                                 processInstanceNodeRecordParamDto.getTenantId(),StrUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()))
-                         .eq(ProcessInstanceNodeRecord::getExecutionId,
-                                 executionId)
-                         .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()));
+                        .count(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId,
+                                        processInstanceId)
+                                .eq(ProcessInstanceNodeRecord::getNodeId,
+                                        processInstanceNodeRecordParamDto.getNodeId())
+                                .eq(
+                                        ProcessInstanceNodeRecord::getTenantId,
+                                        processInstanceNodeRecordParamDto.getTenantId(), StrUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()))
+                                .eq(ProcessInstanceNodeRecord::getExecutionId,
+                                        executionId)
+                                .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()));
                 if (count > 0) {
                     log.info("有进行中的 不处理了 直接返回");
                     return R.success();
@@ -147,17 +147,14 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 //说明是跳转过来的 要重新构建流程树
 
 
-
-
-
                 //驳回前的执行id
                 String parentExecutionId = null;
                 {
                     List<ProcessInstanceNodeRecord> instanceNodeRecordList = this
 
-                            .list(QueryWrapper.create()  .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                            .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                                     .eq(ProcessInstanceNodeRecord::getNodeId, parentNodeId)
-                                    .orderBy(ProcessInstanceNodeRecord::getCreateTime,false));
+                                    .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
                     ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
                     parentExecutionId = processInstanceNodeRecord.getExecutionId();
                 }
@@ -176,7 +173,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                             jumpNodeRelatedGatewayExectionId, jumpNodeRelatedGatewayNodeId);
                 } else {
                     BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, false,
-                            jumpNodeRelatedGatewayExectionId,jumpNodeRelatedGatewayNodeId);
+                            jumpNodeRelatedGatewayExectionId, jumpNodeRelatedGatewayNodeId);
                 }
 
 
@@ -185,11 +182,11 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             }
 
             //设置executionId
-            if(!FlyFlowConstant.VariableKey.START_NODE.equals(nodeId)) {
+            if (!FlyFlowConstant.VariableKey.START_NODE.equals(nodeId)) {
                 //不是发起节点  即不是root节点 才设置执行id
                 BizNodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
                         nodeId,
-                        executionId,processInstanceNodeRecordParamDto.getNodeUniqueId()
+                        executionId, processInstanceNodeRecordParamDto.getNodeUniqueId()
                 );
             }
             processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
@@ -212,7 +209,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
                         //找到所有的执行节点
                         List<ProcessInstanceNodeRecord> processNodeRecordList = this.list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId,
-                                processInstanceRecord.getProcessInstanceId()).orderBy(ProcessInstanceNodeRecord::getCreateTime,false));
+                                processInstanceRecord.getProcessInstanceId()).orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
 
                         List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtos = BeanUtil.copyToList(processNodeRecordList, ProcessInstanceNodeRecordParamDto.class);
 
@@ -232,13 +229,12 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             processInstanceRecordService.updateById(processInstanceRecord);
 
 
-
             //判断若是签署合同节点 需要生成合同模板
-            if (currentNode!=null&&currentNode.getType() == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
-                SignContractNode signContractNode= (SignContractNode) currentNode;
+            if (currentNode != null && currentNode.getType() == NodeTypeEnum.SIGN_CONTRACT.getValue().intValue()) {
+                SignContractNode signContractNode = (SignContractNode) currentNode;
                 String pdfUrl = signContractNode.getPdfUrl();
                 UploadValue template = signContractNode.getTemplate();
-                if(StrUtil.isBlank(pdfUrl)){
+                if (StrUtil.isBlank(pdfUrl)) {
                     //没有生成pdf url
                     List<HttpSettingData> paramList = signContractNode.getParamList();
 
@@ -263,7 +259,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
             return R.success();
         } finally {
-            log.info("节点开始事件结束了：{}",processInstanceNodeRecordParamDto.getProcessInstanceId());
+            log.info("节点开始事件结束了：{}", processInstanceNodeRecordParamDto.getProcessInstanceId());
         }
     }
 
@@ -328,9 +324,9 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
         this
 
-                .remove(QueryWrapper.create() .in(ProcessInstanceNodeRecord::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                .remove(QueryWrapper.create().in(ProcessInstanceNodeRecord::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
                         .in(ProcessInstanceNodeRecord::getProcessInstanceId,
-                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                                processInstanceIdList, CollUtil.isNotEmpty(processInstanceIdList))
                         .eq(ProcessInstanceNodeRecord::getTenantId, tenantId));
     }
 }

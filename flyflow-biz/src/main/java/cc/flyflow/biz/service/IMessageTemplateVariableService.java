@@ -15,6 +15,7 @@ import java.util.List;
 public interface IMessageTemplateVariableService extends IService<MessageTemplateVariable> {
     /**
      * 查询当前的消息模板变量
+     *
      * @return
      */
     R<List<MessageTemplateVariable>> queryCurrentList(String type);

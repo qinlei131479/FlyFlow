@@ -8,6 +8,7 @@ import java.util.List;
 
 /**
  * 打印数据
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-10-12 09:47
@@ -109,7 +110,7 @@ public class PrintDataResultVO {
 
     @Schema(description = "表单")
     @Data
-    public static class Form{
+    public static class Form {
         /**
          * 表单名称
          */
@@ -146,7 +147,7 @@ public class PrintDataResultVO {
 
     @Schema(description = "审批对象")
     @Data
-    public static class Approve{
+    public static class Approve {
         /**
          * 节点名称
          */

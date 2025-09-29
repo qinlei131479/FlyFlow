@@ -1,9 +1,9 @@
 package cc.flyflow.biz.service.impl;
 
-import com.mybatisflex.spring.service.impl.ServiceImpl;
 import cc.flyflow.biz.entity.ProcessInstanceFormValueChangeRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceFormValueChangeRecordMapper;
 import cc.flyflow.biz.service.IProcessInstanceFormValueChangeRecordService;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -15,5 +15,5 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @Slf4j
-public class ProcessInstanceFormValueChangeRecordServiceImpl extends ServiceImpl<ProcessInstanceFormValueChangeRecordMapper,ProcessInstanceFormValueChangeRecord> implements IProcessInstanceFormValueChangeRecordService {
+public class ProcessInstanceFormValueChangeRecordServiceImpl extends ServiceImpl<ProcessInstanceFormValueChangeRecordMapper, ProcessInstanceFormValueChangeRecord> implements IProcessInstanceFormValueChangeRecordService {
 }

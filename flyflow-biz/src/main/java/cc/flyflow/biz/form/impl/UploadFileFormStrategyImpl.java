@@ -1,13 +1,13 @@
 package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -63,6 +63,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
 
         return true;
     }
+
     /**
      * 获取表单空值
      *
@@ -73,6 +74,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
     public Object getBlankValue(FormItemVO formItemVO) {
         return new ArrayList<>();
     }
+
     /**
      * 获取创建表的列
      *
@@ -162,7 +164,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
             return null;
         }
         List<UploadValue> uploadValueList = BeanUtil.copyToList(JsonUtil.toList(value), UploadValue.class);
-        if(CollUtil.isEmpty(uploadValueList)){
+        if (CollUtil.isEmpty(uploadValueList)) {
             return null;
         }
 
@@ -206,7 +208,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
     public String getProcessInstanceExcelShow(String s) {
         List<UploadValue> list = JsonUtil.parseArray(s, UploadValue.class);
 
-        return list.stream().map(w->w.getUrl()).collect(Collectors.joining(","));
+        return list.stream().map(w -> w.getUrl()).collect(Collectors.joining(","));
 
     }
 
@@ -220,7 +222,7 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
      */
     @Override
     public boolean isBlank(Object value, FormItemVO formItemVO, Map<String, Object> paramMap) {
-        if(value==null){
+        if (value == null) {
             return true;
         }
         List<UploadValue> nodeUserList = JsonUtil.parseArray(JsonUtil.toJSONString(value), UploadValue.class);

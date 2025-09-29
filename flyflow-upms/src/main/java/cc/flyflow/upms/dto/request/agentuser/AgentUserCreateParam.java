@@ -31,7 +31,7 @@ public class AgentUserCreateParam {
      * 被代理人完整参数
      */
     @NotNull
-    @Size(min = 1,max = 1)
+    @Size(min = 1, max = 1)
     private List<NodeUser> userContent;
 
 
@@ -39,14 +39,14 @@ public class AgentUserCreateParam {
      * 代理人完整参数
      */
     @NotNull
-    @Size(min = 1,max = 1)
+    @Size(min = 1, max = 1)
     private List<NodeUser> targetUserContent;
 
     /**
      * 代理时间
      */
     @NotNull
-    @Size(min = 2,max = 2)
+    @Size(min = 2, max = 2)
     private List<String> dateRange;
 
 }

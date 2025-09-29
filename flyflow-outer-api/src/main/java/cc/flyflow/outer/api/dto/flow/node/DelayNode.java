@@ -15,7 +15,6 @@ import lombok.Data;
 public class DelayNode extends Node {
 
 
-
     @Schema(hidden = true)
     private Object value;
     /**

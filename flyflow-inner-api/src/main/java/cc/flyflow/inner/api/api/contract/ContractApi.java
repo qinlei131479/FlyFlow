@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.api.contract;
 
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
+import cc.flyflow.outer.api.dto.R;
 
 /**
  * @className: ContractApi
@@ -14,6 +14,7 @@ public interface ContractApi {
 
     /**
      * 合同签署完成事件通知
+     *
      * @param param
      * @return
      */

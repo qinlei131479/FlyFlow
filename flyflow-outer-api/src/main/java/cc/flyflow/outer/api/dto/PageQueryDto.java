@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * 分页对象
+ *
  * @author huiju
  */
 @Schema(description = "分页对象")

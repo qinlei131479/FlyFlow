@@ -2,19 +2,19 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.biz.vo.DynamicFormIndexVo;
+import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
+import cc.flyflow.outer.api.dto.flow.node.RootNode;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
-import cc.flyflow.outer.api.dto.flow.node.RootNode;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -729,6 +729,7 @@ public class FormUtil {
 
     /**
      * 处理动态表单 最终值
+     *
      * @param formItemVO
      * @param processInstanceId
      * @param paramMap
@@ -781,14 +782,14 @@ public class FormUtil {
             log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
             ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
 
-        } else   if (StrUtil.equalsAny(contentConfig, "clearData")) {
+        } else if (StrUtil.equalsAny(contentConfig, "clearData")) {
             //清空数据
 
             Object blankValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getBlankValue(formItemVO);
 
             ReflectUtil.setFieldValue(formItemVO.getProps(), "value", blankValue);
 
-        }  else if (StrUtil.equalsAny(contentConfig, "reloadRemoteData")) {
+        } else if (StrUtil.equalsAny(contentConfig, "reloadRemoteData")) {
             //重新加载数据 比如单选 多选 远程加载
             //先清空数据
             Object blankValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getBlankValue(formItemVO);

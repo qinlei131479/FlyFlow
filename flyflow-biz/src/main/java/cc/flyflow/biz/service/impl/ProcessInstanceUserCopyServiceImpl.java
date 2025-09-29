@@ -1,14 +1,14 @@
 package cc.flyflow.biz.service.impl;
 
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.biz.entity.ProcessInstanceUserCopy;
 import cc.flyflow.biz.mapper.ProcessInstanceUserCopyMapper;
 import cc.flyflow.biz.service.IProcessClearService;
 import cc.flyflow.biz.service.IProcessInstanceUserCopyService;
 import cc.flyflow.biz.service.IProcessService;
-import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
@@ -16,10 +16,10 @@ import cn.hutool.core.collection.CollUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +36,7 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
 
     @Resource
     private IProcessService processService;
+
     /**
      * 查询抄送给我的(根据实例id去重)
      *
@@ -47,7 +48,7 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
 
         List<String> uniqueIdList = pageDto.getUniqueIdList();
         List<String> flowIdList = new ArrayList<>();
-        if(CollUtil.isNotEmpty(uniqueIdList)){
+        if (CollUtil.isNotEmpty(uniqueIdList)) {
             List<String> data = processService.getAllRelatedFlowIdByUniqueIdList(uniqueIdList).getData();
             flowIdList.addAll(data);
         }
@@ -91,9 +92,9 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
                 .where(PROCESS_INSTANCE_RECORD.STATUS.in(pageDto.getStatusList(), CollUtil.isNotEmpty(pageDto.getStatusList())));
 
         Page<ProcessInstanceCopyVo> pageFlex = this.pageAs(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()),
-                queryWrapper,ProcessInstanceCopyVo.class);
+                queryWrapper, ProcessInstanceCopyVo.class);
 
-        List<ProcessInstanceCopyVo> records=pageFlex.getRecords();
+        List<ProcessInstanceCopyVo> records = pageFlex.getRecords();
         if (CollUtil.isNotEmpty(records)) {
 
             //发起人
@@ -105,12 +106,10 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
             startUserList.addAll(stringUserDtoMap.values());
 
 
-
             //流程实例记录
 
 
             for (ProcessInstanceCopyVo record : records) {
-
 
 
                 UserDto startUser = startUserList.stream().filter(w -> w.getId()
@@ -122,7 +121,7 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
         }
 
 //        PageResultDto pageResultDto=new PageResultDto(page.getTotal(),records);
-        PageResultDto pageResultDto=new PageResultDto(pageFlex.getTotalRow(),records);
+        PageResultDto pageResultDto = new PageResultDto(pageFlex.getTotalRow(), records);
 
         return R.success(pageResultDto);
     }
@@ -141,9 +140,9 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
 
         this
 
-                .remove(QueryWrapper.create() .in(ProcessInstanceUserCopy::getFlowId, flowIdList,CollUtil.isNotEmpty(flowIdList))
+                .remove(QueryWrapper.create().in(ProcessInstanceUserCopy::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
                         .in(ProcessInstanceUserCopy::getProcessInstanceId,
-                                processInstanceIdList,CollUtil.isNotEmpty(processInstanceIdList))
+                                processInstanceIdList, CollUtil.isNotEmpty(processInstanceIdList))
                         .eq(ProcessInstanceUserCopy::getTenantId, tenantId));
 
 

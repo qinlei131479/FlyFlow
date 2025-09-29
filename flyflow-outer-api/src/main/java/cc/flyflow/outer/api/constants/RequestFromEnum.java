@@ -8,17 +8,13 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum RequestFromEnum implements IBaseEnum<String>{
+public enum RequestFromEnum implements IBaseEnum<String> {
 
-    PC("pc","电脑端"),
-    H5("h5","H5"),
-
+    PC("pc", "电脑端"),
+    H5("h5", "H5"),
 
 
     ;
-
-
-
 
 
     private String value;

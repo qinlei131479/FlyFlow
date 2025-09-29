@@ -1,9 +1,9 @@
 package cc.flyflow.file.service.impl;
 
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.file.service.IFileService;
 import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.utils.AvatarUtil;
+import cc.flyflow.outer.api.dto.R;
 import cn.hutool.core.io.FileUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +26,6 @@ public class FileServiceImpl implements IFileService, FileApi {
     private final FileStorageService fileStorageService;//注入实列
 
 
-
     /**
      * 保存文件
      *
@@ -36,7 +35,7 @@ public class FileServiceImpl implements IFileService, FileApi {
     @Override
     public R<String> save(byte[] data, String fileName) {
         FileInfo fileInfo = fileStorageService.of(data)
-                .setName(true,fileName)
+                .setName(true, fileName)
                 .upload();  //将文件上传到对应地方
         return R.success(fileInfo.getUrl());
     }

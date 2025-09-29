@@ -1,12 +1,12 @@
 package cc.flyflow.contract.service.impl;
 
-import cc.flyflow.outer.api.constants.SignResultEnum;
-import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.contract.entity.ProcessInstanceSignContractUserRecord;
 import cc.flyflow.contract.mapper.ProcessInstanceSignContractUserRecordMapper;
 import cc.flyflow.contract.service.IProcessInstanceSignContractUserRecordService;
 import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
+import cc.flyflow.outer.api.constants.SignResultEnum;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.exception.BusinessException;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @Slf4j
-public class ProcessInstanceSignContractUserRecordServiceImpl extends ServiceImpl<ProcessInstanceSignContractUserRecordMapper,ProcessInstanceSignContractUserRecord> implements IProcessInstanceSignContractUserRecordService {
+public class ProcessInstanceSignContractUserRecordServiceImpl extends ServiceImpl<ProcessInstanceSignContractUserRecordMapper, ProcessInstanceSignContractUserRecord> implements IProcessInstanceSignContractUserRecordService {
     /**
      * 记录签署合同任务数据 并返回签署类型
      *

@@ -23,32 +23,33 @@ import java.util.Properties;
 public class MyBatisFlexConfig implements MyBatisFlexCustomizer {
 
 
+    @Bean
+    public TenantFactory tenantFactory() {
+        return new MyTenantFactory();
+    }
 
     @Bean
-    public TenantFactory tenantFactory(){
-       return  new MyTenantFactory();
-    }
-    @Bean
-    public DynamicTableProcessor dynamicTableProcessor(){
+    public DynamicTableProcessor dynamicTableProcessor() {
         DynamicTableProcessor processor = tableName -> {
-            if(StrUtil.startWith(tableName,"tb_")){
+            if (StrUtil.startWith(tableName, "tb_")) {
                 return tableName;
             }
-            return "flyflow_"+tableName;
+            return "flyflow_" + tableName;
         };
         return processor;
     }
+
     /**
-     为了配置管理我把这段代码加入到了 MybatisPlusConfig 中
+     * 为了配置管理我把这段代码加入到了 MybatisPlusConfig 中
      */
     @Bean
     public DatabaseIdProvider databaseIdProvider() {
         VendorDatabaseIdProvider databaseIdProvider = new VendorDatabaseIdProvider();
         //TODO  此处注意  定义的value一定要和flowable一致 h2, mysql, oracle, postgres, mssql, db2
         Properties properties = new Properties();
-        properties.put("Oracle","oracle");
-        properties.put("MySQL","mysql");
-        properties.put("PostgreSQL","postgres");
+        properties.put("Oracle", "oracle");
+        properties.put("MySQL", "mysql");
+        properties.put("PostgreSQL", "postgres");
         properties.setProperty("DM DBMS", "dm");
         databaseIdProvider.setProperties(properties);
         return databaseIdProvider;

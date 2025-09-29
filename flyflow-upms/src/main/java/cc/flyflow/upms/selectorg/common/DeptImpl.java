@@ -1,9 +1,9 @@
 package cc.flyflow.upms.selectorg.common;
 
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.third.DeptDto;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.upms.dto.response.OrgDataVo;
 import cc.flyflow.upms.dto.response.OrgSelectShowVo;
 import cc.flyflow.upms.selectorg.OrgStrategy;
@@ -58,19 +58,18 @@ public class DeptImpl implements OrgStrategy, InitializingBean {
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadAllDept(deptId, null);
 
         //查询所有部门及员工
-       
-            List<OrgDataVo> deptVoList = new ArrayList<>();
-            for (DeptDto dept : deptList) {
-                OrgDataVo orgTreeDataVo = new OrgDataVo();
-                orgTreeDataVo.setId(dept.getId());
-                orgTreeDataVo.setName(dept.getName());
-                orgTreeDataVo.setType(NodeUserTypeEnum.DEPT.getValue());
-                orgTreeDataVo.setSelected(false);
-                orgTreeDataVo.setStatus(dept.getStatus());
-                deptVoList.add(orgTreeDataVo);
-            }
-            orgSelectShowVo.setChildDepartments(deptVoList);
-  
+
+        List<OrgDataVo> deptVoList = new ArrayList<>();
+        for (DeptDto dept : deptList) {
+            OrgDataVo orgTreeDataVo = new OrgDataVo();
+            orgTreeDataVo.setId(dept.getId());
+            orgTreeDataVo.setName(dept.getName());
+            orgTreeDataVo.setType(NodeUserTypeEnum.DEPT.getValue());
+            orgTreeDataVo.setSelected(false);
+            orgTreeDataVo.setStatus(dept.getStatus());
+            deptVoList.add(orgTreeDataVo);
+        }
+        orgSelectShowVo.setChildDepartments(deptVoList);
 
 
         if (CharSequenceUtil.isNotBlank(deptId)) {

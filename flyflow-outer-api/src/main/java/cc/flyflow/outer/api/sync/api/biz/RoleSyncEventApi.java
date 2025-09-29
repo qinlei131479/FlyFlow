@@ -11,15 +11,18 @@ public interface RoleSyncEventApi {
 
     /**
      * 创建角色
+     *
      * @param roleId
      * @param roleName
      * @return
      */
     R<Object> createRole(String roleId, String roleName);
-    R<Object> createRole(String roleId, String roleName,String userId);
+
+    R<Object> createRole(String roleId, String roleName, String userId);
 
     /**
      * 修改角色
+     *
      * @param roleId
      * @param roleName
      * @return
@@ -33,6 +36,7 @@ public interface RoleSyncEventApi {
      * @return
      */
     R<Object> deleteRole(String roleId);
-    R<Object> deleteRole(String roleId,String userId);
+
+    R<Object> deleteRole(String roleId, String userId);
 
 }

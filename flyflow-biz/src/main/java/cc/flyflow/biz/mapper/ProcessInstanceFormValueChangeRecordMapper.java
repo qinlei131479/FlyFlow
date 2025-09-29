@@ -7,5 +7,4 @@ import com.mybatisflex.core.BaseMapper;
 public interface ProcessInstanceFormValueChangeRecordMapper extends BaseMapper<ProcessInstanceFormValueChangeRecord> {
 
 
-
 }

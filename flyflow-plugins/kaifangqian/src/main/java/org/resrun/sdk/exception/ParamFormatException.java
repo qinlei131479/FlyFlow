@@ -9,20 +9,17 @@ import org.resrun.sdk.enums.ParamFormatErrorEnum;
  * @ClassName: PaasException
  * @author: FengLai_Gong
  */
-public class ParamFormatException extends RuntimeException{
+public class ParamFormatException extends RuntimeException {
 
-    protected final transient APIResultEnum resultEnum ;
+    protected final transient APIResultEnum resultEnum;
 
-    protected final transient ParamFormatErrorEnum paramFormatErrorEnum ;
+    protected final transient ParamFormatErrorEnum paramFormatErrorEnum;
 
 
-    public ParamFormatException(APIResultEnum resultEnum, ParamFormatErrorEnum paramFormatErrorEnum){
-        this.resultEnum = resultEnum ;
+    public ParamFormatException(APIResultEnum resultEnum, ParamFormatErrorEnum paramFormatErrorEnum) {
+        this.resultEnum = resultEnum;
         this.paramFormatErrorEnum = paramFormatErrorEnum;
     }
-
-
-
 
 
 }

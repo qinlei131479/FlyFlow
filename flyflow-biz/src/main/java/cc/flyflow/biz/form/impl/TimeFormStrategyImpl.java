@@ -1,14 +1,14 @@
 package cc.flyflow.biz.form.impl;
 
-import cc.flyflow.outer.api.utils.DateUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.util.StrUtil;
 import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.utils.DateUtil;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
@@ -39,17 +39,17 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if(StrUtil.isAllBlank(jsonString1,jsonString2)){
+        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if(StrUtil.isBlank(jsonString1)||StrUtil.isBlank(jsonString2)){
+        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
             return false;
         }
 
 
-        return StrUtil.equals(jsonString1,jsonString2);
+        return StrUtil.equals(jsonString1, jsonString2);
     }
 
     /**
@@ -60,17 +60,17 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
-        List<Column> list=new ArrayList<>();
+        List<Column> list = new ArrayList<>();
 
         {
-            Column column=new Column(StrUtil.format("{}_db",formItemVO.getId()),"datetime",0);
+            Column column = new Column(StrUtil.format("{}_db", formItemVO.getId()), "datetime", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
             list.add(column);
         }
 
         {
-            Column column=new Column(StrUtil.format("{}",formItemVO.getId()),"varchar",100);
+            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "varchar", 100);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
             list.add(column);
@@ -78,6 +78,7 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
 
         return list;
     }
+
     /**
      * 获取索引
      *
@@ -90,9 +91,10 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
         String key = StrUtil.format("{}_db", formItemVO.getId());
         value.addColumn(key);
         value.setUnique(false);
-        value.setName(StrUtil.format("idx_{}",key));
+        value.setName(StrUtil.format("idx_{}", key));
         return CollUtil.newArrayList(value);
     }
+
     /**
      * 查询sql的表字段
      *
@@ -101,7 +103,7 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}_db", formItemVO.getId()),StrUtil.format("{}",
+        return CollUtil.newArrayList(StrUtil.format("{}_db", formItemVO.getId()), StrUtil.format("{}",
                 formItemVO.getId()));
     }
 
@@ -122,7 +124,7 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
         String dateVal = value.toString();
 
 
-        return CollUtil.newArrayList(cn.hutool.core.date.DateUtil.parseDateTime("2000-01-01 "+ dateVal), dateVal);
+        return CollUtil.newArrayList(cn.hutool.core.date.DateUtil.parseDateTime("2000-01-01 " + dateVal), dateVal);
     }
 
     /**
@@ -137,7 +139,7 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
         String dateVal = value.toString();
 
         boolean date = DateUtil.isTime(dateVal);
-        return date?R.success():R.fail("字段格式错误");
+        return date ? R.success() : R.fail("字段格式错误");
     }
 
     /**

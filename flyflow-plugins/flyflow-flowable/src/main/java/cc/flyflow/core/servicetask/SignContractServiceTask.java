@@ -44,7 +44,7 @@ public class SignContractServiceTask implements JavaDelegate {
         param.setFlowId(flowId);
         param.setNodeId(nodeId);
 
-        BizHttpUtil.signContractFinishedEvent(param,tenantId);
+        BizHttpUtil.signContractFinishedEvent(param, tenantId);
 
 
     }

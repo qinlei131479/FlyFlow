@@ -14,11 +14,13 @@ import java.util.List;
 public interface PeopleRelationApi {
     /**
      * 查询业务关联表的经办人
+     *
      * @param bizCode
      * @param userIdList
      * @return
      */
     R<List<String>> queryPeopleRelationBizHandleUserIdList(String bizCode, List<String> userIdList);
+
     /**
      * 查询业务关联的参与人
      *

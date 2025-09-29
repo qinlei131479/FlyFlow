@@ -1,8 +1,8 @@
 package cc.flyflow.upms.innerapi;
 
+import cc.flyflow.inner.api.api.upms.AgentUserApi;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.inner.api.api.upms.AgentUserApi;
 import cc.flyflow.upms.entity.AgentUser;
 import cc.flyflow.upms.service.ILocalAgentUserService;
 import cn.hutool.core.text.CharSequenceUtil;

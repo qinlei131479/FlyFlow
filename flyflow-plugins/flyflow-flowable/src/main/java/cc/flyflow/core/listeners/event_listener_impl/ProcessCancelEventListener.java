@@ -1,15 +1,15 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
+import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.inner.api.utils.FlowUtil;
+import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
 import cc.flyflow.outer.api.dto.ProcessInstanceParamDto;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.inner.api.utils.FlowUtil;
-import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cc.flyflow.core.listeners.EventListenerStrategy;
-import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
@@ -30,6 +30,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.PARENT_
 
 /**
  * 流程取消了
+ *
  * @author Huijun Zhao
  * @description
  * @date 2023-10-10 10:12
@@ -84,7 +85,6 @@ public class ProcessCancelEventListener implements EventListenerStrategy, Initia
 
                         String result = HttpUtil.flowExtensionHttpRequest(
                                 new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, null, processInstanceParamDto.getCancel(), null, tenantId, null, null, FlowUtil.getBizDefineUniqueId(variables), MapUtil.getStr(variables, PARENT_PROCESS_INSTANCE_ID)));
-
 
 
                         if (StrUtil.isNotBlank(result)) {

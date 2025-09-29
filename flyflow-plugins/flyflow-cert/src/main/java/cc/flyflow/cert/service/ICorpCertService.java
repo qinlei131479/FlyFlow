@@ -25,6 +25,7 @@ public interface ICorpCertService extends IService<CorpCert> {
 
     /**
      * 新增签章
+     *
      * @param createCorpCertParamVo
      * @return
      */
@@ -32,6 +33,7 @@ public interface ICorpCertService extends IService<CorpCert> {
 
     /**
      * 生成印章图片url
+     *
      * @param generateCorpCertSealUrlParamVo
      * @return
      */
@@ -39,6 +41,7 @@ public interface ICorpCertService extends IService<CorpCert> {
 
     /**
      * 获取所有的印章
+     *
      * @return
      */
     R<List<QueryAllCorpCertVo>> queryAllCorpCert();

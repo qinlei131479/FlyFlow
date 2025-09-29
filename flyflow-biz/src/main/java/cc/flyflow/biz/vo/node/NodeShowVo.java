@@ -52,7 +52,7 @@ public class NodeShowVo {
      * 主要是用来解决 前端默认显示当前用户任务的分支的
      */
     @Schema(description = "是否是当前分支  主要是用来解决 前端默认显示当前用户任务的分支的")
-    private Boolean currentBranch=false;
+    private Boolean currentBranch = false;
 
     /**
      * 节点名称
@@ -138,7 +138,7 @@ public class NodeShowVo {
      * 人员异常记录
      */
     @Data
-    public static class AssignUserExceptionRecord{
+    public static class AssignUserExceptionRecord {
         private String userId;
 
         private String avatarUrl;
@@ -149,7 +149,7 @@ public class NodeShowVo {
         /**
          * 业务类型内容
          */
-        private String  bizTypeShow;
+        private String bizTypeShow;
     }
 
     /**
