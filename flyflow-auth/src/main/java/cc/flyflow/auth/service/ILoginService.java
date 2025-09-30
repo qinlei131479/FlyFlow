@@ -1,9 +1,9 @@
 package cc.flyflow.auth.service;
 
 import cc.flyflow.auth.dto.request.LoginDto;
+import cc.flyflow.auth.dto.response.LoginUrlDto;
 import cc.flyflow.inner.api.dto.response.LoginTenantDto;
 import cc.flyflow.inner.api.dto.response.LoginToken;
-import cc.flyflow.outer.api.dto.LoginUrlDto;
 import cc.flyflow.outer.api.dto.R;
 
 import java.util.List;

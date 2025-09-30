@@ -1,6 +1,7 @@
 package cc.flyflow.auth.service.impl;
 
 import cc.flyflow.auth.dto.request.LoginDto;
+import cc.flyflow.auth.dto.response.LoginUrlDto;
 import cc.flyflow.auth.service.ILoginService;
 import cc.flyflow.auth.strategy.LoginStrategyFactory;
 import cc.flyflow.inner.api.api.upms.TenantApi;
@@ -12,7 +13,6 @@ import cc.flyflow.inner.api.utils.PasswordUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.LoginPlatEnum;
 import cc.flyflow.outer.api.constants.StatusEnum;
-import cc.flyflow.outer.api.dto.LoginUrlDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.TenantDto;
 import cc.flyflow.outer.api.sync.api.third.LoginApi;

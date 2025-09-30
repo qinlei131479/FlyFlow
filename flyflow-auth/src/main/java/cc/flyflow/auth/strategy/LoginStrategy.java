@@ -1,6 +1,5 @@
 package cc.flyflow.auth.strategy;
 
-import cc.flyflow.outer.api.dto.LoginUrlDto;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.extra.spring.SpringUtil;
@@ -23,10 +22,10 @@ public interface LoginStrategy {
      *
      * @return
      */
-    default LoginUrlDto getLoginUrl() {
+    default cc.flyflow.auth.dto.response.LoginUrlDto getLoginUrl() {
         String property = SpringUtil.getProperty("login.captcha");
         String tenantEnable = SpringUtil.getProperty("tenant.enable");
-        return LoginUrlDto.builder().innerUrl(true)
+        return cc.flyflow.auth.dto.response.LoginUrlDto.builder().innerUrl(true)
                 .url("/aplogin")
                 .captcha(Convert.toBool(property))
                 .tenantEnable(Convert.toBool(tenantEnable))

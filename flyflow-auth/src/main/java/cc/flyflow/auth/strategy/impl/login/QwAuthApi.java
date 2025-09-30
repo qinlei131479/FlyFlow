@@ -3,7 +3,7 @@ package cc.flyflow.auth.strategy.impl.login;
 import cc.flyflow.auth.strategy.LoginStrategy;
 import cc.flyflow.inner.api.api.upms.UserApi;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.LoginUrlDto;
+import cc.flyflow.auth.dto.response.LoginUrlDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.sync.api.third.LoginApi;
 import cn.hutool.core.text.CharSequenceUtil;
