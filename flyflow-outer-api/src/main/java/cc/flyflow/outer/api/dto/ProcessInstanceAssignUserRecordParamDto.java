@@ -85,8 +85,8 @@ public class ProcessInstanceAssignUserRecordParamDto {
      * 流程唯一id
      */
 
-    @Schema(description = "流程唯一id")
-    private String flowUniqueId;
+//    @Schema(description = "流程唯一id")
+//    private String flowUniqueId;
     /**
      * 任务类型
      */

@@ -59,5 +59,5 @@ public class TaskResultDto {
      */
     private Map<String, Object> variableAll;
 
-    private String flowUniqueId;
+//    private String flowUniqueId;
 }

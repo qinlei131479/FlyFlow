@@ -979,7 +979,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             record.setRootUserAvatarUrl(userDto.getAvatarUrl());
             record.setRootUserName(userDto.getName());
             record.setCancelEnable(false);
-            record.setFlowUniqueId(process.getUniqueId());
+            record.setUniqueId(process.getUniqueId());
 
             //查询流程变量
             if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {

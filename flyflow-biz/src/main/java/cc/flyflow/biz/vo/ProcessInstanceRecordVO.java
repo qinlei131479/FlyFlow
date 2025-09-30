@@ -59,5 +59,6 @@ public class ProcessInstanceRecordVO extends ProcessInstanceRecord {
      */
 
     @Schema(description = "流程唯一id")
-    private String flowUniqueId;
+    private String uniqueId;
+//    private String flowUniqueId;
 }

@@ -91,11 +91,11 @@ public class ApiLogAop {
             }
 
 
-            String flowUniqueId = null;
+            String uniqueId = null;
             if (StrUtil.isNotBlank(apiLogAnno.uniqueId())) {
                 // 解析出一个表达式
                 Expression expression = parser.parseExpression(apiLogAnno.uniqueId());
-                flowUniqueId = expression.getValue(ctx, String.class);
+                uniqueId = expression.getValue(ctx, String.class);
             }
 
             String desc = "";
@@ -107,7 +107,7 @@ public class ApiLogAop {
 
 
             //记录日志
-            ApiLogUtil.write(flowId, processInstanceId, nodeId, currentUserId, taskId, flowUniqueId, title, desc, null);
+            ApiLogUtil.write(flowId, processInstanceId, nodeId, currentUserId, taskId, uniqueId, title, desc, null);
             Object proceeded = point.proceed(args);
             //接口请求成功了
             ApiLogUtil.updateResult(TLogContext.getTraceId(), true);

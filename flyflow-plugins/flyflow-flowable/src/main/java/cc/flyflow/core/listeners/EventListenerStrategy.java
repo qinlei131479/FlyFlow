@@ -1,6 +1,5 @@
 package cc.flyflow.core.listeners;
 
-import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.utils.FlowUtil;
@@ -14,7 +13,6 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
@@ -189,23 +187,23 @@ public interface EventListenerStrategy {
 
 
             //跳转过来的
-            String s = IdUtil.fastSimpleUUID();
-            String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
-            String value = StrUtil.format(
-                    "{}||||{}", activityId, s);
-            long score = System.currentTimeMillis();
+//            String s = IdUtil.fastSimpleUUID();
+//            String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
+//            String value = StrUtil.format(
+//                    "{}||||{}", activityId, s);
+//            long score = System.currentTimeMillis();
             //存入db
-            ParamDataStoreFactory.getInstance().saveAll(redisKey, value, score, tenantId);
+//            ParamDataStoreFactory.getInstance().saveAll(redisKey, value, score, tenantId);
 
 
-            processInstanceNodeRecordParamDto.setFlowUniqueId(s);
+//            processInstanceNodeRecordParamDto.setFlowUniqueId(s);
 
         } else {
 
-            String flowUniqueId = FlowableUtils.getFlowUniqueId(activityId, flowId,
-                    processInstanceId, tenantId);
-
-            processInstanceNodeRecordParamDto.setFlowUniqueId(flowUniqueId);
+//            String flowUniqueId = FlowableUtils.getFlowUniqueId(activityId, flowId,
+//                    processInstanceId, tenantId);
+//
+//            processInstanceNodeRecordParamDto.setFlowUniqueId(flowUniqueId);
 
         }
 
@@ -214,11 +212,10 @@ public interface EventListenerStrategy {
                 activityId));
         processInstanceNodeRecordParamDto.setAutoJumpToNodeId(autoJumpBackNodeId);
 
-        {
 
-            processInstanceNodeRecordParamDto.setNodeType((nodeType));
+        processInstanceNodeRecordParamDto.setNodeType((nodeType));
 
-        }
+
         processInstanceNodeRecordParamDto.setNodeName(activityName);
         processInstanceNodeRecordParamDto.setExecutionId(executionId);
         processInstanceNodeRecordParamDto.setTenantId(tenantId);

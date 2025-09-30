@@ -3,7 +3,6 @@ package cc.flyflow.core.listeners;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
@@ -49,9 +48,9 @@ public class ApprovalCreateListener implements TaskListener {
 
         //设置流程唯一id
         String taskId = taskEntity.getId();
-        taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
-                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
-        );
+//        taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
+//                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
+//        );
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
         ApproveNode approveNode = (ApproveNode) node;

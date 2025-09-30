@@ -155,8 +155,8 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
     /**
      * 流程唯一id
      */
-    @com.mybatisflex.annotation.Column("flow_unique_id_col")
-    private String flowUniqueId;
+//    @com.mybatisflex.annotation.Column("flow_unique_id_col")
+//    private String flowUniqueId;
 
 
 }

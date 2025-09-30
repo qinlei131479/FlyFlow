@@ -1288,7 +1288,7 @@ public class TaskServiceImpl implements TaskApi {
         //nodeid
         String taskDefinitionKey = null;
         String executionId = null;
-        String flowUniqueId = null;
+//        String flowUniqueId = null;
         String nodeUniqueId = null;
         String assignee = null;
         String nodeName = null;
@@ -1323,9 +1323,9 @@ public class TaskServiceImpl implements TaskApi {
                         .processInstanceId(processInstanceId)
                         .taskId(taskId)
                         .list();
-                HistoricVariableInstance historicVariableInstanceOfFlowUniqueId = list.stream().filter(w -> StrUtil.equals(w.getVariableName(), FLOW_UNIQUE_ID)).findFirst().orElse(null);
+//                HistoricVariableInstance historicVariableInstanceOfFlowUniqueId = list.stream().filter(w -> StrUtil.equals(w.getVariableName(), FLOW_UNIQUE_ID)).findFirst().orElse(null);
                 HistoricVariableInstance historicVariableInstanceOfNodeUniqueId = list.stream().filter(w -> StrUtil.equals(w.getVariableName(), NODE_UNIQUE_ID)).findFirst().orElse(null);
-                flowUniqueId = historicVariableInstanceOfFlowUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfFlowUniqueId.getValue());
+//                flowUniqueId = historicVariableInstanceOfFlowUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfFlowUniqueId.getValue());
 
                 nodeUniqueId = historicVariableInstanceOfNodeUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfNodeUniqueId.getValue());
 
@@ -1344,7 +1344,7 @@ public class TaskServiceImpl implements TaskApi {
                 dueDate = task.getDueDate();
                 delegateVariable = taskService.getVariableLocal(taskId, "delegate");
 
-                flowUniqueId = taskService.getVariable(taskId, FLOW_UNIQUE_ID, String.class);
+//                flowUniqueId = taskService.getVariable(taskId, FLOW_UNIQUE_ID, String.class);
                 nodeUniqueId = taskService.getVariable(taskId, NODE_UNIQUE_ID, String.class);
 
             }
@@ -1387,7 +1387,7 @@ public class TaskServiceImpl implements TaskApi {
         taskResultDto.setProcessInstanceId(processInstanceId);
         taskResultDto.setNodeUniqueId(nodeUniqueId);
         taskResultDto.setFrontJoinTask(delegationState == null ? false : StrUtil.equals(delegationState.toString(), FlyFlowConstant.VariableKey.PENDING));
-        taskResultDto.setFlowUniqueId(flowUniqueId);
+//        taskResultDto.setFlowUniqueId(flowUniqueId);
 
         return R.success(taskResultDto);
     }

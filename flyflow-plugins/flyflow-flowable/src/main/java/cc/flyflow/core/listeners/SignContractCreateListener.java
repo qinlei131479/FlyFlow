@@ -40,8 +40,8 @@ public class SignContractCreateListener implements TaskListener {
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
         //设置流程唯一id
-        taskService.setVariableLocal(taskEntity.getId(), FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
-                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId));
+//        taskService.setVariableLocal(taskEntity.getId(), FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
+//                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId));
 
 
         //上级执行id

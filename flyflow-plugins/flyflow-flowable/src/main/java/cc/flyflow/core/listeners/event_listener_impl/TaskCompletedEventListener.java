@@ -85,8 +85,8 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
 
 
-        processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
-                processInstanceId, processTenantId));
+//        processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
+//                processInstanceId, processTenantId));
 
         String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);

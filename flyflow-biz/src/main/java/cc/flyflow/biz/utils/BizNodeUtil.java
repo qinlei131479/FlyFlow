@@ -1119,8 +1119,14 @@ public class BizNodeUtil {
 
     }
 
-
-    public static String getLastNodeId(String flowId, String nodeId, String parentNodeId) {
+    /**
+     * 查询上一个节点id
+     * @param flowId 流程id
+     * @param currentNodeId 当前节点id
+     * @param parentNodeId 跳转过来的节点id
+     * @return
+     */
+    public static String getLastNodeId(String flowId, String currentNodeId, String parentNodeId) {
 
         if (CharSequenceUtil.isNotBlank(parentNodeId)) {
             return parentNodeId;
@@ -1130,7 +1136,7 @@ public class BizNodeUtil {
         Process process = processService.getByFlowId(flowId);
         Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
 
-        Node parentNode = cc.flyflow.inner.api.utils.NodeUtil.getParentNode(node, nodeId, false);
+        Node parentNode = cc.flyflow.inner.api.utils.NodeUtil.getParentNode(node, currentNodeId, false);
         if (parentNode == null) {
             return null;
         }

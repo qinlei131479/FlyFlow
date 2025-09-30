@@ -76,14 +76,14 @@ public class ApiLogUtil {
      * @param nodeId
      * @param userId
      * @param taskId
-     * @param flowUniqueId
+     * @param uniqueId
      * @param title
      * @param desc
      * @param success
      */
     @SneakyThrows
     public static void write(String flowId, String processInstanceId, String nodeId,
-                             String userId, String taskId, String flowUniqueId,
+                             String userId, String taskId, String uniqueId,
                              String title, String desc,
 
                              Boolean success
@@ -104,7 +104,7 @@ public class ApiLogUtil {
         apiLog.setNodeId(nodeId);
         apiLog.setUserId(userId);
         apiLog.setTaskId(taskId);
-        apiLog.setFlowUniqueId(flowUniqueId);
+        apiLog.setFlowUniqueId(uniqueId);
         apiLog.setTenantId(TenantUtil.get());
         apiLog.setTitle(title);
         apiLog.setDesc(desc);

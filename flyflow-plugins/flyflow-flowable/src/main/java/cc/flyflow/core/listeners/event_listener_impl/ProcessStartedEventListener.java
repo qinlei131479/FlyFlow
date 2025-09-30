@@ -1,13 +1,11 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.core.listeners.EventListenerStrategy;
-import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
 import cc.flyflow.outer.api.dto.ProcessInstanceRecordParamDto;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
@@ -82,13 +80,13 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             String s = IdUtil.fastSimpleUUID();
 
 
-            String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, entity.getProcessInstanceId());
-            String value = StrUtil.format("{}||||{}", START_NODE, s);
-            long score = System.currentTimeMillis();
-
-
-            //存入db
-            ParamDataStoreFactory.getInstance().saveAll(redisKey, value, score, tenantId);
+//            String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, entity.getProcessInstanceId());
+//            String value = StrUtil.format("{}||||{}", START_NODE, s);
+//            long score = System.currentTimeMillis();
+//
+//
+//            //存入db
+//            ParamDataStoreFactory.getInstance().saveAll(redisKey, value, score, tenantId);
 
             //支持自动跳过
             execution.setVariable(ENABLE_SKIP_EXPRESSION, true);

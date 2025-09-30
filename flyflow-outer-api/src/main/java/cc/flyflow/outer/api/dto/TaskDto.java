@@ -168,8 +168,8 @@ public class TaskDto {
      * 流程唯一id
      */
 
-    @Schema(description = "流程唯一id")
-    private String flowUniqueId;
+//    @Schema(description = "流程唯一id")
+//    private String flowUniqueId;
 
     /**
      * 正在处理的人员显示

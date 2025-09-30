@@ -49,9 +49,9 @@ public class CrossTenantHandleCreateListener implements TaskListener {
         String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
 
         //设置流程唯一id
-        taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
-                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, processTenantId)
-        );
+//        taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
+//                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, processTenantId)
+//        );
 
 
     }

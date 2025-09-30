@@ -38,8 +38,8 @@ public class ProcessInstanceNodeRecordParamDto {
      * 跳转标识
      */
 
-    @Schema(description = "跳转标识")
-    private String flowUniqueId;
+//    @Schema(description = "跳转标识")
+//    private String flowUniqueId;
     /**
      * 自动跳回到节点id
      */
