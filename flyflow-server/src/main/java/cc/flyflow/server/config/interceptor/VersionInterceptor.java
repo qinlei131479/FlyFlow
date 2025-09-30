@@ -6,8 +6,9 @@ import cc.flyflow.outer.api.exception.WebVersionLowException;
 import cn.hutool.cache.CacheUtil;
 import cn.hutool.cache.impl.TimedCache;
 import cn.hutool.core.comparator.VersionComparator;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -32,9 +33,9 @@ public class VersionInterceptor implements WebMvcConfigurer {
 
 
     //创建缓存，默认10秒过期
-    public static TimedCache<String, String> timedCache = CacheUtil.newTimedCache(10000);
-    @Autowired
-    private StringRedisTemplate redisTemplate;
+    public static final TimedCache<String, String> timedCache = CacheUtil.newTimedCache(10000);
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
     @PostConstruct
     public void init() {
@@ -48,15 +49,15 @@ public class VersionInterceptor implements WebMvcConfigurer {
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
                         String flyflowVersion = request.getHeader("FlyflowVersion");
                         log.debug("前端请求版本号：{}", flyflowVersion);
-                        if (StrUtil.isBlank(flyflowVersion)) {
+                        if (CharSequenceUtil.isBlank(flyflowVersion)) {
                             return true;
                         }
                         String version = timedCache.get(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY, false);
                         log.debug("本地缓存获取的版本号:{}", version);
-                        if (StrUtil.isBlank(version)) {
-                            version = redisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY);
+                        if (CharSequenceUtil.isBlank(version)) {
+                            version = stringRedisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY);
                             log.debug("从redis中获取的版本号:{}", version);
-                            if (StrUtil.isBlank(version)) {
+                            if (CharSequenceUtil.isBlank(version)) {
                                 return true;
                             }
                             timedCache.put(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY, version);

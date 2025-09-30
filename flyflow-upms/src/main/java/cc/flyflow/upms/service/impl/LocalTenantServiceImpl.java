@@ -166,12 +166,12 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
         }
 
 
-        TenantManager.withoutTenantCondition(() -> {
-            this.updateChain()
-                    .eq(Tenant::getTenantId, tenantDto.getTenantId())
-                    .set(Tenant::getStatus, tenantDto.getStatus())
-                    .update();
-        });
+        TenantManager.withoutTenantCondition(() ->
+                this.updateChain()
+                        .eq(Tenant::getTenantId, tenantDto.getTenantId())
+                        .set(Tenant::getStatus, tenantDto.getStatus())
+                        .update()
+        );
 
 
         return R.success();
@@ -187,13 +187,14 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
     public R<List<String>> queryAllTenantIdList() {
 
 
-        List<Tenant> list = TenantManager.withoutTenantCondition(() -> this.list());
+        List<Tenant> list = TenantManager.withoutTenantCondition(() -> this.list(QueryWrapper.create()));
 
 
         List<String> collect = list.stream().map(BaseEntity::getTenantId).toList();
         return R.success(collect);
 
     }
+
 
     /**
      * 获取租户的菜单ID集合

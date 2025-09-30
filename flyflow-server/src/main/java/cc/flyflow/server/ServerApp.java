@@ -2,6 +2,7 @@ package cc.flyflow.server;
 
 import cc.flyflow.server.config.MyMessageCollector;
 import cn.hutool.core.lang.Console;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.audit.AuditManager;
@@ -20,7 +21,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableCaching
 @EnableFileStorage
 @EnableScheduling
-public class WebApp {
+public class ServerApp {
     public static void main(String[] args) throws Exception {
 
         //开启审计功能
@@ -31,10 +32,10 @@ public class WebApp {
         AuditManager.setMessageCollector(collector);
 
 
-        SpringApplication.run(WebApp.class, args);
+        SpringApplication.run(ServerApp.class, args);
         String port = SpringUtil.getProperty("server.port");
         String name = SpringUtil.getProperty("spring.application.name");
-        String str = StrUtil.format("====================={} 启动成功 端口：{}========================", name, port);
+        String str = CharSequenceUtil.format("====================={} 启动成功 端口：{}========================", name, port);
         Console.log(str);
         log.info(str);
     }

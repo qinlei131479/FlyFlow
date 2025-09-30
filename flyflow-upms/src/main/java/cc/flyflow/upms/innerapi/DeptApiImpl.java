@@ -44,97 +44,128 @@ public class DeptApiImpl implements DeptApi {
     @Override
     public List<DeptDto> loadChildDept(String deptId, Integer level, Integer maxLevel) {
 
-        String rootId = SpringUtil.getProperty("dept.rootId");
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
         //是否内部支持递归查询
         Boolean supportRecursionAtDb = InnerConfig.getInstance().getSupportRecursionRtDb();
 
-        DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
-        DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
-
-        ILocalDeptService localDeptService = SpringUtil.getBean(ILocalDeptService.class);
 
         if (supportRecursionAtDb.booleanValue()) {
 
-            String deptIdTemp = null;
-            List<String> deptIdList = null;
-
-            if (CharSequenceUtil.isNotBlank(deptId)) {
-                // 判断根节点
-                if (CharSequenceUtil.equals(deptId, rootId)) {
-                    deptIdTemp = null;
-                    deptIdList = new ArrayList<>();
-
-                    List<Dept> list = localDeptService.list(QueryWrapper.create().eq(Dept::getParentId, deptId));
-                    for (Dept dept : list) {
-                        deptIdList.add(dept.getId());
-                    }
-
-                } else {
-                    deptIdTemp = deptId;
-                }
-
-            }
-
-            List<DbDeptInnerVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel, deptIdList,
-                    TenantUtil.get());
-            for (DbDeptInnerVO dept : deptList) {
-                DeptDto deptDto = deptConvert.toDto(dept);
-
-                String leaderIdStr = dept.getLeaderIdStr();
-                if (CharSequenceUtil.isNotBlank(leaderIdStr)) {
-                    List<String> split = CharSequenceUtil.split(leaderIdStr, StringPool.COMMA);
-                    deptDto.setLeaderUserIdList(split);
-                } else {
-                    deptDto.setLeaderUserIdList(new ArrayList<>());
-                }
-                deptDtoList.add(deptDto);
-            }
+            loadChildDeptByDbTool(deptId, level, maxLevel, deptDtoList);
         } else if (level == null && maxLevel == null) {
 
-            List<DeptDto> allDept = loadAllDept(null, null);
-
-
-            List<DeptDto> childrenDeptList = DeptUtil.selectChildrenByDept(deptId, allDept);
-
-            deptDtoList.addAll(childrenDeptList);
+            loadChildDeptOfMemory(deptId, deptDtoList);
         } else if (level != null) {
 
-            List<DeptDto> allDept = loadAllDept(null, null);
-
-
-            Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
-
-            for (Map.Entry<String, Integer> entry : map.entrySet()) {
-                if (entry.getValue() == level.intValue()) {
-                    DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
-
-                    deptDtoList.add(deptDto);
-                }
-            }
+            loadChildDeptOfMemoryOfLevel(deptId, level, deptDtoList);
         } else {
 
 
-            List<DeptDto> allDept = loadAllDept(null, null);
-
-            Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
-
-            for (Map.Entry<String, Integer> entry : map.entrySet()) {
-                if (entry.getValue() <= maxLevel) {
-                    DeptDto deptDto =
-                            allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
-                    if (deptDto != null) {
-                        deptDtoList.add(deptDto);
-                    }
-                }
-            }
+            loadChildDeptOfMemoryOfMaxLevel(deptId, maxLevel, deptDtoList);
 
         }
 
 
         return deptDtoList;
+    }
+
+    /**
+     * 获取指定部门下的所有部门
+     * @param deptId
+     * @param maxLevel 最大层级
+     * @param deptDtoList
+     */
+    private void loadChildDeptOfMemoryOfMaxLevel(String deptId, Integer maxLevel, List<DeptDto> deptDtoList) {
+        List<DeptDto> allDept = loadAllDept(null, null);
+
+        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
+
+        for (Map.Entry<String, Integer> entry : map.entrySet()) {
+            if (entry.getValue() <= maxLevel) {
+                DeptDto deptDto =
+                        allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
+                if (deptDto != null) {
+                    deptDtoList.add(deptDto);
+                }
+            }
+        }
+    }
+
+    /**
+     * 获取下级部门  指定层级
+     * @param deptId
+     * @param level 指定层级
+     * @param deptDtoList
+     */
+    private void loadChildDeptOfMemoryOfLevel(String deptId, Integer level, List<DeptDto> deptDtoList) {
+        List<DeptDto> allDept = loadAllDept(null, null);
+
+
+        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
+
+        for (Map.Entry<String, Integer> entry : map.entrySet()) {
+            if (entry.getValue() == level.intValue()) {
+                DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
+
+                deptDtoList.add(deptDto);
+            }
+        }
+    }
+
+    /**
+     * 加载所有下级部门
+     * @param deptId
+     * @param deptDtoList
+     */
+    private void loadChildDeptOfMemory(String deptId, List<DeptDto> deptDtoList) {
+        List<DeptDto> allDept = loadAllDept(null, null);
+
+
+        List<DeptDto> childrenDeptList = DeptUtil.selectChildrenByDept(deptId, allDept);
+
+        deptDtoList.addAll(childrenDeptList);
+    }
+
+    /**
+     * 使用数据库递归查询下级部门
+     *
+     * @param deptId
+     * @param level
+     * @param maxLevel
+     * @param deptDtoList
+     */
+    private void loadChildDeptByDbTool(String deptId, Integer level, Integer maxLevel,
+                                       List<DeptDto> deptDtoList) {
+        String rootId = SpringUtil.getProperty("dept.rootId");
+        ILocalDeptService localDeptService = SpringUtil.getBean(ILocalDeptService.class);
+        DeptMapper deptMapper = SpringUtil.getBean(DeptMapper.class);
+        DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
+
+        String deptIdTemp = null;
+        List<String> deptIdList = null;
+
+        if (CharSequenceUtil.isNotBlank(deptId)) {
+            // 判断根节点
+            if (CharSequenceUtil.equals(deptId, rootId)) {
+                deptIdTemp = null;
+                deptIdList = new ArrayList<>();
+
+                List<Dept> list = localDeptService.list(QueryWrapper.create().eq(Dept::getParentId, deptId));
+                for (Dept dept : list) {
+                    deptIdList.add(dept.getId());
+                }
+
+            } else {
+                deptIdTemp = deptId;
+            }
+
+        }
+
+        List<DbDeptInnerVO> deptList = deptMapper.selectChildDeptList(deptIdTemp, level, maxLevel, deptIdList,
+                TenantUtil.get());
+        buildDtoList(deptDtoList, deptConvert, deptList);
     }
 
     /**
@@ -156,17 +187,7 @@ public class DeptApiImpl implements DeptApi {
 
         List<DeptDto> deptDtoList = new ArrayList<>();
 
-        for (DbDeptInnerVO dept : list) {
-            DeptDto deptDto = deptConvert.toDto(dept);
-            String leaderIdStr = dept.getLeaderIdStr();
-            if (CharSequenceUtil.isNotBlank(leaderIdStr)) {
-                List<String> split = CharSequenceUtil.split(leaderIdStr, StringPool.COMMA);
-                deptDto.setLeaderUserIdList(split);
-            } else {
-                deptDto.setLeaderUserIdList(new ArrayList<>());
-            }
-            deptDtoList.add(deptDto);
-        }
+        buildDtoList(deptDtoList, deptConvert, list);
 
 
         return deptDtoList;
@@ -196,18 +217,7 @@ public class DeptApiImpl implements DeptApi {
 
             List<DbDeptInnerVO> dbDeptInnerVOS = deptMapper.selectParentDeptList(deptId, currentTenantId);
 
-            for (DbDeptInnerVO dbDeptInnerVO : dbDeptInnerVOS) {
-
-                DeptDto deptDto = deptConvert.toDto(dbDeptInnerVO);
-                String leaderIdStr = dbDeptInnerVO.getLeaderIdStr();
-                if (CharSequenceUtil.isNotBlank(leaderIdStr)) {
-                    List<String> split = CharSequenceUtil.split(leaderIdStr, StringPool.COMMA);
-                    deptDto.setLeaderUserIdList(split);
-                } else {
-                    deptDto.setLeaderUserIdList(new ArrayList<>());
-                }
-                deptDtoList.add(deptDto);
-            }
+            buildDtoList(deptDtoList, deptConvert, dbDeptInnerVOS);
 
             deptDtoList = CollUtil.reverseNew(deptDtoList);
 
@@ -244,20 +254,10 @@ public class DeptApiImpl implements DeptApi {
         DeptConvert deptConvert = SpringUtil.getBean(DeptConvert.class);
 
         if (supportRecursionAtDb.booleanValue()) {
-
+            //数据库支持递归
             List<DbDeptInnerVO> deptList = deptMapper.selectChildDeptList(null, null, null, deptIdList,
                     TenantUtil.get());
-            for (DbDeptInnerVO dept : deptList) {
-                DeptDto deptDto = deptConvert.toDto(dept);
-                String leaderIdStr = dept.getLeaderIdStr();
-                if (CharSequenceUtil.isNotBlank(leaderIdStr)) {
-                    List<String> split = CharSequenceUtil.split(leaderIdStr, StringPool.COMMA);
-                    deptDto.setLeaderUserIdList(split);
-                } else {
-                    deptDto.setLeaderUserIdList(new ArrayList<>());
-                }
-                deptDtoList.add(deptDto);
-            }
+            buildDtoList(deptDtoList, deptConvert, deptList);
         } else {
             List<DeptDto> allDept = this.loadAllDept(null, null);
             for (String deptId : deptIdList) {
@@ -272,6 +272,20 @@ public class DeptApiImpl implements DeptApi {
 
         }
         return deptDtoList;
+    }
+
+    private void buildDtoList(List<DeptDto> deptDtoList, DeptConvert deptConvert, List<DbDeptInnerVO> deptList) {
+        for (DbDeptInnerVO dept : deptList) {
+            DeptDto deptDto = deptConvert.toDto(dept);
+            String leaderIdStr = dept.getLeaderIdStr();
+            if (CharSequenceUtil.isNotBlank(leaderIdStr)) {
+                List<String> split = CharSequenceUtil.split(leaderIdStr, StringPool.COMMA);
+                deptDto.setLeaderUserIdList(split);
+            } else {
+                deptDto.setLeaderUserIdList(new ArrayList<>());
+            }
+            deptDtoList.add(deptDto);
+        }
     }
 
     /**

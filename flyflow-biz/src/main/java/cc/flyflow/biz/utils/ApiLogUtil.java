@@ -104,7 +104,7 @@ public class ApiLogUtil {
         apiLog.setNodeId(nodeId);
         apiLog.setUserId(userId);
         apiLog.setTaskId(taskId);
-        apiLog.setFlowUniqueId(uniqueId);
+        apiLog.setUniqueId(uniqueId);
         apiLog.setTenantId(TenantUtil.get());
         apiLog.setTitle(title);
         apiLog.setDesc(desc);

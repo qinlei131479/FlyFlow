@@ -1,5 +1,6 @@
 package cc.flyflow.server.tlog;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.yomahub.tlog.constant.TLogConstants;
 import com.yomahub.tlog.context.TLogContext;
 import jakarta.servlet.*;
@@ -15,30 +16,27 @@ import java.io.IOException;
  * @since 1.3.5
  */
 public class TLogFilter implements Filter {
-    @Override
-    public void init(FilterConfig filterConfig) throws ServletException {
 
-    }
 
     //里面可以加入自定义的一些参数
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
-        if (request instanceof HttpServletRequest && response instanceof HttpServletResponse) {
+        if (request instanceof HttpServletRequest r && response instanceof HttpServletResponse q) {
+            TLogWebCommon tLogWebCommon = SpringUtil.getBean(TLogWebCommon.class);
             try {
-                TLogWebCommon.loadInstance().preHandle((HttpServletRequest) request);
+                tLogWebCommon.preHandle(r);
                 //把traceId放入response的header，为了方便有些人有这样的需求，从前端拿整条链路的traceId
-                ((HttpServletResponse) response).addHeader(TLogConstants.TLOG_TRACE_KEY, TLogContext.getTraceId());
+                q.addHeader(TLogConstants.TLOG_TRACE_KEY, TLogContext.getTraceId());
                 chain.doFilter(request, response);
-                return;
+
             } finally {
-                TLogWebCommon.loadInstance().afterCompletion();
+                tLogWebCommon.afterCompletion();
             }
+        } else {
+            chain.doFilter(request, response);
+
         }
-        chain.doFilter(request, response);
     }
 
-    @Override
-    public void destroy() {
 
-    }
 }

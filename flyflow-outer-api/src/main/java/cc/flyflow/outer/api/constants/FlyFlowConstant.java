@@ -441,13 +441,13 @@ public class FlyFlowConstant {
         //节点唯一id
         public static final String NODE_UNIQUE_ID = "FlyFLow_Unique_Node_Id";
 
-        //流程唯一id
-        public static final String FLOW_UNIQUE_ID = "flowUniqueId";
         //签署合同 任务下的印章类型
         public static final String SIGN_CONTRACT_TASK_SEAL_TYPE = "FlyFlowSignContractSealType";
 
         //节点跳转的key
         public static final String NODE_JUMP_KEY = "{}_parent_id";
+        //审批驳回跳转的key
+        public static final String APPROVE_REJECT_KEY = "{}_approve_reject_parent_id";
         //本地变量 从上级跳转的节点id
         public static final String NODE_JUMP_KEY_LOCAL = "local_jump_parent_id";
         //驳回之后 审批通过 自动跳回的节点

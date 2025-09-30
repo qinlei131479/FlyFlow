@@ -1,7 +1,7 @@
 package cc.flyflow.server.config;
 
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
@@ -17,7 +17,6 @@ import java.util.concurrent.Executor;
  *
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/7/6 8:19
  */
 @Configuration
@@ -35,8 +34,6 @@ public class AsyncConfig implements AsyncConfigurer {
 
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
-        return (Throwable ex, Method method, Object... params) -> {
-            log.error(StrUtil.format("异步线程池异常,方法名:{} 参数：{}", method.getName(), JsonUtil.toJSONString(params)), ex);
-        };
+        return (Throwable ex, Method method, Object... params) -> log.error(CharSequenceUtil.format("异步线程池异常,方法名:{} 参数：{}", method.getName(), JsonUtil.toJSONString(params)), ex);
     }
 }

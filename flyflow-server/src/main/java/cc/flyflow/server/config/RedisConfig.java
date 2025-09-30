@@ -15,14 +15,13 @@ import java.time.Duration;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/6/18 9:10
  */
 @Configuration
 public class RedisConfig {
 
     /**
-     * TODO 此处是修改redis的序列化方式，若产品还未上线建议此处打开注释@Bean  这样在redis客户端里可以看到字符串，非乱码
+     *  此处是修改redis的序列化方式，若产品还未上线建议此处打开注释@Bean  这样在redis客户端里可以看到字符串，非乱码
      * 若产品已上线  请注释掉@Bean 否则读取redis已存在数据为null
      *
      * @param connectionFactory
@@ -38,8 +37,8 @@ public class RedisConfig {
         // 创建 JSON 序列化工具
         GenericJackson2JsonRedisSerializer jsonRedisSerializer = new GenericJackson2JsonRedisSerializer();
         // 设置 key 的序列化
-//        template.setKeySerializer(RedisSerializer.string());
-//        template.setHashKeySerializer(RedisSerializer.string());
+        template.setKeySerializer(RedisSerializer.string());
+        template.setHashKeySerializer(RedisSerializer.string());
         template.setDefaultSerializer(RedisSerializer.string());
         template.setEnableDefaultSerializer(true);
         // 设置 value 的序列化

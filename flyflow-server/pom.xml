@@ -101,7 +101,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>cc.flyflow.server.WebApp</mainClass>
+                    <mainClass>cc.flyflow.server.ServerApp</mainClass>
                 </configuration>
                 <executions>
                     <execution>

@@ -1,7 +1,7 @@
 package cc.flyflow.server.config;
 
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.FlexGlobalConfig;
 import com.mybatisflex.core.table.DynamicTableProcessor;
 import com.mybatisflex.core.tenant.TenantFactory;
@@ -16,7 +16,6 @@ import java.util.Properties;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/11/6 9:23
  */
 @Configuration
@@ -30,13 +29,12 @@ public class MyBatisFlexConfig implements MyBatisFlexCustomizer {
 
     @Bean
     public DynamicTableProcessor dynamicTableProcessor() {
-        DynamicTableProcessor processor = tableName -> {
-            if (StrUtil.startWith(tableName, "tb_")) {
+        return tableName -> {
+            if (CharSequenceUtil.startWith(tableName, "tb_")) {
                 return tableName;
             }
             return "flyflow_" + tableName;
         };
-        return processor;
     }
 
     /**
@@ -45,7 +43,7 @@ public class MyBatisFlexConfig implements MyBatisFlexCustomizer {
     @Bean
     public DatabaseIdProvider databaseIdProvider() {
         VendorDatabaseIdProvider databaseIdProvider = new VendorDatabaseIdProvider();
-        //TODO  此处注意  定义的value一定要和flowable一致 h2, mysql, oracle, postgres, mssql, db2
+        //  此处注意  定义的value一定要和flowable一致 h2, mysql, oracle, postgres, mssql, db2
         Properties properties = new Properties();
         properties.put("Oracle", "oracle");
         properties.put("MySQL", "mysql");

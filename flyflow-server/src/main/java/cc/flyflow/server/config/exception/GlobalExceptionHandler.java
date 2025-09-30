@@ -20,25 +20,25 @@ public class GlobalExceptionHandler {
 
 
     @ExceptionHandler(BusinessException.class)
-    public R businessExceptionHandler(BusinessException e) {
+    public R<Object> businessExceptionHandler(BusinessException e) {
         log.error("BusinessException：", e);
-        R fail = R.fail(e.getMessage());
+        R<Object> fail = R.fail(e.getMessage());
         fail.setTraceId(TLogContext.getTraceId());
 
         return fail;
     }
 
     @ExceptionHandler(WebVersionLowException.class)
-    public R webVersionLowExceptionHandler(WebVersionLowException e) {
-        R fail = R.fail(e.getMessage());
+    public R<Object> webVersionLowExceptionHandler(WebVersionLowException e) {
+        R<Object> fail = R.fail(e.getMessage());
         fail.setTraceId(TLogContext.getTraceId());
 
         return fail;
     }
 
     @ExceptionHandler(LoginExpiredException.class)
-    public R loginExpiredExceptionHandler(LoginExpiredException e) {
-        R fail = R.fail(e.getMessage());
+    public R<Object> loginExpiredExceptionHandler(LoginExpiredException e) {
+        R<Object> fail = R.fail(e.getMessage());
         fail.setCode(e.getCode());
         fail.setTraceId(TLogContext.getTraceId());
         return fail;
@@ -46,8 +46,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(cn.dev33.satoken.exception.NotPermissionException.class)
-    public R notPermissionExceptionHandler(cn.dev33.satoken.exception.NotPermissionException e) {
-        R fail = R.fail(e.getMessage());
+    public R<Object> notPermissionExceptionHandler(cn.dev33.satoken.exception.NotPermissionException e) {
+        R<Object> fail = R.fail(e.getMessage());
         fail.setCode(ResultCode.NOT_PERMISSION.getValue());
         fail.setTraceId(TLogContext.getTraceId());
         return fail;
@@ -55,9 +55,9 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(java.lang.RuntimeException.class)
-    public R runtimeExceptionHandler(RuntimeException e) {
+    public   R<Object> runtimeExceptionHandler(RuntimeException e) {
         log.error("RuntimeException：", e);
-        R fail = R.fail(e.getMessage());
+        R<Object> fail = R.fail(e.getMessage());
         fail.setTraceId(TLogContext.getTraceId());
         return fail;
 
@@ -70,13 +70,13 @@ public class GlobalExceptionHandler {
      * @return
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public R paramCheckExceptionHandler(MethodArgumentNotValidException e) {
+    public   R<Object> paramCheckExceptionHandler(MethodArgumentNotValidException e) {
         log.error("MethodArgumentNotValidException：", e);
 
         String s = e.getBindingResult().getAllErrors().stream()
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining("; "));
-        R fail = R.fail(s);
+        R<Object> fail = R.fail(s);
         fail.setTraceId(TLogContext.getTraceId());
         return fail;
 

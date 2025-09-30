@@ -22,6 +22,7 @@ import cc.flyflow.upms.service.IMenuTemplateService;
 import cc.flyflow.upms.utils.DataUtils;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -131,36 +132,36 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
             //权限标识
             if (CharSequenceUtil.isNotBlank(menuVO.getPerm())) {
                 Long count = this.count(QueryWrapper.create().eq(MenuTemplate::getPerm, menuVO.getPerm()));
-                if (count > 0) {
-                    return R.fail("权限标识已存在");
 
-                }
+                Assert.isFalse(count>0,"权限标识已存在");
+
             }
 
             //路由路径
             if (CharSequenceUtil.isNotBlank(menuVO.getPath())) {
                 Long count = this.count(QueryWrapper.create().eq(MenuTemplate::getPath, menuVO.getPath()));
-                if (count > 0) {
-                    return R.fail("路由路径已存在");
 
-                }
+                Assert.isFalse(count>0,"路由路径已存在");
+
             }
 
             //组件路径
             if (CharSequenceUtil.isNotBlank(menuVO.getComponent())) {
                 Long count = this.count(QueryWrapper.create().ne(MenuTemplate::getType, MenuTypeEnum.CATALOG.getValue()).eq(MenuTemplate::getComponent, menuVO.getComponent()));
-                if (count > 0) {
-                    return R.fail("组件路径已存在");
 
-                }
+                Assert.isFalse(count>0,"组件路径已存在");
+
+
             }
 
             MenuTemplate menu = BeanUtil.copyProperties(menuVO, MenuTemplate.class, "type");
 
             menu.setType(menuVO.getType().getValue());
-            if (menu.getType() == MenuTypeEnum.MENU.getValue().intValue() && !CharSequenceUtil.startWith(menu.getPath(), "/")) {
-                return R.fail("路由路径[{}]非[/]开头", menu.getPath());
-            }
+
+            Assert.isFalse(menu.getType() == MenuTypeEnum.MENU.getValue().intValue() && !CharSequenceUtil.startWith(menu.getPath(), "/"),
+                    CharSequenceUtil.format("路由路径[{}]非[/]开头", menu.getPath())
+                    );
+
 
             if (menu.getType() == MenuTypeEnum.CATALOG.getValue().intValue()) {
                 if (CharSequenceUtil.equals(menu.getParentId(), "0") && !menu.getPath().startsWith("/")) {
@@ -193,34 +194,30 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
         return TenantManager.withoutTenantCondition(() -> {
 
 
-            if (menuVO.getId().equals(menuVO.getParentId())) {
-                return R.fail("不能修改上级为自己");
-            }
+            Assert.isFalse(menuVO.getId().equals(menuVO.getParentId()), "不能修改上级为自己");
 
             List<MenuTemplate> menuList = DataUtils.selectChildrenByMenu(menuVO.getId(), this.list());
 
 
             boolean match = menuList.stream().anyMatch(w -> w.getId().equals(menuVO.getParentId()));
-            if (match) {
-                return R.fail("上级菜单不能为自己的子级菜单");
 
-            }
+            Assert.isFalse(match, "上级菜单不能为自己的子级菜单");
+
             //权限标识
             if (CharSequenceUtil.isNotBlank(menuVO.getPerm())) {
                 Long count = this.count(QueryWrapper.create().eq(MenuTemplate::getPerm, menuVO.getPerm()).ne(MenuTemplate::getId, menuVO.getId()));
-                if (count > 0) {
-                    return R.fail("权限标识已存在");
 
-                }
+                Assert.isFalse(count > 0, "权限标识已存在");
+
+
             }
 
             //路由路径
             if (CharSequenceUtil.isNotBlank(menuVO.getPath())) {
                 Long count = this.count(QueryWrapper.create().eq(MenuTemplate::getPath, menuVO.getPath()).ne(MenuTemplate::getId, menuVO.getId()));
-                if (count > 0) {
-                    return R.fail("路由路径已存在");
 
-                }
+                Assert.isFalse(count > 0, "路由路径已存在");
+
             }
 
             //组件路径

@@ -10,6 +10,7 @@ import cc.flyflow.upms.service.IWorkDateService;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -36,10 +37,8 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
         return TenantManager.withoutTenantCondition(() -> {
 
 
-            Date current = new Date();
-            if (startDate != null) {
-                current = startDate;
-            }
+            Date current = ObjectUtil.defaultIfNull(startDate,new Date());
+
             List<WorkDate> workDateList = this.queryChain()
                     .orderBy(WorkDate::getDate, true)
                     .ge(WorkDate::getDate, DateUtil.offsetDay(current, -1))
@@ -49,10 +48,8 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
                             WorkDate::getType));
             int num = 0;
             int index = 1;
-            while (true) {
-                if (num >= day) {
-                    break;
-                }
+            while (num<day) {
+
 
                 //增加天数
                 DateTime dateTime = DateUtil.offsetDay(current, index);
@@ -61,16 +58,10 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
                 if (i == 1 || i == 7) {
                     //周日 周六
                     //判断是否是工作日加班
-                    Integer type = dateTypeMap.get(DateUtil.formatDate(dateTime));
-                    if (type != null && WorkDateTypeEnum.WORK.getValue() == type.intValue()) {
-                        num++;
-                    }
+                    num = getNumOfWeekend(dateTypeMap, dateTime, num);
                 } else {
                     //判断周一到周五是否是休息日
-                    Integer type = dateTypeMap.get(DateUtil.formatDate(dateTime));
-                    if (type == null || WorkDateTypeEnum.WORK.getValue() == type.intValue()) {
-                        num++;
-                    }
+                    num = getNumOfWeekDay(dateTypeMap, dateTime, num);
                 }
 
                 index++;
@@ -79,6 +70,36 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
 
             return R.success(DateUtil.offsetDay(current, index - 1));
         });
+    }
+
+    /**
+     * 判断周一到周五是否是休息日
+     * @param dateTypeMap
+     * @param dateTime
+     * @param num
+     * @return
+     */
+    private static int getNumOfWeekDay(Map<String, Integer> dateTypeMap, DateTime dateTime, int num) {
+        Integer type = dateTypeMap.get(DateUtil.formatDate(dateTime));
+        if (type == null || WorkDateTypeEnum.WORK.getValue() == type.intValue()) {
+            num++;
+        }
+        return num;
+    }
+
+    /**
+     * 判断周末是否是工作日
+     * @param dateTypeMap
+     * @param dateTime
+     * @param num
+     * @return
+     */
+    private static int getNumOfWeekend(Map<String, Integer> dateTypeMap, DateTime dateTime, int num) {
+        Integer type = dateTypeMap.get(DateUtil.formatDate(dateTime));
+        if (type != null && WorkDateTypeEnum.WORK.getValue() == type.intValue()) {
+            num++;
+        }
+        return num;
     }
 
     /**

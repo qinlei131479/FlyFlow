@@ -57,8 +57,8 @@ public class ApiLog extends BaseEntity {
     /**
      * 流程唯一标识
      */
-    @Column("flow_unique_id_col")
-    private String flowUniqueId;
+    @Column("unique_id_col")
+    private String uniqueId;
 
     /**
      * 标题

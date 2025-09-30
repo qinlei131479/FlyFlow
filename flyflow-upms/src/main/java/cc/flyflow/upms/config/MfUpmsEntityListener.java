@@ -61,14 +61,12 @@ public class MfUpmsEntityListener implements MfEntityListenerApi {
         BaseEntity baseEntity = (BaseEntity) entity;
         baseEntity.setUpdateTime(new Date());
         //如果是用户对象 默认设置值
-        if (entity instanceof cc.flyflow.upms.entity.User u) {
+        if (entity instanceof cc.flyflow.upms.entity.User u && CharSequenceUtil.isBlank(u.getAvatarUrl()) && CharSequenceUtil.isNotBlank(u.getName())) {
             //用户没有头像
-            if (CharSequenceUtil.isBlank(u.getAvatarUrl()) && CharSequenceUtil.isNotBlank(u.getName())) {
-                //自动生成名字头像
-                FileApi fileService = SpringUtil.getBean(FileApi.class);
-                String url = fileService.generateUserNameAvatar(u.getName());
-                u.setAvatarUrl(url);
-            }
+            //自动生成名字头像
+            FileApi fileService = SpringUtil.getBean(FileApi.class);
+            String url = fileService.generateUserNameAvatar(u.getName());
+            u.setAvatarUrl(url);
         }
     }
 }

@@ -3,7 +3,7 @@ package cc.flyflow.server.config;
 import cc.flyflow.biz.utils.ApiLogUtil;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
 import cc.flyflow.inner.api.utils.UserUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.yomahub.tlog.context.TLogContext;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -63,28 +63,28 @@ public class ApiLogAop {
 
             }
             String flowId = null;
-            if (StrUtil.isNotBlank(apiLogAnno.flowId())) {
+            if (CharSequenceUtil.isNotBlank(apiLogAnno.flowId())) {
                 // 解析出一个表达式
                 Expression expression = parser.parseExpression(apiLogAnno.flowId());
                 flowId = expression.getValue(ctx, String.class);
             }
 
             String processInstanceId = null;
-            if (StrUtil.isNotBlank(apiLogAnno.processInstanceId())) {
+            if (CharSequenceUtil.isNotBlank(apiLogAnno.processInstanceId())) {
                 // 解析出一个表达式
                 Expression expression = parser.parseExpression(apiLogAnno.processInstanceId());
                 processInstanceId = expression.getValue(ctx, String.class);
             }
 
             String nodeId = null;
-            if (StrUtil.isNotBlank(apiLogAnno.nodeId())) {
+            if (CharSequenceUtil.isNotBlank(apiLogAnno.nodeId())) {
                 // 解析出一个表达式
                 Expression expression = parser.parseExpression(apiLogAnno.nodeId());
                 nodeId = expression.getValue(ctx, String.class);
             }
 
             String taskId = null;
-            if (StrUtil.isNotBlank(apiLogAnno.taskId())) {
+            if (CharSequenceUtil.isNotBlank(apiLogAnno.taskId())) {
                 // 解析出一个表达式
                 Expression expression = parser.parseExpression(apiLogAnno.taskId());
                 taskId = expression.getValue(ctx, String.class);
@@ -92,14 +92,14 @@ public class ApiLogAop {
 
 
             String uniqueId = null;
-            if (StrUtil.isNotBlank(apiLogAnno.uniqueId())) {
+            if (CharSequenceUtil.isNotBlank(apiLogAnno.uniqueId())) {
                 // 解析出一个表达式
                 Expression expression = parser.parseExpression(apiLogAnno.uniqueId());
                 uniqueId = expression.getValue(ctx, String.class);
             }
 
             String desc = "";
-            if (StrUtil.isNotBlank(apiLogAnno.desc())) {
+            if (CharSequenceUtil.isNotBlank(apiLogAnno.desc())) {
                 // 解析出一个表达式
                 Expression expression = parser.parseExpression(apiLogAnno.desc());
                 desc = expression.getValue(ctx, String.class);

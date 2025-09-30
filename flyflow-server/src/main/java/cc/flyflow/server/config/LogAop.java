@@ -14,14 +14,12 @@ import org.springframework.stereotype.Component;
 public class LogAop {
 
 
-    @Around("execution(* cc.flyflow.server.controller.*.*(..))")
+    @Around("execution(* cc.flyflow.*.controller.*.*(..))")
     @SneakyThrows
     public Object writeLog(ProceedingJoinPoint point) {
-        try {
+
             return LogAopUtil.write(point);
-        } catch (Throwable throwable) {
-            throw (throwable);
-        }
+
     }
 
 }

@@ -178,6 +178,8 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setNodeUniqueId(nodeUniqueId);
         processInstanceNodeRecordParamDto.setMainNodeId(flyflowNodeId);
         String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
+        //判断是否是驳回节点
+//        String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(APPROVE_REJECT_KEY, activityId));
 
         StaticLog.info("{}来自节点{}的跳转", activityId, parentNodeId);
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
@@ -186,24 +188,6 @@ public interface EventListenerStrategy {
             runtimeService.setVariableLocal(executionId, NODE_JUMP_KEY_LOCAL, parentNodeId);
 
 
-            //跳转过来的
-//            String s = IdUtil.fastSimpleUUID();
-//            String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
-//            String value = StrUtil.format(
-//                    "{}||||{}", activityId, s);
-//            long score = System.currentTimeMillis();
-            //存入db
-//            ParamDataStoreFactory.getInstance().saveAll(redisKey, value, score, tenantId);
-
-
-//            processInstanceNodeRecordParamDto.setFlowUniqueId(s);
-
-        } else {
-
-//            String flowUniqueId = FlowableUtils.getFlowUniqueId(activityId, flowId,
-//                    processInstanceId, tenantId);
-//
-//            processInstanceNodeRecordParamDto.setFlowUniqueId(flowUniqueId);
 
         }
 

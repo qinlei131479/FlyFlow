@@ -68,11 +68,7 @@ public class ProcessInstanceAssignUserExceptionRecordParamDto {
     @Schema(description = "流程所属租户id")
     private String processTenantId;
     private String tenantId;
-    /**
-     * 流程唯一id
-     */
-//    @Schema(description = "流程唯一id")
-//    private String flowUniqueId;
+
     /**
      * 节点类型
      */

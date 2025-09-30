@@ -24,11 +24,9 @@ import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.history.HistoricActivityInstance;
-import org.flowable.engine.history.HistoricActivityInstanceQuery;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.repository.ProcessDefinitionQuery;
 import org.flowable.variable.api.history.HistoricVariableInstance;
-import org.flowable.variable.api.history.HistoricVariableInstanceQuery;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -56,14 +54,10 @@ public class FlowableUtils {
 
         HistoryService historyService = SpringUtil.getBean(HistoryService.class);
         TaskService taskService = SpringUtil.getBean(TaskService.class);
-        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
 
-        HistoricVariableInstanceQuery historicVariableInstanceQuery = historyService.createHistoricVariableInstanceQuery();
 
-        HistoricActivityInstanceQuery historicActivityInstanceQuery = historyService.createHistoricActivityInstanceQuery();
-
-        List<HistoricActivityInstance> list = historicActivityInstanceQuery
+        List<HistoricActivityInstance> list = historyService.createHistoricActivityInstanceQuery()
                 .taskAssignee(userId)
                 .activityTenantId(tenantId)
                 .processInstanceId(processInstanceId)
@@ -77,18 +71,22 @@ public class FlowableUtils {
 
             String executionId = historicActivityInstance.getExecutionId();
 
+
+
             //节点唯一id
-            Object nodeUniqueIdObj = runtimeService.getVariableLocal(executionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+            HistoricVariableInstance nodeUniqueIdVar =  historyService.createHistoricVariableInstanceQuery()
+                    .executionId(executionId)
+                    .variableName(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID).singleResult();
+            Object nodeUniqueIdObj = nodeUniqueIdVar.getValue();
 
             String taskId = historicActivityInstance.getTaskId();
             if (taskService.createTaskQuery().taskId(taskId).count() > 0) {
                 taskTypeObj = taskService.getVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE);
 
             } else {
-
-                HistoricVariableInstance historicVariableInstance = historicVariableInstanceQuery.taskId(taskId).variableName(FlyFlowConstant.VariableKey.TASK_TYPE).singleResult();
-                if (historicVariableInstance != null) {
-                    taskTypeObj = historicVariableInstance.getValue();
+                HistoricVariableInstance taskTypeVar =  historyService.createHistoricVariableInstanceQuery().taskId(taskId).variableName(FlyFlowConstant.VariableKey.TASK_TYPE).singleResult();
+                if (taskTypeVar != null) {
+                    taskTypeObj = taskTypeVar.getValue();
                 }
 
             }
@@ -270,74 +268,6 @@ public class FlowableUtils {
     }
 
 
-    /**
-     * 获取流程实例唯一id
-     *
-     * @param nodeId
-     * @param flowId
-     * @param processInstanceId
-     * @param tenantId
-     * @return
-     */
-//    public static String getFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId) {
-//
-//
-//        String redisFlowUniqueId = getDbFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
-//
-//        return redisFlowUniqueId;
-//    }
-
-    /**
-     * 从数据库中获取flowuniqueid
-     *
-     * @param nodeId
-     * @param flowId
-     * @param processInstanceId
-     * @param tenantId
-     * @return
-     */
-//    private static String getDbFlowUniqueId(String nodeId, String flowId, String processInstanceId, String tenantId) {
-//        log.info("从数据库中获取flowuniqueid  nodeId:{} flowId:{} processInstanceId:{} tenantId:{}", nodeId, flowId, processInstanceId, tenantId);
-//        String redisKey = StrUtil.format(REDIS_KEY_OF_FLOW_UNIQUE_ID, processInstanceId);
-//
-//
-//        List<ParamDataDto> paramDataDtoList = ParamDataStoreFactory.getInstance().queryParamListByGroupKey(redisKey, tenantId);
-//        log.info("获取的参数：{}", JsonUtil.toJSONString(paramDataDtoList));
-//
-//        List<SortFlowUniqueId> f = new ArrayList<>();
-//        for (ParamDataDto paramDataDto : paramDataDtoList) {
-//            String scoreS = paramDataDto.getData();
-//            String value = paramDataDto.getParamKey();
-//            if (StrUtil.startWith(value, nodeId) || StrUtil.startWith(value, FlyFlowConstant.VariableKey.START_NODE)) {
-//                SortFlowUniqueId sortFlowUniqueId = new SortFlowUniqueId(nodeId, StrUtil.subAfter(value, "||||", true),
-//                        Convert.toDouble(scoreS));
-//                f.add(sortFlowUniqueId);
-//            }
-//        }
-//
-//
-//        //查询根节点 找到指定节点的上级节点
-//        Node rootNode = ParamDataStoreFactory.getInstance().getNode(flowId, FlyFlowConstant.VariableKey.START_NODE, tenantId);
-//        List<Node> parentNodeUntilRoot = new ArrayList<>();
-//        NodeUtil.getParentNodeUntilRoot(rootNode, nodeId, parentNodeUntilRoot, false);
-//        log.info("获取到上级节点数据：{}", JsonUtil.toJSONString(paramDataDtoList));
-//        for (Node n : parentNodeUntilRoot) {
-//            for (ParamDataDto paramDataDto : paramDataDtoList) {
-//                String scoreS = paramDataDto.getData();
-//                String value = paramDataDto.getParamKey();
-//                if (StrUtil.startWith(value, n.getId())) {
-//                    SortFlowUniqueId sortFlowUniqueId = new SortFlowUniqueId(n.getId(), StrUtil.subAfter(value, "||||", true),
-//                            Convert.toDouble(scoreS));
-//                    f.add(sortFlowUniqueId);
-//                    break;
-//                }
-//            }
-//        }
-//        //排序 找到最新的数据
-//        CollUtil.sort(f, (o1, o2) -> o2.getScore().compareTo(o1.getScore()));
-//        String flowUniqueId = f.get(0).getFlowUniqueId();
-//        return flowUniqueId;
-//    }
     public static List<String> handleNobodyAssign(Nobody nobody, String flowId,
                                                   String tenantId) {
 
@@ -372,13 +302,4 @@ public class FlowableUtils {
         return new ArrayList<>();
     }
 
-//    @AllArgsConstructor
-//    @Data
-//    private static class SortFlowUniqueId {
-//        private String nodeId;
-//
-//        private String flowUniqueId;
-//
-//        private Double score;
-//    }
 }

@@ -20,9 +20,11 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.engine.HistoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.runtime.ActivityInstance;
+import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -253,18 +255,24 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                                         .desc()
                                         .list();
 
-                                if(CollUtil.isNotEmpty(activityInstanceList)){
+                                if (CollUtil.isNotEmpty(activityInstanceList)) {
                                     //取最新的
                                     ActivityInstance activityInstance = activityInstanceList.get(0);
+
+                                    HistoryService historyService = SpringUtil.getBean(HistoryService.class);
                                     //上级节点唯一id
-                                    Object parentNodeUniqueIdObj = runtimeService.getVariableLocal(activityInstance.getExecutionId(), FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+                                    HistoricVariableInstance historicVariableInstance = historyService.createHistoricVariableInstanceQuery()
+                                            .executionId(activityInstance.getExecutionId())
+                                            .variableName(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID)
+                                            .singleResult();
+                                    Object parentNodeUniqueIdObj = historicVariableInstance.getValue();
 
                                     //如果是审批节点
                                     //同一个执行人 同一个唯一id
                                     long count = taskDtos.stream()
                                             .filter(w -> w.getNodeId().equals(node1.getId()))
                                             .filter(w -> w.getAssign().equals(userId))
-                                            .filter(w ->StrUtil.equals(w.getNodeUniqueId(),Convert.toStr(parentNodeUniqueIdObj)))
+                                            .filter(w -> StrUtil.equals(w.getNodeUniqueId(), Convert.toStr(parentNodeUniqueIdObj)))
                                             .count();
                                     if (count > 0) {
                                         existUserIdList.add(userId);

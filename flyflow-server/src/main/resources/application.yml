@@ -131,9 +131,6 @@ role:
 login:
   captcha: true
 
-##  是否允许跨域
-cors:
-  enable: false
 
 # springdoc-openapi项目配置
 springdoc:
@@ -153,13 +150,6 @@ knife4j:
   setting:
     language: zh_cn
 
-## 认证方式 如果是web 则是satoken拦截器拦截请求头实现  如果是custom的方式 则是header的传入jwt方式验证
-auth:
-  #  cc.flyflow.common.constants.FlyFlowConstant.UserAuthType
-  type: web
-  #  type=custom限制客户端访问的ip地址 必填
-  ipList:
-    - 127.0.0.1
 
 
 ##报表配置

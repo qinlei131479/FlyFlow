@@ -3,7 +3,7 @@ package cc.flyflow.server.config.interceptor;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.ThreadLocalUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
@@ -30,7 +30,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
     /**
      * 请求耗时报警时间
      */
-    public static Logger logger = LoggerFactory.getLogger("RECORDLogger");
+    public static final Logger logger = LoggerFactory.getLogger("RECORDLogger");
 
 
     @Override
@@ -47,7 +47,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
 
                         String userId = UserUtil.getCurrentUserId();
 
-                        if (!StrUtil.equalsAny(request.getRequestURI(), "/message/unreadNum")) {
+                        if (!CharSequenceUtil.equalsAny(request.getRequestURI(), "/message/unreadNum")) {
                             logger.info("请求地址：{} 请求参数：{} 当前用户id：{} userAgent：{} 请求ip：{}",
                                     request.getRequestURI(), JsonUtil.toJSONString(request.getParameterMap())
                                     , userId,
@@ -68,7 +68,7 @@ public class PlatformInterceptor implements WebMvcConfigurer {
                     @Override
                     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
                         ThreadLocalUtil.clear();
-                        if (!StrUtil.equalsAny(request.getRequestURI(), "/message/unreadNum")) {
+                        if (!CharSequenceUtil.equalsAny(request.getRequestURI(), "/message/unreadNum")) {
                             logger.info("请求结束");
                         }
                     }

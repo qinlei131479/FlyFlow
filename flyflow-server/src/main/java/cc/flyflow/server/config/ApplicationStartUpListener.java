@@ -4,7 +4,7 @@ import cc.flyflow.inner.api.config.InnerConfig;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.utils.ReflectionsCache;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryColumnBehavior;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
@@ -64,21 +64,16 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
         ) {
 
             DatabaseMetaData metaData = connection.getMetaData();
-            String driverName = metaData.getDriverName();
-            int driverMajorVersion = metaData.getDriverMajorVersion();
-            String driverVersion = metaData.getDriverVersion();
-            int driverMinorVersion = metaData.getDriverMinorVersion();
 
             int databaseMajorVersion = metaData.getDatabaseMajorVersion();
-            int databaseMinorVersion = metaData.getDatabaseMinorVersion();
+
 
             String databaseProductName = metaData.getDatabaseProductName();
-            String databaseProductVersion = metaData.getDatabaseProductVersion();
 
             log.info("数据库名称：{}", databaseProductName);
 
-            if ((databaseMajorVersion >= 8 && StrUtil.containsAnyIgnoreCase(databaseProductName, "mysql")) ||
-                    StrUtil.equalsAnyIgnoreCase(databaseProductName, "DM DBMS", "Oracle", "PostgreSQL")) {
+            if ((databaseMajorVersion >= 8 && CharSequenceUtil.containsAnyIgnoreCase(databaseProductName, "mysql")) ||
+                    CharSequenceUtil.equalsAnyIgnoreCase(databaseProductName, "DM DBMS", "Oracle", "PostgreSQL")) {
                 //判断是否支持数据库层的sql递归
 
                 InnerConfig.getInstance().setSupportRecursionRtDb(true);

@@ -13,6 +13,7 @@ import cc.flyflow.upms.service.ITenantClearService;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
+import com.mybatisflex.core.query.QueryChain;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
+import static cc.flyflow.upms.entity.table.DictTypeTableDef.DICT_TYPE;
 
 
 @Service
@@ -39,13 +42,12 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
     public R<List<DictType>> getDictTypePage(DictTypeQueryVO queryParams) {
         // 查询参数
         String keywords = queryParams.getKeywords();
+        QueryChain<DictType> queryChain = this.queryChain().eq(DictType::getDataType, queryParams.getDataType(), CharSequenceUtil.isNotBlank(queryParams.getDataType()));
+        if(CharSequenceUtil.isNotBlank(keywords)){
+            queryChain.and(DICT_TYPE.NAME.like(keywords).or(DICT_TYPE.CODE.like(keywords)));
+        }
 
-        QueryWrapper queryWrapper = QueryWrapper.create()
-                .eq(DictType::getDataType, queryParams.getDataType(), CharSequenceUtil.isNotBlank(queryParams.getDataType()))
-                .and(w -> w.like(DictType::getName, keywords).or(q -> {
-                    q.like(DictType::getCode, keywords);
-                }), CharSequenceUtil.isNotBlank(keywords));
-        List<DictType> list = this.list(queryWrapper);
+        List<DictType> list = queryChain.list();
 
 
         return R.success(list);

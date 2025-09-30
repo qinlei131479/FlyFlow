@@ -5,29 +5,18 @@ import com.yomahub.tlog.constant.TLogConstants;
 import com.yomahub.tlog.core.rpc.TLogLabelBean;
 import com.yomahub.tlog.core.rpc.TLogRPCHandler;
 import jakarta.servlet.http.HttpServletRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 
 /**
  * TLog web这块的逻辑封装类
+ *
+ * @author huiju
  */
+@Component
 public class TLogWebCommon extends TLogRPCHandler {
 
-    private final static Logger log = LoggerFactory.getLogger(TLogWebCommon.class);
 
-    private static volatile TLogWebCommon tLogWebCommon;
-
-    public static TLogWebCommon loadInstance() {
-        if (tLogWebCommon == null) {
-            synchronized (TLogWebCommon.class) {
-                if (tLogWebCommon == null) {
-                    tLogWebCommon = new TLogWebCommon();
-                }
-            }
-        }
-        return tLogWebCommon;
-    }
 
     public void preHandle(HttpServletRequest request) {
         String traceId = request.getHeader(TLogConstants.TLOG_TRACE_KEY);

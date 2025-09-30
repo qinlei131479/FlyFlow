@@ -3,7 +3,6 @@ package cc.flyflow.core.strategy.usernode.impl;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.strategy.usernode.NodeStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
@@ -81,17 +80,11 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
         List<String> userIdList = new ArrayList<>();
 
 
-        //发起人
-        String rootUserId = FlowableUtils.getStartUserId(execution);
-
         //节点数据
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
-//        String flowUniqueId = null;
 
         if (node != null) {
-
-//            flowUniqueId = FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId);
 
             SignContractNode signContractNode = (SignContractNode) node;
 

@@ -6,7 +6,6 @@ import com.mybatisflex.core.tenant.TenantFactory;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/11/6 8:46
  */
 public class MyTenantFactory implements TenantFactory {

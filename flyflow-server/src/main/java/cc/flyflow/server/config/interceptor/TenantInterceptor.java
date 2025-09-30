@@ -8,7 +8,7 @@ import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.TenantDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.yomahub.tlog.context.TLogContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -39,16 +39,16 @@ public class TenantInterceptor implements WebMvcConfigurer {
 
                         //获取请求头的租户id
                         String tenantId = request.getHeader(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY);
-                        if (StrUtil.isNotBlank(tenantId) && !StrUtil.equals(tenantId,
+                        if (CharSequenceUtil.isNotBlank(tenantId) && !CharSequenceUtil.equals(tenantId,
                                 TenantUtil.getDefaultTenantId())) {
                             TenantUtil.put(tenantId);
-                            if (!StrUtil.containsAny(servletPath, "/remote")) {
+                            if (!CharSequenceUtil.containsAny(servletPath, "/remote")) {
                                 //判断租户是否存在
                                 TenantDto tenant = ApiStrategyFactory.getStrategy().getTenant(tenantId);
 
                                 if (tenant == null || tenant.getStatus() != StatusEnum.ENABLE.getValue().intValue()) {
                                     response.setContentType("text/html; charset=UTF-8");
-                                    R fail = R.fail(ResultCode.TENANT_FORBIDDEN.getLabel());
+                                    R<Object> fail = R.fail(ResultCode.TENANT_FORBIDDEN.getLabel());
                                     fail.setCode(ResultCode.TENANT_FORBIDDEN.getValue());
                                     fail.setTraceId(TLogContext.getTraceId());
                                     PrintWriter writer = response.getWriter();
@@ -59,7 +59,7 @@ public class TenantInterceptor implements WebMvcConfigurer {
                             }
 
                         } else {
-                            if (!StrUtil.containsAny(servletPath,
+                            if (!CharSequenceUtil.containsAny(servletPath,
                                     "/file/show",
                                     "/login/getLoginUrl",
                                     "/login/captcha",

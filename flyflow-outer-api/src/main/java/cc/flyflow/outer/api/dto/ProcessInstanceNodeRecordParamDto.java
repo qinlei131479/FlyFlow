@@ -34,12 +34,7 @@ public class ProcessInstanceNodeRecordParamDto {
 
     @Schema(description = "表单数据")
     private String data;
-    /**
-     * 跳转标识
-     */
 
-//    @Schema(description = "跳转标识")
-//    private String flowUniqueId;
     /**
      * 自动跳回到节点id
      */

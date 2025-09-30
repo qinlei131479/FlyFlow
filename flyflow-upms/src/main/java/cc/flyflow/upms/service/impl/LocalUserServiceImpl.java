@@ -18,10 +18,12 @@ import cc.flyflow.upms.mapper.UserMapper;
 import cc.flyflow.upms.service.*;
 import cc.flyflow.upms.utils.PinYinUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryChain;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
@@ -114,17 +116,14 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
 
         String tenantId = createUserDto.getTenantId();
         String phone = createUserDto.getPhone();
-        Long count = this
+        Long count = this.count(QueryWrapper.create().eq(User::getPhone, phone)
+                .eq(User::getTenantId, tenantId, CharSequenceUtil.isNotBlank(tenantId)));
 
-                .count(QueryWrapper.create().eq(User::getPhone, phone)
-                        .eq(User::getTenantId, tenantId, CharSequenceUtil.isNotBlank(tenantId)));
-        if (count > 0) {
-            return R.fail(CharSequenceUtil.format("手机号[{}]已注册", phone));
-        }
+        Assert.isFalse(count > 0, "手机号已注册");
+
         List<String> deptIdList = createUserDto.getDeptIdList();
-        if (CollUtil.isEmpty(deptIdList)) {
-            return R.fail("请选择部门");
-        }
+
+        Assert.isFalse(CollUtil.isEmpty(deptIdList), "请选择部门");
 
         User user = new User();
         user.setName(createUserDto.getName());
@@ -144,10 +143,10 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
         user.setPy(PinYinUtil.getFirstPinYin(createUserDto.getName()));
         user.setPinyin(PinYinUtil.getAllPinyin(createUserDto.getName()));
 
+        //密码
         if (CharSequenceUtil.isNotBlank(password)) {
             String passwordKey = IdUtil.fastSimpleUUID();
             user.setPasswordKey(passwordKey);
-
             user.setPassword(PasswordUtil.produceFinalPassword(password, passwordKey));
         }
 
@@ -193,48 +192,47 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
         }
 
         //保存角色
-        List<String> roleIds = createUserDto.getRoleIds();
-        if (CollUtil.isNotEmpty(roleIds)) {
+        List<String> roleIds = CollUtil.newArrayList(createUserDto.getRoleIds());
 
-            for (String roleId : roleIds) {
-                UserRole entity = new UserRole();
 
-                entity.setUserId(String.valueOf(user.getId()));
-                entity.setRoleId(roleId);
-                entity.setTenantId(tenantId);
-                userRoleService.save(entity);
+        for (String roleId : roleIds) {
+            UserRole entity = new UserRole();
 
-            }
+            entity.setUserId(String.valueOf(user.getId()));
+            entity.setRoleId(roleId);
+            entity.setTenantId(tenantId);
+            userRoleService.save(entity);
+
         }
+
         //保存岗位
-        List<String> postIds = createUserDto.getPostIds();
-        if (CollUtil.isNotEmpty(postIds)) {
-            for (String postId : postIds) {
-                UserPost entity = new UserPost();
+        List<String> postIds = CollUtil.newArrayList(createUserDto.getPostIds());
 
-                entity.setUserId(String.valueOf(user.getId()));
-                entity.setPostId(postId);
-                entity.setTenantId(tenantId);
-                userPostService.save(entity);
+        for (String postId : postIds) {
+            UserPost entity = new UserPost();
 
-            }
+            entity.setUserId(String.valueOf(user.getId()));
+            entity.setPostId(postId);
+            entity.setTenantId(tenantId);
+            userPostService.save(entity);
+
         }
+
         //处理标签
-        List<List<String>> labelIds = createUserDto.getLabelIds();
+        List<List<String>> labelIds = CollUtil.newArrayList(createUserDto.getLabelIds());
 
-        if (CollUtil.isNotEmpty(labelIds)) {
-            for (List<String> labelId : labelIds) {
-                UserLabel entity = new UserLabel();
-                entity.setUserId(String.valueOf(user.getId()));
-                entity.setLabelKey(labelId.get(1));
-                entity.setLabelGroupKey(labelId.get(0));
-                entity.setQueryLabelKey(CharSequenceUtil.format("{}{}{}", entity.getLabelGroupKey(), StringPool.PIPE,
-                        entity.getLabelKey()));
+        for (List<String> labelId : labelIds) {
+            UserLabel entity = new UserLabel();
+            entity.setUserId(String.valueOf(user.getId()));
+            entity.setLabelKey(labelId.get(1));
+            entity.setLabelGroupKey(labelId.get(0));
+            entity.setQueryLabelKey(CharSequenceUtil.format("{}{}{}", entity.getLabelGroupKey(), StringPool.PIPE,
+                    entity.getLabelKey()));
 
-                entity.setTenantId(tenantId);
-                userLabelService.save(entity);
-            }
+            entity.setTenantId(tenantId);
+            userLabelService.save(entity);
         }
+
 
         return R.success(user.getId());
     }
@@ -390,26 +388,26 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
 
         List<String> queryVODeptIdList = userListQueryVO.getDeptIdList();
 
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().select(USER.DEFAULT_COLUMNS).from(USER.as("u"))
-                        .like(User::getName, userListQueryVO.getName(), CharSequenceUtil.isNotBlank(userListQueryVO.getName()))
-                        .eq(User::getStatus, userListQueryVO.getStatus(), userListQueryVO.getStatus() != null)
-                        .and(w -> w.like(User::getName, userListQueryVO.getKeywords()).or(q -> {
-                            q.like(User::getPhone, userListQueryVO.getKeywords());
-                        }), CharSequenceUtil.isNotBlank(userListQueryVO.getKeywords()))
-                        .orderBy(User::getStatus, false)
-                        .orderBy(User::getCreateTime, false);
+        QueryChain<User> userQueryChain = this.queryChain().select(USER.DEFAULT_COLUMNS).from(USER.as("u"))
+                .like(User::getName, userListQueryVO.getName(), CharSequenceUtil.isNotBlank(userListQueryVO.getName()))
+                .eq(User::getStatus, userListQueryVO.getStatus(), userListQueryVO.getStatus() != null)
+                .orderBy(User::getStatus, false)
+                .orderBy(User::getCreateTime, false);
+        if (CharSequenceUtil.isNotBlank(userListQueryVO.getKeywords())) {
+            userQueryChain.and(USER.NAME.like(userListQueryVO.getKeywords()).or(USER.PHONE.like(userListQueryVO.getKeywords())));
+        }
+
         if (CharSequenceUtil.isNotBlank(queryVODeptId) || CollUtil.isNotEmpty(queryVODeptIdList)) {
-            queryWrapper.leftJoin(DEPT_USER.as("du")).on(DEPT_USER.USER_ID.eq(USER.ID));
+            userQueryChain.leftJoin(DEPT_USER.as("du")).on(DEPT_USER.USER_ID.eq(USER.ID));
             if (CharSequenceUtil.isNotBlank(queryVODeptId)) {
-                queryWrapper.eq(DeptUser::getDeptId, queryVODeptId);
+                userQueryChain.eq(DeptUser::getDeptId, queryVODeptId);
             }
             if (CollUtil.isNotEmpty(queryVODeptIdList)) {
-                queryWrapper.in(DeptUser::getDeptId, queryVODeptIdList);
+                userQueryChain.in(DeptUser::getDeptId, queryVODeptIdList);
 
             }
         }
-        Page<User> pageFlex = this.page(new Page<>(userListQueryVO.getPageNum(), userListQueryVO.getPageSize()), queryWrapper);
+        Page<User> pageFlex = userQueryChain.page(new Page<>(userListQueryVO.getPageNum(), userListQueryVO.getPageSize()));
 
         List<UserListDto> userDtoList = new ArrayList<>();
         for (User user : pageFlex.getRecords()) {

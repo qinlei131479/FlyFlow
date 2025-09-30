@@ -14,6 +14,7 @@ import cc.flyflow.upms.service.ILocalLabelService;
 import cc.flyflow.upms.service.ILocalUserLabelService;
 import cc.flyflow.upms.service.ITenantClearService;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -106,26 +107,21 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
         String key = labelGroupDto.getKey();
         Long count = this
                 .count(QueryWrapper.create().eq(LabelGroup::getKey, key));
-        if (count == 0) {
-            return R.fail("标签组不存在");
-        }
+
+        Assert.isTrue(count > 0, "标签组不存在");
         String name = labelGroupDto.getName();
-        count = this
-                .count(QueryWrapper.create().ne(LabelGroup::getKey, key)
-                        .eq(LabelGroup::getName, name));
-        if (count > 0) {
-            return R.fail("标签组名字已存在");
-        }
+        count = this.count(QueryWrapper.create().ne(LabelGroup::getKey, key)
+                .eq(LabelGroup::getName, name));
+
+        Assert.isTrue(count > 0, "标签组名字已存在");
         //处理标签
-        List<LabelDto> labelList = labelGroupDto.getLabelList();
+        List<LabelDto> labelList = CollUtil.newArrayList(labelGroupDto.getLabelList());
 
         if (CollUtil.isNotEmpty(labelList)) {
 
             Set<String> collect = labelList.stream().map(LabelDto::getName).collect(Collectors.toSet());
+            Assert.isTrue(collect.size() == labelList.size(), "标签名字不能重复");
 
-            if (collect.size() != labelList.size()) {
-                return R.fail("标签名字不能重复");
-            }
         }
         this.updateChain().set(LabelGroup::getName, labelGroupDto.getName())
                 .set(LabelGroup::getStatus, labelGroupDto.getStatus())
@@ -166,9 +162,7 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
         } else {
             labelService.remove(QueryWrapper.create().eq(Label::getLabelGroupKey, key));
 
-            userLabelService
-
-                    .remove(QueryWrapper.create().eq(UserLabel::getLabelGroupKey, key));
+            userLabelService.remove(QueryWrapper.create().eq(UserLabel::getLabelGroupKey, key));
 
         }
         return R.success();

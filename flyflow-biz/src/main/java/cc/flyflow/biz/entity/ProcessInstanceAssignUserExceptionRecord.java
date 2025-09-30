@@ -76,12 +76,7 @@ public class ProcessInstanceAssignUserExceptionRecord extends BaseEntity {
     @Schema(description = "流程所属租户id")
     @com.mybatisflex.annotation.Column("process_tenant_id_col")
     private String processTenantId;
-    /**
-     * 流程唯一id
-     */
-//    @Schema(description = "流程唯一id")
-//    @com.mybatisflex.annotation.Column("flow_unique_id_col")
-//    private String flowUniqueId;
+
     /**
      * 节点类型
      */

@@ -307,8 +307,7 @@ public interface NodeStrategy {
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
-//                        processInstanceAssignUserRecordParamDto.setData();
-//                        processInstanceAssignUserRecordParamDto.setLocalData();
+
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
         processInstanceAssignUserRecordParamDto.setNodeUniqueId(nodeUniqueId);
         processInstanceAssignUserRecordParamDto.setUserId(userId);
@@ -316,8 +315,7 @@ public interface NodeStrategy {
         processInstanceAssignUserRecordParamDto.setParentExecutionId(executionId);
         processInstanceAssignUserRecordParamDto.setTaskId(null);
         processInstanceAssignUserRecordParamDto.setNodeName(node.getNodeName());
-//        processInstanceAssignUserRecordParamDto.setFlowUniqueId(flowUniqueId);
-//                        processInstanceAssignUserRecordParamDto.setTaskType();
+
         processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
         processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
         processInstanceAssignUserRecordParamDto.setAuto(true);
@@ -341,7 +339,6 @@ public interface NodeStrategy {
         processInstanceAssignUserExceptionRecordParamDto.setTaskId(null);
         processInstanceAssignUserExceptionRecordParamDto.setTenantId(tenantId);
         processInstanceAssignUserExceptionRecordParamDto.setProcessTenantId(processTenantId);
-//        processInstanceAssignUserExceptionRecordParamDto.setFlowUniqueId(flowUniqueId);
         processInstanceAssignUserExceptionRecordParamDto.setType(type);
         processInstanceAssignUserExceptionRecordParamDto.setTenantId(tenantId);
         processInstanceAssignUserExceptionRecordParamDto.setContent(content);
