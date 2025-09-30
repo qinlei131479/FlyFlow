@@ -10,6 +10,7 @@ import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.TriggerNode;
 import cc.flyflow.outer.api.dto.flow.node.config.ExceptionHandlerConfig;
+import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.util.StrUtil;
@@ -35,11 +36,9 @@ public class TriggerServiceTask implements JavaDelegate {
 
                                         String processInstanceId, String currentNodeId, String defaultJumpNodeId) {
         if (rule == FlyFlowConstant.TriggerNodeExceptionRule.THORW_EXCEPTION) {
-            throw new RuntimeException(returnMsg);
+            throw new BusinessException(returnMsg);
         }
-        if (rule == FlyFlowConstant.TriggerNodeExceptionRule.IGNORE) {
-            //忽略异常了 不管了
-        }
+
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         if (rule == FlyFlowConstant.TriggerNodeExceptionRule.END) {
@@ -78,8 +77,6 @@ public class TriggerServiceTask implements JavaDelegate {
 
 
         Map<String, Object> variables = execution.getVariables();
-
-        RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         //判断后置事件
 

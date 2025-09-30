@@ -69,7 +69,6 @@ public class RouteServiceTask implements JavaDelegate {
                 }
 
                 runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
-                // runtimeService.setVariable(execution.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
 
 
                 //跳转

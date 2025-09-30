@@ -1,9 +1,9 @@
 package cc.flyflow.core.servicetask;
 
 import cc.flyflow.core.param.ParamDataStoreFactory;
+import cc.flyflow.core.servicetask.ext.ManualServiceTask;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
-import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.ProcessDto;
 import cc.flyflow.outer.api.dto.flow.node.VoteNode;
@@ -18,11 +18,9 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.engine.HistoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
-import org.flowable.engine.delegate.JavaDelegate;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.variable.api.history.HistoricVariableInstance;
@@ -35,27 +33,29 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.NODE_JUMP_KEY;
-import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.REJECT_PASS_AUTO_BACK_KEY;
-
 /**
  * 办理任务处理器--java服务任务
  */
 @Slf4j
-public class VoteServiceTask implements JavaDelegate {
+public class VoteServiceTask extends ManualServiceTask {
+
+
+    /**
+     * 执行 业务
+     *
+     * @param execution  执行对象
+     * @param nodeId  业务节点id
+     * @param activityId 当前节点id
+     */
     @SneakyThrows
     @Override
-    public void execute(DelegateExecution execution) {
+    public void executeTask(DelegateExecution execution, String nodeId, String activityId) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
         String nodeIdAtServiceTask = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
-        ServiceTask currentFlowElement = (ServiceTask) entity.getCurrentFlowElement();
-
-
-        String nodeId = FlowableUtils.getNodeIdFromExtension(currentFlowElement);
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         {
@@ -154,27 +154,6 @@ public class VoteServiceTask implements JavaDelegate {
             }
         }
 
-
-        //审批通过自动跳转节点
-        String autoJumpBackNodeId = execution.getVariable(StrUtil.format(REJECT_PASS_AUTO_BACK_KEY,
-                nodeId), String.class);
-
-
-        //删除自动跳回节点
-        runtimeService.removeVariable(processInstanceId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
-
-
-        //审批通过
-
-        if (StrUtil.isNotBlank(autoJumpBackNodeId)) {
-
-            runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, autoJumpBackNodeId), nodeId);
-
-            runtimeService.createChangeActivityStateBuilder()
-                    .processInstanceId(processInstanceId)
-                    .moveActivityIdTo(nodeIdAtServiceTask, autoJumpBackNodeId)
-                    .changeState();
-        }
 
 
     }
