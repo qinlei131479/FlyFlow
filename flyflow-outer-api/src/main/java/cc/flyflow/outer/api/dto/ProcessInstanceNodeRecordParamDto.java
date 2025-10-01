@@ -74,7 +74,7 @@ public class ProcessInstanceNodeRecordParamDto {
     /**
      * 执行id
      */
-
+@Deprecated
     @Schema(description = "执行id")
     private String executionId;
 

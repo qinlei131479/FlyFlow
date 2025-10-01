@@ -835,7 +835,7 @@ public class RemoteServiceImpl implements BizApi {
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
                 .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
                 .eq(ProcessInstanceNodeRecord::getTenantId, recordParamDto.getTenantId())
-                .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId())
+                .eq(ProcessInstanceNodeRecord::getNodeUniqueId, recordParamDto.getNodeUniqueId())
         );
         if (processInstanceNodeRecord != null) {
             TenantManager.withoutTenantCondition(() -> {
@@ -847,7 +847,7 @@ public class RemoteServiceImpl implements BizApi {
                         .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
                         .eq(ProcessInstanceAssignUserRecord::getProcessTenantId, recordParamDto.getTenantId())
-                        .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, processInstanceNodeRecord.getExecutionId())
+                        .eq(ProcessInstanceAssignUserRecord::getNodeUniqueId, processInstanceNodeRecord.getNodeUniqueId())
                         .update();
             });
         }
@@ -872,12 +872,12 @@ public class RemoteServiceImpl implements BizApi {
                         .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
                         .eq(ProcessInstanceNodeRecord::getNodeId, recordParamDto.getNodeId())
                         .eq(ProcessInstanceNodeRecord::getTenantId, recordParamDto.getTenantId())
-                        .eq(ProcessInstanceNodeRecord::getExecutionId, recordParamDto.getExecutionId()));
+                        .eq(ProcessInstanceNodeRecord::getNodeUniqueId, recordParamDto.getNodeUniqueId()));
         if (processInstanceNodeRecordList.size() > 1) {
             log.error("当前节点有多个进行中的，请查看:{}", JsonUtil.toJSONString(processInstanceNodeRecordList));
         }
         if (CollUtil.isNotEmpty(processInstanceNodeRecordList)) {
-            Set<String> executionIdSet = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toSet());
+            Set<String> nodeUniqueIdSet = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeUniqueId).collect(Collectors.toSet());
             //相关的用户任务置为已撤销
 
             TenantManager.withoutTenantCondition(() -> {
@@ -888,7 +888,7 @@ public class RemoteServiceImpl implements BizApi {
                         .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
                         .eq(ProcessInstanceAssignUserRecord::getNodeId, recordParamDto.getNodeId())
                         .eq(ProcessInstanceAssignUserRecord::getProcessTenantId, recordParamDto.getTenantId())
-                        .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdSet)
+                        .in(ProcessInstanceAssignUserRecord::getNodeUniqueId, nodeUniqueIdSet)
                         .update();
                 ;
             });

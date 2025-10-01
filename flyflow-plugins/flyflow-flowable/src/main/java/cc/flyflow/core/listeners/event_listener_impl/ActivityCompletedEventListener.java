@@ -2,6 +2,10 @@ package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -39,6 +43,11 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         FlowableActivityEventImpl flowableActivityEvent = (FlowableActivityEventImpl) event;
         DelegateExecution execution = flowableActivityEvent.getExecution();
 
+        //节点唯一id
+        Object nodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+
+        Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
+
         String activityId = flowableActivityEvent.getActivityId();
         String activityName = flowableActivityEvent.getActivityName();
         log.info("普通节点完成 节点id：{} 名字:{}", activityId, activityName);
@@ -57,7 +66,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         } else {
 
             saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, executionId, tenantId,
-                    variables);
+                    variables, Convert.toStr(nodeUniqueIdObj));
 
 
         }

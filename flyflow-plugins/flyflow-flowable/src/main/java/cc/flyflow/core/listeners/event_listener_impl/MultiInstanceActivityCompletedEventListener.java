@@ -13,6 +13,8 @@ import cc.flyflow.outer.api.dto.flow.node.SubProcessNode;
 import cc.flyflow.outer.api.dto.flow.node.config.FormMappingData;
 import cc.flyflow.outer.api.dto.form.SelectValue;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -80,9 +82,14 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
+        //节点唯一id
+        Object nodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+
+        Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
+
 
         saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, executionId, tenantId,
-                variables);
+                variables, Convert.toStr(nodeUniqueIdObj));
 
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);

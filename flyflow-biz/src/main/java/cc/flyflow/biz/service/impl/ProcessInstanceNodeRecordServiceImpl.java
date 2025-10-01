@@ -281,9 +281,8 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 .set(ProcessInstanceNodeRecord::getData, processInstanceNodeRecordParamDto.getData())
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
-                .eq(ProcessInstanceNodeRecord::getNodeId, processInstanceNodeRecordParamDto.getNodeId())
+                .eq(ProcessInstanceNodeRecord::getNodeUniqueId, processInstanceNodeRecordParamDto.getNodeUniqueId())
                 .eq(ProcessInstanceNodeRecord::getTenantId, processInstanceNodeRecordParamDto.getTenantId())
-
                 .update();
 
         return R.success();
@@ -299,11 +298,10 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
     public R cancelNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
         log.info("节点取消：{}-{}", processInstanceNodeRecordParamDto.getNodeId(), processInstanceNodeRecordParamDto.getNodeName());
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
-        String nodeId = processInstanceNodeRecordParamDto.getNodeId();
         this.updateChain().set(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.YCX.getValue())
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceNodeRecord::getTenantId, processInstanceNodeRecordParamDto.getTenantId())
-                .eq(ProcessInstanceNodeRecord::getNodeId, nodeId)
+                .eq(ProcessInstanceNodeRecord::getNodeUniqueId, processInstanceNodeRecordParamDto.getNodeUniqueId())
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
                 .update();
         return R.success();

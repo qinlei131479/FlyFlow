@@ -60,10 +60,11 @@ public interface EventListenerStrategy {
      * @param executionId
      * @param tenantId
      * @param variables
+     * @param nodeUniqueId
      */
     default void saveNodeEndEventContent(String flowId, String processInstanceId,
                                          String activityId, String activityName, String executionId, String tenantId,
-                                         Map<String, Object> variables) {
+                                         Map<String, Object> variables, String nodeUniqueId) {
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
         processInstanceNodeRecordParamDto.setExecutionId(executionId);
@@ -72,6 +73,7 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setNodeId(activityId);
         processInstanceNodeRecordParamDto.setNodeName(activityName);
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
+        processInstanceNodeRecordParamDto.setNodeUniqueId(nodeUniqueId);
         BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
         StaticLog.info("节点结束了： {} {}  {}", flowId, executionId, activityName);

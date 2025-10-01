@@ -2,7 +2,11 @@ package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -37,6 +41,10 @@ public class MultiInstanceActivityCancelledEventListener implements EventListene
         DelegateExecution execution = e.getExecution();
         String tenantId = execution.getTenantId();
 
+        //节点唯一id
+        Object nodeUniqueIdObj = execution.getVariable(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+        Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
+
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
 
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -47,6 +55,7 @@ public class MultiInstanceActivityCancelledEventListener implements EventListene
         processInstanceNodeRecordParamDto.setNodeName(e.getActivityName());
 
         processInstanceNodeRecordParamDto.setTenantId(execution.getTenantId());
+        processInstanceNodeRecordParamDto.setNodeUniqueId(Convert.toStr(nodeUniqueIdObj));
 
         BizHttpUtil.cancelNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 

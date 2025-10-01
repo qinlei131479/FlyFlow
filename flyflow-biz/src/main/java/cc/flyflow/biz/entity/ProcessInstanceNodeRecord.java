@@ -105,6 +105,7 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
      * 执行id
      */
     @Schema(description = "执行id")
+    @Deprecated
     @com.mybatisflex.annotation.Column("execution_id_col")
     private String executionId;
 

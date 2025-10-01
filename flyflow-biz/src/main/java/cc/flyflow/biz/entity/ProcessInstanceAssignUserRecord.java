@@ -47,6 +47,7 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
 
     @Schema(description = "节点执行id")
     @com.mybatisflex.annotation.Column("parent_execution_id_col")
+    @Deprecated
     private String parentExecutionId;
     /**
      * 表单数据

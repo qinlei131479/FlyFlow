@@ -12,6 +12,8 @@ import cc.flyflow.outer.api.dto.flow.node.HandleNode;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -114,8 +116,14 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
                     RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
                     Map<String, Object> variables = runtimeService.getVariables(executionId);
+
+                    //节点唯一id
+                    Object nodeUniqueIdObj = runtimeService.getVariableLocal(executionId,FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+
+                    Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
+
                     saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, executionId, tenantId,
-                            variables);
+                            variables, Convert.toStr(nodeUniqueIdObj));
 
                 }
             }
