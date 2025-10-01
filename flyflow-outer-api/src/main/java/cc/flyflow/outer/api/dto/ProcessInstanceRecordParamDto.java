@@ -60,12 +60,8 @@ public class ProcessInstanceRecordParamDto {
 
     @Schema(hidden = true)
     private String parentProcessInstanceId;
-    /**
-     * 主流程节点执行id
-     */
 
-    @Schema(description = "主流程节点执行id")
-    private String parentProcessNodeExecutionId;
+    private String parentProcessNodeUniqueId;
 
     /**
      * 表单数据

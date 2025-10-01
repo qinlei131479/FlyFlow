@@ -11,8 +11,6 @@ import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
-import cc.flyflow.outer.api.dto.third.PageResultDto;
-import cc.flyflow.outer.api.dto.vote.VoteResultParamDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -21,7 +19,6 @@ import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
@@ -1385,7 +1382,6 @@ public class TaskServiceImpl implements TaskApi {
         taskResultDto.setNodeType(MapUtil.getInt(variableAll, NODE_TYPE));
         taskResultDto.setNodeName(nodeName);
         taskResultDto.setCurrentTask(taskExist && StrUtil.equals(userId, assignee));
-        taskResultDto.setExecutionId(executionId);
         taskResultDto.setDelegate(Convert.toBool(delegateVariable, false));
         taskResultDto.setVariableAll(variableAll);
         taskResultDto.setProcessInstanceId(processInstanceId);
@@ -1395,19 +1391,6 @@ public class TaskServiceImpl implements TaskApi {
         return R.success(taskResultDto);
     }
 
-    /**
-     * 根据执行id查询所有的任务id
-     *
-     * @param executionId
-     * @return
-     */
-    @Override
-    public R<List<String>> queryTaskIdListByExecutionId(String executionId) {
-        TaskQuery taskQuery = taskService.createTaskQuery();
-        List<Task> taskList = taskQuery.executionId(executionId).list();
-        List<String> collect = taskList.stream().map(TaskInfo::getId).collect(Collectors.toList());
-        return R.success(collect);
-    }
 
     /**
      * 查询任务评论
@@ -1499,86 +1482,6 @@ public class TaskServiceImpl implements TaskApi {
         }
 
         return R.success(map);
-    }
-
-    /**
-     * 查询投票节点投票结果
-     *
-     * @param voteResultParamDto
-     * @return
-     */
-    @Override
-    public R<PageResultDto<Map<String, Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto) {
-
-        String processInstanceId = voteResultParamDto.getProcessInstanceId();
-        Integer pageNum = voteResultParamDto.getPageNum();
-        Integer pageSize = voteResultParamDto.getPageSize();
-        boolean completed = voteResultParamDto.isCompleted();
-        List<String> executionIdList = voteResultParamDto.getExecutionIdList();
-
-        //已结束的任务
-        List<HistoricTaskInstance> historicTaskInstanceList =
-                historyService.createHistoricTaskInstanceQuery().processInstanceId(processInstanceId).list();
-
-        //匹配的结束的任务
-        List<HistoricTaskInstance> matchHistoryTaskList =
-                historicTaskInstanceList.stream().filter(w -> executionIdList.contains(w.getExecutionId())).collect(Collectors.toList());
-
-
-        PageResultDto<Map<String, Object>> pageResultDto = new PageResultDto<>();
-
-
-        //总人数
-        pageResultDto.setTotal(Long.valueOf(matchHistoryTaskList.size()));
-
-        List<Map<String, Object>> list = new ArrayList();
-
-
-        for (HistoricTaskInstance task : matchHistoryTaskList) {
-
-
-            Map userMap = new HashMap();
-
-
-            List<HistoricVariableInstance> list1 = historyService.createHistoricVariableInstanceQuery().executionId(task.getExecutionId()).list();
-
-            Map<String, Object> taskLocalVariables = new HashMap<>();
-            for (HistoricVariableInstance historicVariableInstance : list1) {
-                taskLocalVariables.put(historicVariableInstance.getVariableName(), historicVariableInstance.getValue());
-            }
-//                投票人
-            String assignee = task.getAssignee();
-            userMap.put("userId", assignee);
-            userMap.put("status", "processing");
-            userMap.put("endTime", task.getEndTime());
-
-            if (task.getEndTime() != null) {
-                String taskType = MapUtil.getStr(taskLocalVariables, TASK_TYPE);
-                if (StrUtil.equals(taskType, TaskTypeEnum.ABSTAIN_VOTE.getValue())) {
-                    userMap.put("status", "abstain");
-
-                }
-                if (StrUtil.equals(taskType, TaskTypeEnum.VOTE.getValue())) {
-                    userMap.put("status", "completed");
-
-                    //投票值
-                    Map<String, Object> voteValue = MapUtil.get(taskLocalVariables, VOTE_TASK_VARIABLES,
-                            new TypeReference<Map<String, Object>>() {
-                            });
-
-                    userMap.put("voteValue", voteValue);
-
-                }
-            }
-
-
-            list.add(userMap);
-        }
-
-
-        pageResultDto.setRecords(list);
-
-        return R.success(pageResultDto);
     }
 
 
@@ -1756,5 +1659,22 @@ public class TaskServiceImpl implements TaskApi {
 
 
         return R.success(taskDtoList);
+    }
+
+    /**
+     * 根据节点唯一id查询任务id集合
+     *
+     * @param processInstanceId
+     * @param nodeUniqueId
+     * @return
+     */
+    @Override
+    public R<List<String>> getTaskIdByNodeUniqueId(String processInstanceId, String nodeUniqueId) {
+        List<Task> list = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .taskVariableValueEquals(NODE_UNIQUE_ID, nodeUniqueId)
+                .list();
+        List<String> taskIdList = list.stream().map(TaskInfo::getId).toList();
+        return R.success(taskIdList);
     }
 }

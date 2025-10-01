@@ -56,7 +56,6 @@ public class ActivityCanceledEventListener implements EventListenerStrategy, Ini
             processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
 
 
-            processInstanceNodeRecordParamDto.setExecutionId(executionId);
             processInstanceNodeRecordParamDto.setNodeId(activityId);
             processInstanceNodeRecordParamDto.setNodeName(activityName);
             processInstanceNodeRecordParamDto.setNodeUniqueId(Convert.toStr(nodeUniqueIdObj));

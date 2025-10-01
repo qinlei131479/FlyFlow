@@ -161,12 +161,9 @@ public class ProcessInstanceRecord extends BaseEntity {
     @Schema(description = "结果")
     @com.mybatisflex.annotation.Column("result_col")
     private Integer result;
-    /**
-     * 主流程节点执行id
-     */
-    @Schema(description = "主流程节点执行id")
-    @com.mybatisflex.annotation.Column("parent_process_node_execution_id_col")
-    private String parentProcessNodeExecutionId;
+
+    @com.mybatisflex.annotation.Column("parent_process_node_unique_id_col")
+    private String parentProcessNodeUniqueId;
 
     /**
      * 上级流程 节点id

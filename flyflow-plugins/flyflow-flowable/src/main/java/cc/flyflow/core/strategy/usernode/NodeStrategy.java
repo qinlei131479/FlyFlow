@@ -311,8 +311,6 @@ public interface NodeStrategy {
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
         processInstanceAssignUserRecordParamDto.setNodeUniqueId(nodeUniqueId);
         processInstanceAssignUserRecordParamDto.setUserId(userId);
-        processInstanceAssignUserRecordParamDto.setExecutionId(null);
-        processInstanceAssignUserRecordParamDto.setParentExecutionId(executionId);
         processInstanceAssignUserRecordParamDto.setTaskId(null);
         processInstanceAssignUserRecordParamDto.setNodeName(node.getNodeName());
 
@@ -335,7 +333,6 @@ public interface NodeStrategy {
         processInstanceAssignUserExceptionRecordParamDto.setProcessInstanceId(processInstanceId);
         processInstanceAssignUserExceptionRecordParamDto.setNodeId(nodeId);
         processInstanceAssignUserExceptionRecordParamDto.setUserId(userId);
-        processInstanceAssignUserExceptionRecordParamDto.setParentExecutionId(executionId);
         processInstanceAssignUserExceptionRecordParamDto.setTaskId(null);
         processInstanceAssignUserExceptionRecordParamDto.setTenantId(tenantId);
         processInstanceAssignUserExceptionRecordParamDto.setProcessTenantId(processTenantId);

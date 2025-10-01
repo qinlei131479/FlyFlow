@@ -20,12 +20,7 @@ public class VariableQueryParamDto {
 
     @Schema(description = "表单key")
     private List<String> keyList;
-    /**
-     * 执行id
-     */
 
-    @Schema(description = "执行id")
-    private String executionId;
     /**
      * 流程实例id
      */

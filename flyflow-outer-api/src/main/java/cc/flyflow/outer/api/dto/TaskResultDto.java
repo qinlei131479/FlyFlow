@@ -33,7 +33,6 @@ public class TaskResultDto {
     private String nodeUniqueId;
     private Integer nodeType;
     private String nodeName;
-    private String executionId;
     /**
      * 过期日期
      */

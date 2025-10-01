@@ -155,16 +155,13 @@ public class CoreHttpUtil {
     /**
      * 查询进行中的执行变量
      *
-     * @param executionId
      * @return
      */
-    public static R<Map<String, Object>> queryExecutionVariablesOfProcessing(String executionId) {
-        VariableQueryParamDto v = new VariableQueryParamDto();
-        v.setExecutionId(executionId);
+    public static R<Map<String, Object>> queryExecutionVariablesOfProcessing(String processInstanceId,String nodeUniqueId) {
 
         ProcessInstanceApi service = SpringUtil.getBean(ProcessInstanceApi.class);
 
-        return service.queryExecutionVariablesOfProcessing(v);
+        return service.queryExecutionVariablesOfProcessing(processInstanceId, nodeUniqueId);
 
 
     }
@@ -616,30 +613,18 @@ public class CoreHttpUtil {
     }
 
 
-    /**
-     * 根据执行id获取任务id的集合
-     *
-     * @param executionId
-     * @return
-     */
-    public static R<List<String>> queryTaskIdListByExecutionId(String executionId) {
-
-        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
-        return taskService.queryTaskIdListByExecutionId(executionId);
 
 
-    }
 
     /**
-     * 查询下级执行id集合
-     *
+     * 根据节点唯一id查询任务id
      * @param processInstanceId
-     * @param executionId
+     * @param nodeUniqueId
      * @return
      */
-    public static R<List<String>> queryChildrenExecutionIdList(String processInstanceId, String executionId) {
-        ExecutionApi bean = SpringUtil.getBean(ExecutionApi.class);
-        return bean.queryChildrenExecutionIdList(processInstanceId, executionId);
+    public static R<List<String>> getTaskIdByNodeUniqueId(String processInstanceId, String nodeUniqueId) {
+        TaskApi bean = SpringUtil.getBean(TaskApi.class);
+        return bean.getTaskIdByNodeUniqueId(processInstanceId, nodeUniqueId);
     }
 
 

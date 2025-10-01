@@ -2,6 +2,7 @@ package cc.flyflow.core.service.impl;
 
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.api.core.ProcessInstanceApi;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -12,6 +13,7 @@ import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.history.HistoricActivityInstanceQuery;
 import org.flowable.engine.history.HistoricProcessInstance;
+import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.variable.api.history.HistoricVariableInstance;
@@ -132,11 +134,16 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
      * 查询进行中的执行变量
      *
      * @param paramDto
+     * @param nodeUniqueId
      * @return
      */
     @Override
-    public R<Map<String, Object>> queryExecutionVariablesOfProcessing(VariableQueryParamDto paramDto) {
-        Map<String, Object> variables = runtimeService.getVariables(paramDto.getExecutionId());
+    public R<Map<String, Object>> queryExecutionVariablesOfProcessing(String processInstanceId, String nodeUniqueId) {
+        Execution execution = runtimeService.createExecutionQuery()
+                .processInstanceId(processInstanceId)
+                .variableValueEquals(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId)
+                .singleResult();
+        Map<String, Object> variables = runtimeService.getVariables(execution.getId());
 
 
         return R.success(variables);

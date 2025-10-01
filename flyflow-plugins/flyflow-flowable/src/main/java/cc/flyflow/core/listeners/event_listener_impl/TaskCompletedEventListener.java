@@ -92,7 +92,6 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
 
 
-        processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
         processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
         processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
 

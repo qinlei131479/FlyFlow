@@ -159,16 +159,8 @@ public class TaskParamDto {
 
     @Schema(description = "任务id集合")
     private List<String> taskIdList;
-    /**
-     * 执行id
-     */
 
-    @Schema(description = "执行id")
-    private String executionId;
-    /**
-     * 节点层面的执行id
-     */
-    private String parentExecutionId;
+
     /**
      * 签名url
      */

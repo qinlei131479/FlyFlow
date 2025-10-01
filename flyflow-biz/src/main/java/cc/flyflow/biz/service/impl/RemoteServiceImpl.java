@@ -352,18 +352,20 @@ public class RemoteServiceImpl implements BizApi {
         return R.success(userMap);
     }
 
+
+
     /**
-     * 根据子流程节点的执行id查询对应的子流程流程实例id
+     * 根据子流程节点的节点唯一id查询对应的子流程流程实例id
      *
-     * @param executionId 子流程的节点执行id
+     * @param nodeUniqueId
      * @return
      */
     @Override
-    public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId) {
+    public R<List<String>> querySubProcessInstanceIdByNodeUniqueId(String nodeUniqueId) {
         List<ProcessInstanceRecord> list = processInstanceRecordService
 
                 .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
-                        .eq(ProcessInstanceRecord::getParentProcessNodeExecutionId, executionId));
+                        .eq(ProcessInstanceRecord::getParentProcessNodeUniqueId, nodeUniqueId));
         List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
         return R.success(collect);
     }

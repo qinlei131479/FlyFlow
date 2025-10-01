@@ -40,12 +40,7 @@ public class Node {
     private String nodePrefix;
 
 
-    /**
-     * 执行id
-     */
 
-    @Schema(description = "执行id")
-    private String executionId;
     /**
      * 节点唯一id
      */

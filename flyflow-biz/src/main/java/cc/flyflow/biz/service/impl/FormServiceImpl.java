@@ -348,7 +348,7 @@ public class FormServiceImpl implements IFormService {
                 .set("dynamicFormRelatedFormIdList", dynamicFormRelatedFormIdList)
                 .set("processInstanceId", processInstanceId)
                 .set("nodeId", taskResultDto == null ? null : taskResultDto.getNodeId())
-                .set("executionId", taskResultDto == null ? null : taskResultDto.getExecutionId())
+                .set("nodeUniqueId", taskResultDto == null ? null : taskResultDto.getNodeUniqueId())
                 .set("formList", formItemVOList)
                 .set("dynamic", dynamic)
                 .set("dynamicOfRemote", dynamicOfRemote)

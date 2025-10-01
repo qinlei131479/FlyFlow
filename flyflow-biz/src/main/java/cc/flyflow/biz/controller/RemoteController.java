@@ -167,17 +167,7 @@ public class RemoteController {
         return bizApi.queryUserAllInfo(userId);
     }
 
-    /**
-     * 根据子流程节点的执行id查询对应的子流程流程实例id
-     *
-     * @param executionId 子流程的节点执行id
-     * @return
-     */
-    @Operation(summary = "根据子流程节点的执行id查询对应的子流程流程实例id", description = "根据子流程节点的执行id查询对应的子流程流程实例id")
-    @GetMapping("querySubProcessInstanceIdByExecutionId")
-    public R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId) {
-        return bizApi.querySubProcessInstanceIdByExecutionId(executionId);
-    }
+
 
     /**
      * 查询用户属性配置

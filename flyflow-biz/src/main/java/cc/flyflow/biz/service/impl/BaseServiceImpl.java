@@ -28,6 +28,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
@@ -415,13 +416,13 @@ public class BaseServiceImpl implements IBaseService {
                             nodeFormatParamVo.getTaskId()));
             if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.get(0);
-                String parentExecutionId = processInstanceAssignUserRecord.getParentExecutionId();
+                String parentNodeUniqueId = processInstanceAssignUserRecord.getNodeUniqueId();
                 //根据节点执行id去标记节点是否默认的分支
-                Set<String> currentMatchBranchExecutionIdList = new LinkedHashSet<>();
-                NodeFormatUtil.markIsCurrentBranchOfBeforeByTaskNodeExecutionId(processNodeShowDtos, parentExecutionId,
-                        currentMatchBranchExecutionIdList);
+                Set<String> currentMatchBranchNodeUniqueIdList = new LinkedHashSet<>();
+                NodeFormatUtil.markIsCurrentBranchOfBeforeByTaskNodeExecutionId(processNodeShowDtos, parentNodeUniqueId,
+                        currentMatchBranchNodeUniqueIdList);
                 NodeFormatUtil.markIsCurrentBranchOfAfterByTaskNodeExecutionId(processNodeShowDtos, flowId, paramMap,
-                        TenantUtil.get(), currentMatchBranchExecutionIdList);
+                        TenantUtil.get(), currentMatchBranchNodeUniqueIdList);
             } else {
                 NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                         false);
@@ -773,14 +774,15 @@ public class BaseServiceImpl implements IBaseService {
      */
     @Override
     public R queryVoteResult(VoteResultParamDto taskParamDto) {
-        String executionId = taskParamDto.getExecutionId();
+
+        Assert.isFalse(StrUtil.isBlank(taskParamDto.getNodeUniqueId()));
 
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
         com.mybatisflex.core.paginate.Page<ProcessInstanceAssignUserRecord> pageFlex =
                 processNodeRecordAssignUserService.page(new com.mybatisflex.core.paginate.Page<>(taskParamDto.getPageNum(),
                         taskParamDto.getPageSize()), QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId).orderBy(ProcessInstanceAssignUserRecord::getEndTime, false));
+                        .eq(ProcessInstanceAssignUserRecord::getNodeUniqueId, taskParamDto.getNodeUniqueId()).orderBy(ProcessInstanceAssignUserRecord::getEndTime, false));
 
 
         List<ProcessInstanceAssignUserRecord> records = pageFlex.getRecords();
@@ -869,13 +871,12 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R queryVoteSelectResult(VoteResultParamDto taskParamDto) {
 
-        String executionId = taskParamDto.getExecutionId();
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
 
                 .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceAssignUserRecord::getParentExecutionId, executionId));
+                        .eq(ProcessInstanceAssignUserRecord::getNodeUniqueId, taskParamDto.getNodeUniqueId()));
 
 
         ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);

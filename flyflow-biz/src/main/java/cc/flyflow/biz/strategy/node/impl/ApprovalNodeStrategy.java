@@ -139,7 +139,7 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
                     //查询变量
                     Map<String, Object> params =
-                            CoreHttpUtil.queryExecutionVariablesOfProcessing(node.getExecutionId()).getData();
+                            CoreHttpUtil.queryExecutionVariablesOfProcessing(processInstanceId,node.getNodeUniqueId()).getData();
 
                     //所有的执行人
                     List<String> userList = (List<String>) params.get(FlyFlowConstant.VariableKey.ASSIGNEE_LIST);

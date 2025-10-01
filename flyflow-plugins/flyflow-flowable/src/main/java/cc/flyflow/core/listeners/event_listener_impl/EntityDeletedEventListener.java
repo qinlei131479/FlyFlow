@@ -118,11 +118,11 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
                     Map<String, Object> variables = runtimeService.getVariables(executionId);
 
                     //节点唯一id
-                    Object nodeUniqueIdObj = runtimeService.getVariableLocal(executionId,FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+                    Object nodeUniqueIdObj = runtimeService.getVariable(executionId,FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
 
                     Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
 
-                    saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, executionId, tenantId,
+                    saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
                             variables, Convert.toStr(nodeUniqueIdObj));
 
                 }

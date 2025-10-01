@@ -2,8 +2,6 @@ package cc.flyflow.inner.api.api.core;
 
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
-import cc.flyflow.outer.api.dto.third.PageResultDto;
-import cc.flyflow.outer.api.dto.vote.VoteResultParamDto;
 
 import java.util.List;
 import java.util.Map;
@@ -162,13 +160,6 @@ public interface TaskApi {
      */
     R<TaskResultDto> queryTask(String taskId, String userId, String processTenantId);
 
-    /**
-     * 根据执行id查询所有的任务id
-     *
-     * @param executionId
-     * @return
-     */
-    R<List<String>> queryTaskIdListByExecutionId(String executionId);
 
     /**
      * 查询任务评论
@@ -186,14 +177,6 @@ public interface TaskApi {
      * @return
      */
     R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId);
-
-    /**
-     * 查询投票节点投票结果
-     *
-     * @param voteResultParamDto
-     * @return
-     */
-    R<PageResultDto<Map<String, Object>>> queryProcessInstanceVoteNodeResult(VoteResultParamDto voteResultParamDto);
 
 
     /**
@@ -220,5 +203,13 @@ public interface TaskApi {
      * @return
      */
     R<List<TaskDto>> queryTaskAssignee(QueryTaskAssigneeDto taskParamDto);
+
+    /**
+     * 根据节点唯一id查询任务id集合
+     * @param processInstanceId
+     * @param nodeUniqueId
+     * @return
+     */
+    R<List<String>> getTaskIdByNodeUniqueId(String processInstanceId, String nodeUniqueId);
 
 }

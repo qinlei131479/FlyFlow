@@ -542,7 +542,6 @@ public class TaskServiceImpl implements ITaskService {
         taskParamDto.setUserId(currentUserId);
         taskParamDto.setUserName(userDto.getName());
 
-        String executionId = taskParamDto.getExecutionId();
 
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
@@ -556,13 +555,13 @@ public class TaskServiceImpl implements ITaskService {
 
         //找到任务列表 这里有多个 是因为可能存在转办 委派 这样是同一个执行id 只是不同的人而已
         ProcessInstanceAssignUserRecord processInstanceAssignUserRecord =
-                processInstanceAssignUserRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getExecutionId,
-                        executionId));
+                processInstanceAssignUserRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getTaskId,
+                        taskParamDto.getTaskId()));
 
 
         //已经完成的节点--用户已办任务节点
         ProcessInstanceNodeRecord processInstanceNodeRecord = processInstanceNodeRecordService.getOne(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                .eq(ProcessInstanceNodeRecord::getExecutionId, processInstanceAssignUserRecord.getParentExecutionId()));
+                .eq(ProcessInstanceNodeRecord::getNodeUniqueId, processInstanceAssignUserRecord.getNodeUniqueId()));
         //如果节点还是在进行中 则应该是从当前节点把任务撤销 不是撤回节点
         if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
@@ -600,13 +599,14 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //节点的执行id
-        List<String> executionIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toList());
+//        List<String> executionIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getExecutionId).collect(Collectors.toList());
+        List<String> nodeUniqueIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeUniqueId).toList();
 
         //根据节点的执行id 找到任务的执行id
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processInstanceAssignUserRecordService
 
                 .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                        .in(ProcessInstanceAssignUserRecord::getParentExecutionId, executionIdList));
+                        .in(ProcessInstanceAssignUserRecord::getNodeUniqueId, nodeUniqueIdList));
         List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
 
         List<String> nodeIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).collect(Collectors.toList());

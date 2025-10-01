@@ -42,9 +42,9 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
         CopyNode superUserNode = (CopyNode) node;
         Integer assignedType = superUserNode.getAssignedType();
-        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
+        if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId())) {
             nodeFormatUserVoList.clear();
-            List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getExecutionId(),
+            List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getNodeUniqueId(),
                     tenantId, nodeId, processTenantId);
 
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
@@ -63,12 +63,12 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
 
     }
 
-    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String executionId, String tenantId,
+    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String nodeUniqueId, String tenantId,
                                                 String nodeId, String processTenantId) {
         List<ProcessInstanceCopy> list = processInstanceCopyService
 
                 .list(QueryWrapper.create().eq(ProcessInstanceCopy::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceCopy::getExecutionId, executionId)
+                        .eq(ProcessInstanceCopy::getNodeUniqueId, nodeUniqueId)
                         .eq(ProcessInstanceCopy::getNodeId, nodeId)
                         .eq(ProcessInstanceCopy::getTenantId, processTenantId)
                         .orderBy(ProcessInstanceCopy::getCreateTime, true));

@@ -50,7 +50,6 @@ public class MultiInstanceActivityCancelledEventListener implements EventListene
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
 
 
-        processInstanceNodeRecordParamDto.setExecutionId(executionId);
         processInstanceNodeRecordParamDto.setNodeId(activityId);
         processInstanceNodeRecordParamDto.setNodeName(e.getActivityName());
 

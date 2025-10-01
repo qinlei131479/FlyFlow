@@ -76,9 +76,7 @@ public class ProcessInstanceCopyDto {
 
     @Schema(description = "租户id")
     private String tenantId;
-    /**
-     * 执行id
-     */
-    @Schema(description = "执行id")
-    private String executionId;
+
+    private String nodeUniqueId;
+
 }

@@ -109,10 +109,8 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
 
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
-        processInstanceAssignUserRecordParamDto.setExecutionId(executionId);
         processInstanceAssignUserRecordParamDto.setTenantId(taskTenantId);
         processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
-        processInstanceAssignUserRecordParamDto.setParentExecutionId(parentExecutionId);
         processInstanceAssignUserRecordParamDto.setDueDate(task.getDueDate());
 
         BizHttpUtil.createTaskEvent(processInstanceAssignUserRecordParamDto, taskTenantId);

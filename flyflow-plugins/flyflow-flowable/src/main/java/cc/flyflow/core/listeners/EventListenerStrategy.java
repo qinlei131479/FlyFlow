@@ -12,6 +12,7 @@ import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -57,17 +58,15 @@ public interface EventListenerStrategy {
      * @param processInstanceId
      * @param activityId
      * @param activityName
-     * @param executionId
      * @param tenantId
      * @param variables
      * @param nodeUniqueId
      */
     default void saveNodeEndEventContent(String flowId, String processInstanceId,
-                                         String activityId, String activityName, String executionId, String tenantId,
+                                         String activityId, String activityName, String tenantId,
                                          Map<String, Object> variables, String nodeUniqueId) {
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
-        processInstanceNodeRecordParamDto.setExecutionId(executionId);
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
         processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(variables));
         processInstanceNodeRecordParamDto.setNodeId(activityId);
@@ -76,7 +75,7 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setNodeUniqueId(nodeUniqueId);
         BizHttpUtil.endNodeEvent(processInstanceNodeRecordParamDto, tenantId);
 
-        StaticLog.info("节点结束了： {} {}  {}", flowId, executionId, activityName);
+        StaticLog.info("节点结束了： {} {}  {}", flowId, nodeUniqueId, activityName);
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY, null);
         StaticLog.info("节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
@@ -133,6 +132,8 @@ public interface EventListenerStrategy {
     default void saveNodeStartEventContent(String flowId, String processInstanceId,
                                            String activityId, String activityName, String executionId, String tenantId,
                                            String parentExecutionId, Integer nodeType, boolean fromMultiInstanceActivity, String flyflowNodeId, String nodeUniqueId) {
+
+        Assert.isFalse(StrUtil.isBlank(nodeUniqueId));
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
@@ -203,7 +204,6 @@ public interface EventListenerStrategy {
 
 
         processInstanceNodeRecordParamDto.setNodeName(activityName);
-        processInstanceNodeRecordParamDto.setExecutionId(executionId);
         processInstanceNodeRecordParamDto.setTenantId(tenantId);
         processInstanceNodeRecordParamDto.setProcessVariables(processVariables);
         BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto, tenantId);

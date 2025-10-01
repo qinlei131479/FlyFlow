@@ -40,9 +40,10 @@ public interface ProcessInstanceApi {
      * 查询进行中的执行变量
      *
      * @param paramDto
+     * @param nodeUniqueId
      * @return
      */
-    R<Map<String, Object>> queryExecutionVariablesOfProcessing(VariableQueryParamDto paramDto);
+    R<Map<String, Object>> queryExecutionVariablesOfProcessing(String processInstanceId, String nodeUniqueId);
 
     /**
      * 修改流程变量

@@ -88,7 +88,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
 
 
-        saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, executionId, tenantId,
+        saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
                 variables, Convert.toStr(nodeUniqueIdObj));
 
 
@@ -110,8 +110,10 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
                     List<? extends DelegateExecution> executions = execution.getExecutions();
 
+
+
                     //查询所有的该节点的子流程id
-                    List<String> subProcessInstanceId = BizHttpUtil.querySubProcessInstanceIdByExecutionId(executionId, execution.getTenantId());
+                    List<String> subProcessInstanceId = BizHttpUtil.querySubProcessInstanceIdByNodeUniqueId(Convert.toStr(nodeUniqueIdObj), execution.getTenantId());
                     if (CollUtil.isNotEmpty(subProcessInstanceId)) {
 
 

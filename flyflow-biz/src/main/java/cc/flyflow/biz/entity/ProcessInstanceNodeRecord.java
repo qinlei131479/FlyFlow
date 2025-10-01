@@ -101,13 +101,7 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
     @com.mybatisflex.annotation.Column("end_time_col")
     private Date endTime;
 
-    /**
-     * 执行id
-     */
-    @Schema(description = "执行id")
-    @Deprecated
-    @com.mybatisflex.annotation.Column("execution_id_col")
-    private String executionId;
+
 
     /**
      * 上一层级id

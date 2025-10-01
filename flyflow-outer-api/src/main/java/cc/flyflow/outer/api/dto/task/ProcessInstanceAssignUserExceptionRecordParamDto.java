@@ -49,11 +49,6 @@ public class ProcessInstanceAssignUserExceptionRecordParamDto {
     private String userId;
 
 
-    /**
-     * 执行id
-     */
-    @Schema(description = "执行id")
-    private String parentExecutionId;
 
     /**
      * 任务id

@@ -130,13 +130,13 @@ public interface BizApi {
      */
     R<Map<String, String>> queryAgentUserMap(Set<String> userIdSet, String tenantId);
 
+
     /**
-     * 根据子流程节点的执行id查询对应的子流程流程实例id
-     *
-     * @param executionId 子流程的节点执行id
+     * 根据子流程节点的节点唯一id查询对应的子流程流程实例id
+     * @param nodeUniqueId
      * @return
      */
-    R<List<String>> querySubProcessInstanceIdByExecutionId(String executionId);
+    R<List<String>> querySubProcessInstanceIdByNodeUniqueId(String nodeUniqueId);
 
     /**
      * 查询用户属性配置

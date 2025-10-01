@@ -3,8 +3,6 @@ package cc.flyflow.outer.api.dto.vote;
 import cc.flyflow.outer.api.dto.PageQueryDto;
 import lombok.Data;
 
-import java.util.List;
-
 /**
  * 投票结果查询参数
  *
@@ -17,9 +15,9 @@ public class VoteResultParamDto extends PageQueryDto {
 
     private String processInstanceId;
     private String nodeId;
-    private String executionId;
-    private List<String> executionIdList;
     //是否查询完成的任务
     private boolean completed;
+
+    private String nodeUniqueId;
 
 }

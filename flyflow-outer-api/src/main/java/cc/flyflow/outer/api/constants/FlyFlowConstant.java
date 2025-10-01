@@ -361,7 +361,9 @@ public class FlyFlowConstant {
         //上级流程实例id
         public static final String PARENT_PROCESS_INSTANCE_ID = "parentProcessInstanceId_FlyFlow";
         //上级流程实例执行id
-        public static final String PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID = "parentProcessInstanceNodeExecutionId_FlyFlow";
+//        public static final String PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID = "parentProcessInstanceNodeExecutionId_FlyFlow";
+        //上级流程实例唯一节点id
+        public static final String PARENT_PROCESS_INSTANCE_NODE_UNIQUE_ID = "parentProcessInstanceNodeUniqueId_FlyFlow";
 
         //审批人由其他节点指定
         public static final String OTHER_NODE_SELECT_KEY = "{}_assignee_select";

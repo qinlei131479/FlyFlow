@@ -154,7 +154,8 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                 paramMap.put(SUB_PROCESS_PARENT_NODE_ID, nodeId);
                 paramMap.put(PARENT_PROCESS_INSTANCE_ID, processInstanceId);
                 paramMap.put(SUB_PROCESS_AUTO_SKIP_ROOT_NODE, subProcessNode.getAutoSkipRootNode());
-                paramMap.put(PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID, execution.getId());
+//                paramMap.put(PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID, execution.getId());
+                paramMap.put(PARENT_PROCESS_INSTANCE_NODE_UNIQUE_ID, execution.getVariable(NODE_UNIQUE_ID));
             }
 
 //主子流程变量传递

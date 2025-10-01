@@ -56,18 +56,7 @@ public class ProcessInstanceAssignUserRecordParamDto {
 
     @Schema(description = "用户id")
     private String userId;
-    /**
-     * 执行id
-     */
 
-    @Schema(description = "执行id")
-    private String executionId;
-    /**
-     * 节点执行id
-     */
-
-    @Schema(description = "节点执行id")
-    private String parentExecutionId;
 
     /**
      * 任务id

@@ -42,10 +42,9 @@ public class NodeShowVo {
     @Schema(description = "状态 1进行中2已完成3已撤销0未开始 {@link ProcessInstanceNodeRecordStatusEnum}")
     private Integer status;
     /**
-     * 节点执行id
+     * 节点唯一id
      */
-    @Schema(description = "节点执行id")
-    private String nodeExecutionId;
+    private String nodeUniqueId;
     private String processInstanceId;
     /**
      * 是否是当前分支

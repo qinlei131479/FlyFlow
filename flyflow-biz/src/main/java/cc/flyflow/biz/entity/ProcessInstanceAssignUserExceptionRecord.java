@@ -55,12 +55,7 @@ public class ProcessInstanceAssignUserExceptionRecord extends BaseEntity {
     private String userId;
 
 
-    /**
-     * 执行id
-     */
-    @Schema(description = "执行id")
-    @com.mybatisflex.annotation.Column("parent_execution_id_col")
-    private String parentExecutionId;
+
 
     /**
      * 任务id

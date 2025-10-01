@@ -45,7 +45,6 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
             //在委派或者转办时 会有一个任务 不同的执行人 所以要更新状态为从进行中为已结束
             this.updateChain()
                     .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
-                    .eq(ProcessInstanceAssignUserRecord::getExecutionId, processInstanceAssignUserRecordParamDto.getExecutionId())
                     .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
                     .set(ProcessInstanceAssignUserRecord::getStatus,
                             ProcessInstanceAssignUserRecordStatusEnum.YJS.getValue())

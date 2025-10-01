@@ -14,13 +14,16 @@ import cc.flyflow.outer.api.dto.processinstance.BuildDataTitleParamDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
+import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableProcessStartedEventImpl;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
@@ -42,8 +45,10 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class ProcessStartedEventListener implements EventListenerStrategy, InitializingBean {
 
+    private final RuntimeService runtimeService;
 
     /**
      * 处理数据
@@ -75,18 +80,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
         //上级实例id 主要是涉及到子流程的
         String parentProcessInstanceId = flowableProcessStartedEvent.getNestedProcessInstanceId();
         {
-            //设置唯一id
 
-            String s = IdUtil.fastSimpleUUID();
-
-
-//            String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.REDIS_KEY_OF_FLOW_UNIQUE_ID, entity.getProcessInstanceId());
-//            String value = StrUtil.format("{}||||{}", START_NODE, s);
-//            long score = System.currentTimeMillis();
-//
-//
-//            //存入db
-//            ParamDataStoreFactory.getInstance().saveAll(redisKey, value, score, tenantId);
 
             //支持自动跳过
             execution.setVariable(ENABLE_SKIP_EXPRESSION, true);
@@ -150,13 +144,17 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             if (StrUtil.isNotBlank(parentProcessInstanceId)) {
                 String superExecutionId = execution.getParent().getSuperExecutionId();
                 String parentExecutionId = ExecutionUtil.getParentExecutionId(superExecutionId);
-                processInstanceRecordParamDto.setParentProcessNodeExecutionId(parentExecutionId);
+
+                //上级节点的唯一节点id
+                Object parentNodeUniqueIdObj = runtimeService.getVariable(parentExecutionId, NODE_UNIQUE_ID);
+                Assert.isFalse(StrUtil.isBlankIfStr(parentNodeUniqueIdObj));
+
+                processInstanceRecordParamDto.setParentProcessNodeUniqueId(Convert.toStr(parentNodeUniqueIdObj));
             } else if (MapUtil.getBool(variables, IS_ASYNC_SUB_PROCESS, false)) {
                 //异步子流程
-                processInstanceRecordParamDto.setParentProcessNodeExecutionId(MapUtil.getStr(variables,
-                        PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID));
-                processInstanceRecordParamDto.setParentProcessInstanceId(MapUtil.getStr(variables,
-                        PARENT_PROCESS_INSTANCE_ID));
+
+                processInstanceRecordParamDto.setParentProcessNodeUniqueId(MapUtil.getStr(variables,
+                        PARENT_PROCESS_INSTANCE_NODE_UNIQUE_ID));
             }
             BizHttpUtil.processStartEvent(processInstanceRecordParamDto, tenantId);
         }

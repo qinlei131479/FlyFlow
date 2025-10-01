@@ -77,7 +77,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
             String nodeId = processInstanceNodeRecordParamDto.getNodeId();
             String parentNodeId = processInstanceNodeRecordParamDto.getParentNodeId();
-            String executionId = processInstanceNodeRecordParamDto.getExecutionId();
+            String nodeUniqueId = processInstanceNodeRecordParamDto.getNodeUniqueId();
 
 
             String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
@@ -91,8 +91,8 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                                 .eq(
                                         ProcessInstanceNodeRecord::getTenantId,
                                         processInstanceNodeRecordParamDto.getTenantId(), StrUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()))
-                                .eq(ProcessInstanceNodeRecord::getExecutionId,
-                                        executionId)
+                                .eq(ProcessInstanceNodeRecord::getNodeUniqueId,
+                                        nodeUniqueId)
                                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()));
                 if (count > 0) {
                     log.info("有进行中的 不处理了 直接返回");
@@ -148,7 +148,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
                 //驳回前的执行id
-                String parentExecutionId = null;
+                String parentNodeUniqueId = null;
                 {
                     List<ProcessInstanceNodeRecord> instanceNodeRecordList = this
 
@@ -156,7 +156,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                                     .eq(ProcessInstanceNodeRecord::getNodeId, parentNodeId)
                                     .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
                     ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
-                    parentExecutionId = processInstanceNodeRecord.getExecutionId();
+                    parentNodeUniqueId = processInstanceNodeRecord.getNodeUniqueId();
                 }
 
                 //跳转过来的节点
@@ -164,16 +164,16 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
                 //找出来跳转路径的网关执行id
                 ProcessInstanceNodeRecord jumpNodeRelatedGateWayNodeInfo = BizNodeUtil.getJumpNodeRelatedGateWayNodeInfo(rootNode, parentNodeId, nodeId,
-                        processInstanceId, executionId);
-                String jumpNodeRelatedGatewayExectionId = Opt.ofNullable(jumpNodeRelatedGateWayNodeInfo).map(ProcessInstanceNodeRecord::getExecutionId).get();
+                        processInstanceId, nodeUniqueId);
+                String jumpNodeRelatedGatewayNodeUniqueId = Opt.ofNullable(jumpNodeRelatedGateWayNodeInfo).map(ProcessInstanceNodeRecord::getNodeUniqueId).get();
                 String jumpNodeRelatedGatewayNodeId = Opt.ofNullable(jumpNodeRelatedGateWayNodeInfo).map(ProcessInstanceNodeRecord::getNodeId).get();
 
                 if (jumpNode != null && NodeTypeEnum.getByValue(jumpNode.getType()).getBranch()) {
-                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, true,
-                            jumpNodeRelatedGatewayExectionId, jumpNodeRelatedGatewayNodeId);
+                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentNodeUniqueId, currentNode, true,
+                            jumpNodeRelatedGatewayNodeUniqueId, jumpNodeRelatedGatewayNodeId);
                 } else {
-                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentExecutionId, currentNode, false,
-                            jumpNodeRelatedGatewayExectionId, jumpNodeRelatedGatewayNodeId);
+                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentNodeUniqueId, currentNode, false,
+                            jumpNodeRelatedGatewayNodeUniqueId, jumpNodeRelatedGatewayNodeId);
                 }
 
 
@@ -186,7 +186,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 //不是发起节点  即不是root节点 才设置执行id
                 BizNodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
                         nodeId,
-                        executionId, processInstanceNodeRecordParamDto.getNodeUniqueId()
+                         processInstanceNodeRecordParamDto.getNodeUniqueId()
                 );
             }
             processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
@@ -216,7 +216,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                         //找到当前这个节点
                         ProcessInstanceNodeRecord p = processNodeRecordList.stream().filter(w -> StrUtil.equals(w.getNodeId(), node.getId())).findFirst().get();
 
-                        BizNodeUtil.handleInclusiveGatewayAsLine(currentProcessRootNode, node.getId(), p.getExecutionId(),
+                        BizNodeUtil.handleInclusiveGatewayAsLine(currentProcessRootNode, node.getId(), p.getNodeUniqueId(),
                                 processInstanceNodeRecordParamDtos);
                         processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 

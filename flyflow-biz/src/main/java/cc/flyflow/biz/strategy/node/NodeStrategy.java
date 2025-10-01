@@ -90,39 +90,32 @@ public interface NodeStrategy {
 
         //数据库存储的用户任务数量
         long dbAssignUserNum = 0;
-        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId())) {
+        if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId())) {
             //抢单节点 可能没有数据
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
             dbAssignUserNum = processInstanceAssignUserRecordList.stream()
                     .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                    .filter(w -> StrUtil.equals(w.getParentExecutionId(), node.getExecutionId()))
+                    .filter(w -> StrUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId()))
                     .count();
         }
 
         // 用户列表
-        if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
+        if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
                 (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum > 0) {
             //当前是抢单节点 有办理人了
             buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-        } else if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
+        } else if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
                 (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum == 0) {
             //当前是抢单节点 没有办理人
             buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
             //先查询出子级的执行id
-            List<String> childrenExecutionIdList = CoreHttpUtil.queryChildrenExecutionIdList(processInstanceId, node.getExecutionId()).getData();
-            List<String> taskIdList = new ArrayList<>();
-            for (String s : childrenExecutionIdList) {
-                //根据执行id去查询任务id
-                List<String> tempList = CoreHttpUtil.queryTaskIdListByExecutionId(s).getData();
-                if (CollUtil.isNotEmpty(tempList)) {
-                    taskIdList.addAll(tempList);
-                }
-            }
+            List<String> taskIdList =CoreHttpUtil.getTaskIdByNodeUniqueId(processInstanceId,node.getNodeUniqueId()).getData();
+
             //构建评论信息
             if (CollUtil.isNotEmpty(taskIdList)) {
                 buildUserDesc(nodeShowVo, CollUtil.newHashSet(taskIdList));
             }
-        } else if (StrUtil.isAllNotBlank(processInstanceId, node.getExecutionId()) &&
+        } else if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
                 (type != NodeTypeEnum.CLAIM.getValue())) {
 
             if (type == NodeTypeEnum.APPROVAL.getValue()) {
@@ -410,7 +403,7 @@ public interface NodeStrategy {
 
         List<ProcessInstanceAssignUserExceptionRecord> processInstanceAssignUserExceptionRecordList = tempList.stream()
                 .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                .filter(w -> StrUtil.equals(w.getParentExecutionId(), node.getExecutionId())).collect(Collectors.toList());
+                .filter(w -> StrUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
 
         ArrayList<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecordList = new ArrayList<>();
         if (CollUtil.isEmpty(processInstanceAssignUserExceptionRecordList)) {

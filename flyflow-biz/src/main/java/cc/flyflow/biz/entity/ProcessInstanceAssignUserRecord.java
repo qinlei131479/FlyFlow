@@ -41,14 +41,7 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
     @Schema(description = "流程实例id")
     @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
-    /**
-     * 节点执行id
-     */
 
-    @Schema(description = "节点执行id")
-    @com.mybatisflex.annotation.Column("parent_execution_id_col")
-    @Deprecated
-    private String parentExecutionId;
     /**
      * 表单数据
      */
@@ -92,12 +85,7 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
     @com.mybatisflex.annotation.Column("end_time_col")
     private Date endTime;
 
-    /**
-     * 执行id
-     */
-    @Schema(description = "执行id")
-    @com.mybatisflex.annotation.Column("execution_id_col")
-    private String executionId;
+
 
     /**
      * 任务id

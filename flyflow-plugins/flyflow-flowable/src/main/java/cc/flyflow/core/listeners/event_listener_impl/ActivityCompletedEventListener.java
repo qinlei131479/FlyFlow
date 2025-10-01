@@ -65,7 +65,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
             //上级是多实例
         } else {
 
-            saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, executionId, tenantId,
+            saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
                     variables, Convert.toStr(nodeUniqueIdObj));
 
 

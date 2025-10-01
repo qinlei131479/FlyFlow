@@ -104,18 +104,18 @@ public class BizHttpUtil {
 
 
     /**
-     * 根据子流程节点的执行id查询对应的子流程流程实例id
+     * 根据子流程节点的节点唯一id查询对应的子流程流程实例id
      *
-     * @param executionId
+     * @param nodeUniqueId
      * @param tenantId
      */
-    public static List<String> querySubProcessInstanceIdByExecutionId(String executionId, String tenantId) {
+    public static List<String> querySubProcessInstanceIdByNodeUniqueId(String nodeUniqueId, String tenantId) {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
 
 
-            R<List<String>> listR = remoteService.querySubProcessInstanceIdByExecutionId(executionId);
+            R<List<String>> listR = remoteService.querySubProcessInstanceIdByNodeUniqueId(nodeUniqueId);
             return listR.getData();
         } finally {
             if (b) {
