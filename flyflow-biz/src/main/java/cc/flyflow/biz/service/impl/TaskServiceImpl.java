@@ -367,8 +367,8 @@ public class TaskServiceImpl implements ITaskService {
                             .orderBy(ProcessInstanceAssignUserRecord::getCreateTime, false));
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
-                    processInstanceAssignUserRecord.getProcessInstanceId(), null,
-                    processInstanceAssignUserRecord.getParentExecutionId(), false);
+                    processInstanceAssignUserRecord.getProcessInstanceId(),
+                    false, processInstanceAssignUserRecord.getNodeUniqueId());
             if (!listR.isOk()) {
                 return R.fail(listR.getMsg());
             }
@@ -443,15 +443,15 @@ public class TaskServiceImpl implements ITaskService {
 
             //查询未执行的人员--待办人员
             R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
-                    processInstanceAssignUserRecord.getProcessInstanceId(), null,
-                    processInstanceAssignUserRecord.getParentExecutionId(), false);
+                    processInstanceAssignUserRecord.getProcessInstanceId(),
+                    false, processInstanceAssignUserRecord.getNodeUniqueId());
             if (!listR.isOk()) {
                 return R.fail(listR.getMsg());
             }
             List<TaskDto> taskDtoList = listR.getData();
             //过滤一下要减签的
             List<TaskDto> collect =
-                    taskDtoList.stream().filter(w -> targetUserIdList.contains(w.getAssign())).collect(Collectors.toList());
+                    taskDtoList.stream().filter(w -> targetUserIdList.contains(w.getAssign())).toList();
 
 
             if (collect.size() != targetUserIdList.size()) {
@@ -473,9 +473,10 @@ public class TaskServiceImpl implements ITaskService {
                 return R.fail(StrUtil.format("用户：{}的任务非进行中，不能减签", CollUtil.join(userNameList, ",")));
             }
 
-            List<String> executionIdList = collect.stream().map(TaskDto::getExecutionId).collect(Collectors.toList());
+            //要删除的任务id集合
+            List<String> taskIdList = collect.stream().map(TaskDto::getTaskId).collect(Collectors.toList());
 
-            taskParamDto.setTargetExecutionIdList(executionIdList);
+            taskParamDto.setTargetTaskIdList(taskIdList);
         }
         List<String> targetUserNameList = new ArrayList<>();
 

@@ -105,19 +105,17 @@ public class CoreHttpUtil {
      *
      * @param nodeId
      * @param processInstanceId
-     * @param executionId
-     * @param parentExecutionId
      * @param containEmptyAssignee
+     * @param nodeUniqueId
      * @return 这里要注意  如果是抢单 则可能有任务没有执行人的情况
      */
-    public static R<List<TaskDto>> queryTaskAssignee(String nodeId, String processInstanceId, String executionId,
-                                                     String parentExecutionId, boolean containEmptyAssignee) {
+    public static R<List<TaskDto>> queryTaskAssignee(String nodeId, String processInstanceId,
+                                                     boolean containEmptyAssignee, String nodeUniqueId) {
         QueryTaskAssigneeDto variableQueryParamDto = new QueryTaskAssigneeDto();
         variableQueryParamDto.setNodeId(nodeId);
         variableQueryParamDto.setProcessInstanceId(processInstanceId);
-        variableQueryParamDto.setExecutionId(executionId);
-        variableQueryParamDto.setParentExecutionId(parentExecutionId);
         variableQueryParamDto.setContainEmptyAssignee(containEmptyAssignee);
+        variableQueryParamDto.setNodeUniqueId(nodeUniqueId);
         TaskApi service = SpringUtil.getBean(TaskApi.class);
         return service.queryTaskAssignee(variableQueryParamDto);
 

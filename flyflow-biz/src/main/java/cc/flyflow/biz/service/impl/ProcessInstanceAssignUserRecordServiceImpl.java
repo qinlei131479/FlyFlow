@@ -130,7 +130,8 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
      */
     @Override
     public R taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = this.getOne(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
+        ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = this.getOne(QueryWrapper.create()
+                .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                 .eq(ProcessInstanceAssignUserRecord::getUserId, processInstanceAssignUserRecordParamDto.getUserId())
                 .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceAssignUserRecordParamDto.getProcessInstanceId())
                 .eq(ProcessInstanceAssignUserRecord::getStatus,

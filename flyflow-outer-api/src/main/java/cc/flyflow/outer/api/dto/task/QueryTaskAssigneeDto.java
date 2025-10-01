@@ -32,16 +32,11 @@ public class QueryTaskAssigneeDto {
     @Schema(description = "节点id")
     private String nodeId;
 
-    /**
-     * 执行id
-     */
 
-    @Schema(description = "执行id")
-    private String executionId;
     /**
-     * 节点层面的执行id
+     * 节点的唯一id
      */
-    private String parentExecutionId;
+    private String nodeUniqueId;
 
 
 }

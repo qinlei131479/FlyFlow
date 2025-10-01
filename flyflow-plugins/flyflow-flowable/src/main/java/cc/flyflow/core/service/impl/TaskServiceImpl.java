@@ -20,6 +20,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
@@ -876,11 +877,18 @@ public class TaskServiceImpl implements TaskApi {
         }
         saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
-        List<String> targetExecutionIdList = taskParamDto.getTargetExecutionIdList();
-        for (String s : targetExecutionIdList) {
-            runtimeService.deleteMultiInstanceExecution(s, false);
+        List<String> targetTaskIdList = taskParamDto.getTargetTaskIdList();
+        if(CollUtil.isNotEmpty(targetTaskIdList)){
+            List<Task> list = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskIds(targetTaskIdList).list();
+            Assert.isTrue(list.size() == targetTaskIdList.size(),"减签任务不存在");
+            for (Task t : list) {
+                runtimeService.deleteMultiInstanceExecution(t.getExecutionId(), false);
 
+            }
         }
+
+
+
 
         return R.success();
     }
@@ -1641,42 +1649,45 @@ public class TaskServiceImpl implements TaskApi {
             }
             String nodeId = taskDto.getNodeId();
 
+            //要转交的人的任务
             Task task = existList.stream()
                     .filter(w -> StrUtil.equals(w.getAssignee(), user.getId()))
                     .filter(w -> StrUtil.equals(w.getTaskDefinitionKey(), nodeId)).findAny().orElse(null);
+            final String taskId = taskDto.getTaskId();
             if (task != null) {
-                taskService.setVariableLocal(taskDto.getTaskId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE,
                         TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
                 );
                 {
-                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(), StrUtil.format("用户[{}]已经有该任务，删除用户[{}]的任务",
+                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(),
+                            StrUtil.format("用户[{}]已经有该任务，删除用户[{}]的任务",
                             user.getName(),
                             taskDto.getUserName()
 
-                    ), adminHandOverDto.getCurrentUserName(), taskDto.getTaskId(), processInstanceId);
+                    ), adminHandOverDto.getCurrentUserId(), taskId, processInstanceId);
 
 
                 }
-
-
+                //找到要转交的任务
+                Task oldTask = taskService.createTaskQuery().taskId(taskId).taskTenantId(TenantUtil.get()).singleResult();
                 //如果接收人已经在这个节点有任务了 则直接删除旧的任务
-                runtimeService.deleteMultiInstanceExecution(taskDto.getExecutionId(), false);
+                runtimeService.deleteMultiInstanceExecution(oldTask.getExecutionId(), false);
             } else {
 
-                taskService.setVariableLocal(taskDto.getTaskId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE,
                         TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
                 );
                 {
                     saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(), StrUtil.format("将[{}]的任务将转交给:{}",
                             taskDto.getUserName(),
                             user.getName()
-                    ), adminHandOverDto.getCurrentUserId(), taskDto.getTaskId(), processInstanceId);
+                    ), adminHandOverDto.getCurrentUserId(), taskId, processInstanceId);
 
 
                 }
 
 
-                taskService.setAssignee(taskDto.getTaskId(), user.getId());
+                taskService.setAssignee(taskId, user.getId());
             }
         }
 
@@ -1697,22 +1708,13 @@ public class TaskServiceImpl implements TaskApi {
         if (StrUtil.isNotBlank(taskParamDto.getNodeId())) {
             taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getNodeId());
         }
-        if (StrUtil.isNotBlank(taskParamDto.getExecutionId())) {
-            taskQuery = taskQuery.executionId(taskParamDto.getExecutionId());
+
+        if (StrUtil.isNotBlank(taskParamDto.getNodeUniqueId())) {
+            taskQuery = taskQuery.taskVariableValueEquals(NODE_UNIQUE_ID, taskParamDto.getNodeUniqueId());
         }
+
         List<Task> list = taskQuery.processInstanceId(taskParamDto.getProcessInstanceId()).list();
 
-        String parentExecutionId = taskParamDto.getParentExecutionId();
-
-        List<String> executionIdList = null;
-        //查询下级的执行id集合
-        if (StrUtil.isNotBlank(parentExecutionId)) {
-            executionIdList = ExecutionUtil.getChildExecutionIdList(parentExecutionId,
-                    taskParamDto.getProcessInstanceId(), TenantUtil.get());
-            if (CollUtil.isEmpty(executionIdList)) {
-                return R.success(new ArrayList<>());
-            }
-        }
 
         List<TaskDto> taskDtoList = new ArrayList<>();
 
@@ -1721,11 +1723,7 @@ public class TaskServiceImpl implements TaskApi {
 
         for (Task task : list) {
 
-            if (CollUtil.isNotEmpty(executionIdList)) {
-                if (!executionIdList.contains(task.getExecutionId())) {
-                    continue;
-                }
-            }
+
             String assignee = task.getAssignee();
             if (!containEmptyAssignee) {
                 if (StrUtil.isBlank(assignee)) {
@@ -1740,7 +1738,7 @@ public class TaskServiceImpl implements TaskApi {
 
             TaskDto taskDto = new TaskDto();
             taskDto.setAssign(assignee);
-            taskDto.setExecutionId(task.getExecutionId());
+//            taskDto.setExecutionId(task.getExecutionId());
             taskDto.setTaskId(task.getId());
             taskDto.setTaskName(task.getName());
             taskDto.setNodeId(task.getTaskDefinitionKey());

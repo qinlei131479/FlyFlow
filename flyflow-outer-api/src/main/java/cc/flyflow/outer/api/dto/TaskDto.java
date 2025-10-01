@@ -41,12 +41,7 @@ public class TaskDto {
 
     @Schema(description = "实例id")
     private String processInstanceId;
-    /**
-     * 执行id
-     */
 
-    @Schema(description = "执行id")
-    private String executionId;
     /**
      * 耗时
      */

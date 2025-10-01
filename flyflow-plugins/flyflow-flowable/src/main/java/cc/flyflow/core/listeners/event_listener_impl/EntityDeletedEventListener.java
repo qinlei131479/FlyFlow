@@ -162,7 +162,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             processInstanceAssignUserRecordParamDto.setTaskType(taskType);
 
 
-            processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
+//            processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
             processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
             processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
 

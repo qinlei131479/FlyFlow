@@ -115,7 +115,7 @@ public class TaskParamDto {
      */
 
     @Schema(description = "目标执行id集合")
-    private List<String> targetExecutionIdList;
+    private List<String> targetTaskIdList;
     /**
      * 目标用户名字集合
      */
