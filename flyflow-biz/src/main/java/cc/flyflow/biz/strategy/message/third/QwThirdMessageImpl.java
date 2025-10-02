@@ -8,7 +8,7 @@ import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +25,6 @@ import org.springframework.stereotype.Component;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/11/26 9:46
  */
 @Slf4j
@@ -61,7 +60,7 @@ public class QwThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
             //根据手机号获取企微对应的id
             String wxCpUserId = cpBizMsgServiceApp.getUserService().getUserId(phone);
             log.info("获取用户：{} 的企微对应的用户id：{}", userId, wxCpUserId);
-            if (StrUtil.isBlank(wxCpUserId)) {
+            if (CharSequenceUtil.isBlank(wxCpUserId)) {
                 return;
             }
 

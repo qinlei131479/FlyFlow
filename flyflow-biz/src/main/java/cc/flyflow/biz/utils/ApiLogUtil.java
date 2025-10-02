@@ -19,7 +19,6 @@ import java.util.concurrent.ArrayBlockingQueue;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/11/26 21:17
  */
 @Slf4j
@@ -45,7 +44,7 @@ public class ApiLogUtil {
                     apiLogService.save(take);
 
                 }
-            } catch (Exception e) {
+            } catch (InterruptedException e) {
                 log.error("线程里消费变量变化队列数据失败：", e);
             }
         });
@@ -62,7 +61,7 @@ public class ApiLogUtil {
                             .update();
 
                 }
-            } catch (Exception e) {
+            } catch (InterruptedException e) {
                 log.error("线程里消费变量变化队列数据失败：", e);
             }
         });
@@ -71,23 +70,10 @@ public class ApiLogUtil {
     /**
      * 记录日志入库
      *
-     * @param flowId
-     * @param processInstanceId
-     * @param nodeId
-     * @param userId
-     * @param taskId
-     * @param uniqueId
-     * @param title
-     * @param desc
-     * @param success
+     * @param writeApiLogParam
      */
     @SneakyThrows
-    public static void write(String flowId, String processInstanceId, String nodeId,
-                             String userId, String taskId, String uniqueId,
-                             String title, String desc,
-
-                             Boolean success
-    ) {
+    public static void write(WriteApiLogParam writeApiLogParam) {
 
 
         UserAgent userAgent = ThreadLocalUtil.getUserAgent();
@@ -99,20 +85,20 @@ public class ApiLogUtil {
         Platform platform = userAgent.getPlatform();
 
         ApiLog apiLog = new ApiLog();
-        apiLog.setFlowId(flowId);
-        apiLog.setProcessInstanceId(processInstanceId);
-        apiLog.setNodeId(nodeId);
-        apiLog.setUserId(userId);
-        apiLog.setTaskId(taskId);
-        apiLog.setUniqueId(uniqueId);
+        apiLog.setFlowId(writeApiLogParam.flowId());
+        apiLog.setProcessInstanceId(writeApiLogParam.processInstanceId());
+        apiLog.setNodeId(writeApiLogParam.nodeId());
+        apiLog.setUserId(writeApiLogParam.userId());
+        apiLog.setTaskId(writeApiLogParam.taskId());
+        apiLog.setUniqueId(writeApiLogParam.uniqueId());
         apiLog.setTenantId(TenantUtil.get());
-        apiLog.setTitle(title);
-        apiLog.setDesc(desc);
+        apiLog.setTitle(writeApiLogParam.title());
+        apiLog.setDesc(writeApiLogParam.desc());
         apiLog.setIp(ThreadLocalUtil.getClientIp());
         apiLog.setOs(os.getName());
         apiLog.setOsVersion(osVersion);
         apiLog.setBrowserName(browser.getName());
-        apiLog.setSuccess(success);
+        apiLog.setSuccess(writeApiLogParam.success());
         apiLog.setTraceId(TLogContext.getTraceId());
         apiLog.setPlatformName(platform.getName());
 
@@ -140,4 +126,7 @@ public class ApiLogUtil {
         UPDATE_RESULT_ARRAY_BLOCKING_QUEUE.put(apiLog);
     }
 
+    public static record WriteApiLogParam(String flowId, String processInstanceId, String nodeId, String userId,
+                                          String taskId, String uniqueId, String title, String desc, Boolean success) {
+    }
 }

@@ -47,7 +47,7 @@ public class TaskOperDataResultVO {
      */
 
     @Schema(description = "操作列表")
-    private List operList;
+    private List<Object> operList;
     /**
      * 当前节点
      */

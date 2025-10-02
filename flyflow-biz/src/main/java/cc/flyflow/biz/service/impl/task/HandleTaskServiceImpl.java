@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/9/4 15:14
  */
 @Component("handleTaskServiceImpl")
@@ -28,7 +27,7 @@ public class HandleTaskServiceImpl extends AbstractTaskBaseService {
      * @return
      */
     @Override
-    protected R checkNodeRight(int nodeType) {
+    protected R<Object> checkNodeRight(int nodeType) {
         if (nodeType != NodeTypeEnum.HANDLE.getValue() && nodeType != NodeTypeEnum.CROSS_TENANT_HANDLE.getValue()) {
             return R.fail("非办理节点");
         }
@@ -42,7 +41,7 @@ public class HandleTaskServiceImpl extends AbstractTaskBaseService {
      * @return
      */
     @Override
-    protected R sendRequest(TaskParamDto taskParamDto) {
+    protected R<Object> sendRequest(TaskParamDto taskParamDto) {
         return CoreHttpUtil.completeHandleTask(taskParamDto);
     }
 
@@ -55,7 +54,7 @@ public class HandleTaskServiceImpl extends AbstractTaskBaseService {
      * @return
      */
     @Override
-    protected R writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
+    protected R<Object> writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
         processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.HANDLE.getValue(), "完成办理任务", processTenantId);
 
         return R.success();

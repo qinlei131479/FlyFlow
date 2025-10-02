@@ -8,9 +8,8 @@ import cc.flyflow.outer.api.dto.form.SelectValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import org.anyline.metadata.Column;
-import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+
+import static cc.flyflow.outer.api.constants.DbKeyWordPool.VARCHAR;
 
 @Component
 public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
@@ -40,12 +41,12 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
         List<SelectValue> list1 = JsonUtil.parseArray(jsonString1, SelectValue.class);
@@ -88,51 +89,30 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}_key", formItemVO.getId()), "varchar", 100);
-            column.setNullable(true);
-            column.setIndex(true);
-            column.setComment(formItemVO.getName());
 
-            list.add(column);
-        }
+        Column columnKey = new Column(CharSequenceUtil.format("{}_key", formItemVO.getId()), VARCHAR, 100);
+        columnKey.setNullable(true);
+        columnKey.setIndex(true);
+        columnKey.setComment(formItemVO.getName());
 
+        list.add(columnKey);
 
-        {
-            Column column = new Column(StrUtil.format("{}_value", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
+        Column columnValue = new Column(CharSequenceUtil.format("{}_value", formItemVO.getId()), "text", 0);
+        columnValue.setNullable(true);
+        columnValue.setComment(formItemVO.getName());
 
-            list.add(column);
-        }
+        list.add(columnValue);
 
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
+        list.add(column);
 
-            list.add(column);
-        }
 
         return list;
     }
 
-    /**
-     * 获取索引
-     *
-     * @param formItemVO
-     * @return
-     */
-    @Override
-    public List<Index> getDbInex(FormItemVO formItemVO) {
-        org.anyline.metadata.Index value = new org.anyline.metadata.Index();
-        String key = StrUtil.format("{}_key", formItemVO.getId());
-        value.addColumn(key);
-        value.setUnique(false);
-        value.setName(StrUtil.format("idx_{}", key));
-        return CollUtil.newArrayList(value);
-    }
 
     /**
      * 查询sql的表字段
@@ -143,11 +123,11 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
-                StrUtil.format("{}_key", formItemVO.getId()),
+                CharSequenceUtil.format("{}_key", formItemVO.getId()),
 
-                StrUtil.format("{}_value",
+                CharSequenceUtil.format("{}_value",
                         formItemVO.getId()),
-                StrUtil.format("{}",
+                CharSequenceUtil.format("{}",
                         formItemVO.getId())
         );
     }
@@ -164,10 +144,10 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         List<SelectValue> selectValueList = BeanUtil.copyToList(JsonUtil.toList(value), SelectValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {
-            return null;
+            return new ArrayList<>();
         }
-        String id = selectValueList.stream().map(w -> w.getKey()).collect(Collectors.joining("||"));
-        String name = selectValueList.stream().map(w -> w.getValue()).collect(Collectors.joining("||"));
+        String id = selectValueList.stream().map(SelectValue::getKey).collect(Collectors.joining("||"));
+        String name = selectValueList.stream().map(SelectValue::getValue).collect(Collectors.joining("||"));
 
         return CollUtil.newArrayList(id, name, JsonUtil.toJSONString(selectValueList));
     }
@@ -193,7 +173,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
             return selectValueList.stream().map(w -> w.getValue()).collect(Collectors.joining(","));
         }
         String collect = selectValueList.subList(0, 3).stream().map(w -> w.getValue()).collect(Collectors.joining(","));
-        return StrUtil.format("{}等{}个", collect, selectValueList.size());
+        return CharSequenceUtil.format("{}等{}个", collect, selectValueList.size());
     }
 
     /**
@@ -248,7 +228,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
 
         if (value == null) {
             return R.fail("字段值不能为空");
@@ -265,7 +245,7 @@ public class SelectFormStrategyImpl implements InitializingBean, FormStrategy {
         if (count > 0) {
             return R.fail("字段值不能为空");
         }
-        long count1 = list.stream().filter(w -> StrUtil.isBlank(w.getKey())).count();
+        long count1 = list.stream().filter(w -> CharSequenceUtil.isBlank(w.getKey())).count();
         if (count1 > 0) {
             return R.fail("字段值不能为空");
         }

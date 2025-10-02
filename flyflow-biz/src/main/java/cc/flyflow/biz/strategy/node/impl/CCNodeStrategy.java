@@ -14,7 +14,7 @@ import cc.flyflow.outer.api.dto.flow.node.CopyNode;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -42,10 +42,10 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
         CopyNode superUserNode = (CopyNode) node;
         Integer assignedType = superUserNode.getAssignedType();
-        if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId())) {
+        if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId())) {
             nodeFormatUserVoList.clear();
             List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getNodeUniqueId(),
-                    tenantId, nodeId, processTenantId);
+                    nodeId, processTenantId);
 
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
 
@@ -63,7 +63,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
 
     }
 
-    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String nodeUniqueId, String tenantId,
+    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String nodeUniqueId,
                                                 String nodeId, String processTenantId) {
         List<ProcessInstanceCopy> list = processInstanceCopyService
 

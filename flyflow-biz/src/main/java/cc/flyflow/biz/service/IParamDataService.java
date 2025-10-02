@@ -24,7 +24,7 @@ public interface IParamDataService extends IService<ParamData> {
      * @param paramDataDto
      * @return
      */
-    R saveParamData(ParamDataDto paramDataDto);
+    R<Object> saveParamData(ParamDataDto paramDataDto);
 
     /**
      * 保存或者更新数据 并清理缓存
@@ -32,7 +32,7 @@ public interface IParamDataService extends IService<ParamData> {
      * @param paramDataDto
      * @return
      */
-    R saveOrUpdateParamData(ParamDataDto paramDataDto);
+    R<Object> saveOrUpdateParamData(ParamDataDto paramDataDto);
 
     /***
      * 获取节点数据

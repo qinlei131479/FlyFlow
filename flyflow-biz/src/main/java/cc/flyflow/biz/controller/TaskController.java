@@ -40,7 +40,7 @@ public class TaskController {
     @PostMapping("completeTask")
     @ApiLogAnno(title = "提交任务", desc = "'完成审批'", processInstanceId = "#completeParamDto.processInstanceId", taskId =
             "#completeParamDto.taskId")
-    public R completeTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> completeTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.completeTask(completeParamDto);
 
@@ -55,7 +55,7 @@ public class TaskController {
     @ApiLogAnno(title = "提交任务", desc = "'拒绝审批'", processInstanceId = "#completeParamDto.processInstanceId", taskId =
             "#completeParamDto.taskId")
     @PostMapping("refuseTask")
-    public R refuseTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> refuseTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.refuseTask(completeParamDto);
 
@@ -70,7 +70,7 @@ public class TaskController {
     @ApiLogAnno(title = "办理任务", desc = "'完成办理'", processInstanceId = "#completeParamDto.processInstanceId", taskId =
             "#completeParamDto.taskId")
     @PostMapping("completeHandleTask")
-    public R completeHandleTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> completeHandleTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.completeHandleTask(completeParamDto);
 
@@ -85,7 +85,7 @@ public class TaskController {
     @ApiLogAnno(title = "抢单任务", desc = "'完成抢单任务'", processInstanceId = "#completeParamDto.processInstanceId", taskId =
             "#completeParamDto.taskId")
     @PostMapping("completeClaimTask")
-    public R completeClaimTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> completeClaimTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.completeClaimTask(completeParamDto);
 
@@ -100,7 +100,7 @@ public class TaskController {
     @ApiLogAnno(title = "投票任务", desc = "'完成投票'", processInstanceId = "#completeParamDto.processInstanceId", taskId =
             "#completeParamDto.taskId")
     @PostMapping("completeVoteTask")
-    public R completeVoteTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> completeVoteTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.completeVoteTask(completeParamDto);
 
@@ -115,7 +115,7 @@ public class TaskController {
     @ApiLogAnno(title = "投票任务", desc = "'弃权'", processInstanceId = "#completeParamDto.processInstanceId", taskId =
             "#completeParamDto.taskId")
     @PostMapping("abstainVoteTask")
-    public R abstainVoteTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> abstainVoteTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.abstainVoteTask(completeParamDto);
 
@@ -130,7 +130,7 @@ public class TaskController {
     @ApiLogAnno(title = "抢单任务", desc = "'抢单'", processInstanceId = "#completeParamDto.processInstanceId", taskId =
             "#completeParamDto.taskId")
     @PostMapping("claimTask")
-    public R claimTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> claimTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.claimTask(completeParamDto);
 
@@ -145,7 +145,7 @@ public class TaskController {
     @ApiLogAnno(title = "抢单任务", desc = "'退单'", processInstanceId = "#completeParamDto.processInstanceId", taskId =
             "#completeParamDto.taskId")
     @PostMapping("unclaimTask")
-    public R unclaimTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> unclaimTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.unclaimTask(completeParamDto);
 
@@ -163,7 +163,7 @@ public class TaskController {
     @Operation(summary = "前加签", description = "前加签")
     @SneakyThrows
     @PostMapping("delegateTask")
-    public R delegateTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> delegateTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.delegateTask(completeParamDto);
 
@@ -181,7 +181,7 @@ public class TaskController {
     @Operation(summary = "加签完成任务", description = "加签完成任务")
     @SneakyThrows
     @PostMapping("resolveTask")
-    public R resolveTask(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> resolveTask(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.resolveTask(completeParamDto);
 
@@ -198,7 +198,7 @@ public class TaskController {
     @Operation(summary = "设置执行人", description = "设置执行人")
     @SneakyThrows
     @PostMapping("setAssignee")
-    public R setAssignee(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> setAssignee(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.setAssignee(completeParamDto);
 
@@ -215,7 +215,7 @@ public class TaskController {
     @Operation(summary = "加签", description = "加签")
     @SneakyThrows
     @PostMapping("addAssignee")
-    public R addAssignee(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> addAssignee(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.addAssignee(completeParamDto);
 
@@ -232,7 +232,7 @@ public class TaskController {
     @Operation(summary = "减签", description = "减签")
     @SneakyThrows
     @PostMapping("delAssignee")
-    public R delAssignee(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> delAssignee(@RequestBody TaskParamDto completeParamDto) {
 
         return taskService.delAssignee(completeParamDto);
 
@@ -249,7 +249,7 @@ public class TaskController {
             "#taskParamDto.taskId")
     @Operation(summary = "退回", description = "退回")
     @PostMapping("reject")
-    public R reject(@Validated(value = ValidGroup.HandleTask.Reject.class) @RequestBody TaskParamDto taskParamDto) {
+    public R<Object> reject(@Validated(value = ValidGroup.HandleTask.Reject.class) @RequestBody TaskParamDto taskParamDto) {
         return taskService.reject(taskParamDto);
     }
 
@@ -264,7 +264,7 @@ public class TaskController {
             "#taskParamDto.taskId")
     @Operation(summary = "撤回", description = "撤回")
     @PostMapping("revoke")
-    public R revoke(@RequestBody TaskParamDto taskParamDto) {
+    public R<Object> revoke(@RequestBody TaskParamDto taskParamDto) {
         return taskService.revoke(taskParamDto);
     }
 
@@ -279,7 +279,7 @@ public class TaskController {
     @SaCheckPermission({"admin:data:handover"})
     @Operation(summary = "管理员设置执行人--转交", description = "管理员设置执行人--转交")
     @PostMapping("setAssigneeByAdmin")
-    public R setAssigneeByAdmin(@RequestBody AdminHandOverDto adminHandOverDto) {
+    public R<Object> setAssigneeByAdmin(@RequestBody AdminHandOverDto adminHandOverDto) {
         return taskService.setAssigneeByAdmin(adminHandOverDto);
     }
 
@@ -291,7 +291,7 @@ public class TaskController {
      */
     @Operation(summary = "获取任务信息", description = "获取任务信息")
     @GetMapping("getTask")
-    public R getTask(String taskId) {
+    public R<Object> getTask(String taskId) {
         return taskService.getTask(taskId);
     }
 

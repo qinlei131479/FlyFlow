@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -57,7 +56,7 @@ public class RootDeptFixLevelDeptStrategyImpl implements ApprovalNodeAssignedTyp
         //去获取部门
 
         BizApi remoteService = SpringUtil.getBean(BizApi.class);
-        if (querySortAsc) {
+        if (querySortAsc.booleanValue()) {
             String deptId = MapUtil.getStr(paramMap,
                     FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
             //从发起人部门向上找
@@ -75,15 +74,15 @@ public class RootDeptFixLevelDeptStrategyImpl implements ApprovalNodeAssignedTyp
 
 
         if (CollUtil.isNotEmpty(deptDtoList)) {
-            List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
-            {
+            assert deptDtoList != null;
+            List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).toList();
+
 
 
                 return handleDeptInfo(deptIdList,
                         superUserNode, processTenantId);
 
 
-            }
         }
 
         return new ArrayList<>();

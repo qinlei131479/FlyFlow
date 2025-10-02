@@ -2,7 +2,9 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.ProcessInstanceUserCopy;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
+import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 import com.mybatisflex.core.service.IService;
 
 public interface IProcessInstanceUserCopyService extends IService<ProcessInstanceUserCopy> {
@@ -14,6 +16,6 @@ public interface IProcessInstanceUserCopyService extends IService<ProcessInstanc
      * @param pageDto
      * @return
      */
-    R queryMineCCProcessInstance(ProcessDataQueryVO pageDto);
+    R<PageResultDto<ProcessInstanceCopyVo>> queryMineCCProcessInstance(ProcessDataQueryVO pageDto);
 
 }

@@ -47,7 +47,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      * @return 添加结果
      */
     @Override
-    public R create(ProcessGroup processGroup) {
+    public R<Object> create(ProcessGroup processGroup) {
         List<ProcessGroup> list = this.list(QueryWrapper.create().orderBy(ProcessGroup::getSort, false));
         ProcessGroup pg = new ProcessGroup();
         pg.setSort(list.isEmpty() ? 0 : list.get(0).getSort() + 1);
@@ -65,7 +65,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      * @return
      */
     @Override
-    public R topSort(ProcessGroup processGroup) {
+    public R<Object> topSort(ProcessGroup processGroup) {
         ProcessGroup pg = this.getById(processGroup.getId());
         Integer sort = pg.getSort();
 
@@ -93,7 +93,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      * @return
      */
     @Override
-    public R bottomSort(ProcessGroup processGroup) {
+    public R<Object> bottomSort(ProcessGroup processGroup) {
         ProcessGroup pg = this.getById(processGroup.getId());
         Integer sort = pg.getSort();
 
@@ -122,7 +122,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      * @return
      */
     @Override
-    public R edit(ProcessGroup processGroup) {
+    public R<Object> edit(ProcessGroup processGroup) {
         ProcessGroup pg = this.getById(processGroup.getId());
 
         pg.setGroupName(processGroup.getGroupName());
@@ -140,7 +140,7 @@ public class ProcessGroupServiceImpl extends ServiceImpl<ProcessGroupMapper, Pro
      * @return
      */
     @Override
-    public R delete(String id) {
+    public R<Object> delete(String id) {
         this.removeById(id);
         return R.success();
     }

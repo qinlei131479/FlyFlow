@@ -82,6 +82,6 @@ public interface ReportStrategy {
      * @param pageSize
      * @return
      */
-    R<PageResultDto<Map>> queryDataList(Map param, Process process, int pageNum, int pageSize);
+    R<PageResultDto<Map<String, Object>>> queryDataList(Map<String,Object> param, Process process, int pageNum, int pageSize);
 
 }

@@ -44,38 +44,31 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
         CommentNode commentNode = (CommentNode) node;
 
         //处理用户评论
-        {
 
 
-            List<ProcessFormatNodeApproveDescVo> descList = new ArrayList();
-
-            {
-
-                Object value = commentNode.getValue();
-                SimpleApproveDescDto simpleApproveDescDto = Convert.convert(SimpleApproveDescDto.class, value);
-
-                NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId(), null);
-                ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
-                        .user(nodeFormatUserVo)
-                        .desc(simpleApproveDescDto.getMessage())
-                        .descType(simpleApproveDescDto.getType())
-                        .sys(simpleApproveDescDto.getSys())
-                        .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), OperTypeEnum.class))
-                        .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
-                        .date(simpleApproveDescDto.getDate())
-                        .approveImageList(simpleApproveDescDto.getApproveImageList())
-                        .approveFileList(simpleApproveDescDto.getApproveFileList())
-                        .build();
-
-                descList.add(descVo);
+        List<ProcessFormatNodeApproveDescVo> descList = new ArrayList<>();
 
 
-            }
+        Object value = commentNode.getValue();
+        SimpleApproveDescDto simpleApproveDescDto = Convert.convert(SimpleApproveDescDto.class, value);
+
+        NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId(), null);
+        ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
+                .user(nodeFormatUserVo)
+                .desc(simpleApproveDescDto.getMessage())
+                .descType(simpleApproveDescDto.getType())
+                .sys(simpleApproveDescDto.getSys())
+                .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), OperTypeEnum.class))
+                .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
+                .date(simpleApproveDescDto.getDate())
+                .approveImageList(simpleApproveDescDto.getApproveImageList())
+                .approveFileList(simpleApproveDescDto.getApproveFileList())
+                .build();
+
+        descList.add(descVo);
 
 
-            nodeVo.setApproveDescList(descList);
-
-        }
+        nodeVo.setApproveDescList(descList);
 
 
     }

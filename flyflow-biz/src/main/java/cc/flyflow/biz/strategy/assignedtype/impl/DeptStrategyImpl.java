@@ -50,14 +50,14 @@ public class DeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         //表单部门
 
         List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
-        List<String> deptIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
+        List<String> deptIdList = nodeUserList.stream().map(NodeUser::getId).toList();
 
         Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);
 
 
         //需要查询下级部门的id集合
         List<String> queryChildrenDeptIdList =
-                nodeUserList.stream().filter(w -> w.getType().equals(NodeUserTypeEnum.DEPT.getValue()) && w.getContainChildrenDept()).map(NodeUser::getId).collect(Collectors.toList());
+                nodeUserList.stream().filter(w -> w.getType().equals(NodeUserTypeEnum.DEPT.getValue()) && w.getContainChildrenDept()).map(NodeUser::getId).toList();
 
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().batchLoadChildDept(queryChildrenDeptIdList);
 

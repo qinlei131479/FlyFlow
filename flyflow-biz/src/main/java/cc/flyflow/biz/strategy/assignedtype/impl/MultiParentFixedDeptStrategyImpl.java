@@ -18,7 +18,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -54,7 +53,7 @@ public class MultiParentFixedDeptStrategyImpl implements ApprovalNodeAssignedTyp
         //表单部门
 
         List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
-        List<String> deptIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
+        List<String> deptIdList = nodeUserList.stream().map(NodeUser::getId).toList();
 
         //发起人的部门
         String deptId = MapUtil.getStr(paramMap,
@@ -63,7 +62,7 @@ public class MultiParentFixedDeptStrategyImpl implements ApprovalNodeAssignedTyp
         Set<String> list = new LinkedHashSet<>();
         for (String s : deptIdList) {
             List<DeptDto> data = bizApi.queryParentDeptListAtUntilFixDeptId(deptId, s).getData();
-            list.addAll(data.stream().map(DeptDto::getId).collect(Collectors.toList()));
+            list.addAll(data.stream().map(DeptDto::getId).toList());
         }
 
 

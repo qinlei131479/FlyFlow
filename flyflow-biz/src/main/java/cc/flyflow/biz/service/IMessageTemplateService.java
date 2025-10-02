@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2025/4/4 21:18
  */
 public interface IMessageTemplateService extends IService<MessageTemplate> {
@@ -29,5 +28,5 @@ public interface IMessageTemplateService extends IService<MessageTemplate> {
      * @param messageTemplate
      * @return
      */
-    R edit(MessageTemplateEditParamVO messageTemplate);
+    R<Object> edit(MessageTemplateEditParamVO messageTemplate);
 }

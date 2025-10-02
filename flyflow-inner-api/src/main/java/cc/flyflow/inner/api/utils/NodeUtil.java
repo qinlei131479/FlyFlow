@@ -13,6 +13,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
+/**
+ * @author huiju
+ */
 @Slf4j
 @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class NodeUtil {
@@ -79,6 +82,7 @@ public class NodeUtil {
 
         Node childNode = node.getChildNode();
 
+
         if (isNode(childNode) && CharSequenceUtil.equals(childNode.getId(), nodeId)) {
             childNode.setMarkIsBranchNode(false);
             return node;
@@ -93,39 +97,29 @@ public class NodeUtil {
             //条件分支
             List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
-
-                if (containEmptyNode) {
-                    if (isNode(branch) && CharSequenceUtil.equals(branch.getId(), nodeId)) {
-                        node.setMarkIsBranchNode(true);
-
-                        return node;
-                    }
-                    Node parentNode = getParentNode(branch, nodeId, containEmptyNode);
-                    if (parentNode != null) {
-                        parentNode.setMarkIsBranchNode(true);
-                        return parentNode;
-                    }
-                    continue;
-                }
-
-                Node children = branch.getChildNode();
-
-                if (isNode(children) && CharSequenceUtil.equals(children.getId(), nodeId)) {
-                    node.setMarkIsBranchNode(true);
-
-                    return node;
-                }
-                Node parentNode = getParentNode(children, nodeId, containEmptyNode);
-                if (parentNode != null) {
-                    parentNode.setMarkIsBranchNode(true);
-
-                    return parentNode;
+                Node node1 = handleBranchNode(node, nodeId, containEmptyNode, containEmptyNode ? branch : branch.getChildNode());
+                if (node1 != null) {
+                    return node1;
                 }
 
             }
         }
 
         return getParentNode(childNode, nodeId, containEmptyNode);
+    }
+
+    private static Node handleBranchNode(Node node, String nodeId, boolean containEmptyNode, Node branch) {
+        if (isNode(branch) && CharSequenceUtil.equals(branch.getId(), nodeId)) {
+            node.setMarkIsBranchNode(true);
+
+            return node;
+        }
+        Node parentNode = getParentNode(branch, nodeId, containEmptyNode);
+        if (parentNode != null) {
+            parentNode.setMarkIsBranchNode(true);
+            return parentNode;
+        }
+        return null;
     }
 
 

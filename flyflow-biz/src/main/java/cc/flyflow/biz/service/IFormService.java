@@ -19,7 +19,7 @@ public interface IFormService {
      * @param formRemoteSelectOptionParamVo
      * @return
      */
-    R selectOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo);
+    R<Object> selectOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo);
 
     /**
      * 获取级联下拉选项
@@ -27,7 +27,7 @@ public interface IFormService {
      * @param formRemoteSelectOptionParamVo
      * @return
      */
-    R selectCascadeOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo);
+    R<Object> selectCascadeOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo);
 
     /**
      * 获取表单数据
@@ -43,7 +43,7 @@ public interface IFormService {
      * @param taskDto
      * @return
      */
-    R getFormDetail(QueryFormListParamVo taskDto);
+    R<Object> getFormDetail(QueryFormListParamVo taskDto);
 
     /**
      * 动态表单

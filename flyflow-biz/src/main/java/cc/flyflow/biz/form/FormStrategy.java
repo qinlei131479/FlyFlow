@@ -13,9 +13,9 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
-import org.anyline.metadata.Index;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -51,15 +51,6 @@ public interface FormStrategy {
      */
     List<Column> getDbDDLColumn(FormItemVO formItemVO);
 
-    /**
-     * 获取索引
-     *
-     * @param formItemVO
-     * @return
-     */
-    default List<Index> getDbInex(FormItemVO formItemVO) {
-        return new ArrayList<>();
-    }
 
     /**
      * 处理空值
@@ -106,7 +97,7 @@ public interface FormStrategy {
      * @param formItemVO
      * @return
      */
-    default R checkValue(Object value, FormItemVO formItemVO) {
+    default R<Object> checkValue(Object value, FormItemVO formItemVO) {
         return R.success();
     }
 
@@ -154,12 +145,12 @@ public interface FormStrategy {
      */
     default void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList,
                                        Map<String, String> permMap) {
-        if (StrUtil.isBlank(s)) {
+        if (CharSequenceUtil.isBlank(s)) {
             formValueShowList.add(Dict.create().set("key", formItemVO.getName()).set("label", ""));
             return;
         }
         String perm = permMap.get(formItemVO.getId());
-        if (StrUtil.isBlank(perm) || FlyFlowConstant.FormPermClass.HIDE.equals(perm)) {
+        if (CharSequenceUtil.isBlank(perm) || FlyFlowConstant.FormPermClass.HIDE.equals(perm)) {
             return;
         }
 
@@ -242,7 +233,7 @@ public interface FormStrategy {
      */
     default Map<String, List<FormChangeRecordDto>> handValueChangeRecord(FormItemVO formItemVO, List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList) {
         Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
-        List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> StrUtil.equals(w.getFormId(), formItemVO.getId())).collect(Collectors.toList());
+        List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> CharSequenceUtil.equals(w.getFormId(), formItemVO.getId())).toList();
 
 
         if (CollUtil.isEmpty(collect)) {
@@ -354,7 +345,7 @@ public interface FormStrategy {
 
 
         formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
-        if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
+        if (CharSequenceUtil.isNotBlank(editPermReplaced) && CharSequenceUtil.equals(formItemVO.getPerm(),
                 FlyFlowConstant.FormPermClass.EDIT)) {
             formItemVO.setPerm(editPermReplaced);
         }

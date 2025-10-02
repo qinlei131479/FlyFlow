@@ -5,6 +5,7 @@ import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
@@ -35,17 +36,17 @@ public class WebFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
 
 
-        return StrUtil.equals(jsonString1, jsonString2);
+        return CharSequenceUtil.equals(jsonString1, jsonString2);
     }
 
     /**
@@ -58,12 +59,12 @@ public class WebFormStrategyImpl implements InitializingBean, FormStrategy {
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
+
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
+        list.add(column);
+
 
         return list;
     }
@@ -76,7 +77,7 @@ public class WebFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}", formItemVO.getId()));
+        return CollUtil.newArrayList(CharSequenceUtil.format("{}", formItemVO.getId()));
     }
 
     /**

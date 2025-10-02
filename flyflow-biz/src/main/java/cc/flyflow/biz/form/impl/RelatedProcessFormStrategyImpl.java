@@ -7,7 +7,7 @@ import cc.flyflow.outer.api.dto.form.RelatedProcessValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -37,12 +37,12 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
         List<RelatedProcessValue> list1 = JsonUtil.parseArray(jsonString1, RelatedProcessValue.class);
@@ -85,31 +85,24 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}_key", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
+        Column columnKey = new Column(CharSequenceUtil.format("{}_key", formItemVO.getId()), "text", 0);
+        columnKey.setNullable(true);
+        columnKey.setComment(formItemVO.getName());
 
-            list.add(column);
-        }
+        list.add(columnKey);
 
+        Column columnValue = new Column(CharSequenceUtil.format("{}_value", formItemVO.getId()), "text", 0);
+        columnValue.setNullable(true);
+        columnValue.setComment(formItemVO.getName());
 
-        {
-            Column column = new Column(StrUtil.format("{}_value", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
+        list.add(columnValue);
 
-            list.add(column);
-        }
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
 
+        list.add(column);
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-
-            list.add(column);
-        }
 
         return list;
     }
@@ -123,11 +116,11 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
-                StrUtil.format("{}_key", formItemVO.getId()),
+                CharSequenceUtil.format("{}_key", formItemVO.getId()),
 
-                StrUtil.format("{}_value",
+                CharSequenceUtil.format("{}_value",
                         formItemVO.getId()),
-                StrUtil.format("{}",
+                CharSequenceUtil.format("{}",
                         formItemVO.getId())
         );
     }
@@ -144,10 +137,10 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
         List<RelatedProcessValue> selectValueList = BeanUtil.copyToList(JsonUtil.toList(value), RelatedProcessValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {
-            return null;
+            return new ArrayList<>();
         }
-        String id = selectValueList.stream().map(w -> w.getProcessInstanceId()).collect(Collectors.joining("||"));
-        String name = selectValueList.stream().map(w -> w.getProcessName()).collect(Collectors.joining("||"));
+        String id = selectValueList.stream().map(RelatedProcessValue::getProcessInstanceId).collect(Collectors.joining("||"));
+        String name = selectValueList.stream().map(RelatedProcessValue::getProcessName).collect(Collectors.joining("||"));
 
         return CollUtil.newArrayList(id, name, JsonUtil.toJSONString(selectValueList));
     }
@@ -173,7 +166,7 @@ public class RelatedProcessFormStrategyImpl implements InitializingBean, FormStr
             return selectValueList.stream().map(w -> w.getProcessName()).collect(Collectors.joining(","));
         }
         String collect = selectValueList.subList(0, 3).stream().map(w -> w.getProcessName()).collect(Collectors.joining(","));
-        return StrUtil.format("{}等{}个", collect, selectValueList.size());
+        return CharSequenceUtil.format("{}等{}个", collect, selectValueList.size());
     }
 
     /**

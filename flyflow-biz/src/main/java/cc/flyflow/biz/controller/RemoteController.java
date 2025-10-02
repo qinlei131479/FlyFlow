@@ -5,7 +5,6 @@ import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.dto.third.UserFieldDto;
-import cc.flyflow.outer.api.dto.third.UserQueryDto;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -65,51 +64,12 @@ public class RemoteController {
 
     @Operation(summary = "保存待办任务", description = "保存待办任务")
     @PostMapping("sendMessage")
-    public R sendMessage(@RequestBody MessageDto messageDto) {
+    public R<Object> sendMessage(@RequestBody MessageDto messageDto) {
         return bizApi.sendMessage(messageDto);
     }
 
-    /**
-     * 根据角色id集合查询用户id集合
-     *
-     * @param roleIdList
-     * @return
-     */
 
 
-    @Operation(summary = "根据角色id集合查询用户id集合", description = "根据角色id集合查询用户id集合")
-    @PostMapping("queryUserIdListByRoleIdList")
-    public R queryUserIdListByRoleIdList(@RequestBody List<String> roleIdList) {
-        return bizApi.queryUserPropertyListByRoleIdList(roleIdList);
-    }
-
-    /**
-     * 根据角色id集合和部门id集合查询人员id集合
-     *
-     * @param userQueryDto 查询对象  只关注roleIdList和deptIdList即可
-     * @return
-     */
-
-
-    @Operation(summary = "根据角色id集合和部门id集合查询人员id集合", description = "根据角色id集合和部门id集合查询人员id集合")
-    @PostMapping("queryUserIdList")
-    public R queryUserIdList(@RequestBody UserQueryDto userQueryDto) {
-        return bizApi.queryUserPropertyList(userQueryDto);
-    }
-
-    /**
-     * 保存抄送
-     *
-     * @param copyDto
-     * @return
-     */
-
-
-    @Operation(summary = "保存抄送", description = "保存抄送")
-    @PostMapping("saveCC")
-    public R saveCC(@RequestBody ProcessInstanceCopyDto copyDto) {
-        return bizApi.saveCC(copyDto);
-    }
 
     /**
      * 检查是否是所有的父级
@@ -125,20 +85,6 @@ public class RemoteController {
         return bizApi.checkIsAllParent(checkParentDto);
     }
 
-
-    /**
-     * 根据部门id集合查询用户id集合
-     *
-     * @param deptIdList
-     * @return
-     */
-
-
-    @Operation(summary = "根据部门id集合查询用户id集合", description = "根据部门id集合查询用户id集合")
-    @PostMapping("queryUserIdListByDepIdList")
-    public R queryUserIdListByDepIdList(@RequestBody List<String> deptIdList) {
-        return bizApi.queryUserPropertyListByDeptIdList(deptIdList);
-    }
 
     /**
      * 检查是否是所有的子级
@@ -222,7 +168,7 @@ public class RemoteController {
 
     @Operation(summary = "开始节点事件", description = "开始节点事件")
     @PostMapping("startNodeEvent")
-    public R startNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
+    public R<Object> startNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
         return bizApi.startNodeEvent(recordParamDto);
     }
 
@@ -237,7 +183,7 @@ public class RemoteController {
 
     @Operation(summary = "流程创建了", description = "流程创建了")
     @PostMapping("processStartEvent")
-    public R processStartEvent(@RequestBody ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
+    public R<Object> processStartEvent(@RequestBody ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
         return bizApi.processStartEvent(processInstanceRecordParamDto);
     }
 
@@ -251,7 +197,7 @@ public class RemoteController {
 
     @Operation(summary = "结束节点事件", description = "结束节点事件")
     @PostMapping("endNodeEvent")
-    public R endNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
+    public R<Object> endNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
         return bizApi.endNodeEvent(recordParamDto);
     }
 
@@ -265,7 +211,7 @@ public class RemoteController {
 
     @Operation(summary = "取消节点事件", description = "取消节点事件")
     @PostMapping("cancelNodeEvent")
-    public R cancelNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
+    public R<Object> cancelNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
         return bizApi.cancelNodeEvent(recordParamDto);
     }
 
@@ -279,7 +225,7 @@ public class RemoteController {
 
     @Operation(summary = "开始设置执行人", description = "开始设置执行人")
     @PostMapping("createTaskEvent")
-    public R createTaskEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+    public R<Object> createTaskEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         return bizApi.createTaskEvent(processInstanceAssignUserRecordParamDto);
     }
 
@@ -293,7 +239,7 @@ public class RemoteController {
 
     @Operation(summary = "任务结束事件", description = "任务结束事件")
     @PostMapping("taskCompletedEvent")
-    public R taskCompletedEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+    public R<Object> taskCompletedEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         return bizApi.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
     }
 
@@ -307,7 +253,7 @@ public class RemoteController {
 
     @Operation(summary = "任务结束", description = "任务结束")
     @PostMapping("taskEndEvent")
-    public R taskEndEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
+    public R<Object> taskEndEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         return bizApi.taskEndEvent(processInstanceAssignUserRecordParamDto);
     }
 
@@ -322,7 +268,7 @@ public class RemoteController {
 
     @Operation(summary = "实例结束", description = "实例结束")
     @PostMapping("processEndEvent")
-    public R processEndEvent(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
+    public R<Object> processEndEvent(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
         return bizApi.processEndEvent(processInstanceParamDto);
     }
 
@@ -336,7 +282,7 @@ public class RemoteController {
 
     @Operation(summary = "变量修改了事件", description = "变量修改了事件")
     @PostMapping("variableUpdatedEvent")
-    public R variableUpdatedEvent(@RequestBody ProcessInstanceVariableDto processInstanceVariableDto) {
+    public R<Object> variableUpdatedEvent(@RequestBody ProcessInstanceVariableDto processInstanceVariableDto) {
         return bizApi.variableUpdatedEvent(processInstanceVariableDto);
     }
 
@@ -389,7 +335,7 @@ public class RemoteController {
 
     @Operation(summary = "保存节点数据", description = "保存节点数据")
     @PostMapping("saveNodeData")
-    public R saveNodeData(@RequestBody ParamDataDto paramDataDto) {
+    public R<Object> saveNodeData(@RequestBody ParamDataDto paramDataDto) {
         return bizApi.saveParamData(paramDataDto);
     }
 

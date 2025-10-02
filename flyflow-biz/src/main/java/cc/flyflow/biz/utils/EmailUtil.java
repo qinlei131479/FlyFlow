@@ -1,8 +1,10 @@
 package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.config.EmailConfig;
-import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -16,6 +18,7 @@ import java.util.Properties;
  * @Version: 1.0
  * @description:
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class EmailUtil {
     /**
      * 发送邮件
@@ -28,7 +31,7 @@ public class EmailUtil {
         EmailConfig emailConfig = SpringUtil.getBean(EmailConfig.class);
 
 
-        if (!ObjUtil.defaultIfNull(emailConfig.getEnable(), false)) {
+        if (!ObjectUtil.defaultIfNull(emailConfig.getEnable(), false).booleanValue()) {
             return;
         }
 
@@ -65,7 +68,7 @@ public class EmailUtil {
         props.setProperty("mail.smtp.ssl.enable", String.valueOf(emailConfig.getSslEnable()));
 
         // 补充SSL配置（针对465端口）
-        if (emailConfig.getSslEnable()) {
+        if (emailConfig.getSslEnable().booleanValue()) {
             props.setProperty("mail.smtp.ssl.enable", "true");
             props.setProperty("mail.smtp.ssl.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
             props.setProperty("mail.smtp.ssl.checkserveridentity", "true");

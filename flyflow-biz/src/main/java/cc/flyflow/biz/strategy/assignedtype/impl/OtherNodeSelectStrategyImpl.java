@@ -6,7 +6,7 @@ import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -14,7 +14,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.OTHER_NODE_SELECT_KEY;
 
@@ -44,13 +43,13 @@ public class OtherNodeSelectStrategyImpl implements ApprovalNodeAssignedTypeStra
         List<NodeUser> dataList = new ArrayList<>();
 
         //发起人自选
-        Object variable = paramMap.get(StrUtil.format(OTHER_NODE_SELECT_KEY, node.getId()));
+        Object variable = paramMap.get(CharSequenceUtil.format(OTHER_NODE_SELECT_KEY, node.getId()));
         if (variable == null) {
             variable = new ArrayList<>();
         }
         List<NodeUser> nodeUserDtos = JsonUtil.parseArray(JsonUtil.toJSONString(variable), NodeUser.class);
 
-        List<String> collect = nodeUserDtos.stream().map(NodeUser::getId).collect(Collectors.toList());
+        List<String> collect = nodeUserDtos.stream().map(NodeUser::getId).toList();
         for (String uid : collect) {
             NodeUser nodeUser =
                     NodeUser.builder().id(uid).tenantId(processTenantId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();

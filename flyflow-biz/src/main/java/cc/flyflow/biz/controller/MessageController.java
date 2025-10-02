@@ -33,7 +33,7 @@ public class MessageController {
     @NotWriteLogAnno(printResultLog = false, exclude = true)
     @SneakyThrows
     @GetMapping("/unreadNum")
-    public R queryUnreadNum(String lastId) {
+    public R<Object> queryUnreadNum(String lastId) {
         return messageService.queryUnreadNum(lastId);
     }
 
@@ -45,7 +45,7 @@ public class MessageController {
     @NotWriteLogAnno(printResultLog = false, exclude = true)
     @SneakyThrows
     @GetMapping("/unreadData")
-    public R queryUnreadData(String lastId) {
+    public R<Object> queryUnreadData(String lastId) {
         return messageService.queryUnreadData(lastId);
     }
 
@@ -73,7 +73,7 @@ public class MessageController {
 
     @Operation(summary = "删除消息", description = "删除消息")
     @DeleteMapping("delete")
-    public R delete(@RequestBody MessageQueryVO messageDto) {
+    public R<Object> delete(@RequestBody MessageQueryVO messageDto) {
         return messageService.delete(messageDto);
     }
 
@@ -87,7 +87,7 @@ public class MessageController {
 
     @Operation(summary = "置为已读", description = "置为已读")
     @PostMapping("read")
-    public R read(@RequestBody MessageQueryVO messageDto) {
+    public R<Object> read(@RequestBody MessageQueryVO messageDto) {
         return messageService.read(messageDto);
     }
 
@@ -98,7 +98,7 @@ public class MessageController {
      */
     @Operation(summary = "全部已读", description = "全部已读")
     @PostMapping("readAll")
-    public R readAll() {
+    public R<Object> readAll() {
         return messageService.readAll();
     }
 

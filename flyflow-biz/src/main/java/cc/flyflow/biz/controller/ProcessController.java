@@ -57,7 +57,7 @@ public class ProcessController {
     @Operation(summary = "设置主流程", description = "设置主流程")
     @PostMapping("setMainProcess/{flowId}")
     @ApiLogAnno(title = "流程管理", desc = "'设置主流程:'+#flowId", flowId = "#flowId")
-    public R setMainProcess(@PathVariable String flowId) {
+    public R<Object> setMainProcess(@PathVariable String flowId) {
         return processService.setMainProcess(flowId);
     }
 
@@ -86,7 +86,7 @@ public class ProcessController {
     @Operation(summary = "创建流程", description = "创建流程")
     @PostMapping("create")
     @ApiLogAnno(title = "流程管理", desc = "'创建/修改流程:'+#processVO.flowId", flowId = "#processVO.flowId", uniqueId = "#processVO.uniqueId")
-    public R create(@Validated(value = ValidGroup.Crud.Create.class) @RequestBody ProcessVO processVO) {
+    public R<Object> create(@Validated(value = ValidGroup.Crud.Create.class) @RequestBody ProcessVO processVO) {
         return processService.create(processVO);
     }
 
@@ -100,7 +100,7 @@ public class ProcessController {
     @SaCheckPermission({"flow:stop"})
     @PutMapping("stop/{flowId}")
     @ApiLogAnno(title = "流程管理", desc = "'停用流程:'+#flowId", flowId = "#flowId")
-    public R stop(@PathVariable String flowId) {
+    public R<Object> stop(@PathVariable String flowId) {
         return processService.update(flowId, "stop", null);
     }
 
@@ -114,7 +114,7 @@ public class ProcessController {
     @SaCheckPermission({"flow:restart"})
     @PutMapping("restart/{flowId}")
     @ApiLogAnno(title = "流程管理", desc = "'启用流程:'+#flowId", flowId = "#flowId")
-    public R restart(@PathVariable String flowId) {
+    public R<Object> restart(@PathVariable String flowId) {
         return processService.update(flowId, "using", null);
     }
 

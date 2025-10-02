@@ -16,7 +16,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R completeTask(TaskParamDto taskParamDto);
+    R<Object> completeTask(TaskParamDto taskParamDto);
 
     /**
      * 拒绝任务
@@ -24,7 +24,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R refuseTask(TaskParamDto taskParamDto);
+    R<Object> refuseTask(TaskParamDto taskParamDto);
 
     /**
      * 办理任务
@@ -32,7 +32,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R completeHandleTask(TaskParamDto taskParamDto);
+    R<Object> completeHandleTask(TaskParamDto taskParamDto);
 
     /**
      * 完成抢单任务
@@ -40,7 +40,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R completeClaimTask(TaskParamDto taskParamDto);
+    R<Object> completeClaimTask(TaskParamDto taskParamDto);
 
     /**
      * 完成投票任务
@@ -48,7 +48,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R completeVoteTask(TaskParamDto taskParamDto);
+    R<Object> completeVoteTask(TaskParamDto taskParamDto);
 
     /**
      * 放弃投票任务--弃权
@@ -56,7 +56,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R abstainVoteTask(TaskParamDto taskParamDto);
+    R<Object> abstainVoteTask(TaskParamDto taskParamDto);
 
 
     /**
@@ -65,7 +65,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R claimTask(TaskParamDto taskParamDto);
+    R<Object> claimTask(TaskParamDto taskParamDto);
 
     /**
      * 退单
@@ -73,7 +73,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R unclaimTask(TaskParamDto taskParamDto);
+    R<Object> unclaimTask(TaskParamDto taskParamDto);
 
 
     /**
@@ -82,7 +82,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R delegateTask(TaskParamDto taskParamDto);
+    R<Object> delegateTask(TaskParamDto taskParamDto);
 
     /**
      * 加签完成任务
@@ -90,7 +90,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R resolveTask(TaskParamDto taskParamDto);
+    R<Object> resolveTask(TaskParamDto taskParamDto);
 
     /**
      * 设置执行人
@@ -98,7 +98,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R setAssignee(TaskParamDto taskParamDto);
+    R<Object> setAssignee(TaskParamDto taskParamDto);
 
     /**
      * 添加执行人
@@ -106,7 +106,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R addAssignee(TaskParamDto taskParamDto);
+    R<Object> addAssignee(TaskParamDto taskParamDto);
 
     /**
      * 减少执行人
@@ -114,7 +114,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R delAssignee(TaskParamDto taskParamDto);
+    R<Object> delAssignee(TaskParamDto taskParamDto);
 
 
     /**
@@ -123,7 +123,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R reject(TaskParamDto taskParamDto);
+    R<Object> reject(TaskParamDto taskParamDto);
 
     /**
      * 撤回
@@ -131,7 +131,7 @@ public interface ITaskService {
      * @param taskParamDto
      * @return
      */
-    R revoke(TaskParamDto taskParamDto);
+    R<Object> revoke(TaskParamDto taskParamDto);
 
     /**
      * 管理员设置执行人--转交
@@ -139,7 +139,7 @@ public interface ITaskService {
      * @param adminHandOverDto
      * @return
      */
-    R setAssigneeByAdmin(AdminHandOverDto adminHandOverDto);
+    R<Object> setAssigneeByAdmin(AdminHandOverDto adminHandOverDto);
 
     /**
      * 获取任务信息
@@ -147,6 +147,6 @@ public interface ITaskService {
      * @param taskId 任务id
      * @return
      */
-    R getTask(String taskId);
+    R<Object> getTask(String taskId);
 
 }

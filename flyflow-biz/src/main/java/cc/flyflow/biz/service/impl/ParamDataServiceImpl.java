@@ -10,7 +10,7 @@ import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -39,7 +39,7 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
      * @return
      */
     @Override
-    public R saveParamData(ParamDataDto paramDataDto) {
+    public R<Object> saveParamData(ParamDataDto paramDataDto) {
 
 
         ParamData paramData = BeanUtil.copyProperties(paramDataDto, ParamData.class);
@@ -57,7 +57,7 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
      * @return
      */
     @Override
-    public R saveOrUpdateParamData(ParamDataDto paramDataDto) {
+    public R<Object> saveOrUpdateParamData(ParamDataDto paramDataDto) {
 
         String paramGroupKey = paramDataDto.getParamGroupKey();
         String paramKey = paramDataDto.getParamKey();
@@ -91,18 +91,16 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
     @Override
     public R<String> getParamValue(String paramGroupKey, String paramKey, String tenantId) {
         //发起人用户任务
-        if (StrUtil.startWith(paramKey, FlyFlowConstant.VariableKey.START_NODE)) {
+        if (CharSequenceUtil.startWith(paramKey, FlyFlowConstant.VariableKey.START_NODE)) {
             paramKey = FlyFlowConstant.VariableKey.START_NODE;
         }
 
         final String paramKeyFinal = paramKey;
 
-        ParamData paramData = TenantManager.withoutTenantCondition(() -> {
-            return this.getOne(QueryWrapper.create().eq(ParamData::getParamGroupKey, paramGroupKey)
-                    .eq(ParamData::getParamKey, paramKeyFinal)
-                    .eq(ParamData::getTenantId, tenantId, StrUtil.isNotBlank(tenantId))
-            );
-        });
+        ParamData paramData = TenantManager.withoutTenantCondition(() -> this.getOne(QueryWrapper.create().eq(ParamData::getParamGroupKey, paramGroupKey)
+                .eq(ParamData::getParamKey, paramKeyFinal)
+                .eq(ParamData::getTenantId, tenantId, CharSequenceUtil.isNotBlank(tenantId))
+        ));
 
 
         if (paramData == null) {
@@ -141,13 +139,11 @@ public class ParamDataServiceImpl extends ServiceImpl<ParamDataMapper, ParamData
     @Override
     public R<List<ParamDataDto>> queryByGroupKey(String paramGroupKey, String tenantId) {
 
-        List<ParamData> paramDataList = TenantManager.withoutTenantCondition(() -> {
-            return this.
-                    list(QueryWrapper.create()
-                            .eq(ParamData::getTenantId, tenantId)
-                            .eq(ParamData::getParamGroupKey, paramGroupKey)
-                            .orderBy(ParamData::getCreateTime, false));
-        });
+        List<ParamData> paramDataList = TenantManager.withoutTenantCondition(() -> this.
+                list(QueryWrapper.create()
+                        .eq(ParamData::getTenantId, tenantId)
+                        .eq(ParamData::getParamGroupKey, paramGroupKey)
+                        .orderBy(ParamData::getCreateTime, false)));
         List<ParamDataDto> paramDataDtos = BeanUtil.copyToList(paramDataList, ParamDataDto.class);
         return R.success(paramDataDtos);
     }

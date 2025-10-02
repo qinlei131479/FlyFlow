@@ -6,6 +6,7 @@ import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.anyline.metadata.Column;
@@ -37,17 +38,17 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
 
 
-        return StrUtil.equals(jsonString1, jsonString2);
+        return CharSequenceUtil.equals(jsonString1, jsonString2);
     }
 
     /**
@@ -60,12 +61,12 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
+
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
+        list.add(column);
+
 
         return list;
     }
@@ -78,7 +79,7 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}", formItemVO.getId()));
+        return CollUtil.newArrayList(CharSequenceUtil.format("{}", formItemVO.getId()));
     }
 
     /**
@@ -105,7 +106,7 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
         if (StrUtil.isBlankIfStr(value)) {
             return "";
         }
-        return StrUtil.format("<img height=\"100\" src=\"{}\" />", value);
+        return CharSequenceUtil.format("<img height=\"100\" src=\"{}\" />", value);
     }
 
     /**
@@ -164,13 +165,13 @@ public class SignatureFormStrategyImpl implements InitializingBean, FormStrategy
     public void handleStartNodeDefaultValue(FormItemVO formItemVO) {
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
 
-        if (formItemVOProps.getLastContent() && StrUtil.isBlankIfStr(formItemVOProps.getValue())) {
+        if (formItemVOProps.getLastContent().booleanValue() && StrUtil.isBlankIfStr(formItemVOProps.getValue())) {
 
             ISignatureRecordService bean = SpringUtil.getBean(ISignatureRecordService.class);
 
 
             String data = bean.getUserLatestUrl().getData();
-            if (StrUtil.isNotBlank(data)) {
+            if (CharSequenceUtil.isNotBlank(data)) {
                 formItemVOProps.setValue(data);
 
             }

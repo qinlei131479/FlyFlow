@@ -13,7 +13,7 @@ public interface IProcessInstanceCommentService extends IService<ProcessInstance
      * @param processInstanceCommentParamVo
      * @return
      */
-    R saveComment(ProcessInstanceCommentParamVo processInstanceCommentParamVo);
+    R<Object> saveComment(ProcessInstanceCommentParamVo processInstanceCommentParamVo);
 
     /**
      * 获取评论列表
@@ -21,6 +21,6 @@ public interface IProcessInstanceCommentService extends IService<ProcessInstance
      * @param processInstanceId
      * @return
      */
-    R getCommentList(String processInstanceId);
+    R<Object> getCommentList(String processInstanceId);
 
 }

@@ -50,7 +50,7 @@ public interface ICombinationGroupService {
      * @param uniqueId
      * @return
      */
-    R deleteProcessMain(String uniqueId);
+    R<Object> deleteProcessMain(String uniqueId);
 
     /**
      * 清理所有流程
@@ -58,7 +58,7 @@ public interface ICombinationGroupService {
      * @param uniqueId 流程唯一id
      * @return 成功或者失败
      */
-    R clear(String uniqueId);
+    R<Object> clear(String uniqueId);
 
     /**
      * 删除流程实例
@@ -66,7 +66,7 @@ public interface ICombinationGroupService {
      * @param processInstanceId
      * @return
      */
-    R deleteProcessInstance(String processInstanceId);
+    R<Object> deleteProcessInstance(String processInstanceId);
 
     /**
      * 查询当前登录用户的待办任务
@@ -74,7 +74,7 @@ public interface ICombinationGroupService {
      * @param pageVO
      * @return
      */
-    R queryTodoTaskList(TodoTaskQueryParamDto pageVO);
+    R<Object> queryTodoTaskList(TodoTaskQueryParamDto pageVO);
 
     /**
      * 查询已办任务
@@ -82,7 +82,7 @@ public interface ICombinationGroupService {
      * @param pageVO
      * @return
      */
-    R queryFinishedTaskList(QueryFinishedTaskParamDto pageVO);
+    R<Object> queryFinishedTaskList(QueryFinishedTaskParamDto pageVO);
 
     /**
      * 查询我发起的
@@ -90,7 +90,7 @@ public interface ICombinationGroupService {
      * @param pageDto
      * @return
      */
-    R queryInitiatedTaskList(ProcessDataQueryVO pageDto);
+    R<Object> queryInitiatedTaskList(ProcessDataQueryVO pageDto);
 
     /**
      * 查询抄送给我的
@@ -98,6 +98,6 @@ public interface ICombinationGroupService {
      * @param pageDto
      * @return
      */
-    R queryCopiedTaskList(ProcessDataQueryVO pageDto);
+    R<Object> queryCopiedTaskList(ProcessDataQueryVO pageDto);
 
 }

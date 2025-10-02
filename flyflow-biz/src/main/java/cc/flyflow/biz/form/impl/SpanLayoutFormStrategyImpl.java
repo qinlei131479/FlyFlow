@@ -12,6 +12,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
@@ -76,7 +77,7 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
         Object oriForm = formItemVO.getProps().getOriForm();
         List<List<FormItemVO>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                 new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
@@ -95,7 +96,7 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
                 if (o == null || StrUtil.isBlankIfStr(o)) {
                     continue;
                 }
-                R r = FormStrategyFactory.getStrategy(vo.getType()).checkValue(o, vo);
+                R<Object> r = FormStrategyFactory.getStrategy(vo.getType()).checkValue(o, vo);
                 if (!r.isOk()) {
                     return r;
                 }
@@ -169,9 +170,8 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         }
 
 
-        List<Dict> dicts = new ArrayList();
+        List<Dict> dicts = new ArrayList<>();
 
-        {
 
             List<FormItemVO> subItemList = new ArrayList<>();
             for (List<FormItemVO> lists : listOri) {
@@ -202,7 +202,7 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
 
             }
 
-        }
+
 
 
         //构建显示表单
@@ -213,29 +213,26 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
                 StrBuilder innerSb = new StrBuilder();
 
 
-                {
 
-                    if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
+                    if (CharSequenceUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
                         innerSb.append("");
                     } else {
                         String id = itemVO.getId();
-                        Dict d = dicts.stream().filter(w -> StrUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
-//                            innerSb.append(itemVO.getName()+":<br/>");
-                        innerSb.append(StrUtil.format("<h5>{}：</h5>", itemVO.getName()));
-//                            innerSb.append(d == null ? "" : d.getStr("formValueShow"));
-                        innerSb.append(StrUtil.format("<div style=\"font-size:12px\">{}</div>", d == null ? "" : d.getStr("formValueShow")));
+                        Dict d = dicts.stream().filter(w -> CharSequenceUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
+                        innerSb.append(CharSequenceUtil.format("<h5>{}：</h5>", itemVO.getName()));
+                        innerSb.append(CharSequenceUtil.format("<div style=\"font-size:12px\">{}</div>", d == null ? "" : d.getStr("formValueShow")));
                     }
 
 
-                }
-                String formatTd = StrUtil.format("<div>{}</div>", innerSb.toString());
+
+                String formatTd = CharSequenceUtil.format("<div>{}</div>", innerSb.toString());
                 divBuilder.append(formatTd);
 
             }
-            tdSb.append(StrUtil.format("<td border='0' style='border:0px !important' valign='top'>{}</td>", divBuilder.toString()));
+            tdSb.append(CharSequenceUtil.format("<td border='0' style='border:0px !important' valign='top'>{}</td>", divBuilder.toString()));
 
         }
-        return StrUtil.format("<table border='0' style=\"width:100%;border:none\"><tbody><tr style='border:0px !important'>{}</tr></tbody></table>", tdSb.toString());
+        return CharSequenceUtil.format("<table border='0' style=\"width:100%;border:none\"><tbody><tr style='border:0px !important'>{}</tr></tbody></table>", tdSb.toString());
 
 
     }
@@ -512,7 +509,7 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
                 });
         for (List<FormItemVO> formItemVOS : formItemVoList) {
             for (FormItemVO itemVO : formItemVOS) {
-                if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
+                if (CharSequenceUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
                     continue;
                 }
 
@@ -559,7 +556,7 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         formItemVOProps.setOriForm(list);
 
 
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             //重新发起的
 
             List<List<FormItemVO>> l1 = new ArrayList<>();

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 表单相关控制器
@@ -36,7 +37,7 @@ public class FormController {
 
     @Operation(summary = "获取下拉选项", description = "获取下拉选项")
     @PostMapping("selectOptions")
-    public R selectOptions(@RequestBody FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
+    public R<Object> selectOptions(@RequestBody FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
 
         return formService.selectOptions(formRemoteSelectOptionParamVo);
     }
@@ -44,7 +45,7 @@ public class FormController {
 
     @Operation(summary = "获取级联下拉选项", description = "获取级联下拉选项")
     @PostMapping("selectCascadeOptions")
-    public R selectCascadeOptions(@RequestBody FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
+    public R<Object> selectCascadeOptions(@RequestBody FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
 
         return formService.selectCascadeOptions(formRemoteSelectOptionParamVo);
     }
@@ -73,7 +74,7 @@ public class FormController {
 
     @Operation(summary = "获取表单详细数据", description = "获取表单详细数据")
     @PostMapping("getFormDetail")
-    public R getFormDetail(@RequestBody QueryFormListParamVo taskDto) {
+    public R<Object> getFormDetail(@RequestBody QueryFormListParamVo taskDto) {
         return formService.getFormDetail(taskDto);
     }
 
@@ -87,7 +88,7 @@ public class FormController {
 
     @Operation(summary = "动态表单", description = "动态表单")
     @PostMapping("dynamicFormList")
-    public R<?> dynamicFormList(@RequestBody DynamicFormListParamVo dynamicFormListParamVo) {
+    public R<Map<String, Object>> dynamicFormList(@RequestBody DynamicFormListParamVo dynamicFormListParamVo) {
         return formService.dynamicFormList(dynamicFormListParamVo);
     }
 }

@@ -20,7 +20,7 @@ public interface IProcessInstanceNodeRecordService extends IService<ProcessInsta
      * @param processInstanceNodeRecordParamDto
      * @return
      */
-    R startNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto);
+    R<Object> startNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto);
 
     /**
      * 节点结束
@@ -28,7 +28,7 @@ public interface IProcessInstanceNodeRecordService extends IService<ProcessInsta
      * @param processInstanceNodeRecordParamDto
      * @return
      */
-    R endNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto);
+    R<Object> endNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto);
 
     /**
      * 节点取消
@@ -36,5 +36,5 @@ public interface IProcessInstanceNodeRecordService extends IService<ProcessInsta
      * @param processInstanceNodeRecordParamDto
      * @return
      */
-    R cancelNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto);
+    R<Object> cancelNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto);
 }

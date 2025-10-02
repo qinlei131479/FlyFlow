@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/9/4 15:14
  */
 @Component("voteTaskServiceImpl")
@@ -28,7 +27,7 @@ public class VoteTaskServiceImpl extends AbstractTaskBaseService {
      * @return
      */
     @Override
-    protected R checkNodeRight(int nodeType) {
+    protected R<Object> checkNodeRight(int nodeType) {
         if (nodeType != NodeTypeEnum.VOTE.getValue()) {
             return R.fail("非投票节点");
         }
@@ -42,7 +41,7 @@ public class VoteTaskServiceImpl extends AbstractTaskBaseService {
      * @return
      */
     @Override
-    protected R sendRequest(TaskParamDto taskParamDto) {
+    protected R<Object> sendRequest(TaskParamDto taskParamDto) {
         return CoreHttpUtil.completeVoteTask(taskParamDto);
     }
 
@@ -55,7 +54,7 @@ public class VoteTaskServiceImpl extends AbstractTaskBaseService {
      * @return
      */
     @Override
-    protected R writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
+    protected R<Object> writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
         processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.COMPLETE_VOTE_TASK.getValue(), "提交投票", null);
 
         return R.success();

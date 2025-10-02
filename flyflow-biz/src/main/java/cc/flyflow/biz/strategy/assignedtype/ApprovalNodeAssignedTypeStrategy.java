@@ -10,13 +10,12 @@ import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
 import cc.flyflow.outer.api.dto.third.UserQueryDto;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * 审批人节点人员类型策略
@@ -71,11 +70,11 @@ public interface ApprovalNodeAssignedTypeStrategy {
             List<UserPropertyDto> userPropertyDtos = ApiStrategyFactory.getStrategy().queryUserPropertyList(userQueryDto);
 
             for (String deptId : deptIdList) {
-                List<UserPropertyDto> dtoList = userPropertyDtos.stream().filter(w -> StrUtil.equals(w.getDeptId(), deptId)).collect(Collectors.toList());
+                List<UserPropertyDto> dtoList = userPropertyDtos.stream().filter(w -> CharSequenceUtil.equals(w.getDeptId(), deptId)).toList();
                 for (UserPropertyDto userPropertyDto : dtoList) {
                     String userId = userPropertyDto.getUserId();
                     long count = dataList.stream()
-                            .filter(w -> StrUtil.equals(userId, w.getId())).count();
+                            .filter(w -> CharSequenceUtil.equals(userId, w.getId())).count();
                     if (count > 0) {
                         continue;
                     }
@@ -87,7 +86,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
             //部门主管
             List<DeptDto> deptDtoList = SpringUtil.getBean(BizApi.class).queryDeptList(deptIdList).getData();
             for (String deptId : deptIdList) {
-                DeptDto deptDto = deptDtoList.stream().filter(w -> StrUtil.equals(w.getId(), deptId)).findFirst().orElse(null);
+                DeptDto deptDto = deptDtoList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), deptId)).findFirst().orElse(null);
                 if (deptDto == null) {
                     continue;
                 }
@@ -95,7 +94,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
                 List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                 for (String s : leaderUserIdList) {
                     long count = dataList.stream()
-                            .filter(w -> StrUtil.equals(s, w.getId())).count();
+                            .filter(w -> CharSequenceUtil.equals(s, w.getId())).count();
                     if (count > 0) {
                         continue;
                     }
@@ -109,7 +108,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
             //部门下的某些角色
 
             List<String> roleIdList =
-                    roleList.stream().map(NodeUser::getId).collect(Collectors.toList());
+                    roleList.stream().map(NodeUser::getId).toList();
 
             //部门下角色
 
@@ -119,13 +118,13 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
                 for (String roleId : roleIdList) {
                     List<UserPropertyDto> dtoList = userPropertyDtos.stream()
-                            .filter(w -> StrUtil.equals(w.getDeptId(), deptId))
-                            .filter(w -> StrUtil.equals(w.getRoleId(), roleId))
-                            .collect(Collectors.toList());
+                            .filter(w -> CharSequenceUtil.equals(w.getDeptId(), deptId))
+                            .filter(w -> CharSequenceUtil.equals(w.getRoleId(), roleId))
+                            .toList();
                     for (UserPropertyDto userPropertyDto : dtoList) {
                         String userId = userPropertyDto.getUserId();
                         long count = dataList.stream()
-                                .filter(w -> StrUtil.equals(userId, w.getId())).count();
+                                .filter(w -> CharSequenceUtil.equals(userId, w.getId())).count();
                         if (count > 0) {
                             continue;
                         }
@@ -142,7 +141,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
             //部门下的某些岗位
 
             List<String> postIdList =
-                    postList.stream().map(NodeUser::getId).collect(Collectors.toList());
+                    postList.stream().map(NodeUser::getId).toList();
 
             //部门下角色
 
@@ -153,13 +152,13 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
                 for (String postId : postIdList) {
                     List<UserPropertyDto> dtoList = userPropertyDtos.stream()
-                            .filter(w -> StrUtil.equals(w.getDeptId(), deptId))
-                            .filter(w -> StrUtil.equals(w.getPostId(), postId))
-                            .collect(Collectors.toList());
+                            .filter(w -> CharSequenceUtil.equals(w.getDeptId(), deptId))
+                            .filter(w -> CharSequenceUtil.equals(w.getPostId(), postId))
+                            .toList();
                     for (UserPropertyDto userPropertyDto : dtoList) {
                         String userId = userPropertyDto.getUserId();
                         long count = dataList.stream()
-                                .filter(w -> StrUtil.equals(userId, w.getId())).count();
+                                .filter(w -> CharSequenceUtil.equals(userId, w.getId())).count();
                         if (count > 0) {
                             continue;
                         }
@@ -184,14 +183,14 @@ public interface ApprovalNodeAssignedTypeStrategy {
 
 
                     List<UserPropertyDto> dtoList = userPropertyDtos.stream()
-                            .filter(w -> StrUtil.equals(w.getDeptId(), deptId))
-                            .filter(w -> StrUtil.equals(w.getLabelGroupId(), labels.get(0)))
-                            .filter(w -> StrUtil.equals(w.getLabelId(), labels.get(1)))
-                            .collect(Collectors.toList());
+                            .filter(w -> CharSequenceUtil.equals(w.getDeptId(), deptId))
+                            .filter(w -> CharSequenceUtil.equals(w.getLabelGroupId(), labels.get(0)))
+                            .filter(w -> CharSequenceUtil.equals(w.getLabelId(), labels.get(1)))
+                            .toList();
                     for (UserPropertyDto userPropertyDto : dtoList) {
                         String userId = userPropertyDto.getUserId();
                         long count = dataList.stream()
-                                .filter(w -> StrUtil.equals(userId, w.getId())).count();
+                                .filter(w -> CharSequenceUtil.equals(userId, w.getId())).count();
                         if (count > 0) {
                             continue;
                         }

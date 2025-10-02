@@ -2,14 +2,15 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
-
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DeptUtil {
 
 
@@ -43,10 +44,10 @@ public class DeptUtil {
      */
     public static List<DeptDto> selectChildrenByDept(String deptId, List<DeptDto> allDeptList) {
         List<DeptDto> list = new ArrayList<>();
-        list.add(allDeptList.stream().filter(w -> w.getId().equals(deptId)).findFirst().get());
+        list.add(allDeptList.stream().filter(w -> w.getId().equals(deptId)).findFirst().orElse(null));
 
         List<DeptDto> collect =
-                allDeptList.stream().filter(w -> w.getParentId().equals(deptId)).collect(Collectors.toList());
+                allDeptList.stream().filter(w -> w.getParentId().equals(deptId)).toList();
         if (CollUtil.isEmpty(collect)) {
             return list;
         }
@@ -70,14 +71,13 @@ public class DeptUtil {
 
         Map<String, Integer> map = new HashMap<>();
 
-        boolean parentMatch = allDeptList.stream().anyMatch(w -> StrUtil.equals(w.getId(), pId));
+        boolean parentMatch = allDeptList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getId(), pId));
         if (parentMatch) {
             map.put(pId, level);
         }
 
-        List<DeptDto> collect = allDeptList.stream().filter(w -> w.getParentId().equals(pId)).collect(Collectors.toList());
+        List<DeptDto> collect = allDeptList.stream().filter(w -> w.getParentId().equals(pId)).toList();
         for (DeptDto deptDto : collect) {
-//            map.put(deptDto.getId(),level);
             Map<String, Integer> m = markLevel(allDeptList, deptDto.getId(), parentMatch ? (level + 1) : level);
             map.putAll(m);
 

@@ -1,6 +1,8 @@
 package cc.flyflow.biz.utils;
 
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Attribute;
 import org.jsoup.nodes.Attributes;
@@ -15,6 +17,7 @@ import org.jsoup.select.Elements;
  * @Version: 1.0
  * @description:
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class FlowUtil {
 
     /**
@@ -28,18 +31,15 @@ public class FlowUtil {
         Elements documentElementsByAttribute = document.getElementsByAttributeValue("data-w-e-type", "titleTag");
 
         for (Element element : documentElementsByAttribute) {
-            String text = element.text();
             Attributes attributes = element.attributes();
             String key = "";
             for (Attribute attribute : attributes) {
-                System.out.println(attribute.getKey() + ":" + attribute.getValue());
                 if (attribute.getKey().equals("data-key")) {
                     key = attribute.getValue();
                     break;
                 }
             }
-            System.out.println(text);
-            element.text(StrUtil.format("${{}}", key));
+            element.text(CharSequenceUtil.format("${{}}", key));
         }
         return document.text();
     }

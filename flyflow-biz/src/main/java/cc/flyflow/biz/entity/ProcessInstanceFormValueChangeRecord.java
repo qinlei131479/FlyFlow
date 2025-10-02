@@ -5,6 +5,7 @@ import cc.flyflow.inner.api.config.UpdateEntityListener;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -19,6 +20,7 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @Table(value = "process_instance_form_value_change_record", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
+@EqualsAndHashCode(callSuper = true)
 public class ProcessInstanceFormValueChangeRecord extends BaseEntity {
 
 

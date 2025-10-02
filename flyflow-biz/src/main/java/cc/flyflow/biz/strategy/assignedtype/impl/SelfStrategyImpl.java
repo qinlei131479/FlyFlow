@@ -8,7 +8,7 @@ import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -53,7 +53,7 @@ public class SelfStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
 
 
         //发起人自己
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, processTenantId);
 
             NodeUser nodeUser =

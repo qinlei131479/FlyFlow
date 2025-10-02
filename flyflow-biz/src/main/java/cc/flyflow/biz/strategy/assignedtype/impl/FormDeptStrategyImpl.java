@@ -9,7 +9,7 @@ import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -54,10 +54,10 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
         Object o = paramMap.get(formUser);
         if (o != null) {
             String jsonString = JsonUtil.toJSONString(o);
-            if (StrUtil.isNotBlank(jsonString)) {
+            if (CharSequenceUtil.isNotBlank(jsonString)) {
                 List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
                 List<String> deptIdList =
-                        nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
+                        nodeUserDtoList.stream().map(NodeUser::getId).toList();
 
 
                 Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);

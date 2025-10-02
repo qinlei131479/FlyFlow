@@ -17,8 +17,10 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.net.URLDecoder;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.text.StrBuilder;
-import cn.hutool.core.util.StrUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -39,11 +41,12 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.PREFIX_OF_PRINT_TEM
  * 打印工具类
  */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PrintUtil {
 
     public static String fillContent(String content, String currentUserId,
                                      ProcessInstanceRecord processInstanceRecord, Process process,
-                                     List<PrintDataResultVO.Approve> approveList, String tenantId) {
+                                     List<PrintDataResultVO.Approve> approveList) {
 
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
 
@@ -55,9 +58,9 @@ public class PrintUtil {
 
 
         Document doc = Jsoup.parse(content);
-        {
-            Elements mention = doc.getElementsByAttributeValue("data-w-e-type", "mention");
-            for (Element element : mention) {
+
+            Elements mentionOfElements = doc.getElementsByAttributeValue("data-w-e-type", "mention");
+            for (Element element : mentionOfElements) {
                 String attr = element.attr("data-info");
                 Map<Object, Object> jsonObject = JsonUtil.parseObject(URLDecoder.decode(attr, Charset.defaultCharset()));
                 String id = MapUtil.getStr(jsonObject, "id");
@@ -67,9 +70,9 @@ public class PrintUtil {
                 }
                 element.html(printData);
             }
-        }
+
         //流程记录
-        {
+
             String s =
                     " <tr>" +
                             "<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>" +
@@ -79,11 +82,11 @@ public class PrintUtil {
 
                 StrBuilder strBuilder = new StrBuilder();
                 for (PrintDataResultVO.Approve approve : approveList) {
-                    String format = StrUtil.format(s, approve.getNodeName(), approve.getDesc(), "");
+                    String format = CharSequenceUtil.format(s, approve.getNodeName(), approve.getDesc(), "");
                     strBuilder.append(format);
                 }
 
-                String format = StrUtil.format("<table style=\"width: 100%;\">" +
+                String format = CharSequenceUtil.format("<table style=\"width: 100%;\">" +
                         "<tbody>" +
                         "<tr>" +
                         "<th colSpan=\"2\" rowSpan=\"1\" width=\"auto\">流程节点</th>" +
@@ -91,55 +94,54 @@ public class PrintUtil {
 
                         "{}</tbody>" +
                         "</table>");
-                element.html(StrUtil.format(format, strBuilder.toString()));
+                element.html(CharSequenceUtil.format(format, strBuilder.toString()));
             }
-        }
+
         return doc.html();
     }
 
     public static String getPrintData(String field, UserDto userDto, UserDto startUser,
                                       List<DeptDto> starterDeptDtoList,
                                       ProcessInstanceRecord processInstanceRecord, Process process, List<PrintDataResultVO.Approve> approveList) {
-        if (StrUtil.equals("starterName", field)) {
+        if (CharSequenceUtil.equals("starterName", field)) {
             return startUser.getName();
         }
-        if (StrUtil.equals("starterDeptName", field)) {
-            String collect = starterDeptDtoList.stream().map(w -> w.getName()).collect(Collectors.joining(","));
-            return collect;
+        if (CharSequenceUtil.equals("starterDeptName", field)) {
+            return starterDeptDtoList.stream().map(DeptDto::getName).collect(Collectors.joining(","));
         }
-        if (StrUtil.equals("processName", field)) {
+        if (CharSequenceUtil.equals("processName", field)) {
             return processInstanceRecord.getName();
         }
-        if (StrUtil.equals("processBizNo", field)) {
+        if (CharSequenceUtil.equals("processBizNo", field)) {
             return processInstanceRecord.getProcessInstanceBizCode();
         }
-        if (StrUtil.equals("startTime", field)) {
+        if (CharSequenceUtil.equals("startTime", field)) {
             return DateUtil.formatDateTime(processInstanceRecord.getCreateTime());
         }
-        if (StrUtil.equals("finishTime", field)) {
+        if (CharSequenceUtil.equals("finishTime", field)) {
             return DateUtil.formatDateTime(processInstanceRecord.getEndTime());
         }
-        if (StrUtil.equals("printUserName", field)) {
+        if (CharSequenceUtil.equals("printUserName", field)) {
             return userDto.getName();
         }
-        if (StrUtil.equals("printTime", field)) {
+        if (CharSequenceUtil.equals("printTime", field)) {
             return DateUtil.formatDateTime(new Date());
         }
-        if (StrUtil.equals("processStatus", field)) {
+        if (CharSequenceUtil.equals("processStatus", field)) {
             return IBaseEnum.getLabelByValue(processInstanceRecord.getStatus(), ProcessInstanceRecordStatusEnum.class);
         }
-        if (StrUtil.equals("processResult", field) && processInstanceRecord.getResult() != null) {
+        if (CharSequenceUtil.equals("processResult", field) && processInstanceRecord.getResult() != null) {
             return IBaseEnum.getLabelByValue(processInstanceRecord.getResult(), ApproveResultEnum.class);
         }
 
 
-        if (StrUtil.startWith(field, PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC)) {
+        if (CharSequenceUtil.startWith(field, PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC)) {
             //审批意见
-            String nodeId = StrUtil.subAfter(field, StringPool.PIPE, false);
+            String nodeId = CharSequenceUtil.subAfter(field, StringPool.PIPE, false);
             List<PrintDataResultVO.Approve> commentList = approveList.stream()
-                    .filter(w -> StrUtil.equals(w.getNodeId(), nodeId))
-                    .filter(w -> StrUtil.isNotBlank(w.getComment()))
-                    .collect(Collectors.toList());
+                    .filter(w -> CharSequenceUtil.equals(w.getNodeId(), nodeId))
+                    .filter(w -> CharSequenceUtil.isNotBlank(w.getComment()))
+                    .toList();
             if (CollUtil.isEmpty(commentList)) {
                 return "";
             }
@@ -152,28 +154,28 @@ public class PrintUtil {
 
         String formId;
 
-        if (StrUtil.startWith(field, PREFIX_OF_PRINT_TEMPLATE_FORM)) {
-            formId = StrUtil.subAfter(field, StringPool.PIPE, false);
+        if (CharSequenceUtil.startWith(field, PREFIX_OF_PRINT_TEMPLATE_FORM)) {
+            formId = CharSequenceUtil.subAfter(field, StringPool.PIPE, false);
         } else {
             formId = field;
         }
 
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
-        FormItemVO formItemVO = formItemVOS.stream().filter(w -> StrUtil.equals(w.getId(), formId)).findFirst().orElse(null);
+        FormItemVO formItemVO = formItemVOS.stream().filter(w -> CharSequenceUtil.equals(w.getId(), formId)).findFirst().orElse(null);
         if (formItemVO == null) {
             return "";
         }
         Map<Object, Object> paramMap = new HashMap<>();
         //表单数据
-        {
-            Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceRecord.getProcessInstanceId()).getData();
-            paramMap.putAll(data);
 
-        }
+        Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceRecord.getProcessInstanceId()).getData();
+        paramMap.putAll(data);
+
+
         Object o = paramMap.get(formId);
         String s = FormStrategyFactory.getStrategy(formItemVO.getType()).printShow(formItemVO, o);
-        if (StrUtil.isBlank(s)) {
+        if (CharSequenceUtil.isBlank(s)) {
             return "";
         }
         return s;

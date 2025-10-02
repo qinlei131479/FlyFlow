@@ -3,13 +3,16 @@ package cc.flyflow.biz.utils;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DataUtil {
 
     /**
@@ -28,7 +31,7 @@ public class DataUtil {
         if (level == circleNum) {
             return user.getParentId();
         }
-        if (StrUtil.isBlank(user.getParentId())) {
+        if (CharSequenceUtil.isBlank(user.getParentId())) {
             return null;
         }
         return getUserParentLeaderIdAtFixLevel(user.getParentId(), level, circleNum + 1);
@@ -44,7 +47,7 @@ public class DataUtil {
             return list;
         }
         String parentId = user.getParentId();
-        if (StrUtil.isBlank(parentId)) {
+        if (CharSequenceUtil.isBlank(parentId)) {
             return list;
         }
         list.add(parentId);

@@ -18,7 +18,7 @@ public interface ISignatureRecordService extends IService<SignatureRecord> {
      * @param signatureRecord
      * @return
      */
-    R create(SignatureRecord signatureRecord);
+    R<Object> create(SignatureRecord signatureRecord);
 
     /**
      * 获取用户上次的签名数据

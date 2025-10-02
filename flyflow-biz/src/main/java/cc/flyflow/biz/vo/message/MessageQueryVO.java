@@ -3,14 +3,15 @@ package cc.flyflow.biz.vo.message;
 import cc.flyflow.outer.api.dto.PageQueryDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/11/26 13:54
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 public class MessageQueryVO extends PageQueryDto {
     /**
      * 是否已读

@@ -6,6 +6,7 @@ import cc.flyflow.inner.api.entity.BaseEntity;
 import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -23,6 +24,7 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @Table(value = "message", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
+@EqualsAndHashCode(callSuper = true)
 public class Message extends BaseEntity {
 
 

@@ -14,6 +14,8 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -21,7 +23,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-
+/**
+ * @author huiju
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ReportStrategyFactory {
 
     private static final Map<String, ReportStrategy> STRATEGY_CONCURRENT_HASH_MAP = new ConcurrentHashMap<>();
@@ -33,8 +38,7 @@ public class ReportStrategyFactory {
      */
     private static ReportStrategy getStrategy() {
         String key = SpringUtil.getProperty("report.store");
-        ReportStrategy sendService = STRATEGY_CONCURRENT_HASH_MAP.get(key);
-        return sendService;
+        return  STRATEGY_CONCURRENT_HASH_MAP.get(key);
     }
 
     /**
@@ -59,7 +63,7 @@ public class ReportStrategyFactory {
     public static void createDbTable(List<FormItemVO> formItemVOList, String processName, String uniqueId) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if (!bool) {
+        if (!bool.booleanValue()) {
             return;
         }
 
@@ -77,7 +81,7 @@ public class ReportStrategyFactory {
     public static void updateDbTable(List<FormItemVO> formItemVOList, String processName, String uniqueId) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if (!bool) {
+        if (!bool.booleanValue()) {
             return;
         }
         getStrategy().updateDbTable(formItemVOList, processName, uniqueId);
@@ -98,7 +102,7 @@ public class ReportStrategyFactory {
                                     Map<String, Object> paramMap) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if (!bool) {
+        if (!bool.booleanValue()) {
             return;
         }
         getStrategy().saveDataToDb(formItemVOList, processInstanceRecord, uniqueId, paramMap);
@@ -124,7 +128,7 @@ public class ReportStrategyFactory {
                                       String userId) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if (!bool) {
+        if (!bool.booleanValue()) {
             return;
         }
         getStrategy().updateDataToDb(formItemVOList, flowId, processInstanceId, uniqueId, paramMap, status, result,
@@ -141,7 +145,7 @@ public class ReportStrategyFactory {
      * @param pageSize
      * @return
      */
-    public static R<PageResultDto<Map<String, Object>>> queryDataList(Map param, Process process, int pageNum,
+    public static R<PageResultDto<Map<String, Object>>> queryDataList(Map<String,Object> param, Process process, int pageNum,
                                                                       int pageSize) {
 
         String formItems = process.getFormItems();
@@ -149,19 +153,19 @@ public class ReportStrategyFactory {
 
         String enable = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(enable, true);
-        if (!bool) {
+        if (!bool.booleanValue()) {
             return R.success(new PageResultDto<>(0L, new ArrayList<>()));
         }
-        R<PageResultDto<Map>> pageResultDtoR = getStrategy().queryDataList(param, process, pageNum, pageSize);
+        R<PageResultDto<Map<String, Object>>> pageResultDtoR = getStrategy().queryDataList(param, process, pageNum, pageSize);
 
 
-        List<Map<String, Object>> records = new ArrayList();
+        List<Map<String, Object>> records = new ArrayList<>();
 
-        PageResultDto<Map> pageResultDtoRData = pageResultDtoR.getData();
-        List<Map> rows = pageResultDtoRData.getRecords();
+        PageResultDto<Map<String, Object>> pageResultDtoData = pageResultDtoR.getData();
+        List<Map<String,Object>> rows = pageResultDtoData.getRecords();
 
         int index = 1;
-        for (Map row : rows) {
+        for (Map<String,Object> row : rows) {
             Dict dict = Dict.create();
             dict.set("index", (pageNum - 1) * pageSize + index);
             dict.set("status", row.get("status"));
@@ -173,14 +177,14 @@ public class ReportStrategyFactory {
                     //明细
                     Object oriForm = formItemVO.getProps().getOriForm();
                     List<FormItemVO> subFormItemVoList = JsonUtil.toList(FormItemVO.class, oriForm);
-                    List headList = new ArrayList();
-                    {
+                    List<Dict> headList = new ArrayList<>();
+
                         headList.add(Dict.create()
                                 .set("id", "index")
                                 .set("name", "序号")
                                 .set("type", "index")
                         );
-                    }
+
                     for (FormItemVO formItemVOSub : subFormItemVoList) {
                         Dict set = Dict.create()
                                 .set("id", formItemVOSub.getId())
@@ -229,14 +233,14 @@ public class ReportStrategyFactory {
                             }
                         }
                     }
-                    List headList = new ArrayList();
-                    {
+                    List<Dict> headList = new ArrayList<>();
+
                         headList.add(Dict.create()
                                 .set("id", "index")
                                 .set("name", "序号")
                                 .set("type", "index")
                         );
-                    }
+
                     for (FormItemVO formItemVOSub : subFormItemVoList) {
                         Dict set = Dict.create()
                                 .set("id", formItemVOSub.getId())
@@ -282,7 +286,7 @@ public class ReportStrategyFactory {
             records.add(dict);
             index++;
         }
-        PageResultDto<Map<String, Object>> pageResultDto = new PageResultDto<>(pageResultDtoRData.getTotal(), records);
+        PageResultDto<Map<String, Object>> pageResultDto = new PageResultDto<>(pageResultDtoData.getTotal(), records);
         return R.success(pageResultDto);
     }
 

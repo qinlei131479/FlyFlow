@@ -14,7 +14,7 @@ import cc.flyflow.outer.api.dto.ProcessInstanceRecordParamDto;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -63,22 +63,16 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
 
     @Override
     public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId, String tenantId) {
-        return TenantManager.withoutTenantCondition(() -> {
-            return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS)
-                    .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
-                    .eq(ProcessInstanceRecord::getTenantId, tenantId, StrUtil.isNotBlank(tenantId)));
-
-        });
+        return TenantManager.withoutTenantCondition(() -> this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS)
+                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceRecord::getTenantId, tenantId, CharSequenceUtil.isNotBlank(tenantId))));
     }
 
     @Override
     public ProcessInstanceRecord getByProcessInstanceIdWithoutLargeData(String processInstanceId, String tenantId) {
-        return TenantManager.withoutTenantCondition(() -> {
-            return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS)
-                    .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
-                    .eq(ProcessInstanceRecord::getTenantId, tenantId, StrUtil.isNotBlank(tenantId)));
-
-        });
+        return TenantManager.withoutTenantCondition(() -> this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS)
+                .eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)
+                .eq(ProcessInstanceRecord::getTenantId, tenantId, CharSequenceUtil.isNotBlank(tenantId))));
     }
 
     /**

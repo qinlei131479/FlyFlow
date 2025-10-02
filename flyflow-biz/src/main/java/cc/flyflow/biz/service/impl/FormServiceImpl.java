@@ -46,7 +46,7 @@ import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeNodeConfig;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -59,7 +59,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 
@@ -89,20 +88,20 @@ public class FormServiceImpl implements IFormService {
      * @return
      */
     @Override
-    public R selectOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
+    public R<Object> selectOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
 
         HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
         String s =
                 HttpUtil.flowExtensionHttpRequest(
                         new HttpUtil.ExtensionHttpRequestParams(httpSetting, formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(), formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()), TenantUtil.get(), null, null, null, null));
-        if (StrUtil.isBlank(s)) {
+        if (CharSequenceUtil.isBlank(s)) {
             return R.fail("选项下载失败");
         }
 
         String resultKey = httpSetting.getResultKey();
 
-        List<?> list = new ArrayList<>();
-        if (StrUtil.isNotBlank(resultKey)) {
+        List<?> list = null;
+        if (CharSequenceUtil.isNotBlank(resultKey)) {
 
             Map<Object, Object> jsonObject = JsonUtil.parseObject(s);
 
@@ -113,11 +112,11 @@ public class FormServiceImpl implements IFormService {
             list = JsonUtil.parseArray(s, Object.class);
         }
 
-        List finalList = new ArrayList();
+        List<Map<String,Object>> finalList = new ArrayList<>();
         List<HttpSettingData> result = httpSetting.getResult();
         if (CollUtil.isNotEmpty(result)) {
             for (Object o : list) {
-                Map m = new HashMap();
+                Map<String,Object> m = new HashMap<>();
                 for (HttpSettingData httpSettingData : result) {
                     String field = httpSettingData.getField();
                     String value = httpSettingData.getValue();
@@ -143,19 +142,19 @@ public class FormServiceImpl implements IFormService {
      * @return
      */
     @Override
-    public R selectCascadeOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
+    public R<Object> selectCascadeOptions(FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
         HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
         String s =
                 HttpUtil.flowExtensionHttpRequest(
                         new HttpUtil.ExtensionHttpRequestParams(httpSetting, formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(), formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()), TenantUtil.get(), null, null, null, null));
-        if (StrUtil.isBlank(s)) {
+        if (CharSequenceUtil.isBlank(s)) {
             return R.fail("获取选项失败");
         }
 
         String resultKey = httpSetting.getResultKey();
 
-        List<?> list = new ArrayList<>();
-        if (StrUtil.isNotBlank(resultKey)) {
+        List<Object> list =null;
+        if (CharSequenceUtil.isNotBlank(resultKey)) {
 
             Map<Object, Object> jsonObject = JsonUtil.parseObject(s);
 
@@ -166,11 +165,11 @@ public class FormServiceImpl implements IFormService {
             list = JsonUtil.parseArray(s, Object.class);
         }
 
-        List finalList = new ArrayList();
+        List<Object> finalList = new ArrayList<>();
         List<HttpSettingData> result = httpSetting.getResult();
         if (CollUtil.isNotEmpty(result)) {
             for (Object o : list) {
-                Map m = new HashMap();
+                Map<String,Object> m = new HashMap<>();
                 for (HttpSettingData httpSettingData : result) {
                     String field = httpSettingData.getField();
                     String value = httpSettingData.getValue();
@@ -226,20 +225,20 @@ public class FormServiceImpl implements IFormService {
 
         List<FormItemVO> formItemVOList = new ArrayList<>();
 
-        if (StrUtil.isNotBlank(ccId)) {
+        if (CharSequenceUtil.isNotBlank(ccId)) {
             formItemVOList.addAll(getCCFormList(ccId));
 
-        } else if (StrUtil.isAllBlank(processInstanceId, taskId) || StrUtil.equals(taskDto.getFrom(), "start")) {
+        } else if (CharSequenceUtil.isAllBlank(processInstanceId, taskId) || CharSequenceUtil.equals(taskDto.getFrom(), "start")) {
             //没有流程实例 没有任务
 
 
             formItemVOList.addAll(getStartFormList(flowId, processInstanceId));
 
-        } else if (StrUtil.isNotBlank(taskId)) {
+        } else if (CharSequenceUtil.isNotBlank(taskId)) {
 
             formItemVOList.addAll(getTaskFormList(taskId));
 
-        } else if (StrUtil.isNotBlank(processInstanceId)) {
+        } else if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             formItemVOList.addAll(getStartedProcessInstanceFormList(processInstanceId));
 
         }
@@ -255,7 +254,7 @@ public class FormServiceImpl implements IFormService {
      * @return
      */
     @Override
-    public R getFormDetail(QueryFormListParamVo taskDto) {
+    public R<Object> getFormDetail(QueryFormListParamVo taskDto) {
 
 
         String flowId = taskDto.getFlowId();
@@ -265,7 +264,7 @@ public class FormServiceImpl implements IFormService {
         String processTenantId = TenantUtil.get();
 
         TaskResultDto taskResultDto = null;
-        if (StrUtil.isNotBlank(taskId)) {
+        if (CharSequenceUtil.isNotBlank(taskId)) {
             //根据任务查询流程实例的租户id
             R<String> processTenantIdR = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
 
@@ -277,24 +276,21 @@ public class FormServiceImpl implements IFormService {
             processTenantId = taskResultDto.getProcessTenantId();
         }
 
-        if (StrUtil.isBlank(flowId)) {
-            if (StrUtil.isNotBlank(ccId)) {
+        if (CharSequenceUtil.isBlank(flowId)) {
+            if (CharSequenceUtil.isNotBlank(ccId)) {
                 ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
                 flowId = processCopy.getFlowId();
                 processInstanceId = processCopy.getProcessInstanceId();
-            } else if (StrUtil.isNotBlank(taskId)) {
+            } else if (CharSequenceUtil.isNotBlank(taskId)) {
                 flowId = taskResultDto.getFlowId();
                 processInstanceId = taskResultDto.getProcessInstanceId();
                 processTenantId = taskResultDto.getProcessTenantId();
 
-            } else if (StrUtil.isNotBlank(processInstanceId)) {
+            } else if (CharSequenceUtil.isNotBlank(processInstanceId)) {
 
                 final String processInstanceIdFinal = processInstanceId;
 
-                ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> {
-                    return processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceIdFinal);
-
-                });
+                ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceIdFinal));
                 flowId = processInstanceRecord.getFlowId();
                 processTenantId = processInstanceRecord.getTenantId();
 
@@ -303,7 +299,7 @@ public class FormServiceImpl implements IFormService {
         }
 
 
-        Process process = processService.getByFlowId(flowId, StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
+        Process process = processService.getByFlowId(flowId, CharSequenceUtil.blankToDefault(processTenantId, TenantUtil.get()));
         if (process == null) {
             return R.fail("流程不存在");
         }
@@ -320,7 +316,7 @@ public class FormServiceImpl implements IFormService {
 
         //处理流程里表单变更记录
         Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
 
             List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList = processInstanceFormValueChangeRecordService
 
@@ -357,7 +353,7 @@ public class FormServiceImpl implements IFormService {
                 .set("startUserDeptList", new ArrayList<>());
 
         //如果是发起表单 选择当前发起流程的部门
-        if (StrUtil.equals("start", taskDto.getFrom())) {
+        if (CharSequenceUtil.equals("start", taskDto.getFrom())) {
             String loginIdAsString = UserUtil.getCurrentUserId();
             UserDto userDto = ApiStrategyFactory.getStrategy().getUser(loginIdAsString, process.getTenantId());
             List<String> deptIdList = userDto.getDeptIdList();
@@ -366,7 +362,7 @@ public class FormServiceImpl implements IFormService {
             //设置发起人头像
             set.set("starterAvatarUrl", userDto.getAvatarUrl());
             //说明是重新发起的
-            if (StrUtil.isBlank(processInstanceId)) {
+            if (CharSequenceUtil.isBlank(processInstanceId)) {
                 set.put("startUserDeptList", deptList);
                 set.put("selectStartDept", true);
             } else {
@@ -374,20 +370,20 @@ public class FormServiceImpl implements IFormService {
                 String mainDeptId = processInstanceRecord.getMainDeptId();
                 //找出来不同于流程的主部门id
                 List<DeptDto> neDeptList =
-                        deptList.stream().filter(w -> !StrUtil.equals(w.getId(), mainDeptId)).collect(Collectors.toList());
+                        deptList.stream().filter(w -> !CharSequenceUtil.equals(w.getId(), mainDeptId)).toList();
                 //找出来相同的部门id 将之前流程发起的部门放在第一位
                 List<DeptDto> eqDeptList =
-                        deptList.stream().filter(w -> StrUtil.equals(w.getId(), mainDeptId)).collect(Collectors.toList());
+                        deptList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), mainDeptId)).toList();
                 eqDeptList.addAll(neDeptList);
                 set.put("startUserDeptList", eqDeptList);
                 set.put("selectStartDept", true);
 
             }
 
-        } else if (StrUtil.isNotBlank(processInstanceId) && StrUtil.isNotBlank(taskId) && taskResultDto.getCurrentTask()) {
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
+        } else if (CharSequenceUtil.isNotBlank(processInstanceId) && CharSequenceUtil.isNotBlank(taskId) && taskResultDto.getCurrentTask().booleanValue()) {
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, CharSequenceUtil.blankToDefault(processTenantId, TenantUtil.get()));
             String mainDeptId = processInstanceRecord.getMainDeptId();
-            if (StrUtil.isBlank(mainDeptId)) {
+            if (CharSequenceUtil.isBlank(mainDeptId)) {
                 set.put("selectStartDept", true);
 
                 String loginIdAsString = UserUtil.getCurrentUserId();
@@ -420,10 +416,6 @@ public class FormServiceImpl implements IFormService {
         //添加表单随机数 在完成任务的时候会校验是否一致 如果不一致 说明别人先提交了 需要重新刷新页面提交
         String randomedString = String.valueOf(System.currentTimeMillis());
         set.put("randomId", randomedString);
-//        if (StrUtil.isNotBlank(processInstanceId)) {
-//            stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID, processInstanceId), randomedString,
-//                    Duration.ofDays(1));
-//        }
         return R.success(set);
     }
 
@@ -443,7 +435,7 @@ public class FormServiceImpl implements IFormService {
         String userId = UserUtil.getCurrentUserId();
         String nodeId = queryFormListParamVo.getNodeId();
 
-        if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isBlank(flowId) && CharSequenceUtil.isNotBlank(processInstanceId)) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
             flowId = processInstanceRecord.getFlowId();
         }
@@ -454,15 +446,15 @@ public class FormServiceImpl implements IFormService {
             return R.fail("流程不存在");
         }
         List<FormItemVO> formItemVOList = queryFormListParamVo.getFormItemVOList();
-        if (StrUtil.isNotBlank(ccId) || (StrUtil.isBlank(taskId) && StrUtil.isNotBlank(processInstanceId))) {
+        if (CharSequenceUtil.isNotBlank(ccId) || (CharSequenceUtil.isBlank(taskId) && CharSequenceUtil.isNotBlank(processInstanceId))) {
             //抄送页面 或者不是任务页面
             return R.success(Dict.create().set("afterFormIndex", -1).set("formList", formItemVOList));
 
         }
         //判断是否是当前待办任务页面
-        if (StrUtil.isNotBlank(taskId)) {
+        if (CharSequenceUtil.isNotBlank(taskId)) {
             TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId, null).getData();
-            if (!taskResultDto.getCurrentTask()) {
+            if (!taskResultDto.getCurrentTask().booleanValue()) {
                 //不是当前待办任务
                 return R.success(Dict.create().set("afterFormIndex", -1).set("formList", formItemVOList));
 
@@ -482,23 +474,21 @@ public class FormServiceImpl implements IFormService {
 
         //当前节点配置的默认权限
         Map<String, String> formPerms = null;
-        {
+
 
 
             Node node =
                     paramDataService.getNode(flowId,
-                            StrUtil.blankToDefault(nodeId, FlyFlowConstant.VariableKey.START_NODE)).getData();
-            if (node instanceof RootNode) {
-                RootNode rootNode = (RootNode) node;
+                            CharSequenceUtil.blankToDefault(nodeId, FlyFlowConstant.VariableKey.START_NODE)).getData();
+            if (node instanceof RootNode rootNode) {
                 formPerms = rootNode.getFormPerms();
             }
 
-            if (node instanceof SuperUserNode) {
-                SuperUserNode rootNode = (SuperUserNode) node;
+            if (node instanceof SuperUserNode rootNode) {
                 formPerms = rootNode.getFormPerms();
             }
 
-        }
+
         handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
                 taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex(), randomId, formPerms);
 
@@ -561,7 +551,7 @@ public class FormServiceImpl implements IFormService {
 
         HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
-                !dynamicFormConfig.getEnable() || StrUtil.isBlank(dynamicFormConfig.getUrl())) {
+                !dynamicFormConfig.getEnable().booleanValue() || CharSequenceUtil.isBlank(dynamicFormConfig.getUrl())) {
 
 
             //查看本地是否配置了
@@ -576,7 +566,7 @@ public class FormServiceImpl implements IFormService {
         }
 
 
-        if (StrUtil.isNotBlank(taskId)) {
+        if (CharSequenceUtil.isNotBlank(taskId)) {
             String userId = UserUtil.getCurrentUserId();
 
 
@@ -584,16 +574,16 @@ public class FormServiceImpl implements IFormService {
 
             TaskResultDto taskResultDto = r.getData();
 
-            if (!taskResultDto.getCurrentTask()) {
+            if (!taskResultDto.getCurrentTask().booleanValue()) {
                 return;
             }
 
-        } else if (StrUtil.isNotBlank(processInstanceId)) {
+        } else if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             //没有任务id 只有流程实例id 说明是我的发起
             return;
         }
         Map<String, Object> pmap = new HashMap<>();
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             //先处理流程变量
             Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
             pmap.putAll(data);
@@ -607,7 +597,7 @@ public class FormServiceImpl implements IFormService {
         pmap.putAll(paramMap);
         String result = HttpUtil.flowExtensionHttpRequest(
                 new HttpUtil.ExtensionHttpRequestParams(dynamicFormConfig, pmap, flowId, processInstanceId, null, null, null, TenantUtil.get(), null, null, null, null));
-        if (StrUtil.isBlank(result)) {
+        if (CharSequenceUtil.isBlank(result)) {
             throw new BusinessException("网络请求异常");
         }
         //返回值
@@ -647,10 +637,7 @@ public class FormServiceImpl implements IFormService {
 
 
         String formItemString = oaForms.getFormItemsPc();
-//        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-//        if (mobile) {
-//            formItemString = oaForms.getFormItems();
-//        }
+
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
 
@@ -742,13 +729,13 @@ public class FormServiceImpl implements IFormService {
         String flowId = taskResultDto.getFlowId();
 
         String processInstanceId = taskResultDto.getProcessInstanceId();
-        Process oaForms = processService.getByFlowId(flowId, StrUtil.blankToDefault(taskResultDto.getProcessTenantId(), TenantUtil.get()));
+        Process oaForms = processService.getByFlowId(flowId, CharSequenceUtil.blankToDefault(taskResultDto.getProcessTenantId(), TenantUtil.get()));
 
 
         //变量
         Map<String, Object> paramMap = taskResultDto.getVariableAll();
         Boolean currentTask = taskResultDto.getCurrentTask();
-        if (!currentTask) {
+        if (!currentTask.booleanValue()) {
             Map<String, Object> map = CoreHttpUtil.queryProcessInstanceVariables(taskResultDto.getProcessInstanceId()).getData();
             paramMap.putAll(map);
 
@@ -757,32 +744,27 @@ public class FormServiceImpl implements IFormService {
 
         //当前节点数据
         String nodeId = taskResultDto.getNodeId();
-        if (StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
 
         Node node = paramDataService.getNode(flowId, nodeId, oaForms.getTenantId()).getData();
         Map<String, String> formPerms = null;
 
-        if (node instanceof RootNode) {
-            RootNode rootNode = (RootNode) node;
+        if (node instanceof RootNode rootNode) {
             formPerms = rootNode.getFormPerms();
         }
 
-        if (node instanceof SuperUserNode) {
-            SuperUserNode rootNode = (SuperUserNode) node;
+        if (node instanceof SuperUserNode rootNode) {
             formPerms = rootNode.getFormPerms();
         }
 
 
         String formItemString = oaForms.getFormItemsPc();
-//        boolean mobile = ThreadLocalUtil.getUserAgent().isMobile();
-//        if (mobile) {
-//            formItemString = oaForms.getFormItems();
-//        }
+
         // 数据表单集合
         Map<String, FormItemVO> dataFormMap = new HashMap<>();
-        {
+
 
             //此处先去查询动态表单配置下的最新数据
             R<String> rs = paramDataService.getParamValue(FlyFlowConstant.VariableKey.PROCESSINSTANCE_FORM,
@@ -803,7 +785,7 @@ public class FormServiceImpl implements IFormService {
                 //只有受影响的才会被修改权限
 
                 StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
-                Map<Object, Object> entries = stringRedisTemplate.opsForHash().entries(StrUtil.format(DYNAMIC_CHANGE_PERM_KEY,
+                Map<Object, Object> entries = stringRedisTemplate.opsForHash().entries(CharSequenceUtil.format(DYNAMIC_CHANGE_PERM_KEY,
                         processInstanceId));
                 for (Map.Entry<String, FormItemVO> entry : dataFormMap.entrySet()) {
                     String formId = entry.getKey();
@@ -815,7 +797,7 @@ public class FormServiceImpl implements IFormService {
                     }
                 }
             }
-        }
+
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
         for (FormItemVO formItemVO : formItemVOList) {
             //已经提交的流程实例下的表单
@@ -868,13 +850,11 @@ public class FormServiceImpl implements IFormService {
 
         Map<String, String> formPerms = null;
 
-        if (startNode instanceof RootNode) {
-            RootNode rootNode = (RootNode) startNode;
+        if (startNode instanceof RootNode rootNode) {
             formPerms = rootNode.getFormPerms();
         }
 
-        if (startNode instanceof SuperUserNode) {
-            SuperUserNode rootNode = (SuperUserNode) startNode;
+        if (startNode instanceof SuperUserNode rootNode) {
             formPerms = rootNode.getFormPerms();
         }
 
@@ -883,7 +863,7 @@ public class FormServiceImpl implements IFormService {
 
         Map<String, Object> processParamMap = new HashMap<>();
 
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
             processParamMap.putAll(data);
         }

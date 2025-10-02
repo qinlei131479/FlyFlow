@@ -90,7 +90,7 @@ public class CombinationGroupController {
     @Parameter(name = "uniqueId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "删除主流程", description = "删除主流程")
     @DeleteMapping("deleteProcessMain/{uniqueId}")
-    public R deleteProcessMain(@PathVariable String uniqueId) {
+    public R<Object> deleteProcessMain(@PathVariable String uniqueId) {
         return combinationGroupService.deleteProcessMain(uniqueId);
     }
 
@@ -106,7 +106,7 @@ public class CombinationGroupController {
     @Operation(summary = "清理流程", description = "清理流程")
     @SaCheckPermission({"flow:clear"})
     @DeleteMapping("clear/{uniqueId}")
-    public R clear(@PathVariable String uniqueId) {
+    public R<Object> clear(@PathVariable String uniqueId) {
         return combinationGroupService.clear(uniqueId);
     }
 
@@ -118,7 +118,7 @@ public class CombinationGroupController {
      */
     @SaCheckPermission({"flow:deleteProcessInstance"})
     @DeleteMapping("deleteProcessInstance/{processInstanceId}")
-    public R deleteProcessInstance(@PathVariable String processInstanceId) {
+    public R<Object> deleteProcessInstance(@PathVariable String processInstanceId) {
         return combinationGroupService.deleteProcessInstance(processInstanceId);
     }
 
@@ -130,7 +130,7 @@ public class CombinationGroupController {
      */
     @Operation(summary = "查询当前登录用户的待办任务", description = "查询当前登录用户的待办任务")
     @PostMapping("queryTodoTaskList")
-    public R queryTodoTaskList(@RequestBody TodoTaskQueryParamDto pageVO) {
+    public R<Object> queryTodoTaskList(@RequestBody TodoTaskQueryParamDto pageVO) {
         return combinationGroupService.queryTodoTaskList(pageVO);
     }
 
@@ -142,7 +142,7 @@ public class CombinationGroupController {
      */
     @Operation(summary = "查询已办任务", description = "查询已办任务")
     @PostMapping("queryFinishedTaskList")
-    public R queryFinishedTaskList(@RequestBody QueryFinishedTaskParamDto pageVO) {
+    public R<Object> queryFinishedTaskList(@RequestBody QueryFinishedTaskParamDto pageVO) {
         return combinationGroupService.queryFinishedTaskList(pageVO);
     }
 
@@ -154,7 +154,7 @@ public class CombinationGroupController {
      */
     @Operation(summary = "查询已发起的任务", description = "查询已发起的任务")
     @PostMapping("queryInitiatedTaskList")
-    public R queryInitiatedTaskList(@RequestBody ProcessDataQueryVO pageVO) {
+    public R<Object> queryInitiatedTaskList(@RequestBody ProcessDataQueryVO pageVO) {
         return combinationGroupService.queryInitiatedTaskList(pageVO);
     }
 
@@ -166,7 +166,7 @@ public class CombinationGroupController {
      */
     @Operation(summary = "查询抄送任务", description = "查询抄送任务")
     @PostMapping("queryCopiedTaskList")
-    public R queryCopiedTaskList(@RequestBody ProcessDataQueryVO pageVO) {
+    public R<Object> queryCopiedTaskList(@RequestBody ProcessDataQueryVO pageVO) {
         return combinationGroupService.queryCopiedTaskList(pageVO);
     }
 }

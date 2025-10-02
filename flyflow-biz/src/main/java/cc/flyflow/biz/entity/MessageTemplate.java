@@ -5,6 +5,7 @@ import cc.flyflow.inner.api.config.UpdateEntityListener;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -16,6 +17,7 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @Table(value = "message_template", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
+@EqualsAndHashCode(callSuper = true)
 public class MessageTemplate extends BaseEntity {
 
 

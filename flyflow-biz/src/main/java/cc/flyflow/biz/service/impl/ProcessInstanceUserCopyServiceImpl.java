@@ -44,7 +44,7 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
      * @return
      */
     @Override
-    public R queryMineCCProcessInstance(ProcessDataQueryVO pageDto) {
+    public R<PageResultDto<ProcessInstanceCopyVo>> queryMineCCProcessInstance(ProcessDataQueryVO pageDto) {
 
         List<String> uniqueIdList = pageDto.getUniqueIdList();
         List<String> flowIdList = new ArrayList<>();
@@ -55,30 +55,6 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
 
 
         String userId = UserUtil.getCurrentUserId();
-
-//        MPJLambdaWrapper<ProcessInstanceUserCopy> lambdaQueryWrapper = new MPJLambdaWrapper<ProcessInstanceUserCopy>()
-//                .selectAll(ProcessInstanceUserCopy.class)
-//                .selectAs(ProcessInstanceRecord::getCreateTime,ProcessInstanceCopyVo::getStartTime)
-//                .selectAs(ProcessInstanceRecord::getStatus,ProcessInstanceCopyVo::getProcessInstanceStatus)
-//                .selectAs(ProcessInstanceRecord::getResult,ProcessInstanceCopyVo::getProcessInstanceResult)
-//                .eq(ProcessInstanceUserCopy::getUserId, userId)
-//                .in(CollUtil.isNotEmpty(flowIdList), ProcessInstanceUserCopy::getFlowId,
-//                        flowIdList)
-//                .orderByDesc(ProcessInstanceUserCopy::getCreateTime);
-//
-//            lambdaQueryWrapper.innerJoin(ProcessInstanceRecord.class,ProcessInstanceRecord::getProcessInstanceId,
-//                    ProcessInstanceUserCopy::getProcessInstanceId)
-//                    .in( CollUtil.isNotEmpty(pageDto.getStatusList()),ProcessInstanceRecord::getStatus,pageDto.getStatusList());
-//
-//
-//        Page<ProcessInstanceCopyVo> page = this.selectJoinListPage(new Page<>(pageDto.getPageNum(), pageDto.getPageSize()),
-//                ProcessInstanceCopyVo.class, lambdaQueryWrapper);
-//
-//
-//
-//        List<ProcessInstanceCopyVo> records = page.getRecords();
-
-        //TODO  待优化
         QueryWrapper queryWrapper = QueryWrapper.create().select(PROCESS_INSTANCE_USER_COPY.DEFAULT_COLUMNS,
                         PROCESS_INSTANCE_RECORD.CREATE_TIME.as(ProcessInstanceCopyVo::getStartTime),
                         PROCESS_INSTANCE_RECORD.STATUS.as(ProcessInstanceCopyVo::getProcessInstanceStatus),
@@ -109,19 +85,19 @@ public class ProcessInstanceUserCopyServiceImpl extends ServiceImpl<ProcessInsta
             //流程实例记录
 
 
-            for (ProcessInstanceCopyVo record : records) {
+            for (ProcessInstanceCopyVo processInstanceCopyVo : records) {
 
 
                 UserDto startUser = startUserList.stream().filter(w -> w.getId()
-                        .equals(record.getStartUserId())).findAny().orElse(null);
-                record.setStartUserName(startUser.getName());
+                        .equals(processInstanceCopyVo.getStartUserId())).findAny().orElse(null);
+                assert startUser != null;
+                processInstanceCopyVo.setStartUserName(startUser.getName());
 
 
             }
         }
 
-//        PageResultDto pageResultDto=new PageResultDto(page.getTotal(),records);
-        PageResultDto pageResultDto = new PageResultDto(pageFlex.getTotalRow(), records);
+        PageResultDto<ProcessInstanceCopyVo> pageResultDto = new PageResultDto<>(pageFlex.getTotalRow(), records);
 
         return R.success(pageResultDto);
     }

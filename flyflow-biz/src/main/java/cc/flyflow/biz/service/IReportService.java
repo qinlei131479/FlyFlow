@@ -1,6 +1,7 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 
 import java.util.Map;
 
@@ -13,7 +14,7 @@ public interface IReportService {
      * @param param
      * @return
      */
-    R queryDataList(Map param);
+    R<PageResultDto<Map<String, Object>>> queryDataList(Map<String,Object> param);
 
     /**
      * 查询表头
@@ -21,7 +22,7 @@ public interface IReportService {
      * @param flowId
      * @return
      */
-    R queryHeaderList(String flowId);
+    R<Object> queryHeaderList(String flowId);
 
     /**
      * 查询可以显示的查询条件
@@ -29,7 +30,7 @@ public interface IReportService {
      * @param flowId
      * @return
      */
-    R queryConditionList(String flowId);
+    R<Object> queryConditionList(String flowId);
 
 
     /**
@@ -38,5 +39,5 @@ public interface IReportService {
      * @param param
      * @return
      */
-    R exportDataList(Map param);
+    R<String> exportDataList(Map<String,Object> param);
 }

@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/9/4 15:14
  */
 @Component("approveTaskServiceImpl")
@@ -29,7 +28,7 @@ public class ApproveTaskServiceImpl extends AbstractTaskBaseService {
      * @return
      */
     @Override
-    protected R checkNodeRight(int nodeType) {
+    protected R<Object> checkNodeRight(int nodeType) {
         if (nodeType != NodeTypeEnum.APPROVAL.getValue() && nodeType != NodeTypeEnum.ROOT.getValue() && nodeType != NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
             return R.fail("非审批节点");
         }
@@ -43,7 +42,7 @@ public class ApproveTaskServiceImpl extends AbstractTaskBaseService {
      * @return
      */
     @Override
-    protected R sendRequest(TaskParamDto taskParamDto) {
+    protected R<Object> sendRequest(TaskParamDto taskParamDto) {
         return CoreHttpUtil.completeTask(taskParamDto);
     }
 
@@ -56,7 +55,7 @@ public class ApproveTaskServiceImpl extends AbstractTaskBaseService {
      * @return
      */
     @Override
-    protected R writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
+    protected R<Object> writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
         processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.PASS.getValue(), "提交任务", processTenantId);
 
         return R.success();

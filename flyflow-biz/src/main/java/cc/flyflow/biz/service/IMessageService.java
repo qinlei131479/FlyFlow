@@ -21,7 +21,7 @@ public interface IMessageService extends IService<Message> {
      *
      * @return
      */
-    R queryUnreadNum(String lastId);
+    R<Object> queryUnreadNum(String lastId);
 
     /**
      * 查询未读数据 并返回消息数据
@@ -29,7 +29,7 @@ public interface IMessageService extends IService<Message> {
      * @param lastId
      * @return
      */
-    R queryUnreadData(String lastId);
+    R<Object> queryUnreadData(String lastId);
 
     /**
      * 保存消息
@@ -37,7 +37,7 @@ public interface IMessageService extends IService<Message> {
      * @param messageDto
      * @return
      */
-    R saveMessage(MessageDto messageDto);
+    R<Object> saveMessage(MessageDto messageDto);
 
     /**
      * 查询列表
@@ -53,7 +53,7 @@ public interface IMessageService extends IService<Message> {
      * @param messageDto
      * @return
      */
-    R delete(MessageQueryVO messageDto);
+    R<Object> delete(MessageQueryVO messageDto);
 
     /**
      * 置为已读
@@ -61,13 +61,13 @@ public interface IMessageService extends IService<Message> {
      * @param messageDto
      * @return
      */
-    R read(MessageQueryVO messageDto);
+    R<Object> read(MessageQueryVO messageDto);
 
     /**
      * 全部已读
      *
      * @return
      */
-    R readAll();
+    R<Object> readAll();
 
 }

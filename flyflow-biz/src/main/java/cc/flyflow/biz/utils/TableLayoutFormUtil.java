@@ -3,10 +3,13 @@ package cc.flyflow.biz.utils;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 import java.util.*;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TableLayoutFormUtil {
 
     public static int getTdWidth(int x, int y, FormItemVO formItemVO) {
@@ -43,7 +46,7 @@ public class TableLayoutFormUtil {
 
         Set<Integer> xArr = new HashSet<>();
         for (String s : rpList) {
-            xArr.add(Integer.parseInt(StrUtil.split(s, ",").get(0)));
+            xArr.add(Integer.parseInt(CharSequenceUtil.split(s, ",").get(0)));
         }
 
         return xArr.stream().mapToInt(w -> rateArr.get(w).intValue()).sum();
@@ -80,7 +83,7 @@ public class TableLayoutFormUtil {
             int fx = 0;
             for (int x = 0; x < xLength; x++) {
                 String element = positionObj.get(x + "," + y);
-                if (StrUtil.isNotBlank(element)) {
+                if (CharSequenceUtil.isNotBlank(element)) {
                     //标记过了
                     continue;
                 }

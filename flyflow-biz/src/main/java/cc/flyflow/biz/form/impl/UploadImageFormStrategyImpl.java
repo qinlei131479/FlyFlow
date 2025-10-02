@@ -7,7 +7,7 @@ import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -37,12 +37,12 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
         List<UploadValue> list1 = JsonUtil.parseArray(jsonString1, UploadValue.class);
@@ -85,31 +85,24 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}_url", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
 
-            list.add(column);
-        }
+        Column columnUrl = new Column(CharSequenceUtil.format("{}_url", formItemVO.getId()), "text", 0);
+        columnUrl.setNullable(true);
+        columnUrl.setComment(formItemVO.getName());
 
+        list.add(columnUrl);
 
-        {
-            Column column = new Column(StrUtil.format("{}_name", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
+        Column columnName = new Column(CharSequenceUtil.format("{}_name", formItemVO.getId()), "text", 0);
+        columnName.setNullable(true);
+        columnName.setComment(formItemVO.getName());
 
-            list.add(column);
-        }
+        list.add(columnName);
 
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-
-            list.add(column);
-        }
+        list.add(column);
 
 
         return list;
@@ -124,9 +117,9 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
-                StrUtil.format("{}_url", formItemVO.getId()),
-                StrUtil.format("{}_name", formItemVO.getId()),
-                StrUtil.format("{}", formItemVO.getId())
+                CharSequenceUtil.format("{}_url", formItemVO.getId()),
+                CharSequenceUtil.format("{}_name", formItemVO.getId()),
+                CharSequenceUtil.format("{}", formItemVO.getId())
         );
     }
 
@@ -143,10 +136,10 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
         List<UploadValue> uploadValueList = BeanUtil.copyToList(JsonUtil.toList(value), UploadValue.class);
 
         if (CollUtil.isEmpty(uploadValueList)) {
-            return null;
+            return new ArrayList<>();
         }
-        String url = uploadValueList.stream().map(w -> w.getUrl()).collect(Collectors.joining("||"));
-        String name = uploadValueList.stream().map(w -> w.getName()).collect(Collectors.joining("||"));
+        String url = uploadValueList.stream().map(UploadValue::getUrl).collect(Collectors.joining("||"));
+        String name = uploadValueList.stream().map(UploadValue::getName).collect(Collectors.joining("||"));
 
         return CollUtil.newArrayList(url, name, JsonUtil.toJSONString(uploadValueList));
     }
@@ -168,7 +161,7 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
             return null;
         }
 
-        return StrUtil.format("{}个", uploadValueList.size());
+        return CharSequenceUtil.format("{}个", uploadValueList.size());
     }
 
     /**

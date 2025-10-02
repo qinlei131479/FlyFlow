@@ -14,14 +14,14 @@ public interface IBaseService {
      * @param webVersionVO
      * @return
      */
-    R setWebVersion(WebVersionVO webVersionVO);
+    R<Object> setWebVersion(WebVersionVO webVersionVO);
 
     /**
      * 获取当前系统前端版本号
      *
      * @return
      */
-    R getWebVersion();
+    R<Object> getWebVersion();
 
     /**
      * 首页数据
@@ -35,28 +35,28 @@ public interface IBaseService {
      *
      * @return
      */
-    R areaList();
+    R<Object> areaList();
 
     /**
      * 同步数据
      *
      * @return
      */
-    R loadRemoteData();
+    R<Object> loadRemoteData();
 
     /**
      * 加载所有部门数据
      *
      * @return
      */
-    R loadRemoteDept();
+    R<Object> loadRemoteDept();
 
     /**
      * 同步所有用户数据
      *
      * @return
      */
-    R loadRemoteUser(String phone);
+    R<Object> loadRemoteUser(String phone);
 
     /**
      * 格式化流程显示
@@ -91,12 +91,6 @@ public interface IBaseService {
      */
     R<PrintDataResultVO> queryPrintData(String processInstanceId, String ccId);
 
-    /**
-     * 获取用户默认的所有签署合同的印章url
-     *
-     * @return
-     */
-    R getUserSignContractUrl(String taskId);
 
     /**
      * 查询投票结果信息
@@ -104,7 +98,7 @@ public interface IBaseService {
      * @param taskParamDto
      * @return
      */
-    R queryVoteResult(VoteResultParamDto taskParamDto);
+    R<Object> queryVoteResult(VoteResultParamDto taskParamDto);
 
     /**
      * 查询投票的选项的统计数据
@@ -112,5 +106,5 @@ public interface IBaseService {
      * @param taskParamDto
      * @return
      */
-    R queryVoteSelectResult(VoteResultParamDto taskParamDto);
+    R<Object> queryVoteSelectResult(VoteResultParamDto taskParamDto);
 }

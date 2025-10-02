@@ -8,7 +8,7 @@ import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.dingtalk.api.DefaultDingTalkClient;
 import com.dingtalk.api.DingTalkClient;
 import com.dingtalk.api.request.OapiGettokenRequest;
@@ -24,7 +24,7 @@ import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Component;
 
@@ -34,7 +34,6 @@ import java.util.concurrent.TimeUnit;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/11/26 9:46
  */
 @Slf4j
@@ -51,7 +50,7 @@ public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
     private String appSecret;
 
     @Resource
-    private RedisTemplate redisTemplate;
+    private StringRedisTemplate stringRedisTemplate;
 
     @SneakyThrows
     private String getUserIdByPhone(String phone) {
@@ -83,7 +82,7 @@ public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
         }
         String phone = user.getPhone();
         String userIdByPhone = getUserIdByPhone(phone);
-        if (StrUtil.isBlank(userIdByPhone)) {
+        if (CharSequenceUtil.isBlank(userIdByPhone)) {
             return;
         }
 
@@ -110,28 +109,24 @@ public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
         OapiMessageCorpconversationAsyncsendV2Request.Body body = new OapiMessageCorpconversationAsyncsendV2Request.Body();
         body.setAuthor(messageDto.getStartUserName());
         body.setContent(messageDto.getContent());
-//        body.setFileCount();
         ArrayList<OapiMessageCorpconversationAsyncsendV2Request.Form> formArrayList = new ArrayList<>();
-        {
-            OapiMessageCorpconversationAsyncsendV2Request.Form e = new OapiMessageCorpconversationAsyncsendV2Request.Form();
-            e.setKey("分组");
-            e.setValue(messageDto.getGroupName());
+
+        OapiMessageCorpconversationAsyncsendV2Request.Form eOfFZ = new OapiMessageCorpconversationAsyncsendV2Request.Form();
+        eOfFZ.setKey("分组");
+        eOfFZ.setValue(messageDto.getGroupName());
 
 
-            formArrayList.add(e);
-        }
-        {
-            OapiMessageCorpconversationAsyncsendV2Request.Form e = new OapiMessageCorpconversationAsyncsendV2Request.Form();
-            e.setKey("流程");
-            e.setValue(messageDto.getFlowName());
+        formArrayList.add(eOfFZ);
+
+        OapiMessageCorpconversationAsyncsendV2Request.Form eOfLC = new OapiMessageCorpconversationAsyncsendV2Request.Form();
+        eOfLC.setKey("流程");
+        eOfLC.setValue(messageDto.getFlowName());
 
 
-            formArrayList.add(e);
-        }
+        formArrayList.add(eOfLC);
+
 
         body.setForm(formArrayList);
-//        body.setImage();
-//        body.setRich();
         body.setTitle(messageDto.getTitle());
 
         oa.setBody(body);
@@ -154,7 +149,7 @@ public class DdThirdMessageImpl implements ThirdMessageStrategy, InitializingBea
     @SneakyThrows
     private String getAccessToken() {
 
-        ValueOperations valueOperations = redisTemplate.opsForValue();
+        ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
         Object o = valueOperations.get("dingtalk_access_token");
         if (o != null) {
             return o.toString();

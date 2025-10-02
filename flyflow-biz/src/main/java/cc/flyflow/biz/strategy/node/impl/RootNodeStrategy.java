@@ -7,7 +7,7 @@ import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -15,6 +15,9 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * @author huiju
+ */
 @Component
 @Slf4j
 public class RootNodeStrategy implements NodeStrategy, InitializingBean {
@@ -27,7 +30,7 @@ public class RootNodeStrategy implements NodeStrategy, InitializingBean {
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
         //发起节点
-        if (StrUtil.isBlank(processInstanceId)) {
+        if (CharSequenceUtil.isBlank(processInstanceId)) {
             NodeFormatUserVo nodeFormatUserVo = buildUser(UserUtil.getCurrentUserId(), null);
 
             nodeFormatUserVoList.addAll(CollUtil.newArrayList(nodeFormatUserVo));

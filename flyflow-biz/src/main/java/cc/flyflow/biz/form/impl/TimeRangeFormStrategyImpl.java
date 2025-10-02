@@ -7,15 +7,17 @@ import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
-import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import static cc.flyflow.outer.api.constants.DbKeyWordPool.VARCHAR;
 
 @Component
 public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy {
@@ -37,12 +39,12 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
         List<String> list1 = JsonUtil.parseArray(jsonString1, String.class);
@@ -51,7 +53,7 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
             return false;
         }
         for (int i = 0; i < list1.size(); i++) {
-            boolean equals = StrUtil.equals(list2.get(i), list1.get(i));
+            boolean equals = CharSequenceUtil.equals(list2.get(i), list1.get(i));
             if (!equals) {
                 return false;
             }
@@ -82,53 +84,27 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}_db_0", formItemVO.getId()), "datetime", 0);
-            column.setNullable(true);
-            column.setComment(StrUtil.format("{}_0", formItemVO.getName()));
-            list.add(column);
-        }
 
-        {
-            Column column = new Column(StrUtil.format("{}_db_1", formItemVO.getId()), "datetime", 0);
-            column.setNullable(true);
-            column.setComment(StrUtil.format("{}_1", formItemVO.getName()));
+        Column columnDb0 = new Column(CharSequenceUtil.format("{}_db_0", formItemVO.getId()), "datetime", 0);
+        columnDb0.setNullable(true);
+        columnDb0.setComment(CharSequenceUtil.format("{}_0", formItemVO.getName()));
+        list.add(columnDb0);
 
-            list.add(column);
-        }
+        Column columnDb1 = new Column(CharSequenceUtil.format("{}_db_1", formItemVO.getId()), "datetime", 0);
+        columnDb1.setNullable(true);
+        columnDb1.setComment(CharSequenceUtil.format("{}_1", formItemVO.getName()));
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "varchar", 100);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
+        list.add(columnDb1);
+
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), VARCHAR, 100);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
+        list.add(column);
+
 
         return list;
     }
 
-    /**
-     * 获取索引
-     *
-     * @param formItemVO
-     * @return
-     */
-    @Override
-    public List<Index> getDbInex(FormItemVO formItemVO) {
-        Index value0 = new Index();
-        String key0 = StrUtil.format("{}_db_0", formItemVO.getId());
-        value0.addColumn(key0);
-        value0.setUnique(false);
-        value0.setName(StrUtil.format("idx_{}_0", key0));
-
-
-        Index value1 = new Index();
-        String key1 = StrUtil.format("{}_db_1", formItemVO.getId());
-        value1.addColumn(key1);
-        value1.setUnique(false);
-        value1.setName(StrUtil.format("idx_{}_1", key1));
-        return CollUtil.newArrayList(value0, value1);
-    }
 
     /**
      * 查询sql的表字段
@@ -138,8 +114,8 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}_db_0", formItemVO.getId()), StrUtil.format("{}_db_1",
-                formItemVO.getId()), StrUtil.format("{}",
+        return CollUtil.newArrayList(CharSequenceUtil.format("{}_db_0", formItemVO.getId()), CharSequenceUtil.format("{}_db_1",
+                formItemVO.getId()), CharSequenceUtil.format("{}",
                 formItemVO.getId()));
     }
 
@@ -153,13 +129,13 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
     @Override
     public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         if (StrUtil.isBlankIfStr(value)) {
-            return null;
+            return new ArrayList<>();
         }
 
         List<String> strings = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
 
         if (CollUtil.isEmpty(strings)) {
-            return null;
+            return new ArrayList<>();
         }
         return CollUtil.newArrayList(DateUtil.parseDateTime("2000-01-01 " + strings.get(0)), DateUtil.parseDateTime(
                         "2000-01-01 " + strings.get(1)),
@@ -175,7 +151,7 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
 
         List<String> strings = JsonUtil.parseArray(JsonUtil.toJSONString(value), String.class);
         if (CollUtil.isEmpty(strings)) {
@@ -266,8 +242,7 @@ public class TimeRangeFormStrategyImpl implements InitializingBean, FormStrategy
         if (list.size() != 2) {
             return true;
         }
-        boolean b = list.stream().anyMatch(StrUtil::isBlank);
-        return b;
+        return list.stream().anyMatch(CharSequenceUtil::isBlank);
     }
 
 

@@ -36,8 +36,8 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import jakarta.annotation.Resource;
@@ -223,7 +223,7 @@ public class RemoteServiceImpl implements BizApi {
                 .list(QueryWrapper.create().in(ProcessInstanceUserCopy::getUserId, copyDto.getUserIdList())
                         .eq(ProcessInstanceUserCopy::getProcessInstanceId, copyDto.getProcessInstanceId()));
         List<String> existUserIdList =
-                existUserCopyList.stream().map(ProcessInstanceUserCopy::getUserId).collect(Collectors.toList());
+                existUserCopyList.stream().map(ProcessInstanceUserCopy::getUserId).toList();
 
         //以流程为维度 插入用户是否收到抄送了
         List<ProcessInstanceUserCopy> processInstanceUserCopyList = new ArrayList<>();
@@ -262,7 +262,7 @@ public class RemoteServiceImpl implements BizApi {
 
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(parentId, null, null);
 
-        List<String> childrenDeptIdList = deptList.stream().map(DeptDto::getId).collect(Collectors.toList());
+        List<String> childrenDeptIdList = deptList.stream().map(DeptDto::getId).toList();
         childrenDeptIdList.remove(parentId);
 
         List<String> remainIdList = CollUtil.removeAny(deptIdList, ArrayUtil.toArray(childrenDeptIdList, String.class));
@@ -299,12 +299,10 @@ public class RemoteServiceImpl implements BizApi {
         List<String> deptIdList = checkChildDto.getDeptIdList();
         //查询父级包括自己
 
-//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//        List<DeptDto> parentDeptList = DeptUtil.selectParentByDept(childId, allDept);
         List<DeptDto> parentDeptList = ApiStrategyFactory.getStrategy().loadParentDept(childId, null);
 
 
-        List<String> parentDeptIdList = parentDeptList.stream().map(DeptDto::getId).collect(Collectors.toList());
+        List<String> parentDeptIdList = parentDeptList.stream().map(DeptDto::getId).toList();
         parentDeptIdList.remove(childId);
 
         List<String> remainIdList = CollUtil.removeAny(deptIdList, ArrayUtil.toArray(parentDeptIdList, String.class));
@@ -366,7 +364,7 @@ public class RemoteServiceImpl implements BizApi {
 
                 .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                         .eq(ProcessInstanceRecord::getParentProcessNodeUniqueId, nodeUniqueId));
-        List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
+        List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).toList();
         return R.success(collect);
     }
 
@@ -391,8 +389,6 @@ public class RemoteServiceImpl implements BizApi {
     @Override
     public R<List<DeptDto>> queryParentDeptList(String deptId) {
 
-//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//        List<DeptDto> deptList = DeptUtil.selectParentByDept(deptId, allDept);
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
         return R.success(deptList);
@@ -407,8 +403,6 @@ public class RemoteServiceImpl implements BizApi {
      */
     @Override
     public R<List<DeptDto>> queryParentDeptListAtFixLevel(String deptId, int level) {
-//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//        List<DeptDto> deptList1 = DeptUtil.selectParentByDept(deptId, allDept);
 
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
@@ -495,8 +489,6 @@ public class RemoteServiceImpl implements BizApi {
      */
     @Override
     public R<List<DeptDto>> queryParentDeptListAtUntilLevel(String deptId, int level) {
-//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
@@ -524,9 +516,6 @@ public class RemoteServiceImpl implements BizApi {
      */
     @Override
     public R<List<DeptDto>> queryParentDeptListFromDeptIdToRootLevel(String deptId, int level) {
-//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//        //查询上级所有的部门
-//        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
 
         List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
@@ -536,7 +525,6 @@ public class RemoteServiceImpl implements BizApi {
         }
 
         List<DeptDto> sub = CollUtil.sub(deptDtoList, 0, deptDtoList.size() - level + 1);
-//        CollUtil.reverse(sub);
 
         return R.success(sub);
     }
@@ -550,13 +538,11 @@ public class RemoteServiceImpl implements BizApi {
      */
     @Override
     public R<List<DeptDto>> queryParentDeptListAtUntilFixDeptId(String deptId, String targetDeptId) {
-//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
         List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
         //判断是否在上级部门列表里
-        boolean anyMatch = deptDtoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), targetDeptId));
+        boolean anyMatch = deptDtoList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getId(), targetDeptId));
         if (!anyMatch) {
             return R.success(new ArrayList<>());
         }
@@ -566,7 +552,7 @@ public class RemoteServiceImpl implements BizApi {
         for (DeptDto deptDto : deptDtoList) {
 
             dtoArrayList.add(deptDto);
-            if (StrUtil.equals(targetDeptId, deptDto.getId())) {
+            if (CharSequenceUtil.equals(targetDeptId, deptDto.getId())) {
                 break;
             }
         }
@@ -584,9 +570,6 @@ public class RemoteServiceImpl implements BizApi {
      */
     @Override
     public R<DeptDto> queryParentDeptListAtRootDescFixLevel(String deptId, int level) {
-//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//
-//        List<DeptDto> deptDtoList = DeptUtil.selectParentByDept(deptId, allDept);
 
         List<DeptDto> deptDtoList = ApiStrategyFactory.getStrategy().loadParentDept(deptId, null);
 
@@ -608,19 +591,6 @@ public class RemoteServiceImpl implements BizApi {
      */
     @Override
     public R<List<DeptDto>> queryChildDeptListAtFixLevel(String deptId, int level) {
-//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//
-//
-//        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
-//
-//        List<DeptDto> deptDtoList = new ArrayList<>();
-//        for (Map.Entry<String, Integer> entry : map.entrySet()) {
-//            if (entry.getValue() == level) {
-//                DeptDto deptDto = allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().get();
-//                deptDtoList.add(deptDto);
-//            }
-//        }
-
         List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadChildDept(deptId, level, null);
 
 
@@ -650,23 +620,8 @@ public class RemoteServiceImpl implements BizApi {
      */
     @Override
     public R<List<DeptDto>> queryChildDeptListAtUntilLevel(String deptId, int level) {
-//        List<DeptDto> allDept = ApiStrategyFactory.getStrategy().loadAllDept(null);
-//
-//        Map<String, Integer> map = DeptUtil.markLevel(allDept, deptId, 1);
 
         List<DeptDto> deptDtos = ApiStrategyFactory.getStrategy().loadChildDept(deptId, null, level);
-
-
-//        List<DeptDto> deptDtoList = new ArrayList<>();
-//        for (Map.Entry<String, Integer> entry : map.entrySet()) {
-//            if (entry.getValue() <= level) {
-//                DeptDto deptDto =
-//                        allDept.stream().filter(w -> w.getId().equals(entry.getKey())).findFirst().orElse(null);
-//                if (deptDto != null) {
-//                    deptDtoList.add(deptDto);
-//                }
-//            }
-//        }
 
 
         return R.success(deptDtos);
@@ -719,8 +674,6 @@ public class RemoteServiceImpl implements BizApi {
 
         for (String deptId : deptIdList) {
             List<DeptDto> list = DeptUtil.selectChildrenByDept(deptId, deptList);
-
-//            List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(deptId,null,null);
 
             map.put(deptId, list);
         }
@@ -778,7 +731,7 @@ public class RemoteServiceImpl implements BizApi {
 
 
         //保存数据到数据库
-        {
+
 
             String formItems = process.getFormItems();
             List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
@@ -789,8 +742,6 @@ public class RemoteServiceImpl implements BizApi {
                             })
             );
 
-
-        }
 
 
         return R.success();
@@ -892,7 +843,6 @@ public class RemoteServiceImpl implements BizApi {
                         .eq(ProcessInstanceAssignUserRecord::getProcessTenantId, recordParamDto.getTenantId())
                         .in(ProcessInstanceAssignUserRecord::getNodeUniqueId, nodeUniqueIdSet)
                         .update();
-                ;
             });
 
 
@@ -1059,7 +1009,7 @@ public class RemoteServiceImpl implements BizApi {
      */
     @Override
     public R<String> getParamValue(String paramGroupKey, String paramKey, String tenantId) {
-        return processNodeDataService.getParamValue(paramGroupKey, paramKey, StrUtil.blankToDefault(tenantId, TenantUtil.get()));
+        return processNodeDataService.getParamValue(paramGroupKey, paramKey, CharSequenceUtil.blankToDefault(tenantId, TenantUtil.get()));
     }
 
 
@@ -1083,7 +1033,7 @@ public class RemoteServiceImpl implements BizApi {
 
             List<NodeFormatUserVo> nodeFormatUserVos = NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUser(nodeUserList,
                     false, TenantUtil.get(), true);
-            List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).collect(Collectors.toList());
+            List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).toList();
             userIdList.addAll(collect);
 
 
@@ -1111,7 +1061,7 @@ public class RemoteServiceImpl implements BizApi {
             return R.success(process.getName());
         }
         String dataTitle = dataTileConfig.getDataContent();
-        if (StrUtil.isBlank(dataTitle)) {
+        if (CharSequenceUtil.isBlank(dataTitle)) {
             return R.success(process.getName());
         }
         //表单
@@ -1129,10 +1079,10 @@ public class RemoteServiceImpl implements BizApi {
         for (FormItemVO formItemVO : formItemVOS) {
             Object o = variables.get(formItemVO.getId());
             if (o == null) {
-                params.set(StrUtil.format("FORM{}", formItemVO.getId()), "");
+                params.set(CharSequenceUtil.format("FORM{}", formItemVO.getId()), "");
             } else {
                 String s = FormStrategyFactory.getStrategy(formItemVO.getType()).printShow(formItemVO, o);
-                params.set(StrUtil.format("FORM{}", formItemVO.getId()), s);
+                params.set(CharSequenceUtil.format("FORM{}", formItemVO.getId()), s);
 
             }
         }

@@ -20,7 +20,7 @@ public interface IProcessInstanceAssignUserRecordService extends IService<Proces
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-    R createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
+    R<Object> createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
 
     /**
      * 添加一个取消的任务--主要场景是节点审批人和发起人一致 不处理 但是要显示
@@ -28,7 +28,7 @@ public interface IProcessInstanceAssignUserRecordService extends IService<Proces
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-    R addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
+    R<Object> addCanceledTask(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
 
     /**
      * 任务完成通知
@@ -36,7 +36,7 @@ public interface IProcessInstanceAssignUserRecordService extends IService<Proces
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-    R taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
+    R<Object> taskCompletedEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
 
     /**
      * 任务结束
@@ -44,7 +44,7 @@ public interface IProcessInstanceAssignUserRecordService extends IService<Proces
      * @param processInstanceAssignUserRecordParamDto
      * @return
      */
-    R taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
+    R<Object> taskEndEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto);
 
 
 }

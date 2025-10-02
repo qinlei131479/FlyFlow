@@ -1,5 +1,6 @@
 package cc.flyflow.biz.vo;
 
+import cn.hutool.core.lang.Dict;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,7 +17,7 @@ public class ExportDataVo {
     /**
      * 数据记录
      */
-    private List records;
+    private List<Dict> records;
 
     /**
      * 流程id

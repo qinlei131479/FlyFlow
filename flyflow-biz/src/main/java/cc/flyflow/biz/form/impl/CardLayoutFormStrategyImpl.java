@@ -12,6 +12,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
@@ -75,7 +76,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
         Object oriForm = formItemVO.getProps().getOriForm();
         List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
 
@@ -87,7 +88,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
             if (o == null || StrUtil.isBlankIfStr(o)) {
                 continue;
             }
-            R r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(o, itemVO);
+            R<Object> r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(o, itemVO);
             if (!r.isOk()) {
                 return r;
             }
@@ -150,7 +151,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         Map<String, Object> map = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<Map<String, Object>>() {
         });
 
-        List<Dict> dicts = new ArrayList();
+        List<Dict> dicts = new ArrayList<>();
 
         {
 
@@ -191,20 +192,18 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
 
             {
 
-                if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
+                if (CharSequenceUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
                     innerSb.append("");
                 } else {
                     String id = itemVO.getId();
-                    Dict d = dicts.stream().filter(w -> StrUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
-//                            innerSb.append(itemVO.getName()+":<br/>");
-                    innerSb.append(StrUtil.format("<h5>{}：</h5>", itemVO.getName()));
-//                            innerSb.append(d == null ? "" : d.getStr("formValueShow"));
-                    innerSb.append(StrUtil.format("<div>{}</div>", d == null ? "" : d.getStr("formValueShow")));
+                    Dict d = dicts.stream().filter(w -> CharSequenceUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
+                    innerSb.append(CharSequenceUtil.format("<h5>{}：</h5>", itemVO.getName()));
+                    innerSb.append(CharSequenceUtil.format("<div>{}</div>", d == null ? "" : d.getStr("formValueShow")));
                 }
 
 
             }
-            String formatTd = StrUtil.format("<div>{}</div>", innerSb.toString());
+            String formatTd = CharSequenceUtil.format("<div>{}</div>", innerSb.toString());
             divBuilder.append(formatTd);
 
 
@@ -472,7 +471,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
                 });
 
         for (FormItemVO itemVO : formItemVoList) {
-            if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
+            if (CharSequenceUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
                 continue;
             }
 
@@ -518,7 +517,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         formItemVOProps.setOriForm(list);
 
 
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             //重新发起的
 
             List<FormItemVO> l1 = new ArrayList<>();

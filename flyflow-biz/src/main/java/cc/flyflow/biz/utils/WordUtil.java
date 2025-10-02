@@ -6,12 +6,14 @@ import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpUtil;
 import com.deepoove.poi.XWPFTemplate;
 import com.deepoove.poi.util.PoitlIOUtils;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.SneakyThrows;
 import org.jodconverter.local.LocalConverter;
 import org.jodconverter.local.office.LocalOfficeManager;
@@ -31,6 +33,7 @@ import java.util.Map;
  * @Version: 1.0
  * @description:
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class WordUtil {
 
     /**
@@ -47,8 +50,8 @@ public class WordUtil {
         FileApi fileApi = SpringUtil.getBean(FileApi.class);
         String tempDir = System.getProperty("java.io.tmpdir");
 
-        File inputFile = new File(tempDir, StrUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(wordUrl)));
-        File outputFile = new File(tempDir, StrUtil.format("{}.pdf", IdUtil.fastSimpleUUID()));
+        File inputFile = new File(tempDir, CharSequenceUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(wordUrl)));
+        File outputFile = new File(tempDir, CharSequenceUtil.format("{}.pdf", IdUtil.fastSimpleUUID()));
         HttpUtil.downloadFile(wordUrl, inputFile);
 
         LocalOfficeManager officeManager = LocalOfficeManager.builder().officeHome(property).install().build();
@@ -78,8 +81,8 @@ public class WordUtil {
     @SneakyThrows
     public static String replaceWordVariables(Map<String, Object> variables, List<HttpSettingData> paramList, String wordUrl, List<FormItemVO> formItemVOList) {
         String tempDir = System.getProperty("java.io.tmpdir");
-        File inputFile = new File(tempDir, StrUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(wordUrl)));
-        File outputFile = new File(tempDir, StrUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(wordUrl)));
+        File inputFile = new File(tempDir, CharSequenceUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(wordUrl)));
+        File outputFile = new File(tempDir, CharSequenceUtil.format("{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(wordUrl)));
 
 
         Map<String, Object> wordVariables = new HashMap<>();
@@ -87,11 +90,11 @@ public class WordUtil {
         for (HttpSettingData httpSettingData : paramList) {
             String field = httpSettingData.getField();
             String value = httpSettingData.getValue();
-            if (httpSettingData.getValueMode()) {
+            if (httpSettingData.getValueMode().booleanValue()) {
                 wordVariables.put(field, value);
 
             } else {
-                FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), value)).findFirst().orElse(null);
+                FormItemVO formItemVO = formItemVOList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), value)).findFirst().orElse(null);
                 if (formItemVO != null) {
                     Object o = variables.get(value);
                     if (o != null) {
@@ -103,10 +106,10 @@ public class WordUtil {
             }
         }
         HttpUtil.downloadFile(wordUrl, inputFile);
-        try {
+        try ( FileOutputStream out = new FileOutputStream(outputFile)){
 
             XWPFTemplate template = XWPFTemplate.compile(inputFile).render(wordVariables);
-            FileOutputStream out = new FileOutputStream(outputFile);
+
             template.writeAndClose(out);
             out.flush();
             PoitlIOUtils.closeQuietlyMulti(template, out);

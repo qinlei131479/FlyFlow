@@ -3,6 +3,7 @@ package cc.flyflow.biz.controller;
 import cc.flyflow.biz.service.IProcessInstanceService;
 import cc.flyflow.biz.service.IProcessInstanceUserCopyService;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
+import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
@@ -45,7 +46,7 @@ public class ProcessInstanceController {
 
     @Operation(summary = "消息通知事件", description = "消息通知事件")
     @PostMapping("notifyMsgEvent")
-    public R notifyMsgEvent(@RequestBody ProcessNotifyMessageDto messageDto) {
+    public R<Object> notifyMsgEvent(@RequestBody ProcessNotifyMessageDto messageDto) {
         return processInstanceService.notifyMsgEvent(messageDto);
     }
 
@@ -65,7 +66,7 @@ public class ProcessInstanceController {
                     ".flowId", uniqueId =
             "#processInstanceParamDto" +
                     ".uniqueId")
-    public R startProcessInstance(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
+    public R<Object> startProcessInstance(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
         return processInstanceService.startProcessInstance(processInstanceParamDto);
     }
 
@@ -98,7 +99,7 @@ public class ProcessInstanceController {
 
     @Operation(summary = "发起的流程列表", description = "发起的流程列表")
     @PostMapping("queryList")
-    public R<?> queryList(@RequestBody ProcessDataQueryVO pageDto) {
+    public R<PageResultDto<ProcessInstanceRecordVO>> queryList(@RequestBody ProcessDataQueryVO pageDto) {
         return processInstanceService.queryList(pageDto);
     }
 
@@ -127,7 +128,7 @@ public class ProcessInstanceController {
     @Operation(summary = "查询抄送我的流程实例", description = "查询抄送我的流程实例")
     @SneakyThrows
     @PostMapping("queryMineCCProcessInstance")
-    public R<?> queryMineCCProcessInstance(@RequestBody ProcessDataQueryVO pageDto) {
+    public R<PageResultDto<ProcessInstanceCopyVo>> queryMineCCProcessInstance(@RequestBody ProcessDataQueryVO pageDto) {
         return processInstanceUserCopyService.queryMineCCProcessInstance(pageDto);
     }
 
@@ -188,7 +189,7 @@ public class ProcessInstanceController {
     @Operation(summary = "结束流程", description = "结束流程")
     @SneakyThrows
     @PostMapping("stopProcessInstance/{processInstanceId}")
-    public R stopProcessInstance(@PathVariable String processInstanceId) {
+    public R<Object> stopProcessInstance(@PathVariable String processInstanceId) {
 
         return processInstanceService.stopProcessInstance(processInstanceId);
 
@@ -205,7 +206,7 @@ public class ProcessInstanceController {
     @Operation(summary = "催办", description = "催办")
     @SneakyThrows
     @PostMapping("urgeProcessInstance")
-    public R urgeProcessInstance(@RequestBody TaskParamDto completeParamDto) {
+    public R<Object> urgeProcessInstance(@RequestBody TaskParamDto completeParamDto) {
 
         return processInstanceService.urgeProcessInstance(completeParamDto);
 
@@ -251,7 +252,7 @@ public class ProcessInstanceController {
      */
     @SaCheckPermission({"admin:data:editform"})
     @PostMapping("editFormValue")
-    public R editFormValue(@RequestBody TaskParamDto taskParamDto) {
+    public R<Object> editFormValue(@RequestBody TaskParamDto taskParamDto) {
         return processInstanceService.editFormValue(taskParamDto);
     }
 
@@ -262,7 +263,7 @@ public class ProcessInstanceController {
      * @return
      */
     @PutMapping("suspend/{processInstanceId}")
-    public R suspend(@PathVariable String processInstanceId) {
+    public R<Object> suspend(@PathVariable String processInstanceId) {
         return processInstanceService.suspend(processInstanceId);
     }
 
@@ -273,7 +274,7 @@ public class ProcessInstanceController {
      * @return
      */
     @PutMapping("active/{processInstanceId}")
-    public R active(@PathVariable String processInstanceId) {
+    public R<Object> active(@PathVariable String processInstanceId) {
         return processInstanceService.active(processInstanceId);
 
     }

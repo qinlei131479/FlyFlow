@@ -12,7 +12,7 @@ import cc.flyflow.outer.api.constants.IBaseEnum;
 import cc.flyflow.outer.api.constants.MessageTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -21,12 +21,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2025/4/4 21:18
  */
 @Slf4j
@@ -53,11 +51,11 @@ public class MessageTemplateServiceImpl extends ServiceImpl<MessageTemplateMappe
             List<MessageTemplate> list = this.queryChain()
                     .eq(MessageTemplate::getTenantId, "default")
                     .eq(MessageTemplate::getType, type,
-                            StrUtil.isNotBlank(type)).list();
+                            CharSequenceUtil.isNotBlank(type)).list();
             List<MessageTemplateResultVO> resultVOList = messageTemplateConvert.toResultVOList(list);
             List<MessageTemplateVariable> variableList = messageTemplateVariableService.queryCurrentList(null).getData();
             for (MessageTemplateResultVO messageTemplateResultVO : resultVOList) {
-                List<MessageTemplateVariable> collect = variableList.stream().filter(w -> w.getType().equals(messageTemplateResultVO.getType())).collect(Collectors.toList());
+                List<MessageTemplateVariable> collect = variableList.stream().filter(w -> w.getType().equals(messageTemplateResultVO.getType())).toList();
                 messageTemplateResultVO.setVariableList(collect);
                 messageTemplateResultVO.setTypeName(IBaseEnum.getLabelByValue(messageTemplateResultVO.getType(), MessageTypeEnum.class));
 
@@ -67,14 +65,14 @@ public class MessageTemplateServiceImpl extends ServiceImpl<MessageTemplateMappe
         });
         //查询租户独有的
         List<MessageTemplate> list = this.list(QueryWrapper.create().eq(MessageTemplate::getType, type,
-                StrUtil.isNotBlank(type)));
+                CharSequenceUtil.isNotBlank(type)));
         List<MessageTemplateVariable> variableList = messageTemplateVariableService.queryCurrentList(null).getData();
 
 
         List<MessageTemplateResultVO> resultVOList = messageTemplateConvert.toResultVOList(list);
         for (MessageTemplateResultVO messageTemplateResultVO : resultVOList) {
             messageTemplateResultVO.setTypeName(IBaseEnum.getLabelByValue(messageTemplateResultVO.getType(), MessageTypeEnum.class));
-            List<MessageTemplateVariable> collect = variableList.stream().filter(w -> w.getType().equals(messageTemplateResultVO.getType())).collect(Collectors.toList());
+            List<MessageTemplateVariable> collect = variableList.stream().filter(w -> w.getType().equals(messageTemplateResultVO.getType())).toList();
             messageTemplateResultVO.setVariableList(collect);
         }
 
@@ -102,7 +100,7 @@ public class MessageTemplateServiceImpl extends ServiceImpl<MessageTemplateMappe
      * @return
      */
     @Override
-    public R edit(MessageTemplateEditParamVO messageTemplate) {
+    public R<Object> edit(MessageTemplateEditParamVO messageTemplate) {
         MessageTemplate one = this.queryChain().eq(MessageTemplate::getType, messageTemplate.getType()).one();
         if (one == null) {
             one = new MessageTemplate();

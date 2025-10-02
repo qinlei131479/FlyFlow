@@ -29,7 +29,7 @@ import cc.flyflow.outer.api.utils.DateUtil;
 import cc.flyflow.outer.api.utils.FlowCollUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
 import java.util.*;
@@ -78,7 +78,7 @@ public interface NodeStrategy {
         SuperUserNode superUserNode = (SuperUserNode) node;
 
         nodeShowVo.setSelectUser(false);
-        {
+
 
             //是否需要选择用户
             boolean selectUser = selectUserNodeIdList.contains(node.getId());
@@ -86,36 +86,36 @@ public interface NodeStrategy {
             if (selectUser) {
                 nodeShowVo.setMultiple(superUserNode.getMultiple());
             }
-        }
+
 
         //数据库存储的用户任务数量
         long dbAssignUserNum = 0;
-        if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId())) {
+        if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId())) {
             //抢单节点 可能没有数据
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
             dbAssignUserNum = processInstanceAssignUserRecordList.stream()
                     .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                    .filter(w -> StrUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId()))
+                    .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId()))
                     .count();
         }
 
         // 用户列表
-        if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
+        if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
                 (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum > 0) {
             //当前是抢单节点 有办理人了
             buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-        } else if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
+        } else if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
                 (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum == 0) {
             //当前是抢单节点 没有办理人
             buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
             //先查询出子级的执行id
-            List<String> taskIdList =CoreHttpUtil.getTaskIdByNodeUniqueId(processInstanceId,node.getNodeUniqueId()).getData();
+            List<String> taskIdList = CoreHttpUtil.getTaskIdByNodeUniqueId(processInstanceId, node.getNodeUniqueId()).getData();
 
             //构建评论信息
             if (CollUtil.isNotEmpty(taskIdList)) {
                 buildUserDesc(nodeShowVo, CollUtil.newHashSet(taskIdList));
             }
-        } else if (StrUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
+        } else if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
                 (type != NodeTypeEnum.CLAIM.getValue())) {
 
             if (type == NodeTypeEnum.APPROVAL.getValue()) {
@@ -133,10 +133,6 @@ public interface NodeStrategy {
             if (type == NodeTypeEnum.VOTE.getValue()) {
                 buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
             }
-
-//            if (type == NodeTypeEnum.SIGN_CONTRACT.getValue()) {
-//                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-//            }
 
 
             //构建异常记录显示
@@ -164,14 +160,12 @@ public interface NodeStrategy {
                 //没有处理人
                 //走审批人为空策略
                 Nobody nobody = null;
-                if (node instanceof HandleNode) {
-                    HandleNode handleNode = (HandleNode) node;
+                if (node instanceof HandleNode handleNode) {
                     nobody = handleNode.getNobody();
                 }
 
 
-                if (node instanceof ClaimNode) {
-                    ClaimNode claimNode = (ClaimNode) node;
+                if (node instanceof ClaimNode claimNode) {
                     nobody = claimNode.getNobody();
                 }
 
@@ -179,7 +173,7 @@ public interface NodeStrategy {
                 if (nobody != null) {
                     String handler = nobody.getHandler();
 
-                    if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+                    if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
                         //指派给管理员
                         BizApi remoteService = SpringUtil.getBean(BizApi.class);
                         String adminId = remoteService.queryProcessAdmin(flowId).getData();
@@ -189,7 +183,7 @@ public interface NodeStrategy {
                         nodeUserList.add(nodeUser);
                     }
 
-                    if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+                    if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_USER)) {
                         //指定用户
 
                         NodeUser nodeUser = nobody.getAssignedUser().get(0);
@@ -222,8 +216,8 @@ public interface NodeStrategy {
         }
 
         //部门id
-        List<String> deptIdList = nodeUserList.stream().filter(w -> StrUtil.equals(w.getType(),
-                NodeUserTypeEnum.DEPT.getValue())).map(NodeUser::getId).collect(Collectors.toList());
+        List<String> deptIdList = nodeUserList.stream().filter(w -> CharSequenceUtil.equals(w.getType(),
+                NodeUserTypeEnum.DEPT.getValue())).map(NodeUser::getId).toList();
 
         BizApi iRemoteService = SpringUtil.getBean(BizApi.class);
 
@@ -240,7 +234,7 @@ public interface NodeStrategy {
 
             for (NodeUser nodeUser : nodeUserList) {
                 //找出来包含子级的
-                if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getValue()) && nodeUser.getContainChildrenDept()) {
+                if (CharSequenceUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getValue()) && nodeUser.getContainChildrenDept().booleanValue()) {
                     queryChildrenDeptIdList.add(nodeUser.getId());
                 }
             }
@@ -273,17 +267,17 @@ public interface NodeStrategy {
 
                     List<DeptDto> deptDtoList = childrenDeptMap.get(deptId);
                     if (CollUtil.isNotEmpty(deptDtoList)) {
-                        List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+                        List<String> collect = deptDtoList.stream().map(DeptDto::getId).toList();
                         matchDeptIdList.addAll(collect);
                     }
 
                     List<UserPropertyDto> dtoList = userPropertyDtoList.stream()
                             .filter(w -> matchDeptIdList.contains(w.getDeptId()))
-                            .collect(Collectors.toList());
+                            .toList();
 
                     for (String s : matchDeptIdList) {
                         List<UserPropertyDto> uList =
-                                dtoList.stream().filter(w -> StrUtil.equals(w.getDeptId(), s)).collect(Collectors.toList());
+                                dtoList.stream().filter(w -> CharSequenceUtil.equals(w.getDeptId(), s)).toList();
 
                         for (UserPropertyDto userPropertyDto : uList) {
                             String userId = userPropertyDto.getUserId();
@@ -304,13 +298,13 @@ public interface NodeStrategy {
 
         List<String> uidList = new ArrayList<>();
         for (NodeUser nodeUser : nodeUserList) {
-            if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.USER.getValue())) {
+            if (CharSequenceUtil.equals(nodeUser.getType(), NodeUserTypeEnum.USER.getValue())) {
                 if (uidList.contains(nodeUser.getId()) && distinct) {
                     continue;
                 }
                 uidList.add(nodeUser.getId());
             }
-            if (StrUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getValue())) {
+            if (CharSequenceUtil.equals(nodeUser.getType(), NodeUserTypeEnum.DEPT.getValue())) {
                 List<String> list = deptUserIdMap.get(nodeUser.getId());
                 if (CollUtil.isNotEmpty(list)) {
                     for (String s : list) {
@@ -343,23 +337,21 @@ public interface NodeStrategy {
 
         if (CollUtil.isNotEmpty(userIdList)) {
             //跨租戶的用戶id
-            if (StrUtil.contains(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
-                String targetTenantId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(0);
-                String targetUserId = StrUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(1);
+            if (CharSequenceUtil.contains(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
+                String targetTenantId = CharSequenceUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(0);
+                String targetUserId = CharSequenceUtil.split(userIdList.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL).get(1);
 
                 Map<String, UserDto> batchedGetUser = ApiStrategyFactory.getStrategy().batchGetUser(CollUtil.newHashSet(targetUserId), targetTenantId);
-                {
-                    UserDto userDto = batchedGetUser.get(targetUserId);
-                    if (userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue())) {
 
-                    } else {
-                        NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(userIdList.get(0)).name(userDto.getName())
-                                .avatar(userDto.getAvatarUrl())
-                                .tenantId(targetTenantId)
-                                .build();
-                        nodeFormatUserVoList.add(nodeUserDto);
-                    }
+                UserDto userDto = batchedGetUser.get(targetUserId);
+                if (!(userDto == null || (!containDisableUser && userDto.getStatus() != StatusEnum.ENABLE.getValue().intValue()))) {
 
+
+                    NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(userIdList.get(0)).name(userDto.getName())
+                            .avatar(userDto.getAvatarUrl())
+                            .tenantId(targetTenantId)
+                            .build();
+                    nodeFormatUserVoList.add(nodeUserDto);
                 }
 
 
@@ -374,7 +366,7 @@ public interface NodeStrategy {
                     }
                     NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(aLong).name(userDto.getName())
                             .avatar(userDto.getAvatarUrl())
-                            .tenantId(StrUtil.blankToDefault(processTenantId, TenantUtil.get()))
+                            .tenantId(CharSequenceUtil.blankToDefault(processTenantId, TenantUtil.get()))
                             .build();
                     nodeFormatUserVoList.add(nodeUserDto);
                 }
@@ -395,7 +387,7 @@ public interface NodeStrategy {
      * @param nodeVo
      */
     default void buildApproveException(Node node, String processInstanceId, NodeShowVo nodeVo) {
-        if (StrUtil.isBlank(processInstanceId)) {
+        if (CharSequenceUtil.isBlank(processInstanceId)) {
             return;
         }
         List<ProcessInstanceAssignUserExceptionRecord> tempList = ThreadLocalBizUtil.getProcessInstanceAssignUserExceptionRecordList();
@@ -403,7 +395,7 @@ public interface NodeStrategy {
 
         List<ProcessInstanceAssignUserExceptionRecord> processInstanceAssignUserExceptionRecordList = tempList.stream()
                 .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                .filter(w -> StrUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
+                .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).toList();
 
         ArrayList<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecordList = new ArrayList<>();
         if (CollUtil.isEmpty(processInstanceAssignUserExceptionRecordList)) {
@@ -440,14 +432,14 @@ public interface NodeStrategy {
     default void buildApproveDesc(Node node, String processInstanceId, NodeShowVo nodeVo,
                                   List<NodeFormatUserVo> nodeFormatUserVoList) {
 
-        if (StrUtil.isBlank(processInstanceId)) {
+        if (CharSequenceUtil.isBlank(processInstanceId)) {
             return;
         }
 
 
         List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
-                .filter(w -> StrUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
+                .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).toList();
 
         //处理用户评论
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
@@ -457,10 +449,10 @@ public interface NodeStrategy {
 
         }
 
-        List<String> userIdSet = processInstanceAssignUserRecordList.stream().map(w -> StrUtil.format("{}{}{}", w.getTenantId(),
+        List<String> userIdSet = processInstanceAssignUserRecordList.stream().map(w -> CharSequenceUtil.format("{}{}{}", w.getTenantId(),
                 CROSS_ASSIGNEE_SPLIT_SYMBOL,
                 w.getUserId()
-        )).collect(Collectors.toList());
+        )).toList();
 
 
         if (CollUtil.isEmpty(userIdSet) && node.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
@@ -480,16 +472,16 @@ public interface NodeStrategy {
 
         for (String userIdWithTenantId : uniqueList) {
 
-            List<String> split = StrUtil.split(userIdWithTenantId, CROSS_ASSIGNEE_SPLIT_SYMBOL);
+            List<String> split = CharSequenceUtil.split(userIdWithTenantId, CROSS_ASSIGNEE_SPLIT_SYMBOL);
             String userTenantId = split.get(0);
             String userId = split.get(1);
 
             List<ProcessInstanceAssignUserRecord> list =
                     processInstanceAssignUserRecordList.stream().filter(k ->
-                                    StrUtil.equals(k.getUserId(), userId) &&
-                                            StrUtil.equals(k.getTenantId(), userTenantId)
+                                    CharSequenceUtil.equals(k.getUserId(), userId) &&
+                                            CharSequenceUtil.equals(k.getTenantId(), userTenantId)
                             )
-                            .collect(Collectors.toList());
+                            .toList();
             ProcessInstanceAssignUserRecord w = list.get(list.size() - 1);
 
 
@@ -551,14 +543,10 @@ public interface NodeStrategy {
         }
 
 
-        CollUtil.sort(descList, new Comparator<ProcessFormatNodeApproveDescVo>() {
-            @Override
-            public int compare(ProcessFormatNodeApproveDescVo t0,
-                               ProcessFormatNodeApproveDescVo t1) {
-                long time0 = t0.getDate().getTime();
-                long time1 = t1.getDate().getTime();
-                return time0 > time1 ? 1 : -1;
-            }
+        CollUtil.sort(descList, (t0, t1) -> {
+            long time0 = t0.getDate().getTime();
+            long time1 = t1.getDate().getTime();
+            return time0 > time1 ? 1 : -1;
         });
 
         nodeVo.setApproveDescList(descList);
@@ -572,7 +560,7 @@ public interface NodeStrategy {
      * @return
      */
     default NodeFormatUserVo buildUser(String userId, String tenantId) {
-        if (StrUtil.isBlank(userId)) {
+        if (CharSequenceUtil.isBlank(userId)) {
             return null;
         }
 
@@ -582,9 +570,8 @@ public interface NodeStrategy {
             return null;
         }
 
-        NodeFormatUserVo nodeUserDto = NodeFormatUserVo.builder().id(userId).name(user.getName())
+        return NodeFormatUserVo.builder().id(userId).name(user.getName())
                 .avatar(user.getAvatarUrl())
                 .build();
-        return nodeUserDto;
     }
 }

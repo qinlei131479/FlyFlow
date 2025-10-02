@@ -22,7 +22,7 @@ import cc.flyflow.outer.api.utils.DateUtil;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -76,27 +76,27 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
      */
     @Transactional
     @Override
-    public R saveComment(ProcessInstanceCommentParamVo processInstanceCommentParamVo) {
+    public R<Object> saveComment(ProcessInstanceCommentParamVo processInstanceCommentParamVo) {
         String processInstanceId = processInstanceCommentParamVo.getProcessInstanceId();
         String ccId = processInstanceCommentParamVo.getCcId();
         String flowId = null;
-        if (StrUtil.isBlank(processInstanceId)) {
-            if (StrUtil.isNotBlank(ccId)) {
-                ProcessInstanceCopy processInstanceCopy = processInstanceCopyService.getById(ccId);
-                processInstanceId = processInstanceCopy.getProcessInstanceId();
-                flowId = processInstanceCopy.getFlowId();
-            }
+        if (CharSequenceUtil.isBlank(processInstanceId) && CharSequenceUtil.isNotBlank(ccId)) {
+
+            ProcessInstanceCopy processInstanceCopy = processInstanceCopyService.getById(ccId);
+            processInstanceId = processInstanceCopy.getProcessInstanceId();
+            flowId = processInstanceCopy.getFlowId();
+
         }
-        if (StrUtil.isBlank(processInstanceId)) {
+        if (CharSequenceUtil.isBlank(processInstanceId)) {
             return R.fail("流程实例id不能为空");
         }
         ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, null);
 
-        if (StrUtil.isBlank(flowId)) {
+        if (CharSequenceUtil.isBlank(flowId)) {
             flowId = processInstanceRecord.getFlowId();
         }
         ProcessInstanceComment parentComment = null;
-        if (StrUtil.isNotBlank(processInstanceCommentParamVo.getParentId())) {
+        if (CharSequenceUtil.isNotBlank(processInstanceCommentParamVo.getParentId())) {
             parentComment = TenantManager.withoutTenantCondition(() -> this.queryChain()
                     .eq(ProcessInstanceComment::getId, processInstanceCommentParamVo.getParentId())
                     .eq(ProcessInstanceComment::getProcessTenantId, processInstanceRecord.getTenantId())
@@ -124,17 +124,11 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
         messageDto.setReaded(false);
         messageDto.setUserId(processInstanceRecord.getUserId());
         messageDto.setBizUniqueId(processInstanceComment.getProcessInstanceId());
-//        messageDto.setParam();
-//        messageDto.setContent();
-//        messageDto.setTitle();
         messageDto.setFlowId(processInstanceComment.getFlowId());
         messageDto.setProcessInstanceId(processInstanceComment.getProcessInstanceId());
         messageDto.setTenantId(processInstanceRecord.getTenantId());
         messageDto.setProcessTenantId(processInstanceRecord.getTenantId());
         messageDto.setStartUserId(processInstanceComment.getUserId());
-//        messageDto.setStartUserName();
-//        messageDto.setGroupName();
-//        messageDto.setFlowName();
         messageDto.setCurrentUserId(processInstanceComment.getUserId());
         messageDto.setCurrentUserTenantId(TenantUtil.get());
         messageDto.setRemark(processInstanceComment.getContent());
@@ -151,7 +145,7 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
      * @return
      */
     @Override
-    public R getCommentList(String processInstanceId) {
+    public R<Object> getCommentList(String processInstanceId) {
         List<ProcessInstanceComment> list = TenantManager.withoutTenantCondition(() -> this.queryChain().eq(ProcessInstanceComment::getProcessInstanceId, processInstanceId)
                 .orderBy(ProcessInstanceComment::getCreateTime).asc().list());
         List<ProcessInstanceCommentResultVO> dtoList = commentConvert.toDtoList(list);
@@ -160,7 +154,7 @@ public class ProcessInstanceCommentServiceImpl extends ServiceImpl<ProcessInstan
                 UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceCommentResultVO.getUserId(), processInstanceCommentResultVO.getTenantId());
                 processInstanceCommentResultVO.setUserAvatar(userDto.getAvatarUrl());
                 processInstanceCommentResultVO.setUserName(userDto.getName());
-                if (StrUtil.isNotBlank(processInstanceCommentResultVO.getParentUserId())) {
+                if (CharSequenceUtil.isNotBlank(processInstanceCommentResultVO.getParentUserId())) {
                     UserDto parentUserDto = ApiStrategyFactory.getStrategy().getUser(processInstanceCommentResultVO.getParentUserId(), processInstanceCommentResultVO.getParentUserTenantId());
                     processInstanceCommentResultVO.setParentUserName(parentUserDto.getName());
                 }

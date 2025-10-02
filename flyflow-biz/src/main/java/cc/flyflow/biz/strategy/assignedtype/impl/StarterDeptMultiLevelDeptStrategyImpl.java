@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -60,7 +59,7 @@ public class StarterDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssign
         List<DeptDto> deptDtoList = null;
         String deptId = MapUtil.getStr(paramMap,
                 FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
-        if (querySortAsc) {
+        if (querySortAsc.booleanValue()) {
 
             R<List<DeptDto>> r = remoteService.queryParentDeptListAtUntilLevel(deptId, level);
 
@@ -77,7 +76,7 @@ public class StarterDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssign
 
         if (CollUtil.isNotEmpty(deptDtoList)) {
 
-            List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+            List<String> collect = deptDtoList.stream().map(DeptDto::getId).toList();
 
             return handleDeptInfo(collect,
                     superUserNode, processTenantId);

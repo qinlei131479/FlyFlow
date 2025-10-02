@@ -14,7 +14,7 @@ import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -46,7 +46,7 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
         ApproveNode approveNode = (ApproveNode) node;
 
         //判断任务过期的时间  同一个节点 才去查询 提高效率
-        if (StrUtil.isNotBlank(currentTaskId) && StrUtil.equals(currentNodeIdOfTask, nodeId)) {
+        if (CharSequenceUtil.isNotBlank(currentTaskId) && CharSequenceUtil.equals(currentNodeIdOfTask, nodeId)) {
             TaskResultDto taskResultDto = CoreHttpUtil.queryTask(currentTaskId, null, processTenantId).getData();
             Date dueDate = taskResultDto.getDueDate();
             if (dueDate != null) {
@@ -68,16 +68,16 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
                 BigDecimal completeRate = approveNode.getCompleteRate();
                 nodeVo.setApproveMultipleModeCompleteRate(completeRate);
-                if (completeType) {
+                if (completeType.booleanValue()) {
                     //按比例
                     if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
-                        nodeVo.setApproveMultipleModeShow(StrUtil.format("或签比例：{}%", completeRate));
+                        nodeVo.setApproveMultipleModeShow(CharSequenceUtil.format("或签比例：{}%", completeRate));
 
                     }
                 } else {
                     //按数量
                     if (completeNum != null) {
-                        nodeVo.setApproveMultipleModeShow(StrUtil.format("或签数量：{}", completeNum));
+                        nodeVo.setApproveMultipleModeShow(CharSequenceUtil.format("或签数量：{}", completeNum));
 
                     }
                 }
@@ -92,16 +92,16 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
                 BigDecimal completeRate = approveNode.getCompleteRate();
                 nodeVo.setApproveMultipleModeCompleteRate(completeRate);
-                if (completeType) {
+                if (completeType.booleanValue()) {
                     //按比例
                     if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
-                        nodeVo.setApproveMultipleModeShow(StrUtil.format("会签比例：{}%", completeRate));
+                        nodeVo.setApproveMultipleModeShow(CharSequenceUtil.format("会签比例：{}%", completeRate));
 
                     }
                 } else {
                     //按数量
                     if (completeNum != null) {
-                        nodeVo.setApproveMultipleModeShow(StrUtil.format("会签数量：{}", completeNum));
+                        nodeVo.setApproveMultipleModeShow(CharSequenceUtil.format("会签数量：{}", completeNum));
 
                     }
                 }
@@ -115,15 +115,15 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
                 BigDecimal completeRate = approveNode.getCompleteRate();
                 nodeVo.setApproveMultipleModeCompleteRate(completeRate);
-                if (completeType) {
+                if (completeType.booleanValue()) {
                     //按比例
                     if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
-                        nodeVo.setApproveMultipleModeShow(StrUtil.format("并签比例：{}%", completeRate));
+                        nodeVo.setApproveMultipleModeShow(CharSequenceUtil.format("并签比例：{}%", completeRate));
                     }
                 } else {
                     //按数量
                     if (completeNum != null) {
-                        nodeVo.setApproveMultipleModeShow(StrUtil.format("并签数量：{}", completeNum));
+                        nodeVo.setApproveMultipleModeShow(CharSequenceUtil.format("并签数量：{}", completeNum));
                     }
                 }
 

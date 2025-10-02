@@ -7,7 +7,7 @@ import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,9 +58,9 @@ public class ExternalTenantStrategyImpl implements ApprovalNodeAssignedTypeStrat
         //查询任务接收人
         ExternalTenantConfigApi externalTenantConfigService = SpringUtil.getBean(ExternalTenantConfigApi.class);
         String userId = externalTenantConfigService.getExternalTaskRecipientIdOfEnable(targetTenantId, processTenantId).getData();
-        if (StrUtil.isNotBlank(userId)) {
+        if (CharSequenceUtil.isNotBlank(userId)) {
             NodeUser nodeUser =
-                    NodeUser.builder().id(StrUtil.format("{}{}{}", targetTenantId, CROSS_ASSIGNEE_SPLIT_SYMBOL, userId))
+                    NodeUser.builder().id(CharSequenceUtil.format("{}{}{}", targetTenantId, CROSS_ASSIGNEE_SPLIT_SYMBOL, userId))
                             .tenantId(targetTenantId)
                             .type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();
             dataList.add(nodeUser);

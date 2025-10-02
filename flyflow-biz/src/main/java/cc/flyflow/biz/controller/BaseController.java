@@ -35,7 +35,7 @@ public class BaseController {
 
     @Operation(summary = "修改前端版本号", description = "修改前端版本号")
     @PostMapping("setWebVersion")
-    public R setWebVersion(@RequestBody WebVersionVO webVersionVO) {
+    public R<Object> setWebVersion(@RequestBody WebVersionVO webVersionVO) {
         return baseService.setWebVersion(webVersionVO);
     }
 
@@ -47,7 +47,7 @@ public class BaseController {
 
     @Operation(summary = "获取当前系统版本号", description = "获取当前系统版本号")
     @GetMapping("getWebVersion")
-    public R getWebVersion() {
+    public R<Object> getWebVersion() {
         return baseService.getWebVersion();
     }
 
@@ -73,7 +73,7 @@ public class BaseController {
 
     @Operation(summary = "获取所有地区数据", description = "获取所有地区数据")
     @GetMapping("areaList")
-    public R areaList() {
+    public R<Object> areaList() {
         return baseService.areaList();
     }
 
@@ -86,7 +86,7 @@ public class BaseController {
     @Operation(summary = "同步数据--主要是真的第三方接口，比如钉钉", description = "同步数据--主要是真的第三方接口，比如钉钉")
     @SaCheckPermission({"sys:remote:sync"})
     @PostMapping("loadRemoteData")
-    public R loadRemoteData() {
+    public R<Object> loadRemoteData() {
         return baseService.loadRemoteData();
     }
 
@@ -98,7 +98,7 @@ public class BaseController {
     @SaCheckPermission({"sys:user:sync"})
     @Operation(summary = "同步远程的用户数据", description = "同步远程的用户数据")
     @PostMapping("loadRemoteUser")
-    public R loadRemoteUser(String phone) {
+    public R<Object> loadRemoteUser(String phone) {
         return baseService.loadRemoteUser(phone);
     }
 
@@ -110,7 +110,7 @@ public class BaseController {
     @Operation(summary = "同步远程的部门数据", description = "同步远程的部门数据")
     @PostMapping("loadRemoteDept")
     @SaCheckPermission({"sys:dept:sync"})
-    public R loadRemoteDept() {
+    public R<Object> loadRemoteDept() {
         return baseService.loadRemoteDept();
     }
 
@@ -168,18 +168,6 @@ public class BaseController {
         return baseService.queryPrintData(processInstanceId, ccId);
     }
 
-    /**
-     * 获取用户默认的所有签署合同的印章url
-     *
-     * @param taskId 任务id
-     * @return
-     */
-
-    @Operation(summary = "获取用户默认的所有签署合同的印章url", description = "获取用户默认的所有签署合同的印章url")
-    @GetMapping("getUserSignContractUrl")
-    public R getUserSignContractUrl(String taskId) {
-        return baseService.getUserSignContractUrl(taskId);
-    }
 
     /**
      * 查询投票结果信息
@@ -189,7 +177,7 @@ public class BaseController {
      */
     @Operation(summary = "查询投票结果信息", description = "查询投票结果信息")
     @PostMapping("queryVoteResult")
-    public R queryVoteResult(@RequestBody VoteResultParamDto taskParamDto) {
+    public R<Object> queryVoteResult(@RequestBody VoteResultParamDto taskParamDto) {
         return baseService.queryVoteResult(taskParamDto);
     }
 
@@ -201,7 +189,7 @@ public class BaseController {
      */
     @Operation(summary = "查询投票结果--选项信息", description = "查询投票结果--选项信息")
     @PostMapping("queryVoteSelectResult")
-    public R queryVoteSelectResult(@RequestBody VoteResultParamDto taskParamDto) {
+    public R<Object> queryVoteSelectResult(@RequestBody VoteResultParamDto taskParamDto) {
         return baseService.queryVoteSelectResult(taskParamDto);
     }
 }

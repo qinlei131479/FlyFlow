@@ -8,9 +8,9 @@ import cc.flyflow.outer.api.utils.DateUtil;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
-import org.anyline.metadata.Index;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+
+import static cc.flyflow.outer.api.constants.DbKeyWordPool.VARCHAR;
 
 @Component
 public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
@@ -39,17 +41,17 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
 
 
-        return StrUtil.equals(jsonString1, jsonString2);
+        return CharSequenceUtil.equals(jsonString1, jsonString2);
     }
 
     /**
@@ -62,38 +64,21 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}_db", formItemVO.getId()), "datetime", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "varchar", 100);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
+        Column columnDb = new Column(CharSequenceUtil.format("{}_db", formItemVO.getId()), "datetime", 0);
+        columnDb.setNullable(true);
+        columnDb.setComment(formItemVO.getName());
+        list.add(columnDb);
+
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), VARCHAR, 100);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
+        list.add(column);
+
 
         return list;
     }
 
-    /**
-     * 获取索引
-     *
-     * @param formItemVO
-     * @return
-     */
-    @Override
-    public List<Index> getDbInex(FormItemVO formItemVO) {
-        org.anyline.metadata.Index value = new org.anyline.metadata.Index();
-        String key = StrUtil.format("{}_db", formItemVO.getId());
-        value.addColumn(key);
-        value.setUnique(false);
-        value.setName(StrUtil.format("idx_{}", key));
-        return CollUtil.newArrayList(value);
-    }
 
     /**
      * 查询sql的表字段
@@ -103,7 +88,7 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}_db", formItemVO.getId()), StrUtil.format("{}",
+        return CollUtil.newArrayList(CharSequenceUtil.format("{}_db", formItemVO.getId()), CharSequenceUtil.format("{}",
                 formItemVO.getId()));
     }
 
@@ -117,10 +102,9 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         if (value == null) {
-            return null;
+            return new ArrayList<>();
         }
 
-        String type = formItemVO.getType();
         String dateVal = value.toString();
 
 
@@ -135,7 +119,7 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
         String dateVal = value.toString();
 
         boolean date = DateUtil.isTime(dateVal);
@@ -154,8 +138,7 @@ public class TimeFormStrategyImpl implements InitializingBean, FormStrategy {
         if (value == null) {
             return null;
         }
-        String dateVal = value.toString();
-        return dateVal;
+        return value.toString();
     }
 
     /**

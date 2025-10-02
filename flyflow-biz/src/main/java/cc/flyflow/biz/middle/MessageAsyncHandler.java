@@ -13,7 +13,7 @@ import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.Opt;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -37,7 +37,6 @@ import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/7/6 8:57
  */
 @Component
@@ -68,7 +67,7 @@ public class MessageAsyncHandler {
                     for (Map.Entry<String, ThirdMessageStrategy> thirdMessageStrategyEntry : thirdMessageStrategyMap.entrySet()) {
                         thirdMessageStrategyEntry.getValue().sendMessage(messageDto);
                     }
-                } catch (Exception e) {
+                } catch (InterruptedException e) {
                     log.warn("发送第三方消息异常", e);
                 }
             }
@@ -81,10 +80,10 @@ public class MessageAsyncHandler {
                     String userId = messageDto.getUserId();
                     UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, messageDto.getCurrentUserTenantId());
                     String email = Opt.ofNullable(userDto).map(UserDto::getEmail).orElse(null);
-                    if (StrUtil.isNotBlank(email)) {
+                    if (CharSequenceUtil.isNotBlank(email)) {
                         EmailUtil.sendEmail(email, messageDto.getTitle(), messageDto.getContent());
                     }
-                } catch (Exception e) {
+                } catch (InterruptedException e) {
                     log.warn("发送邮件异常", e);
                 }
             }
@@ -122,15 +121,12 @@ public class MessageAsyncHandler {
                 log.info("------------发送消息 --{}", messageDto.getType());
 
                 String tenantId = messageDto.getTenantId();
-                String processTenantId = StrUtil.blankToDefault(messageDto.getProcessTenantId(), tenantId);
+                String processTenantId = CharSequenceUtil.blankToDefault(messageDto.getProcessTenantId(), tenantId);
 
                 TenantUtil.put(tenantId);
-                ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> {
-                    return
-                            processInstanceRecordService.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS)
-                                    .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
-                                    .eq(ProcessInstanceRecord::getTenantId, processTenantId));
-                });
+                ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> processInstanceRecordService.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS)
+                        .eq(ProcessInstanceRecord::getProcessInstanceId, messageDto.getProcessInstanceId())
+                        .eq(ProcessInstanceRecord::getTenantId, processTenantId)));
 
 
                 if (processInstanceRecord == null) {
@@ -145,7 +141,7 @@ public class MessageAsyncHandler {
 
                 //收件人
                 String userId = messageDto.getUserId();
-                if (StrUtil.isBlank(userId)) {
+                if (CharSequenceUtil.isBlank(userId)) {
                     return;
                 }
 
@@ -160,7 +156,7 @@ public class MessageAsyncHandler {
                 String currentUserId = messageDto.getCurrentUserId();
                 String currentUserTenantId = messageDto.getCurrentUserTenantId();
                 UserDto currentUser = null;
-                if (StrUtil.isNotBlank(currentUserId)) {
+                if (CharSequenceUtil.isNotBlank(currentUserId)) {
                     currentUser = ApiStrategyFactory.getStrategy().getUser(currentUserId, currentUserTenantId);
 
                 }
@@ -245,7 +241,7 @@ public class MessageAsyncHandler {
                 EMAIL_QUEUE.put(messageDto);
 
 
-            } catch (Exception e) {
+            } catch (InterruptedException e) {
                 log.error("Error:", e);
             } finally {
                 TenantUtil.clear();

@@ -8,7 +8,7 @@ import cc.flyflow.outer.api.dto.form.SelectValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
@@ -41,12 +41,12 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
         List<SelectValue> list1 = JsonUtil.parseArray(jsonString1, SelectValue.class);
@@ -59,10 +59,8 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
             //挨个判断每个值
             SelectValue relatedProcessValue1 = list1.get(i);
             SelectValue relatedProcessValue2 = list2.get(i);
-//            if (!relatedProcessValue1.getKey().equals(relatedProcessValue2.getKey())) {
-//                return false;
-//            }
-            if (!StrUtil.equals(relatedProcessValue1.getKey(), relatedProcessValue2.getKey())) {
+
+            if (!CharSequenceUtil.equals(relatedProcessValue1.getKey(), relatedProcessValue2.getKey())) {
                 return false;
             }
         }
@@ -92,31 +90,25 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}_key", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
 
-            list.add(column);
-        }
+        Column columnKey = new Column(CharSequenceUtil.format("{}_key", formItemVO.getId()), "text", 0);
+        columnKey.setNullable(true);
+        columnKey.setComment(formItemVO.getName());
 
+        list.add(columnKey);
 
-        {
-            Column column = new Column(StrUtil.format("{}_value", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
+        Column columnValue = new Column(CharSequenceUtil.format("{}_value", formItemVO.getId()), "text", 0);
+        columnValue.setNullable(true);
+        columnValue.setComment(formItemVO.getName());
 
-            list.add(column);
-        }
+        list.add(columnValue);
 
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
+        list.add(column);
 
-            list.add(column);
-        }
 
         return list;
     }
@@ -130,11 +122,11 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
-                StrUtil.format("{}_key", formItemVO.getId()),
+                CharSequenceUtil.format("{}_key", formItemVO.getId()),
 
-                StrUtil.format("{}_value",
+                CharSequenceUtil.format("{}_value",
                         formItemVO.getId()),
-                StrUtil.format("{}",
+                CharSequenceUtil.format("{}",
                         formItemVO.getId())
         );
     }
@@ -151,10 +143,10 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
         List<SelectValue> selectValueList = BeanUtil.copyToList(JsonUtil.toList(value), SelectValue.class);
 
         if (CollUtil.isEmpty(selectValueList)) {
-            return null;
+            return new ArrayList<>();
         }
-        String id = selectValueList.stream().map(w -> w.getKey()).collect(Collectors.joining("||"));
-        String name = selectValueList.stream().map(w -> w.getValue()).collect(Collectors.joining("||"));
+        String id = selectValueList.stream().map(SelectValue::getKey).collect(Collectors.joining("||"));
+        String name = selectValueList.stream().map(SelectValue::getValue).collect(Collectors.joining("||"));
 
         return CollUtil.newArrayList(id, name, JsonUtil.toJSONString(selectValueList));
     }
@@ -180,7 +172,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
             return selectValueList.stream().map(w -> w.getValue()).collect(Collectors.joining(","));
         }
         String collect = selectValueList.subList(0, 3).stream().map(w -> w.getValue()).collect(Collectors.joining(","));
-        return StrUtil.format("{}等{}个", collect, selectValueList.size());
+        return CharSequenceUtil.format("{}等{}个", collect, selectValueList.size());
     }
 
     /**
@@ -235,7 +227,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
 
         if (value == null) {
             return R.fail("字段值不能为空");
@@ -249,7 +241,7 @@ public class MultiSelectFormStrategyImpl implements InitializingBean, FormStrate
         if (count > 0) {
             return R.fail("字段值不能为空");
         }
-        long count1 = list.stream().filter(w -> StrUtil.hasBlank(w.getKey())).count();
+        long count1 = list.stream().filter(w -> CharSequenceUtil.hasBlank(w.getKey())).count();
         if (count1 > 0) {
             return R.fail("字段key不能为空");
         }

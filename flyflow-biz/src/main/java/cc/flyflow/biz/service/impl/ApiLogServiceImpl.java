@@ -11,6 +11,7 @@ import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -48,7 +49,7 @@ public class ApiLogServiceImpl extends ServiceImpl<ApiLogMapper, ApiLog> impleme
             if (CollUtil.isNotEmpty(userIdList)) {
                 Map<String, UserDto> stringUserDtoMap = ApiStrategyFactory.getStrategy().batchGetUser(userIdList, null);
                 for (ApiLogResultVo apiLogResultVo : apiLogResultVoList) {
-                    if (StrUtil.isNotBlank(apiLogResultVo.getUserId())) {
+                    if (CharSequenceUtil.isNotBlank(apiLogResultVo.getUserId())) {
                         UserDto userDto = stringUserDtoMap.get(apiLogResultVo.getUserId());
                         if (userDto != null) {
                             apiLogResultVo.setUserName(userDto.getName());

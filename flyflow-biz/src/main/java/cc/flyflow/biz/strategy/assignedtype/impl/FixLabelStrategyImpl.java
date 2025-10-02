@@ -8,7 +8,7 @@ import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -54,12 +54,12 @@ public class FixLabelStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
         for (List<String> l : labelIdList) {
 
             List<UserPropertyDto> dtoList = userPropertyDtoList.stream()
-                    .filter(w -> StrUtil.equals(w.getLabelId(), l.get(1)))
-                    .filter(w -> StrUtil.equals(w.getLabelGroupId(), l.get(0)))
+                    .filter(w -> CharSequenceUtil.equals(w.getLabelId(), l.get(1)))
+                    .filter(w -> CharSequenceUtil.equals(w.getLabelGroupId(), l.get(0)))
                     .toList();
             for (UserPropertyDto userPropertyDto : dtoList) {
                 String userId = userPropertyDto.getUserId();
-                boolean anyMatch = dataList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));
+                boolean anyMatch = dataList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getId(), userId));
                 if (anyMatch) {
                     continue;
                 }

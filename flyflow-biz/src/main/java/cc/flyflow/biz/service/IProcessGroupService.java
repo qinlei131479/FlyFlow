@@ -28,7 +28,7 @@ public interface IProcessGroupService extends IService<ProcessGroup> {
      * @param processGroup 分组名
      * @return 添加结果
      */
-    R create(ProcessGroup processGroup);
+    R<Object> create(ProcessGroup processGroup);
 
     /**
      * 上移
@@ -36,7 +36,7 @@ public interface IProcessGroupService extends IService<ProcessGroup> {
      * @param processGroup
      * @return
      */
-    R topSort(ProcessGroup processGroup);
+    R<Object> topSort(ProcessGroup processGroup);
 
     /**
      * 下移
@@ -44,7 +44,7 @@ public interface IProcessGroupService extends IService<ProcessGroup> {
      * @param processGroup
      * @return
      */
-    R bottomSort(ProcessGroup processGroup);
+    R<Object> bottomSort(ProcessGroup processGroup);
 
     /**
      * 修改组
@@ -52,7 +52,7 @@ public interface IProcessGroupService extends IService<ProcessGroup> {
      * @param processGroup
      * @return
      */
-    R edit(ProcessGroup processGroup);
+    R<Object> edit(ProcessGroup processGroup);
 
     /**
      * 删除分组
@@ -60,5 +60,5 @@ public interface IProcessGroupService extends IService<ProcessGroup> {
      * @param id
      * @return
      */
-    R delete(String id);
+    R<Object> delete(String id);
 }

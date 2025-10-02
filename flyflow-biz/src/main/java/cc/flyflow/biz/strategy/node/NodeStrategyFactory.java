@@ -1,9 +1,12 @@
 package cc.flyflow.biz.strategy.node;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class NodeStrategyFactory {
 
     private static final Map<Integer, NodeStrategy> STRATEGY_CONCURRENT_HASH_MAP = new ConcurrentHashMap<>();
@@ -15,8 +18,7 @@ public class NodeStrategyFactory {
      * @return
      */
     public static NodeStrategy getStrategy(int key) {
-        NodeStrategy sendService = STRATEGY_CONCURRENT_HASH_MAP.get(key);
-        return sendService;
+        return  STRATEGY_CONCURRENT_HASH_MAP.get(key);
     }
 
     /**

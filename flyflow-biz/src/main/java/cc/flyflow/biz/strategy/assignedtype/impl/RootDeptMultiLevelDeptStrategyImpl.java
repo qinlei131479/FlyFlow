@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -58,7 +57,7 @@ public class RootDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssignedT
 
         BizApi remoteService = SpringUtil.getBean(BizApi.class);
         List<DeptDto> deptDtoList = null;
-        if (querySortAsc) {
+        if (querySortAsc.booleanValue()) {
             String deptId = MapUtil.getStr(paramMap,
                     FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
             R<List<DeptDto>> listR = remoteService.queryParentDeptListFromDeptIdToRootLevel(deptId, level);
@@ -74,7 +73,7 @@ public class RootDeptMultiLevelDeptStrategyImpl implements ApprovalNodeAssignedT
 
         if (CollUtil.isNotEmpty(deptDtoList)) {
 
-            List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
+            List<String> collect = deptDtoList.stream().map(DeptDto::getId).toList();
 
             return handleDeptInfo(collect,
                     superUserNode, processTenantId);

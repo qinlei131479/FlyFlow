@@ -13,7 +13,7 @@ import cc.flyflow.outer.api.constants.SealMethodEnum;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -33,20 +33,20 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
-        if (StrUtil.isAllNotBlank(node.getNodeUniqueId())) {
+        if (CharSequenceUtil.isAllNotBlank(node.getNodeUniqueId())) {
             //执行到这个节点了
 
             List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
-                    .filter(w -> StrUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
+                    .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).toList();
 
-            buildNodeExecutionSignContractNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
+            buildNodeExecutionSignContractNodeInfo(node,nodeFormatUserVoList, processTenantId);
             //处理状态
             Set<String> idSet = new HashSet<>();
             for (NodeFormatUserVo nodeFormatUserVo : nodeFormatUserVoList) {
 
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.stream()
-                        .filter(w -> StrUtil.equals(w.getUserId(), nodeFormatUserVo.getId()))
+                        .filter(w -> CharSequenceUtil.equals(w.getUserId(), nodeFormatUserVo.getId()))
                         .filter(a -> !idSet.contains(a.getId()))
                         .findFirst().orElse(null);
                 if (processInstanceAssignUserRecord != null) {
@@ -61,7 +61,7 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
 
         } else {
-            buildNodeExecutionSignContractNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
+            buildNodeExecutionSignContractNodeInfo(node, nodeFormatUserVoList,processTenantId);
         }
 
     }
@@ -70,15 +70,11 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
      * 合同节点 未执行  签署人信息
      *
      * @param node
-     * @param paramMap
-     * @param processInstanceId
-     * @param nodeFormatUserVoList
-     * @param flowId
-     * @param tenantId
      * @param processTenantId
      */
-    public void buildNodeExecutionSignContractNodeInfo(Node node, Map<String, Object> paramMap, String processInstanceId,
-                                                       List<NodeFormatUserVo> nodeFormatUserVoList, String flowId, String tenantId, String processTenantId) {
+    public void buildNodeExecutionSignContractNodeInfo(Node node,
+                                                       List<NodeFormatUserVo> nodeFormatUserVoList,  String processTenantId) {
+
 
         SignContractNode signContractNode = (SignContractNode) node;
 
@@ -118,7 +114,7 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
                 //根据公章类型查询管理人
                 String userId = bean.queryAdminIdBySealType(sealType).getData();
 
-                if (StrUtil.isNotBlank(userId)) {
+                if (CharSequenceUtil.isNotBlank(userId)) {
                     NodeUser nodeUser = NodeUser.builder().id(userId).type(NodeUserTypeEnum.USER.getValue()).build();
                     nodeUserList.add(nodeUser);
                 }

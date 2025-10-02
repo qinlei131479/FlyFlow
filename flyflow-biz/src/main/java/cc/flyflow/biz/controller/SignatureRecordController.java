@@ -33,7 +33,7 @@ public class SignatureRecordController {
 
     @Operation(summary = "保存签名记录", description = "保存签名记录")
     @PostMapping("/create")
-    public R create(@RequestBody SignatureRecord signatureRecord) {
+    public R<Object> create(@RequestBody SignatureRecord signatureRecord) {
         return service.create(signatureRecord);
     }
 

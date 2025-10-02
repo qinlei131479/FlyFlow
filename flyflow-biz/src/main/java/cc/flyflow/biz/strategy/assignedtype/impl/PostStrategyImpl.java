@@ -8,7 +8,7 @@ import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -53,17 +52,17 @@ public class PostStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         //岗位
         List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
 
-        List<String> postIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
+        List<String> postIdList = nodeUserList.stream().map(NodeUser::getId).toList();
 
         BizApi remoteService = SpringUtil.getBean(BizApi.class);
 
         List<UserPropertyDto> data = remoteService.queryUserPropertyListByPostIdList(postIdList).getData();
         for (String postId : postIdList) {
             List<UserPropertyDto> dtoList =
-                    data.stream().filter(w -> StrUtil.equals(w.getPostId(), postId)).collect(Collectors.toList());
+                    data.stream().filter(w -> CharSequenceUtil.equals(w.getPostId(), postId)).toList();
             for (UserPropertyDto userPropertyDto : dtoList) {
                 String userId = userPropertyDto.getUserId();
-                boolean anyMatch = dataList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));
+                boolean anyMatch = dataList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getId(), userId));
                 if (anyMatch) {
                     continue;
                 }

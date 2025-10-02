@@ -14,7 +14,6 @@ import java.util.concurrent.LinkedBlockingQueue;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/7/6 8:57
  */
 @Component
@@ -52,7 +51,7 @@ public class ReportAsyncHandler {
                                 reportMqDto.getResult(), reportMqDto.getFinishTime(), reportMqDto.getUserId());
                     }
 
-                } catch (Exception e) {
+                } catch (InterruptedException e) {
                     log.warn("报表数据异常", e);
                 }
             }

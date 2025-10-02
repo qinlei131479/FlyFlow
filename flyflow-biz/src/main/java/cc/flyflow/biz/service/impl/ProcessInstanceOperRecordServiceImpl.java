@@ -23,6 +23,7 @@ import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -66,7 +67,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
      * @return
      */
     @Override
-    public R saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc, String processTenantId) {
+    public R<Object> saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc, String processTenantId) {
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
 
         ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
@@ -77,7 +78,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
         R<TaskResultDto> taskResultDtoR = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), null, processTenantId);
         if (!taskResultDtoR.isOk()) {
-            return taskResultDtoR;
+            return R.fail(taskResultDtoR.getMsg());
         }
 
         TaskResultDto taskResultDto = taskResultDtoR.getData();
@@ -97,12 +98,12 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
         processInstanceOperRecord.setOperType(operType);
         processInstanceOperRecord.setTenantId(TenantUtil.get());
-        processInstanceOperRecord.setProcessTenantId(StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
-        processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {} ", user.getName(),
+        processInstanceOperRecord.setProcessTenantId(CharSequenceUtil.blankToDefault(processTenantId, TenantUtil.get()));
+        processInstanceOperRecord.setOperDesc(CharSequenceUtil.format("{}[{}] / {} / {} / {} / {} / {} ", user.getName(),
                 userId,
                 taskResultDto.getNodeName(), DateUtil.formatDateTime(new Date()), desc,
                 IBaseEnum.getLabelByValue(operType, OperTypeEnum.class),
-                StrUtil.blankToDefault(taskParamDto.getApproveDesc()
+                CharSequenceUtil.blankToDefault(taskParamDto.getApproveDesc()
                         , "")
 
         ));
@@ -122,7 +123,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
      * @return
      */
     @Override
-    public R saveCancelProcessRecord(String userId, String processInstanceId) {
+    public R<Object> saveCancelProcessRecord(String userId, String processInstanceId) {
 
 
         ProcessInstanceRecord processInstanceRecord =
@@ -139,7 +140,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
         processInstanceOperRecord.setOperType(OperTypeEnum.CANCEL.getValue());
-        processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {}", user.getName(),
+        processInstanceOperRecord.setOperDesc(CharSequenceUtil.format("{}[{}] / {} / {} / {} / {} / {}", user.getName(),
                 userId,
                 "", DateUtil.formatDateTime(new Date()), "撤销流程",
                 OperTypeEnum.CANCEL.getLabel(), ""
@@ -160,7 +161,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
      * @return
      */
     @Override
-    public R saveStartProcessRecord(String userId, String processInstanceId, String flowId) {
+    public R<Object> saveStartProcessRecord(String userId, String processInstanceId, String flowId) {
 
         UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
@@ -177,7 +178,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
         processInstanceOperRecord.setOperType(OperTypeEnum.START.getValue());
-        processInstanceOperRecord.setOperDesc(StrUtil.format("{}[{}] / {} / {} / {} / {} / {}", user.getName(),
+        processInstanceOperRecord.setOperDesc(CharSequenceUtil.format("{}[{}] / {} / {} / {} / {} / {}", user.getName(),
                 userId,
                 "开始节点", DateUtil.formatDateTime(new Date()), "发起流程",
                 OperTypeEnum.START.getLabel(), ""
@@ -196,14 +197,12 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
      * @return
      */
     @Override
-    public R queryList(String processInstanceId) {
+    public R<List<ProcessInstanceOperRecordResultVO> > queryList(String processInstanceId) {
 
 
-        List<ProcessInstanceOperRecord> list = TenantManager.withoutTenantCondition(() -> {
-            return this.queryChain().eq(ProcessInstanceOperRecord::getProcessInstanceId, processInstanceId)
-                    .orderBy(ProcessInstanceOperRecord::getCreateTime, true)
-                    .list();
-        });
+        List<ProcessInstanceOperRecord> list = TenantManager.withoutTenantCondition(() -> this.queryChain().eq(ProcessInstanceOperRecord::getProcessInstanceId, processInstanceId)
+                .orderBy(ProcessInstanceOperRecord::getCreateTime, true)
+                .list());
 
         if (CollUtil.isEmpty(list)) {
             return R.success(CollUtil.newArrayList());

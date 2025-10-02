@@ -9,7 +9,7 @@ import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.flow.node.HandleNode;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -59,7 +59,7 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
                 BigDecimal completeRate = approveNode.getCompleteRate();
                 nodeVo.setApproveMultipleModeCompleteRate(completeRate);
                 if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
-                    nodeVo.setApproveMultipleModeShow(StrUtil.format("会签({}%比例通过)", completeRate));
+                    nodeVo.setApproveMultipleModeShow(CharSequenceUtil.format("会签({}%比例通过)", completeRate));
                 }
             }
             if (
@@ -70,25 +70,19 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
 
                 //判断如果是正在处理中 渲染未执行的用户数据
 
-                //查询所有的taskid
-//                Set<String> taskIdSet =
-//                        nodeFormatUserVoList.stream().map(NodeFormatUserVo::getTaskId).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
 
                 if (nodeVo.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
                     List<NodeFormatUserVo> list = new ArrayList<>();
                     buildNoExecutionNodeInfo(node, paramMap, processInstanceId, list, flowId, tenantId, processTenantId);
 
-//                    if(taskIdSet.size()>=list.size()){
-//                        return;
-//                    }
 
                     //最大的问题是如何定位到未执行的人员  因为涉及到转办 委派等 甚至一段时间之后 重新计算的人员和当时创建节点的人员不一样
                     List<NodeFormatUserVo> tempList = new ArrayList<>();
 
                     for (NodeFormatUserVo nodeFormatUserVo : list) {
                         //用户存在了 就不处理了
-                        boolean b = nodeFormatUserVoList.stream().anyMatch(w -> StrUtil.equals(w.getId(), nodeFormatUserVo.getId()));
+                        boolean b = nodeFormatUserVoList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getId(), nodeFormatUserVo.getId()));
                         if (b) {
                             continue;
                         }

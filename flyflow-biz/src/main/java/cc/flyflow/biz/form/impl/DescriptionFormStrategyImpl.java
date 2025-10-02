@@ -4,6 +4,7 @@ import cc.flyflow.biz.form.FormStrategy;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
@@ -43,12 +44,12 @@ public class DescriptionFormStrategyImpl implements InitializingBean, FormStrate
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
+
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
+        list.add(column);
+
 
         return list;
     }
@@ -61,7 +62,7 @@ public class DescriptionFormStrategyImpl implements InitializingBean, FormStrate
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}", formItemVO.getId()));
+        return CollUtil.newArrayList(CharSequenceUtil.format("{}", formItemVO.getId()));
     }
 
     /**

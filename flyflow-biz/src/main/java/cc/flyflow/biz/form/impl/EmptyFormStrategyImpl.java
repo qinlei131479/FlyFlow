@@ -43,10 +43,7 @@ public class EmptyFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
-        List<Column> list = new ArrayList<>();
-
-
-        return list;
+        return  new ArrayList<>();
     }
 
     /**

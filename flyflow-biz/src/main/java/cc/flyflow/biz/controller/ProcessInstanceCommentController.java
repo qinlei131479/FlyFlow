@@ -25,7 +25,7 @@ public class ProcessInstanceCommentController {
      * @return
      */
     @PostMapping("save")
-    public R saveComment(@RequestBody ProcessInstanceCommentParamVo processInstanceCommentParamVo) {
+    public R<Object> saveComment(@RequestBody ProcessInstanceCommentParamVo processInstanceCommentParamVo) {
         return processInstanceCommentService.saveComment(processInstanceCommentParamVo);
     }
 
@@ -36,7 +36,7 @@ public class ProcessInstanceCommentController {
      * @return
      */
     @GetMapping("queryList")
-    public R getCommentList(String processInstanceId) {
+    public R<Object> getCommentList(String processInstanceId) {
         return processInstanceCommentService.getCommentList(processInstanceId);
     }
 

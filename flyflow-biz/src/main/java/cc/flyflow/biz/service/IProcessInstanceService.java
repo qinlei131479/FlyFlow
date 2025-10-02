@@ -1,8 +1,11 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
+import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
+import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 
 import java.util.List;
 
@@ -16,7 +19,7 @@ public interface IProcessInstanceService {
      * @param messageDto
      * @return
      */
-    R notifyMsgEvent(ProcessNotifyMessageDto messageDto);
+    R<Object> notifyMsgEvent(ProcessNotifyMessageDto messageDto);
 
     /**
      * 启动流程
@@ -24,7 +27,7 @@ public interface IProcessInstanceService {
      * @param processInstanceParamDto
      * @return
      */
-    R startProcessInstance(ProcessInstanceParamDto processInstanceParamDto);
+    R<Object> startProcessInstance(ProcessInstanceParamDto processInstanceParamDto);
 
 
     /**
@@ -33,7 +36,7 @@ public interface IProcessInstanceService {
      * @param pageVO
      * @return
      */
-    R queryMineDoneProcessInstance(ProcessDataQueryVO pageVO);
+    R<PageResultDto<ProcessInstanceDto>> queryMineDoneProcessInstance(ProcessDataQueryVO pageVO);
 
     /**
      * 流程结束
@@ -41,7 +44,7 @@ public interface IProcessInstanceService {
      * @param processInstanceParamDto
      * @return
      */
-    R processEndEvent(ProcessInstanceParamDto processInstanceParamDto);
+    R<Object> processEndEvent(ProcessInstanceParamDto processInstanceParamDto);
 
     /**
      * 变量修改了事件
@@ -49,7 +52,7 @@ public interface IProcessInstanceService {
      * @param processInstanceVariableDto 流程实例变量对象
      * @return
      */
-    R variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto);
+    R<Object> variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto);
 
 
     /**
@@ -58,7 +61,7 @@ public interface IProcessInstanceService {
      * @param pageDto
      * @return
      */
-    R queryList(ProcessDataQueryVO pageDto);
+    R<PageResultDto<ProcessInstanceRecordVO>> queryList(ProcessDataQueryVO pageDto);
 
     /**
      * 查询流程实例详情
@@ -66,7 +69,7 @@ public interface IProcessInstanceService {
      * @param processInstanceId
      * @return
      */
-    R queryDetailByProcessInstanceId(String processInstanceId);
+    R<ProcessInstanceRecordVO> queryDetailByProcessInstanceId(String processInstanceId);
 
 
     /**
@@ -75,7 +78,7 @@ public interface IProcessInstanceService {
      * @param procInsId
      * @return
      */
-    R showImg(String procInsId);
+    R<NodeImageVO> showImg(String procInsId);
 
 
     /**
@@ -84,7 +87,7 @@ public interface IProcessInstanceService {
      * @param processInstanceId
      * @return
      */
-    R export(String processInstanceId);
+    R<String> export(String processInstanceId);
 
     /**
      * 批量导出
@@ -92,7 +95,7 @@ public interface IProcessInstanceService {
      * @param processInstanceParamDto
      * @return
      */
-    R exportBatch(ProcessInstanceParamDto processInstanceParamDto);
+    R<String> exportBatch(ProcessInstanceParamDto processInstanceParamDto);
 
     /**
      * 终止流程
@@ -100,7 +103,7 @@ public interface IProcessInstanceService {
      * @param processInstanceId
      * @return
      */
-    R stopProcessInstance(String processInstanceId);
+    R<Object> stopProcessInstance(String processInstanceId);
 
     /**
      * 催办
@@ -108,7 +111,7 @@ public interface IProcessInstanceService {
      * @param taskParamDto
      * @return
      */
-    R urgeProcessInstance(TaskParamDto taskParamDto);
+    R<Object> urgeProcessInstance(TaskParamDto taskParamDto);
 
     /**
      * 查询处理中的任务
@@ -116,7 +119,7 @@ public interface IProcessInstanceService {
      * @param processInstanceId
      * @return
      */
-    R queryTaskListInProgress(String processInstanceId);
+    R< List<TaskDto>> queryTaskListInProgress(String processInstanceId);
 
     /**
      * 查询流程实例变量
@@ -132,7 +135,7 @@ public interface IProcessInstanceService {
      * @param taskParamDto
      * @return
      */
-    R editFormValue(TaskParamDto taskParamDto);
+    R<Object> editFormValue(TaskParamDto taskParamDto);
 
     /**
      * 挂起流程实例
@@ -140,7 +143,7 @@ public interface IProcessInstanceService {
      * @param processInstanceId
      * @return
      */
-    R suspend(String processInstanceId);
+    R<Object> suspend(String processInstanceId);
 
     /**
      * 激活挂起的流程实例
@@ -148,6 +151,6 @@ public interface IProcessInstanceService {
      * @param processInstanceId
      * @return
      */
-    R active(String processInstanceId);
+    R<Object> active(String processInstanceId);
 
 }

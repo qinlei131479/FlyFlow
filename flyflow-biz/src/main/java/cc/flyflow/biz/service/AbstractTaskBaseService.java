@@ -18,8 +18,9 @@ import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,6 @@ import java.util.Map;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/9/4 15:14
  */
 @Component
@@ -53,7 +53,7 @@ public abstract class AbstractTaskBaseService {
      * @param nodeType
      * @return
      */
-    protected abstract R checkNodeRight(int nodeType);
+    protected abstract R<Object> checkNodeRight(int nodeType);
 
     /**
      * 发送请求
@@ -61,7 +61,7 @@ public abstract class AbstractTaskBaseService {
      * @param taskParamDto
      * @return
      */
-    protected abstract R sendRequest(TaskParamDto taskParamDto);
+    protected abstract R<Object> sendRequest(TaskParamDto taskParamDto);
 
     /**
      * 记录操作日志
@@ -71,7 +71,7 @@ public abstract class AbstractTaskBaseService {
      * @param processTenantId
      * @return
      */
-    protected abstract R writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId);
+    protected abstract R<Object> writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId);
 
     /**
      * 完成任务
@@ -96,21 +96,15 @@ public abstract class AbstractTaskBaseService {
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
         Node node = paramDataService.getNode(flowId, nodeId, taskResultDto.getProcessTenantId()).getData();
+        Assert.isFalse(node==null);
         if (node != null) {
             Integer type = node.getType();
-            R r = checkNodeRight(type);
+            R<Object> r = checkNodeRight(type);
             if (!r.isOk()) {
                 return r;
             }
         }
-        //判断是否是最新的详情 只针对审批通过的
-//        {
-//            String s = stringRedisTemplate.opsForValue().get(StrUtil.format(FlyFlowConstant.VariableKey.PROCESSINSTANCE_TASK_RANDOM_ID
-//                    , taskResultDto.getProcessInstanceId()));
-//            if(StrUtil.isNotBlank(s)&&!StrUtil.equals(s,taskParamDto.getRandomId())){
-//                return R.fail("当前流程已变化，请刷新页面重新提交");
-//            }
-//        }
+
         Map<String, Object> paramMap = taskParamDto.getParamMap();
 
         //发起人提交任务  前置检查
@@ -119,24 +113,24 @@ public abstract class AbstractTaskBaseService {
             //检查参数
             String formItems = process.getFormItems();
             List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
-            R checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
+            R<Object> checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
             if (!checkValueResult.isOk()) {
                 return R.fail(checkValueResult.getMsg());
             }
 
         }
 
-        {
-            if (StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+
+            if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
 
                 FlowSettingDto flowSettingDto = process.getSettings();
-                R r = FlowUtil.frontCheck(flowId, paramMap, flowSettingDto, taskResultDto.getProcessInstanceId(),
+                R<Object> r = FlowUtil.frontCheck(flowId, paramMap, flowSettingDto, taskResultDto.getProcessInstanceId(),
                         taskResultDto.getNodeId());
                 if (!r.isOk()) {
                     return r;
                 }
             }
-        }
+
 
         //查询流程里的变量
         R<Map<String, Object>> variRe = CoreHttpUtil.queryCurrentTaskVariables(taskParamDto.getTaskId(), null);
@@ -144,11 +138,11 @@ public abstract class AbstractTaskBaseService {
             return R.fail(variRe.getMsg());
         }
 
-        R r = sendRequest(taskParamDto);
+        R<Object> r = sendRequest(taskParamDto);
         if (CollUtil.isNotEmpty(paramMap)) {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
-            R r1 = diffVariables(taskResultDto.getProcessTenantId(), flowId, paramMap, taskResultDto.getProcessInstanceId(),
+            R<Object> r1 = diffVariables(taskResultDto.getProcessTenantId(), flowId, paramMap, taskResultDto.getProcessInstanceId(),
                     userId, variRe.getData());
             if (!r1.isOk()) {
                 return r1;
@@ -170,7 +164,7 @@ public abstract class AbstractTaskBaseService {
 
 
             //检查是否包含动态表单
-            Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode, formItemVOS);
+            boolean dynamic = FormUtil.containDynamicFormConfig(rootNode, formItemVOS);
             if (dynamic) {
                 TenantUtil.setAndReverse(process.getTenantId(), () -> {
                     ParamDataDto paramDataDto = new ParamDataDto();
@@ -185,14 +179,14 @@ public abstract class AbstractTaskBaseService {
         }
         //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
-        if (StrUtil.isNotBlank(mainDeptId)) {
-            TenantUtil.setAndReverse(process.getTenantId(), () -> {
+        if (CharSequenceUtil.isNotBlank(mainDeptId)) {
+            TenantUtil.setAndReverse(process.getTenantId(), () ->
                 processInstanceRecordService.updateChain()
                         .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
                         .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
                         .isNull(ProcessInstanceRecord::getMainDeptId)
-                        .update();
-            });
+                        .update()
+            );
 
         }
 
@@ -215,7 +209,7 @@ public abstract class AbstractTaskBaseService {
      * @param userId
      * @return
      */
-    private R diffVariables(String processTenantId, String flowId, Map<String, Object> paramMap, String processInstanceId,
+    private R<Object> diffVariables(String processTenantId, String flowId, Map<String, Object> paramMap, String processInstanceId,
                             String userId, Map<String, Object> variablesData) {
         //审批通过的才判断变量是否修改了
         //查询当前流程关联的表单

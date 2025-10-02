@@ -40,7 +40,7 @@ public interface IProcessService extends IService<Process> {
      * @param flowId
      * @return
      */
-    R setMainProcess(String flowId);
+    R<Object> setMainProcess(String flowId);
 
     Process getByFlowId(String flowId);
 
@@ -67,7 +67,7 @@ public interface IProcessService extends IService<Process> {
      * @param processVO
      * @return
      */
-    R create(ProcessVO processVO);
+    R<Object> create(ProcessVO processVO);
 
 
     /**
@@ -77,7 +77,7 @@ public interface IProcessService extends IService<Process> {
      * @param type   类型 stop using delete
      * @return 操作结果
      */
-    R update(String flowId, String type, String groupId);
+    R<Object> update(String flowId, String type, String groupId);
 
 
     /**

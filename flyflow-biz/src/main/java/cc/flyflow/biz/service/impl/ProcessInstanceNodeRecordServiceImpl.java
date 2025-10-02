@@ -25,7 +25,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Opt;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -69,7 +69,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
      */
     @Lock4j(keys = {"#p0.processInstanceId"}, expire = 60000, acquireTimeout = 60000, name = "startNodeEvent")
     @Override
-    public R startNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
+    public R<Object> startNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
         log.info("节点开始事件开始了：{}", processInstanceNodeRecordParamDto.getProcessInstanceId());
 
         try {
@@ -81,25 +81,25 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
             String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
-            {
-                //判断是否存在同一个节点 执行中了
-                Long count = this
-                        .count(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId,
-                                        processInstanceId)
-                                .eq(ProcessInstanceNodeRecord::getNodeId,
-                                        processInstanceNodeRecordParamDto.getNodeId())
-                                .eq(
-                                        ProcessInstanceNodeRecord::getTenantId,
-                                        processInstanceNodeRecordParamDto.getTenantId(), StrUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()))
-                                .eq(ProcessInstanceNodeRecord::getNodeUniqueId,
-                                        nodeUniqueId)
-                                .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()));
-                if (count > 0) {
-                    log.info("有进行中的 不处理了 直接返回");
-                    return R.success();
-                }
 
+            //判断是否存在同一个节点 执行中了
+            Long count = this
+                    .count(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId,
+                                    processInstanceId)
+                            .eq(ProcessInstanceNodeRecord::getNodeId,
+                                    processInstanceNodeRecordParamDto.getNodeId())
+                            .eq(
+                                    ProcessInstanceNodeRecord::getTenantId,
+                                    processInstanceNodeRecordParamDto.getTenantId(), CharSequenceUtil.isNotBlank(processInstanceNodeRecordParamDto.getTenantId()))
+                            .eq(ProcessInstanceNodeRecord::getNodeUniqueId,
+                                    nodeUniqueId)
+                            .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()));
+            if (count > 0) {
+                log.info("有进行中的 不处理了 直接返回");
+                return R.success();
             }
+
+
             ProcessInstanceNodeRecord processNodeRecord = BeanUtil.copyProperties(processInstanceNodeRecordParamDto, ProcessInstanceNodeRecord.class);
             processNodeRecord.setStartTime(new Date());
             processNodeRecord.setStatus(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue());
@@ -131,7 +131,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             Node currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
 
 
-            if (currentNodeParentNode != null && currentNodeParentNode.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue() && Convert.toBool(currentNodeParentNode.getMarkIsBranchNode(), false)) {
+            if (currentNodeParentNode != null && currentNodeParentNode.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue() && Convert.toBool(currentNodeParentNode.getMarkIsBranchNode(), false).booleanValue()) {
                 //处理排他分支为线性
                 BizNodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, currentNodeParentNode.getId(), nodeId);
                 processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
@@ -142,22 +142,21 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
             Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();
-            if (StrUtil.isNotBlank(parentNodeId)) {
+            if (CharSequenceUtil.isNotBlank(parentNodeId)) {
 
                 //说明是跳转过来的 要重新构建流程树
 
 
                 //驳回前的执行id
-                String parentNodeUniqueId = null;
-                {
-                    List<ProcessInstanceNodeRecord> instanceNodeRecordList = this
 
-                            .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                                    .eq(ProcessInstanceNodeRecord::getNodeId, parentNodeId)
-                                    .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
-                    ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
-                    parentNodeUniqueId = processInstanceNodeRecord.getNodeUniqueId();
-                }
+                List<ProcessInstanceNodeRecord> instanceNodeRecordList = this
+
+                        .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
+                                .eq(ProcessInstanceNodeRecord::getNodeId, parentNodeId)
+                                .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
+                ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
+                String parentNodeUniqueId = processInstanceNodeRecord.getNodeUniqueId();
+
 
                 //跳转过来的节点
                 Node jumpNode = processNodeDataService.getNode(flowId, parentNodeId).getData();
@@ -186,15 +185,15 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 //不是发起节点  即不是root节点 才设置执行id
                 BizNodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
                         nodeId,
-                         processInstanceNodeRecordParamDto.getNodeUniqueId()
+                        processInstanceNodeRecordParamDto.getNodeUniqueId()
                 );
             }
             processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
 
             //判断是聚合网关--处理条件分支和包容分支 删除没用执行的
-            if (StrUtil.endWith(processInstanceNodeRecordParamDto.getNodeId(), MERGE_GATEWAY_FLAG)) {
+            if (CharSequenceUtil.endWith(processInstanceNodeRecordParamDto.getNodeId(), MERGE_GATEWAY_FLAG)) {
                 Node node = processNodeDataService.getNode(processInstanceNodeRecordParamDto.getFlowId(),
-                        StrUtil.replace(processInstanceNodeRecordParamDto.getNodeId(), MERGE_GATEWAY_FLAG, "")).getData();
+                        CharSequenceUtil.replace(processInstanceNodeRecordParamDto.getNodeId(), MERGE_GATEWAY_FLAG, "")).getData();
                 if (node != null) {
 
 
@@ -214,7 +213,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                         List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtos = BeanUtil.copyToList(processNodeRecordList, ProcessInstanceNodeRecordParamDto.class);
 
                         //找到当前这个节点
-                        ProcessInstanceNodeRecord p = processNodeRecordList.stream().filter(w -> StrUtil.equals(w.getNodeId(), node.getId())).findFirst().get();
+                        ProcessInstanceNodeRecord p = processNodeRecordList.stream().filter(w -> CharSequenceUtil.equals(w.getNodeId(), node.getId())).findFirst().get();
 
                         BizNodeUtil.handleInclusiveGatewayAsLine(currentProcessRootNode, node.getId(), p.getNodeUniqueId(),
                                 processInstanceNodeRecordParamDtos);
@@ -234,7 +233,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 SignContractNode signContractNode = (SignContractNode) currentNode;
                 String pdfUrl = signContractNode.getPdfUrl();
                 UploadValue template = signContractNode.getTemplate();
-                if (StrUtil.isBlank(pdfUrl)) {
+                if (CharSequenceUtil.isBlank(pdfUrl)) {
                     //没有生成pdf url
                     List<HttpSettingData> paramList = signContractNode.getParamList();
 
@@ -270,7 +269,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
      * @return
      */
     @Override
-    public R endNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
+    public R<Object> endNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
 
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
 
@@ -295,7 +294,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
      * @return
      */
     @Override
-    public R cancelNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
+    public R<Object> cancelNodeEvent(ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto) {
         log.info("节点取消：{}-{}", processInstanceNodeRecordParamDto.getNodeId(), processInstanceNodeRecordParamDto.getNodeName());
         String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
         this.updateChain().set(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.YCX.getValue())

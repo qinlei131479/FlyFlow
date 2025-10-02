@@ -14,6 +14,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
@@ -54,12 +55,12 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
+
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
+        list.add(column);
+
 
         return list;
     }
@@ -72,7 +73,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
         Object oriForm = formItemVO.getProps().getOriForm();
         List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                 new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
@@ -96,7 +97,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
                         if (o == null || StrUtil.isBlankIfStr(o)) {
                             continue;
                         }
-                        R r = FormStrategyFactory.getStrategy(vo.getType()).checkValue(o, vo);
+                        R<Object> r = FormStrategyFactory.getStrategy(vo.getType()).checkValue(o, vo);
                         if (!r.isOk()) {
                             return r;
                         }
@@ -124,7 +125,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
     public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
 
-                StrUtil.format("{}",
+                CharSequenceUtil.format("{}",
                         formItemVO.getId())
         );
     }
@@ -142,7 +143,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
 
 
         if (CollUtil.isEmpty(list)) {
-            return null;
+            return new ArrayList<>();
         }
 
         return CollUtil.newArrayList(JsonUtil.toJSONString(list));
@@ -162,22 +163,22 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
             return null;
         }
 
-        List<Map<Object, Object>> jsonArray = JsonUtil.parseArrayOfMap(JsonUtil.toJSONString(value));
+        List<Map<String, Object>> jsonArray = JsonUtil.parseObject(JsonUtil.toJSONString(value),new JsonUtil.TypeReference<>());
 
         Object oriForm = formItemVO.getProps().getOriForm();
 
 
-        List<List<Dict>> list = new ArrayList();
+        List<List<Dict>> list = new ArrayList<>();
 
-        for (Map map : jsonArray) {
-            List<Dict> l = new ArrayList();
+        for (Map<String,Object> map : jsonArray) {
+            List<Dict> l = new ArrayList<>();
             List<FormItemVO> subItemList = new ArrayList<>();
             List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
             });
             for (List<List<FormItemVO>> lists : listOri) {
                 for (List<FormItemVO> formItemVOS : lists) {
                     for (FormItemVO vo : formItemVOS) {
-                        if (StrUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
+                        if (CharSequenceUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
                             continue;
                         }
                         subItemList.add(vo);
@@ -210,7 +211,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
             list.add(l);
         }
 
-        String format = StrUtil.format("<table style=\"width: 100%;\">" +
+        String format = CharSequenceUtil.format("<table style=\"width: 100%;\">" +
                 "<tbody>" +
                 "<tr>" +
                 "{}" +
@@ -219,30 +220,17 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
                 "{}</tbody>" +
                 "</table>");
 
-        List<FormItemVO> subItemList = new ArrayList<>();
 
         List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
         });
-        for (List<List<FormItemVO>> lists : listOri) {
-            for (List<FormItemVO> formItemVOS : lists) {
-                for (FormItemVO vo : formItemVOS) {
-                    if (StrUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
-                        continue;
-                    }
-                    subItemList.add(vo);
-                }
-            }
-        }
 
         StrBuilder titleBuilder = new StrBuilder();
-        {
-            String f = StrUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"40px\">{}</th>", "编号");
-            titleBuilder.append(f);
-        }
-        {
-            String f = StrUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</th>", "表单");
-            titleBuilder.append(f);
-        }
+
+        String fbh = CharSequenceUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"40px\">{}</th>", "编号");
+        titleBuilder.append(fbh);
+
+        String fbd = CharSequenceUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</th>", "表单");
+        titleBuilder.append(fbd);
 
 
         StrBuilder contentStrBuilder = new StrBuilder();
@@ -250,7 +238,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
         int idx = 1;
         for (List<Dict> dicts : list) {
             StrBuilder strBuilder = new StrBuilder();
-            String format0 = StrUtil.format("<td colSpan=\"1\" rowSpan=\"1\" style=\"text-align:center\" width=\"auto\">{}</td>", idx++);
+            String format0 = CharSequenceUtil.format("<td colSpan=\"1\" rowSpan=\"1\" style=\"text-align:center\" width=\"auto\">{}</td>", idx++);
             strBuilder.append(format0);
 
             //构建显示表单
@@ -266,38 +254,35 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
                         colspan = itemVO.getColSpan();
                         rowspan = itemVO.getRowSpan();
                         colWidth = itemVO.getProps().getColWidth();
-                        if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
+                        if (CharSequenceUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
                             innerSb.append("");
                         } else {
                             String id = itemVO.getId();
-                            Dict d = dicts.stream().filter(w -> StrUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
-//                            innerSb.append(itemVO.getName()+":<br/>");
-                            innerSb.append(StrUtil.format("<h5>{}：</h5>", itemVO.getName()));
-//                            innerSb.append(d == null ? "" : d.getStr("formValueShow"));
-                            innerSb.append(StrUtil.format("<div style=\"font-size:12px\">{}</div>", d == null ? "" : d.getStr("formValueShow")));
+                            Dict d = dicts.stream().filter(w -> CharSequenceUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
+                            innerSb.append(CharSequenceUtil.format("<h5>{}：</h5>", itemVO.getName()));
+                            innerSb.append(CharSequenceUtil.format("<div style=\"font-size:12px\">{}</div>", d == null ? "" : d.getStr("formValueShow")));
                         }
 
 
                     }
-                    String formatTd = StrUtil.format("<td valign='top' style=\"width:{}%\" colspan={} rowspan={}>{}</td>", colWidth, colspan, rowspan, innerSb.toString());
+                    String formatTd = CharSequenceUtil.format("<td valign='top' style=\"width:{}%\" colspan={} rowspan={}>{}</td>", colWidth, colspan, rowspan, innerSb.toString());
 
-                    tdSb.append(formatTd.toString());
+                    tdSb.append(formatTd);
                 }
-                String trFormat = StrUtil.format("<tr>{}</tr>", tdSb.toString());
+                String trFormat = CharSequenceUtil.format("<tr>{}</tr>", tdSb.toString());
                 trSb.append(trFormat);
             }
-            String formatInnerTable = StrUtil.format("<table style=\"width:100%\"><tbody>{}</tbody></table>", trSb.toString());
+            String formatInnerTable = CharSequenceUtil.format("<table style=\"width:100%\"><tbody>{}</tbody></table>", trSb.toString());
 
-            String format1 = StrUtil.format("<td colSpan=1 rowSpan=1 width=\"auto\">{}</td>", formatInnerTable);
+            String format1 = CharSequenceUtil.format("<td colSpan=1 rowSpan=1 width=\"auto\">{}</td>", formatInnerTable);
             strBuilder.append(format1);
 
-            String formatTd = StrUtil.format("<tr>{}</tr>", strBuilder.toString());
+            String formatTd = CharSequenceUtil.format("<tr>{}</tr>", strBuilder.toString());
             contentStrBuilder.append(formatTd);
         }
 
 
-        String format1 = StrUtil.format(format, titleBuilder.toString(), contentStrBuilder.toString());
-        return format1;
+        return CharSequenceUtil.format(format, titleBuilder.toString(), contentStrBuilder.toString());
     }
 
     /**
@@ -505,7 +490,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
             for (List<FormItemVO> itemVO : formItemVOS) {
 
                 for (FormItemVO vo : itemVO) {
-                    if (StrUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
+                    if (CharSequenceUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
                         continue;
                     }
 
@@ -554,12 +539,12 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
         //保存原始表单
         formItemVOProps.setOriForm(list);
 
-        List l = new ArrayList();
+        List<List<List<List<FormItemVO>>>> l = new ArrayList<>();
         l.add(list);
         formItemVOProps.setValue(l);
 
 
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             //重新发起的
             List<List<Map<String, Object>>> subParamList = MapUtil.get(processParamMap, formItemVO.getId(),
                     new cn.hutool.core.lang.TypeReference<List<List<Map<String, Object>>>>() {

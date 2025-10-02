@@ -20,7 +20,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -53,13 +53,13 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R queryUnreadNum(String lastId) {
+    public R<Object> queryUnreadNum(String lastId) {
 
         String userId = UserUtil.getCurrentUserId();
 
         Date lastCreateTime = null;
 
-        if (StrUtil.isNotBlank(lastId)) {
+        if (CharSequenceUtil.isNotBlank(lastId)) {
             Message message = this.getById(lastId);
             if (message != null) {
                 lastCreateTime = message.getCreateTime();
@@ -74,7 +74,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         Message message = this.getOne(QueryWrapper.create()
                 .gt(Message::getCreateTime, lastCreateTime, lastCreateTime != null)
                 .eq(Message::getUserId, userId)
-                .ne(Message::getId, lastId, StrUtil.isNotBlank(lastId))
+                .ne(Message::getId, lastId, CharSequenceUtil.isNotBlank(lastId))
                 .orderBy(Message::getCreateTime, false));
 
         Dict set = Dict.create().set("num", num)
@@ -92,12 +92,12 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R queryUnreadData(String lastId) {
+    public R<Object> queryUnreadData(String lastId) {
         String userId = UserUtil.getCurrentUserId();
 
         Date lastCreateTime = null;
 
-        if (StrUtil.isNotBlank(lastId)) {
+        if (CharSequenceUtil.isNotBlank(lastId)) {
             Message message = this.getById(lastId);
             if (message != null) {
                 lastCreateTime = message.getCreateTime();
@@ -112,7 +112,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         Message message = this.getOne(QueryWrapper.create()
                 .gt(Message::getCreateTime, lastCreateTime, lastCreateTime != null)
                 .eq(Message::getUserId, userId)
-                .ne(Message::getId, lastId, StrUtil.isNotBlank(lastId))
+                .ne(Message::getId, lastId, CharSequenceUtil.isNotBlank(lastId))
                 .orderBy(Message::getCreateTime, false));
 
         Dict set = Dict.create().set("num", num)
@@ -122,7 +122,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
         //查询待办消息
         {
-            List list = new ArrayList();
+            List<Dict> list = new ArrayList<>();
             List<Message> messageList = this
                     .page(new Page<>(1, 10), QueryWrapper.create()
                             .eq(Message::getReaded, YesNoEnum.NO.getValue())
@@ -133,12 +133,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
             for (Message message1 : messageList) {
                 String processInstanceId = message1.getProcessInstanceId();
 
-                ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> {
-                    return
-
-                            processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, message1.getProcessTenantId());
-
-                });
+                ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, message1.getProcessTenantId()));
 
                 String startUserId = processInstanceRecord.getUserId();
                 UserDto user = ApiStrategyFactory.getStrategy().getUser(startUserId, message1.getProcessTenantId());
@@ -153,7 +148,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         }
         //查询通知消息
         {
-            List list = new ArrayList();
+            List<Dict> list = new ArrayList<>();
             List<Message> messageList = this
                     .page(new Page<>(1, 10), QueryWrapper.create()
                             .eq(Message::getReaded, YesNoEnum.NO.getValue())
@@ -183,7 +178,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R saveMessage(MessageDto messageDto) {
+    public R<Object> saveMessage(MessageDto messageDto) {
         Message message = BeanUtil.copyProperties(messageDto, Message.class);
         this.save(message);
         return R.success();
@@ -213,7 +208,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R delete(MessageQueryVO messageDto) {
+    public R<Object> delete(MessageQueryVO messageDto) {
         this.removeById(messageDto.getId());
         return R.success();
     }
@@ -225,7 +220,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R read(MessageQueryVO messageDto) {
+    public R<Object> read(MessageQueryVO messageDto) {
         String userId = UserUtil.getCurrentUserId();
         this.updateChain()
                 .set(Message::getReaded, true)
@@ -243,7 +238,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R readAll() {
+    public R<Object> readAll() {
         String userId = UserUtil.getCurrentUserId();
 
         this.updateChain().set(Message::getReaded, true)
@@ -267,13 +262,11 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     @Override
     public void clearProcess(String uniqueId, List<String> flowIdList, List<String> processIdList, String tenantId, List<String> processInstanceIdList) {
 
-        TenantManager.withoutTenantCondition(() -> {
-            this
-
-                    .remove(QueryWrapper.create().in(Message::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
-                            .in(Message::getProcessInstanceId, processInstanceIdList, CollUtil.isNotEmpty(processInstanceIdList))
-                            .eq(Message::getProcessTenantId, tenantId));
-        });
+        TenantManager.withoutTenantCondition(() ->
+            this.remove(QueryWrapper.create().in(Message::getFlowId, flowIdList, CollUtil.isNotEmpty(flowIdList))
+                    .in(Message::getProcessInstanceId, processInstanceIdList, CollUtil.isNotEmpty(processInstanceIdList))
+                    .eq(Message::getProcessTenantId, tenantId))
+        );
 
 
     }

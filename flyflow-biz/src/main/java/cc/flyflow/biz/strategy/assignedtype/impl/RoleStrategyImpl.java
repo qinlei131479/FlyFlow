@@ -8,7 +8,7 @@ import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -53,7 +52,7 @@ public class RoleStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         //角色
         List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
 
-        List<String> roleIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
+        List<String> roleIdList = nodeUserList.stream().map(NodeUser::getId).toList();
         //去获取主管
 
         BizApi remoteService = SpringUtil.getBean(BizApi.class);
@@ -61,10 +60,10 @@ public class RoleStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         List<UserPropertyDto> data = remoteService.queryUserPropertyListByRoleIdList(roleIdList).getData();
 
         for (String roleId : roleIdList) {
-            List<UserPropertyDto> dtoList = data.stream().filter(w -> StrUtil.equals(w.getRoleId(), roleId)).collect(Collectors.toList());
+            List<UserPropertyDto> dtoList = data.stream().filter(w -> CharSequenceUtil.equals(w.getRoleId(), roleId)).toList();
             for (UserPropertyDto userPropertyDto : dtoList) {
                 String userId = userPropertyDto.getUserId();
-                boolean anyMatch = dataList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));
+                boolean anyMatch = dataList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getId(), userId));
                 if (anyMatch) {
                     continue;
                 }

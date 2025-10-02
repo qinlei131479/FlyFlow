@@ -26,7 +26,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.core.logicdelete.LogicDeleteManager;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -94,7 +94,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * @return
      */
     @Override
-    public R setMainProcess(String flowId) {
+    public R<Object> setMainProcess(String flowId) {
         Process byFlowId = this.getByFlowId(flowId);
         //先停用了
         this.updateChain()
@@ -108,10 +108,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         //修改主流程
         ProcessMain processMain = BeanUtil.copyProperties(byFlowId, ProcessMain.class, "id");
-//        processMainService.lambdaUpdate()
-//                .eq(ProcessMain::getUniqueId, byFlowId.getUniqueId())
-//                .eq(ProcessMain::getTenantId, TenantUtil.get())
-//                .update(processMain);
+
 
         processMainService.update(processMain, QueryWrapper.create().eq(ProcessMain::getUniqueId, byFlowId.getUniqueId())
                 .eq(ProcessMain::getTenantId, TenantUtil.get()));
@@ -175,10 +172,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
     @Override
     public Process getByFlowId(String flowId, String tenantId) {
-        return TenantManager.withoutTenantCondition(() -> {
-            return this.getOne(QueryWrapper.create().select(PROCESS.ALL_COLUMNS).eq(Process::getFlowId, flowId).eq(Process::getTenantId, tenantId, StrUtil.isNotBlank(tenantId)));
-
-        });
+        return TenantManager.withoutTenantCondition(() -> this.getOne(QueryWrapper.create().select(PROCESS.ALL_COLUMNS).eq(Process::getFlowId, flowId).eq(Process::getTenantId, tenantId, CharSequenceUtil.isNotBlank(tenantId))));
     }
 
     /**
@@ -189,13 +183,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      */
     @Override
     public Process getByFlowIdContainDeleted(String flowId) {
-        return LogicDeleteManager.execWithoutLogicDelete(() -> {
-            return this.queryChain()
-                    .select(PROCESS.ALL_COLUMNS)
-                    .eq(Process::getFlowId, flowId)
-                    .eq(Process::getTenantId, TenantUtil.get())
-                    .one();
-        });
+        return LogicDeleteManager.execWithoutLogicDelete(() -> this.queryChain()
+                .select(PROCESS.ALL_COLUMNS)
+                .eq(Process::getFlowId, flowId)
+                .eq(Process::getTenantId, TenantUtil.get())
+                .one());
     }
 
     @Override
@@ -230,60 +222,14 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
     @Transactional
     @Lock4j(keys = {"#p0.uniqueId"}, expire = 60000, acquireTimeout = 60000, name = "createProcess")
     @Override
-    public R create(ProcessVO processVO) {
+    public R<Object> create(ProcessVO processVO) {
 
         String paramUniqueId = processVO.getUniqueId();
 
 
         String tenantId = TenantUtil.get();
-        {
-            //名字唯一
-            String name = processVO.getName();
-            List<Process> processList = this
-                    .list(QueryWrapper.create()
-                            .select(Process::getId, Process::getUniqueId)
-                            .eq(Process::getName, name)
-                            .eq(Process::getTenantId, tenantId)
-                            .eq(Process::getHidden, YesNoEnum.NO.getValue()));
-            if (StrUtil.isNotBlank(processVO.getFlowId())) {
-                Process process = this.getByFlowId(processVO.getFlowId());
-                if (process == null || process.getHidden()) {
-                    return R.fail("流程不存在，请退出流程重新打开编辑");
-                }
-
-                String uniqueId = process.getUniqueId();
-                if (!StrUtil.equals(uniqueId, paramUniqueId)) {
-                    return R.fail("流程id不匹配");
-                }
-                if (process.getStop()) {
-                    //已停用了 但是其他的未停用 那该流程不能修改
-                    Long count = this
-
-                            .count(QueryWrapper.create().eq(Process::getTenantId, tenantId)
-                                    .eq(Process::getUniqueId, uniqueId)
-                                    .eq(Process::getStop, YesNoEnum.NO.getValue())
-                                    .eq(Process::getHidden, YesNoEnum.NO.getValue()));
-                    if (count > 0) {
-                        return R.fail("流程状态已变更，请退出流程重新打开编辑");
-                    }
-                }
-
-
-                long count = processList.stream().filter(w -> !StrUtil.equals(w.getUniqueId(), paramUniqueId)).count();
-                if (count > 0) {
-                    return R.fail("流程名字已存在，不能重复");
-                }
-            } else {
-                if (!processList.isEmpty()) {
-                    return R.fail("流程名字已存在，不能重复");
-                }
-                //判断unqiueId
-                boolean exists = this.exists(QueryWrapper.create().eq(Process::getUniqueId, paramUniqueId));
-                if (exists) {
-                    return R.fail("流程id已存在");
-                }
-            }
-        }
+        R<Object> fail = checkCreateProcess(processVO, tenantId, paramUniqueId);
+        if (!fail.isOk()) return fail;
         //处理表单标记顺序
         List<FormItemVO> formItemVOPcList = JsonUtil.toList(FormItemVO.class, processVO.getFormItemsPc());
         List<FormItemVO> formItemVOList = JsonUtil.toList(FormItemVO.class, processVO.getFormItems());
@@ -297,7 +243,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         //校验表单同一个key是否和之前的表单类型一致
         //比如同一个key V1版本是单行文本 V2版本是单选  这样不行的  报表数据错了
-        if (StrUtil.isNotBlank(paramUniqueId)) {
+        if (CharSequenceUtil.isNotBlank(paramUniqueId)) {
 
             List<ProcessForm> processFormList = processFormService.queryChain()
                     .select(ProcessForm::getFormId, ProcessForm::getFormType)
@@ -351,7 +297,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //处理表单数据
 
 
-        R<String> r = CoreHttpUtil.createFlow(node, UserUtil.getCurrentUserId(), processVO.getName(), tenantId);
+        R<String> r = CoreHttpUtil.createFlow(node, UserUtil.getCurrentUserId(), processVO.getName());
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
@@ -371,10 +317,10 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //流程管理员
         NodeUser nodeUser = JsonUtil.parseArray(processVO.getAdmin(), NodeUser.class).get(0);
 
-        if (StrUtil.isNotBlank(processVO.getFlowId())) {
+        if (CharSequenceUtil.isNotBlank(processVO.getFlowId())) {
 
             Process oldProcess = this.getByFlowId(processVO.getFlowId());
-            if (processVO.getPublish()) {
+            if (processVO.getPublish().booleanValue()) {
                 //如果是发布
                 this.stop(processVO.getFlowId());
             }
@@ -411,7 +357,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         int version = 1;
 
-        if (StrUtil.isNotBlank(paramUniqueId)) {
+        if (CharSequenceUtil.isNotBlank(paramUniqueId)) {
             List<Process> processList = this
                     .list(QueryWrapper.create().select(Process::getVersion).eq(Process::getUniqueId, paramUniqueId)
                             .eq(Process::getTenantId, tenantId)
@@ -441,7 +387,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setSort(0);
         p.setHidden(false);
         p.setStop(true);
-        if (processVO.getPublish()) {
+        if (processVO.getPublish().booleanValue()) {
             p.setStop(false);
         }
         p.setAdminId(nodeUser.getId());
@@ -458,7 +404,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         boolean mainExist = processMainService.exists(QueryWrapper.create().eq(ProcessMain::getUniqueId, paramUniqueId));
         if (!mainExist) {
             processMainService.save(processMain);
-        } else if (processVO.getPublish()) {
+        } else if (processVO.getPublish().booleanValue()) {
             processMainService
 
                     .update(processMain, QueryWrapper.create().eq(ProcessMain::getUniqueId, paramUniqueId)
@@ -483,7 +429,6 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
 
         //保存表单
-//        List<FormItemVO> formItemVOS = JsonUtil.parseArray(processVO.getFormItems(), FormItemVO.class);
         int index = 0;
         for (FormItemVO formItemVO : formItemVOList) {
             ProcessForm processForm = new ProcessForm();
@@ -501,12 +446,62 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
 
         //建立数据库表
-        {
-            if (StrUtil.isNotBlank(processVO.getFlowId())) {
-                ReportStrategyFactory.updateDbTable(formItemVOList, p.getName(), p.getUniqueId());
 
-            } else {
-                ReportStrategyFactory.createDbTable(formItemVOList, p.getName(), p.getUniqueId());
+        if (CharSequenceUtil.isNotBlank(processVO.getFlowId())) {
+            ReportStrategyFactory.updateDbTable(formItemVOList, p.getName(), p.getUniqueId());
+
+        } else {
+            ReportStrategyFactory.createDbTable(formItemVOList, p.getName(), p.getUniqueId());
+        }
+
+        return R.success();
+    }
+
+    private R<Object> checkCreateProcess(ProcessVO processVO, String tenantId, String paramUniqueId) {
+        //名字唯一
+        String name = processVO.getName();
+        List<Process> processList = this
+                .list(QueryWrapper.create()
+                        .select(Process::getId, Process::getUniqueId)
+                        .eq(Process::getName, name)
+                        .eq(Process::getTenantId, tenantId)
+                        .eq(Process::getHidden, YesNoEnum.NO.getValue()));
+        if (CharSequenceUtil.isNotBlank(processVO.getFlowId())) {
+            Process process = this.getByFlowId(processVO.getFlowId());
+            if (process == null || process.getHidden()) {
+                return R.fail("流程不存在，请退出流程重新打开编辑");
+            }
+
+            String uniqueId = process.getUniqueId();
+            if (!CharSequenceUtil.equals(uniqueId, paramUniqueId)) {
+                return R.fail("流程id不匹配");
+            }
+            if (process.getStop().booleanValue()) {
+                //已停用了 但是其他的未停用 那该流程不能修改
+                Long count = this
+
+                        .count(QueryWrapper.create().eq(Process::getTenantId, tenantId)
+                                .eq(Process::getUniqueId, uniqueId)
+                                .eq(Process::getStop, YesNoEnum.NO.getValue())
+                                .eq(Process::getHidden, YesNoEnum.NO.getValue()));
+                if (count > 0) {
+                    return R.fail("流程状态已变更，请退出流程重新打开编辑");
+                }
+            }
+
+
+            long count = processList.stream().filter(w -> !CharSequenceUtil.equals(w.getUniqueId(), paramUniqueId)).count();
+            if (count > 0) {
+                return R.fail("流程名字已存在，不能重复");
+            }
+        } else {
+            if (!processList.isEmpty()) {
+                return R.fail("流程名字已存在，不能重复");
+            }
+            //判断unqiueId
+            boolean exists = this.exists(QueryWrapper.create().eq(Process::getUniqueId, paramUniqueId));
+            if (exists) {
+                return R.fail("流程id已存在");
             }
         }
         return R.success();
@@ -522,7 +517,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * @return 操作结果
      */
     @Override
-    public R update(String flowId, String type, String groupId) {
+    public R<Object> update(String flowId, String type, String groupId) {
         Process process = new Process();
         process.setFlowId(flowId);
         process.setStop("stop".equals(type));
@@ -556,7 +551,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
                 .list(QueryWrapper.create().select(Process::getFlowId, Process::getUniqueId).eq(Process::getTenantId, TenantUtil.get())
                         .in(Process::getUniqueId, uniqueIdSet));
-        List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
+        List<String> collect = processList.stream().map(Process::getFlowId).toList();
         return R.success(collect);
     }
 
@@ -573,7 +568,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
                 .list(QueryWrapper.create().select(Process::getFlowId, Process::getUniqueId).eq(Process::getTenantId, TenantUtil.get())
                         .in(Process::getUniqueId, uniqueIdList));
-        List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
+        List<String> collect = processList.stream().map(Process::getFlowId).toList();
         return R.success(collect);
     }
 

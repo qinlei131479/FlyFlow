@@ -7,7 +7,7 @@ import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -15,7 +15,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -53,10 +52,10 @@ public class FormUserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
         Object o = paramMap.get(formUser);
         if (o != null) {
             String jsonString = JsonUtil.toJSONString(o);
-            if (StrUtil.isNotBlank(jsonString)) {
+            if (CharSequenceUtil.isNotBlank(jsonString)) {
                 List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
                 List<String> userIdList =
-                        nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
+                        nodeUserDtoList.stream().map(NodeUser::getId).toList();
                 for (String uid : userIdList) {
                     NodeUser nodeUser =
                             NodeUser.builder().id(uid).tenantId(processTenantId).type(NodeUserTypeEnum.USER.getValue()).containChildrenDept(false).build();

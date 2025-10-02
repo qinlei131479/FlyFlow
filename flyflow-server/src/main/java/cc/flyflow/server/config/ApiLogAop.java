@@ -107,7 +107,7 @@ public class ApiLogAop {
 
 
             //记录日志
-            ApiLogUtil.write(flowId, processInstanceId, nodeId, currentUserId, taskId, uniqueId, title, desc, null);
+            ApiLogUtil.write(new ApiLogUtil.WriteApiLogParam(flowId, processInstanceId, nodeId, currentUserId, taskId, uniqueId, title, desc, null));
             Object proceeded = point.proceed(args);
             //接口请求成功了
             ApiLogUtil.updateResult(TLogContext.getTraceId(), true);

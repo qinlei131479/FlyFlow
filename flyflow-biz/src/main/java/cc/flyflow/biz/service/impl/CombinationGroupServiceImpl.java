@@ -25,6 +25,7 @@ import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.outer.api.utils.ThreadLocalUtil;
@@ -32,8 +33,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -125,20 +125,16 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                             .eq(Process::getStop, YesNoEnum.NO.getValue())
                             .orderBy(Process::getSort, true).orderBy(Process::getCreateTime, false));
 
-            processList.forEach(process -> {
-
-
-                formGroupVo.getItems().add(FormGroupVo.FlowVo.builder()
-                        .flowId(process.getFlowId())
-                        .rangeShow(process.getRangeShow())
-                        .name(process.getName())
-                        .logo(process.getLogo())
-                        .remark(process.getRemark())
-                        .stop(process.getStop())
-                        .uniqueId(process.getUniqueId())
-                        .updated(process.getUpdateTime())
-                        .build());
-            });
+            processList.forEach(process -> formGroupVo.getItems().add(FormGroupVo.FlowVo.builder()
+                    .flowId(process.getFlowId())
+                    .rangeShow(process.getRangeShow())
+                    .name(process.getName())
+                    .logo(process.getLogo())
+                    .remark(process.getRemark())
+                    .stop(process.getStop())
+                    .uniqueId(process.getUniqueId())
+                    .updated(process.getUpdateTime())
+                    .build()));
         });
         return R.success(formGroupVos);
     }
@@ -186,13 +182,12 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                                 .eq(Process::getTenantId, TenantUtil.get())
                                 .eq(Process::getHidden
                                         , YesNoEnum.NO.getValue()).orderBy(Process::getUpdateTime, false));
-                Process process = null;
-                {
-                    process = processList.stream().filter(w -> !w.getStop()).findAny().orElse(null);
-                    if (process == null) {
-                        process = processList.get(0);
-                    }
+
+                Process process = processList.stream().filter(w -> !w.getStop()).findAny().orElse(null);
+                if (process == null) {
+                    process = processList.get(0);
                 }
+
 
                 FlowSettingDto flowSettingDto = process.getSettings();
 
@@ -261,13 +256,12 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                             .eq(Process::getHidden
                                     , YesNoEnum.NO.getValue()).orderBy(Process::getUpdateTime, false));
 
-            Process process = null;
-            {
-                process = processList.stream().filter(w -> !w.getStop()).findAny().orElse(null);
-                if (process == null) {
-                    process = processList.get(0);
-                }
+
+            Process process = processList.stream().filter(w -> !w.getStop()).findAny().orElse(null);
+            if (process == null) {
+                process = processList.get(0);
             }
+
 
             FlowSettingDto flowSettingDto = process.getSettings();
 
@@ -354,7 +348,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Map<String, Boolean> existMap = new ConcurrentHashMap<>();
 
             if (!processList.isEmpty()) {
-                List<String> idList = processList.stream().map(cc.flyflow.inner.api.entity.BaseEntity::getId).collect(Collectors.toList());
+                List<String> idList = processList.stream().map(BaseEntity::getId).toList();
                 //查询发起人集合
                 List<ProcessStarter> processStarterList = processStarterService
                         .list(QueryWrapper.create().eq(ProcessStarter::getTenantId, TenantUtil.get())
@@ -362,8 +356,10 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 Map<String, List<ProcessStarter>> groupmap = processStarterList.stream().collect(Collectors.groupingBy(ProcessStarter::getProcessId));
 
 
-                List<CompletableFuture> completableFutureList = new ArrayList<>(processList.size());
+                CompletableFuture<Boolean>[] completableFutures = new CompletableFuture[processList.size()];
+                int idx = -1;
                 for (Process process : processList) {
+
 
                     CompletableFuture<Boolean> future = CompletableFuture.supplyAsync(() -> {
 
@@ -374,7 +370,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                             FlowSettingDto flowSettingDto = process.getSettings();
 
 
-                            if (flowSettingDto.getOnlyAutoInitiate()) {
+                            if (flowSettingDto.getOnlyAutoInitiate().booleanValue()) {
                                 existMap.put(process.getId(), false);
                                 return true;
                             }
@@ -400,7 +396,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                                 if (processStarter.getType().equals(NodeUserTypeEnum.DEPT.getValue())) {
                                     deptIdSet.add(processStarter.getTypeId());
                                     //包含下级
-                                    if (processStarter.getContainChildrenDept()) {
+                                    if (processStarter.getContainChildrenDept().booleanValue()) {
                                         queryChildrenDeptIdList.add(processStarter.getTypeId());
 
                                     }
@@ -427,10 +423,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         }
 
                     }, executor);
-                    completableFutureList.add(future);
-
+                    completableFutures[++idx] = future;
                 }
-                CompletableFuture.allOf(ArrayUtil.toArray(completableFutureList, CompletableFuture.class)).join();
+                CompletableFuture.allOf(completableFutures).join();
 
             }
 
@@ -439,7 +434,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                 log.debug("existMap:{}  process:{}", JsonUtil.toJSONString(existMap), JsonUtil.toJSONString(process));
 
-                if (!existMap.get(process.getId())) {
+                if (!existMap.get(process.getId()).booleanValue()) {
                     return;
                 }
 
@@ -465,7 +460,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      */
     @Transactional
     @Override
-    public R deleteProcessMain(String uniqueId) {
+    public R<Object> deleteProcessMain(String uniqueId) {
         processMainService
 
                 .remove(QueryWrapper.create().eq(ProcessMain::getUniqueId, uniqueId)
@@ -478,29 +473,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         return R.success();
     }
 
-    /**
-     * 递归删除
-     * @param flowIdSet
-     * @return
-     */
-//    private List<String> getSubFlowId(List<String> flowIdSet){
-//
-//        List<String> list=new ArrayList<>();
-//
-//        List<ProcessSubProcess> processSubProcessList = processSubProcessService.lambdaQuery()
-//                .eq(ProcessSubProcess::getTenantId, TenantUtil.get())
-//                .in(ProcessSubProcess::getFlowId, flowIdSet)
-//                .list();
-//
-//        List<String> collect = processSubProcessList.stream().map(ProcessSubProcess::getSubFlowId).collect(Collectors.toList());
-//        if(!collect.isEmpty()){
-//            list.addAll(collect);
-//            List<String> subFlowId = getSubFlowId(collect);
-//            list.addAll(subFlowId);
-//        }
-//
-//        return list;
-//    }
 
     /**
      * 清理所有流程
@@ -510,7 +482,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      */
     @Transactional
     @Override
-    public R clear(String uniqueId) {
+    public R<Object> clear(String uniqueId) {
 
         String tenantId = TenantUtil.get();
         List<Process> processList = processService
@@ -530,7 +502,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         if (CollUtil.isEmpty(processList)) {
             return R.success();
         }
-        List<String> flowIdList = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
+        List<String> flowIdList = processList.stream().map(Process::getFlowId).toList();
 
         //判断是否是其他流程的子流程
         List<ProcessSubProcess> processSubProcessList = processSubProcessService.list(QueryWrapper.create().in(ProcessSubProcess::getSubFlowId, flowIdList));
@@ -540,16 +512,14 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             String flowId = processSubProcess.getFlowId();
             Process byFlowId = processService.getByFlowId(flowId);
 
-            return R.fail(StrUtil.format("当前流程是流程【{}】的子流程，删除之后流程【{}】无法正常运行，请先修改", byFlowId.getName(), byFlowId.getName()));
+            return R.fail(CharSequenceUtil.format("当前流程是流程【{}】的子流程，删除之后流程【{}】无法正常运行，请先修改", byFlowId.getName(), byFlowId.getName()));
         }
 
-        List<String> processIdList = processList.stream().map(Process::getId).collect(Collectors.toList());
+        List<String> processIdList = processList.stream().map(Process::getId).toList();
 
 
         String userId = UserUtil.getCurrentUserId();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, tenantId);
-        //删除报表
-        // DbUtil.dropTable(uniqueId);
 
 
         //清理flowable
@@ -559,9 +529,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         clearProcessParamDto.setUserName(userDto.getName());
 
 
-        R r = CoreHttpUtil.clearProcess(clearProcessParamDto);
+        R<Object> r = CoreHttpUtil.clearProcess(clearProcessParamDto);
         if (!r.isOk()) {
-            throw new RuntimeException("清理流程失败");
+            throw new BusinessException("清理流程失败");
         }
         Map<String, IProcessClearService> serviceMap = SpringUtil.getBeansOfType(IProcessClearService.class);
         for (Map.Entry<String, IProcessClearService> entry : serviceMap.entrySet()) {
@@ -579,7 +549,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      */
     @Transactional
     @Override
-    public R deleteProcessInstance(String processInstanceId) {
+    public R<Object> deleteProcessInstance(String processInstanceId) {
         String tenantId = TenantUtil.get();
 
 
@@ -595,9 +565,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         clearProcessParamDto.setProcessInstanceIdList(CollUtil.newArrayList(processInstanceId));
 
 
-        R r = CoreHttpUtil.clearProcess(clearProcessParamDto);
+        R<Object> r = CoreHttpUtil.clearProcess(clearProcessParamDto);
         if (!r.isOk()) {
-            throw new RuntimeException("清理流程失败");
+            throw new BusinessException("清理流程失败");
         }
         Map<String, IProcessClearService> serviceMap = SpringUtil.getBeansOfType(IProcessClearService.class);
         for (Map.Entry<String, IProcessClearService> entry : serviceMap.entrySet()) {
@@ -614,7 +584,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @return
      */
     @Override
-    public R queryTodoTaskList(TodoTaskQueryParamDto pageVO) {
+    public R<Object> queryTodoTaskList(TodoTaskQueryParamDto pageVO) {
 
         pageVO.setAssign(UserUtil.getCurrentUserId());
 
@@ -634,12 +604,9 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         //流程实例记录
 
 
-        List<ProcessInstanceRecord> processInstanceRecordList = TenantManager.withoutTenantCondition(() -> {
-            return processInstanceRecordService
+        List<ProcessInstanceRecord> processInstanceRecordList = TenantManager.withoutTenantCondition(() -> processInstanceRecordService
 
-                    .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet))
-                    ;
-        });
+                .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).in(ProcessInstanceRecord::getProcessInstanceId, processInstanceIdSet)));
 
 
         //流程配置
@@ -648,101 +615,98 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
         List<ProcessForm> processFormList = new ArrayList<>();
-        if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+        if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
 //查询表单
-            processFormList = TenantManager.withoutTenantCondition(() -> {
-                return processFormService.queryChain()
-                        .select(PROCESS_FORM.ALL_COLUMNS)
-                        .in(ProcessForm::getFlowId, flowIdSet)
-                        .in(ProcessForm::getTenantId, tenantIdSet)
-                        .le(ProcessForm::getSortIndex, 5)
-                        .orderBy(ProcessForm::getRequired, false)
-                        .orderBy(ProcessForm::getSortIndex, true)
-                        .list();
-            });
+            processFormList = TenantManager.withoutTenantCondition(() -> processFormService.queryChain()
+                    .select(PROCESS_FORM.ALL_COLUMNS)
+                    .in(ProcessForm::getFlowId, flowIdSet)
+                    .in(ProcessForm::getTenantId, tenantIdSet)
+                    .le(ProcessForm::getSortIndex, 5)
+                    .orderBy(ProcessForm::getRequired, false)
+                    .orderBy(ProcessForm::getSortIndex, true)
+                    .list());
 
         }
 
-        for (TaskDto record : records) {
+        for (TaskDto taskDto : records) {
 
 
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> StrUtil.equals(w.getProcessInstanceId(),
-                    record.getProcessInstanceId())).findAny().orElse(null);
-            String nodeId = record.getNodeId();
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> CharSequenceUtil.equals(w.getProcessInstanceId(),
+                    taskDto.getProcessInstanceId())).findAny().orElse(null);
+            String nodeId = taskDto.getNodeId();
             if (processInstanceRecord != null) {
 
-                record.setProcessName(processInstanceRecord.getName());
+                taskDto.setProcessName(processInstanceRecord.getName());
 
 
                 UserDto startUser = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), processInstanceRecord.getTenantId());
 
-                record.setRootUserId(processInstanceRecord.getUserId());
-                record.setGroupName(processInstanceRecord.getGroupName());
-                record.setRootUserName(startUser.getName());
-                record.setRootUserAvatarUrl(startUser.getAvatarUrl());
-                record.setStartTime(processInstanceRecord.getCreateTime());
-                record.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
-                record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
+                taskDto.setRootUserId(processInstanceRecord.getUserId());
+                taskDto.setGroupName(processInstanceRecord.getGroupName());
+                taskDto.setRootUserName(startUser.getName());
+                taskDto.setRootUserAvatarUrl(startUser.getAvatarUrl());
+                taskDto.setStartTime(processInstanceRecord.getCreateTime());
+                taskDto.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
+                taskDto.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
 
             }
 
 
             //进行中  查询谁在处理
-            List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId(),
+            List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskDto.getProcessInstanceId(),
                     false, null).getData();
 
 
-            if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+            if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue()) && !taskDtoList.isEmpty()) {
                 //待办任务  查询当前流程中 都有谁在处理任务
-                if (!taskDtoList.isEmpty()) {
-                    //正则处理人
-                    Set<String> taskAssign =
-                            taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
-                    if (CollUtil.isNotEmpty(taskAssign)) {
-                        //待办任务 肯定有当前登录人
-                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(UserUtil.getCurrentUserId(), TenantUtil.get());
-                        if (taskAssign.size() == 1) {
-                            record.setTaskAssignShow(userDto1.getName());
-                        } else {
-                            String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                            record.setTaskAssignShow(format);
-                        }
-                    }
 
+                //正则处理人
+                Set<String> taskAssign =
+                        taskDtoList.stream().map(TaskDto::getAssign).filter(CharSequenceUtil::isNotBlank).collect(Collectors.toSet());
+                if (CollUtil.isNotEmpty(taskAssign)) {
+                    //待办任务 肯定有当前登录人
+                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(UserUtil.getCurrentUserId(), TenantUtil.get());
+                    if (taskAssign.size() == 1) {
+                        taskDto.setTaskAssignShow(userDto1.getName());
+                    } else {
+                        String format = CharSequenceUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                        taskDto.setTaskAssignShow(format);
+                    }
                 }
+
+
             }
 
-            {
-                //节点下是否有人员
-                record.setContainTaskAssigneeOfCurrentNode(false);
 
-                if (!taskDtoList.isEmpty()) {
-                    //当前节点处理人
-                    Set<String> taskAssign =
-                            taskDtoList.stream().filter(w -> StrUtil.equals(w.getNodeId(), nodeId)).map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
-                    if (CollUtil.isNotEmpty(taskAssign)) {
-                        //有人员
-                        record.setContainTaskAssigneeOfCurrentNode(true);
-                    }
+            //节点下是否有人员
+            taskDto.setContainTaskAssigneeOfCurrentNode(false);
 
+            if (!taskDtoList.isEmpty()) {
+                //当前节点处理人
+                Set<String> taskAssign =
+                        taskDtoList.stream().filter(w -> CharSequenceUtil.equals(w.getNodeId(), nodeId)).map(TaskDto::getAssign).filter(CharSequenceUtil::isNotBlank).collect(Collectors.toSet());
+                if (CollUtil.isNotEmpty(taskAssign)) {
+                    //有人员
+                    taskDto.setContainTaskAssigneeOfCurrentNode(true);
                 }
+
             }
 
 
             //只有H5请求才在列表显示表单数据
-            if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+            if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
                 //是否是子流程发起任务
-                Map<String, Object> paramMap = record.getParamMap();
+                Map<String, Object> paramMap = taskDto.getParamMap();
 
 
-                ProcessForm processForm = processFormList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().orElse(null);
-                List<FormItemVO> collect = processFormList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId()))
-                        .map(ProcessForm::getContent).collect(Collectors.toList());
+                ProcessForm processForm = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto.getFlowId())).findFirst().orElseThrow();
+                List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto.getFlowId()))
+                        .map(ProcessForm::getContent).toList();
                 if (CollUtil.isNotEmpty(collect)) {
-                    List<Dict> formValueShowList = getFormValueShowList(collect, record.getFlowId(), record.getNodeId(), paramMap, processForm.getTenantId());
+                    List<Dict> formValueShowList = getFormValueShowList(collect, taskDto.getFlowId(), taskDto.getNodeId(), paramMap, processForm.getTenantId());
 
-                    record.setFormValueShowList(formValueShowList);
+                    taskDto.setFormValueShowList(formValueShowList);
                 }
             }
 
@@ -759,7 +723,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @return
      */
     @Override
-    public R queryFinishedTaskList(QueryFinishedTaskParamDto pageVO) {
+    public R<Object> queryFinishedTaskList(QueryFinishedTaskParamDto pageVO) {
         pageVO.setCurrentUserId(UserUtil.getCurrentUserId());
 
         R<PageResultDto<TaskDto>> r = CoreHttpUtil.queryCompletedTask(pageVO);
@@ -776,83 +740,79 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         Set<String> processInstanceIdSet = records.stream().map(TaskDto::getProcessInstanceId).collect(Collectors.toSet());
 
         //流程实例记录
-        List<ProcessInstanceRecord> processInstanceRecordList = TenantManager.withoutTenantCondition(() -> {
-            return processInstanceRecordService.list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).in(ProcessInstanceRecord::getProcessInstanceId,
-                    processInstanceIdSet));
-        });
+        List<ProcessInstanceRecord> processInstanceRecordList = TenantManager.withoutTenantCondition(() -> processInstanceRecordService.list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).in(ProcessInstanceRecord::getProcessInstanceId,
+                processInstanceIdSet)));
 
         List<UserDto> startUserList = new ArrayList<>();
-        {
-            for (ProcessInstanceRecord processInstanceRecord : processInstanceRecordList) {
-                UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), processInstanceRecord.getTenantId());
-                if (userDto != null) {
-                    startUserList.add(userDto);
-                }
+
+        for (ProcessInstanceRecord processInstanceRecord : processInstanceRecordList) {
+            UserDto userDto = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), processInstanceRecord.getTenantId());
+            if (userDto != null) {
+                startUserList.add(userDto);
             }
         }
+
         //流程配置
         Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
         Set<String> processInstanceTenantIdSet = processInstanceRecordList.stream().map(BaseEntity::getTenantId).collect(Collectors.toSet());
 
 
         List<ProcessForm> processFormList = new ArrayList<>();
-        if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+        if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
 //查询表单
             processFormList =
-                    TenantManager.withoutTenantCondition(() -> {
-                        return processFormService.queryChain()
-                                .select(PROCESS_FORM.ALL_COLUMNS)
+                    TenantManager.withoutTenantCondition(() -> processFormService.queryChain()
+                            .select(PROCESS_FORM.ALL_COLUMNS)
 
-                                .in(ProcessForm::getFlowId, flowIdSet)
-                                .in(ProcessForm::getTenantId, processInstanceTenantIdSet)
-                                .le(ProcessForm::getSortIndex, 5)
-                                .orderBy(ProcessForm::getRequired, false)
-                                .orderBy(ProcessForm::getSortIndex, true)
-                                .list();
-                    });
+                            .in(ProcessForm::getFlowId, flowIdSet)
+                            .in(ProcessForm::getTenantId, processInstanceTenantIdSet)
+                            .le(ProcessForm::getSortIndex, 5)
+                            .orderBy(ProcessForm::getRequired, false)
+                            .orderBy(ProcessForm::getSortIndex, true)
+                            .list());
 
         }
 
-        for (TaskDto record : records) {
+        for (TaskDto taskDto1 : records) {
 
-            ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> StrUtil.equals(w.getProcessInstanceId(),
-                    record.getProcessInstanceId())).findAny().orElse(null);
+            ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> CharSequenceUtil.equals(w.getProcessInstanceId(),
+                    taskDto1.getProcessInstanceId())).findAny().orElse(null);
 
             if (processInstanceRecord != null) {
 
-                record.setProcessName(processInstanceRecord.getName());
+                taskDto1.setProcessName(processInstanceRecord.getName());
 
 
                 UserDto startUser = startUserList.stream().filter(w -> w.getId()
-                        .equals(processInstanceRecord.getUserId())).findAny().orElse(null);
-                record.setRootUserId(processInstanceRecord.getUserId());
-                record.setGroupName(processInstanceRecord.getGroupName());
-                record.setRootUserName(startUser.getName());
-                record.setRootUserAvatarUrl(startUser.getAvatarUrl());
-                record.setStartTime(processInstanceRecord.getCreateTime());
-                record.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
-                record.setProcessInstanceResult(processInstanceRecord.getResult());
-                record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
+                        .equals(processInstanceRecord.getUserId())).findAny().orElseThrow();
+                taskDto1.setRootUserId(processInstanceRecord.getUserId());
+                taskDto1.setGroupName(processInstanceRecord.getGroupName());
+                taskDto1.setRootUserName(startUser.getName());
+                taskDto1.setRootUserAvatarUrl(startUser.getAvatarUrl());
+                taskDto1.setStartTime(processInstanceRecord.getCreateTime());
+                taskDto1.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
+                taskDto1.setProcessInstanceResult(processInstanceRecord.getResult());
+                taskDto1.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
 
-                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue() && StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue() && CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
 
                     //进行中  查询谁在处理
-                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId(),
+                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskDto1.getProcessInstanceId(),
                             false, null).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
                         Set<String> taskAssign =
-                                taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank
+                                taskDtoList.stream().map(TaskDto::getAssign).filter(CharSequenceUtil::isNotBlank
                                 ).collect(Collectors.toSet());
                         if (CollUtil.isNotEmpty(taskAssign)) {
                             TaskDto taskDto = taskDtoList.get(0);
                             UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskDto.getAssign(), taskDto.getTaskTenantId());
                             if (taskAssign.size() == 1) {
-                                record.setTaskAssignShow(userDto1.getName());
+                                taskDto1.setTaskAssignShow(userDto1.getName());
                             } else {
-                                String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                                record.setTaskAssignShow(format);
+                                String format = CharSequenceUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                                taskDto1.setTaskAssignShow(format);
                             }
                         }
 
@@ -860,18 +820,18 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 }
 
 
-                if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+                if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
 
                     //查询流程实例变量
                     Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceRecord.getProcessInstanceId()).getData();
 
 
-                    ProcessForm processForm = processFormList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().orElse(null);
-                    List<FormItemVO> collect = processFormList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId()))
-                            .map(ProcessForm::getContent).collect(Collectors.toList());
+                    ProcessForm processForm = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto1.getFlowId())).findFirst().orElseThrow();
+                    List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto1.getFlowId()))
+                            .map(ProcessForm::getContent).toList();
                     if (CollUtil.isNotEmpty(collect)) {
-                        List<Dict> formValueShowList = getFormValueShowList(collect, record.getFlowId(), record.getNodeId(), paramMap, processForm.getTenantId());
-                        record.setFormValueShowList(formValueShowList);
+                        List<Dict> formValueShowList = getFormValueShowList(collect, taskDto1.getFlowId(), taskDto1.getNodeId(), paramMap, processForm.getTenantId());
+                        taskDto1.setFormValueShowList(formValueShowList);
                     }
 
                 }
@@ -892,7 +852,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @return
      */
     @Override
-    public R queryInitiatedTaskList(ProcessDataQueryVO pageDto) {
+    public R<Object> queryInitiatedTaskList(ProcessDataQueryVO pageDto) {
 
 
         String userId = UserUtil.getCurrentUserId();
@@ -913,8 +873,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 .le(ProcessInstanceRecord::getCreateTime, CollUtil.isNotEmpty(pageDto.getStartTime()) ? DateUtil.parseDateTime(pageDto.getStartTime().get(1)) : null, CollUtil.isNotEmpty(pageDto.getStartTime()))
                 .ge(ProcessInstanceRecord::getEndTime, CollUtil.isNotEmpty(pageDto.getFinishTime()) ? DateUtil.parseDateTime(pageDto.getFinishTime().get(0)) : null, CollUtil.isNotEmpty(pageDto.getFinishTime()))
                 .le(ProcessInstanceRecord::getEndTime, CollUtil.isNotEmpty(pageDto.getFinishTime()) ? DateUtil.parseDateTime(pageDto.getFinishTime().get(1)) : null, CollUtil.isNotEmpty(pageDto.getFinishTime()))
-                .like(ProcessInstanceRecord::getName, pageDto.getFlowName(), StrUtil.isNotBlank(pageDto.getFlowName()))
-                .like(ProcessInstanceRecord::getProcessInstanceBizCode, pageDto.getProcessBizCode(), StrUtil.isNotBlank(pageDto.getProcessBizCode()))
+                .like(ProcessInstanceRecord::getName, pageDto.getFlowName(), CharSequenceUtil.isNotBlank(pageDto.getFlowName()))
+                .like(ProcessInstanceRecord::getProcessInstanceBizCode, pageDto.getProcessBizCode(), CharSequenceUtil.isNotBlank(pageDto.getProcessBizCode()))
                 .in(ProcessInstanceRecord::getFlowId,
                         allFlowIdList, CollUtil.isNotEmpty(allFlowIdList))
                 .in(ProcessInstanceRecord::getStatus,
@@ -933,7 +893,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         //查询表单
         List<ProcessForm> processFormList = new ArrayList<>();
-        if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+        if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
 //查询表单
             processFormList = processFormService.queryChain()
                     .select(PROCESS_FORM.ALL_COLUMNS)
@@ -967,65 +927,65 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, null);
 
-        for (ProcessInstanceRecordVO record : processInstanceRecordVOList) {
+        for (ProcessInstanceRecordVO processInstanceRecordVO : processInstanceRecordVOList) {
 
             //处理表单数据
-            Process process = processList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().get();
+            Process process = processList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), processInstanceRecordVO.getFlowId())).findFirst().orElseThrow();
 
 
-            record.setFormData(null);
-            record.setProcess(null);
-            record.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(record.getCreateTime()));
-            record.setRootUserAvatarUrl(userDto.getAvatarUrl());
-            record.setRootUserName(userDto.getName());
-            record.setCancelEnable(false);
-            record.setUniqueId(process.getUniqueId());
+            processInstanceRecordVO.setFormData(null);
+            processInstanceRecordVO.setProcess(null);
+            processInstanceRecordVO.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecordVO.getCreateTime()));
+            processInstanceRecordVO.setRootUserAvatarUrl(userDto.getAvatarUrl());
+            processInstanceRecordVO.setRootUserName(userDto.getName());
+            processInstanceRecordVO.setCancelEnable(false);
+            processInstanceRecordVO.setUniqueId(process.getUniqueId());
 
             //查询流程变量
-            if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
-                Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(record.getProcessInstanceId()).getData();
+            if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+                Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceRecordVO.getProcessInstanceId()).getData();
 
-                ProcessForm processForm = processFormList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().orElse(null);
-                List<FormItemVO> collect = processFormList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId()))
-                        .map(ProcessForm::getContent).collect(Collectors.toList());
+                ProcessForm processForm = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), processInstanceRecordVO.getFlowId())).findFirst().orElseThrow();
+                List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), processInstanceRecordVO.getFlowId()))
+                        .map(ProcessForm::getContent).toList();
                 if (CollUtil.isNotEmpty(collect)) {
-                    List<Dict> formValueShowList = getFormValueShowList(collect, record.getFlowId(), FlyFlowConstant.VariableKey.START_NODE, paramMap, processForm.getTenantId());
+                    List<Dict> formValueShowList = getFormValueShowList(collect, processInstanceRecordVO.getFlowId(), FlyFlowConstant.VariableKey.START_NODE, paramMap, processForm.getTenantId());
 
-                    record.setFormValueShowList(formValueShowList);
+                    processInstanceRecordVO.setFormValueShowList(formValueShowList);
                 }
             }
 
-            if (record.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
+            if (processInstanceRecordVO.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue()) {
                 FlowSettingDto flowSettingDto = process.getSettings();
 
                 if (flowSettingDto != null) {
                     FlowSettingDto.Cancel cancel = flowSettingDto.getCancel();
                     if (cancel != null && cancel.getEnable()) {
                         Integer num = cancel.getNum();
-                        if (DateUtil.offsetDay(record.getCreateTime(), num).after(new Date())) {
-                            record.setCancelEnable(true);
+                        if (DateUtil.offsetDay(processInstanceRecordVO.getCreateTime(), num).after(new Date())) {
+                            processInstanceRecordVO.setCancelEnable(true);
                         }
                     }
                 }
 
-                if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+                if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
 
                     //进行中  查询谁在处理
-                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId(),
+                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, processInstanceRecordVO.getProcessInstanceId(),
                             false, null).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
                         Set<String> taskAssign =
-                                taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
+                                taskDtoList.stream().map(TaskDto::getAssign).filter(CharSequenceUtil::isNotBlank).collect(Collectors.toSet());
                         if (CollUtil.isNotEmpty(taskAssign)) {
                             TaskDto taskDto = taskDtoList.get(0);
 
                             UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskDto.getAssign(), taskDto.getTaskTenantId());
                             if (taskAssign.size() == 1) {
-                                record.setTaskAssignShow(userDto1.getName());
+                                processInstanceRecordVO.setTaskAssignShow(userDto1.getName());
                             } else {
-                                String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                                record.setTaskAssignShow(format);
+                                String format = CharSequenceUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                                processInstanceRecordVO.setTaskAssignShow(format);
                             }
 
                         }
@@ -1049,7 +1009,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      * @return
      */
     @Override
-    public R queryCopiedTaskList(ProcessDataQueryVO pageDto) {
+    public R<Object> queryCopiedTaskList(ProcessDataQueryVO pageDto) {
 
 
         String userId = UserUtil.getCurrentUserId();
@@ -1086,7 +1046,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Set<String> flowIdSet = processInstanceRecordList.stream().map(ProcessInstanceRecord::getFlowId).collect(Collectors.toSet());
 
             List<ProcessForm> processFormList = new ArrayList<>();
-            if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+            if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
                 //查询表单
                 processFormList = processFormService.queryChain()
                         .select(PROCESS_FORM.ALL_COLUMNS)
@@ -1098,51 +1058,51 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             }
 
-            for (ProcessInstanceCopyVo record : processCopyVoList) {
+            for (ProcessInstanceCopyVo processInstanceCopyVo : processCopyVoList) {
 
-                ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> StrUtil.equals(w.getProcessInstanceId(),
-                        record.getProcessInstanceId())).findFirst().get();
+                ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> CharSequenceUtil.equals(w.getProcessInstanceId(),
+                        processInstanceCopyVo.getProcessInstanceId())).findFirst().orElseThrow();
 
 
                 UserDto startUser = startUserList.stream().filter(w -> w.getId()
-                        .equals(record.getStartUserId())).findAny().orElse(null);
-                record.setStartUserName(startUser.getName());
-                record.setStartUserAvatarUrl(startUser.getAvatarUrl());
+                        .equals(processInstanceCopyVo.getStartUserId())).findAny().orElseThrow();
+                processInstanceCopyVo.setStartUserName(startUser.getName());
+                processInstanceCopyVo.setStartUserAvatarUrl(startUser.getAvatarUrl());
 
-                if (StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
-                    ProcessForm processForm = processFormList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId())).findFirst().orElse(null);
-                    List<FormItemVO> collect = processFormList.stream().filter(w -> StrUtil.equals(w.getFlowId(), record.getFlowId()))
-                            .map(ProcessForm::getContent).collect(Collectors.toList());
+                if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+                    ProcessForm processForm = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), processInstanceCopyVo.getFlowId())).findFirst().orElseThrow();
+                    List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), processInstanceCopyVo.getFlowId()))
+                            .map(ProcessForm::getContent).toList();
                     if (CollUtil.isNotEmpty(collect)) {
-                        List<Dict> formValueShowList = getFormValueShowList(collect, record.getFlowId(), FlyFlowConstant.VariableKey.START_NODE, JsonUtil.parseObject(record.getFormData(), new JsonUtil.TypeReference<Map<String, Object>>() {
+                        List<Dict> formValueShowList = getFormValueShowList(collect, processInstanceCopyVo.getFlowId(), FlyFlowConstant.VariableKey.START_NODE, JsonUtil.parseObject(processInstanceCopyVo.getFormData(), new JsonUtil.TypeReference<Map<String, Object>>() {
                         }), processForm.getTenantId());
 
-                        record.setFormValueShowList(formValueShowList);
+                        processInstanceCopyVo.setFormValueShowList(formValueShowList);
                     }
                 }
-                record.setFormData(null);
-                record.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
-                record.setProcessInstanceResult(processInstanceRecord.getResult());
-                record.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
+                processInstanceCopyVo.setFormData(null);
+                processInstanceCopyVo.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecord.getCreateTime()));
+                processInstanceCopyVo.setProcessInstanceResult(processInstanceRecord.getResult());
+                processInstanceCopyVo.setProcessInstanceBizCode(processInstanceRecord.getProcessInstanceBizCode());
 
-                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue() && StrUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
+                if (processInstanceRecord.getStatus() == ProcessInstanceRecordStatusEnum.JXZ.getValue().intValue() && CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
 
 
                     //进行中  查询谁在处理
-                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, record.getProcessInstanceId(),
+                    List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, processInstanceCopyVo.getProcessInstanceId(),
                             false, null).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
                         Set<String> taskAssign =
-                                taskDtoList.stream().map(TaskDto::getAssign).filter(StrUtil::isNotBlank).collect(Collectors.toSet());
+                                taskDtoList.stream().map(TaskDto::getAssign).filter(CharSequenceUtil::isNotBlank).collect(Collectors.toSet());
                         if (CollUtil.isNotEmpty(taskAssign)) {
                             TaskDto taskDto = taskDtoList.get(0);
                             UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(taskDto.getAssign(), taskDto.getTaskTenantId());
                             if (taskAssign.size() == 1) {
-                                record.setTaskAssignShow(userDto1.getName());
+                                processInstanceCopyVo.setTaskAssignShow(userDto1.getName());
                             } else {
-                                String format = StrUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                                record.setTaskAssignShow(format);
+                                String format = CharSequenceUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                                processInstanceCopyVo.setTaskAssignShow(format);
                             }
                         }
                     }
@@ -1174,7 +1134,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
         Map<String, String> formPermMap = new HashMap<>();
 
-        if (StrUtil.isNotBlank(nodeId)) {
+        if (CharSequenceUtil.isNotBlank(nodeId)) {
             Node node = processNodeDataService.getNode(flowId, nodeId, processTenantId).getData();
             SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
             Map<String, String> map = superUserRootNode.getFormPerms();
@@ -1206,8 +1166,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             }
         }
 
-        List<Dict> list = formValueShowList.size() > 3 ? (formValueShowList.subList(0, 3)) : formValueShowList;
-        return list;
+        return formValueShowList.size() > 3 ? (formValueShowList.subList(0, 3)) : formValueShowList;
     }
 
 

@@ -7,7 +7,9 @@ import cc.flyflow.outer.api.dto.form.AreaFormValue;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -16,6 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static cc.flyflow.outer.api.constants.DbKeyWordPool.VARCHAR;
+
+@Slf4j
 @Component
 public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
@@ -37,19 +42,19 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
         //都不为空
         AreaFormValue areaFormValue1 = JsonUtil.parseObject(jsonString1, AreaFormValue.class);
         AreaFormValue areaFormValue2 = JsonUtil.parseObject(jsonString2, AreaFormValue.class);
 
-        return StrUtil.equals(areaFormValue1.getCode(), areaFormValue2.getCode());
+        return CharSequenceUtil.equals(areaFormValue1.getCode(), areaFormValue2.getCode());
     }
 
     /**
@@ -61,24 +66,22 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
-        {
-            Column column = new Column(StrUtil.format("{}_code", formItemVO.getId()), "varchar", 20);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
-        {
-            Column column = new Column(StrUtil.format("{}_name", formItemVO.getId()), "varchar", 100);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "varchar", 1000);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
+
+        Column columnCode = new Column(CharSequenceUtil.format("{}_code", formItemVO.getId()), VARCHAR, 20);
+        columnCode.setNullable(true);
+        columnCode.setComment(formItemVO.getName());
+        list.add(columnCode);
+
+        Column columnName = new Column(CharSequenceUtil.format("{}_name", formItemVO.getId()), VARCHAR, 100);
+        columnName.setNullable(true);
+        columnName.setComment(formItemVO.getName());
+        list.add(columnName);
+
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), VARCHAR, 1000);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
+        list.add(column);
+
 
         return list;
     }
@@ -92,9 +95,9 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
-                StrUtil.format("{}_code", formItemVO.getId()),
-                StrUtil.format("{}_name", formItemVO.getId()),
-                StrUtil.format("{}", formItemVO.getId())
+                CharSequenceUtil.format("{}_code", formItemVO.getId()),
+                CharSequenceUtil.format("{}_name", formItemVO.getId()),
+                CharSequenceUtil.format("{}", formItemVO.getId())
         );
     }
 
@@ -119,11 +122,12 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
     @Override
     public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         if (value == null) {
-            return null;
+            return new ArrayList<>();
         }
         AreaFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), AreaFormValue.class);
-        if (!StrUtil.isAllNotBlank(areaFormValue.getCode(), areaFormValue.getName())) {
-            return null;
+        assert areaFormValue != null;
+        if (!CharSequenceUtil.isAllNotBlank(areaFormValue.getCode(), areaFormValue.getName())) {
+            return new ArrayList<>();
         }
 
         return CollUtil.newArrayList(areaFormValue.getCode(), areaFormValue.getName(), JsonUtil.toJSONString(areaFormValue));
@@ -137,12 +141,13 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
         try {
-            AreaFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), AreaFormValue.class);
+            JsonUtil.parseObject(JsonUtil.toJSONString(value), AreaFormValue.class);
             return R.success();
         } catch (Exception e) {
 
+            log.error("Error", e);
         }
 
         return R.fail("字段格式错误");
@@ -214,6 +219,7 @@ public class AreaFormStrategyImpl implements InitializingBean, FormStrategy {
             return true;
         }
         AreaFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), AreaFormValue.class);
+        assert areaFormValue != null;
         return StrUtil.isBlankIfStr(areaFormValue.getCode());
     }
 }

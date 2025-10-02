@@ -7,7 +7,7 @@ import cc.flyflow.outer.api.dto.form.CascadeFormValue;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
@@ -16,6 +16,8 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import static cc.flyflow.outer.api.constants.DbKeyWordPool.VARCHAR;
 
 @Slf4j
 @Component
@@ -39,19 +41,19 @@ public class AsyncCascadeFormStrategyImpl implements InitializingBean, FormStrat
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
         //都不为空
         CascadeFormValue areaFormValue1 = JsonUtil.parseObject(jsonString1, CascadeFormValue.class);
         CascadeFormValue areaFormValue2 = JsonUtil.parseObject(jsonString2, CascadeFormValue.class);
 
-        return StrUtil.equals(areaFormValue1.getKey(), areaFormValue2.getKey());
+        return CharSequenceUtil.equals(areaFormValue1.getKey(), areaFormValue2.getKey());
 
     }
 
@@ -75,24 +77,22 @@ public class AsyncCascadeFormStrategyImpl implements InitializingBean, FormStrat
     @Override
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
-        {
-            Column column = new Column(StrUtil.format("{}_code", formItemVO.getId()), "varchar", 20);
+
+            Column columnCode = new Column(CharSequenceUtil.format("{}_code", formItemVO.getId()), VARCHAR, 20);
+            columnCode.setNullable(true);
+            columnCode.setComment(formItemVO.getName());
+            list.add(columnCode);
+
+            Column columnName = new Column(CharSequenceUtil.format("{}_name", formItemVO.getId()), VARCHAR, 100);
+            columnName.setNullable(true);
+            columnName.setComment(formItemVO.getName());
+            list.add(columnName);
+
+            Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), VARCHAR, 1000);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
             list.add(column);
-        }
-        {
-            Column column = new Column(StrUtil.format("{}_name", formItemVO.getId()), "varchar", 100);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "varchar", 1000);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
-        }
+
 
         return list;
     }
@@ -106,9 +106,9 @@ public class AsyncCascadeFormStrategyImpl implements InitializingBean, FormStrat
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
-                StrUtil.format("{}_code", formItemVO.getId()),
-                StrUtil.format("{}_name", formItemVO.getId()),
-                StrUtil.format("{}", formItemVO.getId())
+                CharSequenceUtil.format("{}_code", formItemVO.getId()),
+                CharSequenceUtil.format("{}_name", formItemVO.getId()),
+                CharSequenceUtil.format("{}", formItemVO.getId())
         );
     }
 
@@ -122,11 +122,12 @@ public class AsyncCascadeFormStrategyImpl implements InitializingBean, FormStrat
     @Override
     public List<Object> getDbInsertValue(FormItemVO formItemVO, Object value) {
         if (value == null) {
-            return null;
+            return new ArrayList<>();
         }
         CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
-        if (!StrUtil.isAllNotBlank(areaFormValue.getKey(), areaFormValue.getLabel())) {
-            return null;
+        assert areaFormValue != null;
+        if (!CharSequenceUtil.isAllNotBlank(areaFormValue.getKey(), areaFormValue.getLabel())) {
+            return new ArrayList<>();
         }
 
         return CollUtil.newArrayList(areaFormValue.getKey(), areaFormValue.getLabel(), JsonUtil.toJSONString(areaFormValue));
@@ -140,16 +141,17 @@ public class AsyncCascadeFormStrategyImpl implements InitializingBean, FormStrat
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
         try {
             CascadeFormValue areaFormValue = JsonUtil.parseObject(JsonUtil.toJSONString(value), CascadeFormValue.class);
-            if (StrUtil.hasBlank(areaFormValue.getKey(), areaFormValue.getLabel()) && !StrUtil.isAllBlank(areaFormValue.getKey(),
+            assert areaFormValue != null;
+            if (CharSequenceUtil.hasBlank(areaFormValue.getKey(), areaFormValue.getLabel()) && !CharSequenceUtil.isAllBlank(areaFormValue.getKey(),
                     areaFormValue.getLabel())) {
                 return R.fail("字段内容格式错误");
             }
             return R.success();
         } catch (Exception e) {
-
+            log.error("Error",e);
         }
 
         return R.fail("字段格式错误");

@@ -11,7 +11,7 @@ import cc.flyflow.outer.api.dto.flow.node.config.PeopleRelationConfig;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -20,7 +20,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * 关联业务查询参与人
@@ -59,15 +58,15 @@ public class PeopleRelationQueryJoinUserStrategyImpl implements ApprovalNodeAssi
 
         List<String> baseUserIdList = new ArrayList<>();
 
-        if (StrUtil.equals(peopleFrom, FlyFlowConstant.AssignedUserPeopleRelationUserFromTypeClass.ROOT_USER)) {
+        if (CharSequenceUtil.equals(peopleFrom, FlyFlowConstant.AssignedUserPeopleRelationUserFromTypeClass.ROOT_USER)) {
             //发起人
             //发起人
             String startUserId = FlowUtil.getStartUserId(paramMap);
-            if (StrUtil.isBlank(startUserId)) {
+            if (CharSequenceUtil.isBlank(startUserId)) {
                 startUserId = UserUtil.getCurrentUserId();
             }
             baseUserIdList.add(startUserId);
-        } else if (StrUtil.equals(peopleFrom, FlyFlowConstant.AssignedUserPeopleRelationUserFromTypeClass.USER_FORM)) {
+        } else if (CharSequenceUtil.equals(peopleFrom, FlyFlowConstant.AssignedUserPeopleRelationUserFromTypeClass.USER_FORM)) {
             //人员表单
             //人员表单
             String formUserId = superUserNode.getFormUserId();
@@ -75,10 +74,10 @@ public class PeopleRelationQueryJoinUserStrategyImpl implements ApprovalNodeAssi
             Object o = paramMap.get(formUserId);
             if (o != null) {
                 String jsonString = JsonUtil.toJSONString(o);
-                if (StrUtil.isNotBlank(jsonString)) {
+                if (CharSequenceUtil.isNotBlank(jsonString)) {
                     List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
                     List<String> userIdList =
-                            nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
+                            nodeUserDtoList.stream().map(NodeUser::getId).toList();
 
                     baseUserIdList.addAll(userIdList);
 

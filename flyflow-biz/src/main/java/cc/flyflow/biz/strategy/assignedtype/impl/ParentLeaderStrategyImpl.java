@@ -9,7 +9,7 @@ import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.flow.node.Node;
 import cc.flyflow.outer.api.dto.flow.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -50,15 +50,15 @@ public class ParentLeaderStrategyImpl implements ApprovalNodeAssignedTypeStrateg
         Integer level = superUserNode.getDeptLeaderLevel();
         //发起人
         String startUserId = FlowUtil.getStartUserId(paramMap);
-        if (StrUtil.isBlank(startUserId)) {
+        if (CharSequenceUtil.isBlank(startUserId)) {
             startUserId = UserUtil.getCurrentUserId();
         }
         BizApi bean = SpringUtil.getBean(BizApi.class);
         List<String> userIdList = new ArrayList<>();
 
-        if (querySortAsc) {
+        if (querySortAsc.booleanValue()) {
             String data = bean.queryParentLeaderIdAtFixLevel(startUserId, level).getData();
-            if (StrUtil.isNotBlank(data)) {
+            if (CharSequenceUtil.isNotBlank(data)) {
                 userIdList.add(data);
             }
         } else {

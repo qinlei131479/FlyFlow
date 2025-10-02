@@ -1,9 +1,12 @@
 package cc.flyflow.biz.strategy.message;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ThirdMessageStrategyFactory {
 
     private static final Map<String, ThirdMessageStrategy> STRATEGY_CONCURRENT_HASH_MAP = new ConcurrentHashMap<>();
@@ -15,8 +18,7 @@ public class ThirdMessageStrategyFactory {
      * @return
      */
     public static ThirdMessageStrategy getStrategy(String key) {
-        ThirdMessageStrategy sendService = STRATEGY_CONCURRENT_HASH_MAP.get(key);
-        return sendService;
+        return  STRATEGY_CONCURRENT_HASH_MAP.get(key);
     }
 
     /**

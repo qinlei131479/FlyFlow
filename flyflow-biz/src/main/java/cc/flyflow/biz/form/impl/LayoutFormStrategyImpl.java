@@ -12,6 +12,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.log.StaticLog;
@@ -108,12 +109,12 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "text", 0);
+
+            Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
             column.setNullable(true);
             column.setComment(formItemVO.getName());
             list.add(column);
-        }
+
 
         return list;
     }
@@ -126,7 +127,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
 
         Object oriForm = formItemVO.getProps().getOriForm();
         List<FormItemVO> subList = JsonUtil.toList(FormItemVO.class, oriForm);
@@ -141,7 +142,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
                 if (o == null || StrUtil.isBlankIfStr(o)) {
                     continue;
                 }
-                R r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(o, itemVO);
+                R<Object> r = FormStrategyFactory.getStrategy(itemVO.getType()).checkValue(o, itemVO);
                 if (!r.isOk()) {
                     return r;
                 }
@@ -164,7 +165,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     public List<String> getDbInsertField(FormItemVO formItemVO) {
         return CollUtil.newArrayList(
 
-                StrUtil.format("{}",
+                CharSequenceUtil.format("{}",
                         formItemVO.getId())
         );
     }
@@ -182,7 +183,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
 
         if (CollUtil.isEmpty(list)) {
-            return null;
+            return new ArrayList<>();
         }
 
         return CollUtil.newArrayList(JsonUtil.toJSONString(list));
@@ -201,15 +202,15 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             return null;
         }
 
-        List<Map<Object, Object>> jsonArray = JsonUtil.parseArrayOfMap(JsonUtil.toJSONString(value));
+        List<Map<String, Object>> jsonArray = JsonUtil.parseObject(JsonUtil.toJSONString(value),new JsonUtil.TypeReference<>());
 
         Object oriForm = formItemVO.getProps().getOriForm();
 
 
-        List<List<Dict>> list = new ArrayList();
+        List<List<Dict>> list = new ArrayList<>();
 
-        for (Map map : jsonArray) {
-            List<Dict> l = new ArrayList();
+        for (Map<String,Object> map : jsonArray) {
+            List<Dict> l = new ArrayList<>();
 
             List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
             for (FormItemVO itemVO : subItemList) {
@@ -240,7 +241,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         }
         List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
 
-        String format = StrUtil.format("<table style=\"width: 100%;\">" +
+        String format = CharSequenceUtil.format("<table style=\"width: 100%;\">" +
                 "<tbody>" +
                 "<tr>" +
                 "{}" +
@@ -251,7 +252,7 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
 
         StrBuilder titleBuilder = new StrBuilder();
         for (FormItemVO itemVO : subItemList) {
-            String f = StrUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</th>", itemVO.getName());
+            String f = CharSequenceUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</th>", itemVO.getName());
             titleBuilder.append(f);
         }
 
@@ -262,18 +263,17 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             StrBuilder strBuilder = new StrBuilder();
             for (FormItemVO itemVO : subItemList) {
                 String id = itemVO.getId();
-                Dict d = dicts.stream().filter(w -> StrUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
-                String format1 = StrUtil.format("<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>", d == null ? "" : d.getStr(
+                Dict d = dicts.stream().filter(w -> CharSequenceUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
+                String format1 = CharSequenceUtil.format("<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>", d == null ? "" : d.getStr(
                         "formValueShow"));
                 strBuilder.append(format1);
             }
-            String format1 = StrUtil.format("<tr>{}</tr>", strBuilder.toString());
+            String format1 = CharSequenceUtil.format("<tr>{}</tr>", strBuilder.toString());
             contentStrBuilder.append(format1);
         }
 
 
-        String format1 = StrUtil.format(format, titleBuilder.toString(), contentStrBuilder.toString());
-        return format1;
+        return CharSequenceUtil.format(format, titleBuilder.toString(), contentStrBuilder.toString());
     }
 
     /**
@@ -380,13 +380,13 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         //保存原始表单
         formItemVOProps.setOriForm(BeanUtil.copyToList(subList, FormItemVO.class));
 
-        List list = new ArrayList();
+        List<List<FormItemVO>> list = new ArrayList<>();
         list.add(subList);
 
         formItemVOProps.setValue(list);
 
 
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
 
             List<Map<String, Object>> subParamList = MapUtil.get(processParamMap, formItemVO.getId(),
                     new cn.hutool.core.lang.TypeReference<List<Map<String, Object>>>() {
@@ -465,20 +465,20 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     public void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced) {
 
 
-        {
+
             String perm = formPerms.get(formItemVO.getId());
 
 
-            if (StrUtil.isBlank(perm)) {
+            if (CharSequenceUtil.isBlank(perm)) {
                 StaticLog.info("表单id：{} 权限为空", formItemVO.getId());
             }
 
             formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
-            if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
+            if (CharSequenceUtil.isNotBlank(editPermReplaced) && CharSequenceUtil.equals(formItemVO.getPerm(),
                     FlyFlowConstant.FormPermClass.EDIT)) {
                 formItemVO.setPerm(editPermReplaced);
             }
-        }
+
 
         //明细
         //这个表单配置

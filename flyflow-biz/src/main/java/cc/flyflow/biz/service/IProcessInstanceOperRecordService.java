@@ -1,9 +1,12 @@
 package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
+import cc.flyflow.biz.vo.apilog.ProcessInstanceOperRecordResultVO;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskParamDto;
 import com.mybatisflex.core.service.IService;
+
+import java.util.List;
 
 /**
  * @author Huijun Zhao
@@ -22,7 +25,7 @@ public interface IProcessInstanceOperRecordService extends IService<ProcessInsta
      * @param processTenantId
      * @return
      */
-    R saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc, String processTenantId);
+    R<Object> saveRecord(String userId, TaskParamDto taskParamDto, String operType, String desc, String processTenantId);
 
     /**
      * 撤销流程
@@ -31,7 +34,7 @@ public interface IProcessInstanceOperRecordService extends IService<ProcessInsta
      * @param processInstanceId
      * @return
      */
-    R saveCancelProcessRecord(String userId, String processInstanceId);
+    R<Object> saveCancelProcessRecord(String userId, String processInstanceId);
 
     /**
      * 发起流程
@@ -41,7 +44,7 @@ public interface IProcessInstanceOperRecordService extends IService<ProcessInsta
      * @param flowId
      * @return
      */
-    R saveStartProcessRecord(String userId, String processInstanceId, String flowId);
+    R<Object> saveStartProcessRecord(String userId, String processInstanceId, String flowId);
 
     /**
      * 查询列表
@@ -49,6 +52,6 @@ public interface IProcessInstanceOperRecordService extends IService<ProcessInsta
      * @param processInstanceId
      * @return
      */
-    R queryList(String processInstanceId);
+    R<List<ProcessInstanceOperRecordResultVO>> queryList(String processInstanceId);
 
 }

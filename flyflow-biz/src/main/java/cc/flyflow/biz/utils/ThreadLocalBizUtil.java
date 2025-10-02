@@ -3,10 +3,13 @@ package cc.flyflow.biz.utils;
 import cc.flyflow.biz.entity.*;
 import cc.flyflow.outer.api.dto.SimpleApproveDescDto;
 import cc.flyflow.outer.api.utils.ThreadLocalUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ThreadLocalBizUtil {
 
 
@@ -18,7 +21,7 @@ public class ThreadLocalBizUtil {
     public static Map<String, List<SimpleApproveDescDto>> getProcessInstanceApproveDesc() {
         Object o = ThreadLocalUtil.get("processInstanceApproveDesc");
         if (o == null) {
-            return null;
+            return new HashMap<>();
         }
         return (Map<String, List<SimpleApproveDescDto>>) o;
     }

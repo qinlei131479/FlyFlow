@@ -11,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @author Huijun Zhao
@@ -28,7 +27,7 @@ public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMappe
      * @return
      */
     @Override
-    public R create(SignatureRecord signatureRecord) {
+    public R<Object> create(SignatureRecord signatureRecord) {
         signatureRecord.setUserId(UserUtil.getCurrentUserId());
         save(signatureRecord);
         return R.success();
@@ -64,7 +63,7 @@ public class SignatureRecordServiceImpl extends ServiceImpl<SignatureRecordMappe
         List<SignatureRecord> list = this.queryChain().eq(SignatureRecord::getUserId, UserUtil.getCurrentUserId())
                 .orderBy(SignatureRecord::getCreateTime, false)
                 .limit(10).list();
-        List<String> collect = list.stream().map(SignatureRecord::getUrl).collect(Collectors.toList());
+        List<String> collect = list.stream().map(SignatureRecord::getUrl).toList();
         return R.success(collect);
     }
 }

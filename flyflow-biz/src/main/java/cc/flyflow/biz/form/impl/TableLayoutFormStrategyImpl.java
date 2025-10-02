@@ -13,6 +13,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.text.StrBuilder;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
@@ -80,7 +81,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
         Object oriForm = formItemVO.getProps().getOriForm();
         List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                 new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
@@ -106,7 +107,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
                     if (o == null || StrUtil.isBlankIfStr(o)) {
                         continue;
                     }
-                    R r = FormStrategyFactory.getStrategy(vo.getType()).checkValue(o, vo);
+                    R<Object> r = FormStrategyFactory.getStrategy(vo.getType()).checkValue(o, vo);
                     if (!r.isOk()) {
                         return r;
                     }
@@ -186,7 +187,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
 
         Object oriForm = formItemVO.getProps().getOriForm();
 
-        List<Dict> dicts = new ArrayList();
+        List<Dict> dicts = new ArrayList<>();
 
         {
 
@@ -196,7 +197,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
             for (List<List<FormItemVO>> lists : listOri) {
                 for (List<FormItemVO> formItemVOS : lists) {
                     for (FormItemVO vo : formItemVOS) {
-                        if (StrUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
+                        if (CharSequenceUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
                             continue;
                         }
                         subItemList.add(vo);
@@ -230,20 +231,9 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         }
 
 
-        List<FormItemVO> subItemList = new ArrayList<>();
 
         List<List<List<FormItemVO>>> listOri = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
         });
-        for (List<List<FormItemVO>> lists : listOri) {
-            for (List<FormItemVO> formItemVOS : lists) {
-                for (FormItemVO vo : formItemVOS) {
-                    if (StrUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
-                        continue;
-                    }
-                    subItemList.add(vo);
-                }
-            }
-        }
 
 
         //构建显示表单
@@ -259,27 +249,25 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
                     colspan = itemVO.getColSpan();
                     rowspan = itemVO.getRowSpan();
                     colWidth = itemVO.getProps().getColWidth();
-                    if (StrUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
+                    if (CharSequenceUtil.equals(itemVO.getType(), FormTypeEnum.EMPTY.getValue())) {
                         innerSb.append("");
                     } else {
                         String id = itemVO.getId();
-                        Dict d = dicts.stream().filter(w -> StrUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
-//                            innerSb.append(itemVO.getName()+":<br/>");
-                        innerSb.append(StrUtil.format("<h5>{}：</h5>", itemVO.getName()));
-//                            innerSb.append(d == null ? "" : d.getStr("formValueShow"));
-                        innerSb.append(StrUtil.format("<div style=\"font-size:12px\">{}</div>", d == null ? "" : d.getStr("formValueShow")));
+                        Dict d = dicts.stream().filter(w -> CharSequenceUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
+                        innerSb.append(CharSequenceUtil.format("<h5>{}：</h5>", itemVO.getName()));
+                        innerSb.append(CharSequenceUtil.format("<div style=\"font-size:12px\">{}</div>", d == null ? "" : d.getStr("formValueShow")));
                     }
 
 
                 }
-                String formatTd = StrUtil.format("<td valign='top' style=\"width:{}%\" colspan={} rowspan={}>{}</td>", colWidth, colspan, rowspan, innerSb.toString());
+                String formatTd = CharSequenceUtil.format("<td valign='top' style=\"width:{}%\" colspan={} rowspan={}>{}</td>", colWidth, colspan, rowspan, innerSb.toString());
 
-                tdSb.append(formatTd.toString());
+                tdSb.append(formatTd);
             }
-            String trFormat = StrUtil.format("<tr>{}</tr>", tdSb.toString());
+            String trFormat = CharSequenceUtil.format("<tr>{}</tr>", tdSb.toString());
             trSb.append(trFormat);
         }
-        return StrUtil.format("<table style=\"width:100%\"><tbody>{}</tbody></table>", trSb.toString());
+        return CharSequenceUtil.format("<table style=\"width:100%\"><tbody>{}</tbody></table>", trSb.toString());
 
 
     }
@@ -491,7 +479,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
             for (List<FormItemVO> itemVO : formItemVOS) {
 
                 for (FormItemVO vo : itemVO) {
-                    if (StrUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
+                    if (CharSequenceUtil.equals(vo.getType(), FormTypeEnum.EMPTY.getValue())) {
                         continue;
                     }
 
@@ -542,7 +530,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
         formItemVOProps.setOriForm(list);
 
 
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             //重新发起的
 
             List<List<List<FormItemVO>>> l1 = new ArrayList<>();

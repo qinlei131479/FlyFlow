@@ -11,7 +11,10 @@ import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.*;
 import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.flow.node.*;
+import cc.flyflow.outer.api.dto.flow.node.ApproveNode;
+import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.outer.api.dto.flow.node.RootNode;
+import cc.flyflow.outer.api.dto.flow.node.VoteNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.SelectValue;
@@ -33,13 +36,12 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -72,10 +74,10 @@ public class BaseServiceImpl implements IBaseService {
     @Resource
     private IProcessInstanceOperRecordService processInstanceOperRecordService;
 
-    @Autowired
-    private StringRedisTemplate redisTemplate;
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
-    @Autowired
+    @Resource
     private IProcessInstanceCopyService processInstanceCopyService;
 
 
@@ -86,13 +88,13 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R setWebVersion(WebVersionVO webVersionVO) {
+    public R<Object> setWebVersion(WebVersionVO webVersionVO) {
 
         String versionNo = webVersionVO.getVersionNo();
-        if (StrUtil.isBlank(versionNo)) {
+        if (CharSequenceUtil.isBlank(versionNo)) {
             return R.fail("请设置版本号");
         }
-        redisTemplate.opsForValue().set(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY, versionNo);
+        stringRedisTemplate.opsForValue().set(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY, versionNo);
 
         return R.success();
     }
@@ -103,8 +105,8 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R getWebVersion() {
-        String version = redisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY);
+    public R<Object> getWebVersion() {
+        String version = stringRedisTemplate.opsForValue().get(FlyFlowConstant.RedisKeyClass.VERSION_REDIS_KEY);
 
         return R.success(version);
     }
@@ -132,7 +134,7 @@ public class BaseServiceImpl implements IBaseService {
                 .count(QueryWrapper.create().eq(ProcessInstanceRecord::getUserId, userId)
                         .eq(ProcessInstanceRecord::getTenantId, tenantId));
 
-        IndexPageStatistics indexPageStatistics = CoreHttpUtil.querySimpleData(userId, tenantId).getData();
+        IndexPageStatistics indexPageStatistics = CoreHttpUtil.querySimpleData(userId).getData();
         indexPageStatistics.setCopyNum(coypNum);
         indexPageStatistics.setStartedNum(startendNum);
 
@@ -146,7 +148,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R areaList() {
+    public R<Object> areaList() {
 
         ClassPathResource classPathResource = new ClassPathResource("area.json");
         String json = FileUtil.readUtf8String(classPathResource.getFile());
@@ -160,7 +162,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R loadRemoteData() {
+    public R<Object> loadRemoteData() {
         ApiStrategyFactory.getStrategy().loadRemoteData();
         return R.success();
     }
@@ -171,7 +173,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R loadRemoteDept() {
+    public R<Object> loadRemoteDept() {
         ApiStrategyFactory.getStrategy().loadRemoteDept();
         return R.success();
     }
@@ -182,7 +184,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R loadRemoteUser(String phone) {
+    public R<Object> loadRemoteUser(String phone) {
         return ApiStrategyFactory.getStrategy().loadRemoteUser(phone);
     }
 
@@ -197,7 +199,7 @@ public class BaseServiceImpl implements IBaseService {
 
         String flowId = nodeFormatParamVo.getFlowId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
-        if (StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
+        if (CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
             //发起人节点 没有流程实例id
             processInstanceId = null;
         }
@@ -206,19 +208,19 @@ public class BaseServiceImpl implements IBaseService {
         String ccId = nodeFormatParamVo.getCcId();
 
         String processTenantId = null;
-        if (StrUtil.isNotBlank(taskId)) {
+        if (CharSequenceUtil.isNotBlank(taskId)) {
             R<String> processTenantIdR = paramDataService.getParamValue(FlyFlowConstant.VariableKey.TASK_PROCESS_TENANT_ID, taskId, null);
             processTenantId = processTenantIdR.getData();
         }
 
-        if (StrUtil.isAllBlank(flowId, processInstanceId)) {
+        if (CharSequenceUtil.isAllBlank(flowId, processInstanceId)) {
 
-            if (StrUtil.isNotBlank(taskId)) {
+            if (CharSequenceUtil.isNotBlank(taskId)) {
                 TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null, processTenantId).getData();
                 flowId = taskResultDto.getFlowId();
                 processInstanceId = taskResultDto.getProcessInstanceId();
                 processTenantId = taskResultDto.getProcessTenantId();
-            } else if (StrUtil.isNotBlank(ccId)) {
+            } else if (CharSequenceUtil.isNotBlank(ccId)) {
                 ProcessInstanceCopy copy = processCopyService.getById(ccId);
 
                 flowId = copy.getFlowId();
@@ -229,7 +231,7 @@ public class BaseServiceImpl implements IBaseService {
             }
 
         }
-        if (StrUtil.isBlank(flowId) && StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isBlank(flowId) && CharSequenceUtil.isNotBlank(processInstanceId)) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId, processTenantId);
             flowId = processInstanceRecord.getFlowId();
 
@@ -239,7 +241,7 @@ public class BaseServiceImpl implements IBaseService {
 
 
         }
-        if (StrUtil.isAllBlank(flowId, processInstanceId)) {
+        if (CharSequenceUtil.isAllBlank(flowId, processInstanceId)) {
             return R.success(new NodeFormatResultVo());
         }
 
@@ -249,7 +251,7 @@ public class BaseServiceImpl implements IBaseService {
             paramMap = new HashMap<>();
         }
         //判断是否是发起的节点 要设置默认发起人
-        if (StrUtil.isBlank(processInstanceId)) {
+        if (CharSequenceUtil.isBlank(processInstanceId)) {
             String userId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
             UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
 
@@ -258,7 +260,7 @@ public class BaseServiceImpl implements IBaseService {
         }
 
         String process = null;
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
 
             //设置变量
             Map<String, Object> map = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
@@ -273,14 +275,14 @@ public class BaseServiceImpl implements IBaseService {
             process = processInstanceRecord.getProcess();
 
             //流程发起了 设置主部门id
-            if (StrUtil.isNotBlank(processInstanceRecord.getMainDeptId())) {
+            if (CharSequenceUtil.isNotBlank(processInstanceRecord.getMainDeptId())) {
                 paramMap.put(FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY,
                         processInstanceRecord.getMainDeptId());
             }
 
 
         }
-        if (StrUtil.isBlank(process)) {
+        if (CharSequenceUtil.isBlank(process)) {
             Process oaForms = processService.getByFlowId(flowId, processTenantId);
             process = oaForms.getProcess();
             processTenantId = oaForms.getTenantId();
@@ -299,13 +301,13 @@ public class BaseServiceImpl implements IBaseService {
 
         String currentUserId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
         String currentNodeIdOfTask = null;
-        if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
+        if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
             R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId, processTenantId);
 
 
             TaskResultDto taskResultDto = r.getData();
-            if (r.isOk() && taskResultDto.getCurrentTask()) {
+            if (r.isOk() && taskResultDto.getCurrentTask().booleanValue()) {
                 //待办任务
                 currentNodeIdOfTask = taskResultDto.getNodeId();
                 //判断是不是子流程的发起人任务
@@ -314,12 +316,12 @@ public class BaseServiceImpl implements IBaseService {
                 Object rejectStarterNode = paramMap.get(FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE);
                 disableSelectUser =
                         //不是发起人节点
-                        (!StrUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE))
+                        (!CharSequenceUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE))
                                 ||
                                 (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));
 
                 List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(currentNodeIdOfTask);
-                if (CollUtil.isEmpty(list) && StrUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE)) {
+                if (CollUtil.isEmpty(list) && CharSequenceUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE)) {
                     list = selectUserNodeConfig.get(FlyFlowConstant.VariableKey.START_NODE);
                 }
                 if (CollUtil.isNotEmpty(list)) {
@@ -331,7 +333,7 @@ public class BaseServiceImpl implements IBaseService {
             }
 
 
-        } else if (StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
+        } else if (CharSequenceUtil.isBlank(processInstanceId) || CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
             //发起节点
 
             List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(FlyFlowConstant.VariableKey.START_NODE);
@@ -345,7 +347,7 @@ public class BaseServiceImpl implements IBaseService {
 
         //查询所有的节点
         List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList = new ArrayList<>();
-        if (StrUtil.isNotBlank(processInstanceId) && !StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId) && !CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start")) {
 
             final String processInstanceIdFinal = processInstanceId;
             final String processTenantIdFinal = processTenantId;
@@ -359,7 +361,7 @@ public class BaseServiceImpl implements IBaseService {
         }
 
 
-        if (StrUtil.isNotBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             final String processInstanceidFinal = processInstanceId;
 
 
@@ -372,7 +374,7 @@ public class BaseServiceImpl implements IBaseService {
                                 .eq(ProcessInstanceOperRecord::getProcessInstanceId,
                                         processInstanceidFinal)
                         );
-                List<ProcessInstanceOperRecord> notBlankList = processInstanceOperRecordList.stream().filter(w -> StrUtil.isNotBlank(w.getTaskId())).toList();
+                List<ProcessInstanceOperRecord> notBlankList = processInstanceOperRecordList.stream().filter(w -> CharSequenceUtil.isNotBlank(w.getTaskId())).toList();
                 Map<String, List<SimpleApproveDescDto>> operRecordMap=new HashMap<>();
                 for (ProcessInstanceOperRecord processInstanceOperRecord : notBlankList) {
                     List<SimpleApproveDescDto> simpleApproveDescDtos = operRecordMap.get(processInstanceOperRecord.getTaskId());
@@ -381,9 +383,7 @@ public class BaseServiceImpl implements IBaseService {
                     }
                     SimpleApproveDescDto approveDescDto=new SimpleApproveDescDto();
                     approveDescDto.setDate(processInstanceOperRecord.getCreateTime());
-//                    approveDescDto.setMessage(processInstanceOperRecord.getComment());
                     approveDescDto.setMessage(JsonUtil.toJSONString(Dict.create().set("title",processInstanceOperRecord.getTitle()).set("content",processInstanceOperRecord.getComment())));
-//                approveDescDto.setMsgId();
                     approveDescDto.setUserId(processInstanceOperRecord.getUserId());
                     approveDescDto.setTenantId(processInstanceOperRecord.getTenantId());
                     approveDescDto.setType(processInstanceOperRecord.getOperType());
@@ -391,7 +391,7 @@ public class BaseServiceImpl implements IBaseService {
                     approveDescDto.setApproveFileList(JsonUtil.parseArray(processInstanceOperRecord.getFileList(), UploadValue.class));
                     approveDescDto.setSignUrlList(JsonUtil.parseArray(processInstanceOperRecord.getSignUrl(),String.class));
 
-                    approveDescDto.setContractUrlList(StrUtil.isBlank(processInstanceOperRecord.getContractUrl())?new ArrayList<>():CollUtil.newArrayList(processInstanceOperRecord.getContractUrl()));
+                    approveDescDto.setContractUrlList(CharSequenceUtil.isBlank(processInstanceOperRecord.getContractUrl())?new ArrayList<>():CollUtil.newArrayList(processInstanceOperRecord.getContractUrl()));
                     approveDescDto.setApproveImageList(JsonUtil.parseArray(processInstanceOperRecord.getImageList(), UploadValue.class));
 
                     simpleApproveDescDtos.add(approveDescDto);
@@ -437,12 +437,12 @@ public class BaseServiceImpl implements IBaseService {
 
         //开始构建节点显示
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
-                StrUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
-                processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
+                CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
+                processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).toList(), flowId,
                 TenantUtil.get(), processTenantId, taskId, currentNodeIdOfTask);
 
         //开始标记当前用户任务分支
-        if (StrUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
+        if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //根据任务找到执行节点id
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
 
@@ -464,7 +464,7 @@ public class BaseServiceImpl implements IBaseService {
             BizNodeUtil.findCurrentMatchNodeId(nodeDto, matchNodeIdList, true, TenantUtil.get(),
                     paramMap);
 
-        } else if ((StrUtil.isBlank(processInstanceId) || StrUtil.equals(nodeFormatParamVo.getFrom(), "start")) && StrUtil.isBlank(ccId)) {
+        } else if ((CharSequenceUtil.isBlank(processInstanceId) || CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start")) && CharSequenceUtil.isBlank(ccId)) {
             //存入发起人
             UserDto user = ApiStrategyFactory.getStrategy().getUser(currentUserId, TenantUtil.get());
             NodeUser rootUser = NodeUser.builder().id(currentUserId).name(user.getName()).type(NodeUserTypeEnum.USER.getValue()).build();
@@ -494,7 +494,7 @@ public class BaseServiceImpl implements IBaseService {
                 .processNodeShowDtoList(processNodeShowDtos)
                 .currentMatchBranchNodeIdList(matchNodeIdList)
                 .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() :
-                        selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()))
+                        selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).toList())
                 .selectUserNodeConfigList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)
                 .disableSelectUser(disableSelectUser)
                 .build();
@@ -514,19 +514,19 @@ public class BaseServiceImpl implements IBaseService {
         String ccId = nodeFormatParamVo.getCcId();
         String processInstanceId = nodeFormatParamVo.getProcessInstanceId();
 
-        if (StrUtil.isNotBlank(ccId)) {
+        if (CharSequenceUtil.isNotBlank(ccId)) {
 
 
             ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
             processInstanceId = processCopy.getProcessInstanceId();
 
-        } else if (StrUtil.isAllBlank(processInstanceId, taskId)) {
+        } else if (CharSequenceUtil.isAllBlank(processInstanceId, taskId)) {
             //没有流程实例 没有任务
 
 
         }
         //没有流程实例id 但是任务id存在 去查询
-        if (StrUtil.isBlank(processInstanceId) && StrUtil.isNotBlank(taskId)) {
+        if (CharSequenceUtil.isBlank(processInstanceId) && CharSequenceUtil.isNotBlank(taskId)) {
             TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, null, null).getData();
             processInstanceId = taskResultDto.getProcessInstanceId();
         }
@@ -586,7 +586,7 @@ public class BaseServiceImpl implements IBaseService {
 
         TaskResultDto taskResultDto = r.getData();
         Boolean currentTask = taskResultDto.getCurrentTask();
-        if (!currentTask) {
+        if (!currentTask.booleanValue()) {
 
             TaskOperDataResultVO taskOperDataResultVO = new TaskOperDataResultVO();
             taskOperDataResultVO.setProcessInstanceId(taskResultDto.getProcessInstanceId());
@@ -605,7 +605,7 @@ public class BaseServiceImpl implements IBaseService {
         }
         //当前节点数据
         String nodeId = taskResultDto.getNodeId();
-        if (StrUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
         String nodeDataJson =
@@ -621,17 +621,15 @@ public class BaseServiceImpl implements IBaseService {
         taskOperDataResultVO.setTaskExist(currentTask);
         taskOperDataResultVO.setFrontJoinTask(taskResultDto.getFrontJoinTask());
 
-        if (node instanceof ApproveNode) {
-            ApproveNode approveNode = (ApproveNode) node;
-            List operList = approveNode.getOperList();
+        if (node instanceof ApproveNode approveNode) {
+            List<Object> operList = approveNode.getOperList();
             taskOperDataResultVO.setOperList(operList);
 
 
         }
 
-        if (node instanceof RootNode) {
-            RootNode rootNode = (RootNode) node;
-            List operList = rootNode.getOperList();
+        if (node instanceof RootNode rootNode) {
+            List<Object> operList = rootNode.getOperList();
             taskOperDataResultVO.setOperList(operList);
         }
 
@@ -639,8 +637,7 @@ public class BaseServiceImpl implements IBaseService {
         taskOperDataResultVO.setProcess(JsonUtil.parseObject(process, Node.class));
 
 
-        if (node instanceof ApproveNode) {
-            ApproveNode approveNode = (ApproveNode) node;
+        if (node instanceof ApproveNode approveNode) {
             Boolean needSignature = approveNode.getNeedSignature();
             Boolean needApproveDesc = approveNode.getNeedApproveDesc();
             taskOperDataResultVO.setNeedSignature(needSignature);
@@ -661,7 +658,7 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R<PrintDataResultVO> queryPrintData(String processInstanceId, String ccId) {
 
-        if (StrUtil.isNotBlank(ccId) && StrUtil.isBlank(processInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(ccId) && CharSequenceUtil.isBlank(processInstanceId)) {
             ProcessInstanceCopy processInstanceCopy = processInstanceCopyService.getById(ccId);
             processInstanceId = processInstanceCopy.getProcessInstanceId();
         }
@@ -703,7 +700,7 @@ public class BaseServiceImpl implements IBaseService {
 
 
         //表单
-        List formList = new ArrayList();
+        List<PrintDataResultVO.Form> formList = new ArrayList<>();
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId);
 
@@ -729,7 +726,7 @@ public class BaseServiceImpl implements IBaseService {
         printDataResultVO.setFormItemVOList(formItemVOList);
 
         //流程审批节点
-        List approveList = new ArrayList();
+        List<PrintDataResultVO.Approve> approveList = new ArrayList<>();
 
         List<ProcessInstanceOperRecord> processInstanceOperRecordList = processInstanceOperRecordService
 
@@ -761,44 +758,16 @@ public class BaseServiceImpl implements IBaseService {
         FlowSettingDto.PrintTemplate printTemplate = flowSettingDto.getPrintTemplate();
         if (printTemplate != null) {
             Boolean enable = printTemplate.getEnable();
-            if (enable) {
+            if (enable.booleanValue()) {
                 printDataResultVO.setPrintTemplateEnable(true);
                 printDataResultVO.setPrintTemplateContent(PrintUtil.fillContent(printTemplate.getContent(),
-                        cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId(), processInstanceRecord, process, approveList, TenantUtil.get()));
+                        cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId(), processInstanceRecord, process, approveList));
             }
         }
 
         return R.success(printDataResultVO);
     }
 
-    /**
-     * 获取用户默认的所有签署合同的印章url
-     *
-     * @return
-     */
-    @Override
-    public R getUserSignContractUrl(String taskId) {
-        String userId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
-
-
-        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, userId, null).getData();
-
-        String nodeId = taskResultDto.getNodeId();
-        String flowId = taskResultDto.getFlowId();
-        Node node = paramDataService.getNode(flowId, nodeId).getData();
-
-        SignContractNode signContractNode = (SignContractNode) node;
-//
-//        HttpSetting signatureFromRemoteSetting = signContractNode.getSignatureFromRemoteSetting();
-//        HashMap<String, Object> extraMap = new HashMap<>();
-//        extraMap.put("currentUserId", userId);
-//        String s = HttpUtil.flowExtensionHttpRequest(signatureFromRemoteSetting, taskResultDto.getVariableAll(), flowId,
-//                taskResultDto.getProcessInstanceId(), null, null, extraMap, TenantUtil.get(), null, null, null, null);
-//
-//        Object object = JsonUtil.toObject(s);
-
-        return R.success();
-    }
 
     /**
      * 查询投票结果信息
@@ -807,9 +776,9 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R queryVoteResult(VoteResultParamDto taskParamDto) {
+    public R<Object> queryVoteResult(VoteResultParamDto taskParamDto) {
 
-        Assert.isFalse(StrUtil.isBlank(taskParamDto.getNodeUniqueId()));
+        Assert.isFalse(CharSequenceUtil.isBlank(taskParamDto.getNodeUniqueId()));
 
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
@@ -842,29 +811,29 @@ public class BaseServiceImpl implements IBaseService {
 
         List<Map<String, Object>> dataList = new ArrayList<>();
 
-        for (ProcessInstanceAssignUserRecord record : records) {
+        for (ProcessInstanceAssignUserRecord processInstanceAssignUserRecord : records) {
 
             Map<String, Object> map = new HashMap<>();
 
 
-            String userId = record.getUserId();
+            String userId = processInstanceAssignUserRecord.getUserId();
             UserDto userDto = ApiStrategyFactory.getStrategy().getUser(userId, TenantUtil.get());
             map.put("userName", userDto.getName());
             map.put("userId", userId);
-            map.put("endTime", record.getEndTime());
+            map.put("endTime", processInstanceAssignUserRecord.getEndTime());
             map.put("voteStatus", "processing");
-            map.put("status", record.getStatus());
+            map.put("status", processInstanceAssignUserRecord.getStatus());
 
-            String localData = record.getLocalData();
-            if (StrUtil.isNotBlank(localData)) {
+            String localData = processInstanceAssignUserRecord.getLocalData();
+            if (CharSequenceUtil.isNotBlank(localData)) {
                 //表单数据
                 Map<Object, Object> localDataMap = JsonUtil.parseObject(localData);
                 String taskType = MapUtil.getStr(localDataMap, TASK_TYPE);
-                if (StrUtil.equals(taskType, TaskTypeEnum.ABSTAIN_VOTE.getValue())) {
+                if (CharSequenceUtil.equals(taskType, TaskTypeEnum.ABSTAIN_VOTE.getValue())) {
                     map.put("voteStatus", "abstain");
 
                 }
-                if (StrUtil.equals(taskType, TaskTypeEnum.VOTE.getValue())) {
+                if (CharSequenceUtil.equals(taskType, TaskTypeEnum.VOTE.getValue())) {
                     map.put("voteStatus", "completed");
 
 
@@ -903,7 +872,7 @@ public class BaseServiceImpl implements IBaseService {
      * @return
      */
     @Override
-    public R queryVoteSelectResult(VoteResultParamDto taskParamDto) {
+    public R<Object> queryVoteSelectResult(VoteResultParamDto taskParamDto) {
 
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
@@ -926,7 +895,7 @@ public class BaseServiceImpl implements IBaseService {
         for (ProcessInstanceAssignUserRecord processInstanceAssignUserRecord : processInstanceAssignUserRecordList) {
 
             String localData = processInstanceAssignUserRecord.getLocalData();
-            if (StrUtil.isBlank(localData)) {
+            if (CharSequenceUtil.isBlank(localData)) {
                 continue;
             }
             Map<Object, Object> localDataMap = JsonUtil.parseObject(localData);
@@ -944,7 +913,7 @@ public class BaseServiceImpl implements IBaseService {
                         continue;
                     }
 
-                    if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.MULTI_SELECT.getValue(),
+                    if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.MULTI_SELECT.getValue(),
                             FormTypeEnum.SINGLE_SELECT.getValue())) {
 
                         List<SelectValue> selectValueList = JsonUtil.parseArray(JsonUtil.toJSONString(o),
@@ -978,7 +947,7 @@ public class BaseServiceImpl implements IBaseService {
         List<Map<String, Object>> tableHeaderList = new ArrayList<>();
         for (FormItemVO formItemVO : formList) {
 
-            if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.MULTI_SELECT.getValue(),
+            if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.MULTI_SELECT.getValue(),
                     FormTypeEnum.SINGLE_SELECT.getValue())) {
                 //单选多选
 

@@ -25,9 +25,9 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.NumberUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.poi.excel.ExcelWriter;
@@ -42,7 +42,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.PAGE_MAX_COUNT;
 
@@ -65,7 +64,7 @@ public class ReportServiceImpl implements IReportService {
      */
     @SneakyThrows
     @Override
-    public R queryDataList(Map param) {
+    public R<PageResultDto<Map<String, Object>>> queryDataList(Map<String,Object> param) {
 
         String flowId = MapUtil.getStr(param, "flowId");
 
@@ -86,66 +85,61 @@ public class ReportServiceImpl implements IReportService {
      * @return
      */
     @Override
-    public R queryHeaderList(String flowId) {
+    public R<Object> queryHeaderList(String flowId) {
 
-        List headerList = new ArrayList();
+        List<Dict> headerList = new ArrayList<>();
 
 
         Process process = processService.getByFlowId(flowId);
 
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
-        {
-            {
-                headerList.add(Dict.create()
-                        .set("id", "index")
-                        .set("name", "序号")
-                        .set("type", "index")
-                );
-            }
-            {
-                headerList.add(Dict.create()
-                        .set("id", "startUserName")
-                        .set("name", "发起人")
-                        .set("type", "index")
-                );
-            }
-            {
-                headerList.add(Dict.create()
-                        .set("id", "createTime")
-                        .set("name", "发起时间")
-                        .set("type", "index")
-                );
-            }
-            {
-                headerList.add(Dict.create()
-                        .set("id", "finishTime")
-                        .set("name", "结束时间")
-                        .set("type", "index")
-                );
-            }
-            {
-                headerList.add(Dict.create()
-                        .set("id", "status")
-                        .set("name", "状态")
-                        .set("type", "index")
-                );
-            }
-            {
-                headerList.add(Dict.create()
-                        .set("id", "result")
-                        .set("name", "审批结果")
-                        .set("type", "index")
-                );
-            }
-            for (FormItemVO formItemVO : formItemVOList) {
-                Dict set = Dict.create()
-                        .set("id", formItemVO.getId())
-                        .set("name", formItemVO.getName())
-                        .set("type", formItemVO.getType());
-                headerList.add(set);
-            }
+
+
+        headerList.add(Dict.create()
+                .set("id", "index")
+                .set("name", "序号")
+                .set("type", "index")
+        );
+
+        headerList.add(Dict.create()
+                .set("id", "startUserName")
+                .set("name", "发起人")
+                .set("type", "index")
+        );
+
+        headerList.add(Dict.create()
+                .set("id", "createTime")
+                .set("name", "发起时间")
+                .set("type", "index")
+        );
+
+        headerList.add(Dict.create()
+                .set("id", "finishTime")
+                .set("name", "结束时间")
+                .set("type", "index")
+        );
+
+        headerList.add(Dict.create()
+                .set("id", "status")
+                .set("name", "状态")
+                .set("type", "index")
+        );
+
+        headerList.add(Dict.create()
+                .set("id", "result")
+                .set("name", "审批结果")
+                .set("type", "index")
+        );
+
+        for (FormItemVO formItemVO : formItemVOList) {
+            Dict set = Dict.create()
+                    .set("id", formItemVO.getId())
+                    .set("name", formItemVO.getName())
+                    .set("type", formItemVO.getType());
+            headerList.add(set);
         }
+
 
         return R.success(headerList);
     }
@@ -157,7 +151,7 @@ public class ReportServiceImpl implements IReportService {
      * @return
      */
     @Override
-    public R queryConditionList(String flowId) {
+    public R<Object> queryConditionList(String flowId) {
 
 
         Process process = processService.getByFlowId(flowId);
@@ -165,145 +159,136 @@ public class ReportServiceImpl implements IReportService {
             return R.fail("流程不存在");
         }
 
-        List<FormItemVO> conditionList = new ArrayList();
+        List<FormItemVO> conditionList = new ArrayList<>();
         String formItems = process.getFormItems();
         List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
 
-        {
-            //拼装条件
-            {
 
-                FormItemVO formItemVO = new FormItemVO();
-
-                formItemVO.setId("user_id");
-                formItemVO.setName("发起人");
-                formItemVO.setType(FormTypeEnum.SELECT_MULTI_USER.getValue());
+        //拼装条件
 
 
-                conditionList.add(formItemVO);
-            }
-            {
+        FormItemVO formItemVOOfUserId = new FormItemVO();
+
+        formItemVOOfUserId.setId("user_id");
+        formItemVOOfUserId.setName("发起人");
+        formItemVOOfUserId.setType(FormTypeEnum.SELECT_MULTI_USER.getValue());
+
+
+        conditionList.add(formItemVOOfUserId);
+
 //发起时间
 
-                FormItemVO formItemVO = new FormItemVO();
+        FormItemVO formItemVOOfCreateTime = new FormItemVO();
 
-                formItemVO.setId("create_time");
-                formItemVO.setName("发起时间");
-                formItemVO.setType(FormTypeEnum.DATE_TIME.getValue());
+        formItemVOOfCreateTime.setId("create_time");
+        formItemVOOfCreateTime.setName("发起时间");
+        formItemVOOfCreateTime.setType(FormTypeEnum.DATE_TIME.getValue());
 
-                conditionList.add(formItemVO);
-            }
-            {
+        conditionList.add(formItemVOOfCreateTime);
+
 //结束时间
 
-                FormItemVO formItemVO = new FormItemVO();
+        FormItemVO formItemVOOfFinishTime = new FormItemVO();
 
-                formItemVO.setId("finish_time");
-                formItemVO.setName("结束时间");
-                formItemVO.setType(FormTypeEnum.DATE_TIME.getValue());
+        formItemVOOfFinishTime.setId("finish_time");
+        formItemVOOfFinishTime.setName("结束时间");
+        formItemVOOfFinishTime.setType(FormTypeEnum.DATE_TIME.getValue());
 
-                conditionList.add(formItemVO);
-            }
-
-            {
-
-                List<SelectValue> options = new ArrayList();
-                for (ProcessInstanceRecordStatusEnum value : ProcessInstanceRecordStatusEnum.values()) {
-                    SelectValue selectValue = new SelectValue();
-                    selectValue.setKey(String.valueOf(value.getValue()));
-                    selectValue.setValue(value.getLabel());
-                    options.add(selectValue);
-                }
-                FormItemVO formItemVO = new FormItemVO();
-
-                formItemVO.setId("status");
-                formItemVO.setName("状态");
-                formItemVO.setType(FormTypeEnum.MULTI_SELECT.getValue());
-                FormItemVO.Props props = new FormItemVO.Props();
-                props.setOptions(options);
-                formItemVO.setProps(props);
-                conditionList.add(formItemVO);
-
-            }
+        conditionList.add(formItemVOOfFinishTime);
 
 
-            {
-                List<SelectValue> options = new ArrayList();
-                for (ApproveResultEnum value : ApproveResultEnum.values()) {
-                    SelectValue selectValue = new SelectValue();
-                    selectValue.setKey(String.valueOf(value.getValue()));
-                    selectValue.setValue(value.getLabel());
-                    options.add(selectValue);
-                }
-
-                FormItemVO formItemVO = new FormItemVO();
-
-                formItemVO.setId("result");
-                formItemVO.setName("审批结果");
-                formItemVO.setType(FormTypeEnum.MULTI_SELECT.getValue());
-                FormItemVO.Props props = new FormItemVO.Props();
-                props.setOptions(options);
-                formItemVO.setProps(props);
-                conditionList.add(formItemVO);
-
-
-            }
-            for (FormItemVO formItemVO : formItemVOList) {
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getValue()
-                )) {
-                    //单选多选
-
-
-                    FormItemVO itemVO = BeanUtil.copyProperties(formItemVO, FormItemVO.class);
-
-                    itemVO.setType(FormTypeEnum.MULTI_SELECT.getValue());
-                    conditionList.add(itemVO);
-
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getValue()
-                )) {
-                    //人员
-
-
-                    FormItemVO formItemVOTemp = new FormItemVO();
-
-                    formItemVOTemp.setId(formItemVO.getId());
-                    formItemVOTemp.setName(formItemVO.getName());
-                    formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_USER.getValue());
-
-                    conditionList.add(formItemVOTemp);
-
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getValue()
-                )) {
-                    //部门
-
-
-                    FormItemVO formItemVOTemp = new FormItemVO();
-
-                    formItemVOTemp.setId(formItemVO.getId());
-                    formItemVOTemp.setName(formItemVO.getName());
-                    formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_DEPT.getValue());
-
-                    conditionList.add(formItemVOTemp);
-
-                }
-                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getValue(), FormTypeEnum.DATE_TIME.getValue()
-
-                )) {
-                    //日期
-                    FormItemVO formItemVOTemp = new FormItemVO();
-
-                    formItemVOTemp.setId(formItemVO.getId());
-                    formItemVOTemp.setName(formItemVO.getName());
-                    formItemVOTemp.setType(formItemVO.getType());
-
-                    conditionList.add(formItemVOTemp);
-
-                }
-            }
-
+        List<SelectValue> optionsOfStatus = new ArrayList<>();
+        for (ProcessInstanceRecordStatusEnum value : ProcessInstanceRecordStatusEnum.values()) {
+            SelectValue selectValue = new SelectValue();
+            selectValue.setKey(String.valueOf(value.getValue()));
+            selectValue.setValue(value.getLabel());
+            optionsOfStatus.add(selectValue);
         }
+        FormItemVO formItemVOOfStatus = new FormItemVO();
+
+        formItemVOOfStatus.setId("status");
+        formItemVOOfStatus.setName("状态");
+        formItemVOOfStatus.setType(FormTypeEnum.MULTI_SELECT.getValue());
+        FormItemVO.Props propsOfStatus = new FormItemVO.Props();
+        propsOfStatus.setOptions(optionsOfStatus);
+        formItemVOOfStatus.setProps(propsOfStatus);
+        conditionList.add(formItemVOOfStatus);
+
+
+        List<SelectValue> optionsOfResult = new ArrayList<>();
+        for (ApproveResultEnum value : ApproveResultEnum.values()) {
+            SelectValue selectValue = new SelectValue();
+            selectValue.setKey(String.valueOf(value.getValue()));
+            selectValue.setValue(value.getLabel());
+            optionsOfResult.add(selectValue);
+        }
+
+        FormItemVO formItemVOOfResult = new FormItemVO();
+
+        formItemVOOfResult.setId("result");
+        formItemVOOfResult.setName("审批结果");
+        formItemVOOfResult.setType(FormTypeEnum.MULTI_SELECT.getValue());
+        FormItemVO.Props propsOfResult = new FormItemVO.Props();
+        propsOfResult.setOptions(optionsOfResult);
+        formItemVOOfResult.setProps(propsOfResult);
+        conditionList.add(formItemVOOfResult);
+
+
+        for (FormItemVO formItemVO : formItemVOList) {
+            if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SINGLE_SELECT.getValue()
+            )) {
+                //单选多选
+
+
+                FormItemVO itemVO = BeanUtil.copyProperties(formItemVO, FormItemVO.class);
+
+                itemVO.setType(FormTypeEnum.MULTI_SELECT.getValue());
+                conditionList.add(itemVO);
+
+            }
+            if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_USER.getValue()
+            )) {
+                //人员
+
+
+                FormItemVO formItemVOTemp = new FormItemVO();
+
+                formItemVOTemp.setId(formItemVO.getId());
+                formItemVOTemp.setName(formItemVO.getName());
+                formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_USER.getValue());
+
+                conditionList.add(formItemVOTemp);
+
+            }
+            if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.SELECT_DEPT.getValue()
+            )) {
+                //部门
+
+
+                FormItemVO formItemVOTemp = new FormItemVO();
+
+                formItemVOTemp.setId(formItemVO.getId());
+                formItemVOTemp.setName(formItemVO.getName());
+                formItemVOTemp.setType(FormTypeEnum.SELECT_MULTI_DEPT.getValue());
+
+                conditionList.add(formItemVOTemp);
+
+            }
+            if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.DATE.getValue(), FormTypeEnum.DATE_TIME.getValue()
+
+            )) {
+                //日期
+                FormItemVO formItemVOTemp = new FormItemVO();
+
+                formItemVOTemp.setId(formItemVO.getId());
+                formItemVOTemp.setName(formItemVO.getName());
+                formItemVOTemp.setType(formItemVO.getType());
+
+                conditionList.add(formItemVOTemp);
+
+            }
+        }
+
 
         return R.success(conditionList);
     }
@@ -316,7 +301,7 @@ public class ReportServiceImpl implements IReportService {
      */
     @SneakyThrows
     @Override
-    public R exportDataList(Map param) {
+    public R<String> exportDataList(Map<String, Object> param) {
 
         String flowId = MapUtil.getStr(param, "flowId");
 
@@ -333,10 +318,10 @@ public class ReportServiceImpl implements IReportService {
         Map<Integer, Integer> indexLengthMap = new HashMap<>();
 
         int page = 1;
-        List records = new ArrayList();
+        List<Dict> records = new ArrayList<>();
 
         //合并的数据集合
-        Map<Integer, Map<Integer, Integer>> mergeMapList = new HashMap();
+        Map<Integer, Map<Integer, Integer>> mergeMapList = new HashMap<>();
 
         List<ExcelPicVo> excelPicVoList = new ArrayList<>();
 
@@ -354,7 +339,7 @@ public class ReportServiceImpl implements IReportService {
                     break;
                 }
 
-                List<String> collect = dataList.stream().map(w -> MapUtil.getStr(w, "processInstanceId")).collect(Collectors.toList());
+                List<String> collect = dataList.stream().map(w -> MapUtil.getStr(w, "processInstanceId")).toList();
                 processInstanceIdList.addAll(collect);
                 page++;
             }
@@ -394,7 +379,6 @@ public class ReportServiceImpl implements IReportService {
                 for (FormItemVO formItemVO : formItemVOList) {
                     Object value = map.get(formItemVO.getId());
                     String s = value == null ? null : JsonUtil.toJSONString(value);
-                    //dict.set(formItemVO.getName(), value);
 
                     int length = FormStrategyFactory.length(s, formItemVO.getType());
                     if (length > 1) {
@@ -421,35 +405,31 @@ public class ReportServiceImpl implements IReportService {
 
 
                 //前三列
-                {
-                    Map<Integer, Integer> mergeMap = mergeMapList.get(0);
-                    if (mergeMap == null) {
-                        mergeMap = new HashMap<>();
-                    }
 
-                    mergeMap.put(startIndex + 1, startIndex + minV);
-                    mergeMapList.put(0, mergeMap);
+                Map<Integer, Integer> mergeMap0 = mergeMapList.get(0);
+                if (mergeMap0 == null) {
+                    mergeMap0 = new HashMap<>();
                 }
 
-                {
-                    Map<Integer, Integer> mergeMap = mergeMapList.get(1);
-                    if (mergeMap == null) {
-                        mergeMap = new HashMap<>();
-                    }
+                mergeMap0.put(startIndex + 1, startIndex + minV);
+                mergeMapList.put(0, mergeMap0);
 
-                    mergeMap.put(startIndex + 1, startIndex + minV);
-                    mergeMapList.put(1, mergeMap);
+                Map<Integer, Integer> mergeMap1 = mergeMapList.get(1);
+                if (mergeMap1 == null) {
+                    mergeMap1 = new HashMap<>();
                 }
 
-                {
-                    Map<Integer, Integer> mergeMap = mergeMapList.get(2);
-                    if (mergeMap == null) {
-                        mergeMap = new HashMap<>();
-                    }
+                mergeMap1.put(startIndex + 1, startIndex + minV);
+                mergeMapList.put(1, mergeMap1);
 
-                    mergeMap.put(startIndex + 1, startIndex + minV);
-                    mergeMapList.put(2, mergeMap);
+                Map<Integer, Integer> mergeMap2 = mergeMapList.get(2);
+                if (mergeMap2 == null) {
+                    mergeMap2 = new HashMap<>();
                 }
+
+                mergeMap2.put(startIndex + 1, startIndex + minV);
+                mergeMapList.put(2, mergeMap2);
+
 
                 String createTime = MapUtil.getStr(map, "createTime");
 
@@ -497,7 +477,6 @@ public class ReportServiceImpl implements IReportService {
                                     excelPicVo.setUrl(excelShow);
                                     excelPicVoList.add(excelPicVo);
                                 }
-                                // dict.set(formItemVO.getName(), excelShow);
 
                             } else {
                                 dict.set(formItemVO.getName(), excelShow);
@@ -508,14 +487,14 @@ public class ReportServiceImpl implements IReportService {
 
 
                         } else {
-                            if (StrUtil.isNotBlank(s)) {
+                            if (CharSequenceUtil.isNotBlank(s)) {
                                 String excelShow =
                                         FormStrategyFactory.getStrategy(formItemVO.getType()).getExcelDataShow(s, 0);
 
                                 int tempF = tempIndex;
                                 int startIndexF = startIndex + 1;
 
-                                if (StrUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue(), FormTypeEnum.SIGNATURE.getValue())) {
+                                if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue(), FormTypeEnum.SIGNATURE.getValue())) {
 
                                     //签名是图片
                                     long c = excelPicVoList.stream().filter(w -> w.getCol() == tempF && w.getRow() == (startIndexF)).count();
@@ -526,7 +505,6 @@ public class ReportServiceImpl implements IReportService {
                                         excelPicVo.setUrl(excelShow);
                                         excelPicVoList.add(excelPicVo);
                                     }
-                                    //dict.set(formItemVO.getName(), excelShow);
 
                                 } else {
                                     dict.set(formItemVO.getName(), excelShow);
@@ -552,7 +530,7 @@ public class ReportServiceImpl implements IReportService {
 
         }
 
-        String format = StrUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
+        String format = CharSequenceUtil.format("/tmp/{}.xls", IdUtil.fastSimpleUUID());
         ExcelWriter writer = new ExcelWriter(format, "表1");
 
 
@@ -571,7 +549,7 @@ public class ReportServiceImpl implements IReportService {
         }
 
         for (ExcelPicVo excelPicVo : excelPicVoList) {
-            File file = new File(StrUtil.format("/tmp/{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(excelPicVo.getUrl())));
+            File file = new File(CharSequenceUtil.format("/tmp/{}.{}", IdUtil.fastSimpleUUID(), FileUtil.getSuffix(excelPicVo.getUrl())));
             FileOutputStream fileOutputStream = new FileOutputStream(file);
             HttpUtil.download(excelPicVo.getUrl(), fileOutputStream, true);
             writer.writeImg(file, excelPicVo.getCol(), excelPicVo.getRow(), excelPicVo.getCol() + 1, excelPicVo.getRow() + 1);
@@ -582,7 +560,7 @@ public class ReportServiceImpl implements IReportService {
         writer.close();
 
 
-        String upload = fileApi.upload(FileUtil.readBytes(format), StrUtil.format("{}-报表.xls", process.getName()));
+        String upload = fileApi.upload(FileUtil.readBytes(format), CharSequenceUtil.format("{}-报表.xls", process.getName()));
 
         return R.success(upload);
 

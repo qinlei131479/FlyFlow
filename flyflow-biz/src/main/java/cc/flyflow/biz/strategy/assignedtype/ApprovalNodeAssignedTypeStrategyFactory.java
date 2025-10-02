@@ -1,9 +1,16 @@
 package cc.flyflow.biz.strategy.assignedtype;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 
+/**
+ * @author huiju
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ApprovalNodeAssignedTypeStrategyFactory {
 
     private static final Map<Integer, ApprovalNodeAssignedTypeStrategy> STRATEGY_CONCURRENT_HASH_MAP = new ConcurrentHashMap<>();
@@ -15,8 +22,7 @@ public class ApprovalNodeAssignedTypeStrategyFactory {
      * @return
      */
     public static ApprovalNodeAssignedTypeStrategy getStrategy(int key) {
-        ApprovalNodeAssignedTypeStrategy sendService = STRATEGY_CONCURRENT_HASH_MAP.get(key);
-        return sendService;
+        return  STRATEGY_CONCURRENT_HASH_MAP.get(key);
     }
 
     /**

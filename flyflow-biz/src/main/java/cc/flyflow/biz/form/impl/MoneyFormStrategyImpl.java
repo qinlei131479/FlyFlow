@@ -7,6 +7,7 @@ import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
@@ -16,6 +17,8 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import static cc.flyflow.outer.api.constants.DbKeyWordPool.VARCHAR;
 
 @Component
 public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
@@ -37,12 +40,12 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
         String jsonString2 = JsonUtil.toJSONString(v2);
 
         //都为空
-        if (StrUtil.isAllBlank(jsonString1, jsonString2)) {
+        if (CharSequenceUtil.isAllBlank(jsonString1, jsonString2)) {
             return true;
         }
         //至少有一个不为空
         //如果有一个空的 肯定不一致
-        if (StrUtil.isBlank(jsonString1) || StrUtil.isBlank(jsonString2)) {
+        if (CharSequenceUtil.isBlank(jsonString1) || CharSequenceUtil.isBlank(jsonString2)) {
             return false;
         }
 
@@ -60,21 +63,19 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
     public List<Column> getDbDDLColumn(FormItemVO formItemVO) {
         List<Column> list = new ArrayList<>();
 
-        {
-            Column column = new Column(StrUtil.format("{}_db", formItemVO.getId()), "decimal", 30);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            column.setScale(10);
-            list.add(column);
-        }
 
-        {
-            Column column = new Column(StrUtil.format("{}", formItemVO.getId()), "varchar", 50);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
+        Column columnDb = new Column(CharSequenceUtil.format("{}_db", formItemVO.getId()), "decimal", 30);
+        columnDb.setNullable(true);
+        columnDb.setComment(formItemVO.getName());
+        columnDb.setScale(10);
+        list.add(columnDb);
 
-            list.add(column);
-        }
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), VARCHAR, 50);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
+
+        list.add(column);
+
 
         return list;
     }
@@ -87,7 +88,7 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
      * @return
      */
     @Override
-    public R checkValue(Object value, FormItemVO formItemVO) {
+    public R<Object> checkValue(Object value, FormItemVO formItemVO) {
         boolean validNumber = NumberUtil.isNumber(Convert.toStr(value));
         if (validNumber) {
             return R.success();
@@ -118,7 +119,7 @@ public class MoneyFormStrategyImpl implements InitializingBean, FormStrategy {
      */
     @Override
     public List<String> getDbInsertField(FormItemVO formItemVO) {
-        return CollUtil.newArrayList(StrUtil.format("{}_db", formItemVO.getId()), StrUtil.format("{}",
+        return CollUtil.newArrayList(CharSequenceUtil.format("{}_db", formItemVO.getId()), CharSequenceUtil.format("{}",
                 formItemVO.getId()));
     }
 
