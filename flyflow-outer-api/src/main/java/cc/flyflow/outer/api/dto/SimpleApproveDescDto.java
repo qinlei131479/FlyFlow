@@ -12,7 +12,7 @@ public class SimpleApproveDescDto {
     private Date date;
 
     private String message;
-    private String msgId;
+//    private String msgId;
     private String userId;
     private String tenantId;
     private String type;

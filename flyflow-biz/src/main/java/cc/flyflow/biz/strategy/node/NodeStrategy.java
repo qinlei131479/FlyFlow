@@ -536,7 +536,7 @@ public interface NodeStrategy {
                         .desc(simpleApproveDescDto.getMessage())
                         .descType(simpleApproveDescDto.getType())
                         .sys(simpleApproveDescDto.getSys())
-                        .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), ApproveDescTypeEnum.class))
+                        .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), OperTypeEnum.class))
                         .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
                         .date(simpleApproveDescDto.getDate())
                         .approveImageList(simpleApproveDescDto.getApproveImageList())

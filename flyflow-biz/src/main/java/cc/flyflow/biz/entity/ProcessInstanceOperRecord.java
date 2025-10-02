@@ -34,6 +34,12 @@ public class ProcessInstanceOperRecord extends BaseEntity {
 
 
     /**
+     * 标题
+     */
+    @com.mybatisflex.annotation.Column("title_col")
+    private String title;
+
+    /**
      * 流程id
      */
     @Schema(description = "流程id")
@@ -93,6 +99,11 @@ public class ProcessInstanceOperRecord extends BaseEntity {
     @Schema(description = "图片列表")
     @com.mybatisflex.annotation.Column("image_list_col")
     private String imageList;
+    /**
+     * 合同
+     */
+    @com.mybatisflex.annotation.Column("contract_url_col")
+    private String contractUrl;
 
     /**
      * 文件列表

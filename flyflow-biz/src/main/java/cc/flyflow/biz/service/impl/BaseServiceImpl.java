@@ -15,6 +15,7 @@ import cc.flyflow.outer.api.dto.flow.node.*;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.SelectValue;
+import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.dto.node.SelectUserNodeConfigDto;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
@@ -349,13 +350,10 @@ public class BaseServiceImpl implements IBaseService {
             final String processInstanceIdFinal = processInstanceId;
             final String processTenantIdFinal = processTenantId;
 
-            List<ProcessInstanceNodeRecord> list = TenantManager.withoutTenantCondition(() -> {
-                return processNodeRecordService.list(QueryWrapper.create()
-                        .eq(ProcessInstanceNodeRecord::getTenantId, processTenantIdFinal)
-                        .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceIdFinal)
-                );
-
-            });
+            List<ProcessInstanceNodeRecord> list = TenantManager.withoutTenantCondition(() -> processNodeRecordService.list(QueryWrapper.create()
+                    .eq(ProcessInstanceNodeRecord::getTenantId, processTenantIdFinal)
+                    .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceIdFinal)
+            ));
 
             processInstanceNodeRecordParamDtoList.addAll(BeanUtil.copyToList(list, ProcessInstanceNodeRecordParamDto.class));
         }
@@ -363,12 +361,48 @@ public class BaseServiceImpl implements IBaseService {
 
         if (StrUtil.isNotBlank(processInstanceId)) {
             final String processInstanceidFinal = processInstanceId;
-            //查询所有的评论信息
-            Map<String, List<SimpleApproveDescDto>> data = CoreHttpUtil.queryProcessInstanceTaskComments(processInstanceId, processTenantId).getData();
-            ThreadLocalBizUtil.putProcessInstanceApproveDesc(data);
 
 
             TenantManager.withoutTenantCondition(() -> {
+                //查询操作记录
+
+                List<ProcessInstanceOperRecord> processInstanceOperRecordList = processInstanceOperRecordService
+
+                        .list(QueryWrapper.create()
+                                .eq(ProcessInstanceOperRecord::getProcessInstanceId,
+                                        processInstanceidFinal)
+                        );
+                List<ProcessInstanceOperRecord> notBlankList = processInstanceOperRecordList.stream().filter(w -> StrUtil.isNotBlank(w.getTaskId())).toList();
+                Map<String, List<SimpleApproveDescDto>> operRecordMap=new HashMap<>();
+                for (ProcessInstanceOperRecord processInstanceOperRecord : notBlankList) {
+                    List<SimpleApproveDescDto> simpleApproveDescDtos = operRecordMap.get(processInstanceOperRecord.getTaskId());
+                    if (simpleApproveDescDtos == null) {
+                        simpleApproveDescDtos=new ArrayList<>();
+                    }
+                    SimpleApproveDescDto approveDescDto=new SimpleApproveDescDto();
+                    approveDescDto.setDate(processInstanceOperRecord.getCreateTime());
+//                    approveDescDto.setMessage(processInstanceOperRecord.getComment());
+                    approveDescDto.setMessage(JsonUtil.toJSONString(Dict.create().set("title",processInstanceOperRecord.getTitle()).set("content",processInstanceOperRecord.getComment())));
+//                approveDescDto.setMsgId();
+                    approveDescDto.setUserId(processInstanceOperRecord.getUserId());
+                    approveDescDto.setTenantId(processInstanceOperRecord.getTenantId());
+                    approveDescDto.setType(processInstanceOperRecord.getOperType());
+                    approveDescDto.setSys(false);
+                    approveDescDto.setApproveFileList(JsonUtil.parseArray(processInstanceOperRecord.getFileList(), UploadValue.class));
+                    approveDescDto.setSignUrlList(JsonUtil.parseArray(processInstanceOperRecord.getSignUrl(),String.class));
+
+                    approveDescDto.setContractUrlList(StrUtil.isBlank(processInstanceOperRecord.getContractUrl())?new ArrayList<>():CollUtil.newArrayList(processInstanceOperRecord.getContractUrl()));
+                    approveDescDto.setApproveImageList(JsonUtil.parseArray(processInstanceOperRecord.getImageList(), UploadValue.class));
+
+                    simpleApproveDescDtos.add(approveDescDto);
+
+                    operRecordMap.put(processInstanceOperRecord.getTaskId(), simpleApproveDescDtos);
+
+                }
+                ThreadLocalBizUtil.putProcessInstanceApproveDesc(operRecordMap);
+
+
+
                 //查询数据 存入线程 下次不查询数据库了
 
                 List<ProcessInstanceNodeRecord> list = processNodeRecordService

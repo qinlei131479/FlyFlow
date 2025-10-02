@@ -29,7 +29,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
 
@@ -260,7 +259,7 @@ public class NodeFormatUtil {
             List<ProcessInstanceNodeRecord> processNodeRecordList = processInstanceNodeRecordList.stream()
                     .filter(w -> StrUtil.equals(w.getNodeUniqueId(), nodeUniqueId))
                     .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                    .collect(Collectors.toList());
+                    .toList();
 
             processNodeRecord = processNodeRecordList.get(0);
             nodeShowVo.setNodeUniqueId(nodeUniqueId);

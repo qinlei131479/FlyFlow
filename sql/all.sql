@@ -1645,3 +1645,9 @@ INSERT INTO `flyflow_work_date` VALUES ('259905708767993856', 0, '2025-03-19 17:
 INSERT INTO `flyflow_work_date` VALUES ('259905708788965376', 0, '2025-03-19 17:53:29.789', '2025-03-19 17:53:29.789', '2025-10-11', 1, '1');
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+
+ALTER TABLE  `flyflow_process_instance_oper_record`
+    ADD COLUMN `contract_url_col` varchar(255) NULL COMMENT '签署合同的url' AFTER `task_id_col`,
+ADD COLUMN `title_col` varchar(50) NULL COMMENT '标题' AFTER `contract_url_col`;
+

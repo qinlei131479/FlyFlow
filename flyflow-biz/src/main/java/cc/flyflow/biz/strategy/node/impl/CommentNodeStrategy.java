@@ -5,9 +5,9 @@ import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.outer.api.constants.ApproveDescTypeEnum;
 import cc.flyflow.outer.api.constants.IBaseEnum;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cc.flyflow.outer.api.constants.OperTypeEnum;
 import cc.flyflow.outer.api.dto.SimpleApproveDescDto;
 import cc.flyflow.outer.api.dto.flow.node.CommentNode;
 import cc.flyflow.outer.api.dto.flow.node.Node;
@@ -60,7 +60,7 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
                         .desc(simpleApproveDescDto.getMessage())
                         .descType(simpleApproveDescDto.getType())
                         .sys(simpleApproveDescDto.getSys())
-                        .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), ApproveDescTypeEnum.class))
+                        .descTypeStr(IBaseEnum.getLabelByValue(simpleApproveDescDto.getType(), OperTypeEnum.class))
                         .showTimeStr(DateUtil.dateShow(simpleApproveDescDto.getDate()))
                         .date(simpleApproveDescDto.getDate())
                         .approveImageList(simpleApproveDescDto.getApproveImageList())

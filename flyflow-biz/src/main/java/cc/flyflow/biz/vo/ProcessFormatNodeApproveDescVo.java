@@ -1,7 +1,6 @@
 package cc.flyflow.biz.vo;
 
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
-import cc.flyflow.outer.api.constants.ApproveDescTypeEnum;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -33,10 +32,10 @@ public class ProcessFormatNodeApproveDescVo {
     @Schema(description = "评论内容")
     private String desc;
     /**
-     * 评论类型 {@link   ApproveDescTypeEnum}
+     * 评论类型 {@link   cc.flyflow.outer.api.constants.OperTypeEnum}
      */
 
-    @Schema(description = "评论类型 {@link   ApproveDescTypeEnum}")
+    @Schema(description = "评论类型 {@link   OperTypeEnum}")
     private String descType;
     /**
      * 是否是系统评论

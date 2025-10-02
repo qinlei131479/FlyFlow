@@ -42,12 +42,12 @@ public class ProcessInstanceAssignUserRecordServiceImpl extends ServiceImpl<Proc
     public R createTaskEvent(ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
         {
 
-            //在委派或者转办时 会有一个任务 不同的执行人 所以要更新状态为从进行中为已结束
+            //在委派或者转办时 会有一个任务 不同的执行人 所以要更新状态为从进行中为未处理
             this.updateChain()
                     .eq(ProcessInstanceAssignUserRecord::getTaskId, processInstanceAssignUserRecordParamDto.getTaskId())
                     .eq(ProcessInstanceAssignUserRecord::getStatus, ProcessInstanceAssignUserRecordStatusEnum.JXZ.getValue())
                     .set(ProcessInstanceAssignUserRecord::getStatus,
-                            ProcessInstanceAssignUserRecordStatusEnum.YJS.getValue())
+                            ProcessInstanceAssignUserRecordStatusEnum.WCL.getValue())
                     .set(ProcessInstanceAssignUserRecord::getTaskType,
                             processInstanceAssignUserRecordParamDto.getTaskType())
                     .set(ProcessInstanceAssignUserRecord::getEndTime, new Date())

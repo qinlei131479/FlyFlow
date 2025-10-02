@@ -161,23 +161,6 @@ public interface TaskApi {
     R<TaskResultDto> queryTask(String taskId, String userId, String processTenantId);
 
 
-    /**
-     * 查询任务评论
-     *
-     * @param paramDto
-     * @return
-     */
-    R<List<SimpleApproveDescDto>> queryTaskComments(VariableQueryParamDto paramDto);
-
-    /**
-     * 根据流程实例id 获取评论列表
-     *
-     * @param processInstanceId
-     * @param processTenantId
-     * @return
-     */
-    R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId);
-
 
     /**
      * 查询任务变量

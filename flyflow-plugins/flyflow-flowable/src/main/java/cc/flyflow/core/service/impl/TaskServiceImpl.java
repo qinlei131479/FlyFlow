@@ -17,7 +17,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.RandomUtil;
@@ -88,12 +87,12 @@ public class TaskServiceImpl implements TaskApi {
 
             SimpleApproveDescDto simpleApproveDescDto = new SimpleApproveDescDto();
             simpleApproveDescDto.setDate(time);
-            simpleApproveDescDto.setMsgId(id);
+//            simpleApproveDescDto.setMsgId(id);
             simpleApproveDescDto.setSys(isSys);
             simpleApproveDescDto.setUserId(userId);
             simpleApproveDescDto.setType(comment.getType());
             simpleApproveDescDto.setMessage(fullMessage);
-            simpleApproveDescDto.setTenantId(tenantId);
+//            simpleApproveDescDto.setTenantId(tenantId);
 
 
             //图片文件
@@ -139,7 +138,7 @@ public class TaskServiceImpl implements TaskApi {
             {
                 List<Attachment> collect = taskAttachments.stream()
                         .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.CONTRACT.getValue()))
-                        .collect(Collectors.toList());
+                        .toList();
                 List<String> collect1 = collect.stream().map(Attachment::getUrl).collect(Collectors.toList());
                 simpleApproveDescDto.setContractUrlList(collect1);
             }
@@ -186,26 +185,7 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-        String descType = approveResult ? ApproveDescTypeEnum.PASS.getValue() : ApproveDescTypeEnum.REFUSE.getValue();
-        String commentId = null;
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(descType,
-                    taskParamDto.getApproveDesc(),
-                    taskParamDto.getUserId(), "提交任务并添加了评论", task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-        } else {
-            Comment comment = saveSysCommentToTask(descType, "提交任务", taskParamDto.getUserId(), task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
 
-        }
-        //保存图片和文件
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
-        //保存签名图片
-        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
-            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
-                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
-                    , commentId, taskParamDto.getSignUrl());
-        }
 
         //通过才设置变量
         if (approveResult) {
@@ -253,27 +233,7 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-        String descType = ApproveDescTypeEnum.HANDLE.getValue();
-        String commentId = null;
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(descType,
-                    taskParamDto.getApproveDesc(),
-                    taskParamDto.getUserId(), "办理任务并添加了评论", task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-        } else {
-            Comment comment = saveSysCommentToTask(descType, "办理任务", taskParamDto.getUserId(), task.getId(),
-                    task.getProcessInstanceId());
-            commentId = comment.getId();
 
-        }
-        //保存图片和文件
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
-        //保存签名图片
-        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
-            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
-                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
-                    , commentId, taskParamDto.getSignUrl());
-        }
 
 
         Map<String, Object> paramMap = taskParamDto.getParamMap();
@@ -322,27 +282,7 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-        String descType = ApproveDescTypeEnum.VOTE.getValue();
-        String commentId = null;
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(descType,
-                    taskParamDto.getApproveDesc(),
-                    taskParamDto.getUserId(), "完成投票并添加了评论", task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-        } else {
-            Comment comment = saveSysCommentToTask(descType, "完成投票", taskParamDto.getUserId(), task.getId(),
-                    task.getProcessInstanceId());
-            commentId = comment.getId();
 
-        }
-        //保存图片和文件
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
-        //保存签名图片
-        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
-            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
-                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
-                    , commentId, taskParamDto.getSignUrl());
-        }
 
 
         taskService.complete(task.getId());
@@ -379,27 +319,7 @@ public class TaskServiceImpl implements TaskApi {
                 TaskTypeEnum.ABSTAIN_VOTE.getValue());
 
 
-        String descType = ApproveDescTypeEnum.ABSTAIN_VOTE.getValue();
-        String commentId = null;
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(descType,
-                    taskParamDto.getApproveDesc(),
-                    taskParamDto.getUserId(), "弃权并添加了评论", task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-        } else {
-            Comment comment = saveSysCommentToTask(descType, "弃权", taskParamDto.getUserId(), task.getId(),
-                    task.getProcessInstanceId());
-            commentId = comment.getId();
 
-        }
-        //保存图片和文件
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
-        //保存签名图片
-        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
-            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
-                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
-                    , commentId, taskParamDto.getSignUrl());
-        }
 
 
         taskService.complete(task.getId());
@@ -440,28 +360,6 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-        String descType = ApproveDescTypeEnum.COMPLETE_CLAIM.getValue();
-        String commentId = null;
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(descType,
-                    taskParamDto.getApproveDesc(),
-                    taskParamDto.getUserId(), "完成抢单任务并添加了评论", task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-        } else {
-            Comment comment = saveSysCommentToTask(descType, "完成抢单任务", taskParamDto.getUserId(), task.getId(),
-                    task.getProcessInstanceId());
-            commentId = comment.getId();
-
-        }
-        //保存图片和文件
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
-        //保存签名图片
-        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
-            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
-                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
-                    , commentId, taskParamDto.getSignUrl());
-        }
-
 
         Map<String, Object> paramMap = taskParamDto.getParamMap();
         taskService.complete(task.getId(), paramMap);
@@ -494,8 +392,7 @@ public class TaskServiceImpl implements TaskApi {
 
         String userId = taskParamDto.getUserId();
 
-        Comment comment = saveSysCommentToTask(ApproveDescTypeEnum.CLAIM.getValue(), StrUtil.format("抢单成功"
-        ), userId, task.getId(), task.getProcessInstanceId());
+
         taskService.claim(taskParamDto.getTaskId(), userId);
 
         return R.success();
@@ -524,27 +421,7 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-        String descType = ApproveDescTypeEnum.UN_CLAIM.getValue();
-        String commentId = null;
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(descType,
-                    taskParamDto.getApproveDesc(),
-                    taskParamDto.getUserId(), "退单成功并添加了评论", task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-        } else {
-            Comment comment = saveSysCommentToTask(descType, "退单成功", taskParamDto.getUserId(), task.getId(),
-                    task.getProcessInstanceId());
-            commentId = comment.getId();
 
-        }
-        //保存图片和文件
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
-        //保存签名图片
-        if (StrUtil.isNotBlank(taskParamDto.getSignUrl())) {
-            taskService.createAttachment(ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue(), task.getId(),
-                    task.getProcessInstanceId(), FileUtil.getName(taskParamDto.getSignUrl())
-                    , commentId, taskParamDto.getSignUrl());
-        }
 
 
         taskService.unclaim(taskParamDto.getTaskId());
@@ -580,17 +457,7 @@ public class TaskServiceImpl implements TaskApi {
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.COMPLETE_SIGN_CONTRACT.getValue());
 
-        String descType = ApproveDescTypeEnum.SIGN_CONTRACT.getValue();
 
-        Comment comment = saveSysCommentToTask(descType, "完成合同签署", taskParamDto.getUserId(), task.getId(),
-                task.getProcessInstanceId());
-        if (approveResult) {
-            taskService.createAttachment(ApproveAttachmentTypeEnum.CONTRACT.getValue(), task.getId(),
-                    task.getProcessInstanceId(), null
-                    , null, taskParamDto.getContractUrl());
-
-
-        }
 
         taskService.complete(task.getId());
 
@@ -683,25 +550,6 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-        String commentId = null;
-
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(ApproveDescTypeEnum.FRONT_JOIN.getValue(),
-                    taskParamDto.getApproveDesc(), taskParamDto.getUserId(),
-                    StrUtil.format("委派任务给:[{}]并添加了评论",
-                            taskParamDto.getTargetUserName()
-                    ), task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-
-        } else {
-            Comment comment = saveSysCommentToTask(ApproveDescTypeEnum.FRONT_JOIN.getValue(), StrUtil.format("委派任务给:{}",
-                    taskParamDto.getTargetUserName()
-            ), taskParamDto.getUserId(), task.getId(), task.getProcessInstanceId());
-
-            commentId = comment.getId();
-
-        }
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
 
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
@@ -731,21 +579,6 @@ public class TaskServiceImpl implements TaskApi {
             return R.fail("任务不存在");
         }
 
-
-        String commentId = null;
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(ApproveDescTypeEnum.RESOLVE.getValue(), taskParamDto.getApproveDesc(), taskParamDto.getUserId(),
-                    "完成任务并添加了评论", task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-
-        } else {
-            Comment comment = saveSysCommentToTask(ApproveDescTypeEnum.RESOLVE.getValue(), StrUtil.format("完成任务"
-            ), taskParamDto.getUserId(), task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-
-        }
-
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
 
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
@@ -788,22 +621,6 @@ public class TaskServiceImpl implements TaskApi {
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.BACK_JOIN.getValue()
         );
-        String commentId = null;
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(ApproveDescTypeEnum.BACK_JOIN.getValue(), taskParamDto.getApproveDesc(), taskParamDto.getUserId(),
-                    StrUtil.format("转办任务给:[{}]并添加了评论",
-                            taskParamDto.getTargetUserName()
-                    ), task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-
-        } else {
-            Comment comment = saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN.getValue(), StrUtil.format("转办任务给:{}",
-                    taskParamDto.getTargetUserName()
-            ), taskParamDto.getUserId(), task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-
-        }
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
 
         //设置变量
@@ -854,25 +671,8 @@ public class TaskServiceImpl implements TaskApi {
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.DEL_ASSIGNEE.getValue()
         );
-        String userId = taskParamDto.getUserId();
-        String targetUserName = CollUtil.join(taskParamDto.getTargetUserNameList(), ",");
 
-        String commentId = null;
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(ApproveDescTypeEnum.DEL_ASSIGNEE.getValue(), taskParamDto.getApproveDesc(), userId,
-                    StrUtil.format("减签任务:[{}]并添加了评论",
-                            targetUserName
-                    ), task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
 
-        } else {
-            Comment comment = saveSysCommentToTask(ApproveDescTypeEnum.DEL_ASSIGNEE.getValue(), StrUtil.format("减签任务:{}",
-                    targetUserName
-            ), userId, task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-
-        }
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
         List<String> targetTaskIdList = taskParamDto.getTargetTaskIdList();
         if(CollUtil.isNotEmpty(targetTaskIdList)){
@@ -930,26 +730,8 @@ public class TaskServiceImpl implements TaskApi {
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.ADD_ASSIGNEE.getValue()
         );
-        String userId = taskParamDto.getUserId();
-        String targetUserName = CollUtil.join(taskParamDto.getTargetUserNameList(), ",");
-        String commentId = null;
 
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(ApproveDescTypeEnum.ADD_ASSIGNEE.getValue(), taskParamDto.getApproveDesc(), userId,
-                    StrUtil.format("加签任务给:[{}]并添加了评论",
-                            targetUserName
-                    ), task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
 
-        } else {
-            Comment comment = saveSysCommentToTask(ApproveDescTypeEnum.ADD_ASSIGNEE.getValue(), StrUtil.format("加签任务给:{}",
-                    targetUserName
-            ), userId, task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-
-        }
-
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
         List<String> targetUserIdList = taskParamDto.getTargetUserIdList();
 
@@ -1043,18 +825,7 @@ public class TaskServiceImpl implements TaskApi {
 
         }
 
-        String commentId = null;
 
-        if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-            Comment comment = saveUserCommentToTask(ApproveDescTypeEnum.REJECT.getValue(), taskParamDto.getApproveDesc(), taskParamDto.getUserId(),
-                    "驳回了任务并添加了评论", task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-        } else {
-            Comment comment = saveSysCommentToTask(ApproveDescTypeEnum.REJECT.getValue(), "驳回了任务", taskParamDto.getUserId(), task.getId(), task.getProcessInstanceId());
-            commentId = comment.getId();
-
-        }
-        saveAttachment(taskParamDto, commentId, task.getId(), task.getProcessInstanceId());
 
         runtimeService.createChangeActivityStateBuilder()
                 .processInstanceId(taskParamDto.getProcessInstanceId())
@@ -1118,16 +889,7 @@ public class TaskServiceImpl implements TaskApi {
             );
 
 
-            if (StrUtil.isNotBlank(taskParamDto.getApproveDesc())) {
-                saveUserCommentToTask(ApproveDescTypeEnum.REVOKE.getValue(), taskParamDto.getApproveDesc(), taskParamDto.getUserId(),
-                        StrUtil.format("[{}]撤回了任务并添加了评论", taskParamDto.getUserName()), task.getId(), task.getProcessInstanceId());
-            } else {
-                saveSysCommentToTask(ApproveDescTypeEnum.REVOKE.getValue(), StrUtil.format("[{}]撤回了任务",
-                                taskParamDto.getUserName()),
-                        taskParamDto.getUserId(),
-                        task.getId(),
-                        task.getProcessInstanceId());
-            }
+
         }
 
 
@@ -1248,25 +1010,7 @@ public class TaskServiceImpl implements TaskApi {
         }
     }
 
-    private Comment saveUserCommentToTask(String type, String desc, String userId, String descTitle, String taskId, String processInstanceId) {
 
-        TaskCommentDto taskCommentDto = TaskCommentDto.builder().content(desc).title(descTitle).sys(false).userId(userId).build();
-        Comment comment = taskService.addComment(taskId, processInstanceId,
-                type, JsonUtil.toJSONString(taskCommentDto));
-        return comment;
-
-
-    }
-
-    private Comment saveSysCommentToTask(String type, String desc, String userId, String taskId, String processInstanceId) {
-        TaskCommentDto taskCommentDto = TaskCommentDto.builder().content(desc).sys(true).userId(userId).build();
-
-        Comment comment = taskService.addComment(taskId, processInstanceId,
-                type, JsonUtil.toJSONString(taskCommentDto));
-        return comment;
-
-
-    }
 
     /**
      * 查询任务
@@ -1393,99 +1137,6 @@ public class TaskServiceImpl implements TaskApi {
 
 
     /**
-     * 查询任务评论
-     *
-     * @param paramDto
-     * @return
-     */
-    @Override
-    public R<List<SimpleApproveDescDto>> queryTaskComments(VariableQueryParamDto paramDto) {
-
-
-        String taskId = paramDto.getTaskId();
-
-
-        List<Comment> taskComments = new ArrayList<>();
-
-
-        for (String s : IBaseEnum.getAllValueList(ApproveDescTypeEnum.class)) {
-            List<Comment> approveDescList = taskService.getTaskComments(taskId, s);
-            taskComments.addAll(approveDescList);
-
-
-        }
-
-        Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
-
-        //查询所有的附件
-        List<Attachment> taskAttachments = taskService.getTaskAttachments(taskId);
-
-
-        List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments, task.getTenantId());
-        return R.success(simpleApproveDescDtoList);
-    }
-
-    /**
-     * 根据流程实例id 获取评论列表
-     *
-     * @param processInstanceId
-     * @param processTenantId
-     * @return
-     */
-    @Override
-    public R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId) {
-        List<Comment> processInstanceComments = taskService.getProcessInstanceComments(processInstanceId);
-        if (CollUtil.isEmpty(processInstanceComments)) {
-
-            return R.success(new HashMap<>());
-        }
-        Set<String> taskIdSet = processInstanceComments.stream().map(Comment::getTaskId).collect(Collectors.toSet());
-
-        List<Attachment> processInstanceAttachments = taskService.getProcessInstanceAttachments(processInstanceId);
-
-
-        Map<String, String> taskTenantIdMap = new HashMap<>();
-
-
-        List<Task> taskList = taskService.createTaskQuery().taskIds(taskIdSet).list();
-        for (Task task : taskList) {
-            taskTenantIdMap.put(task.getId(), task.getTenantId());
-        }
-        List<HistoricVariableInstance> historicVariableInstanceList = historyService.createHistoricVariableInstanceQuery().taskIds(taskIdSet).list();
-        for (HistoricVariableInstance historicVariableInstance : historicVariableInstanceList) {
-            if (StrUtil.equals(historicVariableInstance.getVariableName(), FlyFlowConstant.VariableKey.TASK_TENANT_ID)) {
-                taskTenantIdMap.put(historicVariableInstance.getTaskId(), Convert.toStr(historicVariableInstance.getValue()));
-            }
-        }
-
-        Map<String, List<SimpleApproveDescDto>> map = new HashMap<>();
-        for (String s : taskIdSet) {
-
-            List<Comment> taskComments = new ArrayList<>();
-            List<Attachment> taskAttachments = processInstanceAttachments.stream().filter(w -> StrUtil.equals(s, w.getTaskId())).collect(Collectors.toList());
-
-
-            for (String type : IBaseEnum.getAllValueList(ApproveDescTypeEnum.class)) {
-                List<Comment> approveDescList = processInstanceComments.stream()
-                        .filter(w -> StrUtil.equals(s, w.getTaskId()))
-                        .filter(w -> StrUtil.equals(type, w.getType()))
-                        .collect(Collectors.toList());
-
-                taskComments.addAll(approveDescList);
-            }
-
-
-            List<SimpleApproveDescDto> simpleApproveDescDtoList = getApproveDescDtoList(taskComments, taskAttachments, MapUtil.getStr(taskTenantIdMap, s, TenantUtil.get()));
-
-            map.put(s, simpleApproveDescDtoList);
-
-        }
-
-        return R.success(map);
-    }
-
-
-    /**
      * 查询任务变量
      *
      * @param paramDto
@@ -1561,16 +1212,16 @@ public class TaskServiceImpl implements TaskApi {
                 taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE,
                         TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
                 );
-                {
-                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(),
-                            StrUtil.format("用户[{}]已经有该任务，删除用户[{}]的任务",
-                            user.getName(),
-                            taskDto.getUserName()
-
-                    ), adminHandOverDto.getCurrentUserId(), taskId, processInstanceId);
-
-
-                }
+//                {
+//                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(),
+//                            StrUtil.format("用户[{}]已经有该任务，删除用户[{}]的任务",
+//                            user.getName(),
+//                            taskDto.getUserName()
+//
+//                    ), adminHandOverDto.getCurrentUserId(), taskId, processInstanceId);
+//
+//
+//                }
                 //找到要转交的任务
                 Task oldTask = taskService.createTaskQuery().taskId(taskId).taskTenantId(TenantUtil.get()).singleResult();
                 //如果接收人已经在这个节点有任务了 则直接删除旧的任务
@@ -1580,14 +1231,14 @@ public class TaskServiceImpl implements TaskApi {
                 taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE,
                         TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
                 );
-                {
-                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(), StrUtil.format("将[{}]的任务将转交给:{}",
-                            taskDto.getUserName(),
-                            user.getName()
-                    ), adminHandOverDto.getCurrentUserId(), taskId, processInstanceId);
-
-
-                }
+//                {
+//                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(), StrUtil.format("将[{}]的任务将转交给:{}",
+//                            taskDto.getUserName(),
+//                            user.getName()
+//                    ), adminHandOverDto.getCurrentUserId(), taskId, processInstanceId);
+//
+//
+//                }
 
 
                 taskService.setAssignee(taskId, user.getId());

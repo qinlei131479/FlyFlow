@@ -5,6 +5,7 @@ import cc.flyflow.biz.entity.ProcessInstanceOperRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.mapper.ProcessInstanceOperRecordMapper;
 import cc.flyflow.biz.service.IProcessClearService;
+import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessInstanceOperRecordService;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.utils.CoreHttpUtil;
@@ -21,6 +22,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -31,6 +33,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.START_NODE;
 
 /**
  * @author Huijun Zhao
@@ -44,6 +48,9 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
     @Resource
     private IProcessInstanceRecordService processInstanceRecordService;
+
+    @Resource
+    private IProcessInstanceNodeRecordService processInstanceNodeRecordService;
 
     @Resource
     private ProcessInstanceOperRecordConvert processInstanceOperRecordConvert;
@@ -66,16 +73,20 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setUserId(userId);
         processInstanceOperRecord.setProcessInstanceId(taskParamDto.getProcessInstanceId());
         processInstanceOperRecord.setComment(taskParamDto.getApproveDesc());
+        processInstanceOperRecord.setTitle(desc);
 
         R<TaskResultDto> taskResultDtoR = CoreHttpUtil.queryTask(taskParamDto.getTaskId(), null, processTenantId);
         if (!taskResultDtoR.isOk()) {
             return taskResultDtoR;
         }
+
         TaskResultDto taskResultDto = taskResultDtoR.getData();
+        Assert.isFalse(StrUtil.isBlankIfStr(taskResultDto.getNodeUniqueId()));
 
         processInstanceOperRecord.setNodeId(taskResultDto.getNodeId());
         processInstanceOperRecord.setNodeName(taskResultDto.getNodeName());
         processInstanceOperRecord.setFlowId(taskResultDto.getFlowId());
+        processInstanceOperRecord.setContractUrl(taskParamDto.getContractUrl());
 
         List<UploadValue> approveImageList = taskParamDto.getApproveImageList();
         List<UploadValue> approveFileList = taskParamDto.getApproveFileList();
@@ -157,8 +168,12 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setUserId(userId);
         processInstanceOperRecord.setProcessInstanceId(processInstanceId);
         processInstanceOperRecord.setFlowId(flowId);
+        processInstanceOperRecord.setNodeId(START_NODE);
+        processInstanceOperRecord.setProcessTenantId(TenantUtil.get());
         processInstanceOperRecord.setTenantId(TenantUtil.get());
         processInstanceOperRecord.setNodeName("开始");
+        processInstanceOperRecord.setTitle("发起流程");
+
 
 
         processInstanceOperRecord.setOperType(OperTypeEnum.START.getValue());

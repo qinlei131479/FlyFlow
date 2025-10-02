@@ -70,34 +70,7 @@ public class CoreHttpUtil {
 
     }
 
-    /**
-     * 查询任务评论
-     * 全部都是
-     *
-     * @param taskId
-     * @return
-     */
-    public static R<List<SimpleApproveDescDto>> queryTaskComments(String taskId) {
-        VariableQueryParamDto variableQueryParamDto = new VariableQueryParamDto();
-        variableQueryParamDto.setTaskId(taskId);
 
-        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
-        return taskService.queryTaskComments(variableQueryParamDto);
-
-
-    }
-
-    /**
-     * 根据流程实例id 获取评论列表
-     *
-     * @param processInstanceId
-     * @param processTenantId   流程租户id
-     * @return
-     */
-    public static R<Map<String, List<SimpleApproveDescDto>>> queryProcessInstanceTaskComments(String processInstanceId, String processTenantId) {
-        TaskApi taskService = SpringUtil.getBean(TaskApi.class);
-        return taskService.queryProcessInstanceTaskComments(processInstanceId, processTenantId);
-    }
 
 
     /**
