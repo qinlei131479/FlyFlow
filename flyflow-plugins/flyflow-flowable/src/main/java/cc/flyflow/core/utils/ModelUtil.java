@@ -7,15 +7,16 @@ import cc.flyflow.core.listeners.*;
 import cc.flyflow.core.param.IDataStoreHandler;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.servicetask.*;
+import cc.flyflow.inner.api.convert.MatchConditionConvert;
+import cc.flyflow.inner.api.dto.node.*;
+import cc.flyflow.inner.api.dto.node.config.ExpireSetting;
+import cc.flyflow.inner.api.dto.node.config.FlowDelayTimeConfig;
+import cc.flyflow.inner.api.dto.node.config.FormMappingData;
+import cc.flyflow.inner.api.dto.node.config.SubProcessTimeOutConfig;
 import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessDto;
-import cc.flyflow.outer.api.dto.flow.node.*;
-import cc.flyflow.outer.api.dto.flow.node.config.ExpireSetting;
-import cc.flyflow.outer.api.dto.flow.node.config.FlowDelayTimeConfig;
-import cc.flyflow.outer.api.dto.flow.node.config.FormMappingData;
-import cc.flyflow.outer.api.dto.flow.node.config.SubProcessTimeOutConfig;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.codec.Base64;
@@ -26,6 +27,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.*;
 import org.flowable.bpmn.model.Process;
@@ -233,7 +235,7 @@ public class ModelUtil {
                     } else if (nodeDto.getType() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue().intValue() && ord > 1) {
                         expression = NodeExpressionStrategyFactory.handleDefaultBranch(branchs, ord - 1);
                     } else {
-                        expression = NodeExpressionStrategyFactory.handle(emptyNode);
+                        expression = NodeExpressionStrategyFactory.handle(SpringUtil.getBean(MatchConditionConvert.class).toFromEmptyNode(emptyNode));
                     }
 
                 }

@@ -2,8 +2,8 @@ package cc.flyflow.server.config;
 
 import cc.flyflow.inner.api.config.InnerConfig;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.utils.ReflectionsCache;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.utils.ReflectionsCache;
 import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryColumnBehavior;
 import jakarta.annotation.Resource;

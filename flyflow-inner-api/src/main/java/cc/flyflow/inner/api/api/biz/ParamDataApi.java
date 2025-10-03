@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.api.biz;
 
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 
 /**
  * @className: ParamDataApi

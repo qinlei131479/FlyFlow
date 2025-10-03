@@ -6,7 +6,7 @@ import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.ProcessDto;
-import cc.flyflow.outer.api.dto.flow.node.VoteNode;
+import cc.flyflow.inner.api.dto.node.VoteNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.SelectValue;
 import cc.flyflow.outer.api.exception.BusinessException;

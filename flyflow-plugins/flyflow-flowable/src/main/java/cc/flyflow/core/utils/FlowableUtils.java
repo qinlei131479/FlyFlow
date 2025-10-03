@@ -5,7 +5,7 @@ import cc.flyflow.core.vo.response.QueryUserApproveNodeData;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.TaskTypeEnum;
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
+import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;

@@ -24,7 +24,7 @@ import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.TaskTypeEnum;
 import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.processinstance.BuildDataTitleParamDto;

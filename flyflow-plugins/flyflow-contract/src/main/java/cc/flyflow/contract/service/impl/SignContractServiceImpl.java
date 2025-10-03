@@ -24,7 +24,7 @@ import cc.flyflow.outer.api.constants.StringPool;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskParamDto;
 import cc.flyflow.outer.api.dto.TaskResultDto;
-import cc.flyflow.outer.api.dto.flow.node.SignContractNode;
+import cc.flyflow.inner.api.dto.node.SignContractNode;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;

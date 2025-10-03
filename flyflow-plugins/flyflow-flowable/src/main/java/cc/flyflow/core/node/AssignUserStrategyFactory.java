@@ -1,7 +1,7 @@
 package cc.flyflow.core.node;
 
 import cc.flyflow.core.utils.BizHttpUtil;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 
 import java.util.List;
 import java.util.Map;

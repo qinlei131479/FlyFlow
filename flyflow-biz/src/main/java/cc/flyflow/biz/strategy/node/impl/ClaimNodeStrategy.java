@@ -4,7 +4,7 @@ import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;

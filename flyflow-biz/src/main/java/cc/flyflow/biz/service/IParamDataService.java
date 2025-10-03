@@ -3,7 +3,7 @@ package cc.flyflow.biz.service;
 import cc.flyflow.biz.entity.ParamData;
 import cc.flyflow.outer.api.dto.ParamDataDto;
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import com.mybatisflex.core.service.IService;
 
 import java.util.List;

@@ -6,7 +6,7 @@ import cc.flyflow.biz.service.IParamDataService;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.ParamDataDto;
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;

@@ -56,7 +56,7 @@ public class ApproveTaskServiceImpl extends AbstractTaskBaseService {
      */
     @Override
     protected R<Object> writeOperRecord(TaskParamDto taskParamDto, String userId, String processTenantId) {
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.PASS.getValue(), "提交任务", processTenantId);
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.PASS.getValue(), "审批通过", processTenantId);
 
         return R.success();
     }

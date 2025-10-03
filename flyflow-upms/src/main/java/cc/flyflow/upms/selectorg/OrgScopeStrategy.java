@@ -1,6 +1,6 @@
 package cc.flyflow.upms.selectorg;
 
-import cc.flyflow.outer.api.dto.flow.node.FromOtherNodeScope;
+import cc.flyflow.inner.api.dto.node.FromOtherNodeScope;
 import cc.flyflow.upms.dto.response.OrgSelectShowVo;
 
 /**

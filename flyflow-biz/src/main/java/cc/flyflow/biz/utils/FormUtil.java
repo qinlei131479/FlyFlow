@@ -9,7 +9,7 @@ import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.outer.api.dto.flow.node.RootNode;
+import cc.flyflow.inner.api.dto.node.RootNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserDto;

@@ -1,6 +1,6 @@
 package cc.flyflow.biz.chain.node;
 
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 
 import java.util.List;

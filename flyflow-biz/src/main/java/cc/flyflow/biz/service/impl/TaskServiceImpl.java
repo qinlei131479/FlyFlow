@@ -15,7 +15,7 @@ import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.OperTypeEnum;
 import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.exception.BusinessException;
@@ -125,7 +125,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
 
-        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE.getValue(), "拒绝任务",
+        processInstanceOperRecordService.saveRecord(userId, taskParamDto, OperTypeEnum.REFUSE.getValue(), "审批拒绝",
                 processTenantIdR.getData());
 
 

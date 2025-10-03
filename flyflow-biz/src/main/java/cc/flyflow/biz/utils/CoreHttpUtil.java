@@ -7,7 +7,7 @@ import cc.flyflow.inner.api.api.core.TaskApi;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
 import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;

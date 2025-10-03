@@ -2,9 +2,9 @@ package cc.flyflow.inner.api.utils;
 
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.outer.api.dto.flow.node.EndNode;
-import cc.flyflow.outer.api.dto.flow.node.GatewayNode;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.EndNode;
+import cc.flyflow.inner.api.dto.node.GatewayNode;
+import cc.flyflow.inner.api.dto.node.Node;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import lombok.AccessLevel;

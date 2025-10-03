@@ -2,8 +2,7 @@ package cc.flyflow.outer.api.dto.form;
 
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
-import cc.flyflow.outer.api.dto.flow.node.EmptyNode;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import cc.flyflow.outer.api.dto.flow.MatchCondition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -157,8 +156,7 @@ public class FormItemVO {
          */
 
         @Schema(description = "节点条件")
-        @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", defaultImpl = EmptyNode.class)
-        private EmptyNode condition;
+        private MatchCondition condition;
 
         /**
          * 表单配置

@@ -1,13 +1,15 @@
 package cc.flyflow.inner.api.dto;
 
-import cc.flyflow.outer.api.dto.flow.node.EmptyNode;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import cc.flyflow.outer.api.dto.flow.MatchCondition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.Map;
 
 
+/**
+ * @author huiju
+ */
 @Schema
 @Data
 public class CheckConditionMatchDto {
@@ -16,8 +18,7 @@ public class CheckConditionMatchDto {
      */
 
     @Schema(description = "节点条件")
-    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", defaultImpl = EmptyNode.class)
-    private EmptyNode node;
+    private MatchCondition node;
     /**
      * 参数
      */

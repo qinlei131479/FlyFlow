@@ -1,7 +1,7 @@
 package cc.flyflow.core.param;
 
 import cc.flyflow.outer.api.dto.ParamDataDto;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.utils.JsonUtil;
 
 import java.util.List;

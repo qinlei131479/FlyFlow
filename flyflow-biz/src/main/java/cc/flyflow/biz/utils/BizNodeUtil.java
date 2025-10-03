@@ -7,14 +7,15 @@ import cc.flyflow.biz.service.IProcessInstanceNodeRecordService;
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
 import cc.flyflow.inner.api.api.core.BaseApi;
+import cc.flyflow.inner.api.convert.MatchConditionConvert;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
+import cc.flyflow.inner.api.dto.node.*;
+import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.outer.api.dto.flow.node.*;
-import cc.flyflow.outer.api.dto.flow.node.config.Nobody;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.dto.node.SelectUserNodeConfigDto;
@@ -619,7 +620,7 @@ public class BizNodeUtil {
                     EmptyNode emptyNode = (EmptyNode) conditionNode;
                     BaseApi baseService = SpringUtil.getBean(BaseApi.class);
                     CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
-                    conditionMatchDto.setNode(emptyNode);
+                    conditionMatchDto.setNode(SpringUtil.getBean(MatchConditionConvert.class).toFromEmptyNode(emptyNode));
                     conditionMatchDto.setParamMap(paramMap);
                     Boolean match = baseService.checkConditionMatch(conditionMatchDto, tenantId).getData();
                     index++;
@@ -649,7 +650,7 @@ public class BizNodeUtil {
                     EmptyNode emptyNode = (EmptyNode) conditionNode;
                     BaseApi baseService = SpringUtil.getBean(BaseApi.class);
                     CheckConditionMatchDto conditionMatchDto = new CheckConditionMatchDto();
-                    conditionMatchDto.setNode(emptyNode);
+                    conditionMatchDto.setNode(SpringUtil.getBean(MatchConditionConvert.class).toFromEmptyNode(emptyNode));
                     conditionMatchDto.setParamMap(paramMap);
                     Boolean match = baseService.checkConditionMatch(conditionMatchDto, tenantId).getData();
                     if (match.booleanValue()) {

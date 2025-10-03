@@ -1,15 +1,17 @@
 package cc.flyflow.core.expression.condition;
 
 import cc.flyflow.core.param.ParamDataStoreFactory;
+import cc.flyflow.inner.api.convert.MatchConditionConvert;
+import cc.flyflow.inner.api.dto.node.EmptyNode;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.flow.Condition;
 import cc.flyflow.outer.api.dto.flow.GroupCondition;
-import cc.flyflow.outer.api.dto.flow.node.EmptyNode;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.dto.flow.MatchCondition;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -68,7 +70,7 @@ public class NodeExpressionStrategyFactory {
      *
      * @return
      */
-    public static String handle(EmptyNode node) {
+    public static String handle(MatchCondition node) {
 
 
         Boolean checkFrom = node.getCheckFrom();
@@ -102,10 +104,8 @@ public class NodeExpressionStrategyFactory {
             String join = CollUtil.join(exps, "&&");
             return "${(" + join + ")}";
         }
-        Object groupRelation = node.getGroupRelation();
+        List<Map> mapList = node.getGroupRelation();
 
-
-        List<Map> mapList = JsonUtil.toList(Map.class, groupRelation);
 
         StringBuilder expStr = new StringBuilder();
         for (Map map : mapList) {
@@ -152,7 +152,7 @@ public class NodeExpressionStrategyFactory {
 
             EmptyNode emptyNode = (EmptyNode) branch;
 
-            String exp = handle(emptyNode);
+            String exp = handle(SpringUtil.getBean(MatchConditionConvert.class).toFromEmptyNode(emptyNode));
             String s = StrUtil.subBetween(exp, "${", "}");
             expList.add(StrUtil.format("({})", s));
 
@@ -160,7 +160,7 @@ public class NodeExpressionStrategyFactory {
         }
 
 
-        String finalExp = (currentIndex + 1 == branchs.size()) ? "1==1" : StrUtil.subBetween(handle((EmptyNode) branchs.get(currentIndex)), "${", "}");
+        String finalExp = (currentIndex + 1 == branchs.size()) ? "1==1" : StrUtil.subBetween(handle(SpringUtil.getBean(MatchConditionConvert.class).toFromEmptyNode((EmptyNode) branchs.get(currentIndex))), "${", "}");
 
         String exp = StrUtil.format("${!({})&&({})}", CollUtil.join(expList, "||"), finalExp);
         log.info(" 参数索引：{}  表达式：{}", currentIndex, exp);

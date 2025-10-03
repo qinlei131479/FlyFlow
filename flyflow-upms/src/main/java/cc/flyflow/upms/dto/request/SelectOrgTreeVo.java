@@ -1,6 +1,6 @@
 package cc.flyflow.upms.dto.request;
 
-import cc.flyflow.outer.api.dto.flow.node.FromOtherNodeScope;
+import cc.flyflow.inner.api.dto.node.FromOtherNodeScope;
 import lombok.Data;
 
 /**

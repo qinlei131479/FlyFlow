@@ -3,7 +3,7 @@ package cc.flyflow.biz.innerapi;
 import cc.flyflow.biz.service.IParamDataService;
 import cc.flyflow.inner.api.api.biz.ParamDataApi;
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 

@@ -3,8 +3,7 @@ package cc.flyflow.core.expression.condition;
 import cc.flyflow.core.utils.DataUtil;
 import cc.flyflow.outer.api.dto.flow.Condition;
 import cc.flyflow.outer.api.dto.flow.GroupCondition;
-import cc.flyflow.outer.api.dto.flow.node.EmptyNode;
-import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.dto.flow.MatchCondition;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
@@ -94,11 +93,11 @@ public class NodeExpressionResultStrategyFactory {
     }
 
 
-    public static boolean handle(EmptyNode emptyNode, Map<String, Object> paramMap, String tenantId) {
+    public static boolean handle(MatchCondition matchCondition, Map<String, Object> paramMap, String tenantId) {
         List<Boolean> exps = new ArrayList<>();
 
 
-        List<GroupCondition> groups = emptyNode.getConditionList();
+        List<GroupCondition> groups = matchCondition.getConditionList();
         if (CollUtil.isEmpty(groups)) {
             return true;
         }
@@ -107,9 +106,9 @@ public class NodeExpressionResultStrategyFactory {
             exps.add(s);
         }
 
-        if (emptyNode.getGroupRelationMode()) {
+        if (matchCondition.getGroupRelationMode()) {
 
-            if (!emptyNode.getMode()) {
+            if (!matchCondition.getMode()) {
                 String join = CollUtil.join(exps, "||");
 
 
@@ -121,10 +120,8 @@ public class NodeExpressionResultStrategyFactory {
             return DataUtil.expression("${(" + join + ")}", Dict.create());
 
         }
-        Object groupRelation = emptyNode.getGroupRelation();
+        List<Map> mapList = matchCondition.getGroupRelation();
 
-
-        List<Map> mapList = JsonUtil.toList(Map.class, groupRelation);
 
         StringBuilder expStr = new StringBuilder();
         for (Map map : mapList) {

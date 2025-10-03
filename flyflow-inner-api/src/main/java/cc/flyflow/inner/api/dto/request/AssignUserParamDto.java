@@ -1,6 +1,6 @@
 package cc.flyflow.inner.api.dto.request;
 
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import lombok.Data;
 
 import java.util.Map;

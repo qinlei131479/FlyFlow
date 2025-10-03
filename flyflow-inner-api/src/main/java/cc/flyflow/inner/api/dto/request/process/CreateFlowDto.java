@@ -1,6 +1,6 @@
 package cc.flyflow.inner.api.dto.request.process;
 
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

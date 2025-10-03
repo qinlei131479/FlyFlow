@@ -4,7 +4,7 @@ import cc.flyflow.core.param.IDataStoreHandler;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.outer.api.dto.ParamDataDto;
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.flow.node.Node;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;

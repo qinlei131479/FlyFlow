@@ -2,10 +2,11 @@ package cc.flyflow.core.servicetask;
 
 import cc.flyflow.core.expression.condition.NodeExpressionResultStrategyFactory;
 import cc.flyflow.core.param.ParamDataStoreFactory;
+import cc.flyflow.inner.api.convert.MatchConditionConvert;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.flow.node.EmptyNode;
-import cc.flyflow.outer.api.dto.flow.node.Node;
-import cc.flyflow.outer.api.dto.flow.node.RouteNode;
+import cc.flyflow.inner.api.dto.node.EmptyNode;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.RouteNode;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -54,11 +55,10 @@ public class RouteServiceTask implements JavaDelegate {
 
         for (EmptyNode routeNode : list) {
 
-            boolean match = NodeExpressionResultStrategyFactory.handle(routeNode, execution.getVariables(),
+            boolean match = NodeExpressionResultStrategyFactory.handle(SpringUtil.getBean(MatchConditionConvert.class).toFromEmptyNode(routeNode), execution.getVariables(),
                     tenantId);
             if (match) {
 
-                //  RouteNode r= (RouteNode) routeNode;
 
                 //判断发起人
                 String targetKey = routeNode.getNodeId();
