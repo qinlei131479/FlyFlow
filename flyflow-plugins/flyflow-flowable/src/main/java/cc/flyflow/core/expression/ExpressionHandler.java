@@ -5,13 +5,13 @@ import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.DataUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.EmptyNode;
+import cc.flyflow.inner.api.dto.node.SubProcessNode;
+import cc.flyflow.inner.api.dto.node.config.FormMappingData;
 import cc.flyflow.inner.api.utils.AreaUtil;
 import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.constants.*;
 import cc.flyflow.outer.api.dto.flow.Condition;
-import cc.flyflow.inner.api.dto.node.EmptyNode;
-import cc.flyflow.inner.api.dto.node.SubProcessNode;
-import cc.flyflow.inner.api.dto.node.config.FormMappingData;
 import cc.flyflow.outer.api.dto.form.AreaFormValue;
 import cc.flyflow.outer.api.dto.form.CascadeFormValue;
 import cc.flyflow.outer.api.dto.form.NodeUser;
@@ -27,6 +27,7 @@ import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
@@ -37,6 +38,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.stereotype.Component;
 
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -1195,5 +1197,24 @@ public class ExpressionHandler {
 
         }
         return variable;
+    }
+
+    public String handleDelayNodeFixTimeFromForm(DelegateExecution execution, String formId) {
+
+        Object variable = execution.getVariable(formId);
+
+
+        if (StrUtil.isBlankIfStr(variable)) {
+            return DateUtil.format(new DateTime(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        }
+
+        if (Convert.toStr(variable).length() == 10) {
+            //日期
+            return DateUtil.format(DateUtil.parseDate(variable.toString()), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+
+        }
+
+        return DateUtil.format(DateUtil.parseDateTime(variable.toString()), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+
     }
 }

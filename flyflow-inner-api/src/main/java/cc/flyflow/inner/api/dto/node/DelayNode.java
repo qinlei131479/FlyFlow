@@ -31,6 +31,18 @@ public class DelayNode extends Node {
 
     @Schema(description = "延迟单位")
     private String delayUnit;
+    /**
+     * 固定时间类型  1 输入时间 2 来自表单
+     */
+    private Integer fixTimeFlag=1;
+    /**
+     * 如果是来自表单  要填写的表单id
+     */
+    private String fixTimeFormId;
+    /**
+     * 表单名称
+     */
+    private String fixTimeFormName;
 
 
 }

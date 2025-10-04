@@ -609,4 +609,15 @@ public class FlyFlowConstant {
         //已提交
         public static final String COMMITED = "commited";
     }
+
+    /**
+     *  延时节点  如果是固定时间点 则需要选择类型
+     */
+    @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
+    public static class DelayNodeFixTimeFlag {
+        //输入值
+        public static final int INPUT = 1;
+        //来自表单
+        public static final int FORM = 2;
+    }
 }

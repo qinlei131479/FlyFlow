@@ -1318,10 +1318,16 @@ public class ModelUtil {
                 //工作日
                 timerEventDefinition.setCalendarName(ChinaWorkDayDurationBusinessCalendar.NAME);
             }
-        } else {
+        } else if(delayNode.getFixTimeFlag()== FlyFlowConstant.DelayNodeFixTimeFlag.INPUT){
             DateTime dateTime = DateUtil.parseDateTime(delayNode.getValue().toString());
             timerEventDefinition.setTimeDate(DateUtil.format(dateTime, DateTimeFormatter.ISO_LOCAL_DATE_TIME));
 
+        }else{
+            //来自表单
+
+            timerEventDefinition.setTimeDate(StrUtil.format("${expressionHandler.handleDelayNodeFixTimeFromForm(execution," +
+                            "\"{}\")}",
+                    delayNode.getFixTimeFormId()));
         }
 
         IntermediateCatchEvent catchEvent = new IntermediateCatchEvent();
