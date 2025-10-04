@@ -14,12 +14,14 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.text.StrBuilder;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.log.StaticLog;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -110,10 +112,10 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         List<Column> list = new ArrayList<>();
 
 
-            Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
-            column.setNullable(true);
-            column.setComment(formItemVO.getName());
-            list.add(column);
+        Column column = new Column(CharSequenceUtil.format("{}", formItemVO.getId()), "text", 0);
+        column.setNullable(true);
+        column.setComment(formItemVO.getName());
+        list.add(column);
 
 
         return list;
@@ -202,14 +204,14 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
             return null;
         }
 
-        List<Map<String, Object>> jsonArray = JsonUtil.parseObject(JsonUtil.toJSONString(value),new JsonUtil.TypeReference<>());
+        List<Map<String, Object>> jsonArray = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<>());
 
         Object oriForm = formItemVO.getProps().getOriForm();
 
 
         List<List<Dict>> list = new ArrayList<>();
 
-        for (Map<String,Object> map : jsonArray) {
+        for (Map<String, Object> map : jsonArray) {
             List<Dict> l = new ArrayList<>();
 
             List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class, oriForm);
@@ -251,27 +253,57 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
                 "</table>");
 
         StrBuilder titleBuilder = new StrBuilder();
+
+        //先增加一个序号
+        titleBuilder.append(CharSequenceUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</th>", "序号"));
         for (FormItemVO itemVO : subItemList) {
-            String f = CharSequenceUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</th>", itemVO.getName());
-            titleBuilder.append(f);
+            titleBuilder.append(CharSequenceUtil.format("<th colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</th>", itemVO.getName()));
         }
 
 
         StrBuilder contentStrBuilder = new StrBuilder();
 
+        //合计的表单金额集合
+        Map<String, BigDecimal> sumMap = new HashMap<>();
+
+        int index = 1;
         for (List<Dict> dicts : list) {
             StrBuilder strBuilder = new StrBuilder();
+            strBuilder.append(CharSequenceUtil.format("<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>", index++));
             for (FormItemVO itemVO : subItemList) {
                 String id = itemVO.getId();
                 Dict d = dicts.stream().filter(w -> CharSequenceUtil.equals(w.getStr("formId"), id)).findFirst().orElse(null);
                 String format1 = CharSequenceUtil.format("<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>", d == null ? "" : d.getStr(
                         "formValueShow"));
                 strBuilder.append(format1);
+
+                //判断是否是合计
+                if (Convert.toBool(itemVO.getProps().getSum(), false) && d != null) {
+                    String formValue = d.getStr("formValue");
+                    if (StrUtil.isNotBlank(formValue)) {
+                        sumMap.put(id, sumMap.getOrDefault(id, BigDecimal.ZERO).add(new BigDecimal(formValue)));
+                    }
+                }
             }
             String format1 = CharSequenceUtil.format("<tr>{}</tr>", strBuilder.toString());
             contentStrBuilder.append(format1);
         }
+        //判断是否有合计
+        if (CollUtil.isNotEmpty(sumMap)) {
+            StrBuilder strBuilder = new StrBuilder();
+            strBuilder.append(CharSequenceUtil.format("<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>", "合计"));
+            for (FormItemVO itemVO : subItemList) {
+                String id = itemVO.getId();
+                String format1 = CharSequenceUtil.format("<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>",
+                        ObjectUtil.defaultIfNull(sumMap.get(id), "")
+                );
+                strBuilder.append(format1);
 
+
+            }
+            String format1 = CharSequenceUtil.format("<tr>{}</tr>", strBuilder.toString());
+            contentStrBuilder.append(format1);
+        }
 
         return CharSequenceUtil.format(format, titleBuilder.toString(), contentStrBuilder.toString());
     }
@@ -465,19 +497,18 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
     public void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced) {
 
 
+        String perm = formPerms.get(formItemVO.getId());
 
-            String perm = formPerms.get(formItemVO.getId());
 
+        if (CharSequenceUtil.isBlank(perm)) {
+            StaticLog.info("表单id：{} 权限为空", formItemVO.getId());
+        }
 
-            if (CharSequenceUtil.isBlank(perm)) {
-                StaticLog.info("表单id：{} 权限为空", formItemVO.getId());
-            }
-
-            formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
-            if (CharSequenceUtil.isNotBlank(editPermReplaced) && CharSequenceUtil.equals(formItemVO.getPerm(),
-                    FlyFlowConstant.FormPermClass.EDIT)) {
-                formItemVO.setPerm(editPermReplaced);
-            }
+        formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
+        if (CharSequenceUtil.isNotBlank(editPermReplaced) && CharSequenceUtil.equals(formItemVO.getPerm(),
+                FlyFlowConstant.FormPermClass.EDIT)) {
+            formItemVO.setPerm(editPermReplaced);
+        }
 
 
         //明细
