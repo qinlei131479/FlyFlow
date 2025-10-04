@@ -1199,6 +1199,12 @@ public class ExpressionHandler {
         return variable;
     }
 
+    /**
+     * 延时节点 固定时间 来自表单的处理方法
+     * @param execution
+     * @param formId
+     * @return
+     */
     public String handleDelayNodeFixTimeFromForm(DelegateExecution execution, String formId) {
 
         Object variable = execution.getVariable(formId);
