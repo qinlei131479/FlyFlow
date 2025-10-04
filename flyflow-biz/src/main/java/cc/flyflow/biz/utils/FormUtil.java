@@ -17,6 +17,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ReflectUtil;
@@ -267,52 +268,55 @@ public class FormUtil {
      * @param paramMap          变量集合
      * @param afterFormIndex    表单顺序索引  这是为了某个表单只能被上面的表单影响
      * @param randomId
+     * @param resultDict
      */
     public static void handPageDynamicFormData(FormItemVO formItemVO, String processInstanceId,
                                                Map<String, Object> paramMap, int afterFormIndex,
-                                               Integer layoutFormIndex, String randomId, Map<String, String> formPerms) {
+                                               Integer layoutFormIndex, String randomId, Map<String, String> formPerms, Dict resultDict) {
 
 
         if (formItemVO.getType().equals(FormTypeEnum.CARD_LAYOUT.getValue())) {
-            Object value = formItemVO.getProps().getValue();
-            List<FormItemVO> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<FormItemVO>>() {
-            });
+
+            Object oriForm = formItemVO.getProps().getOriForm();
+
+            List<FormItemVO> lists =JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                    new JsonUtil.TypeReference<>() {
+                    });
 
             for (FormItemVO itemVO : lists) {
                 handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex,
-                        randomId, formPerms);
+                        randomId, formPerms, resultDict);
             }
-
-            formItemVO.getProps().setValue(lists);
             return;
         }
         if (formItemVO.getType().equals(FormTypeEnum.SPAN_LAYOUT.getValue())) {
-            Object value = formItemVO.getProps().getValue();
-            List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-            });
+            Object oriForm = formItemVO.getProps().getOriForm();
+
+            List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                    new JsonUtil.TypeReference<>() {
+                    });
             for (List<FormItemVO> list : lists) {
                 for (FormItemVO itemVO : list) {
                     handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex,
-                            randomId, formPerms);
+                            randomId, formPerms, resultDict);
                 }
             }
-            formItemVO.getProps().setValue(lists);
             return;
         }
         if (formItemVO.getType().equals(FormTypeEnum.TABLE_LAYOUT.getValue())) {
-            Object value = formItemVO.getProps().getValue();
-            List<List<List<FormItemVO>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
-            });
+            Object oriForm = formItemVO.getProps().getOriForm();
+            List<List<List<FormItemVO>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                    new JsonUtil.TypeReference<>() {
+                    });
             for (List<List<FormItemVO>> list : lists) {
                 for (List<FormItemVO> itemVO : list) {
                     for (FormItemVO vo : itemVO) {
                         handPageDynamicFormData(vo, processInstanceId, paramMap, afterFormIndex, layoutFormIndex,
-                                randomId, formPerms);
+                                randomId, formPerms, resultDict);
 
                     }
                 }
             }
-            formItemVO.getProps().setValue(lists);
             return;
         }
 
@@ -327,16 +331,10 @@ public class FormUtil {
 
             if (CollUtil.isNotEmpty(layoutDynamicConfigList)) {
 
-                handleDynamicConfigData(formItemVO, processInstanceId, paramMap, layoutDynamicConfigList, randomId, formPerms);
+                Dict dict = handleDynamicConfigData(formItemVO, processInstanceId, paramMap, layoutDynamicConfigList, randomId, formPerms);
+                resultDict.set(formItemVO.getId(), dict);
 
             }
-            //
-            Object value = formItemVO.getProps().getValue();
-            List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                    new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-                    });
-
-
             //明细表单的值转成数组
             Object newObj = paramMap.get(formItemVO.getId());
             List<Map<String, Object>> paramListNew = JsonUtil.parseObject(JsonUtil.toJSONString(newObj), new JsonUtil.TypeReference<List<Map<String, Object>>>() {
@@ -344,7 +342,9 @@ public class FormUtil {
 
 
             int index = -1;
-            for (List<FormItemVO> list : lists) {
+            assert paramListNew != null;
+            for (Map<String, Object> map : paramListNew) {
+
                 index++;
 
 
@@ -353,14 +353,18 @@ public class FormUtil {
                     continue;
 
                 }
-                Map<String, Object> map = paramListNew.get(index);
+
+                //查询表单配置
+                Object oriForm = formItemVO.getProps().getOriForm();
+                List<FormItemVO> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                        new JsonUtil.TypeReference<>() {
+                        });
                 for (FormItemVO itemVO : list) {
                     paramMap.put(CharSequenceUtil.format("{}$${}", formItemVO.getId(), itemVO.getId()), map.get(itemVO.getId()));
                     handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex,
-                            randomId, formPerms);
+                            randomId, formPerms, resultDict);
                 }
             }
-            formItemVO.getProps().setValue(lists);
 
 
         }
@@ -370,16 +374,11 @@ public class FormUtil {
 
             if (CollUtil.isNotEmpty(layoutDynamicConfigList)) {
 
-                handleDynamicConfigData(formItemVO, processInstanceId, paramMap, layoutDynamicConfigList, randomId, formPerms);
+                Dict dict = handleDynamicConfigData(formItemVO, processInstanceId, paramMap, layoutDynamicConfigList, randomId, formPerms);
+                resultDict.set(formItemVO.getId(), dict);
+
 
             }
-            //
-            Object value = formItemVO.getProps().getValue();
-            List<List<List<List<FormItemVO>>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                    new JsonUtil.TypeReference<List<List<List<List<FormItemVO>>>>>() {
-                    });
-
-
             //明细表单的值转成数组
             Object newObj = paramMap.get(formItemVO.getId());
             List<Map<String, Object>> paramListNew = JsonUtil.parseObject(JsonUtil.toJSONString(newObj), new JsonUtil.TypeReference<List<Map<String, Object>>>() {
@@ -387,28 +386,28 @@ public class FormUtil {
 
 
             int index = -1;
-            for (List<List<List<FormItemVO>>> list : lists) {
+            for (Map<String, Object> map : paramListNew) {
+
                 index++;
                 if (layoutFormIndex != null && index != layoutFormIndex) {
 
                     continue;
 
                 }
-                Map<String, Object> map = paramListNew.get(index);
-
+                Object oriForm = formItemVO.getProps().getOriForm();
+                List<List<List<FormItemVO>>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+                        new JsonUtil.TypeReference<>() {
+                        });
                 for (List<List<FormItemVO>> l1 : list) {
                     for (List<FormItemVO> l2 : l1) {
                         for (FormItemVO itemVO : l2) {
                             paramMap.put(CharSequenceUtil.format("{}##{}", formItemVO.getId(), itemVO.getId()), map.get(itemVO.getId()));
                             handPageDynamicFormData(itemVO, processInstanceId, paramMap, afterFormIndex, layoutFormIndex,
-                                    randomId, formPerms);
+                                    randomId, formPerms, resultDict);
                         }
                     }
                 }
             }
-
-            formItemVO.getProps().setValue(lists);
-
 
         }
 
@@ -418,11 +417,8 @@ public class FormUtil {
             return;
         }
 
-        handleDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1, randomId, formPerms);
-
-
-        FormStrategyFactory.getStrategy(formItemVO.getType()).markFormIsBlank(formItemVO);
-
+        Dict dict = handleDynamicConfigData(formItemVO, processInstanceId, paramMap, dynamicFormConfig1, randomId, formPerms);
+        resultDict.set(formItemVO.getId(), dict);
     }
 
     /**
@@ -521,12 +517,16 @@ public class FormUtil {
     }
 
 
-    public static void handleDynamicConfigData(FormItemVO formItemVO, String processInstanceId,
+    public static Dict handleDynamicConfigData(FormItemVO formItemVO, String processInstanceId,
                                                Map<String, Object> paramMap,
                                                List<FormItemVO.DynamicFormConfig> dynamicFormConfig1,
                                                String randomId, Map<String, String> formPerms) {
+
+        Dict r = Dict.create();
+
+        r.set("props",Dict.create().set("reloadRemoteDataFlag",-1L));
         //默认标记不需要重新加载数据
-        formItemVO.getProps().setReloadRemoteDataFlag(-1L);
+//        formItemVO.getProps().setReloadRemoteDataFlag(-1L);
         //处理条件是否匹配
         for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
             if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
@@ -559,13 +559,16 @@ public class FormUtil {
                 for (FormItemVO.DynamicFormConfig.FormConfig config : list) {
 
 
-                    handleDynamicFormFinalValue(formItemVO, processInstanceId, paramMap, randomId, formPerms, config);
+                    Dict dict = handleDynamicFormFinalValue(formItemVO, processInstanceId, paramMap, randomId, formPerms, config);
+                    r.putAll(dict);
                 }
 
                 break;
             }
 
         }
+
+        return Dict.create().set("changed", r);
     }
 
     /**
@@ -578,7 +581,7 @@ public class FormUtil {
      * @param formPerms
      * @param config
      */
-    private static void handleDynamicFormFinalValue(FormItemVO formItemVO, String processInstanceId, Map<String, Object> paramMap, String randomId, Map<String, String> formPerms, FormItemVO.DynamicFormConfig.FormConfig config) {
+    private static Dict handleDynamicFormFinalValue(FormItemVO formItemVO, String processInstanceId, Map<String, Object> paramMap, String randomId, Map<String, String> formPerms, FormItemVO.DynamicFormConfig.FormConfig config) {
         Object value = config.getValue();
         Boolean from = config.getFrom();
         //默认就是固定值
@@ -586,9 +589,10 @@ public class FormUtil {
             from = true;
         }
 
+        Dict changeDict = new Dict();
+
         String contentConfig = config.getContentConfig();
         if (CharSequenceUtil.equalsAny(contentConfig, "perm")) {
-            log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
 
             if (CharSequenceUtil.equals(Convert.toStr(value), FlyFlowConstant.FormPermClass.DEFAULT)) {
                 //设置为节点配置的表单的默认权限
@@ -596,7 +600,9 @@ public class FormUtil {
                 if (formPerms != null) {
                     String str = MapUtil.getStr(formPerms, formItemVO.getId());
                     if (CharSequenceUtil.isNotBlank(str)) {
-                        ReflectUtil.setFieldValue(formItemVO, contentConfig, str);
+
+                        changeDict.set(contentConfig, str);
+
                         //如果是切换到了默认权限 则要删除存储到redis的数据
                         StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
                         stringRedisTemplate.opsForHash().delete(CharSequenceUtil.format(DYNAMIC_CHANGE_PERM_KEY,
@@ -609,7 +615,7 @@ public class FormUtil {
 
 
             } else {
-                ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
+                changeDict.set(contentConfig, value);
 
                 //要存下来 后面详情会用到权限处理
                 StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
@@ -621,33 +627,33 @@ public class FormUtil {
 
         } else if (CharSequenceUtil.equalsAny(contentConfig, "required")) {
             log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
-            ReflectUtil.setFieldValue(formItemVO, contentConfig, value);
+            changeDict.set(contentConfig, value);
 
         } else if (CharSequenceUtil.equalsAny(contentConfig, "clearData")) {
             //清空数据
 
             Object blankValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getBlankValue(formItemVO);
 
-            ReflectUtil.setFieldValue(formItemVO.getProps(), "value", blankValue);
+            changeDict.set("props", Dict.create().set("value", blankValue).set("clear",true));
 
         } else if (CharSequenceUtil.equalsAny(contentConfig, "reloadRemoteData")) {
             //重新加载数据 比如单选 多选 远程加载
             //先清空数据
             Object blankValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getBlankValue(formItemVO);
-            ReflectUtil.setFieldValue(formItemVO.getProps(), "value", blankValue);
-            //然后标记需要重新加载数据
-            ReflectUtil.setFieldValue(formItemVO.getProps(), "reloadRemoteDataFlag", System.currentTimeMillis());
+
+            changeDict.set("props", Dict.create().set("value", blankValue).set("reloadRemoteDataFlag", System.currentTimeMillis()));
 
         } else {
             if (from) {
                 //固定值
-                ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, value);
+                changeDict.set("props", Dict.create().set(contentConfig, value));
             } else {
                 //来自其他表单
-                ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, paramMap.get(value));
+                changeDict.set("props", Dict.create().set(contentConfig, paramMap.get(value)));
 
             }
         }
+        return changeDict;
     }
 
     /**
@@ -705,8 +711,8 @@ public class FormUtil {
     public static boolean containRemoteDynamicFormConfig(RootNode rootNode) {
 
         HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
-        return  (!(dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
-                !dynamicFormConfig.getEnable().booleanValue() || CharSequenceUtil.isBlank(dynamicFormConfig.getUrl()))) ;
+        return (!(dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
+                !dynamicFormConfig.getEnable().booleanValue() || CharSequenceUtil.isBlank(dynamicFormConfig.getUrl())));
 
 
     }

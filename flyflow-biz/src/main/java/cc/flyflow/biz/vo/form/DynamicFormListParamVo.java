@@ -1,6 +1,5 @@
 package cc.flyflow.biz.vo.form;
 
-import cc.flyflow.outer.api.dto.form.FormItemVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -61,12 +60,7 @@ public class DynamicFormListParamVo {
 
     @Schema(description = "节点id")
     private String nodeId;
-    /**
-     * 表单列表
-     */
 
-    @Schema(description = "表单列表")
-    private List<FormItemVO> formItemVOList;
     /**
      * 来源  现在有值就是start 表示来自发起
      */
@@ -85,7 +79,10 @@ public class DynamicFormListParamVo {
 
     @Data
     public static class PageChangeData {
-        private FormItemVO form;
+
+        private String formId;
+
+
         private Integer layoutIndex;
         private Integer formIndex;
         private List<String> parentFormIdArray;
