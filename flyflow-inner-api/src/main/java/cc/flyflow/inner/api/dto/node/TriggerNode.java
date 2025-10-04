@@ -5,12 +5,14 @@ import cc.flyflow.inner.api.dto.node.config.ExceptionHandlerConfig;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * @author zhj
  * @version 1.0
  * @date 2024/4/3 16:56
  */
+@EqualsAndHashCode(callSuper = true)
 @Schema(description = ": TODO")
 @JsonTypeName("6")
 @Data

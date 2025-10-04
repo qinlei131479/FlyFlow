@@ -2,6 +2,7 @@ package cc.flyflow.inner.api.dto.node;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * @className: CrossTenantApproveNode
@@ -10,6 +11,7 @@ import lombok.Data;
  * @Version: 1.0
  * @description:
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
 @JsonTypeName("21")
 public class CrossTenantHandleNode extends HandleNode {

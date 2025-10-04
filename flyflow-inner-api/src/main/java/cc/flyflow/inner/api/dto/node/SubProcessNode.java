@@ -6,6 +6,7 @@ import cc.flyflow.inner.api.dto.node.config.SubProcessTimeOutConfig;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
  * @version 1.0
  * @date 2024/4/3 16:56
  */
+@EqualsAndHashCode(callSuper = true)
 @Schema(description = ": TODO")
 @JsonTypeName("9")
 @Data

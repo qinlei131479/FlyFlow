@@ -7,6 +7,7 @@ import cc.flyflow.outer.api.dto.form.UploadValue;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.List;
 
@@ -70,6 +71,7 @@ public class SignContractNode extends SuperUserNode {
     @Schema(description = "自由盖章配置")
     private List<FreeConfig> freeConfigList;
 
+    @EqualsAndHashCode(callSuper = true)
     @Schema
     @Data
     public static class KeywordsConfig extends FreeConfig {
@@ -78,6 +80,7 @@ public class SignContractNode extends SuperUserNode {
 
     }
 
+    @EqualsAndHashCode(callSuper = true)
     @Schema
     @Data
     public static class CoordinatesConfig extends FreeConfig {
