@@ -92,8 +92,7 @@ public class ReportServiceImpl implements IReportService {
 
         Process process = processService.getByFlowId(flowId);
 
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = process.getFormItems();
 
 
         headerList.add(Dict.create()
@@ -160,8 +159,7 @@ public class ReportServiceImpl implements IReportService {
         }
 
         List<FormItemVO> conditionList = new ArrayList<>();
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList =  process.getFormItems();
 
 
         //拼装条件
@@ -310,8 +308,7 @@ public class ReportServiceImpl implements IReportService {
             return R.fail("流程已被删除");
         }
 
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = process.getFormItems();
 
 
         //记录每个序号占用的行数

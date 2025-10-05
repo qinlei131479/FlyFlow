@@ -69,8 +69,7 @@ public class ApproveServiceTask extends ManualServiceTask {
 
                     //查询表单
                     ProcessDto processDto = BizHttpUtil.queryProcess(flowId, execution.getTenantId()).getData();
-                    String formItems = processDto.getFormItems();
-                    List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+                    List<FormItemVO> formItemVOList = processDto.getFormItems();
                     FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), backFormOfApproveResultConfig)).findFirst().orElse(null);
 
                     if (formItemVO != null) {

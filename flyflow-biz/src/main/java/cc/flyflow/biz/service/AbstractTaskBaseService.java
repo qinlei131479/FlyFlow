@@ -111,8 +111,7 @@ public abstract class AbstractTaskBaseService {
         Process process = processService.getByFlowId(flowId, taskResultDto.getProcessTenantId());
         if (CollUtil.isNotEmpty(paramMap)) {
             //检查参数
-            String formItems = process.getFormItems();
-            List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+            List<FormItemVO> formItemVOS =process.getFormItems();
             R<Object> checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
             if (!checkValueResult.isOk()) {
                 return R.fail(checkValueResult.getMsg());
@@ -158,9 +157,8 @@ public abstract class AbstractTaskBaseService {
         //保存表单数据
         if (CollUtil.isNotEmpty(taskParamDto.getFormList())) {
 
-            String formItems = process.getFormItems();
-            List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
-            RootNode rootNode = (RootNode) JsonUtil.parseObject(process.getProcess(), Node.class);
+            List<FormItemVO> formItemVOS = process.getFormItems();
+            RootNode rootNode = (RootNode) process.getProcess();
 
 
             //检查是否包含动态表单
@@ -202,7 +200,6 @@ public abstract class AbstractTaskBaseService {
     /**
      * 此处是用来对比变量 并存储到数据库里
      *
-     * @param taskId
      * @param flowId
      * @param paramMap
      * @param processInstanceId
@@ -214,8 +211,7 @@ public abstract class AbstractTaskBaseService {
         //审批通过的才判断变量是否修改了
         //查询当前流程关联的表单
         Process process = processService.getByFlowId(flowId, processTenantId);
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList =  process.getFormItems();
 
         //对比变量是否一致
         //保存变化记录的变量集合

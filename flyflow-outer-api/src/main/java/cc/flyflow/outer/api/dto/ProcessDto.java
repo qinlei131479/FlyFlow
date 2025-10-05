@@ -1,7 +1,10 @@
 package cc.flyflow.outer.api.dto;
 
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+
+import java.util.List;
 
 
 @Schema
@@ -31,7 +34,7 @@ public class ProcessDto {
      */
 
     @Schema(description = "表单设置内容")
-    private String formItems;
+    private List<FormItemVO> formItems;
     /**
      * 流程名称
      */

@@ -2,8 +2,10 @@ package cc.flyflow.biz.entity;
 
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
+import cc.flyflow.inner.api.entity.typehandler.NodeFieldTypeHandler;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.EqualsAndHashCode;
@@ -154,8 +156,8 @@ public class ProcessInstanceRecord extends BaseEntity {
      */
 
     @Schema(description = "流程节点内容")
-    @com.mybatisflex.annotation.Column(value = "process_col", isLarge = true)
-    private String process;
+    @com.mybatisflex.annotation.Column(value = "process_col", isLarge = true,typeHandler = NodeFieldTypeHandler.class)
+    private Node process;
     /**
      * 结果
      */

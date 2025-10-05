@@ -1,6 +1,6 @@
 package cc.flyflow.biz.entity;
 
-import cc.flyflow.biz.config.ProcessFormContentFieldTypeHandler;
+import cc.flyflow.biz.config.FormItemVOFieldTypeHandler;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
 import cc.flyflow.inner.api.entity.BaseEntity;
@@ -14,6 +14,9 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 
+/**
+ * @author huiju
+ */
 @Schema
 @Getter
 @Setter
@@ -69,7 +72,7 @@ public class ProcessForm extends BaseEntity {
      */
 
     @Schema(description = "表单属性")
-    @com.mybatisflex.annotation.Column(value = "content_col", isLarge = true, typeHandler = ProcessFormContentFieldTypeHandler.class)
+    @com.mybatisflex.annotation.Column(value = "content_col", isLarge = true, typeHandler = FormItemVOFieldTypeHandler.class)
     private FormItemVO content;
 
     /**

@@ -19,7 +19,6 @@ import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.dto.node.SelectUserNodeConfigDto;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.FileUtil;
@@ -1130,7 +1129,7 @@ public class BizNodeUtil {
 
         IProcessService processService = SpringUtil.getBean(IProcessService.class);
         Process process = processService.getByFlowId(flowId);
-        Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
+        Node node = process.getProcess();
 
         Node parentNode = cc.flyflow.inner.api.utils.NodeUtil.getParentNode(node, currentNodeId, false);
         if (parentNode == null) {

@@ -721,10 +721,10 @@ public class RemoteServiceImpl implements BizApi {
         entity.setGroupId(processGroup.getId());
         entity.setGroupName(processGroup.getGroupName());
         entity.setStatus(ProcessInstanceRecordStatusEnum.JXZ.getValue());
-        String processStr = process.getProcess();
-        Node node = JsonUtil.parseObject(processStr, Node.class);
+//        String processStr = process.getProcess();
+        Node node = process.getProcess();
         NodeUtil.addEndNode(node);
-        entity.setProcess(JsonUtil.toJSONString(node));
+        entity.setProcess(node);
         entity.setSuspend(false);
 
         processInstanceRecordService.save(entity);
@@ -733,8 +733,7 @@ public class RemoteServiceImpl implements BizApi {
         //保存数据到数据库
 
 
-            String formItems = process.getFormItems();
-            List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+            List<FormItemVO> formItemVOList = process.getFormItems();
 
             ReportStrategyFactory.saveDataToDb(formItemVOList, entity, process.getUniqueId(),
                     JsonUtil.parseObject(processInstanceRecordParamDto.getFormData(),
@@ -1065,8 +1064,7 @@ public class RemoteServiceImpl implements BizApi {
             return R.success(process.getName());
         }
         //表单
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOS = process.getFormItems();
         UserDto userDto = ApiStrategyFactory.getStrategy().getUser(startUserId, tenantId);
 
 

@@ -259,7 +259,8 @@ public class BaseServiceImpl implements IBaseService {
             paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(rootUser));
         }
 
-        String process = null;
+//        String process = null;
+        Node nodeDto =null;
         if (CharSequenceUtil.isNotBlank(processInstanceId)) {
 
             //设置变量
@@ -272,7 +273,7 @@ public class BaseServiceImpl implements IBaseService {
             processTenantId = processInstanceRecord.getTenantId();
 
             flowId = processInstanceRecord.getFlowId();
-            process = processInstanceRecord.getProcess();
+            nodeDto = processInstanceRecord.getProcess();
 
             //流程发起了 设置主部门id
             if (CharSequenceUtil.isNotBlank(processInstanceRecord.getMainDeptId())) {
@@ -282,14 +283,14 @@ public class BaseServiceImpl implements IBaseService {
 
 
         }
-        if (CharSequenceUtil.isBlank(process)) {
+        if (nodeDto==null) {
             Process oaForms = processService.getByFlowId(flowId, processTenantId);
-            process = oaForms.getProcess();
+            nodeDto = oaForms.getProcess();
             processTenantId = oaForms.getTenantId();
 
 
         }
-        Node nodeDto = JsonUtil.parseObject(process, Node.class);
+//        Node nodeDto = JsonUtil.parseObject(process, Node.class);
 
         //要指定人员的
         Map<String, List<SelectUserNodeConfigDto>> selectUserNodeConfig = BizNodeUtil.selectUserNodeId(nodeDto);
@@ -613,7 +614,7 @@ public class BaseServiceImpl implements IBaseService {
         Node node = JsonUtil.parseObject(nodeDataJson, Node.class);
 
 
-        String process = oaForms.getProcess();
+//        String process = oaForms.getProcess();
 
         TaskOperDataResultVO taskOperDataResultVO = new TaskOperDataResultVO();
         taskOperDataResultVO.setProcessInstanceId(taskResultDto.getProcessInstanceId());
@@ -634,7 +635,7 @@ public class BaseServiceImpl implements IBaseService {
         }
 
         taskOperDataResultVO.setNode(node);
-        taskOperDataResultVO.setProcess(JsonUtil.parseObject(process, Node.class));
+        taskOperDataResultVO.setProcess(oaForms.getProcess());
 
 
         if (node instanceof ApproveNode approveNode) {

@@ -9,6 +9,8 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.WordUtil;
 import cc.flyflow.inner.api.api.contract.ContractNodeFileApi;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.SignContractNode;
 import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
 import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
@@ -16,11 +18,8 @@ import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.SignContractNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.UploadValue;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -117,7 +116,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
             //查询父级
             Process process = processService.getByFlowId(flowId);
-            final Node rootNode = JsonUtil.parseObject(process.getProcess(), Node.class);
+            final Node rootNode =process.getProcess();
             //当前节点的上级节点
             Node currentNodeParentNode = NodeUtil.getParentNode(rootNode, nodeId, false);
 
@@ -128,13 +127,13 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                     processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
 
-            Node currentProcessRootNode = JsonUtil.parseObject(processInstanceRecord.getProcess(), Node.class);
+            Node currentProcessRootNode =processInstanceRecord.getProcess();
 
 
             if (currentNodeParentNode != null && currentNodeParentNode.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue() && Convert.toBool(currentNodeParentNode.getMarkIsBranchNode(), false).booleanValue()) {
                 //处理排他分支为线性
                 BizNodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, currentNodeParentNode.getId(), nodeId);
-                processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
+                processInstanceRecord.setProcess((currentProcessRootNode));
 
             }
 
@@ -176,7 +175,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 }
 
 
-                processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
+                processInstanceRecord.setProcess((currentProcessRootNode));
 
             }
 
@@ -188,7 +187,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                         processInstanceNodeRecordParamDto.getNodeUniqueId()
                 );
             }
-            processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
+            processInstanceRecord.setProcess((currentProcessRootNode));
 
             //判断是聚合网关--处理条件分支和包容分支 删除没用执行的
             if (CharSequenceUtil.endWith(processInstanceNodeRecordParamDto.getNodeId(), MERGE_GATEWAY_FLAG)) {
@@ -201,7 +200,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                         //排他
                         log.info("排他网关汇合网关：{}", processInstanceNodeRecordParamDto.getNodeId());
                         BizNodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, node.getId(), null);
-                        processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
+                        processInstanceRecord.setProcess((currentProcessRootNode));
                     }
                     if (node.getType().intValue() == NodeTypeEnum.INCLUSIVE_GATEWAY.getValue()) {
                         //包容
@@ -217,7 +216,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
                         BizNodeUtil.handleInclusiveGatewayAsLine(currentProcessRootNode, node.getId(), p.getNodeUniqueId(),
                                 processInstanceNodeRecordParamDtos);
-                        processInstanceRecord.setProcess(JsonUtil.toJSONString(currentProcessRootNode));
+                        processInstanceRecord.setProcess((currentProcessRootNode));
 
                     }
 
@@ -238,8 +237,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                     List<HttpSettingData> paramList = signContractNode.getParamList();
 
                     //生成填充的word然后转成pdfurl
-                    String formItems = process.getFormItems();
-                    List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+                    List<FormItemVO> formItemVOList = process.getFormItems();
 
                     pdfUrl = WordUtil.replaceWordVariables(processInstanceNodeRecordParamDto.getProcessVariables(), paramList, template.getUrl(), formItemVOList);
                 }

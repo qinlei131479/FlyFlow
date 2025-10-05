@@ -160,8 +160,7 @@ public class PrintUtil {
             formId = field;
         }
 
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOS =process.getFormItems();
         FormItemVO formItemVO = formItemVOS.stream().filter(w -> CharSequenceUtil.equals(w.getId(), formId)).findFirst().orElse(null);
         if (formItemVO == null) {
             return "";

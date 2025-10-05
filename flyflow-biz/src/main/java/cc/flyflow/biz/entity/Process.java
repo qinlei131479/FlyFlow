@@ -3,18 +3,25 @@ package cc.flyflow.biz.entity;
 import cc.flyflow.biz.config.ProcessSettingFieldTypeHandler;
 import cc.flyflow.inner.api.config.InsertEntityListener;
 import cc.flyflow.inner.api.config.UpdateEntityListener;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import cc.flyflow.inner.api.entity.typehandler.BoolFieldTypeHandler;
+import cc.flyflow.inner.api.entity.typehandler.FormItemListFieldTypeHandler;
+import cc.flyflow.inner.api.entity.typehandler.NodeFieldTypeHandler;
 import cc.flyflow.outer.api.constants.ValidGroup;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
+import cc.flyflow.outer.api.dto.form.FormItemVO;
 import com.mybatisflex.annotation.Table;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 /**
  * <p>
@@ -83,24 +90,27 @@ public class Process extends BaseEntity {
      */
 
     @Schema(description = "表单设置内容", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class}, message = "请设置表单_col")
-    @com.mybatisflex.annotation.Column(value = "form_items_col", isLarge = true)
-    private String formItems;
+    @NotNull(groups = {ValidGroup.Crud.Create.class}, message = "请设置表单")
+    @Size(groups = {ValidGroup.Crud.Create.class}, message = "请设置表单",min = 1)
+    @com.mybatisflex.annotation.Column(value = "form_items_col", isLarge = true,typeHandler = FormItemListFieldTypeHandler.class)
+    private List<FormItemVO> formItems;
     /**
      * pc表单内容
      */
     @Schema(description = "pc表单内容")
-    @com.mybatisflex.annotation.Column(value = "form_items_pc_col", isLarge = true)
-    private String formItemsPc;
+    @NotNull(groups = {ValidGroup.Crud.Create.class}, message = "请设置表单")
+    @Size(groups = {ValidGroup.Crud.Create.class}, message = "请设置表单",min = 1)
+    @com.mybatisflex.annotation.Column(value = "form_items_pc_col", isLarge = true,typeHandler = FormItemListFieldTypeHandler.class)
+    private List<FormItemVO> formItemsPc;
 
     /**
      * 流程设置内容
      */
 
     @Schema(description = "流程设置内容", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(groups = {ValidGroup.Crud.Create.class}, message = "请设置流程_col")
-    @com.mybatisflex.annotation.Column(value = "process_col", isLarge = true)
-    private String process;
+    @NotNull(groups = {ValidGroup.Crud.Create.class}, message = "请设置流程")
+    @com.mybatisflex.annotation.Column(value = "process_col", isLarge = true,typeHandler = NodeFieldTypeHandler.class)
+    private Node process;
 
     /**
      * 备注

@@ -80,8 +80,7 @@ public class DelDataServiceTask implements JavaDelegate {
         Map<String, Object> variables = execution.getVariables();
 
         ProcessDto processDto = BizHttpUtil.queryProcess(flowId, tenantId).getData();
-        String formItems = processDto.getFormItems();
-        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOS = processDto.getFormItems();
 
 
         Map<String, Object> map = handleDynamicConfigData(execution.getTenantId(), formItemVOS, variables,

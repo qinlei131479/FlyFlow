@@ -132,8 +132,7 @@ public class VoteServiceTask extends ManualServiceTask {
 
 
                 ProcessDto processDto = BizHttpUtil.queryProcess(flowId, tenantId).getData();
-                String formItems = processDto.getFormItems();
-                List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+                List<FormItemVO> formItemVOList = processDto.getFormItems();
                 FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), resultMappingFormId)).findFirst().orElse(null);
                 if (formItemVO == null) {
                     throw new BusinessException("投票结果映射表单不存在");

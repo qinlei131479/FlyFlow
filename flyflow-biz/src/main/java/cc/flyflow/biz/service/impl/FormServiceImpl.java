@@ -305,7 +305,7 @@ public class FormServiceImpl implements IFormService {
         }
         List<FormItemVO> formItemVOList = getFormList(taskDto).getData();
 
-        Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
+        Node node = process.getProcess();
 
         RootNode rootNode = (RootNode) node;
 
@@ -487,7 +487,7 @@ public class FormServiceImpl implements IFormService {
         }
 
         //表单列表
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(process.getFormItemsPc(), FormItemVO.class);
+        List<FormItemVO> formItemVOList = process.getFormItemsPc();
 
         Dict resultDict = Dict.create();
         handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
@@ -534,13 +534,13 @@ public class FormServiceImpl implements IFormService {
      * @param randomId
      * @param resultDict
      */
-    private void handleDynamicForm(String process, Map<String, Object> paramMap,
+    private void handleDynamicForm( Node node, Map<String, Object> paramMap,
                                    List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                    String taskId,
                                    int afterFormIndex, Integer layoutFormIndex,
                                    String randomId, Map<String, String> formPerms, Dict resultDict) {
 
-        Node node = JsonUtil.parseObject(process, Node.class);
+//        Node node = JsonUtil.parseObject(process, Node.class);
 
         RootNode rootNode = (RootNode) node;
 
@@ -632,9 +632,8 @@ public class FormServiceImpl implements IFormService {
         Map<String, String> formPerms = copyNode.getFormPerms();
 
 
-        String formItemString = oaForms.getFormItemsPc();
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
+        List<FormItemVO> formItemVOList = oaForms.getFormItemsPc();
         for (FormItemVO formItemVO : formItemVOList) {
 
 
@@ -680,9 +679,8 @@ public class FormServiceImpl implements IFormService {
         Map<String, Object> variableMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
 
 
-        String formItemString = oaForms.getFormItemsPc();
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
+        List<FormItemVO> formItemVOList = oaForms.getFormItemsPc();
         for (FormItemVO formItemVO : formItemVOList) {
 
             FormStrategy strategy = FormStrategyFactory.getStrategy(formItemVO.getType());
@@ -756,8 +754,6 @@ public class FormServiceImpl implements IFormService {
         }
 
 
-        String formItemString = oaForms.getFormItemsPc();
-
         // 数据表单集合
         Map<String, FormItemVO> dataFormMap = new HashMap<>();
 
@@ -794,7 +790,7 @@ public class FormServiceImpl implements IFormService {
             }
         }
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItemString, FormItemVO.class);
+        List<FormItemVO> formItemVOList = oaForms.getFormItemsPc();
         for (FormItemVO formItemVO : formItemVOList) {
             //已经提交的流程实例下的表单
             FormItemVO f = dataFormMap.get(formItemVO.getId());
@@ -838,10 +834,8 @@ public class FormServiceImpl implements IFormService {
 
         Process oaForms = processService.getByFlowId(flowId);
 
-        String process = oaForms.getProcess();
-        String formItemString = oaForms.getFormItemsPc();
 
-        Node startNode = JsonUtil.parseObject(process, Node.class);
+        Node startNode =oaForms.getProcess();
 
 
         Map<String, String> formPerms = null;
@@ -854,7 +848,7 @@ public class FormServiceImpl implements IFormService {
             formPerms = rootNode.getFormPerms();
         }
 
-        List<FormItemVO> t = JsonUtil.parseArray(formItemString, FormItemVO.class);
+        List<FormItemVO> t = oaForms.getFormItemsPc();
 
 
         Map<String, Object> processParamMap = new HashMap<>();

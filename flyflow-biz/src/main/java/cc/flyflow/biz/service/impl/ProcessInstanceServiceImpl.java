@@ -290,7 +290,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         processInstanceParamDto.setBizKey(process.getUniqueId());
 
-        List<FormItemVO> formItemVOS = JsonUtil.parseArray(process.getFormItemsPc(), FormItemVO.class);
+        List<FormItemVO> formItemVOS = process.getFormItemsPc();
         R<Object> checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
         if (!checkValueResult.isOk()) {
             return R.fail(checkValueResult.getMsg());
@@ -310,7 +310,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //保存表单数据
         //是否包含动态表单
-        Node node = JsonUtil.parseObject(process.getProcess(), Node.class);
+        Node node = process.getProcess();
 
         RootNode rootNode = (RootNode) node;
         Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode, formItemVOS);
@@ -457,8 +457,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
         //处理报表数据
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList =process.getFormItems();
 
 
         ReportStrategyFactory.updateDataToDb(formItemVOList, flowId, processInstanceRecord.getProcessInstanceId(),
@@ -532,8 +531,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         paramMap.put(processInstanceVariableDto.getVariableName(), processInstanceVariableDto.getVariableValue());
 
         //处理报表数据
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = process.getFormItems();
         if (CollUtil.isEmpty(entries)) {
 
             //将变量id放到redis中
@@ -702,8 +700,8 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId, processInstanceRecord.getTenantId());
-        String content = process.getProcess();
-        Node node = JsonUtil.parseObject(content, Node.class);
+//        String content = process.getProcess();
+        Node node = process.getProcess();
 
         NodeImageVO imageVO = new NodeImageVO();
         imageVO.setNode(node);
@@ -811,8 +809,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //计算需要几行
         Process process = processService.getByFlowId(processInstanceRecord.getFlowId());
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = process.getFormItems();
 
 
         //找出明细
@@ -997,8 +994,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             ExportDataVo exportDataVo = exportData(processInstanceId);
             String flowId = exportDataVo.getFlowId();
             Process process = processService.getByFlowId(flowId);
-            String formItems = process.getFormItems();
-            List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+            List<FormItemVO> formItemVOList =process.getFormItems();
             String flowUniqueFormId = FormUtil.getFlowUniqueFormId(formItemVOList);
             exportDataVo.setUniqueFormId(flowUniqueFormId);
             records.add(exportDataVo);
@@ -1221,8 +1217,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId);
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOS = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOS = process.getFormItems();
         Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
         for (FormItemVO formItemVO : formItemVOS) {
             formItemVO.setPerm(FlyFlowConstant.FormPermClass.EDIT);

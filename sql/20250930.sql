@@ -47,3 +47,20 @@ ALTER TABLE  `flyflow_process_instance_oper_record`
 ADD COLUMN `title_col` varchar(50) NULL COMMENT '标题' AFTER `contract_url_col`;
 
 
+ALTER TABLE  `flyflow_process`
+    MODIFY COLUMN `form_items_col` text NOT NULL COMMENT '表单设置内容' AFTER `group_id_col`,
+    MODIFY COLUMN `process_col` text NOT NULL COMMENT '流程设置内容' AFTER `form_items_col`,
+    MODIFY COLUMN `form_items_pc_col` text NOT NULL COMMENT '表单设置内容pc' AFTER `tenant_id`;
+
+
+ALTER TABLE  `flyflow_process_instance_record`
+    MODIFY COLUMN `process_col` text NULL COMMENT '流程实例流程图' AFTER `parent_process_instance_id_col`;
+
+
+
+ALTER TABLE  `flyflow_process_form`
+    MODIFY COLUMN `content_col` text NOT NULL COMMENT '表单属性' AFTER `flow_id_col`;
+
+
+
+

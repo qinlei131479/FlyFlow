@@ -148,8 +148,7 @@ public class ReportStrategyFactory {
     public static R<PageResultDto<Map<String, Object>>> queryDataList(Map<String,Object> param, Process process, int pageNum,
                                                                       int pageSize) {
 
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList = process.getFormItems();
 
         String enable = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(enable, true);

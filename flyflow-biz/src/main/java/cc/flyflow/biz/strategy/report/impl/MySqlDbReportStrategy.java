@@ -295,8 +295,7 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
         String tableName = CharSequenceUtil.format("tb_{}", uniqueId);
 
 
-        String formItems = process.getFormItems();
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList =  process.getFormItems();
         //构建查询条件
         QueryWrapper queryWrapper = buildSqlConditionListOfMF(param, formItemVOList).orderBy("create_time", false);
 

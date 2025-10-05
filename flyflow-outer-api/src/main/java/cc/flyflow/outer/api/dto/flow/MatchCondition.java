@@ -46,6 +46,8 @@ public class MatchCondition {
     @Schema(description = "条件列表")
     private List<GroupCondition> conditionList;
 
+    private Boolean error;
 
+    private String placeHolder;
 
 }

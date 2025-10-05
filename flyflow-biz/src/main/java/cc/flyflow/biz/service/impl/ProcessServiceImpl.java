@@ -136,12 +136,11 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         if (oaForms == null) {
             return null;
         }
-        String formItems = oaForms.getFormItems();
 
 
-        List<FormItemVO> formItemVOList = JsonUtil.parseArray(formItems, FormItemVO.class);
+        List<FormItemVO> formItemVOList =oaForms.getFormItems();
 
-        oaForms.setFormItems(JsonUtil.toJSONString(formItemVOList));
+        oaForms.setFormItems(formItemVOList);
 
 
         ProcessVO processVO = BeanUtil.copyProperties(oaForms, ProcessVO.class);
@@ -231,8 +230,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         R<Object> fail = checkCreateProcess(processVO, tenantId, paramUniqueId);
         if (!fail.isOk()) return fail;
         //处理表单标记顺序
-        List<FormItemVO> formItemVOPcList = JsonUtil.toList(FormItemVO.class, processVO.getFormItemsPc());
-        List<FormItemVO> formItemVOList = JsonUtil.toList(FormItemVO.class, processVO.getFormItems());
+        List<FormItemVO> formItemVOPcList =  processVO.getFormItemsPc();
+        List<FormItemVO> formItemVOList =  processVO.getFormItems();
         //处理表单默认配置
         for (FormItemVO formItemVO : formItemVOList) {
             FormStrategyFactory.getStrategy(formItemVO.getType()).initFormAtCreated(formItemVO);
@@ -269,10 +268,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         }
 
-
-        String processStr = processVO.getProcess();
-
-        Node node = JsonUtil.parseObject(processStr, Node.class);
+        Node node = processVO.getProcess();
         BizNodeUtil.handleParentId(node, null);
 
 
@@ -380,9 +376,9 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setLogo(processVO.getLogo());
         p.setSettings(processVOSettings);
         p.setGroupId(processVO.getGroupId());
-        p.setFormItems(JsonUtil.toJSONString(formItemVOList));
-        p.setFormItemsPc(JsonUtil.toJSONString(formItemVOPcList));
-        p.setProcess(JsonUtil.toJSONString(node));
+        p.setFormItems(formItemVOList);
+        p.setFormItemsPc(formItemVOPcList);
+        p.setProcess(node);
         p.setRemark(processVO.getRemark());
         p.setSort(0);
         p.setHidden(false);
