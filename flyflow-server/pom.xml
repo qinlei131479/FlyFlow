@@ -45,7 +45,6 @@
         <dependency>
             <groupId>cc.flyflow</groupId>
             <artifactId>flyflow-biz</artifactId>
-            <version>${common.version}</version>
         </dependency>
 
 
