@@ -461,6 +461,43 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Transactional
     @Override
     public R<Object> deleteProcessMain(String uniqueId) {
+
+
+        List<Process> processList = processService
+
+                .list(QueryWrapper.create().
+                        select(Process::getStop,
+                                Process::getFlowId,
+                                Process::getUniqueId,
+                                Process::getName,
+                                Process::getLogo,
+                                Process::getUpdateTime,
+                                Process::getRemark,
+                                Process::getId
+                        )
+                        .eq(Process::getUniqueId, uniqueId));
+        if (CollUtil.isEmpty(processList)) {
+            return R.fail("未查询到要删除的流程");
+        }
+        List<String> flowIdList = processList.stream().map(Process::getFlowId).toList();
+
+        //判断是否是其他流程的子流程
+        List<ProcessSubProcess> processSubProcessList = processSubProcessService.list(QueryWrapper.create().in(ProcessSubProcess::getSubFlowId, flowIdList));
+
+        if (CollUtil.isNotEmpty(processSubProcessList)) {
+            List<String> list = processSubProcessList.stream().map(ProcessSubProcess::getFlowId).toList();
+            List<Process> notHiddenList = processService.queryChain()
+                    .in(Process::getFlowId, list)
+                    .eq(Process::getHidden, false)
+                    .list();
+            if(CollUtil.isNotEmpty(notHiddenList)){
+                Process process = notHiddenList.get(0);
+                return R.fail(CharSequenceUtil.format("当前流程是流程【{}】的子流程，删除之后流程【{}】无法正常运行，请先修改", process.getName(), process.getName()));
+
+            }
+
+        }
+
         processMainService
 
                 .remove(QueryWrapper.create().eq(ProcessMain::getUniqueId, uniqueId)
@@ -504,16 +541,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         }
         List<String> flowIdList = processList.stream().map(Process::getFlowId).toList();
 
-        //判断是否是其他流程的子流程
-        List<ProcessSubProcess> processSubProcessList = processSubProcessService.list(QueryWrapper.create().in(ProcessSubProcess::getSubFlowId, flowIdList));
 
-        if (CollUtil.isNotEmpty(processSubProcessList)) {
-            ProcessSubProcess processSubProcess = processSubProcessList.get(0);
-            String flowId = processSubProcess.getFlowId();
-            Process byFlowId = processService.getByFlowId(flowId);
-
-            return R.fail(CharSequenceUtil.format("当前流程是流程【{}】的子流程，删除之后流程【{}】无法正常运行，请先修改", byFlowId.getName(), byFlowId.getName()));
-        }
 
         List<String> processIdList = processList.stream().map(Process::getId).toList();
 
@@ -551,6 +579,8 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
     @Override
     public R<Object> deleteProcessInstance(String processInstanceId) {
         String tenantId = TenantUtil.get();
+
+
 
 
         String userId = UserUtil.getCurrentUserId();
