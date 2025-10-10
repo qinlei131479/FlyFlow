@@ -98,7 +98,7 @@
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-outer-api</artifactId>
-                <version>V3.1.7</version>
+                <version>${common.version}</version>
             </dependency>
             <dependency>
                 <groupId>cc.flyflow</groupId>
