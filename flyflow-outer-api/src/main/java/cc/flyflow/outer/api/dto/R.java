@@ -75,4 +75,12 @@ public class R<T> {
         r.setMsg(msg);
         return r;
     }
+
+    public R<T>  checkOk() {
+        if (!ok) {
+            throw new RuntimeException(msg);
+        }
+
+        return this;
+    }
 }

@@ -20,7 +20,7 @@
     <properties>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <common.version>V3.1.7</common.version>
+        <common.version>V3.1.8</common.version>
         <java.version>17</java.version>
         <knife4j.version>4.0.0</knife4j.version>
         <hutool.version>5.8.32</hutool.version>
@@ -286,19 +286,19 @@
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-wxcp</artifactId>
-                <version>V3.0.7</version>
+                <version>V3.2.0</version>
             </dependency>
             <!--        飞书对接-->
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-feishu</artifactId>
-                <version>V3.0.17</version>
+                <version>V3.2.0</version>
             </dependency>
             <!--        钉钉对接-->
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-dd</artifactId>
-                <version>V3.1.2</version>
+                <version>V3.2.0</version>
             </dependency>
             <dependency>
                 <groupId>com.belerweb</groupId>
