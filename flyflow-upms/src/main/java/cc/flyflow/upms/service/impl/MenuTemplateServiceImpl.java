@@ -2,12 +2,12 @@ package cc.flyflow.upms.service.impl;
 
 
 import cc.flyflow.inner.api.api.upms.UserApi;
+import cc.flyflow.inner.api.config.RolePermissionConfigVO;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cc.flyflow.upms.config.RolePermissionConfigVO;
 import cc.flyflow.upms.dto.menu.RouteBO;
 import cc.flyflow.upms.dto.menu.RouteVO;
 import cc.flyflow.upms.dto.request.menu.CreateMenuDto;

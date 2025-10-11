@@ -1,4 +1,4 @@
-package cc.flyflow.upms.config;
+package cc.flyflow.inner.api.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -12,7 +12,7 @@ import java.util.List;
  * @date 2024/7/3 22:12
  */
 @ConfigurationProperties(prefix = "role")
-@Configuration("upmsRolePermissionConfigVO")
+@Configuration
 @Data
 public class RolePermissionConfigVO {
 
