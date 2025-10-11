@@ -20,7 +20,7 @@
     <properties>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <common.version>V3.1.9</common.version>
+        <common.version>V3.1.10</common.version>
         <java.version>17</java.version>
         <knife4j.version>4.0.0</knife4j.version>
         <hutool.version>5.8.32</hutool.version>
@@ -151,11 +151,7 @@
                 <artifactId>bcpkix-jdk18on</artifactId>
                 <version>1.82</version>
             </dependency>
-            <!--            <dependency>-->
-            <!--                <groupId>org.bouncycastle</groupId>-->
-            <!--                <artifactId>bcprov-ext-jdk15on</artifactId>-->
-            <!--                <version>1.70</version>-->
-            <!--            </dependency>-->
+
             <dependency>
                 <groupId>org.resrun</groupId>
                 <artifactId>kaifangqian</artifactId>
@@ -298,7 +294,7 @@
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-dd</artifactId>
-                <version>V3.2.5</version>
+                <version>V3.2.6</version>
             </dependency>
             <dependency>
                 <groupId>com.belerweb</groupId>

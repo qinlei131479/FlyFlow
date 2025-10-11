@@ -22,6 +22,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.deepoove</groupId>
+            <artifactId>poi-tl</artifactId>
+        </dependency>
+        <dependency>
             <groupId>cc.flyflow</groupId>
             <artifactId>flyflow-inner-api</artifactId>
         </dependency>

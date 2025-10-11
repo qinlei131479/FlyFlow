@@ -10,7 +10,6 @@
     </parent>
 
     <artifactId>flyflow-server</artifactId>
-    <version>${common.version}</version>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>

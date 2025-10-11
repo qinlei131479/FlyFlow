@@ -18,11 +18,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <dependencies>
-        <dependency>
-            <groupId>com.deepoove</groupId>
-            <artifactId>poi-tl</artifactId>
-        </dependency>
-        <!-- https://mvnrepository.com/artifact/org.springframework.retry/spring-retry -->
+
 
         <dependency>
             <groupId>com.alibaba</groupId>
