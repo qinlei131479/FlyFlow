@@ -174,6 +174,9 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
             }
 
 
+            if (CharSequenceUtil.isBlank(cursor)) {
+                break;
+            }
         }
 
 
