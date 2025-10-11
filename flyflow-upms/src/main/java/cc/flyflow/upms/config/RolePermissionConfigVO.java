@@ -1,4 +1,4 @@
-package cc.flyflow.inner.api.config;
+package cc.flyflow.upms.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

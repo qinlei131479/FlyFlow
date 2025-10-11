@@ -3,7 +3,6 @@ package cc.flyflow.server;
 import cc.flyflow.server.config.MyMessageCollector;
 import cn.hutool.core.lang.Console;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.audit.AuditManager;
 import com.mybatisflex.core.audit.MessageCollector;
@@ -17,7 +16,17 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Slf4j
 @MapperScan(basePackages = {"cc.flyflow.*.mapper"})
-@SpringBootApplication(scanBasePackages = {"cc.flyflow.*", "org.resrun.sdk"})
+@SpringBootApplication(scanBasePackages = {
+        "cc.flyflow.upms",
+        "cc.flyflow.server",
+        "cc.flyflow.contract",
+        "cc.flyflow.file",
+        "cc.flyflow.cert",
+        "cc.flyflow.biz",
+        "cc.flyflow.core",
+        "cc.flyflow.auth",
+        "org.resrun.sdk"})
+
 @EnableCaching
 @EnableFileStorage
 @EnableScheduling

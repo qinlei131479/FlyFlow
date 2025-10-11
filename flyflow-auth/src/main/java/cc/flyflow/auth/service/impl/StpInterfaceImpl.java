@@ -1,6 +1,6 @@
 package cc.flyflow.auth.service.impl;
 
-import cc.flyflow.inner.api.config.RolePermissionConfigVO;
+import cc.flyflow.auth.config.RolePermissionConfigVO;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cn.dev33.satoken.stp.StpInterface;
