@@ -604,7 +604,7 @@ public class FormServiceImpl implements IFormService {
         //动态表单配置项
         List<HttpSettingData> resultConfigList = dynamicFormConfig.getResult();
 
-        FormUtil.handleRemoteUrlDynamicFormData(formItemVOList, resultConfigList, jsonObject);
+        FormUtil.handleRemoteUrlDynamicFormData(formItemVOList, resultConfigList, jsonObject, resultDict);
 
 
     }

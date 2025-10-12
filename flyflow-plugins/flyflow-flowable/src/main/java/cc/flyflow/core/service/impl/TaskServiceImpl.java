@@ -4,14 +4,14 @@ import cc.flyflow.core.cmd.AddMultiInstanceAfterCmd;
 import cc.flyflow.core.cmd.InjectRevokeGatewayCmd;
 import cc.flyflow.core.utils.ExecutionUtil;
 import cc.flyflow.core.utils.FlowableUtils;
-import cc.flyflow.core.vo.TaskCommentDto;
 import cc.flyflow.inner.api.api.core.TaskApi;
-import cc.flyflow.outer.api.constants.*;
+import cc.flyflow.outer.api.constants.ApproveAttachmentTypeEnum;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.TaskTypeEnum;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -30,7 +30,6 @@ import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.*;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.task.Attachment;
-import org.flowable.engine.task.Comment;
 import org.flowable.task.api.DelegationState;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskInfo;
@@ -69,86 +68,6 @@ public class TaskServiceImpl implements TaskApi {
 
     @Resource
     private RuntimeService runtimeService;
-
-    private static List<SimpleApproveDescDto> getApproveDescDtoList(List<Comment> taskComments, List<Attachment> taskAttachments, String tenantId) {
-        List<SimpleApproveDescDto> simpleApproveDescDtoList = new ArrayList<>();
-
-
-        for (Comment comment : taskComments) {
-            String id = comment.getId();
-            Date time = comment.getTime();
-            String fullMessage = comment.getFullMessage();
-            TaskCommentDto taskCommentDto = JsonUtil.parseObject(fullMessage, TaskCommentDto.class);
-
-
-            String userId = taskCommentDto.getUserId();
-            Boolean isSys = taskCommentDto.getSys();
-
-
-            SimpleApproveDescDto simpleApproveDescDto = new SimpleApproveDescDto();
-            simpleApproveDescDto.setDate(time);
-//            simpleApproveDescDto.setMsgId(id);
-            simpleApproveDescDto.setSys(isSys);
-            simpleApproveDescDto.setUserId(userId);
-            simpleApproveDescDto.setType(comment.getType());
-            simpleApproveDescDto.setMessage(fullMessage);
-//            simpleApproveDescDto.setTenantId(tenantId);
-
-
-            //图片文件
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getDescription(), id))
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.IMAGE.getValue()))
-                        .collect(Collectors.toList());
-                List<UploadValue> approveImageList = new ArrayList<>();
-                for (Attachment attachment : collect) {
-                    UploadValue uploadValue = new UploadValue();
-                    uploadValue.setUrl(attachment.getUrl());
-                    uploadValue.setName(attachment.getName());
-                    approveImageList.add(uploadValue);
-                }
-                simpleApproveDescDto.setApproveImageList(approveImageList);
-            }
-
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getDescription(), id))
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.FILE.getValue()))
-                        .collect(Collectors.toList());
-                List<UploadValue> approveImageList = new ArrayList<>();
-                for (Attachment attachment : collect) {
-                    UploadValue uploadValue = new UploadValue();
-                    uploadValue.setUrl(attachment.getUrl());
-                    uploadValue.setName(attachment.getName());
-                    approveImageList.add(uploadValue);
-                }
-                simpleApproveDescDto.setApproveFileList(approveImageList);
-            }
-
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getDescription(), id))
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.SIGN_IMAGE.getValue()))
-                        .collect(Collectors.toList());
-
-                simpleApproveDescDto.setSignUrlList(collect.stream().map(Attachment::getUrl).collect(Collectors.toList()));
-            }
-            //合同
-            {
-                List<Attachment> collect = taskAttachments.stream()
-                        .filter(w -> StrUtil.equals(w.getType(), ApproveAttachmentTypeEnum.CONTRACT.getValue()))
-                        .toList();
-                List<String> collect1 = collect.stream().map(Attachment::getUrl).collect(Collectors.toList());
-                simpleApproveDescDto.setContractUrlList(collect1);
-            }
-
-            simpleApproveDescDtoList.add(simpleApproveDescDto);
-
-
-        }
-        return simpleApproveDescDtoList;
-    }
 
     /**
      * 完成任务

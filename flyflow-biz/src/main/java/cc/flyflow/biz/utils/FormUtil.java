@@ -2,6 +2,7 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.form.FormStrategyFactory;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
+import cc.flyflow.inner.api.dto.node.RootNode;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
@@ -9,7 +10,6 @@ import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.inner.api.dto.node.RootNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserDto;
@@ -20,7 +20,6 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.AccessLevel;
@@ -279,7 +278,7 @@ public class FormUtil {
 
             Object oriForm = formItemVO.getProps().getOriForm();
 
-            List<FormItemVO> lists =JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
+            List<FormItemVO> lists = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                     new JsonUtil.TypeReference<>() {
                     });
 
@@ -427,10 +426,11 @@ public class FormUtil {
      * @param formItemVOList   表单列表
      * @param resultConfigList 配置项
      * @param jsonObject       返回值
+     * @param resultDict
      */
     public static void handleRemoteUrlDynamicFormData(List<FormItemVO> formItemVOList,
                                                       List<HttpSettingData> resultConfigList,
-                                                      Map<Object, Object> jsonObject) {
+                                                      Map<Object, Object> jsonObject, Dict resultDict) {
         for (FormItemVO formItemVO : formItemVOList) {
 
             //卡片表单
@@ -439,9 +439,9 @@ public class FormUtil {
                 List<FormItemVO> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<FormItemVO>>() {
                 });
 
-                handleRemoteUrlDynamicFormData(lists, resultConfigList, jsonObject);
+                handleRemoteUrlDynamicFormData(lists, resultConfigList, jsonObject, resultDict);
 
-                formItemVO.getProps().setValue(lists);
+//                formItemVO.getProps().setValue(lists);
                 return;
             }
             //分栏表单
@@ -450,9 +450,9 @@ public class FormUtil {
                 List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value), new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
                 });
                 for (List<FormItemVO> list : lists) {
-                    handleRemoteUrlDynamicFormData(list, resultConfigList, jsonObject);
+                    handleRemoteUrlDynamicFormData(list, resultConfigList, jsonObject, resultDict);
                 }
-                formItemVO.getProps().setValue(lists);
+//                formItemVO.getProps().setValue(lists);
                 return;
             }
             if (formItemVO.getType().equals(FormTypeEnum.TABLE_LAYOUT.getValue())) {
@@ -461,31 +461,36 @@ public class FormUtil {
                 });
                 for (List<List<FormItemVO>> list : lists) {
                     for (List<FormItemVO> formItemVOS : list) {
-                        handleRemoteUrlDynamicFormData(formItemVOS, resultConfigList, jsonObject);
+                        handleRemoteUrlDynamicFormData(formItemVOS, resultConfigList, jsonObject, resultDict);
                     }
                 }
-                formItemVO.getProps().setValue(lists);
+//                formItemVO.getProps().setValue(lists);
                 return;
             }
             if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
                 //明细表单布局
-                Object value = formItemVO.getProps().getValue();
-                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                        new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-                        });
-                formItemVO.getProps().setValue(lists);
+//                Object value = formItemVO.getProps().getValue();
+//                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+//                        new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+//                        });
+//                formItemVO.getProps().setValue(lists);
             }
 
             if (formItemVO.getType().equals(FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
                 //明细表单布局
-                Object value = formItemVO.getProps().getValue();
-                List<List<List<List<FormItemVO>>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-                        new JsonUtil.TypeReference<List<List<List<List<FormItemVO>>>>>() {
-                        });
-                formItemVO.getProps().setValue(lists);
+//                Object value = formItemVO.getProps().getValue();
+//                List<List<List<List<FormItemVO>>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
+//                        new JsonUtil.TypeReference<List<List<List<List<FormItemVO>>>>>() {
+//                        });
+//                formItemVO.getProps().setValue(lists);
             }
             //设置禁止单选多选等再次远程加载
-            formItemVO.getProps().setReloadRemoteDataFlag(-1L);
+//            formItemVO.getProps().setReloadRemoteDataFlag(-1L);
+
+            Dict r = Dict.create();
+
+            Dict propsDict = Dict.create().set("reloadRemoteDataFlag", -1L);
+
 
             for (HttpSettingData httpSettingData : resultConfigList) {
                 if (!CharSequenceUtil.equals(httpSettingData.getValue(), formItemVO.getId())) {
@@ -503,13 +508,19 @@ public class FormUtil {
 
 
                 if (CharSequenceUtil.equalsAny(contentConfig, "perm", "required")) {
-                    ReflectUtil.setFieldValue(formItemVO, contentConfig, o);
+                    r.set(contentConfig, o);
+
+
                 } else {
-                    ReflectUtil.setFieldValue(formItemVO.getProps(), contentConfig, o);
+                    propsDict.set(contentConfig, o);
+
+
                 }
             }
 
-            FormStrategyFactory.getStrategy(formItemVO.getType()).markFormIsBlank(formItemVO);
+            r.set("props", propsDict);
+
+            resultDict.set(formItemVO.getId(), Dict.create().set("changed", r));
 
 
         }
@@ -524,7 +535,7 @@ public class FormUtil {
 
         Dict r = Dict.create();
 
-        r.set("props",Dict.create().set("reloadRemoteDataFlag",-1L));
+        Dict propsDict = Dict.create().set("reloadRemoteDataFlag", -1L);
         //默认标记不需要重新加载数据
 //        formItemVO.getProps().setReloadRemoteDataFlag(-1L);
         //处理条件是否匹配
@@ -561,12 +572,20 @@ public class FormUtil {
 
                     Dict dict = handleDynamicFormFinalValue(formItemVO, processInstanceId, paramMap, randomId, formPerms, config);
                     r.putAll(dict);
+
+                    Object o = dict.get("props");
+                    //没有props
+                    if (o != null) {
+                        Dict dic = (Dict) o;
+                        propsDict.putAll(dic);
+                    }
                 }
 
                 break;
             }
 
         }
+        r.set("props", propsDict);
 
         return Dict.create().set("changed", r);
     }
@@ -634,7 +653,7 @@ public class FormUtil {
 
             Object blankValue = FormStrategyFactory.getStrategy(formItemVO.getType()).getBlankValue(formItemVO);
 
-            changeDict.set("props", Dict.create().set("value", blankValue).set("clear",true));
+            changeDict.set("props", Dict.create().set("value", blankValue).set("clear", true));
 
         } else if (CharSequenceUtil.equalsAny(contentConfig, "reloadRemoteData")) {
             //重新加载数据 比如单选 多选 远程加载
