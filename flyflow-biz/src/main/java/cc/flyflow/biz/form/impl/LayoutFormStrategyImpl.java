@@ -285,23 +285,23 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
                     }
                 }
             }
-            String format1 = CharSequenceUtil.format("<tr>{}</tr>", strBuilder.toString());
+            String format1 = CharSequenceUtil.format("<tr style=\"text-align:center\">{}</tr>", strBuilder.toString());
             contentStrBuilder.append(format1);
         }
         //判断是否有合计
         if (CollUtil.isNotEmpty(sumMap)) {
             StrBuilder strBuilder = new StrBuilder();
-            strBuilder.append(CharSequenceUtil.format("<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>", "合计"));
+            strBuilder.append(CharSequenceUtil.format("<td   colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>", "合计"));
             for (FormItemVO itemVO : subItemList) {
                 String id = itemVO.getId();
-                String format1 = CharSequenceUtil.format("<td colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>",
+                String format1 = CharSequenceUtil.format("<td  colSpan=\"1\" rowSpan=\"1\" width=\"auto\">{}</td>",
                         ObjectUtil.defaultIfNull(sumMap.get(id), "")
                 );
                 strBuilder.append(format1);
 
 
             }
-            String format1 = CharSequenceUtil.format("<tr>{}</tr>", strBuilder.toString());
+            String format1 = CharSequenceUtil.format("<tr style=\"text-align:center\">{}</tr>", strBuilder.toString());
             contentStrBuilder.append(format1);
         }
 
