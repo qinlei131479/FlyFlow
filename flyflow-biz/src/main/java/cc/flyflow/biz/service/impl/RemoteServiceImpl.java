@@ -262,7 +262,7 @@ public class RemoteServiceImpl implements BizApi {
 
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(parentId, null, null);
 
-        List<String> childrenDeptIdList = deptList.stream().map(DeptDto::getId).toList();
+        List<String> childrenDeptIdList = new ArrayList<>(deptList.stream().map(DeptDto::getId).toList());
         childrenDeptIdList.remove(parentId);
 
         List<String> remainIdList = CollUtil.removeAny(deptIdList, ArrayUtil.toArray(childrenDeptIdList, String.class));

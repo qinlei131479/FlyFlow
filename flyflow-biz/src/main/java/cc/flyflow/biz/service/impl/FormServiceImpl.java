@@ -373,7 +373,7 @@ public class FormServiceImpl implements IFormService {
                         deptList.stream().filter(w -> !CharSequenceUtil.equals(w.getId(), mainDeptId)).toList();
                 //找出来相同的部门id 将之前流程发起的部门放在第一位
                 List<DeptDto> eqDeptList =
-                        deptList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), mainDeptId)).toList();
+                        new ArrayList<>(deptList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), mainDeptId)).toList());
                 eqDeptList.addAll(neDeptList);
                 set.put("startUserDeptList", eqDeptList);
                 set.put("selectStartDept", true);
