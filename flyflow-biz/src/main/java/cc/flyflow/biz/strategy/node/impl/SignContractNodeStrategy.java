@@ -38,7 +38,7 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
             List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
-                    .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).toList();
+                    .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
 
             buildNodeExecutionSignContractNodeInfo(node,nodeFormatUserVoList, processTenantId);
             //处理状态

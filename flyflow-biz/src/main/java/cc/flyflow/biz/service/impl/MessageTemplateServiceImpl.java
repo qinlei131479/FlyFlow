@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -55,7 +56,7 @@ public class MessageTemplateServiceImpl extends ServiceImpl<MessageTemplateMappe
             List<MessageTemplateResultVO> resultVOList = messageTemplateConvert.toResultVOList(list);
             List<MessageTemplateVariable> variableList = messageTemplateVariableService.queryCurrentList(null).getData();
             for (MessageTemplateResultVO messageTemplateResultVO : resultVOList) {
-                List<MessageTemplateVariable> collect = variableList.stream().filter(w -> w.getType().equals(messageTemplateResultVO.getType())).toList();
+                List<MessageTemplateVariable> collect = variableList.stream().filter(w -> w.getType().equals(messageTemplateResultVO.getType())).collect(Collectors.toList());
                 messageTemplateResultVO.setVariableList(collect);
                 messageTemplateResultVO.setTypeName(IBaseEnum.getLabelByValue(messageTemplateResultVO.getType(), MessageTypeEnum.class));
 
@@ -72,7 +73,7 @@ public class MessageTemplateServiceImpl extends ServiceImpl<MessageTemplateMappe
         List<MessageTemplateResultVO> resultVOList = messageTemplateConvert.toResultVOList(list);
         for (MessageTemplateResultVO messageTemplateResultVO : resultVOList) {
             messageTemplateResultVO.setTypeName(IBaseEnum.getLabelByValue(messageTemplateResultVO.getType(), MessageTypeEnum.class));
-            List<MessageTemplateVariable> collect = variableList.stream().filter(w -> w.getType().equals(messageTemplateResultVO.getType())).toList();
+            List<MessageTemplateVariable> collect = variableList.stream().filter(w -> w.getType().equals(messageTemplateResultVO.getType())).collect(Collectors.toList());
             messageTemplateResultVO.setVariableList(collect);
         }
 

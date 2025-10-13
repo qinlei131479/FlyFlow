@@ -2,10 +2,10 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.inner.api.api.biz.BizApi;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -52,7 +53,7 @@ public class PostStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
         //岗位
         List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
 
-        List<String> postIdList = nodeUserList.stream().map(NodeUser::getId).toList();
+        List<String> postIdList = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
         BizApi remoteService = SpringUtil.getBean(BizApi.class);
 

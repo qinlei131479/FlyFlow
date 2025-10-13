@@ -215,7 +215,7 @@ public class UserApiImpl implements UserApi {
         IMenuTemplateService menuTemplateService = SpringUtil.getBean(IMenuTemplateService.class);
         List<MenuTemplate> list = TenantManager.withoutTenantCondition(() -> menuTemplateService.queryChain().eq(MenuTemplate::getType, MenuTypeEnum.BUTTON.getValue()).list());
 
-        return list.stream().map(MenuTemplate::getPerm).toList();
+        return list.stream().map(MenuTemplate::getPerm).collect(Collectors.toList());
     }
 
     /**

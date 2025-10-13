@@ -39,7 +39,7 @@ public class LocalDeptUserServiceImpl extends ServiceImpl<DeptUserMapper, DeptUs
     @Override
     public List<String> queryUserIdList(String deptId) {
         List<DeptUser> list = this.list(QueryWrapper.create().eq(DeptUser::getDeptId, deptId));
-        return list.stream().map(DeptUser::getUserId).toList();
+        return list.stream().map(DeptUser::getUserId).collect(Collectors.toList());
     }
 
     /**
@@ -55,7 +55,7 @@ public class LocalDeptUserServiceImpl extends ServiceImpl<DeptUserMapper, DeptUs
                 .eq(DeptUser::getUserId, userId)
                 .eq(DeptUser::getTenantId, tenantId, CharSequenceUtil.isNotBlank(tenantId))));
 
-        return list.stream().map(DeptUser::getDeptId).toList();
+        return list.stream().map(DeptUser::getDeptId).collect(Collectors.toList());
 
     }
 

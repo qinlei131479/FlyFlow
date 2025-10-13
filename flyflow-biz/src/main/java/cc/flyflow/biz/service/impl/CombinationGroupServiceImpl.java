@@ -348,7 +348,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             Map<String, Boolean> existMap = new ConcurrentHashMap<>();
 
             if (!processList.isEmpty()) {
-                List<String> idList = processList.stream().map(BaseEntity::getId).toList();
+                List<String> idList = processList.stream().map(BaseEntity::getId).collect(Collectors.toList());
                 //查询发起人集合
                 List<ProcessStarter> processStarterList = processStarterService
                         .list(QueryWrapper.create().eq(ProcessStarter::getTenantId, TenantUtil.get())
@@ -479,13 +479,13 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         if (CollUtil.isEmpty(processList)) {
             return R.fail("未查询到要删除的流程");
         }
-        List<String> flowIdList = processList.stream().map(Process::getFlowId).toList();
+        List<String> flowIdList = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
 
         //判断是否是其他流程的子流程
         List<ProcessSubProcess> processSubProcessList = processSubProcessService.list(QueryWrapper.create().in(ProcessSubProcess::getSubFlowId, flowIdList));
 
         if (CollUtil.isNotEmpty(processSubProcessList)) {
-            List<String> list = processSubProcessList.stream().map(ProcessSubProcess::getFlowId).toList();
+            List<String> list = processSubProcessList.stream().map(ProcessSubProcess::getFlowId).collect(Collectors.toList());
             List<Process> notHiddenList = processService.queryChain()
                     .in(Process::getFlowId, list)
                     .eq(Process::getHidden, false)
@@ -539,11 +539,11 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
         if (CollUtil.isEmpty(processList)) {
             return R.success();
         }
-        List<String> flowIdList = processList.stream().map(Process::getFlowId).toList();
+        List<String> flowIdList = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
 
 
 
-        List<String> processIdList = processList.stream().map(Process::getId).toList();
+        List<String> processIdList = processList.stream().map(Process::getId).collect(Collectors.toList());
 
 
         String userId = UserUtil.getCurrentUserId();
@@ -732,7 +732,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                 ProcessForm processForm = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto.getFlowId())).findFirst().orElseThrow();
                 List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto.getFlowId()))
-                        .map(ProcessForm::getContent).toList();
+                        .map(ProcessForm::getContent).collect(Collectors.toList());
                 if (CollUtil.isNotEmpty(collect)) {
                     List<Dict> formValueShowList = getFormValueShowList(collect, taskDto.getFlowId(), taskDto.getNodeId(), paramMap, processForm.getTenantId());
 
@@ -858,7 +858,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                     ProcessForm processForm = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto1.getFlowId())).findFirst().orElseThrow();
                     List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto1.getFlowId()))
-                            .map(ProcessForm::getContent).toList();
+                            .map(ProcessForm::getContent).collect(Collectors.toList());
                     if (CollUtil.isNotEmpty(collect)) {
                         List<Dict> formValueShowList = getFormValueShowList(collect, taskDto1.getFlowId(), taskDto1.getNodeId(), paramMap, processForm.getTenantId());
                         taskDto1.setFormValueShowList(formValueShowList);
@@ -977,7 +977,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                 ProcessForm processForm = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), processInstanceRecordVO.getFlowId())).findFirst().orElseThrow();
                 List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), processInstanceRecordVO.getFlowId()))
-                        .map(ProcessForm::getContent).toList();
+                        .map(ProcessForm::getContent).collect(Collectors.toList());
                 if (CollUtil.isNotEmpty(collect)) {
                     List<Dict> formValueShowList = getFormValueShowList(collect, processInstanceRecordVO.getFlowId(), FlyFlowConstant.VariableKey.START_NODE, paramMap, processForm.getTenantId());
 
@@ -1102,7 +1102,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                 if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
                     ProcessForm processForm = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), processInstanceCopyVo.getFlowId())).findFirst().orElseThrow();
                     List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), processInstanceCopyVo.getFlowId()))
-                            .map(ProcessForm::getContent).toList();
+                            .map(ProcessForm::getContent).collect(Collectors.toList());
                     if (CollUtil.isNotEmpty(collect)) {
                         List<Dict> formValueShowList = getFormValueShowList(collect, processInstanceCopyVo.getFlowId(), FlyFlowConstant.VariableKey.START_NODE, JsonUtil.parseObject(processInstanceCopyVo.getFormData(), new JsonUtil.TypeReference<Map<String, Object>>() {
                         }), processForm.getTenantId());

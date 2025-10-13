@@ -2,10 +2,10 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.inner.api.api.biz.BizApi;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cn.hutool.core.collection.CollUtil;
@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -75,7 +76,7 @@ public class RootDeptFixLevelDeptStrategyImpl implements ApprovalNodeAssignedTyp
 
         if (CollUtil.isNotEmpty(deptDtoList)) {
             assert deptDtoList != null;
-            List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).toList();
+            List<String> deptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
 
 
 

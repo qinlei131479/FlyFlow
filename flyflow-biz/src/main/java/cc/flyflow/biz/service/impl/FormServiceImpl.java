@@ -13,6 +13,11 @@ import cc.flyflow.biz.vo.DynamicFormIndexVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
+import cc.flyflow.inner.api.dto.node.CopyNode;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.RootNode;
+import cc.flyflow.inner.api.dto.node.VoteNode;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.inner.api.utils.UserUtil;
@@ -24,11 +29,6 @@ import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskResultDto;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.inner.api.dto.node.CopyNode;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.RootNode;
-import cc.flyflow.inner.api.dto.node.VoteNode;
-import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
@@ -59,6 +59,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.DYNAMIC_CHANGE_PERM_KEY;
 
@@ -373,7 +374,7 @@ public class FormServiceImpl implements IFormService {
                         deptList.stream().filter(w -> !CharSequenceUtil.equals(w.getId(), mainDeptId)).toList();
                 //找出来相同的部门id 将之前流程发起的部门放在第一位
                 List<DeptDto> eqDeptList =
-                        new ArrayList<>(deptList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), mainDeptId)).toList());
+                    deptList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), mainDeptId)).collect(Collectors.toList());
                 eqDeptList.addAll(neDeptList);
                 set.put("startUserDeptList", eqDeptList);
                 set.put("selectStartDept", true);

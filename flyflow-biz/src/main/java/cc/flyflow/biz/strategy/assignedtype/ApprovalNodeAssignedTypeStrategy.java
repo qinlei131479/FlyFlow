@@ -1,11 +1,11 @@
 package cc.flyflow.biz.strategy.assignedtype;
 
 import cc.flyflow.inner.api.api.biz.BizApi;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
@@ -16,6 +16,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 审批人节点人员类型策略
@@ -108,7 +109,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
             //部门下的某些角色
 
             List<String> roleIdList =
-                    roleList.stream().map(NodeUser::getId).toList();
+                    roleList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
             //部门下角色
 
@@ -141,7 +142,7 @@ public interface ApprovalNodeAssignedTypeStrategy {
             //部门下的某些岗位
 
             List<String> postIdList =
-                    postList.stream().map(NodeUser::getId).toList();
+                    postList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
             //部门下角色
 

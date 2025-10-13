@@ -141,7 +141,7 @@ public class PrintUtil {
             List<PrintDataResultVO.Approve> commentList = approveList.stream()
                     .filter(w -> CharSequenceUtil.equals(w.getNodeId(), nodeId))
                     .filter(w -> CharSequenceUtil.isNotBlank(w.getComment()))
-                    .toList();
+                    .collect(Collectors.toList());
             if (CollUtil.isEmpty(commentList)) {
                 return "";
             }

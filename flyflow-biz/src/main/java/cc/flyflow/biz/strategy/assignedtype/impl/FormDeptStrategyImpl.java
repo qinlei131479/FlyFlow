@@ -57,7 +57,7 @@ public class FormDeptStrategyImpl implements ApprovalNodeAssignedTypeStrategy, I
             if (CharSequenceUtil.isNotBlank(jsonString)) {
                 List<NodeUser> nodeUserDtoList = JsonUtil.parseArray(jsonString, NodeUser.class);
                 List<String> deptIdList =
-                        new ArrayList<>(nodeUserDtoList.stream().map(NodeUser::getId).toList());
+                        nodeUserDtoList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
 
                 Set<String> deptIdSet = new LinkedHashSet<>(deptIdList);

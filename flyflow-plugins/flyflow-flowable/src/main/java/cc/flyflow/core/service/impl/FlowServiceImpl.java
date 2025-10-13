@@ -264,7 +264,7 @@ public class FlowServiceImpl implements FlowApi {
         }
         if (CollUtil.isNotEmpty(taskQueryParamDto.getStartUser())) {
             List<NodeUser> startUser = taskQueryParamDto.getStartUser();
-            List<String> userIdList = startUser.stream().map(NodeUser::getId).collect(Collectors.toList());
+            List<String> userIdList = startUser.stream().map(NodeUser::getId).toList();
             taskQuery = taskQuery.processVariableValueEquals(STARTER_USER_ID, userIdList.get(0));
         }
 
@@ -364,7 +364,7 @@ public class FlowServiceImpl implements FlowApi {
         }
         if (CollUtil.isNotEmpty(taskQueryParamDto.getStartUser())) {
             List<NodeUser> startUser = taskQueryParamDto.getStartUser();
-            List<String> userIdList = startUser.stream().map(NodeUser::getId).toList();
+            List<String> userIdList = startUser.stream().map(NodeUser::getId).collect(Collectors.toList());
             historicTaskInstanceQuery = historicTaskInstanceQuery.processVariableValueEquals(STARTER_USER_ID, userIdList.get(0));
         }
 

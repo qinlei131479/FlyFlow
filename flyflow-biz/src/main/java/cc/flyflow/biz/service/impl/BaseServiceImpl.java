@@ -375,7 +375,7 @@ public class BaseServiceImpl implements IBaseService {
                                 .eq(ProcessInstanceOperRecord::getProcessInstanceId,
                                         processInstanceidFinal)
                         );
-                List<ProcessInstanceOperRecord> notBlankList = processInstanceOperRecordList.stream().filter(w -> CharSequenceUtil.isNotBlank(w.getTaskId())).toList();
+                List<ProcessInstanceOperRecord> notBlankList = processInstanceOperRecordList.stream().filter(w -> CharSequenceUtil.isNotBlank(w.getTaskId())).collect(Collectors.toList());
                 Map<String, List<SimpleApproveDescDto>> operRecordMap=new HashMap<>();
                 for (ProcessInstanceOperRecord processInstanceOperRecord : notBlankList) {
                     List<SimpleApproveDescDto> simpleApproveDescDtos = operRecordMap.get(processInstanceOperRecord.getTaskId());
@@ -439,7 +439,7 @@ public class BaseServiceImpl implements IBaseService {
         //开始构建节点显示
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
-                processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).toList(), flowId,
+                processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
                 TenantUtil.get(), processTenantId, taskId, currentNodeIdOfTask);
 
         //开始标记当前用户任务分支
@@ -495,7 +495,7 @@ public class BaseServiceImpl implements IBaseService {
                 .processNodeShowDtoList(processNodeShowDtos)
                 .currentMatchBranchNodeIdList(matchNodeIdList)
                 .selectUserNodeIdList(disableSelectUser ? new ArrayList<>() :
-                        selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).toList())
+                        selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()))
                 .selectUserNodeConfigList(disableSelectUser ? new ArrayList<>() : selectUserNodeIdList)
                 .disableSelectUser(disableSelectUser)
                 .build();

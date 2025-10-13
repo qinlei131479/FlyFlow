@@ -191,7 +191,7 @@ public class FsSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         }
 
 
-        return deptDtoList.stream().map(DeptDto::getId).toList();
+        return deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
     }
 
     /**

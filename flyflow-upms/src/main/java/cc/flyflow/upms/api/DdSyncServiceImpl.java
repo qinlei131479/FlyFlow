@@ -216,7 +216,7 @@ public class DdSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
         List<DeptDto> deptDtoList = syncDept();
 
 
-        List<String> allDeptIdList = deptDtoList.stream().map(DeptDto::getId).toList();
+        List<String> allDeptIdList = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
         for (String s : allDeptIdList) {
             syncUser(CollUtil.newArrayList(s));
 

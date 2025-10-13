@@ -56,7 +56,7 @@ public class PeopleRelationApiImpl implements PeopleRelationApi {
                 .filter(w -> ((CharSequenceUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue()) && CollUtil.contains(userIdList, w.getTypeId())) || (
                         CharSequenceUtil.equals(w.getType(), NodeUserTypeEnum.DEPT.getValue()) && CollUtil.contains(deptIdSet,
                                 w.getTypeId())
-                ))).map(PeopleRelationDetail::getMainCode).toList();
+                ))).map(PeopleRelationDetail::getMainCode).collect(Collectors.toList());
 
         Set<String> userIdSet = list.stream().filter(w -> CharSequenceUtil.equals(w.getBizType(), PeopleRelationDetailBizTypeEnum.HANDLE.getValue()))
                 .filter(w -> mainCodeList.contains(w.getMainCode())).map(PeopleRelationDetail::getTypeId).collect(Collectors.toSet());
@@ -82,7 +82,7 @@ public class PeopleRelationApiImpl implements PeopleRelationApi {
         List<String> mainCodeList = list.stream().filter(w -> CharSequenceUtil.equals(w.getBizType(),
                         PeopleRelationDetailBizTypeEnum.HANDLE.getValue()))
                 .filter(w -> CharSequenceUtil.equals(w.getType(), NodeUserTypeEnum.USER.getValue()) && CollUtil.contains(userIdList, w.getTypeId())
-                ).map(PeopleRelationDetail::getMainCode).toList();
+                ).map(PeopleRelationDetail::getMainCode).collect(Collectors.toList());
 
         Set<String> userIdSet = list.stream().filter(w -> CharSequenceUtil.equals(w.getBizType(),
                         PeopleRelationDetailBizTypeEnum.JOIN.getValue()))

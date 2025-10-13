@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 部门主管
@@ -29,7 +30,7 @@ public class LocalDeptLeaderServiceImpl extends ServiceImpl<DeptLeaderMapper, De
     @Override
     public List<String> queryLeaderIdList(String deptId) {
         List<DeptLeader> list = this.list(QueryWrapper.create().eq(DeptLeader::getDeptId, deptId));
-        return list.stream().map(DeptLeader::getUserId).toList();
+        return list.stream().map(DeptLeader::getUserId).collect(Collectors.toList());
     }
 
     /**
@@ -42,7 +43,7 @@ public class LocalDeptLeaderServiceImpl extends ServiceImpl<DeptLeaderMapper, De
     public List<String> queryDeptIdList(String userId) {
         List<DeptLeader> list = this.list(QueryWrapper.create().eq(DeptLeader::getUserId, userId));
 
-        return list.stream().map(DeptLeader::getDeptId).toList();
+        return list.stream().map(DeptLeader::getDeptId).collect(Collectors.toList());
 
     }
 }

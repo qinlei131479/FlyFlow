@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DeptUtil {
 
@@ -47,7 +49,7 @@ public class DeptUtil {
         list.add(allDeptList.stream().filter(w -> w.getId().equals(deptId)).findFirst().orElse(null));
 
         List<DeptDto> collect =
-                allDeptList.stream().filter(w -> w.getParentId().equals(deptId)).toList();
+                allDeptList.stream().filter(w -> w.getParentId().equals(deptId)).collect(Collectors.toList());
         if (CollUtil.isEmpty(collect)) {
             return list;
         }

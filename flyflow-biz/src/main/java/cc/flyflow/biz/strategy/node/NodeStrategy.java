@@ -217,7 +217,7 @@ public interface NodeStrategy {
 
         //部门id
         List<String> deptIdList = nodeUserList.stream().filter(w -> CharSequenceUtil.equals(w.getType(),
-                NodeUserTypeEnum.DEPT.getValue())).map(NodeUser::getId).toList();
+                NodeUserTypeEnum.DEPT.getValue())).map(NodeUser::getId).collect(Collectors.toList());
 
         BizApi iRemoteService = SpringUtil.getBean(BizApi.class);
 
@@ -267,17 +267,17 @@ public interface NodeStrategy {
 
                     List<DeptDto> deptDtoList = childrenDeptMap.get(deptId);
                     if (CollUtil.isNotEmpty(deptDtoList)) {
-                        List<String> collect = deptDtoList.stream().map(DeptDto::getId).toList();
+                        List<String> collect = deptDtoList.stream().map(DeptDto::getId).collect(Collectors.toList());
                         matchDeptIdList.addAll(collect);
                     }
 
                     List<UserPropertyDto> dtoList = userPropertyDtoList.stream()
                             .filter(w -> matchDeptIdList.contains(w.getDeptId()))
-                            .toList();
+                            .collect(Collectors.toList());
 
                     for (String s : matchDeptIdList) {
                         List<UserPropertyDto> uList =
-                                dtoList.stream().filter(w -> CharSequenceUtil.equals(w.getDeptId(), s)).toList();
+                                dtoList.stream().filter(w -> CharSequenceUtil.equals(w.getDeptId(), s)).collect(Collectors.toList());
 
                         for (UserPropertyDto userPropertyDto : uList) {
                             String userId = userPropertyDto.getUserId();
@@ -395,7 +395,7 @@ public interface NodeStrategy {
 
         List<ProcessInstanceAssignUserExceptionRecord> processInstanceAssignUserExceptionRecordList = tempList.stream()
                 .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).toList();
+                .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
 
         ArrayList<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecordList = new ArrayList<>();
         if (CollUtil.isEmpty(processInstanceAssignUserExceptionRecordList)) {
@@ -439,7 +439,7 @@ public interface NodeStrategy {
 
         List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
-                .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).toList();
+                .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
 
         //处理用户评论
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
@@ -452,7 +452,7 @@ public interface NodeStrategy {
         List<String> userIdSet = processInstanceAssignUserRecordList.stream().map(w -> CharSequenceUtil.format("{}{}{}", w.getTenantId(),
                 CROSS_ASSIGNEE_SPLIT_SYMBOL,
                 w.getUserId()
-        )).toList();
+        )).collect(Collectors.toList());
 
 
         if (CollUtil.isEmpty(userIdSet) && node.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
@@ -481,7 +481,7 @@ public interface NodeStrategy {
                                     CharSequenceUtil.equals(k.getUserId(), userId) &&
                                             CharSequenceUtil.equals(k.getTenantId(), userTenantId)
                             )
-                            .toList();
+                            .collect(Collectors.toList());
             ProcessInstanceAssignUserRecord w = list.get(list.size() - 1);
 
 

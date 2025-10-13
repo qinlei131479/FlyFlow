@@ -547,7 +547,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
                 .list(QueryWrapper.create().select(Process::getFlowId, Process::getUniqueId).eq(Process::getTenantId, TenantUtil.get())
                         .in(Process::getUniqueId, uniqueIdSet));
-        List<String> collect = processList.stream().map(Process::getFlowId).toList();
+        List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
         return R.success(collect);
     }
 
@@ -564,7 +564,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
                 .list(QueryWrapper.create().select(Process::getFlowId, Process::getUniqueId).eq(Process::getTenantId, TenantUtil.get())
                         .in(Process::getUniqueId, uniqueIdList));
-        List<String> collect = processList.stream().map(Process::getFlowId).toList();
+        List<String> collect = processList.stream().map(Process::getFlowId).collect(Collectors.toList());
         return R.success(collect);
     }
 

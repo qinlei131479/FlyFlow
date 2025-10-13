@@ -372,7 +372,7 @@ public class TaskServiceImpl implements ITaskService {
         List<TaskDto> taskDtoList = listR.getData();
         //过滤一下要减签的
         List<TaskDto> collect =
-                taskDtoList.stream().filter(w -> targetUserIdList.contains(w.getAssign())).toList();
+                taskDtoList.stream().filter(w -> targetUserIdList.contains(w.getAssign())).collect(Collectors.toList());
 
 
         if (CollUtil.isNotEmpty(collect)) {
@@ -447,7 +447,7 @@ public class TaskServiceImpl implements ITaskService {
         List<TaskDto> taskDtoList = listR.getData();
         //过滤一下要减签的
         List<TaskDto> collect =
-                taskDtoList.stream().filter(w -> targetUserIdList.contains(w.getAssign())).toList();
+                taskDtoList.stream().filter(w -> targetUserIdList.contains(w.getAssign())).collect(Collectors.toList());
 
 
         if (collect.size() != targetUserIdList.size()) {
@@ -470,7 +470,7 @@ public class TaskServiceImpl implements ITaskService {
         }
 
         //要删除的任务id集合
-        List<String> taskIdList = collect.stream().map(TaskDto::getTaskId).toList();
+        List<String> taskIdList = collect.stream().map(TaskDto::getTaskId).collect(Collectors.toList());
 
         taskParamDto.setTargetTaskIdList(taskIdList);
 
@@ -595,16 +595,16 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //节点的执行id
-        List<String> nodeUniqueIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeUniqueId).toList();
+        List<String> nodeUniqueIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeUniqueId).collect(Collectors.toList());
 
         //根据节点的执行id 找到任务的执行id
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processInstanceAssignUserRecordService
 
                 .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
                         .in(ProcessInstanceAssignUserRecord::getNodeUniqueId, nodeUniqueIdList));
-        List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).toList();
+        List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
 
-        List<String> nodeIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).toList();
+        List<String> nodeIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).collect(Collectors.toList());
 
         taskParamDto.setTargetNodeId(processInstanceNodeRecord.getNodeId());
         taskParamDto.setNodeIdList(nodeIdList);

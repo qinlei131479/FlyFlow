@@ -69,7 +69,7 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
                 List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, o);
 
                 if (CollUtil.isNotEmpty(nodeUserList)) {
-                    List<String> collect = nodeUserList.stream().map(NodeUser::getId).toList();
+                    List<String> collect = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
                     queryWrapper.in(k, collect);
 
                 }
@@ -110,7 +110,7 @@ public class MySqlDbReportStrategy implements ReportStrategy, InitializingBean {
                     List<NodeUser> nodeUserList = JsonUtil.toList(NodeUser.class, o);
 
                     if (CollUtil.isNotEmpty(nodeUserList)) {
-                        List<String> collect = nodeUserList.stream().map(NodeUser::getId).toList();
+                        List<String> collect = nodeUserList.stream().map(NodeUser::getId).collect(Collectors.toList());
 
                         queryWrapper.in(CharSequenceUtil.format("{}_id", k), collect);
 

@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @className: DeptApiImpl
@@ -309,7 +310,7 @@ public class DeptApiImpl implements DeptApi {
         List<DeptLeader> deptLeaderList = deptLeaderService.list(QueryWrapper.create().in(DeptLeader::getDeptId, deptIdList));
         for (DeptDto deptDto : deptDtoList) {
             List<String> userIdList = deptLeaderList.stream().filter(w -> CharSequenceUtil.equals(w.getDeptId(), deptDto.getId()))
-                    .map(DeptLeader::getUserId).toList();
+                    .map(DeptLeader::getUserId).collect(Collectors.toList());
             deptDto.setLeaderUserIdList(userIdList);
         }
 

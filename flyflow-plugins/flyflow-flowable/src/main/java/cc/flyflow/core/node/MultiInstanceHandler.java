@@ -181,7 +181,7 @@ public class MultiInstanceHandler {
             List<NodeUser> nodeUserRoleList = new ArrayList<>();
 
             for (String roleId : roleIdList) {
-                List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> StrUtil.equals(w.getRoleId(), roleId)).collect(Collectors.toList());
+                List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> StrUtil.equals(w.getRoleId(), roleId)).toList();
                 for (UserPropertyDto userPropertyDto : dtoList) {
                     String userId = userPropertyDto.getUserId();
                     boolean anyMatch = nodeUserRoleList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));

@@ -603,7 +603,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                         CollUtil.isNotEmpty(finishTime) && finishTime.size() >= 2
                 )
                 .in(ProcessInstanceRecord::getUserId, starterList == null ? new ArrayList<>() :
-                        starterList.stream().map(NodeUser::getId).toList(), CollUtil.isNotEmpty(starterList))
+                        starterList.stream().map(NodeUser::getId).collect(Collectors.toList()), CollUtil.isNotEmpty(starterList))
                 .eq(ProcessInstanceRecord::getProcessInstanceBizCode, pageDto.getProcessBizCode(), CharSequenceUtil.isNotBlank(pageDto.getProcessBizCode()))
                 .orderBy(ProcessInstanceRecord::getCreateTime, false));
 
@@ -813,7 +813,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
         //找出明细
-        List<FormItemVO> layoutFormList = formItemVOList.stream().filter(w -> CharSequenceUtil.equalsAny(w.getType(), FormTypeEnum.LAYOUT.getValue(), FormTypeEnum.CHILD_FORM_LAYOUT.getValue())).toList();
+        List<FormItemVO> layoutFormList = formItemVOList.stream().filter(w -> CharSequenceUtil.equalsAny(w.getType(), FormTypeEnum.LAYOUT.getValue(), FormTypeEnum.CHILD_FORM_LAYOUT.getValue())).collect(Collectors.toList());
         if (layoutFormList.isEmpty()) {
             Dict set = createExcelCommonContent(processInstanceRecord, user, deptList, operDesc);
             int colIndex = 0;
@@ -1015,7 +1015,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             }
 
             //过滤数据
-            List<ExportDataVo> collect = records.stream().filter(w -> CharSequenceUtil.equals(w.getUniqueFormId(), fid)).toList();
+            List<ExportDataVo> collect = records.stream().filter(w -> CharSequenceUtil.equals(w.getUniqueFormId(), fid)).collect(Collectors.toList());
 
             List<Dict> list = new ArrayList<>();
             for (ExportDataVo exportDataVo : collect) {
@@ -1110,7 +1110,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     private List<String> getAllStopProcessInstanceIdList(String processInstanceId) {
         List<ProcessInstanceRecord> list = processInstanceRecordService.list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getParentProcessInstanceId, processInstanceId));
 
-        List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).toList();
+        List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
 
         for (ProcessInstanceRecord processInstanceRecord : list) {
             List<String> allStopProcessInstanceIdList = getAllStopProcessInstanceIdList(processInstanceRecord.getProcessInstanceId());
@@ -1199,7 +1199,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 taskDto.setUserName(userDto.getName());
             }
         }
-        List<TaskDto> collect = taskDtoList.stream().filter(w -> CharSequenceUtil.isNotBlank(w.getAssign())).toList();
+        List<TaskDto> collect = taskDtoList.stream().filter(w -> CharSequenceUtil.isNotBlank(w.getAssign())).collect(Collectors.toList());
         return R.success(collect);
     }
 

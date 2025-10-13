@@ -223,7 +223,7 @@ public class RemoteServiceImpl implements BizApi {
                 .list(QueryWrapper.create().in(ProcessInstanceUserCopy::getUserId, copyDto.getUserIdList())
                         .eq(ProcessInstanceUserCopy::getProcessInstanceId, copyDto.getProcessInstanceId()));
         List<String> existUserIdList =
-                existUserCopyList.stream().map(ProcessInstanceUserCopy::getUserId).toList();
+                existUserCopyList.stream().map(ProcessInstanceUserCopy::getUserId).collect(Collectors.toList());
 
         //以流程为维度 插入用户是否收到抄送了
         List<ProcessInstanceUserCopy> processInstanceUserCopyList = new ArrayList<>();
@@ -262,7 +262,7 @@ public class RemoteServiceImpl implements BizApi {
 
         List<DeptDto> deptList = ApiStrategyFactory.getStrategy().loadChildDept(parentId, null, null);
 
-        List<String> childrenDeptIdList = new ArrayList<>(deptList.stream().map(DeptDto::getId).toList());
+        List<String> childrenDeptIdList = new ArrayList<>(deptList.stream().map(DeptDto::getId).collect(Collectors.toList()));
         childrenDeptIdList.remove(parentId);
 
         List<String> remainIdList = CollUtil.removeAny(deptIdList, ArrayUtil.toArray(childrenDeptIdList, String.class));
@@ -302,7 +302,7 @@ public class RemoteServiceImpl implements BizApi {
         List<DeptDto> parentDeptList = ApiStrategyFactory.getStrategy().loadParentDept(childId, null);
 
 
-        List<String> parentDeptIdList = parentDeptList.stream().map(DeptDto::getId).toList();
+        List<String> parentDeptIdList = parentDeptList.stream().map(DeptDto::getId).collect(Collectors.toList());
         parentDeptIdList.remove(childId);
 
         List<String> remainIdList = CollUtil.removeAny(deptIdList, ArrayUtil.toArray(parentDeptIdList, String.class));
@@ -364,7 +364,7 @@ public class RemoteServiceImpl implements BizApi {
 
                 .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getTenantId, TenantUtil.get())
                         .eq(ProcessInstanceRecord::getParentProcessNodeUniqueId, nodeUniqueId));
-        List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).toList();
+        List<String> collect = list.stream().map(ProcessInstanceRecord::getProcessInstanceId).collect(Collectors.toList());
         return R.success(collect);
     }
 
@@ -1032,7 +1032,7 @@ public class RemoteServiceImpl implements BizApi {
 
             List<NodeFormatUserVo> nodeFormatUserVos = NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUser(nodeUserList,
                     false, TenantUtil.get(), true);
-            List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).toList();
+            List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).collect(Collectors.toList());
             userIdList.addAll(collect);
 
 

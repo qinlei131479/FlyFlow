@@ -233,7 +233,7 @@ public interface FormStrategy {
      */
     default Map<String, List<FormChangeRecordDto>> handValueChangeRecord(FormItemVO formItemVO, List<ProcessInstanceFormValueChangeRecord> formValueChangeRecordList) {
         Map<String, List<FormChangeRecordDto>> formChangeRecordMap = new HashMap<>();
-        List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> CharSequenceUtil.equals(w.getFormId(), formItemVO.getId())).toList();
+        List<ProcessInstanceFormValueChangeRecord> collect = formValueChangeRecordList.stream().filter(w -> CharSequenceUtil.equals(w.getFormId(), formItemVO.getId())).collect(Collectors.toList());
 
 
         if (CollUtil.isEmpty(collect)) {
