@@ -89,6 +89,7 @@
                 <directory>src/main/resources</directory>
                 <includes>
                     <include>**</include>
+                    <include>root/root.jks</include>
                 </includes>
 
             </resource>
@@ -120,6 +121,7 @@
                         <nonFilteredFileExtension>woff2</nonFilteredFileExtension>
                         <nonFilteredFileExtension>ttc</nonFilteredFileExtension>
                         <nonFilteredFileExtension>otf</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>jks</nonFilteredFileExtension>
                     </nonFilteredFileExtensions>
                 </configuration>
                 <!--                <executions>-->

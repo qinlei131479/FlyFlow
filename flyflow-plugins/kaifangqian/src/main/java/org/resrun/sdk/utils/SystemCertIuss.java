@@ -1,8 +1,11 @@
 package org.resrun.sdk.utils;
 
+import cn.hutool.core.io.resource.ClassPathResource;
 import cn.hutool.core.io.resource.FileResource;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.Cleanup;
+import lombok.extern.slf4j.Slf4j;
 import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.x509.Extension;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
@@ -37,6 +40,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 public class SystemCertIuss {
 
     private static String algorithmSignature = "SHA256withRSA";
@@ -163,9 +167,17 @@ public class SystemCertIuss {
 
 
         String path = SpringUtil.getProperty("seal.jks-path");
-
         @Cleanup
-        InputStream inputStream = new FileResource(path).getStream();
+        InputStream inputStream = null;
+        if (StrUtil.startWith(path, "classpath")) {
+            ClassPathResource classPathResource = new ClassPathResource(path);
+            inputStream = classPathResource.getStream();
+        } else {
+            inputStream = new FileResource(path).getStream();
+
+        }
+
+
 
         String password = SpringUtil.getProperty("seal.jks-password");
 
