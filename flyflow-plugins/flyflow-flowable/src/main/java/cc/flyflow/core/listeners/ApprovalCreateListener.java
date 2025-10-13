@@ -2,16 +2,16 @@ package cc.flyflow.core.listeners;
 
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
-import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Listener;
+import cc.flyflow.inner.api.utils.HttpUtil;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.TaskService;
@@ -48,9 +48,7 @@ public class ApprovalCreateListener implements TaskListener {
 
         //设置流程唯一id
         String taskId = taskEntity.getId();
-//        taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
-//                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, delegateTask.getTenantId())
-//        );
+
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
         ApproveNode approveNode = (ApproveNode) node;
@@ -64,7 +62,7 @@ public class ApprovalCreateListener implements TaskListener {
             HttpSetting create = listener.getCreate();
             if (create != null) {
                 Boolean enable = create.getEnable();
-                if (enable) {
+                if (enable.booleanValue()) {
                     //任务通知第三方接口
                     Dict set = Dict.create()
                             .set("userId", assignee)
@@ -72,8 +70,8 @@ public class ApprovalCreateListener implements TaskListener {
                             .set("taskId", taskId);
                     String s = HttpUtil.flowExtensionHttpRequest(
                             new HttpUtil.ExtensionHttpRequestParams(create, variables, flowId, processInstanceId, null, null, set, tenantId, null, null, null, null));
-                    if (StrUtil.isNotBlank(s)) {
-                        R r = JsonUtil.parseObject(s, R.class);
+                    if (CharSequenceUtil.isNotBlank(s)) {
+                        R<Object> r = JsonUtil.parseObject(s, R.class);
                         if (!r.isOk()) {
                             throw new BusinessException(r.getMsg());
                         }
