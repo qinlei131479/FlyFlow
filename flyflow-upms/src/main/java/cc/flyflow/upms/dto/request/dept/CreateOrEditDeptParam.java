@@ -29,13 +29,13 @@ public class CreateOrEditDeptParam {
     /**
      * 部门名
      */
-    @NotNull
-    @NotBlank
+    @NotBlank(message = "部门名称不能为空")
     private String name;
 
     /**
      * 上级部门id
      */
+    @NotBlank(message = "上级部门id不能为空")
     private String parentId;
 
     /**
@@ -52,7 +52,7 @@ public class CreateOrEditDeptParam {
     /**
      * 状态
      */
-    @NotNull
+    @NotNull(message = "状态不能为空")
     private Integer status;
 
     /**

@@ -45,7 +45,7 @@ public class DeptController {
      */
     @SaCheckPermission({"sys:dept:edit"})
     @PutMapping("update")
-    public R<Object> update(@Validated(value = ValidGroup.Crud.Update.class) CreateOrEditDeptParam deptVO) {
+    public R<Object> update(@Validated(value = ValidGroup.Crud.Update.class) @RequestBody CreateOrEditDeptParam deptVO) {
         return deptService.updateDept(deptVO);
     }
 

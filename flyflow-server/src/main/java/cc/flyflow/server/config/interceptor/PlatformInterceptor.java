@@ -41,6 +41,9 @@ public class PlatformInterceptor implements WebMvcConfigurer {
 
 
                         String requestFrom = request.getHeader("flyflow-request-from");
+                        String requestUi = request.getHeader("flyflow-request-ui");
+
+                        logger.info("请求来源：{} 请求UI:{}", requestFrom,requestUi);
 
 
                         String userAgent = request.getHeader("User-Agent");
