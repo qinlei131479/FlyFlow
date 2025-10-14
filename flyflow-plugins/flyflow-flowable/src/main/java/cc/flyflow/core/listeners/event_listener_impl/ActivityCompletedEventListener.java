@@ -43,14 +43,11 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         FlowableActivityEventImpl flowableActivityEvent = (FlowableActivityEventImpl) event;
         DelegateExecution execution = flowableActivityEvent.getExecution();
 
-        //节点唯一id
-        Object nodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
-
-        Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
 
         String activityId = flowableActivityEvent.getActivityId();
         String activityName = flowableActivityEvent.getActivityName();
-        log.info("普通节点完成 节点id：{} 名字:{}", activityId, activityName);
+        String activityType = flowableActivityEvent.getActivityType();
+        log.info("普通节点完成 节点id：{} 名字:{} 节点类型：{}", activityId, activityName, activityType);
         String executionId = flowableActivityEvent.getExecutionId();
         Map<String, Object> variables = runtimeService.getVariables(executionId);
 
@@ -64,6 +61,16 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         if (parent != null && parent.isMultiInstanceRoot()) {
             //上级是多实例
         } else {
+            //节点唯一id
+            Object nodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+            //定时器
+
+            if (StrUtil.equals("boundaryEvent", activityType) && StrUtil.isBlankIfStr(nodeUniqueIdObj)) {
+                return;
+            }
+
+
+            Assert.notNull(nodeUniqueIdObj, "节点唯一id不能为空");
 
             saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
                     variables, Convert.toStr(nodeUniqueIdObj));

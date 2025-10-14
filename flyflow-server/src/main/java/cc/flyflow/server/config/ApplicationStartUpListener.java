@@ -41,6 +41,8 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
 
         //mybatis flex  设置 in条件 如果只有一条数据 改为=查询
         QueryColumnBehavior.setSmartConvertInToEquals(true);
+        //忽略null
+        QueryColumnBehavior.setIgnoreFunction(a-> false);
 
         //初始化数据
         ApiStrategyFactory.getStrategy().initData();

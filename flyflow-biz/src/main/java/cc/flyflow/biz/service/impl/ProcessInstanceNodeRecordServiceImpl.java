@@ -279,6 +279,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
                 .eq(ProcessInstanceNodeRecord::getNodeUniqueId, processInstanceNodeRecordParamDto.getNodeUniqueId())
+                .eq(ProcessInstanceNodeRecord::getNodeId, processInstanceNodeRecordParamDto.getNodeId())
                 .eq(ProcessInstanceNodeRecord::getTenantId, processInstanceNodeRecordParamDto.getTenantId())
                 .update();
 

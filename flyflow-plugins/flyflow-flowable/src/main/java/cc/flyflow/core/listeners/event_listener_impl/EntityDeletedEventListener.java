@@ -120,7 +120,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
                     //节点唯一id
                     Object nodeUniqueIdObj = runtimeService.getVariable(executionId,FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
 
-                    Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
+                    Assert.notNull(nodeUniqueIdObj,"节点唯一id不能为空");
 
                     saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
                             variables, Convert.toStr(nodeUniqueIdObj));

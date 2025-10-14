@@ -85,8 +85,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         //节点唯一id
         Object nodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
 
-        Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
-
+        Assert.notNull(nodeUniqueIdObj,"节点唯一id不能为空");
 
         saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
                 variables, Convert.toStr(nodeUniqueIdObj));
