@@ -156,8 +156,8 @@ public class ProcessInstanceRecord extends BaseEntity {
      */
 
     @Schema(description = "流程节点内容")
-    @com.mybatisflex.annotation.Column(value = "process_col", isLarge = true,typeHandler = NodeFieldTypeHandler.class)
-    private Node process;
+    @com.mybatisflex.annotation.Column(value = "content_col", isLarge = true,typeHandler = NodeFieldTypeHandler.class)
+    private Node content;
     /**
      * 结果
      */

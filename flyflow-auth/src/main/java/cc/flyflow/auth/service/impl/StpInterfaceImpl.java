@@ -14,7 +14,6 @@ import java.util.List;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/6/1 8:20
  */
 @Component
@@ -33,9 +32,8 @@ public class StpInterfaceImpl implements StpInterface {
      */
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
-        if (rolePermissionConfigVO.getAllPermission()) {
-            List<String> list = ApiStrategyFactory.getStrategy().loadAllPermissionIdList();
-            return list;
+        if (rolePermissionConfigVO.getAllPermission().booleanValue()) {
+            return ApiStrategyFactory.getStrategy().loadAllPermissionIdList();
 
         }
         List<String> list = ApiStrategyFactory.getStrategy().loadPermissionIdListByUserId(Convert.toStr(loginId));
@@ -56,10 +54,9 @@ public class StpInterfaceImpl implements StpInterface {
      */
     @Override
     public List<String> getRoleList(Object loginId, String loginType) {
-        if (rolePermissionConfigVO.getAllPermission()) {
+        if (rolePermissionConfigVO.getAllPermission().booleanValue()) {
             return CollUtil.newArrayList(FlyFlowConstant.Organization.ROOT_ROLE);
         }
-        List<String> strings = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(Convert.toStr(loginId));
-        return strings;
+        return ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(Convert.toStr(loginId));
     }
 }

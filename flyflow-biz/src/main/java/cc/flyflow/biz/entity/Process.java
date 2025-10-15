@@ -109,8 +109,8 @@ public class Process extends BaseEntity {
 
     @Schema(description = "流程设置内容", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(groups = {ValidGroup.Crud.Create.class}, message = "请设置流程")
-    @com.mybatisflex.annotation.Column(value = "process_col", isLarge = true,typeHandler = NodeFieldTypeHandler.class)
-    private Node process;
+    @com.mybatisflex.annotation.Column(value = "content_col", isLarge = true,typeHandler = NodeFieldTypeHandler.class)
+    private Node content;
 
     /**
      * 备注

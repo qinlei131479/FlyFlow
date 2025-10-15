@@ -964,7 +964,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
 
             processInstanceRecordVO.setFormData(null);
-            processInstanceRecordVO.setProcess(null);
+            processInstanceRecordVO.setContent(null);
             processInstanceRecordVO.setStartTimeShow(cc.flyflow.outer.api.utils.DateUtil.dateShow(processInstanceRecordVO.getCreateTime()));
             processInstanceRecordVO.setRootUserAvatarUrl(userDto.getAvatarUrl());
             processInstanceRecordVO.setRootUserName(userDto.getName());

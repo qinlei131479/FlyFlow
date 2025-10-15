@@ -96,14 +96,14 @@ public abstract class AbstractTaskBaseService {
         String nodeId = taskResultDto.getNodeId();
         String flowId = taskResultDto.getFlowId();
         Node node = paramDataService.getNode(flowId, nodeId, taskResultDto.getProcessTenantId()).getData();
-        Assert.isFalse(node==null);
-        if (node != null) {
-            Integer type = node.getType();
-            R<Object> r = checkNodeRight(type);
-            if (!r.isOk()) {
-                return r;
-            }
+        Assert.notNull(node);
+
+        Integer type = node.getType();
+        R<Object> checkNodeRightR = checkNodeRight(type);
+        if (!checkNodeRightR.isOk()) {
+            return checkNodeRightR;
         }
+
 
         Map<String, Object> paramMap = taskParamDto.getParamMap();
 
@@ -111,7 +111,7 @@ public abstract class AbstractTaskBaseService {
         Process process = processService.getByFlowId(flowId, taskResultDto.getProcessTenantId());
         if (CollUtil.isNotEmpty(paramMap)) {
             //检查参数
-            List<FormItemVO> formItemVOS =process.getFormItems();
+            List<FormItemVO> formItemVOS = process.getFormItems();
             R<Object> checkValueResult = FormStrategyFactory.checkValue(formItemVOS, paramMap);
             if (!checkValueResult.isOk()) {
                 return R.fail(checkValueResult.getMsg());
@@ -120,15 +120,16 @@ public abstract class AbstractTaskBaseService {
         }
 
 
-            if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+        //发起流程 前置检查
+        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
 
-                FlowSettingDto flowSettingDto = process.getSettings();
-                R<Object> r = FlowUtil.frontCheck(flowId, paramMap, flowSettingDto, taskResultDto.getProcessInstanceId(),
-                        taskResultDto.getNodeId());
-                if (!r.isOk()) {
-                    return r;
-                }
+            FlowSettingDto flowSettingDto = process.getSettings();
+            R<Object> r = FlowUtil.frontCheck(flowId, paramMap, flowSettingDto, taskResultDto.getProcessInstanceId(),
+                    taskResultDto.getNodeId());
+            if (!r.isOk()) {
+                return r;
             }
+        }
 
 
         //查询流程里的变量
@@ -137,7 +138,14 @@ public abstract class AbstractTaskBaseService {
             return R.fail(variRe.getMsg());
         }
 
+        //发起请求
         R<Object> r = sendRequest(taskParamDto);
+
+
+        if (!r.isOk()) {
+            return R.fail(r.getMsg());
+        }
+
         if (CollUtil.isNotEmpty(paramMap)) {
             //审批通过的才判断变量是否修改了
             //查询当前流程关联的表单
@@ -149,20 +157,29 @@ public abstract class AbstractTaskBaseService {
 
         }
 
-        if (!r.isOk()) {
-            return R.fail(r.getMsg());
-        }
-
         //保存最新的表单配置
         //保存表单数据
+        saveProcessInstanceDynamicFormData(taskParamDto, process, taskResultDto);
+        //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
+        editProcessInstanceMainDeptId(paramMap, process, taskResultDto);
+
+
+        //记录操作日志
+        writeOperRecord(taskParamDto, userId, taskResultDto.getProcessTenantId());
+
+
+        return R.success();
+    }
+
+    private void saveProcessInstanceDynamicFormData(TaskParamDto taskParamDto, Process process, TaskResultDto taskResultDto) {
         if (CollUtil.isNotEmpty(taskParamDto.getFormList())) {
 
-            List<FormItemVO> formItemVOS = process.getFormItems();
-            RootNode rootNode = (RootNode) process.getProcess();
+            List<FormItemVO> formItemVOList = process.getFormItems();
+            RootNode rootNode = (RootNode) process.getContent();
 
 
             //检查是否包含动态表单
-            boolean dynamic = FormUtil.containDynamicFormConfig(rootNode, formItemVOS);
+            boolean dynamic = FormUtil.containDynamicFormConfig(rootNode, formItemVOList);
             if (dynamic) {
                 TenantUtil.setAndReverse(process.getTenantId(), () -> {
                     ParamDataDto paramDataDto = new ParamDataDto();
@@ -175,25 +192,20 @@ public abstract class AbstractTaskBaseService {
 
             }
         }
-        //完成任务了 判断如果没有发起人部门id 修改主部门id 主要是子流程的问题
+    }
+
+    private void editProcessInstanceMainDeptId(Map<String, Object> paramMap, Process process, TaskResultDto taskResultDto) {
         String mainDeptId = MapUtil.getStr(paramMap, FlyFlowConstant.VariableKey.START_USER_MAIN_DEPTID_KEY);
         if (CharSequenceUtil.isNotBlank(mainDeptId)) {
             TenantUtil.setAndReverse(process.getTenantId(), () ->
-                processInstanceRecordService.updateChain()
-                        .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
-                        .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
-                        .isNull(ProcessInstanceRecord::getMainDeptId)
-                        .update()
+                    processInstanceRecordService.updateChain()
+                            .eq(ProcessInstanceRecord::getProcessInstanceId, taskResultDto.getProcessInstanceId())
+                            .set(ProcessInstanceRecord::getMainDeptId, mainDeptId)
+                            .isNull(ProcessInstanceRecord::getMainDeptId)
+                            .update()
             );
 
         }
-
-
-        //记录操作日志
-        writeOperRecord(taskParamDto, userId, taskResultDto.getProcessTenantId());
-
-
-        return R.success();
     }
 
 
@@ -207,11 +219,11 @@ public abstract class AbstractTaskBaseService {
      * @return
      */
     private R<Object> diffVariables(String processTenantId, String flowId, Map<String, Object> paramMap, String processInstanceId,
-                            String userId, Map<String, Object> variablesData) {
+                                    String userId, Map<String, Object> variablesData) {
         //审批通过的才判断变量是否修改了
         //查询当前流程关联的表单
         Process process = processService.getByFlowId(flowId, processTenantId);
-        List<FormItemVO> formItemVOList =  process.getFormItems();
+        List<FormItemVO> formItemVOList = process.getFormItems();
 
         //对比变量是否一致
         //保存变化记录的变量集合

@@ -721,10 +721,9 @@ public class RemoteServiceImpl implements BizApi {
         entity.setGroupId(processGroup.getId());
         entity.setGroupName(processGroup.getGroupName());
         entity.setStatus(ProcessInstanceRecordStatusEnum.JXZ.getValue());
-//        String processStr = process.getProcess();
-        Node node = process.getProcess();
+        Node node = process.getContent();
         NodeUtil.addEndNode(node);
-        entity.setProcess(node);
+        entity.setContent(node);
         entity.setSuspend(false);
 
         processInstanceRecordService.save(entity);

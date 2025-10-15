@@ -51,10 +51,26 @@ public interface NodeStrategy {
         NodeStrategyFactory.register(key, this);
     }
 
+    /**
+     *
+     * @param paramMap
+     * @param nodeId
+     * @param nodeFormatUserVoList
+     * @param processInstanceId
+     * @param node
+     * @param nodeVo
+     * @param selectUserNodeIdList
+     * @param flowId
+     * @param tenantId
+     * @param processTenantId
+     * @param currentTaskId 当前任务id
+     * @param currentNodeIdOfTask 当前任务所属的节点id
+     * @param currentNodeUniqueIdOfTask 当前任务所属的节点唯一id 比如驳回再审批  节点id一样 当时这个字段不一样
+     */
     void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                         String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
                         String flowId, String tenantId,
-                        String processTenantId, String currentTaskId, String currentNodeIdOfTask);
+                        String processTenantId, String currentTaskId, String currentNodeIdOfTask, String currentNodeUniqueIdOfTask);
 
     /**
      * 处理用户相关节点

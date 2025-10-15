@@ -268,7 +268,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
 
         }
 
-        Node node = processVO.getProcess();
+        Node node = processVO.getContent();
         BizNodeUtil.handleParentId(node, null);
 
 
@@ -378,7 +378,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setGroupId(processVO.getGroupId());
         p.setFormItems(formItemVOList);
         p.setFormItemsPc(formItemVOPcList);
-        p.setProcess(node);
+        p.setContent(node);
         p.setRemark(processVO.getRemark());
         p.setSort(0);
         p.setHidden(false);

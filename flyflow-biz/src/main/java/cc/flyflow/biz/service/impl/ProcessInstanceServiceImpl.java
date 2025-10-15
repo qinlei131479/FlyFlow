@@ -310,7 +310,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         //保存表单数据
         //是否包含动态表单
-        Node node = process.getProcess();
+        Node node = process.getContent();
 
         RootNode rootNode = (RootNode) node;
         Boolean dynamic = FormUtil.containDynamicFormConfig(rootNode, formItemVOS);
@@ -625,7 +625,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
             processInstanceRecordVO.setFormData(null);
-            processInstanceRecordVO.setProcess(null);
+            processInstanceRecordVO.setContent(null);
             processInstanceRecordVO.setRootUserAvatarUrl(userDto.getAvatarUrl());
             processInstanceRecordVO.setRootUserName(userDto.getName());
 
@@ -660,7 +660,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
         processInstanceRecordVO.setFormData(null);
-        processInstanceRecordVO.setProcess(null);
+        processInstanceRecordVO.setContent(null);
         processInstanceRecordVO.setRootUserAvatarUrl(userDto.getAvatarUrl());
         processInstanceRecordVO.setRootUserName(userDto.getName());
         processInstanceRecordVO.setCancelEnable(false);
@@ -701,7 +701,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId, processInstanceRecord.getTenantId());
 //        String content = process.getProcess();
-        Node node = process.getProcess();
+        Node node = process.getContent();
 
         NodeImageVO imageVO = new NodeImageVO();
         imageVO.setNode(node);

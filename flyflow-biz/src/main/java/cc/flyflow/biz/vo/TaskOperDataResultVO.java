@@ -59,7 +59,7 @@ public class TaskOperDataResultVO {
      */
 
     @Schema(description = "原始流程数据")
-    private Node process;
+    private Node content;
     /**
      * 是否需求签字
      */

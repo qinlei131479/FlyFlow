@@ -1129,7 +1129,7 @@ public class BizNodeUtil {
 
         IProcessService processService = SpringUtil.getBean(IProcessService.class);
         Process process = processService.getByFlowId(flowId);
-        Node node = process.getProcess();
+        Node node = process.getContent();
 
         Node parentNode = cc.flyflow.inner.api.utils.NodeUtil.getParentNode(node, currentNodeId, false);
         if (parentNode == null) {

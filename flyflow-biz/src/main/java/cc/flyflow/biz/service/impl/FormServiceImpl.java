@@ -306,7 +306,7 @@ public class FormServiceImpl implements IFormService {
         }
         List<FormItemVO> formItemVOList = getFormList(taskDto).getData();
 
-        Node node = process.getProcess();
+        Node node = process.getContent();
 
         RootNode rootNode = (RootNode) node;
 
@@ -491,7 +491,7 @@ public class FormServiceImpl implements IFormService {
         List<FormItemVO> formItemVOList = process.getFormItemsPc();
 
         Dict resultDict = Dict.create();
-        handleDynamicForm(process.getProcess(), paramMap, formItemVOList, flowId, processInstanceId,
+        handleDynamicForm(process.getContent(), paramMap, formItemVOList, flowId, processInstanceId,
                 taskId, diffFormValueIndex.getFormIndex(), diffFormValueIndex.getLayoutArrayIndex(), randomId, formPerms, resultDict);
 
 
@@ -836,7 +836,7 @@ public class FormServiceImpl implements IFormService {
         Process oaForms = processService.getByFlowId(flowId);
 
 
-        Node startNode =oaForms.getProcess();
+        Node startNode =oaForms.getContent();
 
 
         Map<String, String> formPerms = null;

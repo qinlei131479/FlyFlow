@@ -37,16 +37,25 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
     }
 
     @Override
-    public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
-                               String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
+    public void handleNodeShow(Map<String, Object> paramMap,
+                               String nodeId,
+                               List<NodeFormatUserVo> nodeFormatUserVoList,
+                               String processInstanceId,
+                               Node node,
+                               NodeShowVo nodeVo,
+                               List<String> selectUserNodeIdList,
+                               String flowId,
+                               String tenantId,
+                               String processTenantId,
+                               String currentTaskId,
+                               String currentNodeIdOfTask, String currentNodeUniqueIdOfTask) {
         handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
                 NodeTypeEnum.APPROVAL.getValue(), nodeFormatUserVoList, flowId, tenantId, processTenantId);
 
         ApproveNode approveNode = (ApproveNode) node;
 
         //判断任务过期的时间  同一个节点 才去查询 提高效率
-        if (CharSequenceUtil.isNotBlank(currentTaskId) && CharSequenceUtil.equals(currentNodeIdOfTask, nodeId)) {
+        if (CharSequenceUtil.isNotBlank(currentTaskId) && CharSequenceUtil.equals(currentNodeUniqueIdOfTask, nodeVo.getNodeUniqueId())) {
             TaskResultDto taskResultDto = CoreHttpUtil.queryTask(currentTaskId, null, processTenantId).getData();
             Date dueDate = taskResultDto.getDueDate();
             if (dueDate != null) {

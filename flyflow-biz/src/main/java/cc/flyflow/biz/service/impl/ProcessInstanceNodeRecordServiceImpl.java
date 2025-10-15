@@ -116,7 +116,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
             //查询父级
             Process process = processService.getByFlowId(flowId);
-            final Node rootNode =process.getProcess();
+            final Node rootNode =process.getContent();
             //当前节点的上级节点
             Node currentNodeParentNode = NodeUtil.getParentNode(rootNode, nodeId, false);
 
@@ -127,13 +127,13 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                     processInstanceRecordService.getByProcessInstanceId(processInstanceId);
 
 
-            Node currentProcessRootNode =processInstanceRecord.getProcess();
+            Node currentProcessRootNode =processInstanceRecord.getContent();
 
 
             if (currentNodeParentNode != null && currentNodeParentNode.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue() && Convert.toBool(currentNodeParentNode.getMarkIsBranchNode(), false).booleanValue()) {
                 //处理排他分支为线性
                 BizNodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, currentNodeParentNode.getId(), nodeId);
-                processInstanceRecord.setProcess((currentProcessRootNode));
+                processInstanceRecord.setContent((currentProcessRootNode));
 
             }
 
@@ -175,7 +175,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 }
 
 
-                processInstanceRecord.setProcess((currentProcessRootNode));
+                processInstanceRecord.setContent((currentProcessRootNode));
 
             }
 
@@ -187,7 +187,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                         processInstanceNodeRecordParamDto.getNodeUniqueId()
                 );
             }
-            processInstanceRecord.setProcess((currentProcessRootNode));
+            processInstanceRecord.setContent((currentProcessRootNode));
 
             //判断是聚合网关--处理条件分支和包容分支 删除没用执行的
             if (CharSequenceUtil.endWith(processInstanceNodeRecordParamDto.getNodeId(), MERGE_GATEWAY_FLAG)) {
@@ -200,7 +200,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                         //排他
                         log.info("排他网关汇合网关：{}", processInstanceNodeRecordParamDto.getNodeId());
                         BizNodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, node.getId(), null);
-                        processInstanceRecord.setProcess((currentProcessRootNode));
+                        processInstanceRecord.setContent((currentProcessRootNode));
                     }
                     if (node.getType().intValue() == NodeTypeEnum.INCLUSIVE_GATEWAY.getValue()) {
                         //包容
@@ -216,7 +216,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
                         BizNodeUtil.handleInclusiveGatewayAsLine(currentProcessRootNode, node.getId(), p.getNodeUniqueId(),
                                 processInstanceNodeRecordParamDtos);
-                        processInstanceRecord.setProcess((currentProcessRootNode));
+                        processInstanceRecord.setContent((currentProcessRootNode));
 
                     }
 

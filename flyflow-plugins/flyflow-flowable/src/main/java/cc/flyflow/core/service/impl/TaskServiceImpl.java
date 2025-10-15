@@ -955,7 +955,6 @@ public class TaskServiceImpl implements TaskApi {
 
         //nodeid
         String taskDefinitionKey = null;
-        String executionId = null;
         String nodeUniqueId = null;
         String assignee = null;
         String nodeName = null;
@@ -982,7 +981,6 @@ public class TaskServiceImpl implements TaskApi {
                 taskDefinitionKey = historicTaskInstance.getTaskDefinitionKey();
                 nodeName = historicTaskInstance.getName();
                 processInstanceId = historicTaskInstance.getProcessInstanceId();
-                executionId = historicTaskInstance.getExecutionId();
                 assignee = historicTaskInstance.getAssignee();
                 dueDate = historicTaskInstance.getDueDate();
                 processDefinitionId = historicTaskInstance.getProcessDefinitionId();
@@ -1003,7 +1001,6 @@ public class TaskServiceImpl implements TaskApi {
                 taskDefinitionKey = task.getTaskDefinitionKey();
                 delegationState = task.getDelegationState();
                 processInstanceId = task.getProcessInstanceId();
-                executionId = task.getExecutionId();
                 nodeName = task.getName();
                 assignee = task.getAssignee();
                 dueDate = task.getDueDate();

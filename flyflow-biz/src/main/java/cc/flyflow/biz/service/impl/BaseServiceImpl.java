@@ -273,7 +273,7 @@ public class BaseServiceImpl implements IBaseService {
             processTenantId = processInstanceRecord.getTenantId();
 
             flowId = processInstanceRecord.getFlowId();
-            nodeDto = processInstanceRecord.getProcess();
+            nodeDto = processInstanceRecord.getContent();
 
             //流程发起了 设置主部门id
             if (CharSequenceUtil.isNotBlank(processInstanceRecord.getMainDeptId())) {
@@ -285,7 +285,7 @@ public class BaseServiceImpl implements IBaseService {
         }
         if (nodeDto==null) {
             Process oaForms = processService.getByFlowId(flowId, processTenantId);
-            nodeDto = oaForms.getProcess();
+            nodeDto = oaForms.getContent();
             processTenantId = oaForms.getTenantId();
 
 
@@ -302,6 +302,7 @@ public class BaseServiceImpl implements IBaseService {
 
         String currentUserId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
         String currentNodeIdOfTask = null;
+        String currentNodeUniqueIdOfTask = null;
         if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
             R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId, processTenantId);
@@ -311,6 +312,7 @@ public class BaseServiceImpl implements IBaseService {
             if (r.isOk() && taskResultDto.getCurrentTask().booleanValue()) {
                 //待办任务
                 currentNodeIdOfTask = taskResultDto.getNodeId();
+                currentNodeUniqueIdOfTask = taskResultDto.getNodeUniqueId();
                 //判断是不是子流程的发起人任务
                 Object subProcessStarterNode =
                         paramMap.get(FlyFlowConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
@@ -440,7 +442,7 @@ public class BaseServiceImpl implements IBaseService {
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
-                TenantUtil.get(), processTenantId, taskId, currentNodeIdOfTask);
+                TenantUtil.get(), processTenantId, taskId, currentNodeIdOfTask, currentNodeUniqueIdOfTask);
 
         //开始标记当前用户任务分支
         if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
@@ -635,7 +637,7 @@ public class BaseServiceImpl implements IBaseService {
         }
 
         taskOperDataResultVO.setNode(node);
-        taskOperDataResultVO.setProcess(oaForms.getProcess());
+        taskOperDataResultVO.setContent(oaForms.getContent());
 
 
         if (node instanceof ApproveNode approveNode) {
