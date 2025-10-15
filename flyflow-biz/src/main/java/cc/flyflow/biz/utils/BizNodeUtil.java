@@ -658,7 +658,8 @@ public class BizNodeUtil {
                     }
                     index++;
                 }
-                if (!findMatch) {
+                if (!findMatch && !conditionNodes.isEmpty()) {
+
                     findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size() - 1), matchNodeIdList, true, tenantId,
                             paramMap);
 
@@ -772,7 +773,7 @@ public class BizNodeUtil {
             }
         }
 
-        handleNodeAddExecutionId(node.getChildNode(), nodeId,  nodeUniqueId);
+        handleNodeAddExecutionId(node.getChildNode(), nodeId, nodeUniqueId);
     }
 
     /**
@@ -1116,9 +1117,10 @@ public class BizNodeUtil {
 
     /**
      * 查询上一个节点id
-     * @param flowId 流程id
+     *
+     * @param flowId        流程id
      * @param currentNodeId 当前节点id
-     * @param parentNodeId 跳转过来的节点id
+     * @param parentNodeId  跳转过来的节点id
      * @return
      */
     public static String getLastNodeId(String flowId, String currentNodeId, String parentNodeId) {
