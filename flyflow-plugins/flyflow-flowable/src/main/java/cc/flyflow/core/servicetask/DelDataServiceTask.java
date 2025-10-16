@@ -4,14 +4,14 @@ import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.inner.api.api.core.BaseApi;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
-import cc.flyflow.outer.api.constants.FormTypeEnum;
-import cc.flyflow.outer.api.dto.ProcessDto;
 import cc.flyflow.inner.api.dto.node.DelDataNode;
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.outer.api.constants.FormTypeEnum;
+import cc.flyflow.outer.api.dto.ProcessDto;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -46,13 +46,14 @@ public class DelDataServiceTask implements JavaDelegate {
             BaseApi service = SpringUtil.getBean(BaseApi.class);
 
             Boolean match = service.checkConditionMatch(conditionMatchDto, tenantId).getData();
-            if (match) {
+            if (match.booleanValue()) {
                 List<FormItemVO.DynamicFormConfig.FormConfig> list = formConfig.getList();
                 for (FormItemVO.DynamicFormConfig.FormConfig config : list) {
 
-                    FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equalsAny(w.getId(), config.getFormId())).findFirst().get();
+                    FormItemVO formItemVO = formItemVOList.stream().filter(w -> CharSequenceUtil.equalsAny(w.getId(), config.getFormId())).findFirst().orElseThrow();
                     String type = formItemVO.getType();
-                    Object defaultValue = Arrays.stream(FormTypeEnum.values()).filter(w -> StrUtil.equalsAny(w.getValue(), type)).findFirst().get().getDefaultValue();
+                    Object defaultValue = Arrays.stream(FormTypeEnum.values()).filter(w -> CharSequenceUtil.equalsAny(w.getValue(), type))
+                            .findFirst().orElseThrow().getDefaultValue();
 
                     valueMap.put(config.getFormId(), defaultValue);
 
@@ -70,7 +71,6 @@ public class DelDataServiceTask implements JavaDelegate {
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
         String nodeId = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
-        String processInstanceId = entity.getProcessInstanceId();
 
         String tenantId = entity.getTenantId();
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);

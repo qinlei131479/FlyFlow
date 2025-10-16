@@ -4,18 +4,18 @@ import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
-import cc.flyflow.outer.api.constants.ApproveResultEnum;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
 import cc.flyflow.inner.api.dto.node.HandleNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Nobody;
+import cc.flyflow.outer.api.constants.ApproveResultEnum;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -23,7 +23,6 @@ import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
-import org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
@@ -55,21 +54,18 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
         //流程开始了
         Object entity = null;
-        if (event instanceof org.flowable.common.engine.impl.event.FlowableEntityEventImpl) {
-            org.flowable.common.engine.impl.event.FlowableEntityEventImpl f = (org.flowable.common.engine.impl.event.FlowableEntityEventImpl) event;
+        if (event instanceof org.flowable.common.engine.impl.event.FlowableEntityEventImpl f) {
             entity = f.getEntity();
 
 
-        } else if (event instanceof org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl) {
-            org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl f = (FlowableEntityEventImpl) event;
+        } else if (event instanceof org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl f) {
             entity = f.getEntity();
         }
 
 
         if (entity != null) {
             log.info("实例删除了：{}", entity.getClass().getCanonicalName());
-            if (entity instanceof org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl) {
-                org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl e = (org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl) entity;
+            if (entity instanceof org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl e) {
                 List<ExecutionEntityImpl> executions = e.getExecutions();
                 log.info("实体删除了 exeid：{} 是否是多实例根节点:{} 子执行实例数量:{}", e.getId(), e.isMultiInstanceRoot(),
                         e.getExecutions().size());
@@ -87,8 +83,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
                     Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
                     if (node != null) {
                         Nobody nobody = null;
-                        if (node instanceof HandleNode) {
-                            HandleNode handleNode = (HandleNode) node;
+                        if (node instanceof HandleNode handleNode) {
                             nobody = handleNode.getNobody();
                         }
                         if (nobody != null && node instanceof ApproveNode) {
@@ -96,15 +91,15 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
                             String handler = nobody.getHandler();
 
-                            if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
+                            if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
                                 //直接通过
-                                e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                                e.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                                         ApproveResultEnum.PASS.getValue());
 
                             }
-                            if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
+                            if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
                                 //自动拒绝
-                                e.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                                e.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                                         ApproveResultEnum.REFUSE.getValue());
                             }
                         }
@@ -130,7 +125,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
         }
 
 
-        if (entity != null && entity instanceof TaskEntityImpl) {
+        if (entity instanceof TaskEntityImpl) {
 
             TaskService taskService = SpringUtil.getBean(TaskService.class);
 
@@ -156,21 +151,16 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
             processInstanceAssignUserRecordParamDto.setFlowId(flowId);
             processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
-            //   processNodeRecordAssignUserParamDto.setParentExecutionId();
             processInstanceAssignUserRecordParamDto.setData(JsonUtil.toJSONString(taskService.getVariables(task.getId())));
             processInstanceAssignUserRecordParamDto.setLocalData(JsonUtil.toJSONString(taskService.getVariablesLocal(task.getId())));
             processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
             processInstanceAssignUserRecordParamDto.setUserId((assignee));
             processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
             processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
-//            processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
-//                    processInstanceId, processTenantId));
             String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
-            //RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
             processInstanceAssignUserRecordParamDto.setTaskType(taskType);
 
 
-//            processInstanceAssignUserRecordParamDto.setExecutionId(task.getExecutionId());
             processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
             processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
 

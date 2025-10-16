@@ -1,5 +1,6 @@
 package cc.flyflow.outer.api.dto;
 
+import cc.flyflow.outer.api.exception.BusinessException;
 import cn.hutool.core.text.CharSequenceUtil;
 import lombok.Data;
 
@@ -78,7 +79,7 @@ public class R<T> {
 
     public R<T>  checkOk() {
         if (!ok) {
-            throw new RuntimeException(msg);
+            throw new BusinessException(msg);
         }
 
         return this;

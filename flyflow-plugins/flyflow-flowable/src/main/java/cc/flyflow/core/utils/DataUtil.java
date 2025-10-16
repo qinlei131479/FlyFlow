@@ -4,6 +4,8 @@ import cc.flyflow.core.cmd.ExpressCmd;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.extra.spring.SpringUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.flowable.engine.ManagementService;
 
 /**
@@ -11,6 +13,7 @@ import org.flowable.engine.ManagementService;
  * @description
  * @date 2023-08-21 17:03
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DataUtil {
 
     public static boolean expression(String symbol, Dict value) {

@@ -136,7 +136,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
 
                     List<DeptDto> deptDtoList = r.getData();
                     if (CollUtil.isNotEmpty(deptDtoList)) {
-                        if (!deptDtoList.isEmpty()) {
+
                             DeptDto deptDto = deptDtoList.get(0);
                             List<String> leaderUserIdList = deptDto.getLeaderUserIdList();
                             if (CollUtil.isNotEmpty(leaderUserIdList)) {
@@ -146,7 +146,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                                         newAddDeptLeaderIdList.add(s);
                                     }
                                 }
-                            }
+
                         }
                     }
 

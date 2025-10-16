@@ -22,7 +22,8 @@ public class ClaimServiceTask extends ManualServiceTask {
     public void executeTask(DelegateExecution execution, String bizNodeId, String activityId) {
 
 
-   
+
+        log.info("执行业务");
 
 
     }

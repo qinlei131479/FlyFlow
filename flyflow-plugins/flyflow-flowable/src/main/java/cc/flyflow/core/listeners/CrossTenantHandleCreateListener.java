@@ -1,7 +1,7 @@
 package cc.flyflow.core.listeners;
 
-import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -26,13 +26,10 @@ public class CrossTenantHandleCreateListener implements TaskListener {
         String assignee = delegateTask.getAssignee();
         String name = delegateTask.getName();
         log.info("审批人创建了 任务{}-执行人:{}", name, assignee);
-        String processInstanceId = delegateTask.getProcessInstanceId();
         TaskEntityImpl taskEntity = (TaskEntityImpl) delegateTask;
         String taskId = taskEntity.getId();
 
-        List<String> split = StrUtil.split(assignee, FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL);
-
-        String processTenantId = taskEntity.getTenantId();
+        List<String> split = CharSequenceUtil.split(assignee, FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL);
 
         if (split.size() > 1) {
             //如果跨租户审批人不存在 那会找到主流程的审批人替换 所以就没有跨租户的分隔了
@@ -43,15 +40,6 @@ public class CrossTenantHandleCreateListener implements TaskListener {
         }
 
 
-        String nodeId = taskEntity.getTaskDefinitionKey();
-        String processDefinitionId = taskEntity.getProcessDefinitionId();
-        //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
-
-        //设置流程唯一id
-//        taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
-//                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, processTenantId)
-//        );
 
 
     }

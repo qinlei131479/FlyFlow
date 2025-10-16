@@ -2,13 +2,14 @@ package cc.flyflow.core.servicetask;
 
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.TriggerNode;
 import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.TriggerNode;
+import cc.flyflow.outer.api.exception.BusinessException;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -40,9 +41,7 @@ public class AsynTriggerServiceTask implements JavaDelegate {
 
         TriggerNode triggerNode = (TriggerNode) node;
 
-        String messageId = StrUtil.format("message_notify_{}", node.getId());
-
-        String executionId = execution.getId();
+        String messageId = CharSequenceUtil.format("message_notify_{}", node.getId());
 
 
         Map<String, Object> variables = execution.getVariables();
@@ -67,8 +66,8 @@ public class AsynTriggerServiceTask implements JavaDelegate {
             log.error("触发器异常", e);
         }
 
-        if (StrUtil.isBlank(result)) {
-            throw new RuntimeException("网络连接异常");
+        if (CharSequenceUtil.isBlank(result)) {
+            throw new BusinessException("网络连接异常");
         }
 
     }

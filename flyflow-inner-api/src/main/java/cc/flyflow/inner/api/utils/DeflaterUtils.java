@@ -1,8 +1,11 @@
 package cc.flyflow.inner.api.utils;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.SneakyThrows;
+
 import java.io.ByteArrayOutputStream;
 import java.util.Base64;
-import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
@@ -13,6 +16,7 @@ import java.util.zip.Inflater;
  * @Version: 1.0
  * @description:
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DeflaterUtils {
 
     /**
@@ -55,6 +59,7 @@ public class DeflaterUtils {
     /**
      * 解压缩
      */
+    @SneakyThrows
     public static String unzipString(String zipString) {
         byte[] decode = Base64.getDecoder().decode(zipString);
 
@@ -63,21 +68,18 @@ public class DeflaterUtils {
         //设置解压缩的输入数据。
         inflater.setInput(decode);
         final byte[] bytes = new byte[256];
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream(256);
-        try {
+
+        try(ByteArrayOutputStream outputStream = new ByteArrayOutputStream(256);) {
             //finished() 如果已到达压缩数据流的末尾，则返回true。
             while (!inflater.finished()) {
                 //将字节解压缩到指定的缓冲区中。
                 int length = inflater.inflate(bytes);
                 outputStream.write(bytes, 0, length);
             }
-        } catch (DataFormatException e) {
-            e.printStackTrace();
-            return null;
+            return outputStream.toString();
         } finally {
             //关闭解压缩器并丢弃任何未处理的输入。
             inflater.end();
         }
-        return outputStream.toString();
     }
 }

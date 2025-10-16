@@ -26,10 +26,9 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.ASSIGNE
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/9/9 20:59
  */
-public class AddMultiInstanceAfterCmd implements Command {
+public class AddMultiInstanceAfterCmd implements Command<Void> {
 
 
     //当前任务编号
@@ -77,18 +76,8 @@ public class AddMultiInstanceAfterCmd implements Command {
         //获取当前任务在多实例中的次序
         Integer loopCounter = currentExecutionEntity.getVariableLocal(FlyFlowConstant.FlowableVariable.LOOP_COUNTER,
                 Integer.class);
-        {
-            //判断未执行的和新增的是否有交集
-            List<String> sub = CollUtil.sub(assigneeList, loopCounter + 1, assigneeList.size());
-
-            int size = sub.size();
-
-            List<String> sub1 = CollUtil.removeAny(sub, ArrayUtil.toArray(addUserTaskAssign, String.class));
-            if (sub1.size() != size) {
-                throw new BusinessException("加签人员已存在于节点未执行人员中，请勿重复添加");
-            }
-
-        }
+        //判断未执行的和新增的是否有交集
+        checkUnExeMatched(assigneeList, loopCounter);
         //操作多实例用户的变量
         List<String> list = CollUtil.reverseNew(addUserTaskAssign);
         for (String s : list) {
@@ -102,6 +91,17 @@ public class AddMultiInstanceAfterCmd implements Command {
         multiExecutionEntity.setVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES, nrOfInstances + addUserTaskAssign.size());
 
         return null;
+    }
+
+    private void checkUnExeMatched(List<String> assigneeList, Integer loopCounter) {
+        List<String> sub = CollUtil.sub(assigneeList, loopCounter + 1, assigneeList.size());
+
+        int size = sub.size();
+
+        List<String> sub1 = CollUtil.removeAny(sub, ArrayUtil.toArray(addUserTaskAssign, String.class));
+        if (sub1.size() != size) {
+            throw new BusinessException("加签人员已存在于节点未执行人员中，请勿重复添加");
+        }
     }
 
     protected ExecutionEntity searchForMultiInstanceActivity(TaskEntity taskEntity, ExecutionEntityManager executionEntityManager) {

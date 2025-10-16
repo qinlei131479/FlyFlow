@@ -1,13 +1,15 @@
 package cc.flyflow.core.utils;
 
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.runtime.Execution;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @author zhj
@@ -15,6 +17,7 @@ import java.util.stream.Collectors;
  * @description: 执行工具类
  * @date 2024/2/18 15:54
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ExecutionUtil {
     /**
      * 查询上级的执行id
@@ -28,33 +31,10 @@ public class ExecutionUtil {
         if (execution == null) {
             return null;
         }
-        String executionParentId = execution.getParentId();
+        return execution.getParentId();
 
 
-        return executionParentId;
     }
-
-    /**
-     * 查询上级所有的执行id
-     *
-     * @param executionId
-     * @return
-     */
-    public static List<String> getParentExecutionIdList(String executionId) {
-
-        List<String> list = new ArrayList<>();
-
-        String parentExecutionId = getParentExecutionId(executionId);
-        if (StrUtil.isBlank(parentExecutionId)) {
-            return list;
-        }
-        List<String> parentExecutionIdList = getParentExecutionIdList(parentExecutionId);
-        list.add(parentExecutionId);
-        list.addAll(parentExecutionIdList);
-
-        return list;
-    }
-
     /**
      * 获取同一级的所有执行id
      *
@@ -69,15 +49,15 @@ public class ExecutionUtil {
             return new ArrayList<>();
         }
         String executionParentId = execution.getParentId();
-        if (StrUtil.isBlank(executionParentId)) {
+        if (CharSequenceUtil.isBlank(executionParentId)) {
             return new ArrayList<>();
         }
 
         List<Execution> executionList = runtimeService.createExecutionQuery().parentId(executionParentId).list();
 
-        List<String> collect = executionList.stream().map(Execution::getId).collect(Collectors.toList());
+        List<String> collect = executionList.stream().map(Execution::getId).toList();
 
-        return collect;
+        return CollUtil.newArrayList(collect);
     }
 
     /**
@@ -94,9 +74,9 @@ public class ExecutionUtil {
         List<Execution> executionList =
                 runtimeService.createExecutionQuery().processInstanceId(processInstanceId).executionTenantId(tenantId).parentId(executionId).list();
 
-        List<String> collect = executionList.stream().map(Execution::getId).collect(Collectors.toList());
+        List<String> collect = executionList.stream().map(Execution::getId).toList();
 
-        return collect;
+        return CollUtil.newArrayList(collect);
     }
 
 }

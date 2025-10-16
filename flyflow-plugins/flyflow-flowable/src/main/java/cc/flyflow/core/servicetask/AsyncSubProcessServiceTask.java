@@ -6,13 +6,13 @@ import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.api.core.FlowApi;
+import cc.flyflow.inner.api.dto.node.AsyncSubProcessNode;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.config.FormMappingData;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessDto;
 import cc.flyflow.outer.api.dto.ProcessInstanceParamDto;
-import cc.flyflow.inner.api.dto.node.AsyncSubProcessNode;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.config.FormMappingData;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
@@ -22,7 +22,7 @@ import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -90,7 +90,7 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                         subStartUser = list.get(0);
 
                         String deptId = subStartUser.getDeptId();
-                        if (StrUtil.isNotBlank(deptId)) {
+                        if (CharSequenceUtil.isNotBlank(deptId)) {
                             starterMainDeptId = deptId;
                         } else {
 
@@ -105,13 +105,13 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                             //同主流程发起人
                             starterMainDeptId = Convert.toStr(execution.getVariable(START_USER_MAIN_DEPTID_KEY));
 
-                            List variable = (List) execution.getVariable(STARTER_USER);
+                            List<Object> variable = (List<Object>) execution.getVariable(STARTER_USER);
                             subStartUser = BeanUtil.toBean(variable.get(0), NodeUser.class, CopyOptions.create());
                         } else if (starterModeEmptyMode == FlyFlowConstant.SubProcessStarterEmptyMode.SAME_AS_SUB_ADMIN) {
                             //子流程管理员
                             NodeUser nodeUser = BizHttpUtil.queryProcessAdminNodeUser(subFlowId, execution.getTenantId()).getData();
                             String deptId = nodeUser.getDeptId();
-                            if (StrUtil.isNotBlank(deptId)) {
+                            if (CharSequenceUtil.isNotBlank(deptId)) {
                                 starterMainDeptId = deptId;
                             } else {
 
@@ -130,7 +130,7 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                             //主流程管理员
                             NodeUser nodeUser = BizHttpUtil.queryProcessAdminNodeUser(flowId, execution.getTenantId()).getData();
                             String deptId = nodeUser.getDeptId();
-                            if (StrUtil.isNotBlank(deptId)) {
+                            if (CharSequenceUtil.isNotBlank(deptId)) {
                                 starterMainDeptId = deptId;
                             } else {
 
@@ -154,7 +154,6 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                 paramMap.put(SUB_PROCESS_PARENT_NODE_ID, nodeId);
                 paramMap.put(PARENT_PROCESS_INSTANCE_ID, processInstanceId);
                 paramMap.put(SUB_PROCESS_AUTO_SKIP_ROOT_NODE, subProcessNode.getAutoSkipRootNode());
-//                paramMap.put(PARENT_PROCESS_INSTANCE_NODE_EXECUTION_ID, execution.getId());
                 paramMap.put(PARENT_PROCESS_INSTANCE_NODE_UNIQUE_ID, execution.getVariable(NODE_UNIQUE_ID));
             }
 
@@ -189,7 +188,7 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                                 });
 
                         //主流程的多个变量传递到子流程的一个变量
-                        if (StrUtil.isNotBlank(subProcessNode.getMultipleSubFormId())) {
+                        if (CharSequenceUtil.isNotBlank(subProcessNode.getMultipleSubFormId())) {
 
                             map.put(subProcessNode.getMultipleSubFormId(), CollUtil.newArrayList(object));
 
@@ -231,7 +230,7 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                 if (FlyFlowConstant.SubProcessMultipleMode.ROLE == multipleMode.intValue()) {
                     //角色
                     MultiInstanceHandler bean = SpringUtil.getBean(MultiInstanceHandler.class);
-                    List userIdList = bean.resolveCallActivity(execution, nodeId);
+                    List<Object> userIdList = bean.resolveCallActivity(execution, nodeId);
                     for (Object o : userIdList) {
                         NodeUser nodeUserOri = BeanUtil.toBean(o, NodeUser.class);
                         if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.MULTIPLE_FORM_SINGLE) {
@@ -265,14 +264,14 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
 
         paramMap.put(FlyFlowConstant.VariableKey.STARTER_USER, CollUtil.newArrayList(startUser));
         //存入额外参数
-        {
+
             //流程定义的唯一id
             paramMap.put(PROCESS_DEFINE_UNIQUE_ID, process.getUniqueId());
             //流程组id
             paramMap.put(PROCESS_DEFINE_GROUP_ID, process.getGroupId());
             //发起人部门id
             paramMap.put(START_USER_MAIN_DEPTID_KEY, startMainDeptId);
-        }
+
 
         FlowApi flowService = SpringUtil.getBean(FlowApi.class);
 

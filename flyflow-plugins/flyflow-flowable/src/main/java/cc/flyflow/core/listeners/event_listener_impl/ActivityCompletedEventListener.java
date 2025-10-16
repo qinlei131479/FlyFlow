@@ -5,6 +5,7 @@ import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -65,7 +66,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
             Object nodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
             //定时器
 
-            if (StrUtil.equals("boundaryEvent", activityType) && StrUtil.isBlankIfStr(nodeUniqueIdObj)) {
+            if (CharSequenceUtil.equals("boundaryEvent", activityType) && StrUtil.isBlankIfStr(nodeUniqueIdObj)) {
                 return;
             }
 

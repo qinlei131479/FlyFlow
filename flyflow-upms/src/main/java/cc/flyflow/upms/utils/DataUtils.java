@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @className: DataUtils
@@ -30,7 +29,7 @@ public class DataUtils {
         List<MenuTemplate> list = new ArrayList<>();
         list.add(allMenuList.stream().filter(w -> w.getId().equals(menuId)).findFirst().orElse(null));
 
-        List<MenuTemplate> collect = allMenuList.stream().filter(w -> w.getParentId().equals(menuId)).collect(Collectors.toList());
+        List<MenuTemplate> collect = allMenuList.stream().filter(w -> w.getParentId().equals(menuId)).toList();
         if (CollUtil.isEmpty(collect)) {
             return list;
         }

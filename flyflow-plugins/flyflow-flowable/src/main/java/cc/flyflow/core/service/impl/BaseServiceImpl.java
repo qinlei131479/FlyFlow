@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/5/7 22:55
  */
 @Service("coreBaseService")

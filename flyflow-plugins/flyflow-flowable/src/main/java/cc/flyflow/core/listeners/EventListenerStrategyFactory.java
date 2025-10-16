@@ -1,10 +1,12 @@
 package cc.flyflow.core.listeners;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
 public class EventListenerStrategyFactory {
 
@@ -18,8 +20,7 @@ public class EventListenerStrategyFactory {
      * @return
      */
     public static EventListenerStrategy getStrategy(String key) {
-        EventListenerStrategy sendService = STRATEGY_CONCURRENT_HASH_MAP.get(key);
-        return sendService;
+       return  STRATEGY_CONCURRENT_HASH_MAP.get(key);
     }
 
     /**

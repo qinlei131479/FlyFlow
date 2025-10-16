@@ -139,9 +139,11 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
     public void syncUser() {
 
+        //是否需要中断循环
+        boolean needBreak =false;
 
         String cursor = null;
-        while (true) {
+        while (!needBreak) {
             PageResultSyncDto<UserDto> pageResultSyncDto = userApi.queryUserList(cursor);
             cursor = pageResultSyncDto.getCursor();
             List<UserDto> records = pageResultSyncDto.getRecords();
@@ -175,7 +177,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
             if (CharSequenceUtil.isBlank(cursor)) {
-                break;
+                needBreak=true;
             }
         }
 

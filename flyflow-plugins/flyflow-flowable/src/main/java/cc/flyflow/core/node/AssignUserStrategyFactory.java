@@ -2,10 +2,12 @@ package cc.flyflow.core.node;
 
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.inner.api.dto.node.Node;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
-
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class AssignUserStrategyFactory {
 
 

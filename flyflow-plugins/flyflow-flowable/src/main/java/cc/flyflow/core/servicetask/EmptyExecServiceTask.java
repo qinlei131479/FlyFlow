@@ -12,6 +12,7 @@ public class EmptyExecServiceTask implements JavaDelegate {
     @Override
     public void execute(DelegateExecution execution) {
 
+        log.info("空执行节点任务--{}:{}", execution.getId(), execution.getEventName());
 
     }
 }

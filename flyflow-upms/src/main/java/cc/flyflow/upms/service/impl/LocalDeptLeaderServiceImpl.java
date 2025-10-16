@@ -5,13 +5,13 @@ import cc.flyflow.upms.entity.DeptLeader;
 import cc.flyflow.upms.mapper.DeptLeaderMapper;
 import cc.flyflow.upms.service.ILocalDeptLeaderService;
 import cc.flyflow.upms.service.ITenantClearService;
+import cn.hutool.core.collection.CollUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 部门主管
@@ -30,7 +30,8 @@ public class LocalDeptLeaderServiceImpl extends ServiceImpl<DeptLeaderMapper, De
     @Override
     public List<String> queryLeaderIdList(String deptId) {
         List<DeptLeader> list = this.list(QueryWrapper.create().eq(DeptLeader::getDeptId, deptId));
-        return list.stream().map(DeptLeader::getUserId).collect(Collectors.toList());
+        List<String> userIdList = list.stream().map(DeptLeader::getUserId).toList();
+        return CollUtil.newArrayList(userIdList);
     }
 
     /**
@@ -43,7 +44,8 @@ public class LocalDeptLeaderServiceImpl extends ServiceImpl<DeptLeaderMapper, De
     public List<String> queryDeptIdList(String userId) {
         List<DeptLeader> list = this.list(QueryWrapper.create().eq(DeptLeader::getUserId, userId));
 
-        return list.stream().map(DeptLeader::getDeptId).collect(Collectors.toList());
+        List<String> deptIdList = list.stream().map(DeptLeader::getDeptId).toList();
+        return CollUtil.newArrayList(deptIdList);
 
     }
 }

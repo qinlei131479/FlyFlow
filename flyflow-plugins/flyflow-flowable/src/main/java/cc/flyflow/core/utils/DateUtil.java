@@ -1,27 +1,28 @@
 package cc.flyflow.core.utils;
 
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2025/3/19 21:20
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DateUtil {
 
     public static String buildISO8601BPMN(int value, String valueUnit) {
         if (valueUnit.equals("WD")) {
             //工作日
-            return (StrUtil.format("P{}{}", value, valueUnit));
-//            userTask.setBusinessCalendarName(ChinaWorkDayBusinessCalendar.NAME);
+            return (CharSequenceUtil.format("P{}{}", value, valueUnit));
         } else if (valueUnit.length() == 1) {
             //年月日
-            return (StrUtil.format("P{}{}", value, valueUnit));
+            return (CharSequenceUtil.format("P{}{}", value, valueUnit));
         } else {
             //时分秒
-            return (StrUtil.format("PT{}{}", value,
-                    StrUtil.subAfter(valueUnit, "T", true)));
+            return (CharSequenceUtil.format("PT{}{}", value,
+                    CharSequenceUtil.subAfter(valueUnit, "T", true)));
 
         }
 

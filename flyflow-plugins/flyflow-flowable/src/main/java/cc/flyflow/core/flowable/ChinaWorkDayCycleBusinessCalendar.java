@@ -2,7 +2,7 @@ package cc.flyflow.core.flowable;
 
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.FlowableException;
 import org.flowable.common.engine.impl.calendar.BusinessCalendarImpl;
@@ -19,7 +19,6 @@ import java.util.List;
  *
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2025/3/17 14:45
  */
 @Slf4j
@@ -47,7 +46,7 @@ public class ChinaWorkDayCycleBusinessCalendar extends BusinessCalendarImpl {
                 List<String> expression = Arrays.asList(duedateDescription.split("/"));
                 if (expression.size() == 2) {
                     String s = expression.get(1);
-                    List<String> split = StrUtil.split(s, "|");
+                    List<String> split = CharSequenceUtil.split(s, "|");
                     Date date = parseDueDate(split.get(0));
                     log.info("计算的过期日期：{}", DateUtil.formatDateTime(date));
                     return date;
@@ -74,7 +73,7 @@ public class ChinaWorkDayCycleBusinessCalendar extends BusinessCalendarImpl {
     protected Date parseDueDate(String expression) throws Exception {
         if (expression.endsWith("WD")) {
             //工作日处理
-            String duedate = StrUtil.replace(expression, "W", "");
+            String duedate = CharSequenceUtil.replace(expression, "W", "");
             Period period = Period.parse(duedate);
             int days = period.getDays();
             return BizHttpUtil.getDueDateOnlyWorkDate(days, null, null);

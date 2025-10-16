@@ -2,7 +2,7 @@ package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -27,11 +27,10 @@ public class EntitySuspendedEventListener implements EventListenerStrategy, Init
 
         org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl flowableEntityEvent = (org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl) event;
         Object entity = flowableEntityEvent.getEntity();
-        if (entity instanceof ExecutionEntityImpl) {
-            ExecutionEntityImpl executionEntity = (ExecutionEntityImpl) entity;
+        if (entity instanceof ExecutionEntityImpl executionEntity) {
             String processInstanceId = executionEntity.getProcessInstanceId();
             String activityId = executionEntity.getActivityId();
-            if (StrUtil.isBlank(activityId)) {
+            if (CharSequenceUtil.isBlank(activityId)) {
                 BizHttpUtil.suspendProcessInstanceId(processInstanceId, executionEntity.getTenantId());
             }
 

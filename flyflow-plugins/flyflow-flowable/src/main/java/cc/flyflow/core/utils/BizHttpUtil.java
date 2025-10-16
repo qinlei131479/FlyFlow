@@ -16,7 +16,7 @@ import cc.flyflow.outer.api.dto.processinstance.BuildDataTitleParamDto;
 import cc.flyflow.outer.api.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.outer.api.dto.third.*;
 import cc.flyflow.outer.api.utils.TenantUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
 import java.util.Date;
@@ -29,7 +29,7 @@ public class BizHttpUtil {
 
     private static boolean addTenantIdToThreadLocal(String tenantId) {
         String s = TenantUtil.get();
-        if (StrUtil.equals(s, TenantUtil.getDefaultTenantId()) && StrUtil.isNotBlank(tenantId)) {
+        if (CharSequenceUtil.equals(s, TenantUtil.getDefaultTenantId()) && CharSequenceUtil.isNotBlank(tenantId)) {
             TenantUtil.put(tenantId);
             return true;
         }
@@ -64,7 +64,7 @@ public class BizHttpUtil {
     public static void startNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
         TenantUtil.setAndReverse(tenantId, () -> {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.startNodeEvent(nodeRecordParamDto);
+            R<Object> r = remoteService.startNodeEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
         });
 
@@ -82,7 +82,7 @@ public class BizHttpUtil {
 
         TenantUtil.setAndReverse(tenantId, () -> {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.endNodeEvent(nodeRecordParamDto);
+            R<Object> r = remoteService.endNodeEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
         });
 
@@ -97,7 +97,7 @@ public class BizHttpUtil {
     public static void cancelNodeEvent(ProcessInstanceNodeRecordParamDto nodeRecordParamDto, String tenantId) {
         TenantUtil.setAndReverse(tenantId, () -> {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.cancelNodeEvent(nodeRecordParamDto);
+            R<Object> r = remoteService.cancelNodeEvent(nodeRecordParamDto);
             HttpUtil.checkResult(r);
         });
     }
@@ -134,7 +134,7 @@ public class BizHttpUtil {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.sendMessage(messageDto);
+            R<Object> r = remoteService.sendMessage(messageDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -157,7 +157,7 @@ public class BizHttpUtil {
         try {
             TenantUtil.put(tenantId);
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.processEndEvent(processInstanceParamDto);
+            R<Object> r = remoteService.processEndEvent(processInstanceParamDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -179,7 +179,7 @@ public class BizHttpUtil {
         try {
 
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.variableUpdatedEvent(processInstanceVariableDto);
+            R<Object> r = remoteService.variableUpdatedEvent(processInstanceVariableDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -199,7 +199,7 @@ public class BizHttpUtil {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.activeProcessInstanceId(processInstanceId);
+            R<Object> r = remoteService.activeProcessInstanceId(processInstanceId);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -218,7 +218,7 @@ public class BizHttpUtil {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.suspendProcessInstanceId(processInstanceId);
+            R<Object> r = remoteService.suspendProcessInstanceId(processInstanceId);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -237,7 +237,7 @@ public class BizHttpUtil {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.processStartEvent(processInstanceParamDto);
+            R<Object> r = remoteService.processStartEvent(processInstanceParamDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -1016,7 +1016,7 @@ public class BizHttpUtil {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.createTaskEvent(processInstanceAssignUserRecordParamDto);
+            R<Object> r = remoteService.createTaskEvent(processInstanceAssignUserRecordParamDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -1036,7 +1036,7 @@ public class BizHttpUtil {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.addCanceledTask(processInstanceAssignUserRecordParamDto);
+            R<Object> r = remoteService.addCanceledTask(processInstanceAssignUserRecordParamDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -1054,7 +1054,7 @@ public class BizHttpUtil {
     public static void addAssignUserExceptionRecord(ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto, String tenantId) {
         TenantUtil.setAndReverse(tenantId, () -> {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.addAssignUserExceptionRecord(processInstanceAssignUserExceptionRecordParamDto);
+            R<Object> r = remoteService.addAssignUserExceptionRecord(processInstanceAssignUserExceptionRecordParamDto);
             HttpUtil.checkResult(r);
         });
     }
@@ -1072,7 +1072,7 @@ public class BizHttpUtil {
         boolean b = addTenantIdToThreadLocal(tenantId);
         try {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
+            R<Object> r = remoteService.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -1094,7 +1094,7 @@ public class BizHttpUtil {
         try {
 
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.taskEndEvent(processInstanceAssignUserRecordParamDto);
+            R<Object> r = remoteService.taskEndEvent(processInstanceAssignUserRecordParamDto);
             HttpUtil.checkResult(r);
         } finally {
             if (b) {
@@ -1136,7 +1136,7 @@ public class BizHttpUtil {
     public static void saveParamData(ParamDataDto paramDataDto, String tenantId) {
         TenantUtil.setAndReverse(tenantId, () -> {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-            R r = remoteService.saveParamData(paramDataDto);
+            R<Object> r = remoteService.saveParamData(paramDataDto);
             HttpUtil.checkResult(r);
         });
 

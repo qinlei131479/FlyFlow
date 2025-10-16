@@ -44,25 +44,24 @@ public class ActivityCanceledEventListener implements EventListenerStrategy, Ini
         DelegateExecution execution = activityCancelledEvent.getExecution();
 
 
-        {
-            //节点唯一id
-            Object nodeUniqueIdObj = execution.getVariable(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
-            Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
+        //节点唯一id
+        Object nodeUniqueIdObj = execution.getVariable(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+        Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
 
 
-            //节点取消了
-            ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
+        //节点取消了
+        ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
 
-            processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
+        processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
 
 
-            processInstanceNodeRecordParamDto.setNodeId(activityId);
-            processInstanceNodeRecordParamDto.setNodeName(activityName);
-            processInstanceNodeRecordParamDto.setNodeUniqueId(Convert.toStr(nodeUniqueIdObj));
+        processInstanceNodeRecordParamDto.setNodeId(activityId);
+        processInstanceNodeRecordParamDto.setNodeName(activityName);
+        processInstanceNodeRecordParamDto.setNodeUniqueId(Convert.toStr(nodeUniqueIdObj));
 
-            processInstanceNodeRecordParamDto.setTenantId(execution.getTenantId());
-            BizHttpUtil.cancelNodeEvent(processInstanceNodeRecordParamDto, execution.getTenantId());
-        }
+        processInstanceNodeRecordParamDto.setTenantId(execution.getTenantId());
+        BizHttpUtil.cancelNodeEvent(processInstanceNodeRecordParamDto, execution.getTenantId());
+
 
     }
 

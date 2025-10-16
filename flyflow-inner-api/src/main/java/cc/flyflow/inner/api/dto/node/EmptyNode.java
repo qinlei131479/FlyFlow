@@ -57,7 +57,7 @@ public class EmptyNode extends Node {
 
 
     @Schema(hidden = true)
-    private  List<Map> groupRelation;
+    private  List<Map<Object,Object>> groupRelation;
 
     /**
      * 条件列表

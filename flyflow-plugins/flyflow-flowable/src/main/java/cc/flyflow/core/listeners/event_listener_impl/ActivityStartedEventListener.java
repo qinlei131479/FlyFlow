@@ -66,7 +66,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         }
 
 
-        if ((executionParent != null && executionParent.isMultiInstanceRoot()) || (node != null && node.getType() == NodeTypeEnum.SUB_PROCESS.getValue())) {
+        if ((executionParent != null && executionParent.isMultiInstanceRoot()) || (node != null && node.getType() == NodeTypeEnum.SUB_PROCESS.getValue().intValue())) {
             //上级是多实例
         } else {
             //设置节点唯一id

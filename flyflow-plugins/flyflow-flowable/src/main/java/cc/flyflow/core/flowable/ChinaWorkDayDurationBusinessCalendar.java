@@ -1,7 +1,7 @@
 package cc.flyflow.core.flowable;
 
 import cc.flyflow.core.utils.BizHttpUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import org.flowable.common.engine.api.FlowableException;
 import org.flowable.common.engine.impl.calendar.BusinessCalendarImpl;
 import org.flowable.common.engine.impl.runtime.ClockReader;
@@ -14,7 +14,6 @@ import java.util.Date;
  *
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2025/3/17 14:45
  */
 public class ChinaWorkDayDurationBusinessCalendar extends BusinessCalendarImpl {
@@ -27,11 +26,10 @@ public class ChinaWorkDayDurationBusinessCalendar extends BusinessCalendarImpl {
     @Override
     public Date resolveDuedate(String duedateDescription, int maxIterations) {
         try {
-            String duedate = StrUtil.replace(duedateDescription, "W", "");
+            String duedate = CharSequenceUtil.replace(duedateDescription, "W", "");
             Period period = Period.parse(duedate);
             int days = period.getDays();
-            Date dueDateOnlyWorkDate = BizHttpUtil.getDueDateOnlyWorkDate(days, null, new Date());
-            return dueDateOnlyWorkDate;
+            return  BizHttpUtil.getDueDateOnlyWorkDate(days, null, new Date());
         } catch (Exception e) {
             throw new FlowableException("couldn't resolve duedate: " + e.getMessage(), e);
         }

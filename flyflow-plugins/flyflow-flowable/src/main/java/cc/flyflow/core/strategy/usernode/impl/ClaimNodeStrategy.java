@@ -4,14 +4,14 @@ import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.strategy.usernode.NodeStrategy;
 import cc.flyflow.core.utils.FlowableUtils;
-import cc.flyflow.inner.api.utils.FlowUtil;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.inner.api.dto.node.ClaimNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Nobody;
+import cc.flyflow.inner.api.utils.FlowUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.springframework.beans.factory.InitializingBean;
@@ -67,7 +67,7 @@ public class ClaimNodeStrategy implements NodeStrategy, InitializingBean {
 
                 return nobodyUserIdList;
 
-            } else if (StrUtil.equals(claimNode.getNobody().getHandler(),
+            } else if (CharSequenceUtil.equals(claimNode.getNobody().getHandler(),
                     FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
                 return new ArrayList<>();
             }

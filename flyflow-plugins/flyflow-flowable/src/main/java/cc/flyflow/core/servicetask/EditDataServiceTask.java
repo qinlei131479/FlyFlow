@@ -41,7 +41,7 @@ public class EditDataServiceTask implements JavaDelegate {
             BaseApi service = SpringUtil.getBean(BaseApi.class);
 
             Boolean match = service.checkConditionMatch(conditionMatchDto, tenantId).getData();
-            if (match) {
+            if (match.booleanValue()) {
                 List<FormItemVO.DynamicFormConfig.FormConfig> list = formConfig.getList();
                 for (FormItemVO.DynamicFormConfig.FormConfig config : list) {
 
@@ -64,7 +64,6 @@ public class EditDataServiceTask implements JavaDelegate {
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
         String nodeId = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
-        String processInstanceId = entity.getProcessInstanceId();
 
         String tenantId = entity.getTenantId();
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);

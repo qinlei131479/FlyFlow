@@ -14,7 +14,7 @@ import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
 import org.flowable.bpmn.model.FlowElement;
@@ -79,7 +79,7 @@ public interface EventListenerStrategy {
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY, null);
         StaticLog.info("节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
-        if (Convert.toBool(isEndNode, false)) {
+        if (Convert.toBool(isEndNode, false).booleanValue()) {
 
             RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
@@ -95,7 +95,7 @@ public interface EventListenerStrategy {
                 String result = HttpUtil.flowExtensionHttpRequest(
                         new HttpUtil.ExtensionHttpRequestParams(backNodeNotify, variables, flowId, processInstanceId, null, null, extraMap, tenantId, activityId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), FlowUtil.getBizDefineUniqueId(variables), null));
 
-                if (StrUtil.isNotBlank(result)) {
+                if (CharSequenceUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
                     });
                     List<HttpSettingData> resultSetting = backNodeNotify.getResult();
@@ -133,7 +133,7 @@ public interface EventListenerStrategy {
                                            String activityId, String activityName, String executionId, String tenantId,
                                            String parentExecutionId, Integer nodeType, boolean fromMultiInstanceActivity, String flyflowNodeId, String nodeUniqueId) {
 
-        Assert.isFalse(StrUtil.isBlank(nodeUniqueId));
+        Assert.isFalse(CharSequenceUtil.isBlank(nodeUniqueId));
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
@@ -155,7 +155,7 @@ public interface EventListenerStrategy {
                 String result = HttpUtil.flowExtensionHttpRequest(
                         new HttpUtil.ExtensionHttpRequestParams(frontNodeNotify, processVariables, flowId, processInstanceId, null, null, extraMap, tenantId, activityId, nodeType, FlowUtil.getBizDefineUniqueId(processVariables), null));
 
-                if (StrUtil.isNotBlank(result)) {
+                if (CharSequenceUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
                     });
                     List<HttpSettingData> resultSetting = frontNodeNotify.getResult();
@@ -172,7 +172,6 @@ public interface EventListenerStrategy {
             }
         }
 
-//        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
         processInstanceNodeRecordParamDto.setFlowId(flowId);
         processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -180,13 +179,12 @@ public interface EventListenerStrategy {
         processInstanceNodeRecordParamDto.setNodeId(activityId);
         processInstanceNodeRecordParamDto.setNodeUniqueId(nodeUniqueId);
         processInstanceNodeRecordParamDto.setMainNodeId(flyflowNodeId);
-        String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(NODE_JUMP_KEY, activityId));
+        String parentNodeId = MapUtil.getStr(processVariables, CharSequenceUtil.format(NODE_JUMP_KEY, activityId));
         //判断是否是驳回节点
-//        String parentNodeId = MapUtil.getStr(processVariables, StrUtil.format(APPROVE_REJECT_KEY, activityId));
 
         StaticLog.info("{}来自节点{}的跳转", activityId, parentNodeId);
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
-        if (StrUtil.isNotBlank(parentNodeId)) {
+        if (CharSequenceUtil.isNotBlank(parentNodeId)) {
             //从上级节点跳转过来的 存储到本地变量
             runtimeService.setVariableLocal(executionId, NODE_JUMP_KEY_LOCAL, parentNodeId);
 
@@ -195,7 +193,7 @@ public interface EventListenerStrategy {
         }
 
         //是否收到自动跳转回去的节点id
-        String autoJumpBackNodeId = MapUtil.getStr(processVariables, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY,
+        String autoJumpBackNodeId = MapUtil.getStr(processVariables, CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY,
                 activityId));
         processInstanceNodeRecordParamDto.setAutoJumpToNodeId(autoJumpBackNodeId);
 
@@ -212,14 +210,13 @@ public interface EventListenerStrategy {
         StaticLog.info("节点开始了： {} {}  {} ", flowId, executionId, activityName);
 
         //设置到流程执行本地变量里
-        if (StrUtil.isNotBlank(autoJumpBackNodeId)) {
-            runtimeService.setVariableLocal(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, activityId), autoJumpBackNodeId);
+        if (CharSequenceUtil.isNotBlank(autoJumpBackNodeId)) {
+            runtimeService.setVariableLocal(executionId, CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, activityId), autoJumpBackNodeId);
         }
 
         //清除变量
         StaticLog.info("删除跳转父级的变量：{} 上级id：{}", activityId, parentNodeId);
-        runtimeService.removeVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, activityId));
-//        runtimeService.removeVariable(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, activityId));
+        runtimeService.removeVariable(processInstanceId, CharSequenceUtil.format(NODE_JUMP_KEY, activityId));
     }
 
 }

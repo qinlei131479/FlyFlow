@@ -37,8 +37,7 @@ public class MatchCondition {
 
 
     @Schema(hidden = true)
-    private List<Map> groupRelation;
-
+    private  List<Map<Object,Object>> groupRelation;
     /**
      * 条件列表
      */
