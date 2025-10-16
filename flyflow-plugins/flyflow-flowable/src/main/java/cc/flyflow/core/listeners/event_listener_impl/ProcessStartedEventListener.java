@@ -18,6 +18,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -84,7 +85,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
             //支持自动跳过
             execution.setVariable(ENABLE_SKIP_EXPRESSION, true);
-            if (StrUtil.isNotBlank(parentProcessInstanceId)) {
+            if (CharSequenceUtil.isNotBlank(parentProcessInstanceId)) {
                 //子流程发起人处理表单
                 execution.setVariable(SUB_PROCESS_STARTER_NODE, true);
             } else {
@@ -101,7 +102,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
         //存入发起人id变量 之所以放这里 是因为子流程也会发起 就默认赋值了  存入这个变量是为了待办任务便于查询
         execution.setVariable(STARTER_USER_ID, startUserId);
         //存入上级流程实例id到流程变量
-        if (StrUtil.isNotBlank(parentProcessInstanceId)) {
+        if (CharSequenceUtil.isNotBlank(parentProcessInstanceId)) {
             execution.setVariable(PARENT_PROCESS_INSTANCE_ID, parentProcessInstanceId);
         }
         Map<String, Object> variables = execution.getVariables();
@@ -119,7 +120,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                     START_USER_MAIN_DEPTID_KEY));
 
             //判断发起人部门是否存在
-            if (StrUtil.isBlank(processInstanceRecordParamDto.getMainDeptId())) {
+            if (CharSequenceUtil.isBlank(processInstanceRecordParamDto.getMainDeptId())) {
 
                 UserDto userDto = BizHttpUtil.queryUserInfo(startUserId, tenantId);
 
@@ -141,7 +142,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
             processInstanceRecordParamDto.setParentProcessNodeId(MapUtil.getStr(variables,
                     SUB_PROCESS_PARENT_NODE_ID));
             //判断是子流程启动
-            if (StrUtil.isNotBlank(parentProcessInstanceId)) {
+            if (CharSequenceUtil.isNotBlank(parentProcessInstanceId)) {
                 String superExecutionId = execution.getParent().getSuperExecutionId();
                 String parentExecutionId = ExecutionUtil.getParentExecutionId(superExecutionId);
 
@@ -168,7 +169,7 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
                             new HttpUtil.ExtensionHttpRequestParams(frontNotify, variables, flowId, processInstanceId, null, null, Dict.create().set(STARTER_USER, startUserId), tenantId, null, null, FlowUtil.getBizDefineUniqueId(variables), parentProcessInstanceId));
 
 
-                    if (StrUtil.isNotBlank(result)) {
+                    if (CharSequenceUtil.isNotBlank(result)) {
                         Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
                         });
                         List<HttpSettingData> resultSetting = frontNotify.getResult();

@@ -2,7 +2,6 @@ package cc.flyflow.core.listeners;
 
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
-import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cn.hutool.core.convert.Convert;
@@ -34,14 +33,6 @@ public class SignContractCreateListener implements TaskListener {
 
 
         String tenantId = delegateTask.getTenantId();
-        String nodeId = taskEntity.getTaskDefinitionKey();
-        String processDefinitionId = taskEntity.getProcessDefinitionId();
-        //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
-
-        //设置流程唯一id
-//        taskService.setVariableLocal(taskEntity.getId(), FlyFlowConstant.VariableKey.FLOW_UNIQUE_ID,
-//                FlowableUtils.getFlowUniqueId(nodeId, flowId, processInstanceId, tenantId));
 
 
         //上级执行id

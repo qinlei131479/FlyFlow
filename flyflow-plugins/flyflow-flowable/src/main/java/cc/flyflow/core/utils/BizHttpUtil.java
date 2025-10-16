@@ -18,12 +18,14 @@ import cc.flyflow.outer.api.dto.third.*;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class BizHttpUtil {
 
 

@@ -8,14 +8,17 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
 public class NodeExpressionResultStrategyFactory {
 
@@ -28,8 +31,7 @@ public class NodeExpressionResultStrategyFactory {
      * @return
      */
     public static NodeConditionStrategy getStrategy(String key) {
-        NodeConditionStrategy sendService = STRATEGY_CONCURRENT_HASH_MAP.get(key);
-        return sendService;
+        return  STRATEGY_CONCURRENT_HASH_MAP.get(key);
     }
 
     /**
@@ -78,7 +80,7 @@ public class NodeExpressionResultStrategyFactory {
         }
         Boolean mode = groupDto.getMode();
 
-        if (!mode) {
+        if (!mode.booleanValue()) {
 //或
             String join = CollUtil.join(exps, "||");
 
@@ -106,9 +108,9 @@ public class NodeExpressionResultStrategyFactory {
             exps.add(s);
         }
 
-        if (matchCondition.getGroupRelationMode()) {
+        if (matchCondition.getGroupRelationMode().booleanValue()) {
 
-            if (!matchCondition.getMode()) {
+            if (!matchCondition.getMode().booleanValue()) {
                 String join = CollUtil.join(exps, "||");
 
 
@@ -120,11 +122,11 @@ public class NodeExpressionResultStrategyFactory {
             return DataUtil.expression("${(" + join + ")}", Dict.create());
 
         }
-        List<Map> mapList = matchCondition.getGroupRelation();
+        List<Map<Object, Object>> mapList = matchCondition.getGroupRelation();
 
 
         StringBuilder expStr = new StringBuilder();
-        for (Map map : mapList) {
+        for (Map<Object, Object> map : mapList) {
             String str = MapUtil.getStr(map, "exp");
 
             expStr.append(str);
@@ -136,7 +138,7 @@ public class NodeExpressionResultStrategyFactory {
 
         int index = 0;
         for (boolean exp : exps) {
-            expStrString = StrUtil.replace(expStrString, "c" + (index + 1), Convert.toStr(exp));
+            expStrString = CharSequenceUtil.replace(expStrString, "c" + (index + 1), Convert.toStr(exp));
 
             index++;
 

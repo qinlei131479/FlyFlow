@@ -1,7 +1,7 @@
 package cc.flyflow.core.servicetask.ext;
 
 import cc.flyflow.core.utils.FlowableUtils;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.engine.RuntimeService;
@@ -37,12 +37,12 @@ public abstract class ManualServiceTask implements JavaDelegate {
         executeTask(execution, nodeId, nodeIdAtServiceTask);
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
         //审批通过自动跳转节点
-        String autoJumpBackNodeId = execution.getVariable(StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId), String.class);
+        String autoJumpBackNodeId = execution.getVariable(CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId), String.class);
         //删除自动跳回节点
-        execution.removeVariable(StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
+        execution.removeVariable(CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
         //审批通过  跳回到原节点
-        if (StrUtil.isNotBlank(autoJumpBackNodeId) && allowJumBack(execution, nodeId, nodeIdAtServiceTask)) {
-            execution.setVariable(StrUtil.format(NODE_JUMP_KEY, autoJumpBackNodeId), nodeId);
+        if (CharSequenceUtil.isNotBlank(autoJumpBackNodeId) && allowJumBack(execution, nodeId, nodeIdAtServiceTask)) {
+            execution.setVariable(CharSequenceUtil.format(NODE_JUMP_KEY, autoJumpBackNodeId), nodeId);
             runtimeService.createChangeActivityStateBuilder()
                     .processInstanceId(processInstanceId)
                     .moveActivityIdTo(nodeIdAtServiceTask, autoJumpBackNodeId)

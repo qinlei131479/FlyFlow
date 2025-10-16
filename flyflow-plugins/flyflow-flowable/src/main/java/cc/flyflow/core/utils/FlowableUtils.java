@@ -2,16 +2,16 @@ package cc.flyflow.core.utils;
 
 
 import cc.flyflow.core.vo.response.QueryUserApproveNodeData;
+import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.TaskTypeEnum;
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
@@ -95,7 +95,7 @@ public class FlowableUtils {
             String taskType = Convert.toStr(taskTypeObj);
             log.info("用户：{} 流程实例：{} 任务类型：{} 任务id:{}  节点：{}", userId, processInstanceId, taskType,
                     taskId, historicActivityInstance.getActivityName());
-            if (StrUtil.equals(taskType, TaskTypeEnum.PASS.getValue())) {
+            if (CharSequenceUtil.equals(taskType, TaskTypeEnum.PASS.getValue())) {
                 QueryUserApproveNodeData taskDto = new QueryUserApproveNodeData();
                 taskDto.setAssign(userId);
                 taskDto.setExecutionId(executionId);
@@ -163,7 +163,7 @@ public class FlowableUtils {
             return defaultValue;
         }
         String elementText = elementList.get(0).getElementText();
-        return StrUtil.blankToDefault(elementText, defaultValue);
+        return CharSequenceUtil.blankToDefault(elementText, defaultValue);
     }
 
 
@@ -256,7 +256,7 @@ public class FlowableUtils {
 
         ProcessDefinitionQuery processDefinitionQuery = repositoryService.createProcessDefinitionQuery()
                 .processDefinitionId(processDefinitionId);
-        if (StrUtil.isNotBlank(tenantId)) {
+        if (CharSequenceUtil.isNotBlank(tenantId)) {
             processDefinitionQuery = processDefinitionQuery.processDefinitionTenantId(tenantId);
         }
         ProcessDefinition processDefinition = processDefinitionQuery
@@ -278,7 +278,7 @@ public class FlowableUtils {
 
         String handler = nobody.getHandler();
 
-        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
+        if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_ADMIN)) {
             //指派给管理员
 
             R<String> longR = BizHttpUtil.queryProcessAdmin(flowId, tenantId);
@@ -289,7 +289,7 @@ public class FlowableUtils {
             return CollUtil.newArrayList(adminId);
         }
 
-        if (StrUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_USER)) {
+        if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_USER)) {
             //指定用户
 
             NodeUser nodeUser = nobody.getAssignedUser().get(0);

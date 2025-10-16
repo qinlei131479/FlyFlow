@@ -21,7 +21,7 @@ public class HandleServiceTask extends ManualServiceTask {
      */
     @Override
     public void executeTask(DelegateExecution execution, String bizNodeId, String activityId) {
-
+            log.info("办理任务处理器--java服务任务");
     }
 
 }

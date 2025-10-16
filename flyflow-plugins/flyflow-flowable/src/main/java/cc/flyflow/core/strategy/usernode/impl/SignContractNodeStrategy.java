@@ -4,18 +4,18 @@ import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.strategy.usernode.NodeStrategy;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.SignContractNode;
+import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.SealMethodEnum;
 import cc.flyflow.outer.api.constants.SignResultEnum;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.SignContractNode;
-import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +27,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.ASSIGNEE_LIST;
 
@@ -115,7 +114,6 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
 
             }
-            Map<String, Object> variables = execution.getVariables();
 
 
             for (SignContractNode.FreeConfig freeConfig : configList) {
@@ -134,8 +132,8 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
                 if (!FlyFlowConstant.SIGN_CONTRACT_PERSONAL_SEAL_KEY.equals(sealType)) {
                     //根据公章类型查询管理人
                     String userId = BizHttpUtil.querySealAdministrator(sealType, tenantId);
-                    if (StrUtil.isBlank(userId)) {
-                        throw new BusinessException(StrUtil.format("印章：[{}] 没有设置管理员，请联系系统管理员处理", sealType));
+                    if (CharSequenceUtil.isBlank(userId)) {
+                        throw new BusinessException(CharSequenceUtil.format("印章：[{}] 没有设置管理员，请联系系统管理员处理", sealType));
                     }
                     processInstanceSignContractUserRecordDto.setUserId(userId);
                     userIdList.add(userId);

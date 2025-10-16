@@ -74,7 +74,7 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
             NodeUser subStartUser = null;
             String starterMainDeptId = null;
             //处理发起人
-            {
+
                 if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.MAIN) {
                     //同发起人
                     subStartUser = startUser;
@@ -146,16 +146,16 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
 
                 }
 
-            }
+
             //是否自动跳过发起人节点
-            {
+
                 //子流程节点
                 paramMap.put(IS_ASYNC_SUB_PROCESS, true);
                 paramMap.put(SUB_PROCESS_PARENT_NODE_ID, nodeId);
                 paramMap.put(PARENT_PROCESS_INSTANCE_ID, processInstanceId);
                 paramMap.put(SUB_PROCESS_AUTO_SKIP_ROOT_NODE, subProcessNode.getAutoSkipRootNode());
                 paramMap.put(PARENT_PROCESS_INSTANCE_NODE_UNIQUE_ID, execution.getVariable(NODE_UNIQUE_ID));
-            }
+
 
 //主子流程变量传递
             List<FormMappingData> pcFormList = subProcessNode.getPcFormList();
@@ -171,7 +171,7 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                 }
             }
             //多实例
-            if (subProcessNode.getMultiple()) {
+            if (subProcessNode.getMultiple().booleanValue()) {
 
                 Integer multipleMode = subProcessNode.getMultipleMode();
                 if (FlyFlowConstant.SubProcessMultipleMode.FORM_MULTIPLE == multipleMode.intValue()) {

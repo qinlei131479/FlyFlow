@@ -36,7 +36,6 @@ public class MultiInstanceActivityCancelledEventListener implements EventListene
 
         String activityId = e.getActivityId();
         String processInstanceId = e.getProcessInstanceId();
-        String executionId = e.getExecutionId();
 
         DelegateExecution execution = e.getExecution();
         String tenantId = execution.getTenantId();

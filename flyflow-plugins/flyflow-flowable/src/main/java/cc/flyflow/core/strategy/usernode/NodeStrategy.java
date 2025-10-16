@@ -4,21 +4,21 @@ import cc.flyflow.core.node.AssignUserStrategyFactory;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.config.Nobody;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.constants.ApproveAssignUserExceptionBizTypeEnum;
 import cc.flyflow.outer.api.constants.ApproveAssignUserExceptionTypeEnum;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.config.Nobody;
-import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
 import org.flowable.engine.RuntimeService;
@@ -178,7 +178,7 @@ public interface NodeStrategy {
             //处理是否去重的问题
 
             //驳回的 不考虑
-            if (StrUtil.isBlank(Convert.toStr(rejectParentId))) {
+            if (CharSequenceUtil.isBlank(Convert.toStr(rejectParentId))) {
                 //跨租户的排除 因为 跨租户的 是指定人员 一般都一个
                 if (!NodeTypeEnum.isCrossTenant(node.getType())) {
                     handleSameAtFlow(node, userIdList, rootUserId, flowId, execution);
@@ -238,11 +238,11 @@ public interface NodeStrategy {
         if (NodeTypeEnum.isCrossTenant(node.getType())) {
             //跨租户
             String s = userIdList.get(0);
-            List<String> split = StrUtil.split(s, FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL);
+            List<String> split = CharSequenceUtil.split(s, FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL);
 
             Map<String, String> userMap = BizHttpUtil.queryAgentUserMap(CollUtil.newHashSet(split.get(1)), split.get(0));
             for (Map.Entry<String, String> entry : userMap.entrySet()) {
-                agentMap.put(StrUtil.format("{}{}{}", split.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL, entry.getKey()), StrUtil.format("{}{}{}", split.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL, entry.getValue()));
+                agentMap.put(CharSequenceUtil.format("{}{}{}", split.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL, entry.getKey()), CharSequenceUtil.format("{}{}{}", split.get(0), CROSS_ASSIGNEE_SPLIT_SYMBOL, entry.getValue()));
 
             }
 
@@ -263,14 +263,14 @@ public interface NodeStrategy {
             userIdList.remove(key);
             //添加一个被删除的记录
             if (NodeTypeEnum.isCrossTenant(node.getType())) {
-                List<String> keySplit = StrUtil.split(key, CROSS_ASSIGNEE_SPLIT_SYMBOL);
-                List<String> valueSplit = StrUtil.split(value, CROSS_ASSIGNEE_SPLIT_SYMBOL);
+                List<String> keySplit = CharSequenceUtil.split(key, CROSS_ASSIGNEE_SPLIT_SYMBOL);
+                List<String> valueSplit = CharSequenceUtil.split(value, CROSS_ASSIGNEE_SPLIT_SYMBOL);
                 saveRemovedUserToBiz(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, node, keySplit.get(0), processTenantId, nodeUniqueId);
                 //添加代理记录
                 //查询代理人信息
                 UserDto userDto = BizHttpUtil.queryUserInfo(valueSplit.get(1), valueSplit.get(0));
                 if (userDto != null) {
-                    saveAssignUserExceptionRecord(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』处理", userDto.getName()), processTenantId, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), valueSplit.get(0), nodeUniqueId);
+                    saveAssignUserExceptionRecord(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), CharSequenceUtil.format("由代理人『{}』处理", userDto.getName()), processTenantId, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), valueSplit.get(0), nodeUniqueId);
                 }
             } else {
                 saveRemovedUserToBiz(key, flowId, processInstanceId, node.getId(), executionId, node, processTenantId, processTenantId, nodeUniqueId);
@@ -278,7 +278,7 @@ public interface NodeStrategy {
                 //查询代理人信息
                 UserDto userDto = BizHttpUtil.queryUserInfo(value, processTenantId);
                 if (userDto != null) {
-                    saveAssignUserExceptionRecord(key, flowId, processInstanceId, node.getId(), executionId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), StrUtil.format("由代理人『{}』处理", userDto.getName()), value, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), processTenantId, nodeUniqueId);
+                    saveAssignUserExceptionRecord(key, flowId, processInstanceId, node.getId(), executionId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), CharSequenceUtil.format("由代理人『{}』处理", userDto.getName()), value, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), processTenantId, nodeUniqueId);
                 }
             }
 

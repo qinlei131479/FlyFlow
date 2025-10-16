@@ -1,7 +1,7 @@
 package cc.flyflow.core.param;
 
-import cc.flyflow.outer.api.dto.ParamDataDto;
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.outer.api.dto.ParamDataDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 
 import java.util.List;
@@ -50,12 +50,10 @@ public interface IDataStoreHandler {
     List<ParamDataDto> queryParamListByGroupKey(String paramGroupKey, String tenantId);
 
     default Node getNode(String flowId, String nodeId, String tenantId) {
-        try {
-            String text = this.get(flowId, nodeId, tenantId);
-            return JsonUtil.parseObject(text, Node.class);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+
+        String text = this.get(flowId, nodeId, tenantId);
+        return JsonUtil.parseObject(text, Node.class);
+
     }
 
 

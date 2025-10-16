@@ -9,6 +9,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.time.Duration;
 import java.util.Date;
@@ -24,7 +25,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.RedisKeyClass.DEFAU
 public class FlowUtil {
 
     private static String buildDefaultFlowCode() {
-        RedisTemplate redisTemplate = SpringUtil.getBean(RedisTemplate.class);
+        StringRedisTemplate redisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
 
         //按小时增长
         String redisKey = CharSequenceUtil.format(DEFAULT_BIZ_CODE, DateUtil.format(new Date(), "yyyyMMddHH"));
@@ -43,7 +44,7 @@ public class FlowUtil {
             return buildDefaultFlowCode();
         }
 
-        RedisTemplate redisTemplate = SpringUtil.getBean(RedisTemplate.class);
+        StringRedisTemplate redisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
 
         String prefix = customRule.getPrefix();
         Integer middle = customRule.getMiddle();
@@ -62,6 +63,7 @@ public class FlowUtil {
 
         String redisKey = CharSequenceUtil.format(FlyFlowConstant.RedisKeyClass.BIZ_CODE, prefix, middleS);
         Long increment = redisTemplate.opsForValue().increment(redisKey);
+        assert increment != null;
 
         String processInstanceBizCode = CharSequenceUtil.format("{}{}{}", prefix, middleS, StrUtil.fillBefore(String.valueOf(increment), '0', serino));
 

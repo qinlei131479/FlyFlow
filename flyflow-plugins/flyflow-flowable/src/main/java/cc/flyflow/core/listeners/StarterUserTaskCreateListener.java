@@ -1,7 +1,7 @@
 package cc.flyflow.core.listeners;
 
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RuntimeService;
@@ -23,14 +23,13 @@ public class StarterUserTaskCreateListener implements TaskListener {
         String assignee = delegateTask.getAssignee();
         String name = delegateTask.getName();
         log.debug("任务{}-执行人:{}", name, assignee);
-        String processInstanceId = delegateTask.getProcessInstanceId();
+
         TaskEntityImpl taskEntity = (TaskEntityImpl) delegateTask;
-        String nodeId = taskEntity.getTaskDefinitionKey();
-        String processDefinitionId = taskEntity.getProcessDefinitionId();
+
         //流程id
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
-        if (StrUtil.isBlank(assignee)) {
+        if (CharSequenceUtil.isBlank(assignee)) {
 
             runtimeService.setVariableLocal(taskEntity.getExecutionId(),
                     FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, true);

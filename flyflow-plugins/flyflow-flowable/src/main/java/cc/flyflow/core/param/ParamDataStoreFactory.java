@@ -1,12 +1,14 @@
 package cc.flyflow.core.param;
 
 import cn.hutool.extra.spring.SpringUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ParamDataStoreFactory {
 
     public static IDataStoreHandler getInstance() {
-        IDataStoreHandler bean = SpringUtil.getBean(IDataStoreHandler.class);
-        return bean;
+       return  SpringUtil.getBean(IDataStoreHandler.class);
     }
 
 }

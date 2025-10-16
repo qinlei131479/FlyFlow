@@ -57,18 +57,13 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
 
 
         List<String> processInstanceIdList = processInstanceParamDto.getProcessInstanceIdList();
-//        for (String processInstanceId : processInstanceIdList) {
-//            if (runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count() > 0) {
-//                runtimeService.deleteProcessInstance(processInstanceId, processInstanceParamDto.getReason());
-//            }
-//        }
+
 
         //批量删除
         if (CollUtil.isNotEmpty(processInstanceIdList)) {
             //删除进行中的数据
             runtimeService.bulkDeleteProcessInstances(processInstanceIdList, processInstanceParamDto.getReason());
-//            //删除历史数据
-//            historyService.bulkDeleteHistoricProcessInstances(processInstanceIdList);
+
         }
         return R.success();
     }
@@ -217,13 +212,11 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
 
         ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).processInstanceTenantId(tenantId).singleResult();
         if (processInstance != null) {
-            String businessStatus = processInstance.getBusinessStatus();
             ProcessInstanceRecordParamDto processInstanceRecordParamDto = new ProcessInstanceRecordParamDto();
             String startUserId = processInstance.getStartUserId();
             processInstanceRecordParamDto.setUserId(startUserId);
             processInstanceRecordParamDto.setFlowId(FlowableUtils.getFlowId(processInstance.getProcessDefinitionId(),
                     tenantId));
-//            processInstanceRecordParamDto.setMainDeptId();
             processInstanceRecordParamDto.setProcessInstanceBizKey(processInstance.getBusinessKey());
             processInstanceRecordParamDto.setProcessInstanceId(processInstanceId);
             return R.success(processInstanceRecordParamDto);
@@ -235,7 +228,6 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
             processInstanceRecordParamDto.setUserId(startUserId);
             processInstanceRecordParamDto.setFlowId(FlowableUtils.getFlowId(historicProcessInstance.getProcessDefinitionId(),
                     tenantId));
-//            processInstanceRecordParamDto.setMainDeptId();
             processInstanceRecordParamDto.setProcessInstanceBizKey(historicProcessInstance.getBusinessKey());
             processInstanceRecordParamDto.setProcessInstanceId(processInstanceId);
             return R.success(processInstanceRecordParamDto);

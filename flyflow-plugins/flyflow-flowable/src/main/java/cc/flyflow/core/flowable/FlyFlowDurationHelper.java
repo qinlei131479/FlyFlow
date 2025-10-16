@@ -3,7 +3,7 @@ package cc.flyflow.core.flowable;
 
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.FlowableIllegalArgumentException;
 import org.flowable.common.engine.impl.runtime.ClockReader;
@@ -59,7 +59,7 @@ public class FlyFlowDurationHelper {
 
         if (isDuration(expression.get(0))) {
             String s = expression.get(0);
-            List<String> split = StrUtil.split(s, "|");
+            List<String> split = CharSequenceUtil.split(s, "|");
             period = parsePeriod(split.get(1));
             periodS = split.get(1);
             firstDuration = parsePeriod(split.get(0));
@@ -67,7 +67,7 @@ public class FlyFlowDurationHelper {
         } else {
             start = parseDate(expression.get(0));
 
-            List<String> split = StrUtil.split(expression.get(1), "|");
+            List<String> split = CharSequenceUtil.split(expression.get(1), "|");
             firstDuration = parsePeriod(split.get(0));
 
             if (isDuration(expression.get(1))) {
@@ -162,7 +162,7 @@ public class FlyFlowDurationHelper {
             }
             log.info("循环次数：{} period:{} firstDuration:{}", maxLoops, period, firstDuration);
 
-            if (StrUtil.endWith(periodS, "WD")) {
+            if (CharSequenceUtil.endWith(periodS, "WD")) {
                 //工作日
                 current = add(current, firstDuration);
                 Date workDate = BizHttpUtil.getDueDateOnlyWorkDate(maxLoops, null, current.getTime());
@@ -231,13 +231,13 @@ public class FlyFlowDurationHelper {
     protected Duration parsePeriod(String period) throws Exception {
         //WD转D
         if (period.endsWith("WD")) {
-            String duedate = StrUtil.replace(period, "W", "");
+            String duedate = CharSequenceUtil.replace(period, "W", "");
             Period p = Period.parse(duedate);
             int days = p.getDays();
 //            Date endDate = BizHttpUtil.getDueDateOnlyWorkDate(days, null);
 //            long l = DateUtil.betweenDay(new Date(), endDate, true);
 //            log.info("结束日期：{} 与当前日期相差天数：{}",DateUtil.formatDateTime(endDate),l);
-            return datatypeFactory.newDuration(StrUtil.format("P{}D", days));
+            return datatypeFactory.newDuration(CharSequenceUtil.format("P{}D", days));
 
         }
         return datatypeFactory.newDuration(period);

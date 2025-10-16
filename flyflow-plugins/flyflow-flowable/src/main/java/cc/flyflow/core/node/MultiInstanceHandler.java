@@ -4,21 +4,20 @@ import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.strategy.usernode.NodeStrategyFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.SubProcessNode;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserRootNode;
 import cc.flyflow.outer.api.constants.ApproveResultEnum;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.SignContractNode;
-import cc.flyflow.inner.api.dto.node.SubProcessNode;
-import cc.flyflow.inner.api.dto.node.parent.SuperUserRootNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserPropertyDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -181,10 +180,10 @@ public class MultiInstanceHandler {
             List<NodeUser> nodeUserRoleList = new ArrayList<>();
 
             for (String roleId : roleIdList) {
-                List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> StrUtil.equals(w.getRoleId(), roleId)).toList();
+                List<UserPropertyDto> dtoList = userPropertyDtoList.stream().filter(w -> CharSequenceUtil.equals(w.getRoleId(), roleId)).toList();
                 for (UserPropertyDto userPropertyDto : dtoList) {
                     String userId = userPropertyDto.getUserId();
-                    boolean anyMatch = nodeUserRoleList.stream().anyMatch(w -> StrUtil.equals(w.getId(), userId));
+                    boolean anyMatch = nodeUserRoleList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getId(), userId));
                     if (anyMatch) {
                         continue;
                     }
@@ -315,7 +314,7 @@ public class MultiInstanceHandler {
         ) {
             //或签
             if (okNum > 0) {
-                entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                         ApproveResultEnum.PASS.getValue());
 
                 return true;
@@ -324,14 +323,14 @@ public class MultiInstanceHandler {
             if (completeType) {
                 //按比例
                 if (Convert.toBigDecimal(failNum * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                    entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.REFUSE.getValue());
                     return true;
                 }
             } else {
                 //按数量
                 if (failNum >= completeNum) {
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                    entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.REFUSE.getValue());
                     return true;
                 }
@@ -341,7 +340,7 @@ public class MultiInstanceHandler {
 
             if (nrOfCompletedInstances == nrOfInstances) {
                 //未满足条件
-                entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                         ApproveResultEnum.REFUSE.getValue());
 
                 return true;
@@ -354,13 +353,13 @@ public class MultiInstanceHandler {
         ) {
             //顺签
             if (failNum > 0) {
-                entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                         ApproveResultEnum.REFUSE.getValue());
 
                 return true;
             }
             if (nrOfCompletedInstances == nrOfInstances) {
-                entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                         ApproveResultEnum.PASS.getValue());
 
                 return true;
@@ -377,7 +376,7 @@ public class MultiInstanceHandler {
             //会签
             if (failNum > 0) {
                 //有拒绝的
-                entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                         ApproveResultEnum.REFUSE.getValue());
                 return true;
             }
@@ -387,7 +386,7 @@ public class MultiInstanceHandler {
 
 
                 if (Convert.toBigDecimal(okNum * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                    entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.PASS.getValue());
                     return true;
                 }
@@ -395,14 +394,14 @@ public class MultiInstanceHandler {
                 //按数量
 
                 if (okNum >= completeNum) {
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                    entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.PASS.getValue());
                     return true;
                 }
             }
             if (nrOfCompletedInstances == nrOfInstances) {
                 //未满足条件
-                entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                         ApproveResultEnum.REFUSE.getValue());
 
 
@@ -422,14 +421,14 @@ public class MultiInstanceHandler {
 
 
                 if (Convert.toBigDecimal(okNum * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                    entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.PASS.getValue());
                     return true;
                 }
                 //判断 如果后面不可能达到设置的标准 就结束了
                 if (Convert.toBigDecimal((nrOfInstances - nrOfCompletedInstances + okNum) * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) < 0) {
 
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                    entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.REFUSE.getValue());
 
                     return true;
@@ -438,7 +437,7 @@ public class MultiInstanceHandler {
                 //按数量
 
                 if (okNum >= completeNum) {
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                    entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.PASS.getValue());
                     return true;
                 }
@@ -446,7 +445,7 @@ public class MultiInstanceHandler {
                 //剩余数量不可能达到设置的标准了
                 //比如一共100个人审批 设置54个人审批通过即可，现在审批了50个人了 只有3个人通过 其他拒绝  那加上后面的50个人也不可能达到标准了 就直接结束吧
                 if (nrOfInstances - nrOfCompletedInstances + okNum < completeNum) {
-                    entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                    entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                             ApproveResultEnum.REFUSE.getValue());
 
                     return true;
@@ -454,7 +453,7 @@ public class MultiInstanceHandler {
             }
             if (nrOfCompletedInstances == nrOfInstances) {
                 //未满足条件
-                entity.setVariable(StrUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                entity.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
                         ApproveResultEnum.REFUSE.getValue());
 
 
@@ -511,26 +510,14 @@ public class MultiInstanceHandler {
 
         if (multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE) {
             //或签
-            if (nrOfCompletedInstances > 0) {
-
-
-                return true;
-            }
-
-            return false;
+            return  (nrOfCompletedInstances > 0) ;
         }
         if (
                 multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT
         ) {
             //顺签
 
-            if (nrOfCompletedInstances == nrOfInstances) {
-
-
-                return true;
-            }
-
-            return false;
+            return  (nrOfCompletedInstances == nrOfInstances);
         }
 
 
@@ -539,7 +526,7 @@ public class MultiInstanceHandler {
 
         ) {
 
-            if (completeType) {
+            if (completeType.booleanValue()) {
                 //按比例
                 if (Convert.toBigDecimal(nrOfCompletedInstances * 100).compareTo(Convert.toBigDecimal(nrOfInstances).multiply(modePercentage)) >= 0) {
 
@@ -550,15 +537,7 @@ public class MultiInstanceHandler {
                     return true;
                 }
             }
-            if (nrOfCompletedInstances == nrOfInstances) {
-                //未满足条件
-
-
-                return true;
-            }
-
-
-            return false;
+            return  (nrOfCompletedInstances == nrOfInstances) ;
 
         }
 
@@ -643,12 +622,7 @@ public class MultiInstanceHandler {
         int nrOfCompletedInstances = (int) execution.getVariableLocal(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
 
 
-        if (nrOfCompletedInstances == nrOfInstances) {
-            return true;
-        }
-
-
-        return false;
+        return  (nrOfCompletedInstances == nrOfInstances);
     }
 
     /**
@@ -677,8 +651,6 @@ public class MultiInstanceHandler {
 
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
-
-        SignContractNode signContractNode = (SignContractNode) node;
 
 
         //实例总数

@@ -1,8 +1,8 @@
 package cc.flyflow.core.cmd;
 
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.*;
 import org.flowable.bpmn.model.Process;
@@ -48,7 +48,7 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
         //合并网关
         InclusiveGateway gateway = new InclusiveGateway();
         gateway.setId(gatewayId);
-        gateway.setName(StrUtil.format("{}_撤回合并网关", "临时节点"));
+        gateway.setName(CharSequenceUtil.format("{}_撤回合并网关", "临时节点"));
 
 
         process.addFlowElement(gateway);
@@ -59,7 +59,7 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
         newFlow.setSourceRef(gatewayId);
         newFlow.setTargetRef(targetNodeId);
         newFlow.setTargetFlowElement(userTask);
-        newFlow.setId((StrUtil.format("id_{}", IdUtil.fastSimpleUUID())));
+        newFlow.setId((CharSequenceUtil.format("id_{}", IdUtil.fastSimpleUUID())));
 
         process.addFlowElement(newFlow);
 
@@ -79,14 +79,7 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
      */
     @Override
     protected void updateExecutions(CommandContext commandContext, ProcessDefinitionEntity processDefinitionEntity, ExecutionEntity processInstance, List<ExecutionEntity> childExecutions) {
-        // ExecutionEntityManager executionEntityManager = CommandContextUtil.getExecutionEntityManager(commandContext);
-        // ExecutionEntity execution = executionEntityManager.createChildExecution(processInstance);
 
-        // BpmnModel bpmnModel = ProcessDefinitionUtil.getBpmnModel(processDefinitionEntity.getId());
-        //  InclusiveGateway flowElement = (InclusiveGateway) bpmnModel.getProcessById(processDefinitionEntity.getKey()).getFlowElement(gatewayId);
-        //execution.setCurrentFlowElement(flowElement);
-
-        //   Context.getAgenda().planContinueProcessOperation(execution);
     }
 
 }

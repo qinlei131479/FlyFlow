@@ -2,13 +2,13 @@ package cc.flyflow.core.servicetask;
 
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.SubProcessNode;
 import cc.flyflow.inner.api.dto.node.config.SubProcessTimeOutConfig;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +16,6 @@ import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.common.engine.impl.de.odysseus.el.ExpressionFactoryImpl;
 import org.flowable.common.engine.impl.de.odysseus.el.util.SimpleContext;
 import org.flowable.common.engine.impl.javax.el.ExpressionFactory;
-import org.flowable.common.engine.impl.javax.el.PropertyNotFoundException;
 import org.flowable.common.engine.impl.javax.el.ValueExpression;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -59,13 +58,13 @@ public class SubProcessTimeOutServiceTask implements JavaDelegate {
 
         //判断发起人
         String targetKey = timeoutSetting.getTargetNodeId();
-        if (StrUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
-            targetKey = StrUtil.format("{}_user_task", targetKey);
+        if (CharSequenceUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
+            targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(execution.getId(),
                     FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
 
-        runtimeService.setVariable(execution.getId(), StrUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
+        runtimeService.setVariable(execution.getId(), CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
 
 
         //跳转
@@ -93,8 +92,9 @@ public class SubProcessTimeOutServiceTask implements JavaDelegate {
                 if (v instanceof ObjectNode) {
                     Map<Object, Object> jsonObject = JsonUtil.parseObject(v.toString());
                     Map<Object, Object> vs = new HashMap<>();
-                    for (Object objkey : jsonObject.keySet()) {
-                        vs.put(objkey, jsonObject.get(objkey));
+
+                    for (Map.Entry<Object, Object> entry : jsonObject.entrySet()) {
+                        vs.put(entry.getKey(), entry.getValue());
                     }
                     context.setVariable(k, factory.createValueExpression(vs, Map.class));
                 } else {
@@ -103,15 +103,12 @@ public class SubProcessTimeOutServiceTask implements JavaDelegate {
             });
         }
 
-        try {
-            ValueExpression e = factory.createValueExpression(context, exp, clazz);
-            Object returnObj = e.getValue(context);
-            log.info("表达式返回值：{}", returnObj);
-            return JsonUtil.parseObject(returnObj.toString(), clazz);
-        } catch (PropertyNotFoundException e) {
-            log.error("流程变量的属性找不到，请确认!", e);
-            throw new RuntimeException("流程变量的属性找不到，请确认!", e);
-        }
+
+        ValueExpression e = factory.createValueExpression(context, exp, clazz);
+        Object returnObj = e.getValue(context);
+        log.info("表达式返回值：{}", returnObj);
+        return JsonUtil.parseObject(returnObj.toString(), clazz);
+
 
     }
 

@@ -19,8 +19,8 @@ import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.RandomUtil;
-import cn.hutool.core.util.StrUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
@@ -305,7 +305,7 @@ public class TaskServiceImpl implements TaskApi {
         }
 
         String assignee = task.getAssignee();
-        if (StrUtil.isNotBlank(assignee)) {
+        if (CharSequenceUtil.isNotBlank(assignee)) {
             return R.fail("当前任务已被分配，无法抢单");
         }
 
@@ -334,7 +334,7 @@ public class TaskServiceImpl implements TaskApi {
         }
 
         String assignee = task.getAssignee();
-        if (!StrUtil.equals(assignee, taskParamDto.getUserId())) {
+        if (!CharSequenceUtil.equals(assignee, taskParamDto.getUserId())) {
             //不是同一个人
             return R.fail("您无权限退单");
         }
@@ -432,7 +432,7 @@ public class TaskServiceImpl implements TaskApi {
             SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
             signContractInfoDto.setResult(Convert.toBool(result));
             signContractInfoDto.setFinishTime(finishTime);
-            Attachment attachment = attachmentList.stream().filter(w -> StrUtil.equals(ApproveAttachmentTypeEnum.CONTRACT.getValue(),
+            Attachment attachment = attachmentList.stream().filter(w -> CharSequenceUtil.equals(ApproveAttachmentTypeEnum.CONTRACT.getValue(),
                     w.getType())).findAny().orElse(null);
             if (attachment != null) {
                 signContractInfoDto.setUrl(attachment.getUrl());
@@ -724,12 +724,12 @@ public class TaskServiceImpl implements TaskApi {
         // 当前任务 task
         String targetKey = taskParamDto.getTargetNodeId();
 
-        if (StrUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
-            targetKey = StrUtil.format("{}_user_task", targetKey);
+        if (CharSequenceUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
+            targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(executionId,
                     FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
-        runtimeService.setVariable(executionId, StrUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
+        runtimeService.setVariable(executionId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
         runtimeService.setVariableLocal(executionId, FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.REJECT.getValue());
 
@@ -739,7 +739,7 @@ public class TaskServiceImpl implements TaskApi {
 
         //判断是自动跳回
         if (Convert.toBool(taskParamDto.getJumpBack(), false)) {
-            runtimeService.setVariable(executionId, StrUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey),
+            runtimeService.setVariable(executionId, CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey),
                     taskParamDto.getNodeId());
 
         }
@@ -785,16 +785,16 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-        runtimeService.setVariable(processInstanceId, StrUtil.format(NODE_JUMP_KEY, targetKey), taskParamDto.getNodeId());
+        runtimeService.setVariable(processInstanceId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), taskParamDto.getNodeId());
 
 
-        String gatewayId = StrUtil.format("REVOKE_{}{}{}", DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN),
+        String gatewayId = CharSequenceUtil.format("REVOKE_{}{}{}", DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN),
                 RandomUtil.randomString(6), MERGE_GATEWAY_FLAG);
 
         // 当前任务 task
 
-        if (StrUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
-            targetKey = StrUtil.format("{}_user_task", targetKey);
+        if (CharSequenceUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
+            targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(processInstanceId,
                     FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
@@ -988,7 +988,7 @@ public class TaskServiceImpl implements TaskApi {
                         .processInstanceId(processInstanceId)
                         .taskId(taskId)
                         .list();
-                HistoricVariableInstance historicVariableInstanceOfNodeUniqueId = list.stream().filter(w -> StrUtil.equals(w.getVariableName(), NODE_UNIQUE_ID)).findFirst().orElse(null);
+                HistoricVariableInstance historicVariableInstanceOfNodeUniqueId = list.stream().filter(w -> CharSequenceUtil.equals(w.getVariableName(), NODE_UNIQUE_ID)).findFirst().orElse(null);
 
                 nodeUniqueId = historicVariableInstanceOfNodeUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfNodeUniqueId.getValue());
 
@@ -1022,31 +1022,31 @@ public class TaskServiceImpl implements TaskApi {
             variableAll.putAll(variables);
 
         }
-        if (StrUtil.isBlank(processTenantId)) {
+        if (CharSequenceUtil.isBlank(processTenantId)) {
             processTenantId = MapUtil.getStr(variableAll, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
 
         }
 
 
         //流程id
-        String flowId = FlowableUtils.getFlowId(processDefinitionId, StrUtil.blankToDefault(processTenantId, tenantId));
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, CharSequenceUtil.blankToDefault(processTenantId, tenantId));
 
 
         TaskResultDto taskResultDto = new TaskResultDto();
         taskResultDto.setFlowId(flowId);
         taskResultDto.setTaskTenantId(tenantId);
-        taskResultDto.setProcessTenantId(StrUtil.blankToDefault(processTenantId, tenantId));
+        taskResultDto.setProcessTenantId(CharSequenceUtil.blankToDefault(processTenantId, tenantId));
         taskResultDto.setUserId(assignee);
         taskResultDto.setDueDate(dueDate);
         taskResultDto.setNodeId(taskDefinitionKey);
         taskResultDto.setNodeType(MapUtil.getInt(variableAll, NODE_TYPE));
         taskResultDto.setNodeName(nodeName);
-        taskResultDto.setCurrentTask(taskExist && StrUtil.equals(userId, assignee));
+        taskResultDto.setCurrentTask(taskExist && CharSequenceUtil.equals(userId, assignee));
         taskResultDto.setDelegate(Convert.toBool(delegateVariable, false));
         taskResultDto.setVariableAll(variableAll);
         taskResultDto.setProcessInstanceId(processInstanceId);
         taskResultDto.setNodeUniqueId(nodeUniqueId);
-        taskResultDto.setFrontJoinTask(delegationState == null ? false : StrUtil.equals(delegationState.toString(), FlyFlowConstant.VariableKey.PENDING));
+        taskResultDto.setFrontJoinTask(delegationState == null ? false : CharSequenceUtil.equals(delegationState.toString(), FlyFlowConstant.VariableKey.PENDING));
 
         return R.success(taskResultDto);
     }
@@ -1114,15 +1114,15 @@ public class TaskServiceImpl implements TaskApi {
 
         for (TaskDto taskDto : taskDtoList) {
             String assign = taskDto.getAssign();
-            if (StrUtil.equals(assign, user.getId())) {
+            if (CharSequenceUtil.equals(assign, user.getId())) {
                 continue;
             }
             String nodeId = taskDto.getNodeId();
 
             //要转交的人的任务
             Task task = existList.stream()
-                    .filter(w -> StrUtil.equals(w.getAssignee(), user.getId()))
-                    .filter(w -> StrUtil.equals(w.getTaskDefinitionKey(), nodeId)).findAny().orElse(null);
+                    .filter(w -> CharSequenceUtil.equals(w.getAssignee(), user.getId()))
+                    .filter(w -> CharSequenceUtil.equals(w.getTaskDefinitionKey(), nodeId)).findAny().orElse(null);
             final String taskId = taskDto.getTaskId();
             if (task != null) {
                 taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE,
@@ -1130,7 +1130,7 @@ public class TaskServiceImpl implements TaskApi {
                 );
 //                {
 //                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(),
-//                            StrUtil.format("用户[{}]已经有该任务，删除用户[{}]的任务",
+//                            CharSequenceUtil.format("用户[{}]已经有该任务，删除用户[{}]的任务",
 //                            user.getName(),
 //                            taskDto.getUserName()
 //
@@ -1148,7 +1148,7 @@ public class TaskServiceImpl implements TaskApi {
                         TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
                 );
 //                {
-//                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(), StrUtil.format("将[{}]的任务将转交给:{}",
+//                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(), CharSequenceUtil.format("将[{}]的任务将转交给:{}",
 //                            taskDto.getUserName(),
 //                            user.getName()
 //                    ), adminHandOverDto.getCurrentUserId(), taskId, processInstanceId);
@@ -1175,11 +1175,11 @@ public class TaskServiceImpl implements TaskApi {
     public R<List<TaskDto>> queryTaskAssignee(QueryTaskAssigneeDto taskParamDto) {
 
         TaskQuery taskQuery = taskService.createTaskQuery();
-        if (StrUtil.isNotBlank(taskParamDto.getNodeId())) {
+        if (CharSequenceUtil.isNotBlank(taskParamDto.getNodeId())) {
             taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getNodeId());
         }
 
-        if (StrUtil.isNotBlank(taskParamDto.getNodeUniqueId())) {
+        if (CharSequenceUtil.isNotBlank(taskParamDto.getNodeUniqueId())) {
             taskQuery = taskQuery.taskVariableValueEquals(NODE_UNIQUE_ID, taskParamDto.getNodeUniqueId());
         }
 
@@ -1196,7 +1196,7 @@ public class TaskServiceImpl implements TaskApi {
 
             String assignee = task.getAssignee();
             if (!containEmptyAssignee) {
-                if (StrUtil.isBlank(assignee)) {
+                if (CharSequenceUtil.isBlank(assignee)) {
                     continue;
                 }
             }
@@ -1218,7 +1218,7 @@ public class TaskServiceImpl implements TaskApi {
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = FlowableUtils.getFlowId(processDefinitionId, StrUtil.blankToDefault(processTenantId, task.getTenantId()));
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, CharSequenceUtil.blankToDefault(processTenantId, task.getTenantId()));
 
             taskDto.setFlowId(flowId);
             taskDtoList.add(taskDto);

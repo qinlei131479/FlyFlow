@@ -18,8 +18,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.RandomUtil;
-import cn.hutool.core.util.StrUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
@@ -89,7 +89,7 @@ public class FlowServiceImpl implements FlowApi {
         }
         repositoryService.createDeployment()
                 .tenantId(TenantUtil.get())
-                .addBpmnModel(StrUtil.format("{}.bpmn20.xml", flowId), bpmnModel).deploy();
+                .addBpmnModel(CharSequenceUtil.format("{}.bpmn20.xml", flowId), bpmnModel).deploy();
 
 
         return R.success(flowId);
@@ -211,7 +211,7 @@ public class FlowServiceImpl implements FlowApi {
         if (CollUtil.isNotEmpty(processInstanceIdSet)) {
 
             //清理已存在流程
-            runtimeService.bulkDeleteProcessInstances(processInstanceIdSet, StrUtil.format("[{}]({})清理流程", userName,
+            runtimeService.bulkDeleteProcessInstances(processInstanceIdSet, CharSequenceUtil.format("[{}]({})清理流程", userName,
                     userId));
         }
         hisProcessInstanceIdSet.addAll(processInstanceIdSet);
@@ -243,10 +243,10 @@ public class FlowServiceImpl implements FlowApi {
 
 
         taskQuery = taskQuery.taskCandidateOrAssigned(assign).active();
-        if (StrUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
-            taskQuery = taskQuery.processDefinitionNameLike(StrUtil.format("%{}%", taskQueryParamDto.getFlowName()));
+        if (CharSequenceUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
+            taskQuery = taskQuery.processDefinitionNameLike(CharSequenceUtil.format("%{}%", taskQueryParamDto.getFlowName()));
         }
-        if (StrUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
+        if (CharSequenceUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
             taskQuery = taskQuery.taskDefinitionKey(taskQueryParamDto.getNodeId());
         }
         if (CollUtil.isNotEmpty(taskQueryParamDto.getTaskStartTime())) {
@@ -296,7 +296,7 @@ public class FlowServiceImpl implements FlowApi {
 
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
-            String flowId = FlowableUtils.getFlowId(processDefinitionId, StrUtil.blankToDefault(processTenantId, TenantUtil.get()));
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, CharSequenceUtil.blankToDefault(processTenantId, TenantUtil.get()));
 
 
             TaskDto taskDto = new TaskDto();
@@ -309,7 +309,7 @@ public class FlowServiceImpl implements FlowApi {
             taskDto.setAssign(task.getAssignee());
             taskDto.setTaskName(task.getName());
             taskDto.setTaskTenantId(task.getTenantId());
-            taskDto.setProcessTenantId(StrUtil.blankToDefault(processTenantId, task.getTenantId()));
+            taskDto.setProcessTenantId(CharSequenceUtil.blankToDefault(processTenantId, task.getTenantId()));
             taskDto.setNodeType(MapUtil.getInt(taskServiceVariables, NODE_TYPE));
             taskDtoList.add(taskDto);
 
@@ -337,10 +337,10 @@ public class FlowServiceImpl implements FlowApi {
                 .taskWithoutDeleteReason()
                 .finished();
 
-        if (StrUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
-            historicTaskInstanceQuery = historicTaskInstanceQuery.processDefinitionNameLike(StrUtil.format("%{}%", taskQueryParamDto.getFlowName()));
+        if (CharSequenceUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
+            historicTaskInstanceQuery = historicTaskInstanceQuery.processDefinitionNameLike(CharSequenceUtil.format("%{}%", taskQueryParamDto.getFlowName()));
         }
-        if (StrUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
+        if (CharSequenceUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
             historicTaskInstanceQuery = historicTaskInstanceQuery.taskDefinitionKey(taskQueryParamDto.getNodeId());
         }
         //流程发起时间
@@ -364,7 +364,7 @@ public class FlowServiceImpl implements FlowApi {
         }
         if (CollUtil.isNotEmpty(taskQueryParamDto.getStartUser())) {
             List<NodeUser> startUser = taskQueryParamDto.getStartUser();
-            List<String> userIdList = startUser.stream().map(NodeUser::getId).collect(Collectors.toList());
+            List<String> userIdList = startUser.stream().map(NodeUser::getId).toList();
             historicTaskInstanceQuery = historicTaskInstanceQuery.processVariableValueEquals(STARTER_USER_ID, userIdList.get(0));
         }
 
@@ -380,7 +380,6 @@ public class FlowServiceImpl implements FlowApi {
         for (HistoricTaskInstance instance : list) {
             String activityId = instance.getTaskDefinitionKey();
             String activityName = instance.getName();
-            String executionId = instance.getExecutionId();
             String taskId = instance.getId();
             Date startTime = instance.getCreateTime();
             Date endTime = instance.getEndTime();
@@ -444,10 +443,10 @@ public class FlowServiceImpl implements FlowApi {
         long count = historicProcessInstanceQuery
                 .count();
 
-        List<String> processInstanceIdList = historicProcessInstanceList.stream().map(HistoricProcessInstance::getId).collect(Collectors.toList());
+        List<String> processInstanceIdList = historicProcessInstanceList.stream().map(HistoricProcessInstance::getId).toList();
         PageResultDto<String> pageResultDto = new PageResultDto<>();
         pageResultDto.setTotal(count);
-        pageResultDto.setRecords(processInstanceIdList);
+        pageResultDto.setRecords(CollUtil.newArrayList(processInstanceIdList));
 
 
         return R.success(pageResultDto);

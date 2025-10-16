@@ -12,7 +12,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -60,7 +60,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
         String tenantId = execution.getTenantId();
 
         //结果
-        Integer finalResult = execution.getVariable(StrUtil.format("{}_{}", flowId, APPROVE_RESULT), Integer.class);
+        Integer finalResult = execution.getVariable(CharSequenceUtil.format("{}_{}", flowId, APPROVE_RESULT), Integer.class);
 
         ProcessInstanceParamDto processInstanceParamDto = new ProcessInstanceParamDto();
         processInstanceParamDto.setProcessInstanceId(processInstanceId);
@@ -84,7 +84,7 @@ public class ProcessEndEventListener implements EventListenerStrategy, Initializ
                                         APPROVE_RESULT, finalResult), tenantId, null, null, FlowUtil.getBizDefineUniqueId(variables), MapUtil.getStr(variables, PARENT_PROCESS_INSTANCE_ID)));
 
 
-                        if (StrUtil.isNotBlank(result)) {
+                        if (CharSequenceUtil.isNotBlank(result)) {
                             Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
                             });
                             List<HttpSettingData> resultSetting = backNotify.getResult();

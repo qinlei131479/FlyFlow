@@ -123,7 +123,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                 saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, executionId, approveNode, tenantId, tenantId, nodeUniqueId);
 
 
-                {
+
                     //新增加的主管id
                     List<String> newAddDeptLeaderIdList = new ArrayList<>();
                     //去获取主管
@@ -160,7 +160,7 @@ public class ApproveNodeStrategy implements NodeStrategy, InitializingBean {
                     }
 
 
-                }
+
             } else if (CharSequenceUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_PARENT, handler)) {
                 //直属领导处理
                 int index = userIdList.indexOf(rootUserId);

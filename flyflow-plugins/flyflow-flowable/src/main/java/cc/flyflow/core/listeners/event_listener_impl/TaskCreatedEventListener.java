@@ -92,9 +92,8 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
         //发起人
         String rootUserId = FlowUtil.getStartUserId(task.getVariables());
 
-        if (node instanceof ClaimNode) {
+        if (node instanceof ClaimNode claimNode) {
             //监听器
-            ClaimNode claimNode = (ClaimNode) node;
             Map<String, Object> variables = task.getVariables();
 
             Integer assignedType = claimNode.getAssignedType();

@@ -9,8 +9,8 @@ import cc.flyflow.outer.api.dto.flow.GroupCondition;
 import cc.flyflow.outer.api.dto.flow.MatchCondition;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 
@@ -32,7 +32,7 @@ public class NodeExpressionStrategyFactory {
         String s = IdUtil.fastSimpleUUID();
         ParamDataStoreFactory.getInstance().saveAll(s, s, nodeConditionDto, null);
 
-        return StrUtil.format("(expressionHandler.handle(execution,\"{}\"))", s);
+        return CharSequenceUtil.format("(expressionHandler.handle(execution,\"{}\"))", s);
 
     }
 
@@ -78,7 +78,7 @@ public class NodeExpressionStrategyFactory {
             //远程的处理
             String s = IdUtil.fastSimpleUUID();
             ParamDataStoreFactory.getInstance().saveAll(s, s, node, null);
-            return StrUtil.format("${expressionHandler.httpHandler(execution,\"{}\")}", s);
+            return CharSequenceUtil.format("${expressionHandler.httpHandler(execution,\"{}\")}", s);
         }
 
 
@@ -104,11 +104,11 @@ public class NodeExpressionStrategyFactory {
             String join = CollUtil.join(exps, "&&");
             return "${(" + join + ")}";
         }
-        List<Map> mapList = node.getGroupRelation();
+        List<Map<Object, Object>> mapList = node.getGroupRelation();
 
 
         StringBuilder expStr = new StringBuilder();
-        for (Map map : mapList) {
+        for (Map<Object, Object> map : mapList) {
             String str = MapUtil.getStr(map, "exp");
 
             expStr.append(str);
@@ -120,7 +120,7 @@ public class NodeExpressionStrategyFactory {
 
         int index = 0;
         for (String exp : exps) {
-            expStrString = StrUtil.replace(expStrString, "c" + (index + 1), exp);
+            expStrString = CharSequenceUtil.replace(expStrString, "c" + (index + 1), exp);
 
             index++;
 
@@ -153,16 +153,16 @@ public class NodeExpressionStrategyFactory {
             EmptyNode emptyNode = (EmptyNode) branch;
 
             String exp = handle(SpringUtil.getBean(MatchConditionConvert.class).toFromEmptyNode(emptyNode));
-            String s = StrUtil.subBetween(exp, "${", "}");
-            expList.add(StrUtil.format("({})", s));
+            String s = CharSequenceUtil.subBetween(exp, "${", "}");
+            expList.add(CharSequenceUtil.format("({})", s));
 
             index++;
         }
 
 
-        String finalExp = (currentIndex + 1 == branchs.size()) ? "1==1" : StrUtil.subBetween(handle(SpringUtil.getBean(MatchConditionConvert.class).toFromEmptyNode((EmptyNode) branchs.get(currentIndex))), "${", "}");
+        String finalExp = (currentIndex + 1 == branchs.size()) ? "1==1" : CharSequenceUtil.subBetween(handle(SpringUtil.getBean(MatchConditionConvert.class).toFromEmptyNode((EmptyNode) branchs.get(currentIndex))), "${", "}");
 
-        String exp = StrUtil.format("${!({})&&({})}", CollUtil.join(expList, "||"), finalExp);
+        String exp = CharSequenceUtil.format("${!({})&&({})}", CollUtil.join(expList, "||"), finalExp);
         log.info(" 参数索引：{}  表达式：{}", currentIndex, exp);
         return exp;
     }

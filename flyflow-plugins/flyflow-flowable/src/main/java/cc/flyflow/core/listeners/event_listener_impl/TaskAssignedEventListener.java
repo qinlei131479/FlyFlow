@@ -18,6 +18,7 @@ import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.lang.Dict;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -70,7 +71,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
 
         //跨租户的 要分开
-        if (StrUtil.contains(assignee, CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
+        if (CharSequenceUtil.contains(assignee, CROSS_ASSIGNEE_SPLIT_SYMBOL)) {
             return;
         }
 
@@ -101,9 +102,6 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
 
-
-//        processInstanceAssignUserRecordParamDto.setFlowUniqueId(FlowableUtils.getFlowUniqueId(nodeId, flowId,
-//                processInstanceId, processTenantId));
 
 
         String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
@@ -157,15 +155,15 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                 HttpSetting assign = listener.getAssign();
                 if (assign != null) {
                     Boolean enable = assign.getEnable();
-                    if (enable) {
+                    if (enable.booleanValue()) {
                         Dict set = Dict.create()
                                 .set("userId", assignee)
                                 .set("nodeId", nodeId)
                                 .set("taskId", taskId);
                         String s = HttpUtil.flowExtensionHttpRequest(
                                 new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, null, set, taskTenantId, null, null, null, null));
-                        if (StrUtil.isNotBlank(s)) {
-                            R r = JsonUtil.parseObject(s, R.class);
+                        if (CharSequenceUtil.isNotBlank(s)) {
+                            R<Object> r = JsonUtil.parseObject(s, R.class);
                             if (!r.isOk()) {
                                 throw new BusinessException(r.getMsg());
                             }

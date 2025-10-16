@@ -18,7 +18,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 /**
  * @author zhj
  * @version 1.0
- * @description: TODO
  * @date 2024/5/19 20:05
  */
 @Configuration

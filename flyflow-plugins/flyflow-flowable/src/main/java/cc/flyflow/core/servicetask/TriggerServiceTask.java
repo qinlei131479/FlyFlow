@@ -1,19 +1,19 @@
 package cc.flyflow.core.servicetask;
 
 import cc.flyflow.core.param.ParamDataStoreFactory;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.TriggerNode;
+import cc.flyflow.inner.api.dto.node.config.ExceptionHandlerConfig;
 import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.TriggerNode;
-import cc.flyflow.inner.api.dto.node.config.ExceptionHandlerConfig;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RuntimeService;
@@ -53,7 +53,7 @@ public class TriggerServiceTask implements JavaDelegate {
             //跳转节点
 
             //添加跳转变量 为了记录从哪里跳转的 也是为了画图
-            runtimeService.setVariable(executionId, StrUtil.format(NODE_JUMP_KEY, defaultJumpNodeId), currentNodeId);
+            runtimeService.setVariable(executionId, CharSequenceUtil.format(NODE_JUMP_KEY, defaultJumpNodeId), currentNodeId);
 
             //跳转
             runtimeService.createChangeActivityStateBuilder()
@@ -93,7 +93,7 @@ public class TriggerServiceTask implements JavaDelegate {
             log.error("触发器异常", e);
         }
 
-        if (StrUtil.isNotBlank(result)) {
+        if (CharSequenceUtil.isNotBlank(result)) {
             R<Map<String, Object>> r = JsonUtil.parseObject(result,
                     new JsonUtil.TypeReference<R<Map<String, Object>>>() {
                     });
@@ -101,7 +101,7 @@ public class TriggerServiceTask implements JavaDelegate {
                 List<HttpSettingData> resultSetting = backNotify.getResult();
                 for (HttpSettingData httpSettingData : resultSetting) {
                     String value = httpSettingData.getValue();
-                    if (StrUtil.isNotBlank(value)) {
+                    if (CharSequenceUtil.isNotBlank(value)) {
                         BeanPath beanPath = new BeanPath(httpSettingData.getField());
                         Object o = beanPath.get(r.getData());
                         execution.setVariable(value, o);
@@ -129,12 +129,12 @@ public class TriggerServiceTask implements JavaDelegate {
                     }
 
                 } else {
-                    throw new RuntimeException("未配置异常机制");
+                    throw new BusinessException("未配置异常机制");
                 }
             }
 
         } else {
-            throw new RuntimeException("网络连接异常");
+            throw new BusinessException("网络连接异常");
         }
 
 

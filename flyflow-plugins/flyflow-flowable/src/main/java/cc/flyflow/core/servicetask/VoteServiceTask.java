@@ -4,9 +4,9 @@ import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.servicetask.ext.ManualServiceTask;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.ExecutionUtil;
+import cc.flyflow.inner.api.dto.node.VoteNode;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.ProcessDto;
-import cc.flyflow.inner.api.dto.node.VoteNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.SelectValue;
 import cc.flyflow.outer.api.exception.BusinessException;
@@ -14,7 +14,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +52,6 @@ public class VoteServiceTask extends ManualServiceTask {
     public void executeTask(DelegateExecution execution, String nodeId, String activityId) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        String nodeIdAtServiceTask = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
@@ -63,7 +62,7 @@ public class VoteServiceTask extends ManualServiceTask {
             String tenantId = execution.getTenantId();
             VoteNode voteNode = (VoteNode) ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
             String resultMappingFormId = voteNode.getResultMappingFormId();
-            if (StrUtil.isNotBlank(resultMappingFormId)) {
+            if (CharSequenceUtil.isNotBlank(resultMappingFormId)) {
 
                 HistoryService historyService = SpringUtil.getBean(HistoryService.class);
 
@@ -73,7 +72,7 @@ public class VoteServiceTask extends ManualServiceTask {
 
                 StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
                 //主节点的执行id
-                String mainExecutionId = stringRedisTemplate.opsForValue().get(StrUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY, nodeId));
+                String mainExecutionId = stringRedisTemplate.opsForValue().get(CharSequenceUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY, nodeId));
                 List<String> childExecutionIdList = ExecutionUtil.getChildExecutionIdList(mainExecutionId,
                         processInstanceId, tenantId);
 
@@ -86,7 +85,7 @@ public class VoteServiceTask extends ManualServiceTask {
                 Invocable env = (Invocable) engine;
 
                 //处理参数
-                List userList = new ArrayList();
+                List<Dict> userList = new ArrayList<>();
                 for (String s : childExecutionIdList) {
 
                     Boolean voteResult = runtimeService.getVariableLocal(s, FlyFlowConstant.VariableKey.VOTE_RESULT
@@ -107,7 +106,7 @@ public class VoteServiceTask extends ManualServiceTask {
 
                     Dict set = Dict.create().set("id", historicTaskInstance.getAssignee()).set("isSubmit", voteResult);
                     if (voteResult) {
-                        List<Dict> formValueList = new ArrayList();
+                        List<Dict> formValueList = new ArrayList<>();
 
                         //处理表单的问题
                         HistoricVariableInstance historicVariableInstance = historyService.createHistoricVariableInstanceQuery()
@@ -133,7 +132,7 @@ public class VoteServiceTask extends ManualServiceTask {
 
                 ProcessDto processDto = BizHttpUtil.queryProcess(flowId, tenantId).getData();
                 List<FormItemVO> formItemVOList = processDto.getFormItems();
-                FormItemVO formItemVO = formItemVOList.stream().filter(w -> StrUtil.equals(w.getId(), resultMappingFormId)).findFirst().orElse(null);
+                FormItemVO formItemVO = formItemVOList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), resultMappingFormId)).findFirst().orElse(null);
                 if (formItemVO == null) {
                     throw new BusinessException("投票结果映射表单不存在");
                 }
@@ -142,7 +141,7 @@ public class VoteServiceTask extends ManualServiceTask {
                 List<SelectValue> selectValueList = JsonUtil.parseArray(JsonUtil.toJSONString(options), SelectValue.class);
 
                 SelectValue matchOption =
-                        selectValueList.stream().filter(w -> StrUtil.equals(w.getKey(), Convert.toStr(result))).findFirst().orElse(null);
+                        selectValueList.stream().filter(w -> CharSequenceUtil.equals(w.getKey(), Convert.toStr(result))).findFirst().orElse(null);
                 if (matchOption == null) {
                     throw new BusinessException("投票结果映射表单选项值错误");
                 }

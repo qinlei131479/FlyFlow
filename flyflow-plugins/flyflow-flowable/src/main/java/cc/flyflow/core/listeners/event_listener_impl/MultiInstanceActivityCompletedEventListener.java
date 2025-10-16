@@ -4,19 +4,19 @@ import cc.flyflow.core.listeners.EventListenerStrategy;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cc.flyflow.core.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.SubProcessNode;
+import cc.flyflow.inner.api.dto.node.config.FormMappingData;
 import cc.flyflow.outer.api.constants.ApproveResultEnum;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.IBaseEnum;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.SubProcessNode;
-import cc.flyflow.inner.api.dto.node.config.FormMappingData;
 import cc.flyflow.outer.api.dto.form.SelectValue;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -104,7 +104,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
             if (subProcessNode.getMultiple()) {
                 //处理多实例下参数传递
                 List<FormMappingData> cpFormList = subProcessNode.getCpFormList();
-                if (CollUtil.isNotEmpty(cpFormList) && StrUtil.isNotBlank(subProcessNode.getMultiCpFormMainFormId())) {
+                if (CollUtil.isNotEmpty(cpFormList) && CharSequenceUtil.isNotBlank(subProcessNode.getMultiCpFormMainFormId())) {
 
 
                     List<? extends DelegateExecution> executions = execution.getExecutions();
@@ -130,7 +130,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                             HistoricProcessInstanceEntityImpl historicProcessInstanceEntity = (HistoricProcessInstanceEntityImpl) historicProcessInstance;
 
                             //相等说明是当前最后一个子流程实例
-                            if (StrUtil.equals(historicProcessInstanceEntity.getEndActivityId(), activityId)) {
+                            if (CharSequenceUtil.equals(historicProcessInstanceEntity.getEndActivityId(), activityId)) {
                                 continue;
                             }
 
@@ -153,7 +153,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
                             //设置变量：子流程审批结果
                             {
-                                Integer finalResult = MapUtil.getInt(processVariables, StrUtil.format("{}_{}",
+                                Integer finalResult = MapUtil.getInt(processVariables, CharSequenceUtil.format("{}_{}",
                                         subProcessNode.getSubFlowId(),
                                         APPROVE_RESULT));
                                 if (finalResult == null) {
@@ -186,7 +186,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                                 //这说明是最后一个子流程实例 事务还未提交  获取其变量存储
                                 Map<String, Object> processVariables = subProcessInstance.getVariables();
                                 {
-                                    Integer finalResult = MapUtil.getInt(processVariables, StrUtil.format("{}_{}",
+                                    Integer finalResult = MapUtil.getInt(processVariables, CharSequenceUtil.format("{}_{}",
                                             subProcessInstance.getProcessDefinitionKey(),
                                             APPROVE_RESULT));
                                     if (finalResult == null) {
@@ -218,7 +218,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         }
 
         //将当前节点的执行id存入到redis里
-        stringRedisTemplate.opsForValue().set(StrUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY
+        stringRedisTemplate.opsForValue().set(CharSequenceUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY
                 , activityId), executionId, Duration.ofMinutes(1));
 
     }

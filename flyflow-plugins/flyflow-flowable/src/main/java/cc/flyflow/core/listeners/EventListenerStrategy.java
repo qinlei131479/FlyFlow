@@ -141,7 +141,7 @@ public interface EventListenerStrategy {
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
         Map<String, Object> processVariables = runtimeService.getVariables(executionId);
-        if (Convert.toBool(isStartNode, false)) {
+        if (Convert.toBool(isStartNode, false).booleanValue()) {
 
             FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, tenantId).getData();
             HttpSetting frontNodeNotify = flowSettingDto.getFrontNodeNotify();
