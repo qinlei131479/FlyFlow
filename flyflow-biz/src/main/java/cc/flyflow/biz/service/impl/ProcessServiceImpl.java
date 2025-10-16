@@ -17,11 +17,13 @@ import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.YesNoEnum;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
+import cc.flyflow.outer.api.dto.PageQueryDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.RootNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -29,6 +31,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.core.logicdelete.LogicDeleteManager;
+import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -68,23 +71,30 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * 根据流程唯一标识查询流程列表
      *
      * @param uniqueId
+     * @param pageQueryDto
      * @return
      */
     @Override
-    public R<List<ProcessVO>> getListByUniqueId(String uniqueId) {
-        List<Process> processList =
-                this
-                        .list(QueryWrapper.create()
-                                .select(PROCESS.DEFAULT_COLUMNS)
-                                .eq(Process::getUniqueId, uniqueId)
-                                .eq(Process::getTenantId, TenantUtil.get())
-                                .eq(Process::getHidden, YesNoEnum.NO.getValue())
-                                .orderBy(Process::getCreateTime, false));
+    public R<PageResultDto<ProcessVO>> getListByUniqueId(String uniqueId, PageQueryDto pageQueryDto) {
 
-        List<ProcessVO> processVOS = BeanUtil.copyToList(processList, ProcessVO.class);
+        Page<Process> page = this.page(new Page<>(pageQueryDto.getPageNum(), pageQueryDto.getPageSize()), QueryWrapper.create()
+                .select(PROCESS.DEFAULT_COLUMNS)
+                .eq(Process::getUniqueId, uniqueId)
+                .eq(Process::getTenantId, TenantUtil.get())
+                .eq(Process::getHidden, YesNoEnum.NO.getValue())
+                .orderBy(Process::getCreateTime, false));
 
+        PageResultDto<ProcessVO> pageResultDto = new PageResultDto<>();
 
-        return R.success(processVOS);
+        long totalRow = page.getTotalRow();
+        List<Process> records = page.getRecords();
+
+        List<ProcessVO> processVOS = BeanUtil.copyToList(records, ProcessVO.class);
+
+        pageResultDto.setTotal(totalRow);
+        pageResultDto.setRecords(processVOS);
+
+        return R.success(pageResultDto);
     }
 
     /**
@@ -138,7 +148,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         }
 
 
-        List<FormItemVO> formItemVOList =oaForms.getFormItems();
+        List<FormItemVO> formItemVOList = oaForms.getFormItems();
 
         oaForms.setFormItems(formItemVOList);
 
@@ -230,8 +240,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         R<Object> fail = checkCreateProcess(processVO, tenantId, paramUniqueId);
         if (!fail.isOk()) return fail;
         //处理表单标记顺序
-        List<FormItemVO> formItemVOPcList =  processVO.getFormItemsPc();
-        List<FormItemVO> formItemVOList =  processVO.getFormItems();
+        List<FormItemVO> formItemVOPcList = processVO.getFormItemsPc();
+        List<FormItemVO> formItemVOList = processVO.getFormItems();
         //处理表单默认配置
         for (FormItemVO formItemVO : formItemVOList) {
             FormStrategyFactory.getStrategy(formItemVO.getType()).initFormAtCreated(formItemVO);

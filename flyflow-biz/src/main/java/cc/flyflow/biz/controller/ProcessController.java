@@ -4,7 +4,9 @@ import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
 import cc.flyflow.outer.api.constants.ValidGroup;
+import cc.flyflow.outer.api.dto.PageQueryDto;
 import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -13,8 +15,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * 流程接口
@@ -40,9 +40,9 @@ public class ProcessController {
     @SaCheckPermission({"flowmain:manage"})
     @Parameter(name = "uniqueId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "根据流程唯一标识查询流程列表", description = "根据流程唯一标识查询流程列表")
-    @GetMapping("/getListByUniqueId/{uniqueId}")
-    public R<List<ProcessVO>> getListByUniqueId(@PathVariable String uniqueId) {
-        return processService.getListByUniqueId(uniqueId);
+    @PostMapping("/getListByUniqueId/{uniqueId}")
+    public R<PageResultDto<ProcessVO>> getListByUniqueId(@PathVariable String uniqueId, @RequestBody PageQueryDto pageQueryDto) {
+        return processService.getListByUniqueId(uniqueId, pageQueryDto);
     }
 
     /**

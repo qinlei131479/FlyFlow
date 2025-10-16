@@ -2,7 +2,9 @@ package cc.flyflow.biz.service;
 
 import cc.flyflow.biz.entity.Process;
 import cc.flyflow.biz.vo.ProcessVO;
+import cc.flyflow.outer.api.dto.PageQueryDto;
 import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.third.PageResultDto;
 import com.mybatisflex.core.service.IService;
 
 import java.util.List;
@@ -30,9 +32,10 @@ public interface IProcessService extends IService<Process> {
      * 根据流程唯一标识查询流程列表
      *
      * @param uniqueId
+     * @param pageQueryDto
      * @return
      */
-    R<List<ProcessVO>> getListByUniqueId(String uniqueId);
+    R<PageResultDto<ProcessVO>> getListByUniqueId(String uniqueId, PageQueryDto pageQueryDto);
 
     /**
      * 设置主流程
