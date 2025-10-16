@@ -100,10 +100,7 @@ public class MultiInstanceHandler {
         String tenantId = execution.getTenantId();
 
 
-        return TenantUtil.setAndReverse(tenantId, () -> {
-            return NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).resolveAssignee(execution);
-
-        });
+        return TenantUtil.setAndReverse(tenantId, () -> NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).resolveAssignee(execution));
 
 
     }

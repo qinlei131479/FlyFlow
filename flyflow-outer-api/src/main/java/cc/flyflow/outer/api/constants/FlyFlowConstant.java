@@ -94,6 +94,10 @@ public class FlyFlowConstant {
          * 自动拒绝
          */
         public static final String USER_TASK_NOBODY_HANDLER_TO_REFUSE = "TO_REFUSE";
+        /**
+         * 抛出异常提醒
+         */
+        public static final String USER_TASK_NOBODY_HANDLER_THROW_EXCEPTION = "THROW_EXCEPTION";
     }
 
     /**

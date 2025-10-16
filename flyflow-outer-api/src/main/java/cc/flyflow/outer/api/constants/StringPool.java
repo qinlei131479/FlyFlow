@@ -12,4 +12,5 @@ import lombok.NoArgsConstructor;
 public class StringPool {
     public static final String COMMA = ",";
     public static final String PIPE = "|";
+    public static final String COLON = ":";
 }

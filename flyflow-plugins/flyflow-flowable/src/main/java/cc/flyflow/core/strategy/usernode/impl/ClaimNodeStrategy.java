@@ -62,7 +62,7 @@ public class ClaimNodeStrategy implements NodeStrategy, InitializingBean {
         if (CollUtil.isEmpty(userIdList)) {
             //抢单人没有 直接指派
             List<String> nobodyUserIdList = FlowableUtils.handleNobodyAssign(claimNode.getNobody(), flowId,
-                    tenantId);
+                    tenantId, claimNode);
             if (CollUtil.isNotEmpty(nobodyUserIdList)) {
 
                 return nobodyUserIdList;

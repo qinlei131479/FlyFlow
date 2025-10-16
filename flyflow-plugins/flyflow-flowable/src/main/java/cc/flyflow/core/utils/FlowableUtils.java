@@ -2,6 +2,7 @@ package cc.flyflow.core.utils;
 
 
 import cc.flyflow.core.vo.response.QueryUserApproveNodeData;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.TaskTypeEnum;
@@ -12,6 +13,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
@@ -269,7 +271,7 @@ public class FlowableUtils {
 
 
     public static List<String> handleNobodyAssign(Nobody nobody, String flowId,
-                                                  String tenantId) {
+                                                  String tenantId, Node node) {
 
         if (nobody == null) {
             return new ArrayList<>();
@@ -295,6 +297,14 @@ public class FlowableUtils {
             NodeUser nodeUser = nobody.getAssignedUser().get(0);
 
             return CollUtil.newArrayList(nodeUser.getId());
+
+        }
+
+        if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_THROW_EXCEPTION)) {
+            //抛出异常
+
+            throw new BusinessException(StrUtil.format("节点：『{}』 未指定人员",node.getNodeName()));
+
 
         }
 

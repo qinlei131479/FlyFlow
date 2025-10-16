@@ -71,7 +71,7 @@ public interface NodeStrategy {
      */
     default List<String> handleEmptyAssign(Node node, String flowId, String tenantId) {
         Nobody nobody = getNobody(node);
-        return FlowableUtils.handleNobodyAssign(nobody, flowId, tenantId);
+        return FlowableUtils.handleNobodyAssign(nobody, flowId, tenantId, node);
     }
 
     /**
