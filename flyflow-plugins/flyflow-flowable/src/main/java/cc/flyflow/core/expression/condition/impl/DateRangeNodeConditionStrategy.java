@@ -43,7 +43,7 @@ public class DateRangeNodeConditionStrategy implements NodeConditionStrategy, In
         List<String> list = StrUtil.isBlankIfStr(value1) ? null : ((List<String>) value1);
 
         String v = null;
-        if (CollUtil.isNotEmpty(list) && list.size() == 2) {
+        if (CollUtil.size(list)  == 2) {
             DateTime d0 = DateUtil.parseDate(list.get(0));
             DateTime d1 = DateUtil.parseDate(list.get(1));
             long s0 = d0.getTime() / 1000;

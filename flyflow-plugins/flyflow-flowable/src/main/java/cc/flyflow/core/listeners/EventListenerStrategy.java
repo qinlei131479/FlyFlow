@@ -117,33 +117,21 @@ public interface EventListenerStrategy {
     /**
      * 保存流程节点开始事件
      *
-     * @param flowId
-     * @param processInstanceId
-     * @param activityId
-     * @param activityName
-     * @param executionId
-     * @param tenantId
-     * @param parentExecutionId
-     * @param nodeType
-     * @param fromMultiInstanceActivity
-     * @param flyflowNodeId
-     * @param nodeUniqueId
+     * @param saveNodeStartEventParam
      */
-    default void saveNodeStartEventContent(String flowId, String processInstanceId,
-                                           String activityId, String activityName, String executionId, String tenantId,
-                                           String parentExecutionId, Integer nodeType, boolean fromMultiInstanceActivity, String flyflowNodeId, String nodeUniqueId) {
+    default void saveNodeStartEventContent(SaveNodeStartEventParam saveNodeStartEventParam) {
 
-        Assert.isFalse(CharSequenceUtil.isBlank(nodeUniqueId));
+        Assert.isFalse(CharSequenceUtil.isBlank(saveNodeStartEventParam.nodeUniqueId()));
 
-        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        FlowElement flowNode = FlowableUtils.getFlowNode(saveNodeStartEventParam.processInstanceId(), saveNodeStartEventParam.activityId());
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
-        StaticLog.info("节点：{} {} 是否是开始节点：{} 是否来自多实例:{}", activityId, activityName, isStartNode, fromMultiInstanceActivity);
+        StaticLog.info("节点：{} {} 是否是开始节点：{} 是否来自多实例:{}", saveNodeStartEventParam.activityId(), saveNodeStartEventParam.activityName(), isStartNode, saveNodeStartEventParam.fromMultiInstanceActivity());
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
-        Map<String, Object> processVariables = runtimeService.getVariables(executionId);
+        Map<String, Object> processVariables = runtimeService.getVariables(saveNodeStartEventParam.executionId());
         if (Convert.toBool(isStartNode, false).booleanValue()) {
 
-            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, tenantId).getData();
+            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(saveNodeStartEventParam.flowId(), saveNodeStartEventParam.tenantId()).getData();
             HttpSetting frontNodeNotify = flowSettingDto.getFrontNodeNotify();
             if (frontNodeNotify != null && frontNodeNotify.getEnable()) {
 
@@ -153,7 +141,7 @@ public interface EventListenerStrategy {
                 extraMap.put("oriNodeId", oriNodeId);
 
                 String result = HttpUtil.flowExtensionHttpRequest(
-                        new HttpUtil.ExtensionHttpRequestParams(frontNodeNotify, processVariables, flowId, processInstanceId, null, null, extraMap, tenantId, activityId, nodeType, FlowUtil.getBizDefineUniqueId(processVariables), null));
+                        new HttpUtil.ExtensionHttpRequestParams(frontNodeNotify, processVariables, saveNodeStartEventParam.flowId(), saveNodeStartEventParam.processInstanceId(), null, null, extraMap, saveNodeStartEventParam.tenantId(), saveNodeStartEventParam.activityId(), saveNodeStartEventParam.nodeType(), FlowUtil.getBizDefineUniqueId(processVariables), null));
 
                 if (CharSequenceUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
@@ -165,7 +153,7 @@ public interface EventListenerStrategy {
                         Object o = beanPath.get(resultMap);
 
 
-                        runtimeService.setVariable(processInstanceId, httpSettingData.getValue(), o);
+                        runtimeService.setVariable(saveNodeStartEventParam.processInstanceId(), httpSettingData.getValue(), o);
                     }
                 }
 
@@ -173,20 +161,20 @@ public interface EventListenerStrategy {
         }
 
         ProcessInstanceNodeRecordParamDto processInstanceNodeRecordParamDto = new ProcessInstanceNodeRecordParamDto();
-        processInstanceNodeRecordParamDto.setFlowId(flowId);
-        processInstanceNodeRecordParamDto.setProcessInstanceId(processInstanceId);
+        processInstanceNodeRecordParamDto.setFlowId(saveNodeStartEventParam.flowId());
+        processInstanceNodeRecordParamDto.setProcessInstanceId(saveNodeStartEventParam.processInstanceId());
         processInstanceNodeRecordParamDto.setData(JsonUtil.toJSONString(processVariables));
-        processInstanceNodeRecordParamDto.setNodeId(activityId);
-        processInstanceNodeRecordParamDto.setNodeUniqueId(nodeUniqueId);
-        processInstanceNodeRecordParamDto.setMainNodeId(flyflowNodeId);
-        String parentNodeId = MapUtil.getStr(processVariables, CharSequenceUtil.format(NODE_JUMP_KEY, activityId));
+        processInstanceNodeRecordParamDto.setNodeId(saveNodeStartEventParam.activityId());
+        processInstanceNodeRecordParamDto.setNodeUniqueId(saveNodeStartEventParam.nodeUniqueId());
+        processInstanceNodeRecordParamDto.setMainNodeId(saveNodeStartEventParam.flyflowNodeId());
+        String parentNodeId = MapUtil.getStr(processVariables, CharSequenceUtil.format(NODE_JUMP_KEY, saveNodeStartEventParam.activityId()));
         //判断是否是驳回节点
 
-        StaticLog.info("{}来自节点{}的跳转", activityId, parentNodeId);
+        StaticLog.info("{}来自节点{}的跳转", saveNodeStartEventParam.activityId(), parentNodeId);
         processInstanceNodeRecordParamDto.setParentNodeId(parentNodeId);
         if (CharSequenceUtil.isNotBlank(parentNodeId)) {
             //从上级节点跳转过来的 存储到本地变量
-            runtimeService.setVariableLocal(executionId, NODE_JUMP_KEY_LOCAL, parentNodeId);
+            runtimeService.setVariableLocal(saveNodeStartEventParam.executionId(), NODE_JUMP_KEY_LOCAL, parentNodeId);
 
 
 
@@ -194,29 +182,29 @@ public interface EventListenerStrategy {
 
         //是否收到自动跳转回去的节点id
         String autoJumpBackNodeId = MapUtil.getStr(processVariables, CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY,
-                activityId));
+                saveNodeStartEventParam.activityId()));
         processInstanceNodeRecordParamDto.setAutoJumpToNodeId(autoJumpBackNodeId);
 
 
-        processInstanceNodeRecordParamDto.setNodeType((nodeType));
+        processInstanceNodeRecordParamDto.setNodeType((saveNodeStartEventParam.nodeType()));
 
 
-        processInstanceNodeRecordParamDto.setNodeName(activityName);
-        processInstanceNodeRecordParamDto.setTenantId(tenantId);
+        processInstanceNodeRecordParamDto.setNodeName(saveNodeStartEventParam.activityName());
+        processInstanceNodeRecordParamDto.setTenantId(saveNodeStartEventParam.tenantId());
         processInstanceNodeRecordParamDto.setProcessVariables(processVariables);
-        BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto, tenantId);
+        BizHttpUtil.startNodeEvent(processInstanceNodeRecordParamDto, saveNodeStartEventParam.tenantId());
 
 
-        StaticLog.info("节点开始了： {} {}  {} ", flowId, executionId, activityName);
+        StaticLog.info("节点开始了： {} {}  {} ", saveNodeStartEventParam.flowId(), saveNodeStartEventParam.executionId(), saveNodeStartEventParam.activityName());
 
         //设置到流程执行本地变量里
         if (CharSequenceUtil.isNotBlank(autoJumpBackNodeId)) {
-            runtimeService.setVariableLocal(executionId, CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, activityId), autoJumpBackNodeId);
+            runtimeService.setVariableLocal(saveNodeStartEventParam.executionId(), CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, saveNodeStartEventParam.activityId()), autoJumpBackNodeId);
         }
 
         //清除变量
-        StaticLog.info("删除跳转父级的变量：{} 上级id：{}", activityId, parentNodeId);
-        runtimeService.removeVariable(processInstanceId, CharSequenceUtil.format(NODE_JUMP_KEY, activityId));
+        StaticLog.info("删除跳转父级的变量：{} 上级id：{}", saveNodeStartEventParam.activityId(), parentNodeId);
+        runtimeService.removeVariable(saveNodeStartEventParam.processInstanceId(), CharSequenceUtil.format(NODE_JUMP_KEY, saveNodeStartEventParam.activityId()));
     }
 
 }

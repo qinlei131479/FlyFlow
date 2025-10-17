@@ -81,18 +81,21 @@ public class FlowServiceImpl implements FlowApi {
         log.info("flowId={}", flowId);
         BpmnModel bpmnModel = ModelUtil.buildBpmnModel(createFlowDto.getNode(), createFlowDto.getProcessName(),
                 flowId, TenantUtil.get());
-        {
-            byte[] bpmnBytess = new BpmnXMLConverter().convertToXML(bpmnModel);
-            String filename = "/tmp/flowable-deployment/" + flowId + ".bpmn20.xml";
-            log.debug("部署时的模型文件：{}", filename);
-            FileUtil.writeBytes(bpmnBytess, filename);
-        }
+
+
         repositoryService.createDeployment()
                 .tenantId(TenantUtil.get())
                 .addBpmnModel(CharSequenceUtil.format("{}.bpmn20.xml", flowId), bpmnModel).deploy();
 
 
         return R.success(flowId);
+    }
+
+    private static void writeBpmnXmlToLocalFile(BpmnModel bpmnModel, String flowId) {
+        byte[] bpmnBytess = new BpmnXMLConverter().convertToXML(bpmnModel);
+        String filename = "/tmp/flowable-deployment/" + flowId + ".bpmn20.xml";
+        log.debug("部署时的模型文件：{}", filename);
+        FileUtil.writeBytes(bpmnBytess, filename);
     }
 
     /**
@@ -103,23 +106,15 @@ public class FlowServiceImpl implements FlowApi {
      * @param processInstanceParamDto
      * @return
      */
-//    @Lock4j(keys = {"#processInstanceParamDto.processInstanceId"}, expire = 60000, acquireTimeout = 60000,name =
-//            "startProcess")
     @Transactional
     @Override
     public R<String> start(ProcessInstanceParamDto processInstanceParamDto) {
         String flowId = processInstanceParamDto.getFlowId();
-        {
-            //前置检查
-
-            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, TenantUtil.get()).getData();
-
-            R r = FlowUtil.frontCheck(processInstanceParamDto.getFlowId(), processInstanceParamDto.getParamMap(),
-                    flowSettingDto, null, null);
-            if (!r.isOk()) {
-                return r;
-            }
+        R<String> r = checkBizParamBeforeStartProcess(processInstanceParamDto, flowId);
+        if (!r.isOk()) {
+            return r;
         }
+        ;
         Authentication.setAuthenticatedUserId(processInstanceParamDto.getStartUserId());
         Map<String, Object> paramMap = processInstanceParamDto.getParamMap();
 
@@ -130,6 +125,19 @@ public class FlowServiceImpl implements FlowApi {
 
         String processInstanceId = processInstance.getProcessInstanceId();
         return R.success(processInstanceId);
+    }
+
+    private static R<String> checkBizParamBeforeStartProcess(ProcessInstanceParamDto processInstanceParamDto, String flowId) {
+        //前置检查
+
+        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, TenantUtil.get()).getData();
+
+        R<Object> r = FlowUtil.frontCheck(processInstanceParamDto.getFlowId(), processInstanceParamDto.getParamMap(),
+                flowSettingDto, null, null);
+        if (!r.isOk()) {
+            return R.fail(r.getMsg());
+        }
+        return R.success();
     }
 
 
@@ -182,27 +190,26 @@ public class FlowServiceImpl implements FlowApi {
 
         if (CollUtil.isNotEmpty(flowIdList)) {
             //查询所有的相关流程实例id
-            {
-                ProcessInstanceQuery processInstanceQuery = runtimeService.createProcessInstanceQuery();
-                List<ProcessInstance> processInstanceList = processInstanceQuery
-                        .processDefinitionKeys(CollUtil.newHashSet(flowIdList))
-                        .processInstanceTenantId(tenantId)
-                        .list();
 
-                Set<String> set =
-                        processInstanceList.stream().map(Execution::getProcessInstanceId).collect(Collectors.toSet());
-                processInstanceIdSet.addAll(set);
-            }
-            {
-                //已结束的流程
-                List<HistoricProcessInstance> historicProcessInstanceList = historyService.createHistoricProcessInstanceQuery()
-                        .processInstanceTenantId(tenantId)
-                        .processDefinitionKeyIn(flowIdList)
-                        .list();
-                Set<String> set =
-                        historicProcessInstanceList.stream().map(HistoricProcessInstance::getId).collect(Collectors.toSet());
-                hisProcessInstanceIdSet.addAll(set);
-            }
+            ProcessInstanceQuery processInstanceQuery = runtimeService.createProcessInstanceQuery();
+            List<ProcessInstance> processInstanceList = processInstanceQuery
+                    .processDefinitionKeys(CollUtil.newHashSet(flowIdList))
+                    .processInstanceTenantId(tenantId)
+                    .list();
+
+            Set<String> set1 =
+                    processInstanceList.stream().map(Execution::getProcessInstanceId).collect(Collectors.toSet());
+            processInstanceIdSet.addAll(set1);
+
+            //已结束的流程
+            List<HistoricProcessInstance> historicProcessInstanceList = historyService.createHistoricProcessInstanceQuery()
+                    .processInstanceTenantId(tenantId)
+                    .processDefinitionKeyIn(flowIdList)
+                    .list();
+            Set<String> set2 =
+                    historicProcessInstanceList.stream().map(HistoricProcessInstance::getId).collect(Collectors.toSet());
+            hisProcessInstanceIdSet.addAll(set2);
+
         }
 
         log.info("要删除的流程实例id集合：{}  {}", JsonUtil.toJSONString(processInstanceIdSet), JsonUtil.toJSONString(hisProcessInstanceIdSet));

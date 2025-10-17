@@ -1,6 +1,7 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.listeners.SaveNodeStartEventParam;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
@@ -72,8 +73,8 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
             //设置节点唯一id
             String nodeUniqueId = IdUtil.fastSimpleUUID();
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId);
-            saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId,
-                    execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId, nodeUniqueId);
+            saveNodeStartEventContent(
+                    new SaveNodeStartEventParam(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId, execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId, nodeUniqueId));
         }
 
 

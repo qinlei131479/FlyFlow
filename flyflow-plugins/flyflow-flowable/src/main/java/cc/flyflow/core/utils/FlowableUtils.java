@@ -13,8 +13,9 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.bpmn.model.ExtensionAttribute;
@@ -41,6 +42,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.STARTER
  * @author huiju
  */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class FlowableUtils {
 
     /**
@@ -58,7 +60,6 @@ public class FlowableUtils {
         TaskService taskService = SpringUtil.getBean(TaskService.class);
 
 
-
         List<HistoricActivityInstance> list = historyService.createHistoricActivityInstanceQuery()
                 .taskAssignee(userId)
                 .activityTenantId(tenantId)
@@ -74,9 +75,8 @@ public class FlowableUtils {
             String executionId = historicActivityInstance.getExecutionId();
 
 
-
             //节点唯一id
-            HistoricVariableInstance nodeUniqueIdVar =  historyService.createHistoricVariableInstanceQuery()
+            HistoricVariableInstance nodeUniqueIdVar = historyService.createHistoricVariableInstanceQuery()
                     .executionId(executionId)
                     .variableName(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID).singleResult();
             Object nodeUniqueIdObj = nodeUniqueIdVar.getValue();
@@ -86,7 +86,7 @@ public class FlowableUtils {
                 taskTypeObj = taskService.getVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE);
 
             } else {
-                HistoricVariableInstance taskTypeVar =  historyService.createHistoricVariableInstanceQuery().taskId(taskId).variableName(FlyFlowConstant.VariableKey.TASK_TYPE).singleResult();
+                HistoricVariableInstance taskTypeVar = historyService.createHistoricVariableInstanceQuery().taskId(taskId).variableName(FlyFlowConstant.VariableKey.TASK_TYPE).singleResult();
                 if (taskTypeVar != null) {
                     taskTypeObj = taskTypeVar.getValue();
                 }
@@ -205,8 +205,7 @@ public class FlowableUtils {
         String definitionld = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult().getProcessDefinitionId();
         BpmnModel bpmnModel = repositoryService.getBpmnModel(definitionld);
         //传节点定义key获取当前节点
-        FlowElement flowElement = bpmnModel.getFlowElement(nodeId);
-        return flowElement;
+        return bpmnModel.getFlowElement(nodeId);
     }
 
     /**
@@ -240,8 +239,7 @@ public class FlowableUtils {
         if (CollUtil.isEmpty(nodeUserList)) {
             throw new BusinessException("当前流程未设置发起人");
         }
-        NodeUser rootUser = nodeUserList.get(0);
-        return rootUser;
+        return nodeUserList.get(0);
     }
 
 
@@ -303,7 +301,7 @@ public class FlowableUtils {
         if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_THROW_EXCEPTION)) {
             //抛出异常
 
-            throw new BusinessException(StrUtil.format("节点：『{}』 未指定人员",node.getNodeName()));
+            throw new BusinessException(CharSequenceUtil.format("节点：『{}』 未指定人员", node.getNodeName()));
 
 
         }

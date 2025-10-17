@@ -80,6 +80,7 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
     @Override
     protected void updateExecutions(CommandContext commandContext, ProcessDefinitionEntity processDefinitionEntity, ExecutionEntity processInstance, List<ExecutionEntity> childExecutions) {
 
+        log.info("记录日志：未有执行代码");
     }
 
 }

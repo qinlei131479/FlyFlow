@@ -1,6 +1,7 @@
 package cc.flyflow.core.listeners.event_listener_impl;
 
 import cc.flyflow.core.listeners.EventListenerStrategy;
+import cc.flyflow.core.listeners.SaveNodeStartEventParam;
 import cc.flyflow.core.param.ParamDataStoreFactory;
 import cc.flyflow.core.utils.FlowableUtils;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
@@ -61,9 +62,9 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
         execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId);
 
 
-        saveNodeStartEventContent(flowId, processInstanceId, activityId, activityName,
-                flowableActivityEvent.getExecutionId(), tenantId, execution.getParentId(), node == null ? null :
-                        node.getType(), true, currentNodeId, nodeUniqueId);
+        saveNodeStartEventContent(
+                new SaveNodeStartEventParam(flowId, processInstanceId, activityId, activityName, flowableActivityEvent.getExecutionId(), tenantId, execution.getParentId(), node == null ? null :
+                        node.getType(), true, currentNodeId, nodeUniqueId));
 
     }
 

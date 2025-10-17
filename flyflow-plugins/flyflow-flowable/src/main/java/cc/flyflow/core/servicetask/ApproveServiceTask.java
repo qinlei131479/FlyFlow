@@ -32,6 +32,9 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
 public class ApproveServiceTask extends ManualServiceTask {
 
 
+
+    private final  String strTemplate = "{}_{}";
+
     /**
      * 执行 业务
      *
@@ -49,7 +52,7 @@ public class ApproveServiceTask extends ManualServiceTask {
         String processInstanceId = entity.getProcessInstanceId();
 
 
-        Integer result = execution.getVariable(CharSequenceUtil.format("{}_{}", bizNodeId, APPROVE_NODE_RESULT), Integer.class);
+        Integer result = execution.getVariable(CharSequenceUtil.format(strTemplate, bizNodeId, APPROVE_NODE_RESULT), Integer.class);
 
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
@@ -59,7 +62,7 @@ public class ApproveServiceTask extends ManualServiceTask {
 
         //判断整体流程是通过还是拒绝
         if (result != null) {
-            execution.setVariable(CharSequenceUtil.format("{}_{}", flowId, APPROVE_RESULT),
+            execution.setVariable(CharSequenceUtil.format(strTemplate, flowId, APPROVE_RESULT),
                     result);
 
             //判断是否有审批结果回传表单
@@ -150,7 +153,7 @@ public class ApproveServiceTask extends ManualServiceTask {
     public boolean allowJumBack(DelegateExecution execution, String bizNodeId, String activityId) {
 
         boolean isStartNode = CharSequenceUtil.startWith(bizNodeId, START_NODE);
-        Integer result = execution.getVariable(CharSequenceUtil.format("{}_{}", bizNodeId, APPROVE_NODE_RESULT), Integer.class);
+        Integer result = execution.getVariable(CharSequenceUtil.format(strTemplate, bizNodeId, APPROVE_NODE_RESULT), Integer.class);
         return  (isStartNode || (result != null && result == ApproveResultEnum.PASS.getValue().intValue()));
     }
 }

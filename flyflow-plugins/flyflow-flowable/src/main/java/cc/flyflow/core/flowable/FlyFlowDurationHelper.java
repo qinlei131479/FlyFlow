@@ -4,6 +4,7 @@ package cc.flyflow.core.flowable;
 import cc.flyflow.core.utils.BizHttpUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.FlowableIllegalArgumentException;
 import org.flowable.common.engine.impl.runtime.ClockReader;
@@ -24,7 +25,7 @@ import java.util.*;
 @Slf4j
 public class FlyFlowDurationHelper {
 
-    protected static DateFormat DATE_FORMAT = new SimpleDateFormat("EEE MMM dd kk:mm:ss z yyyy");
+    protected static final DateFormat DATE_FORMAT = new SimpleDateFormat("EEE MMM dd kk:mm:ss z yyyy");
     protected ClockReader clockReader;
     private Calendar start;
     private Calendar end;
@@ -50,7 +51,8 @@ public class FlyFlowDurationHelper {
             isRepeat = true;
             times = expression.get(0).length() == 1 ? Integer.MAX_VALUE - 1 : Integer.parseInt(expression.get(0).substring(1));
 
-            if ("R".equals(expression.get(0))) { // R without params
+            if ("R".equals(expression.get(0))) {
+                // R without params
                 repeatWithNoBounds = true;
             }
 
@@ -118,7 +120,6 @@ public class FlyFlowDurationHelper {
         if (isRepeat) {
             return getDateAfterRepeat(time);
         }
-        // TODO: is this correct?
         if (end != null) {
             return end;
         }
@@ -213,7 +214,8 @@ public class FlyFlowDurationHelper {
         return calendar;
     }
 
-    protected Calendar parseDate(String date) throws Exception {
+    @SneakyThrows
+    protected Calendar parseDate(String date)   {
         Calendar dateCalendar = null;
         try {
             dateCalendar = ISODateTimeFormat.dateTimeParser().withZone(DateTimeZone.forTimeZone(
@@ -228,15 +230,12 @@ public class FlyFlowDurationHelper {
         return dateCalendar;
     }
 
-    protected Duration parsePeriod(String period) throws Exception {
+    protected Duration parsePeriod(String period)  {
         //WD转D
         if (period.endsWith("WD")) {
             String duedate = CharSequenceUtil.replace(period, "W", "");
             Period p = Period.parse(duedate);
             int days = p.getDays();
-//            Date endDate = BizHttpUtil.getDueDateOnlyWorkDate(days, null);
-//            long l = DateUtil.betweenDay(new Date(), endDate, true);
-//            log.info("结束日期：{} 与当前日期相差天数：{}",DateUtil.formatDateTime(endDate),l);
             return datatypeFactory.newDuration(CharSequenceUtil.format("P{}D", days));
 
         }
