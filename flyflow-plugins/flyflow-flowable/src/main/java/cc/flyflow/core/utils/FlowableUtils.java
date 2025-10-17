@@ -9,6 +9,7 @@ import cc.flyflow.outer.api.constants.TaskTypeEnum;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.exception.BusinessException;
+import cc.flyflow.outer.api.exception.NotFoundExecUserException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -18,7 +19,6 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
-import org.flowable.bpmn.model.ExtensionAttribute;
 import org.flowable.bpmn.model.ExtensionElement;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.engine.HistoryService;
@@ -133,16 +133,12 @@ public class FlowableUtils {
         return generateFlowExtension("seqIndex", String.valueOf(index));
     }
 
-    public static Integer getSequenceFlowIndexFromExtension(FlowElement flowElement) {
-
-        return Convert.toInt(getValueFromExtension(flowElement, "seqIndex", null));
-    }
 
     public static ExtensionElement generateFlowExtension(String key, String value) {
         ExtensionElement extensionElement = new ExtensionElement();
         extensionElement.setElementText(value);
         extensionElement.setName(key);
-        extensionElement.setNamespacePrefix("flowable");
+        extensionElement.setNamespacePrefix("flyflow");
         extensionElement.setNamespace(key);
         return extensionElement;
     }
@@ -169,26 +165,8 @@ public class FlowableUtils {
     }
 
 
-    public static ExtensionAttribute generate(String key, String val) {
-        ExtensionAttribute ea = new ExtensionAttribute();
-        ea.setNamespace("flowable");
-        ea.setName(key);
-        ea.setNamespacePrefix("custom");
-        ea.setValue(val);
-        return ea;
-    }
 
-    /**
-     * 获取流程名称
-     *
-     * @param processDefinitionId
-     * @return
-     */
-    public static String getFlowName(String processDefinitionId) {
-        RepositoryService repositoryService = SpringUtil.getBean(RepositoryService.class);
-        ProcessDefinition processDefinition = repositoryService.getProcessDefinition(processDefinitionId);
-        return processDefinition.getName();
-    }
+
 
     /**
      * 获取节点数据
@@ -301,7 +279,7 @@ public class FlowableUtils {
         if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_THROW_EXCEPTION)) {
             //抛出异常
 
-            throw new BusinessException(CharSequenceUtil.format("节点：『{}』 未指定人员", node.getNodeName()));
+            throw new NotFoundExecUserException(CharSequenceUtil.format("节点：『{}』 未指定人员", node.getNodeName()));
 
 
         }

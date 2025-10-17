@@ -102,7 +102,11 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                 FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK);
         processInstanceAssignUserRecordParamDto.setAuto(Convert.toBool(autoCompleteObj, false));
 
+        //节点唯一id
+        Object nodeUniqueIdObj = runtimeService.getVariable(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
 
+        processInstanceAssignUserRecordParamDto.setNodeUniqueId(Convert.toStr(nodeUniqueIdObj));
         BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto, tenantId);
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
@@ -127,9 +131,12 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                                 .set("approveResult", approveResult)
                                 .set("taskId", task.getId());
                         String s = HttpUtil.flowExtensionHttpRequest(
-                                new HttpUtil.ExtensionHttpRequestParams(complete, variables, flowId, processInstanceId, null, null, set, tenantId, null, null, null, null));
+                                new HttpUtil.ExtensionHttpRequestParams(complete, variables, flowId, processInstanceId,
+                                        null, null, set, tenantId, null, null, null,
+                                        null, Convert.toStr(nodeUniqueIdObj)));
                         if (CharSequenceUtil.isNotBlank(s)) {
                             R<Object> r = JsonUtil.parseObject(s, R.class);
+                            assert r != null;
                             if (!r.isOk()) {
                                 throw new BusinessException(r.getMsg());
                             }

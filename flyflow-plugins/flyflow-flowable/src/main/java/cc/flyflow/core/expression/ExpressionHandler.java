@@ -969,7 +969,7 @@ public class ExpressionHandler {
 
         Map<String, Object> variables = execution.getVariables();
         String result = HttpUtil.flowExtensionHttpRequest(
-                new HttpUtil.ExtensionHttpRequestParams(node.getRemote(), variables, FlowableUtils.getFlowId(execution.getProcessDefinitionId(), tenantId), execution.getTenantId(), null, null, null, tenantId, execution.getCurrentActivityId(), MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), null, null));
+                new HttpUtil.ExtensionHttpRequestParams(node.getRemote(), variables, FlowableUtils.getFlowId(execution.getProcessDefinitionId(), tenantId), execution.getTenantId(), null, null, null, tenantId, execution.getCurrentActivityId(), MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), null, null, null));
 
 
         return Convert.toBool(result, false);

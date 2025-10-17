@@ -6,8 +6,10 @@ import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.TriggerNode;
 import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.inner.api.utils.HttpUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.exception.BusinessException;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +53,9 @@ public class AsynTriggerServiceTask implements JavaDelegate {
         ParamDataStoreFactory.getInstance().saveAll("nodeId", s, node.getId(), tenantId);
 
 
+        //节点唯一id
+        Object nodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+
         //判断后置事件
 
         HttpSetting backNotify = triggerNode.getHttpSetting();
@@ -59,7 +64,7 @@ public class AsynTriggerServiceTask implements JavaDelegate {
         try {
 
             result = HttpUtil.flowExtensionHttpRequest(
-                    new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, s, null, null, tenantId, null, null, FlowUtil.getBizDefineUniqueId(variables), null));
+                    new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, s, null, null, tenantId, null, null, FlowUtil.getBizDefineUniqueId(variables), null, Convert.toStr(nodeUniqueIdObj)));
 
             log.info(" 返回值:{}", result);
         } catch (Exception e) {

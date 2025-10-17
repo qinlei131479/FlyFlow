@@ -6,10 +6,12 @@ import cc.flyflow.inner.api.dto.node.ApproveNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Listener;
 import cc.flyflow.inner.api.utils.HttpUtil;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -55,7 +57,8 @@ public class ApprovalCreateListener implements TaskListener {
 
         //所有的变量
         Map<String, Object> variables = taskService.getVariables(taskId);
-
+        //节点唯一id
+        Object nodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
         //任务创建了
         Listener listener = approveNode.getListener();
         if (listener != null) {
@@ -69,7 +72,7 @@ public class ApprovalCreateListener implements TaskListener {
                             .set("nodeId", nodeId)
                             .set("taskId", taskId);
                     String s = HttpUtil.flowExtensionHttpRequest(
-                            new HttpUtil.ExtensionHttpRequestParams(create, variables, flowId, processInstanceId, null, null, set, tenantId, null, null, null, null));
+                            new HttpUtil.ExtensionHttpRequestParams(create, variables, flowId, processInstanceId, null, null, set, tenantId, nodeId, null, null, null, Convert.toStr(nodeUniqueIdObj)));
                     if (CharSequenceUtil.isNotBlank(s)) {
                         R<Object> r = JsonUtil.parseObject(s, R.class);
                         if (!r.isOk()) {

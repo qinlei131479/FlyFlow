@@ -69,7 +69,7 @@ public class FlowUtil {
                 log.info("开始调用接口前置校验：flowId--{}  paramMap---{} flowSettingDto---{}", flowId,
                         JsonUtil.toJSONString(paramMap), JsonUtil.toJSONString(flowSettingDto));
                 String result = HttpUtil.flowExtensionHttpRequest(
-                        new HttpUtil.ExtensionHttpRequestParams(frontCheck, paramMap, flowId, processInstanceId, null, null, null, TenantUtil.get(), nodeId, null, getBizDefineUniqueId(paramMap), null));
+                        new HttpUtil.ExtensionHttpRequestParams(frontCheck, paramMap, flowId, processInstanceId, null, null, null, TenantUtil.get(), nodeId, null, getBizDefineUniqueId(paramMap), null, null));
 
 
                 if (CharSequenceUtil.isNotBlank(result)) {

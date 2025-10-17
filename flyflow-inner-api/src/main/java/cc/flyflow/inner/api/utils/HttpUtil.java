@@ -170,6 +170,7 @@ public class HttpUtil {
         bodyMap.put("processUniqueId", extensionHttpRequestParams.processUniqueId());
         bodyMap.put("nodeType", extensionHttpRequestParams.nodeType());
         bodyMap.put("isCancel", extensionHttpRequestParams.cancel());
+        bodyMap.put("nodeUniqueId", extensionHttpRequestParams.nodeUniqueId());
         //http状态初始化 根据这个状态 可判断是否回滚了  然后处理业务数据
         bodyMap.put("flyflowHttpBizStatus", FlyFlowConstant.HttpRequestBizStatus.INIT);
 
@@ -237,6 +238,8 @@ public class HttpUtil {
                                                     String flowId, String processInstanceId, String messageNotifyId,
                                                     Boolean cancel, Map<String, Object> extraMap, String tenantId,
                                                     String nodeId, Integer nodeType, String processUniqueId,
-                                                    String parentProcessInstanceId) {
+                                                    String parentProcessInstanceId,
+
+                                                    String nodeUniqueId) {
     }
 }

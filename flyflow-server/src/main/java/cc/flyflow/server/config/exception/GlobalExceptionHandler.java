@@ -5,6 +5,7 @@ import cc.flyflow.outer.api.constants.StringPool;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.exception.LoginExpiredException;
+import cc.flyflow.outer.api.exception.NotFoundExecUserException;
 import cc.flyflow.outer.api.exception.WebVersionLowException;
 import cn.hutool.core.util.StrUtil;
 import com.yomahub.tlog.context.TLogContext;
@@ -29,7 +30,7 @@ public class GlobalExceptionHandler {
         Throwable cause = e.getCause();
         if (cause != null) {
             String localizedMessage = cause.getLocalizedMessage();
-            if (localizedMessage != null && StrUtil.startWith(localizedMessage, BusinessException.class.getCanonicalName())) {
+            if (localizedMessage != null && StrUtil.startWith(localizedMessage, NotFoundExecUserException.class.getCanonicalName())) {
                 R<Object> fail = R.fail(StrUtil.subAfter(localizedMessage, StringPool.COLON, false));
                 fail.setTraceId(TLogContext.getTraceId());
                 return fail;

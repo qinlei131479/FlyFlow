@@ -17,9 +17,9 @@ import cc.flyflow.inner.api.dto.node.config.Listener;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -121,6 +121,8 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
         Map<String, Object> variables = task.getVariables();
 
+        //节点唯一id
+        Object nodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
 
         String taskId = task.getId();
         MessageDto messageDto = MessageDto.builder()
@@ -161,7 +163,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                                 .set("nodeId", nodeId)
                                 .set("taskId", taskId);
                         String s = HttpUtil.flowExtensionHttpRequest(
-                                new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, null, set, taskTenantId, null, null, null, null));
+                                new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, null, set, taskTenantId, null, null, null, null, Convert.toStr(nodeUniqueIdObj)));
                         if (CharSequenceUtil.isNotBlank(s)) {
                             R<Object> r = JsonUtil.parseObject(s, R.class);
                             if (!r.isOk()) {

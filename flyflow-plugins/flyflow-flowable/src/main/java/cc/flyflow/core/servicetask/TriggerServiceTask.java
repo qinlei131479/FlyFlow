@@ -13,6 +13,7 @@ import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanPath;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -77,7 +78,8 @@ public class TriggerServiceTask implements JavaDelegate {
 
 
         Map<String, Object> variables = execution.getVariables();
-
+//节点唯一id
+        Object nodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
         //判断后置事件
 
         HttpSetting backNotify = triggerNode.getHttpSetting();
@@ -86,7 +88,7 @@ public class TriggerServiceTask implements JavaDelegate {
         try {
 
             result = HttpUtil.flowExtensionHttpRequest(
-                    new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, null, null, null, tenantId, nodeId, null, FlowUtil.getBizDefineUniqueId(variables), null));
+                    new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, null, null, null, tenantId, nodeId, null, FlowUtil.getBizDefineUniqueId(variables), null, Convert.toStr(nodeUniqueIdObj)));
 
             log.info(" 返回值:{}", result);
         } catch (Exception e) {
