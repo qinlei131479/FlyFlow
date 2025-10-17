@@ -662,6 +662,29 @@ public class TaskServiceImpl implements ITaskService {
     }
 
     /**
+     * 管理员撤销流程
+     *
+     * @param adminCancelProcessInstanceParam
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> cancelProcessInstanceByAdmin(AdminCancelProcessInstanceParam adminCancelProcessInstanceParam) {
+        String currentUserId = UserUtil.getCurrentUserId();
+        ProcessInstanceParamDto jsonObject = new ProcessInstanceParamDto();
+        jsonObject.setProcessInstanceIdList(CollUtil.newArrayList(adminCancelProcessInstanceParam.getProcessInstanceId()));
+        jsonObject.setReason(adminCancelProcessInstanceParam.getReason());
+        R<Object> r = CoreHttpUtil.stopProcessInstance(jsonObject);
+
+        if (!r.isOk()) {
+            return R.fail(r.getMsg());
+        }
+        processInstanceOperRecordService.saveAdminCancelProcessRecord(currentUserId, adminCancelProcessInstanceParam.getProcessInstanceId(),adminCancelProcessInstanceParam.getReason() );
+
+        return R.success();
+    }
+
+    /**
      * 获取任务信息
      *
      * @param taskId 任务id

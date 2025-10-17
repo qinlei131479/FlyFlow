@@ -37,6 +37,16 @@ public interface IProcessInstanceOperRecordService extends IService<ProcessInsta
     R<Object> saveCancelProcessRecord(String userId, String processInstanceId);
 
     /**
+     * 管理员撤销流程
+     *
+     * @param userId
+     * @param processInstanceId
+     * @param reason
+     * @return
+     */
+    R<Object> saveAdminCancelProcessRecord(String userId, String processInstanceId, String reason);
+
+    /**
      * 发起流程
      *
      * @param userId

@@ -1671,3 +1671,10 @@ ALTER TABLE  `flyflow_process`
 
 ALTER TABLE `flyflow_process_instance_record`
     CHANGE COLUMN `process_col` `content_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '流程实例流程图' AFTER `parent_process_instance_id_col`;
+
+
+
+INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('336777149021794304', '1722242469999517698', '', 4, '', NULL, 'admin:data:cancel', 'd81620976afd485180f1e7cf02364118', 1, 1, '', NULL, '2025-10-17 20:53:09.343', '2025-10-17 20:53:09.343', 0, NULL, 1, '管理员撤销流程');
+INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('336777221990100994', 'ROOT', 'd81620976afd485180f1e7cf02364118', 0, '2025-10-17 20:53:26.740', '2025-10-17 20:53:26.740', '1');
+
+

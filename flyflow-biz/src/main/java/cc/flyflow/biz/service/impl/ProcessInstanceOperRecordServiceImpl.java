@@ -140,10 +140,47 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
         processInstanceOperRecord.setOperType(OperTypeEnum.CANCEL.getValue());
-        processInstanceOperRecord.setOperDesc(CharSequenceUtil.format("{}[{}] / {} / {} / {} / {} / {}", user.getName(),
+        processInstanceOperRecord.setOperDesc(CharSequenceUtil.format("{}[{}] / {} / {} / {} /", user.getName(),
                 userId,
-                "", DateUtil.formatDateTime(new Date()), "撤销流程",
-                OperTypeEnum.CANCEL.getLabel(), ""
+               DateUtil.formatDateTime(new Date()), "撤销流程",
+                OperTypeEnum.CANCEL.getLabel()
+
+        ));
+
+
+        this.save(processInstanceOperRecord);
+        return R.success();
+    }
+
+    /**
+     * 管理员撤销流程
+     *
+     * @param userId
+     * @param processInstanceId
+     * @param reason
+     * @return
+     */
+    @Override
+    public R<Object> saveAdminCancelProcessRecord(String userId, String processInstanceId, String reason) {
+
+        ProcessInstanceRecord processInstanceRecord =
+                processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
+
+
+        UserDto user = ApiStrategyFactory.getStrategy().getUser(userId, null);
+
+        ProcessInstanceOperRecord processInstanceOperRecord = new ProcessInstanceOperRecord();
+        processInstanceOperRecord.setUserId(userId);
+        processInstanceOperRecord.setTenantId(TenantUtil.get());
+        processInstanceOperRecord.setProcessInstanceId(processInstanceId);
+        processInstanceOperRecord.setFlowId(processInstanceRecord.getFlowId());
+        processInstanceOperRecord.setComment(reason);
+
+        processInstanceOperRecord.setOperType(OperTypeEnum.ADMIN_CANCEL.getValue());
+        processInstanceOperRecord.setOperDesc(CharSequenceUtil.format("{}[{}] /   {} / {}  / {}", user.getName(),
+                userId,
+                 DateUtil.formatDateTime(new Date()), "管理员撤销流程",
+               reason
 
         ));
 

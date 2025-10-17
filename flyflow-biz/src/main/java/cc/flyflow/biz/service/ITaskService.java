@@ -1,5 +1,6 @@
 package cc.flyflow.biz.service;
 
+import cc.flyflow.outer.api.dto.AdminCancelProcessInstanceParam;
 import cc.flyflow.outer.api.dto.AdminHandOverDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskParamDto;
@@ -140,6 +141,13 @@ public interface ITaskService {
      * @return
      */
     R<Object> setAssigneeByAdmin(AdminHandOverDto adminHandOverDto);
+
+    /**
+     * 管理员撤销流程
+     * @param adminCancelProcessInstanceParam
+     * @return
+     */
+    R<Object> cancelProcessInstanceByAdmin(AdminCancelProcessInstanceParam adminCancelProcessInstanceParam);
 
     /**
      * 获取任务信息
