@@ -3,6 +3,7 @@ package cc.flyflow.biz.controller;
 import cc.flyflow.biz.service.ITaskService;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
 import cc.flyflow.outer.api.constants.ValidGroup;
+import cc.flyflow.outer.api.dto.AdminCancelProcessInstanceParam;
 import cc.flyflow.outer.api.dto.AdminHandOverDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskParamDto;
@@ -10,6 +11,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import lombok.SneakyThrows;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -281,6 +283,18 @@ public class TaskController {
     @PostMapping("setAssigneeByAdmin")
     public R<Object> setAssigneeByAdmin(@RequestBody AdminHandOverDto adminHandOverDto) {
         return taskService.setAssigneeByAdmin(adminHandOverDto);
+    }
+
+    /**
+     * 管理员撤销流程
+     * @param adminCancelProcessInstanceParam
+     * @return
+     */
+    @ApiLogAnno(title = "撤销流程", desc = "'管理员撤销'", processInstanceId = "#adminCancelProcessInstanceParam.processInstanceId")
+    @SaCheckPermission({"admin:data:cancel"})
+    @PostMapping("cancelProcessInstanceByAdmin")
+    public R<Object> cancelProcessInstanceByAdmin(@Valid @RequestBody AdminCancelProcessInstanceParam adminCancelProcessInstanceParam) {
+        return taskService.cancelProcessInstanceByAdmin(adminCancelProcessInstanceParam);
     }
 
     /**
