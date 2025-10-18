@@ -256,6 +256,9 @@ public class FlowServiceImpl implements FlowApi {
         if (CharSequenceUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
             taskQuery = taskQuery.taskDefinitionKey(taskQueryParamDto.getNodeId());
         }
+        if (CharSequenceUtil.isNotBlank(taskQueryParamDto.getProcessBizCode())) {
+            taskQuery = taskQuery.processVariableValueEquals(PROCESS_INSTANCE_CODE,taskQueryParamDto.getProcessBizCode());
+        }
         if (CollUtil.isNotEmpty(taskQueryParamDto.getTaskStartTime())) {
             taskQuery = taskQuery
                     .taskCreatedAfter(DateUtil.parseDateTime(taskQueryParamDto.getTaskStartTime().get(0)))
@@ -349,6 +352,9 @@ public class FlowServiceImpl implements FlowApi {
         }
         if (CharSequenceUtil.isNotBlank(taskQueryParamDto.getNodeId())) {
             historicTaskInstanceQuery = historicTaskInstanceQuery.taskDefinitionKey(taskQueryParamDto.getNodeId());
+        }
+        if (CharSequenceUtil.isNotBlank(taskQueryParamDto.getProcessBizCode())) {
+            historicTaskInstanceQuery = historicTaskInstanceQuery.processVariableValueEquals(PROCESS_INSTANCE_CODE,taskQueryParamDto.getProcessBizCode());
         }
         //流程发起时间
         if (CollUtil.isNotEmpty(taskQueryParamDto.getProcessStartTime())) {

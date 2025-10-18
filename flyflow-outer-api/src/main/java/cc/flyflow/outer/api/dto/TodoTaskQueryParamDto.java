@@ -38,5 +38,9 @@ public class TodoTaskQueryParamDto extends PageQueryDto {
      * 节点id
      */
     private String nodeId;
+    /**
+     * 流程编码
+     */
+    private String processBizCode;
 
 }

@@ -48,5 +48,8 @@ public class QueryFinishedTaskParamDto extends PageQueryDto {
      * 当前用户id
      */
     private String currentUserId;
-
+    /**
+     * 流程编码
+     */
+    private String processBizCode;
 }
