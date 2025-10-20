@@ -1,10 +1,4 @@
 spring:
-  elasticsearch:
-  #    bboss:
-  #      elasticsearch:
-  #        showTemplate: true
-  #        rest:
-  #          hostNames: 127.0.0.1:9200
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
@@ -114,12 +108,6 @@ api:
 
 
 
-#ko-time:
-#  pointcut: execution(public * cc.flyflow.web.controller.*.*(..))
-#  log-enable: false
-#  saver: redis
-#  data-prefix: kotime
-
 
 
 ## 是否每个用户都是所有的权限
@@ -179,6 +167,8 @@ office:
   base-path: 'F:\Program Files\libreoffice'
 
 # 盖章加签证书的配置  支持classpath路径或者磁盘绝对路径
+#  关于如何生成jks  可以参考这里  https://blog.csdn.net/allway2/article/details/119898411
+# 本系统使用的签署合同模块是基于开放签来实现的
 seal:
   jks-path: classpath:root/root.jks
   jks-password: 123456
