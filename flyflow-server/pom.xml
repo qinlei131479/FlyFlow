@@ -68,10 +68,6 @@
             <artifactId>commons-pool2</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>com.github.mengweijin</groupId>
-            <artifactId>db-migration</artifactId>
-        </dependency>
         <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->
         <dependency>
             <groupId>cn.dev33</groupId>
@@ -205,18 +201,5 @@
 
         </plugins>
     </build>
-
-    <repositories>
-        <repository>
-            <id>huawei</id>
-            <url>https://mirrors.huaweicloud.com/repository/maven/</url>
-        </repository>
-    </repositories>
-    <pluginRepositories>
-        <pluginRepository>
-            <id>huawei</id>
-            <url>https://mirrors.huaweicloud.com/repository/maven/</url>
-        </pluginRepository>
-    </pluginRepositories>
 
 </project>

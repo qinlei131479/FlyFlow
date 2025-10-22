@@ -49,17 +49,9 @@
                     <artifactId>mybatis</artifactId>
                     <groupId>org.mybatis</groupId>
                 </exclusion>
-                <exclusion>
-                    <artifactId>liquibase-core</artifactId>
-                    <groupId>org.liquibase</groupId>
-                </exclusion>
             </exclusions>
         </dependency>
-        <dependency>
-            <groupId>org.liquibase</groupId>
-            <artifactId>liquibase-core</artifactId>
-            <version>4.27.0</version>
-        </dependency>
+
         <dependency>
             <artifactId>mybatis</artifactId>
             <groupId>org.mybatis</groupId>
