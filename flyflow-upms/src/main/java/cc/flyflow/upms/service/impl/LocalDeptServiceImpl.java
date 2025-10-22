@@ -62,6 +62,7 @@ public class LocalDeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implemen
         entity.setStatus(deptVO.getStatus());
         entity.setSort(deptVO.getSort());
         entity.setId(deptVO.getId());
+        entity.setTenantId(deptVO.getTenantId());
 
 
         this.save(entity);
