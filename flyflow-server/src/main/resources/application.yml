@@ -18,12 +18,12 @@ spring:
   application:
     name: FlyFlow
   datasource:
-    url: jdbc:mysql://localhost:3307/flyflow_pro?allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:dm://127.0.0.1:5236?SCHEMA=SYSDBA
+    driver-class-name: dm.jdbc.driver.DmDriver
     ##数据库账号
-    username: root
+    username: SYSDBA
     ##数据库密码
-    password: 123456
+    password: SYSDBA001
     hikari:
       connection-timeout: 10000
       validation-timeout: 3000

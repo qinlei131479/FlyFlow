@@ -41,7 +41,7 @@ public class OracleDatabase extends AbstractJdbcDatabase {
     private static final String VERSION_REGEX = "(\\d+)\\.(\\d+)\\..*";
     private static final Pattern VERSION_PATTERN = Pattern.compile(VERSION_REGEX);
 
-    public static final String PRODUCT_NAME = "dm";
+    public static final String PRODUCT_NAME = "DM DBMS";
     private static final ResourceBundle coreBundle = getBundle("liquibase/i18n/liquibase-core");
     protected final int SHORT_IDENTIFIERS_LENGTH = 30;
     protected final int LONG_IDENTIFIERS_LEGNTH = 128;
@@ -152,20 +152,28 @@ public class OracleDatabase extends AbstractJdbcDatabase {
 
                 CallableStatement statement = null;
                 try {
-                    //noinspection HardCodedStringLiteral
-                    statement = sqlConn.prepareCall("{call DBMS_UTILITY.DB_VERSION(?,?)}");
-                    statement.registerOutParameter(1, Types.VARCHAR);
-                    statement.registerOutParameter(2, Types.VARCHAR);
-                    statement.execute();
+                    if(true){
 
-                    String compatibleVersion = statement.getString(2);
-                    if (compatibleVersion != null) {
-                        Matcher majorVersionMatcher = VERSION_PATTERN.matcher(compatibleVersion);
-                        if (majorVersionMatcher.matches()) {
-                            this.databaseMajorVersion = Integer.valueOf(majorVersionMatcher.group(1));
-                            this.databaseMinorVersion = Integer.valueOf(majorVersionMatcher.group(2));
+                            this.databaseMajorVersion = 7;
+                            this.databaseMinorVersion = 1;
+
+                    }else{
+                        //noinspection HardCodedStringLiteral
+                        statement = sqlConn.prepareCall("{call DBMS_UTILITY.DB_VERSION(?,?)}");
+                        statement.registerOutParameter(1, Types.VARCHAR);
+                        statement.registerOutParameter(2, Types.VARCHAR);
+                        statement.execute();
+
+                        String compatibleVersion = statement.getString(2);
+                        if (compatibleVersion != null) {
+                            Matcher majorVersionMatcher = VERSION_PATTERN.matcher(compatibleVersion);
+                            if (majorVersionMatcher.matches()) {
+                                this.databaseMajorVersion = Integer.valueOf(majorVersionMatcher.group(1));
+                                this.databaseMinorVersion = Integer.valueOf(majorVersionMatcher.group(2));
+                            }
                         }
                     }
+
                 } catch (SQLException e) {
                     @SuppressWarnings("HardCodedStringLiteral") String message = "Cannot read from DBMS_UTILITY.DB_VERSION: " + e.getMessage();
 
@@ -227,7 +235,7 @@ public class OracleDatabase extends AbstractJdbcDatabase {
 
     @Override
     public Integer getDefaultPort() {
-        return 1521;
+        return 5236;
     }
 
     @Override

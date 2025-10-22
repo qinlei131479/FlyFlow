@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import dm.jdbc.driver.DmdbNClob;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,13 +30,13 @@ public class MessageConverterConfig {
             jacksonObjectMapperBuilder
                     .serializerByType(Long.class, ToStringSerializer.instance)
                     .serializerByType(Long.TYPE, ToStringSerializer.instance);
-             jacksonObjectMapperBuilder.serializerByType(DmdbNClob.class,DmdbNClobToStringSerializer.instance);
+             jacksonObjectMapperBuilder.serializerByType(dm.jdbc.driver.DmdbClob.class,DmdbNClobToStringSerializer.instance);
         };
         return customizer;
     }
 
     /**
-     *TODO  如果是达梦数据库 请打开注释
+     *  如果是达梦数据库 请打开注释
      */
     public static class DmdbNClobToStringSerializer extends JsonSerializer<DmdbNClob> {
 
