@@ -144,6 +144,7 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
         Tenant tenant = BeanUtil.copyProperties(tenantDto, Tenant.class);
         tenant.setTenantId(tenantId);
         tenant.setAdminId(userId);
+        tenant.setStatus(tenantDto.getStatus());
         tenant.setAdminName(tenantDto.getAdminName());
         this.save(tenant);
 

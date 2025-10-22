@@ -5,6 +5,7 @@ import cc.flyflow.outer.api.dto.form.NodeUser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -47,6 +48,7 @@ public class CreateOrEditDeptParam {
     /**
      * 租户ID
      */
+    @Null(message = "不能传递租户id")
     private String tenantId;
 
     /**

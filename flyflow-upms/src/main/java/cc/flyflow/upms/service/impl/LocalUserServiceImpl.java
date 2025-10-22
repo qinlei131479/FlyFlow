@@ -138,6 +138,7 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
         user.setFsAccount(createUserDto.getFsAccount());
         user.setDdAccount(createUserDto.getDdAccount());
         user.setQwAccount(createUserDto.getQwAccount());
+        user.setTenantId(tenantId);
 
 
         user.setPy(PinYinUtil.getFirstPinYin(createUserDto.getName()));

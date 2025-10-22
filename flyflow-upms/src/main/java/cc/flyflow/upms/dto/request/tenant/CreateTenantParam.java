@@ -34,5 +34,7 @@ public class CreateTenantParam {
     @Schema(description = "管理员密码")
     private String adminPassword;
 
+    private Integer status;
+
 
 }
