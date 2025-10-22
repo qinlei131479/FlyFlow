@@ -23,7 +23,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "cc.flyflow.file",
         "cc.flyflow.cert",
         "cc.flyflow.biz",
-        "cc.flyflow.core",
+        "cc.flyflow.flowable",
         "cc.flyflow.inner.api",
         "cc.flyflow.auth",
         "org.resrun.sdk"})

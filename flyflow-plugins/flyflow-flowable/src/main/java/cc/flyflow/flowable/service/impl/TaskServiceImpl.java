@@ -1,0 +1,1247 @@
+package cc.flyflow.flowable.service.impl;
+
+import cc.flyflow.flowable.cmd.AddMultiInstanceAfterCmd;
+import cc.flyflow.flowable.cmd.InjectRevokeGatewayCmd;
+import cc.flyflow.flowable.utils.ExecutionUtil;
+import cc.flyflow.flowable.utils.FlowableUtils;
+import cc.flyflow.inner.api.api.core.TaskApi;
+import cc.flyflow.outer.api.constants.ApproveAttachmentTypeEnum;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.TaskTypeEnum;
+import cc.flyflow.outer.api.dto.*;
+import cc.flyflow.outer.api.dto.form.NodeUser;
+import cc.flyflow.outer.api.dto.form.UploadValue;
+import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
+import cc.flyflow.outer.api.utils.TenantUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.RandomUtil;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
+import org.flowable.bpmn.model.Process;
+import org.flowable.bpmn.model.UserTask;
+import org.flowable.engine.*;
+import org.flowable.engine.repository.ProcessDefinition;
+import org.flowable.engine.task.Attachment;
+import org.flowable.task.api.DelegationState;
+import org.flowable.task.api.Task;
+import org.flowable.task.api.TaskInfo;
+import org.flowable.task.api.TaskQuery;
+import org.flowable.task.api.history.HistoricTaskInstance;
+import org.flowable.variable.api.history.HistoricVariableInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
+
+/**
+ * @author Huijun Zhao
+ * @description
+ * @date 2023-10-16 16:59
+ */
+@Component("taskServiceAtCore")
+@Slf4j
+public class TaskServiceImpl implements TaskApi {
+
+    @Autowired
+    private TaskService taskService;
+    @Resource
+    private HistoryService historyService;
+    @Resource
+    private RepositoryService repositoryService;
+
+    @Resource
+    private ManagementService managementService;
+
+
+    @Resource
+    private RuntimeService runtimeService;
+
+    /**
+     * 完成任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> complete(TaskParamDto taskParamDto) {
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+        boolean approveResult = taskParamDto.getApproveResult();
+        runtimeService.setVariableLocal(task.getExecutionId(), FlyFlowConstant.VariableKey.APPROVE_RESULT,
+                approveResult);
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                approveResult ? TaskTypeEnum.PASS.getValue() : TaskTypeEnum.REFUSE.getValue());
+        //保存变量
+        if (approveResult) {
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_VARIABLES,
+                    taskParamDto.getParamMap());
+        }
+
+
+
+
+        //通过才设置变量
+        if (approveResult) {
+            Map<String, Object> paramMap = taskParamDto.getParamMap();
+            taskService.complete(task.getId(), paramMap);
+        } else {
+            taskService.complete(task.getId());
+
+        }
+
+
+        return R.success();
+    }
+
+    /**
+     * 办理任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> completeHandleTask(TaskParamDto taskParamDto) {
+
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.HANDLE.getValue());
+        //保存变量
+        {
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_VARIABLES,
+                    taskParamDto.getParamMap());
+        }
+
+
+
+
+
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
+        taskService.complete(task.getId(), paramMap);
+
+
+        return R.success();
+    }
+
+    /**
+     * 投票任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> completeVoteTask(TaskParamDto taskParamDto) {
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+        //投票结果
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                VOTE_RESULT, true);
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.VOTE.getValue());
+        //保存变量
+        {
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_VARIABLES,
+                    taskParamDto.getParamMap());
+        }
+        //保存投票变量
+        {
+            taskService.setVariableLocal(task.getId(), VOTE_TASK_VARIABLES,
+                    taskParamDto.getVoteValue());
+        }
+
+
+
+
+
+        taskService.complete(task.getId());
+
+
+        return R.success();
+    }
+
+    /**
+     * 放弃投票任务--弃权
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> abstainVoteTask(TaskParamDto taskParamDto) {
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+        //投票结果
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                VOTE_RESULT, false);
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.ABSTAIN_VOTE.getValue());
+
+
+
+
+
+        taskService.complete(task.getId());
+
+
+        return R.success();
+    }
+
+    /**
+     * 完成抢单任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> completeClaimTask(TaskParamDto taskParamDto) {
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.CLAIM.getValue());
+        //保存变量
+        {
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_VARIABLES,
+                    taskParamDto.getParamMap());
+        }
+
+
+
+        Map<String, Object> paramMap = taskParamDto.getParamMap();
+        taskService.complete(task.getId(), paramMap);
+
+
+        return R.success();
+    }
+
+    /**
+     * 抢单
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R<Object> claimTask(TaskParamDto taskParamDto) {
+
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+        String assignee = task.getAssignee();
+        if (CharSequenceUtil.isNotBlank(assignee)) {
+            return R.fail("当前任务已被分配，无法抢单");
+        }
+
+        String userId = taskParamDto.getUserId();
+
+
+        taskService.claim(taskParamDto.getTaskId(), userId);
+
+        return R.success();
+    }
+
+    /**
+     * 退单
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R<Object> unclaimTask(TaskParamDto taskParamDto) {
+        Task task =
+                taskService.createTaskQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+        String assignee = task.getAssignee();
+        if (!CharSequenceUtil.equals(assignee, taskParamDto.getUserId())) {
+            //不是同一个人
+            return R.fail("您无权限退单");
+        }
+
+
+
+
+
+        taskService.unclaim(taskParamDto.getTaskId());
+
+        return R.success();
+    }
+
+    /**
+     * 完成任务签署合同
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R<Object> completeSignContractTask(TaskParamDto taskParamDto) {
+        Task task =
+                taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+        boolean approveResult = taskParamDto.getApproveResult();
+        runtimeService.setVariableLocal(task.getExecutionId(), FlyFlowConstant.VariableKey.SIGN_CONTRACT_RESULT,
+                approveResult);
+
+        //非自动完成
+        runtimeService.setVariableLocal(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.AUTO_COMPLETE_TASK, false);
+        //保存任务类型
+
+
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.COMPLETE_SIGN_CONTRACT.getValue());
+
+
+
+        taskService.complete(task.getId());
+
+        return R.success();
+    }
+
+    /**
+     * 查询签署合同的信息
+     *
+     * @param taskIdList
+     * @return
+     */
+    @Override
+    public R<Map<String, SignContractInfoDto>> queryTaskSignContractInfo(List<String> taskIdList) {
+
+        Map<String, SignContractInfoDto> map = new HashMap<>();
+
+        for (String s : taskIdList) {
+
+
+            List<Attachment> attachmentList = taskService.getTaskAttachments(s);
+
+            Object result = null;
+            Date finishTime = null;
+            {
+                Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(s).singleResult();
+                if (task != null) {
+                    result = runtimeService.getVariableLocal(task.getExecutionId(),
+                            FlyFlowConstant.VariableKey.SIGN_CONTRACT_RESULT);
+
+                } else {
+                    HistoricTaskInstance historicTaskInstance =
+                            historyService.createHistoricTaskInstanceQuery().taskTenantId(TenantUtil.get()).taskId(s).singleResult();
+
+                    HistoricVariableInstance historicVariableInstance = historyService.createHistoricVariableInstanceQuery()
+                            .executionId(historicTaskInstance.getExecutionId())
+                            .variableName(FlyFlowConstant.VariableKey.SIGN_CONTRACT_RESULT).singleResult();
+
+
+                    if (historicVariableInstance != null) {
+                        result = historicVariableInstance.getValue();
+                    }
+
+
+                    if (historicTaskInstance != null) {
+                        finishTime = historicTaskInstance.getEndTime();
+
+                    }
+                }
+            }
+
+
+            SignContractInfoDto signContractInfoDto = new SignContractInfoDto();
+            signContractInfoDto.setResult(Convert.toBool(result));
+            signContractInfoDto.setFinishTime(finishTime);
+            Attachment attachment = attachmentList.stream().filter(w -> CharSequenceUtil.equals(ApproveAttachmentTypeEnum.CONTRACT.getValue(),
+                    w.getType())).findAny().orElse(null);
+            if (attachment != null) {
+                signContractInfoDto.setUrl(attachment.getUrl());
+            }
+            map.put(s, signContractInfoDto);
+
+        }
+        return R.success(map);
+    }
+
+    /**
+     * 委派任务
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> delegateTask(TaskParamDto taskParamDto) {
+
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+        //判断是否有人在处理了
+        long count = taskService.createTaskQuery().taskTenantId(TenantUtil.get())
+                .processInstanceId(task.getProcessInstanceId())
+                .taskAssignee(taskParamDto.getTargetUserId())
+                .taskDefinitionKey(task.getTaskDefinitionKey())
+                .active()
+                .count();
+        if (count > 0) {
+            return R.fail("目标人已经是该节点处理人，不能再次设置为处理人");
+        }
+
+
+
+
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.FRONT_JOIN.getValue()
+        );
+
+
+        //设置变量
+//        taskService.setVariables(taskParamDto.getTaskId(), taskParamDto.getParamMap());
+
+        taskService.delegateTask(taskParamDto.getTaskId(), taskParamDto.getTargetUserId());
+        return R.success();
+    }
+
+    /**
+     * 加签任务完成
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> resolveTask(TaskParamDto taskParamDto) {
+
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+
+
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.RESOLVE.getValue()
+        );
+        //不能搞 因为涉及多实例
+        // taskService.setVariable(task.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
+
+        taskService.resolveTask(taskParamDto.getTaskId(), taskParamDto.getParamMap());
+        return R.success();
+    }
+
+    /**
+     * 转交
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> setAssignee(TaskParamDto taskParamDto) {
+
+
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+        //判断是否有人在处理了
+        long count = taskService.createTaskQuery().taskTenantId(TenantUtil.get())
+                .processInstanceId(task.getProcessInstanceId())
+                .taskAssignee(taskParamDto.getTargetUserId())
+                .taskDefinitionKey(task.getTaskDefinitionKey())
+                .active()
+                .count();
+        if (count > 0) {
+            return R.fail("目标人已经是该节点处理人，不能再次设置为处理人");
+        }
+
+
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.BACK_JOIN.getValue()
+        );
+
+
+        //设置变量
+//        taskService.setVariables(taskParamDto.getTaskId(), taskParamDto.getParamMap());
+        taskService.setAssignee(taskParamDto.getTaskId(), taskParamDto.getTargetUserId());
+
+        return R.success();
+    }
+
+    /**
+     * 删除执行人
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> delAssignee(TaskParamDto taskParamDto) {
+
+
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+        Map<String, UserTask> allUserTaskMap = getAllUserTaskMap(task.getProcessDefinitionId());
+        UserTask userTaskModel = allUserTaskMap.get(task.getTaskDefinitionKey());
+        if (!userTaskModel.hasMultiInstanceLoopCharacteristics()) {
+            return R.fail("非多实例任务，不能减签");
+        }
+
+        MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
+        if (loopCharacteristics.isSequential()) {
+            return R.fail("串行多实例不支持减签");
+        }
+        //判断是否有人在处理了
+        long count = taskService.createTaskQuery().taskTenantId(TenantUtil.get())
+                .processInstanceId(task.getProcessInstanceId())
+                .taskAssigneeIds(taskParamDto.getTargetUserIdList())
+                .taskDefinitionKey(task.getTaskDefinitionKey())
+                .active()
+                .count();
+        if (count <= 0) {
+            return R.fail("减签人已经不是该节点处理人，不能减签");
+        }
+
+
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.DEL_ASSIGNEE.getValue()
+        );
+
+
+
+        List<String> targetTaskIdList = taskParamDto.getTargetTaskIdList();
+        if(CollUtil.isNotEmpty(targetTaskIdList)){
+            List<Task> list = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskIds(targetTaskIdList).list();
+            Assert.isTrue(list.size() == targetTaskIdList.size(),"减签任务不存在");
+            for (Task t : list) {
+                runtimeService.deleteMultiInstanceExecution(t.getExecutionId(), false);
+
+            }
+        }
+
+
+
+
+        return R.success();
+    }
+
+    /**
+     * 添加执行人
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> addAssignee(TaskParamDto taskParamDto) {
+
+
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+        Map<String, UserTask> allUserTaskMap = getAllUserTaskMap(task.getProcessDefinitionId());
+        UserTask userTaskModel = allUserTaskMap.get(task.getTaskDefinitionKey());
+        if (!userTaskModel.hasMultiInstanceLoopCharacteristics()) {
+            return R.fail("非多实例任务，不能加签");
+        }
+
+        MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
+
+        //判断是否有人在处理了
+        long count = taskService.createTaskQuery().taskTenantId(TenantUtil.get())
+                .processInstanceId(task.getProcessInstanceId())
+                .taskAssigneeIds(taskParamDto.getTargetUserIdList())
+                .taskDefinitionKey(task.getTaskDefinitionKey())
+                .active()
+                .count();
+        if (count > 0) {
+            return R.fail("加签人已经是该节点处理人，不能加签了");
+        }
+
+
+//        taskService.setVariables(task.getId(), taskParamDto.getParamMap());
+
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.ADD_ASSIGNEE.getValue()
+        );
+
+
+
+        List<String> targetUserIdList = taskParamDto.getTargetUserIdList();
+
+        if (loopCharacteristics.isSequential()) {
+            //顺签 后加签
+
+            AddMultiInstanceAfterCmd addMultiInstanceAfterCmd = new AddMultiInstanceAfterCmd(
+                    task.getId(), taskParamDto.getTargetUserIdList());
+            managementService.executeCommand(addMultiInstanceAfterCmd);
+
+            return R.success();
+        } else {
+            for (String s : targetUserIdList) {
+
+                runtimeService.addMultiInstanceExecution(task.getTaskDefinitionKey(), task.getProcessInstanceId(),
+                        Collections.singletonMap(loopCharacteristics.getElementVariable(), s)
+                );
+            }
+        }
+
+
+        return R.success();
+    }
+
+    /**
+     * 驳回
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> reject(TaskParamDto taskParamDto) {
+
+        String taskId = taskParamDto.getTaskId();
+
+        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
+        Task task = taskQuery.taskId(taskId).singleResult();
+
+        if (task == null) {
+            return R.fail("任务不存在");
+        }
+
+        if (task.isSuspended()) {
+            return R.fail("任务处于挂起状态");
+        }
+
+        //判断 如果有其他人已经完成任务 则不能驳回
+        String executionId = task.getExecutionId();
+        {
+            List<String> sameLevelExecutionIdList = ExecutionUtil.getSameLevelExecutionIdList(executionId);
+            if (sameLevelExecutionIdList.size() > 1) {
+
+                List<HistoricTaskInstance> list = historyService.createHistoricTaskInstanceQuery()
+                        .taskTenantId(TenantUtil.get())
+                        .taskDefinitionKey(task.getTaskDefinitionKey())
+                        .processInstanceId(task.getProcessInstanceId())
+                        .finished()
+                        .list();
+                for (HistoricTaskInstance historicTaskInstance : list) {
+                    String executionId1 = historicTaskInstance.getExecutionId();
+                    if (sameLevelExecutionIdList.contains(executionId1)) {
+                        return R.fail("该节点有人完成任务了，不允许驳回");
+                    }
+                }
+            }
+
+
+        }
+
+        // 当前任务 task
+        String targetKey = taskParamDto.getTargetNodeId();
+
+        if (CharSequenceUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
+            targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
+            runtimeService.setVariable(executionId,
+                    FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
+        }
+        runtimeService.setVariable(executionId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
+        runtimeService.setVariableLocal(executionId, FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.REJECT.getValue());
+
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                TaskTypeEnum.REJECT.getValue()
+        );
+
+        //判断是自动跳回
+        if (Convert.toBool(taskParamDto.getJumpBack(), false)) {
+            runtimeService.setVariable(executionId, CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey),
+                    taskParamDto.getNodeId());
+
+        }
+
+
+
+        runtimeService.createChangeActivityStateBuilder()
+                .processInstanceId(taskParamDto.getProcessInstanceId())
+                .moveActivityIdTo(task.getTaskDefinitionKey(), targetKey)
+                .changeState();
+        return R.success();
+    }
+
+    /**
+     * 撤回
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> revoke(TaskParamDto taskParamDto) {
+
+
+        String targetKey = taskParamDto.getTargetNodeId();
+
+        String processInstanceId = taskParamDto.getProcessInstanceId();
+
+        List<String> taskIdList = taskParamDto.getTaskIdList();
+
+        List<Task> taskList =
+                taskService.createTaskQuery().taskTenantId(TenantUtil.get()).processInstanceId(processInstanceId).taskIds(taskIdList).active().list();
+        if (taskList.size() != taskIdList.size()) {
+            return R.fail("有已完成的任务，不能撤回");
+        }
+
+        for (Task task : taskList) {
+
+            if (task.isSuspended()) {
+                return R.fail("有任务处于挂起状态");
+            }
+
+        }
+
+
+        runtimeService.setVariable(processInstanceId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), taskParamDto.getNodeId());
+
+
+        String gatewayId = CharSequenceUtil.format("REVOKE_{}{}{}", DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN),
+                RandomUtil.randomString(6), MERGE_GATEWAY_FLAG);
+
+        // 当前任务 task
+
+        if (CharSequenceUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
+            targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
+            runtimeService.setVariable(processInstanceId,
+                    FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
+        }
+
+        for (Task task : taskList) {
+            runtimeService.setVariableLocal(task.getExecutionId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                    TaskTypeEnum.REVOKE.getValue());
+
+            taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
+                    TaskTypeEnum.REVOKE.getValue()
+            );
+
+
+
+        }
+
+
+        //创建节点
+        managementService.executeCommand(new InjectRevokeGatewayCmd(processInstanceId, null, targetKey, gatewayId));
+
+
+        List<String> nodeIdList = taskParamDto.getNodeIdList();
+
+
+        runtimeService.createChangeActivityStateBuilder()
+                .processInstanceId(processInstanceId)
+                .moveActivityIdsToSingleActivityId(nodeIdList, gatewayId)
+                .changeState();
+        return R.success();
+    }
+
+    /**
+     * 当前节点撤回
+     *
+     * @param taskParamDto 撤回参数对象
+     * @return
+     */
+    @Transactional
+    @Override
+    public R<Object> revokeAtCurrentNode(TaskParamDto taskParamDto) {
+
+
+        String processInstanceId = taskParamDto.getProcessInstanceId();
+
+        String taskId = taskParamDto.getTaskId();
+
+        String tenantId = TenantUtil.get();
+        HistoricTaskInstance historicTaskInstance = historyService.createHistoricTaskInstanceQuery().taskTenantId(tenantId)
+                .processInstanceId(processInstanceId)
+                .taskId(taskId).singleResult();
+        if (historicTaskInstance == null) {
+            return R.fail("当前任务未完成，不能撤回");
+        }
+
+        //判断当前任务下的节点下是否还有其他未完成的任务
+        long count = taskService.createTaskQuery().taskTenantId(tenantId)
+                .processInstanceId(processInstanceId)
+                .active()
+                .taskDefinitionKey(historicTaskInstance.getTaskDefinitionKey())
+                .count();
+        if (count <= 0) {
+            return R.fail("当前节点下没有进行中的任务了，不能撤回");
+        }
+
+        //加签
+        Map<String, UserTask> allUserTaskMap = getAllUserTaskMap(historicTaskInstance.getProcessDefinitionId());
+        UserTask userTaskModel = allUserTaskMap.get(historicTaskInstance.getTaskDefinitionKey());
+        if (!userTaskModel.hasMultiInstanceLoopCharacteristics()) {
+            return R.fail("非多实例任务，不能加签");
+        }
+
+        MultiInstanceLoopCharacteristics loopCharacteristics = userTaskModel.getLoopCharacteristics();
+        if (loopCharacteristics.isSequential()) {
+            return R.fail("串行多实例不支持撤回");
+        }
+        //判断当前节点已经有执行中的用户了 不能再次撤回
+        long userCount = taskService.createTaskQuery()
+                .taskTenantId(tenantId)
+                .processInstanceId(processInstanceId)
+                .active()
+                .taskAssignee(taskParamDto.getUserId())
+                .taskDefinitionKey(historicTaskInstance.getTaskDefinitionKey())
+                .count();
+        if (userCount > 0) {
+            return R.fail("当前任务已经撤回，无法再次撤回");
+        }
+        runtimeService.addMultiInstanceExecution(historicTaskInstance.getTaskDefinitionKey(), processInstanceId,
+                Collections.singletonMap(loopCharacteristics.getElementVariable(), taskParamDto.getUserId())
+        );
+
+
+        //删除评论
+        taskService.deleteComments(taskId, processInstanceId);
+
+        return R.success();
+    }
+
+    private Map<String, UserTask> getAllUserTaskMap(String processDefinitionId) {
+        ProcessDefinition processDefinition = repositoryService
+                .createProcessDefinitionQuery()
+                .processDefinitionTenantId(TenantUtil.get())
+                .processDefinitionId(processDefinitionId).singleResult();
+        BpmnModel bpmnModel = repositoryService.getBpmnModel(processDefinition.getId());
+        Process process = bpmnModel.getProcesses().get(0);
+        return process.findFlowElementsOfType(UserTask.class)
+                .stream().collect(Collectors.toMap(UserTask::getId, a -> a, (k1, k2) -> k1));
+    }
+
+    private void saveAttachment(TaskParamDto taskParamDto, String commentId, String taskId, String processInstanceId) {
+
+        log.info("保存附件的任务id：{}", taskId);
+        List<UploadValue> approveImageList = taskParamDto.getApproveImageList();
+        List<UploadValue> approveFileList = taskParamDto.getApproveFileList();
+        if (CollUtil.isNotEmpty(approveImageList)) {
+            for (UploadValue uploadValue : approveImageList) {
+                taskService.createAttachment(ApproveAttachmentTypeEnum.IMAGE.getValue(), taskId,
+                        processInstanceId, uploadValue.getName()
+                        , commentId, uploadValue.getUrl());
+
+
+            }
+
+        }
+        if (CollUtil.isNotEmpty(approveFileList)) {
+            for (UploadValue uploadValue : approveFileList) {
+                taskService.createAttachment(ApproveAttachmentTypeEnum.FILE.getValue(), taskId,
+                        processInstanceId, uploadValue.getName()
+                        , commentId, uploadValue.getUrl());
+
+            }
+
+        }
+    }
+
+
+
+    /**
+     * 查询任务
+     *
+     * @param taskId
+     * @param userId
+     * @param tenantId
+     * @return
+     */
+    @Override
+    public R<TaskResultDto> queryTask(String taskId, String userId, String processTenantId) {
+
+
+        DelegationState delegationState = null;
+
+
+        //实例id
+        String processInstanceId = null;
+        Object delegateVariable = false;
+
+
+        String processDefinitionId = null;
+
+        //nodeid
+        String taskDefinitionKey = null;
+        String nodeUniqueId = null;
+        String assignee = null;
+        String nodeName = null;
+
+        boolean taskExist = true;
+
+        Date dueDate = null;
+
+        String tenantId = TenantUtil.get();
+        Map<String, Object> variableAll = new HashMap<>();
+
+
+        {
+            TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(tenantId);
+
+            Task task = taskQuery.taskId(taskId).singleResult();
+            if (task == null) {
+                HistoricTaskInstance historicTaskInstance =
+                        historyService.createHistoricTaskInstanceQuery().taskId(taskId).singleResult();
+                if (historicTaskInstance == null) {
+                    return R.fail("任务不存在");
+                }
+                taskExist = false;
+                taskDefinitionKey = historicTaskInstance.getTaskDefinitionKey();
+                nodeName = historicTaskInstance.getName();
+                processInstanceId = historicTaskInstance.getProcessInstanceId();
+                assignee = historicTaskInstance.getAssignee();
+                dueDate = historicTaskInstance.getDueDate();
+                processDefinitionId = historicTaskInstance.getProcessDefinitionId();
+                List<HistoricVariableInstance> list = historyService.createHistoricVariableInstanceQuery()
+                        .processInstanceId(processInstanceId)
+                        .taskId(taskId)
+                        .list();
+                HistoricVariableInstance historicVariableInstanceOfNodeUniqueId = list.stream().filter(w -> CharSequenceUtil.equals(w.getVariableName(), NODE_UNIQUE_ID)).findFirst().orElse(null);
+
+                nodeUniqueId = historicVariableInstanceOfNodeUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfNodeUniqueId.getValue());
+
+                for (HistoricVariableInstance historicVariableInstance : list) {
+                    variableAll.put(historicVariableInstance.getVariableName(), historicVariableInstance.getValue());
+                }
+
+            } else {
+                processDefinitionId = task.getProcessDefinitionId();
+                taskDefinitionKey = task.getTaskDefinitionKey();
+                delegationState = task.getDelegationState();
+                processInstanceId = task.getProcessInstanceId();
+                nodeName = task.getName();
+                assignee = task.getAssignee();
+                dueDate = task.getDueDate();
+                delegateVariable = taskService.getVariableLocal(taskId, "delegate");
+
+                nodeUniqueId = taskService.getVariable(taskId, NODE_UNIQUE_ID, String.class);
+
+            }
+        }
+
+
+        //表单处理
+
+
+        if (taskExist) {
+
+
+            Map<String, Object> variables = taskService.getVariables(taskId);
+            variableAll.putAll(variables);
+
+        }
+        if (CharSequenceUtil.isBlank(processTenantId)) {
+            processTenantId = MapUtil.getStr(variableAll, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
+
+        }
+
+
+        //流程id
+        String flowId = FlowableUtils.getFlowId(processDefinitionId, CharSequenceUtil.blankToDefault(processTenantId, tenantId));
+
+
+        TaskResultDto taskResultDto = new TaskResultDto();
+        taskResultDto.setFlowId(flowId);
+        taskResultDto.setTaskTenantId(tenantId);
+        taskResultDto.setProcessTenantId(CharSequenceUtil.blankToDefault(processTenantId, tenantId));
+        taskResultDto.setUserId(assignee);
+        taskResultDto.setDueDate(dueDate);
+        taskResultDto.setNodeId(taskDefinitionKey);
+        taskResultDto.setNodeType(MapUtil.getInt(variableAll, NODE_TYPE));
+        taskResultDto.setNodeName(nodeName);
+        taskResultDto.setCurrentTask(taskExist && CharSequenceUtil.equals(userId, assignee));
+        taskResultDto.setDelegate(Convert.toBool(delegateVariable, false));
+        taskResultDto.setVariableAll(variableAll);
+        taskResultDto.setProcessInstanceId(processInstanceId);
+        taskResultDto.setNodeUniqueId(nodeUniqueId);
+        taskResultDto.setFrontJoinTask(delegationState == null ? false : CharSequenceUtil.equals(delegationState.toString(), FlyFlowConstant.VariableKey.PENDING));
+
+        return R.success(taskResultDto);
+    }
+
+
+    /**
+     * 查询任务变量
+     *
+     * @param paramDto
+     * @return
+     */
+    @Override
+    public R<Map<String, Object>> queryTaskVariables(VariableQueryParamDto paramDto) {
+
+
+        List<String> keyList = paramDto.getKeyList();
+        if (CollUtil.isEmpty(keyList)) {
+            TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
+
+            Task task = taskQuery.taskId(paramDto.getTaskId()).singleResult();
+            if (task == null) {
+                return R.fail("任务不存在");
+            }
+
+            Map<String, Object> variables = runtimeService.getVariables(task.getExecutionId());
+
+            return R.success(variables);
+        }
+
+        Map<String, Object> variables = taskService.getVariables(paramDto.getTaskId(), keyList);
+        return R.success(variables);
+    }
+
+
+    /**
+     * 管理员设置执行人--转交
+     *
+     * @param adminHandOverDto
+     * @return
+     */
+    @Override
+    public R<Object> setAssigneeByAdmin(AdminHandOverDto adminHandOverDto) {
+        String processInstanceId = adminHandOverDto.getProcessInstanceId();
+
+        long count = runtimeService.createProcessInstanceQuery().processInstanceTenantId(TenantUtil.get()).processInstanceId(processInstanceId).count();
+        if (count < 1) {
+            return R.fail("流程实例不存在");
+        }
+
+
+        NodeUser user = adminHandOverDto.getUser();
+
+        List<TaskDto> taskDtoList = adminHandOverDto.getTaskDtoList();
+
+        if (user == null) {
+            return R.fail("请选择任务执行人");
+        }
+
+        if (CollUtil.isEmpty(taskDtoList)) {
+            return R.fail("请选择要转交的任务");
+        }
+
+        List<Task> existList = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).processInstanceId(processInstanceId).list();
+
+
+        for (TaskDto taskDto : taskDtoList) {
+            String assign = taskDto.getAssign();
+            if (CharSequenceUtil.equals(assign, user.getId())) {
+                continue;
+            }
+            String nodeId = taskDto.getNodeId();
+
+            //要转交的人的任务
+            Task task = existList.stream()
+                    .filter(w -> CharSequenceUtil.equals(w.getAssignee(), user.getId()))
+                    .filter(w -> CharSequenceUtil.equals(w.getTaskDefinitionKey(), nodeId)).findAny().orElse(null);
+            final String taskId = taskDto.getTaskId();
+            if (task != null) {
+                taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE,
+                        TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
+                );
+//                {
+//                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(),
+//                            CharSequenceUtil.format("用户[{}]已经有该任务，删除用户[{}]的任务",
+//                            user.getName(),
+//                            taskDto.getUserName()
+//
+//                    ), adminHandOverDto.getCurrentUserId(), taskId, processInstanceId);
+//
+//
+//                }
+                //找到要转交的任务
+                Task oldTask = taskService.createTaskQuery().taskId(taskId).taskTenantId(TenantUtil.get()).singleResult();
+                //如果接收人已经在这个节点有任务了 则直接删除旧的任务
+                runtimeService.deleteMultiInstanceExecution(oldTask.getExecutionId(), false);
+            } else {
+
+                taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE,
+                        TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
+                );
+//                {
+//                    saveSysCommentToTask(ApproveDescTypeEnum.BACK_JOIN_ADMIN.getValue(), CharSequenceUtil.format("将[{}]的任务将转交给:{}",
+//                            taskDto.getUserName(),
+//                            user.getName()
+//                    ), adminHandOverDto.getCurrentUserId(), taskId, processInstanceId);
+//
+//
+//                }
+
+
+                taskService.setAssignee(taskId, user.getId());
+            }
+        }
+
+
+        return R.success();
+    }
+
+    /**
+     * 查询任务的执行人
+     *
+     * @param taskParamDto
+     * @return
+     */
+    @Override
+    public R<List<TaskDto>> queryTaskAssignee(QueryTaskAssigneeDto taskParamDto) {
+
+        TaskQuery taskQuery = taskService.createTaskQuery();
+        if (CharSequenceUtil.isNotBlank(taskParamDto.getNodeId())) {
+            taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getNodeId());
+        }
+
+        if (CharSequenceUtil.isNotBlank(taskParamDto.getNodeUniqueId())) {
+            taskQuery = taskQuery.taskVariableValueEquals(NODE_UNIQUE_ID, taskParamDto.getNodeUniqueId());
+        }
+
+        List<Task> list = taskQuery.processInstanceId(taskParamDto.getProcessInstanceId()).list();
+
+
+        List<TaskDto> taskDtoList = new ArrayList<>();
+
+        //是否包含空执行人的任务
+        Boolean containEmptyAssignee = taskParamDto.getContainEmptyAssignee();
+
+        for (Task task : list) {
+
+
+            String assignee = task.getAssignee();
+            if (!containEmptyAssignee) {
+                if (CharSequenceUtil.isBlank(assignee)) {
+                    continue;
+                }
+            }
+            Map<String, Object> taskServiceVariables = taskService.getVariables(task.getId());
+
+            //流程租户id
+            String processTenantId = MapUtil.getStr(taskServiceVariables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
+
+
+            TaskDto taskDto = new TaskDto();
+            taskDto.setAssign(assignee);
+//            taskDto.setExecutionId(task.getExecutionId());
+            taskDto.setTaskId(task.getId());
+            taskDto.setTaskName(task.getName());
+            taskDto.setNodeId(task.getTaskDefinitionKey());
+            taskDto.setProcessInstanceId(task.getProcessInstanceId());
+            taskDto.setTaskTenantId(task.getTenantId());
+            taskDto.setProcessTenantId(processTenantId);
+
+            String processDefinitionId = task.getProcessDefinitionId();
+            //流程id
+            String flowId = FlowableUtils.getFlowId(processDefinitionId, CharSequenceUtil.blankToDefault(processTenantId, task.getTenantId()));
+
+            taskDto.setFlowId(flowId);
+            taskDtoList.add(taskDto);
+        }
+
+
+        return R.success(taskDtoList);
+    }
+
+    /**
+     * 根据节点唯一id查询任务id集合
+     *
+     * @param processInstanceId
+     * @param nodeUniqueId
+     * @return
+     */
+    @Override
+    public R<List<String>> getTaskIdByNodeUniqueId(String processInstanceId, String nodeUniqueId) {
+        List<Task> list = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .taskVariableValueEquals(NODE_UNIQUE_ID, nodeUniqueId)
+                .list();
+        List<String> taskIdList = list.stream().map(TaskInfo::getId).toList();
+        return R.success(taskIdList);
+    }
+}

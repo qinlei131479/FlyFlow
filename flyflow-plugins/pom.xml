@@ -18,6 +18,7 @@
         <module>flyflow-file</module>
         <module>flyflow-cert</module>
         <module>flyflow-flowable</module>
+        <module>flyflow-flowable-dm</module>
     </modules>
 
     <properties>
