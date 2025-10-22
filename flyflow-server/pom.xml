@@ -34,6 +34,10 @@
             <artifactId>flyflow-contract</artifactId>
         </dependency>
         <dependency>
+            <groupId>cc.flyflow.flowable.dm</groupId>
+            <artifactId>flyflow-flowable-dm</artifactId>
+        </dependency>
+        <dependency>
             <groupId>cc.flyflow</groupId>
             <artifactId>flyflow-auth</artifactId>
         </dependency>
