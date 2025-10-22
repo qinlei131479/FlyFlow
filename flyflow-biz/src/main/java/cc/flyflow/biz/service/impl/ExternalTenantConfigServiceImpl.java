@@ -55,13 +55,11 @@ public class ExternalTenantConfigServiceImpl extends ServiceImpl<ExternalTenantC
     @Override
     public R<String> getExternalTaskRecipientIdOfEnable(String tenantId, String targetTenantId) {
         //先查询指定租户配置的
-        ExternalTenantConfig externalTenantConfig = TenantManager.withoutTenantCondition(() -> {
-            return this.queryChain()
-                    .eq(ExternalTenantConfig::getTenantId, tenantId)
-                    .eq(ExternalTenantConfig::getExternalTenantId, targetTenantId)
-                    .eq(ExternalTenantConfig::getStatus, StatusEnum.ENABLE.getValue())
-                    .one();
-        });
+        ExternalTenantConfig externalTenantConfig = TenantManager.withoutTenantCondition(() -> this.queryChain()
+                .eq(ExternalTenantConfig::getTenantId, tenantId)
+                .eq(ExternalTenantConfig::getExternalTenantId, targetTenantId)
+                .eq(ExternalTenantConfig::getStatus, StatusEnum.ENABLE.getValue())
+                .one());
         if (externalTenantConfig == null) {
             return R.fail("未查询到配置的外部租户信息");
         }
@@ -69,9 +67,7 @@ public class ExternalTenantConfigServiceImpl extends ServiceImpl<ExternalTenantC
         if (StrUtil.isNotBlank(taskRecipientId)) {
             return R.success(taskRecipientId);
         }
-        Tenant tenant = TenantManager.withoutTenantCondition(() -> {
-            return localTenantService.queryChain().eq(Tenant::getTenantId, tenantId).one();
-        });
+        Tenant tenant = TenantManager.withoutTenantCondition(() -> localTenantService.queryChain().eq(Tenant::getTenantId, tenantId).one());
         if (tenant == null) {
             return R.fail("未查询租户信息");
 
