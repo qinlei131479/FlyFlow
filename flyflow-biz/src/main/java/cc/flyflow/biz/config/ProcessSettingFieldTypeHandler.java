@@ -1,5 +1,6 @@
 package cc.flyflow.biz.config;
 
+import cc.flyflow.inner.api.utils.DeflaterUtils;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import org.apache.ibatis.type.JdbcType;
@@ -18,7 +19,7 @@ import java.sql.SQLException;
 public class ProcessSettingFieldTypeHandler implements TypeHandler<FlowSettingDto> {
     @Override
     public void setParameter(PreparedStatement ps, int i, FlowSettingDto parameter, JdbcType jdbcType) throws SQLException {
-        ps.setString(i, JsonUtil.toJSONString(parameter));
+        ps.setString(i, DeflaterUtils.zipString(JsonUtil.toJSONString(parameter)));
     }
 
     /**
@@ -31,20 +32,21 @@ public class ProcessSettingFieldTypeHandler implements TypeHandler<FlowSettingDt
      */
     @Override
     public FlowSettingDto getResult(ResultSet rs, String columnName) throws SQLException {
-        String result = rs.getString(columnName);
+        String result = DeflaterUtils.unzipString(rs.getString(columnName));
+
         return JsonUtil.parseObject(result, FlowSettingDto.class);
     }
 
     @Override
     public FlowSettingDto getResult(ResultSet rs, int columnIndex) throws SQLException {
-        final String result = rs.getString(columnIndex);
+        final String result = DeflaterUtils.unzipString(rs.getString(columnIndex));
         return JsonUtil.parseObject(result, FlowSettingDto.class);
 
     }
 
     @Override
     public FlowSettingDto getResult(CallableStatement cs, int columnIndex) throws SQLException {
-        final String result = cs.getString(columnIndex);
+        final String result = DeflaterUtils.unzipString(cs.getString(columnIndex));
         return JsonUtil.parseObject(result, FlowSettingDto.class);
 
     }
