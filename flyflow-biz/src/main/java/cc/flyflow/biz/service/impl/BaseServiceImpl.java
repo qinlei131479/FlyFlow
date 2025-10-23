@@ -8,13 +8,13 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.*;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
-import cc.flyflow.outer.api.constants.*;
-import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.RootNode;
 import cc.flyflow.inner.api.dto.node.VoteNode;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.outer.api.constants.*;
+import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.SelectValue;
@@ -392,7 +392,7 @@ public class BaseServiceImpl implements IBaseService {
                     approveDescDto.setType(processInstanceOperRecord.getOperType());
                     approveDescDto.setSys(false);
                     approveDescDto.setApproveFileList(JsonUtil.parseArray(processInstanceOperRecord.getFileList(), UploadValue.class));
-                    approveDescDto.setSignUrlList(JsonUtil.parseArray(processInstanceOperRecord.getSignUrl(),String.class));
+                    approveDescDto.setSignUrlList(CharSequenceUtil.isNotBlank(processInstanceOperRecord.getSignUrl())?CollUtil.newArrayList(processInstanceOperRecord.getSignUrl()):new ArrayList<>());
 
                     approveDescDto.setContractUrlList(CharSequenceUtil.isBlank(processInstanceOperRecord.getContractUrl())?new ArrayList<>():CollUtil.newArrayList(processInstanceOperRecord.getContractUrl()));
                     approveDescDto.setApproveImageList(JsonUtil.parseArray(processInstanceOperRecord.getImageList(), UploadValue.class));
