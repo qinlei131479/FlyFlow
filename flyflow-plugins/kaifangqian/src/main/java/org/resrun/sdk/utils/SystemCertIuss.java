@@ -110,7 +110,7 @@ public class SystemCertIuss {
             gen.addCertificates(jcaCertStore);
 
             CMSSignedData signedData = gen.generate(msg);
-            SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
 
             applyCert.setCertNO(serial);
             applyCert.setCertSubject(issuer.toString());

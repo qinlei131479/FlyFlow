@@ -1678,3 +1678,5 @@ INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_co
 INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('336777221990100994', 'ROOT', 'd81620976afd485180f1e7cf02364118', 0, '2025-10-17 20:53:26.740', '2025-10-17 20:53:26.740', '1');
 
 
+ALTER TABLE  `flyflow_process`
+    MODIFY COLUMN `settings_col` text NULL COMMENT '设置项' AFTER `logo_col`;
