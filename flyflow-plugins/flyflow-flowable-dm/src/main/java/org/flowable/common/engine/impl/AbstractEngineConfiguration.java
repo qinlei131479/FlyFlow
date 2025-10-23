@@ -164,7 +164,6 @@ public abstract class AbstractEngineConfiguration {
     protected EngineConfigurator idmEngineConfigurator;
     protected EngineConfigurator eventRegistryConfigurator;
     public static final String PRODUCT_NAME_POSTGRES = "PostgreSQL";
-    public static final String PRODUCT_NAME_DM_DBMS = "DM DBMS";
     public static final String PRODUCT_NAME_CRDB = "CockroachDB";
     public static final String DATABASE_TYPE_H2 = "h2";
     public static final String DATABASE_TYPE_HSQL = "hsql";
@@ -191,6 +190,7 @@ public abstract class AbstractEngineConfiguration {
         databaseTypeMappings.setProperty("MariaDB", "mysql");
         databaseTypeMappings.setProperty("Oracle", "oracle");
         databaseTypeMappings.setProperty("DM DBMS", "oracle");
+        databaseTypeMappings.setProperty("KingbaseES", "oracle");
         databaseTypeMappings.setProperty("PostgreSQL", "postgres");
         databaseTypeMappings.setProperty("Microsoft SQL Server", "mssql");
         databaseTypeMappings.setProperty("db2", "db2");

@@ -31,6 +31,10 @@ import java.util.regex.Pattern;
 import static java.util.ResourceBundle.getBundle;
 
 /**
+ *
+ *
+
+ mvn install:install-file -Dfile="kingbase8-8.6.0.jar" "-DgroupId=cn.com.kingbase"  "-DartifactId=kingbase8" "-Dversion=8.6.0" "-Dpackaging=jar"
  * Encapsulates Oracle database support.
  */
 public class OracleDatabase extends AbstractJdbcDatabase {
@@ -41,7 +45,7 @@ public class OracleDatabase extends AbstractJdbcDatabase {
     private static final String VERSION_REGEX = "(\\d+)\\.(\\d+)\\..*";
     private static final Pattern VERSION_PATTERN = Pattern.compile(VERSION_REGEX);
 
-    public static final String PRODUCT_NAME = "DM DBMS";
+    public static final String PRODUCT_NAME = "KingbaseES";
     private static final ResourceBundle coreBundle = getBundle("liquibase/i18n/liquibase-core");
     protected final int SHORT_IDENTIFIERS_LENGTH = 30;
     protected final int LONG_IDENTIFIERS_LEGNTH = 128;
@@ -206,13 +210,13 @@ public class OracleDatabase extends AbstractJdbcDatabase {
     @Override
     public String getShortName() {
         //noinspection HardCodedStringLiteral
-        return "dm";
+        return "kingbase";
     }
 
     @Override
     protected String getDefaultDatabaseProductName() {
         //noinspection HardCodedStringLiteral
-        return "DM DBMS";
+        return "KingbaseES";
     }
 
     @Override
@@ -235,7 +239,7 @@ public class OracleDatabase extends AbstractJdbcDatabase {
 
     @Override
     public Integer getDefaultPort() {
-        return 5236;
+        return 54321;
     }
 
     @Override
@@ -334,9 +338,10 @@ public class OracleDatabase extends AbstractJdbcDatabase {
     @Override
     public String getDefaultDriver(String url) {
         //noinspection HardCodedStringLiteral
-        if (url.startsWith("jdbc:dm")) {
-            return "dm.jdbc.driver.DmDriver";
+        if(url.startsWith("jdbc:kingbase8")) {
+            return "com.kingbase8.Driver";
         }
+
         return null;
     }
 

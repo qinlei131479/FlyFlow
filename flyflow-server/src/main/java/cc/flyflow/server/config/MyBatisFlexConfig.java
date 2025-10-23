@@ -49,6 +49,7 @@ public class MyBatisFlexConfig implements MyBatisFlexCustomizer {
         properties.put("MySQL", "mysql");
         properties.put("PostgreSQL", "postgres");
         properties.setProperty("DM DBMS", "dm");
+        properties.setProperty("KingbaseES", "kingbase");
         databaseIdProvider.setProperties(properties);
         return databaseIdProvider;
     }
