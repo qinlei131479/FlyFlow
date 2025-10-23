@@ -45,7 +45,7 @@ public class OracleDatabase extends AbstractJdbcDatabase {
     private static final String VERSION_REGEX = "(\\d+)\\.(\\d+)\\..*";
     private static final Pattern VERSION_PATTERN = Pattern.compile(VERSION_REGEX);
 
-    public static final String PRODUCT_NAME = "KingbaseES";
+    public static final String PRODUCT_NAME = "DM DBMS";
     private static final ResourceBundle coreBundle = getBundle("liquibase/i18n/liquibase-core");
     protected final int SHORT_IDENTIFIERS_LENGTH = 30;
     protected final int LONG_IDENTIFIERS_LEGNTH = 128;
@@ -210,13 +210,13 @@ public class OracleDatabase extends AbstractJdbcDatabase {
     @Override
     public String getShortName() {
         //noinspection HardCodedStringLiteral
-        return "kingbase";
+        return "dm";
     }
 
     @Override
     protected String getDefaultDatabaseProductName() {
         //noinspection HardCodedStringLiteral
-        return "KingbaseES";
+        return PRODUCT_NAME;
     }
 
     @Override

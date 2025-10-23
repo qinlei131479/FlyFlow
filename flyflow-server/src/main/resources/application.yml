@@ -18,12 +18,12 @@ spring:
   application:
     name: FlyFlow
   datasource:
-    url: jdbc:dm://127.0.0.1:5236?SCHEMA=SYSDBA
-    driver-class-name: dm.jdbc.driver.DmDriver
+    url: jdbc:kingbase8://192.168.31.86:54321/flyflow?currentSchema=flyflow_dm
+    driver-class-name: com.kingbase8.Driver
     ##数据库账号
-    username: SYSDBA
+    username: root
     ##数据库密码
-    password: SYSDBA001
+    password: root
     hikari:
       connection-timeout: 10000
       validation-timeout: 3000
