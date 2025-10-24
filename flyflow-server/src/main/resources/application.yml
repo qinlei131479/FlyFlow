@@ -18,7 +18,7 @@ spring:
   application:
     name: FlyFlow
   datasource:
-    url: jdbc:kingbase8://192.168.31.86:54321/flyflow?currentSchema=flyflow_dm
+    url: jdbc:kingbase8://192.168.31.86:54321/flyflow?currentSchema=flyflow
     driver-class-name: com.kingbase8.Driver
     ##数据库账号
     username: root
@@ -33,6 +33,7 @@ spring:
       maximum-pool-size: 5
       minimum-idle: 5
       read-only: false
+      schema: flyflow  #金仓数据库 指定schema 并且 currentSchema 和database一致
   jackson:
     #字段为null时不返回该字段
     default-property-inclusion: non_null
@@ -79,8 +80,8 @@ flowable:
   idm:
     enabled: false
   async-executor-activate: true
-  database-schema-update: false
-#  禁止建表 false
+  database-schema-update: false #  禁止建表 false
+
 
 sa-token:
   # token名称 (同时也是cookie名称)

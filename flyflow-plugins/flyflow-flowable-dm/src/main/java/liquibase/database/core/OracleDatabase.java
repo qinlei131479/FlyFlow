@@ -239,7 +239,7 @@ public class OracleDatabase extends AbstractJdbcDatabase {
 
     @Override
     public Integer getDefaultPort() {
-        return 54321;
+        return 5236;
     }
 
     @Override
