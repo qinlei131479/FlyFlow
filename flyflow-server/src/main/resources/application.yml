@@ -79,6 +79,8 @@ flowable:
   idm:
     enabled: false
   async-executor-activate: true
+  database-schema-update: false
+#  禁止建表 false
 
 sa-token:
   # token名称 (同时也是cookie名称)

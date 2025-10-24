@@ -190,7 +190,7 @@ public abstract class AbstractEngineConfiguration {
         databaseTypeMappings.setProperty("MariaDB", "mysql");
         databaseTypeMappings.setProperty("Oracle", "oracle");
         databaseTypeMappings.setProperty("DM DBMS", "oracle");
-        databaseTypeMappings.setProperty("KingbaseES", "oracle");
+        databaseTypeMappings.setProperty("KingbaseES", "mysql");
         databaseTypeMappings.setProperty("PostgreSQL", "postgres");
         databaseTypeMappings.setProperty("Microsoft SQL Server", "mssql");
         databaseTypeMappings.setProperty("db2", "db2");

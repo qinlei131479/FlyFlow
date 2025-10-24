@@ -130,7 +130,7 @@
                                                                                                        s1.status_col,
                                                                                                        s1.sort_col,
                                                                                                        s1.tenant_id,
-                                                                                                       1 as le
+                                                                                                       CAST (1 AS BIGINT)  as le
                                                                                                 FROM flyflow_dept s1
                                                                                                 WHERE s1.id = #{deptId}
                                                                                                   and s1.del_flag = 0
@@ -372,7 +372,7 @@
         s1.name_col,
         s1.status_col,
         s1.sort_col,
-        s1.tenant_id, 1 AS level
+        s1.tenant_id,  CAST (1 AS BIGINT) AS level
         FROM
         flyflow_dept s1
         <where>
