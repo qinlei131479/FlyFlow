@@ -15,11 +15,11 @@ spring:
   application:
     name: FlyFlow
   datasource:
-    url: jdbc:kingbase8://47.113.201.46:44864/flyflow?currentSchema=flyflow
+    url: jdbc:kingbase8://47.113.201.46:44865/flyflow?currentSchema=FLYFLOW
     driver-class-name: com.kingbase8.Driver
     ##数据库账号
     username: root
     ##数据库密码
     password: root
     hikari:
-      schema: flyflow
+      schema: FLYFLOW

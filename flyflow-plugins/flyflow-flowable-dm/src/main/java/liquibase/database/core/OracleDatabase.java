@@ -338,8 +338,8 @@ public class OracleDatabase extends AbstractJdbcDatabase {
     @Override
     public String getDefaultDriver(String url) {
         //noinspection HardCodedStringLiteral
-        if(url.startsWith("jdbc:kingbase8")) {
-            return "com.kingbase8.Driver";
+        if (url.startsWith("jdbc:dm")) {
+            return "dm.jdbc.driver.DmDriver";
         }
 
         return null;
