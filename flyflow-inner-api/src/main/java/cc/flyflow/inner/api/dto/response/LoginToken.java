@@ -19,6 +19,10 @@ public class LoginToken {
      */
     private String tokenValue;
     /**
+     * token名称
+     */
+    private String tokenName;
+    /**
      * 租户id
      */
     private String tenantId;
