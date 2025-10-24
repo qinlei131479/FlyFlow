@@ -30,8 +30,8 @@ spring:
       idle-timeout: 60000
       login-timeout: 5
       max-lifetime: 60000
-      maximum-pool-size: 5
-      minimum-idle: 5
+      maximum-pool-size: 30
+      minimum-idle: 10
       read-only: false
   jackson:
     #字段为null时不返回该字段

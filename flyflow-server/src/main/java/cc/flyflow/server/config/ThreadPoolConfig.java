@@ -24,9 +24,9 @@ public class ThreadPoolConfig {
     //线程池最大容纳线程数
     private static final int MAX_POOL_SIZE = CPU_COUNT * 2 + 1;
     //阻塞队列
-    private static final int WORK_QUEUE = 20;
+    private static final int WORK_QUEUE = 100;
     //线程空闲后的存活时长
-    private static final int KEEP_ALIVE_TIME = 30;
+    private static final int KEEP_ALIVE_TIME = 60;
 
     @Bean("flyflowThreadPoolConfig")
     @Primary
