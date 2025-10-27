@@ -223,7 +223,7 @@ public class RemoteServiceImpl implements BizApi {
                 .list(QueryWrapper.create().in(ProcessInstanceUserCopy::getUserId, copyDto.getUserIdList())
                         .eq(ProcessInstanceUserCopy::getProcessInstanceId, copyDto.getProcessInstanceId()));
         List<String> existUserIdList =
-                existUserCopyList.stream().map(ProcessInstanceUserCopy::getUserId).collect(Collectors.toList());
+                existUserCopyList.stream().map(ProcessInstanceUserCopy::getUserId).toList();
 
         //以流程为维度 插入用户是否收到抄送了
         List<ProcessInstanceUserCopy> processInstanceUserCopyList = new ArrayList<>();
