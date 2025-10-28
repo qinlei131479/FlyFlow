@@ -897,9 +897,26 @@ public class ExpressionHandler {
             //当前用户
             String userId = nodeUserDto.getId();
 
-            List<String> roleIdList = BizHttpUtil.loadPostIdListByUserId(userId, tenantId);
+            List<String> postIdList = BizHttpUtil.loadPostIdListByUserId(userId, tenantId);
 
-            return selectHandler(roleIdList, paramList.stream().map(NodeUser::getId).collect(Collectors.toList()), symbol);
+            return selectHandler(postIdList, paramList.stream().map(NodeUser::getId).collect(Collectors.toList()), symbol);
+        }
+        if (CharSequenceUtil.equals(FlyFlowConstant.ConditionSymbol.IS_DEPT_LEADER, userKey)) {
+            // 是否是部门主管
+
+            //参数
+
+            Boolean isDeptLeader = Convert.toBool(o, false);
+
+            //当前用户
+            String userId = nodeUserDto.getId();
+
+            List<String> deptIdList = BizHttpUtil.loadDeptIdOfLeaderListByUserId(userId, tenantId);
+
+            if(isDeptLeader){
+                return CollUtil.isNotEmpty(deptIdList);
+            }
+            return CollUtil.isEmpty(deptIdList);
 
         }
         Map<String, Object> userInfo = BizHttpUtil.queryUserAllInfo(nodeUserDto.getId(), tenantId).getData();

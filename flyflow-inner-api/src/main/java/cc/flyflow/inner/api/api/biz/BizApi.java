@@ -35,6 +35,13 @@ public interface BizApi {
      * @return
      */
     R<List<String>> loadPostIdListByUserId(String userId);
+    /**
+     * 根据用户id查询所任主管的部门id集合
+     *
+     * @param userId
+     * @return
+     */
+    R<List<String>> loadDeptIdOfLeaderListByUserId(String userId);
 
     /**
      * 根据部门id获取部门列表

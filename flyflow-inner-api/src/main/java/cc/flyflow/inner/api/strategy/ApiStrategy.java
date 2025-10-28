@@ -116,6 +116,17 @@ public interface ApiStrategy {
     }
 
     /**
+     * 根据用户id查询所任部门主管的部门id集合
+     * @param userId
+     * @return
+     */
+    default List<String> loadDeptIdOfLeaderListByUserId(String userId) {
+        UserApi userApi = SpringUtil.getBean(UserApi.class);
+
+        return userApi.loadDeptIdOfLeaderListByUserId(userId);
+    }
+
+    /**
      * 获取用户的标签id集合
      *
      * @param userId 用户id

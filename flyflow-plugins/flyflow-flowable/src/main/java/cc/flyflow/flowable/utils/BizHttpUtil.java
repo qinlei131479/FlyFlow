@@ -356,6 +356,26 @@ public class BizHttpUtil {
     }
 
     /**
+     * 查询用户所任部门主管的部门id集合
+     * @param userId
+     * @param tenantId
+     * @return
+     */
+    public static List<String> loadDeptIdOfLeaderListByUserId(String userId, String tenantId) {
+        boolean b = addTenantIdToThreadLocal(tenantId);
+        try {
+            BizApi remoteService = SpringUtil.getBean(BizApi.class);
+
+            return remoteService.loadDeptIdOfLeaderListByUserId(userId).getData();
+        } finally {
+            if (b) {
+                TenantUtil.clear();
+            }
+        }
+
+    }
+
+    /**
      * 根据部门id集合查询所有的用户id集合
      *
      * @param deptIdList

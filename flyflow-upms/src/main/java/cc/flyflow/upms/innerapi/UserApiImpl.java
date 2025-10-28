@@ -235,6 +235,18 @@ public class UserApiImpl implements UserApi {
     }
 
     /**
+     * 根据用户id查询所任部门主管的部门id集合
+     *
+     * @param userId
+     * @return
+     */
+    @Override
+    public List<String> loadDeptIdOfLeaderListByUserId(String userId) {
+        ILocalDeptLeaderService bean = SpringUtil.getBean(ILocalDeptLeaderService.class);
+        return bean.queryChain().select(DeptLeader::getDeptId).eq(DeptLeader::getUserId, userId).listAs(String.class);
+    }
+
+    /**
      * 获取用户的标签id集合
      *
      * @param userId 用户id

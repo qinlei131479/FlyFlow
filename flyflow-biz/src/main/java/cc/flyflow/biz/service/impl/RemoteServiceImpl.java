@@ -111,6 +111,18 @@ public class RemoteServiceImpl implements BizApi {
     }
 
     /**
+     * 根据用户id查询所任主管的部门id集合
+     *
+     * @param userId
+     * @return
+     */
+    @Override
+    public R<List<String>> loadDeptIdOfLeaderListByUserId(String userId) {
+        List<String> list = ApiStrategyFactory.getStrategy().loadDeptIdOfLeaderListByUserId(userId);
+        return R.success(list);
+    }
+
+    /**
      * 根据部门id获取部门列表
      *
      * @param deptIdList
