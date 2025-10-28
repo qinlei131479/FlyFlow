@@ -65,20 +65,12 @@
             <artifactId>mybatis-flex-processor</artifactId>
         </dependency>
 
-<!--        达梦驱动-->
-        <dependency>
-            <groupId>com.dameng</groupId>
-            <artifactId>DmJdbcDriver18</artifactId>
-        </dependency>
+
 <!--        <dependency>-->
 <!--            <groupId>org.anyline</groupId>-->
 <!--            <artifactId>anyline-data-jdbc-dm</artifactId>-->
 <!--        </dependency>-->
-<!--        金仓v8驱动-->
-        <dependency>
-            <groupId>cn.com.kingbase</groupId>
-            <artifactId>kingbase8</artifactId>
-        </dependency>
+
         <dependency>
             <groupId>org.anyline</groupId>
             <artifactId>anyline-data-jdbc-kingbase</artifactId>

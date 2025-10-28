@@ -25,6 +25,7 @@
             <scope>provided</scope>
 
         </dependency>
+
         <dependency>
             <groupId>org.flowable</groupId>
             <artifactId>flowable-spring-boot-starter-process</artifactId>
