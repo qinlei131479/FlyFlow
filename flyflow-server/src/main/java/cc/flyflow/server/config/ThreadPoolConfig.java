@@ -1,6 +1,7 @@
 package cc.flyflow.server.config;
 
 import cn.hutool.core.thread.NamedThreadFactory;
+import com.alibaba.ttl.threadpool.TtlExecutors;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -34,10 +35,11 @@ public class ThreadPoolConfig {
 
         //jdk17 启用如下代码
         //----------------------------------------------------------------
-        return  new ThreadPoolExecutor(CORE_POOL_SIZE, MAX_POOL_SIZE, KEEP_ALIVE_TIME,
+        ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(CORE_POOL_SIZE, MAX_POOL_SIZE, KEEP_ALIVE_TIME,
                 TimeUnit.SECONDS, new LinkedBlockingQueue<>(WORK_QUEUE), new NamedThreadFactory("flyflow-thread" +
                 "-pool-", false),
                 new ThreadPoolExecutor.CallerRunsPolicy());
+        return TtlExecutors.getTtlExecutor(threadPoolExecutor);
 
 
         //----------------------------------------------------------------
