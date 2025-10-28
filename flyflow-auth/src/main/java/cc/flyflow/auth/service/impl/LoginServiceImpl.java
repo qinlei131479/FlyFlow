@@ -131,6 +131,7 @@ public class LoginServiceImpl implements ILoginService {
     private R<LoginToken> getLoginTokenInfo(SaTokenInfo saTokenInfo) {
         LoginToken loginToken = new LoginToken();
         loginToken.setTokenValue(saTokenInfo.getTokenValue());
+        loginToken.setTokenName(saTokenInfo.getTokenName());
         loginToken.setTenantId(TenantUtil.get());
         return R.success(loginToken);
     }

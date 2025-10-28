@@ -40,6 +40,7 @@ import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
@@ -280,6 +281,8 @@ public class FormServiceImpl implements IFormService {
         if (CharSequenceUtil.isBlank(flowId)) {
             if (CharSequenceUtil.isNotBlank(ccId)) {
                 ProcessInstanceCopy processCopy = processCopyService.getById(ccId);
+                Assert.notNull(processCopy, "抄送数据不存在");
+
                 flowId = processCopy.getFlowId();
                 processInstanceId = processCopy.getProcessInstanceId();
             } else if (CharSequenceUtil.isNotBlank(taskId)) {
@@ -292,6 +295,7 @@ public class FormServiceImpl implements IFormService {
                 final String processInstanceIdFinal = processInstanceId;
 
                 ProcessInstanceRecord processInstanceRecord = TenantManager.withoutTenantCondition(() -> processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceIdFinal));
+                Assert.notNull(processInstanceRecord, "流程实例不存在");
                 flowId = processInstanceRecord.getFlowId();
                 processTenantId = processInstanceRecord.getTenantId();
 
@@ -374,7 +378,7 @@ public class FormServiceImpl implements IFormService {
                         deptList.stream().filter(w -> !CharSequenceUtil.equals(w.getId(), mainDeptId)).toList();
                 //找出来相同的部门id 将之前流程发起的部门放在第一位
                 List<DeptDto> eqDeptList =
-                    deptList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), mainDeptId)).collect(Collectors.toList());
+                        deptList.stream().filter(w -> CharSequenceUtil.equals(w.getId(), mainDeptId)).collect(Collectors.toList());
                 eqDeptList.addAll(neDeptList);
                 set.put("startUserDeptList", eqDeptList);
                 set.put("selectStartDept", true);
@@ -535,7 +539,7 @@ public class FormServiceImpl implements IFormService {
      * @param randomId
      * @param resultDict
      */
-    private void handleDynamicForm( Node node, Map<String, Object> paramMap,
+    private void handleDynamicForm(Node node, Map<String, Object> paramMap,
                                    List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
                                    String taskId,
                                    int afterFormIndex, Integer layoutFormIndex,
@@ -633,7 +637,6 @@ public class FormServiceImpl implements IFormService {
         Map<String, String> formPerms = copyNode.getFormPerms();
 
 
-
         List<FormItemVO> formItemVOList = oaForms.getFormItemsPc();
         for (FormItemVO formItemVO : formItemVOList) {
 
@@ -678,7 +681,6 @@ public class FormServiceImpl implements IFormService {
 
         //发起人变量数据
         Map<String, Object> variableMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
-
 
 
         List<FormItemVO> formItemVOList = oaForms.getFormItemsPc();
@@ -836,7 +838,7 @@ public class FormServiceImpl implements IFormService {
         Process oaForms = processService.getByFlowId(flowId);
 
 
-        Node startNode =oaForms.getContent();
+        Node startNode = oaForms.getContent();
 
 
         Map<String, String> formPerms = null;

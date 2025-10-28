@@ -82,6 +82,7 @@ public class TaskServiceImpl implements TaskApi {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
+                        .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -133,6 +134,7 @@ public class TaskServiceImpl implements TaskApi {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
+                        .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -175,6 +177,7 @@ public class TaskServiceImpl implements TaskApi {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
+                        .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -222,6 +225,7 @@ public class TaskServiceImpl implements TaskApi {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
+                        .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -260,6 +264,7 @@ public class TaskServiceImpl implements TaskApi {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
+                        .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -299,6 +304,7 @@ public class TaskServiceImpl implements TaskApi {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
+                        .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -328,6 +334,7 @@ public class TaskServiceImpl implements TaskApi {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
+                        .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -357,7 +364,9 @@ public class TaskServiceImpl implements TaskApi {
     @Override
     public R<Object> completeSignContractTask(TaskParamDto taskParamDto) {
         Task task =
-                taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+                taskService.createTaskQuery().taskTenantId(TenantUtil.get())
+                        .active()
+                        .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -453,7 +462,7 @@ public class TaskServiceImpl implements TaskApi {
     @Override
     public R<Object> delegateTask(TaskParamDto taskParamDto) {
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -493,7 +502,7 @@ public class TaskServiceImpl implements TaskApi {
     @Override
     public R<Object> resolveTask(TaskParamDto taskParamDto) {
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -521,7 +530,7 @@ public class TaskServiceImpl implements TaskApi {
     public R<Object> setAssignee(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -560,7 +569,7 @@ public class TaskServiceImpl implements TaskApi {
     public R<Object> delAssignee(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -620,7 +629,7 @@ public class TaskServiceImpl implements TaskApi {
     public R<Object> addAssignee(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -688,7 +697,7 @@ public class TaskServiceImpl implements TaskApi {
         String taskId = taskParamDto.getTaskId();
 
         TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
-        Task task = taskQuery.taskId(taskId).singleResult();
+        Task task = taskQuery.taskId(taskId) .active().singleResult();
 
         if (task == null) {
             return R.fail("任务不存在");

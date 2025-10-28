@@ -16,6 +16,7 @@ import cc.flyflow.outer.api.dto.ProcessInstanceParamDto;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.codec.Base64;
@@ -36,7 +37,7 @@ import java.util.Map;
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
 
 /**
- * 抄送任务处理器--java服务任务
+ * 异步子流程任务处理器--java服务任务
  */
 @Slf4j
 public class AsyncSubProcessServiceTask implements JavaDelegate {
@@ -284,6 +285,8 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
 
         processInstanceParamDto.setTenantId(tenantId);
 
-        flowService.start(processInstanceParamDto);
+        TenantUtil.setAndReverse(tenantId,()->{
+            flowService.start(processInstanceParamDto);
+        });
     }
 }

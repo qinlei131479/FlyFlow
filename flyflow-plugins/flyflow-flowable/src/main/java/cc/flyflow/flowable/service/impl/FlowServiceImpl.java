@@ -20,6 +20,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
@@ -130,7 +131,7 @@ public class FlowServiceImpl implements FlowApi {
     private static R<String> checkBizParamBeforeStartProcess(ProcessInstanceParamDto processInstanceParamDto, String flowId) {
         //前置检查
 
-        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, TenantUtil.get()).getData();
+        FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, StrUtil.blankToDefault(processInstanceParamDto.getTenantId(),TenantUtil.get())).getData();
 
         R<Object> r = FlowUtil.frontCheck(processInstanceParamDto.getFlowId(), processInstanceParamDto.getParamMap(),
                 flowSettingDto, null, null);

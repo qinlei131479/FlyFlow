@@ -236,16 +236,14 @@ public class BizHttpUtil {
      * @param tenantId
      */
     public static void processStartEvent(ProcessInstanceRecordParamDto processInstanceParamDto, String tenantId) {
-        boolean b = addTenantIdToThreadLocal(tenantId);
-        try {
+
+        TenantUtil.setAndReverse(tenantId, () -> {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
             R<Object> r = remoteService.processStartEvent(processInstanceParamDto);
             HttpUtil.checkResult(r);
-        } finally {
-            if (b) {
-                TenantUtil.clear();
-            }
-        }
+        });
+
+
     }
 
     /**
@@ -820,17 +818,13 @@ public class BizHttpUtil {
      * @return
      */
     public static String buildProcessInstanceDataTitle(BuildDataTitleParamDto buildDataTitleParamDto, String tenantId) {
-        boolean b = addTenantIdToThreadLocal(tenantId);
-        try {
+
+        return TenantUtil.setAndReverse(tenantId, () -> {
             BizApi remoteService = SpringUtil.getBean(BizApi.class);
-
-
             return remoteService.buildProcessInstanceDataTitle(buildDataTitleParamDto).getData();
-        } finally {
-            if (b) {
-                TenantUtil.clear();
-            }
-        }
+        });
+
+
     }
 
 
