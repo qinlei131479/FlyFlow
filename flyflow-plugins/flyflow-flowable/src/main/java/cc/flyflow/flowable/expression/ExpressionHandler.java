@@ -886,6 +886,22 @@ public class ExpressionHandler {
             return selectHandler(roleIdList, paramList.stream().map(NodeUser::getId).collect(Collectors.toList()), symbol);
 
         }
+        if (CharSequenceUtil.equals(FlyFlowConstant.ConditionSymbol.POST, userKey)) {
+            // 岗位
+
+            //参数
+            List<NodeUser> paramList = JsonUtil.parseArray(JsonUtil.toJSONString(o), NodeUser.class);
+            if (paramList == null) {
+                paramList = new ArrayList<>();
+            }
+            //当前用户
+            String userId = nodeUserDto.getId();
+
+            List<String> roleIdList = BizHttpUtil.loadPostIdListByUserId(userId, tenantId);
+
+            return selectHandler(roleIdList, paramList.stream().map(NodeUser::getId).collect(Collectors.toList()), symbol);
+
+        }
         Map<String, Object> userInfo = BizHttpUtil.queryUserAllInfo(nodeUserDto.getId(), tenantId).getData();
         log.debug("查询到的用户信息:{}", JsonUtil.toJSONString(userInfo));
         //查询变量属性
