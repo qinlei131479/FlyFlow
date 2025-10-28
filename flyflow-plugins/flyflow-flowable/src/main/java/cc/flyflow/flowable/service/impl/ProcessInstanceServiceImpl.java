@@ -13,6 +13,7 @@ import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.history.HistoricActivityInstanceQuery;
 import org.flowable.engine.history.HistoricProcessInstance;
+import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.TaskQuery;
@@ -134,11 +135,27 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
      */
     @Override
     public R<Map<String, Object>> queryExecutionVariablesOfProcessing(String processInstanceId, String nodeUniqueId) {
-        Execution execution = runtimeService.createExecutionQuery()
+        List<Execution> list = runtimeService.createExecutionQuery()
                 .processInstanceId(processInstanceId)
                 .variableValueEquals(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId)
-                .singleResult();
-        Map<String, Object> variables = runtimeService.getVariables(execution.getId());
+                .list();
+        if (CollUtil.size(list) == 1) {
+            Map<String, Object> variables = runtimeService.getVariables(list.get(0).getId());
+            return R.success(variables);
+        }
+        Execution e =null;
+
+        if(CollUtil.size(list)>1){
+            for (Execution execution : list) {
+                ExecutionEntityImpl executionEntity = (ExecutionEntityImpl) execution;
+                boolean isActive = executionEntity.getIsActive();
+                if(!isActive){
+                    continue;
+                }
+                e = execution;
+            }
+        }
+        Map<String, Object> variables = runtimeService.getVariables(e.getId());
 
 
         return R.success(variables);
