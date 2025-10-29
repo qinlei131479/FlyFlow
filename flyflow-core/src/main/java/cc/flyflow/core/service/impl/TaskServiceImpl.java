@@ -86,6 +86,7 @@ public class TaskServiceImpl implements ITaskService {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
+                        .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -156,6 +157,7 @@ public class TaskServiceImpl implements ITaskService {
         Task task =
                 taskService.createTaskQuery()
                         .taskTenantId(TenantUtil.get())
+                        .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -217,7 +219,7 @@ public class TaskServiceImpl implements ITaskService {
 
         Task task =
                 taskService.createTaskQuery()
-                        .taskTenantId(TenantUtil.get())
+                        .taskTenantId(TenantUtil.get()) .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -284,7 +286,7 @@ public class TaskServiceImpl implements ITaskService {
     public R abstainVoteTask(TaskParamDto taskParamDto) {
         Task task =
                 taskService.createTaskQuery()
-                        .taskTenantId(TenantUtil.get())
+                        .taskTenantId(TenantUtil.get()) .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -343,7 +345,7 @@ public class TaskServiceImpl implements ITaskService {
 
         Task task =
                 taskService.createTaskQuery()
-                        .taskTenantId(TenantUtil.get())
+                        .taskTenantId(TenantUtil.get()) .active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -404,7 +406,7 @@ public class TaskServiceImpl implements ITaskService {
 
         Task task =
                 taskService.createTaskQuery()
-                        .taskTenantId(TenantUtil.get())
+                        .taskTenantId(TenantUtil.get()).active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -434,7 +436,7 @@ public class TaskServiceImpl implements ITaskService {
     public R unclaimTask(TaskParamDto taskParamDto) {
         Task task =
                 taskService.createTaskQuery()
-                        .taskTenantId(TenantUtil.get())
+                        .taskTenantId(TenantUtil.get()).active()
                         .taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
@@ -484,7 +486,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R completeSignContractTask(TaskParamDto taskParamDto) {
         Task task =
-                taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+                taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -585,7 +587,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R delegateTask(TaskParamDto taskParamDto) {
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -644,7 +646,7 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R resolveTask(TaskParamDto taskParamDto) {
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -687,7 +689,7 @@ public class TaskServiceImpl implements ITaskService {
     public R setAssignee(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -742,7 +744,7 @@ public class TaskServiceImpl implements ITaskService {
     public R delAssignee(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -812,7 +814,7 @@ public class TaskServiceImpl implements ITaskService {
     public R addAssignee(TaskParamDto taskParamDto) {
 
 
-        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskId(taskParamDto.getTaskId()).singleResult();
+        Task task = taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().taskId(taskParamDto.getTaskId()).singleResult();
         if (task == null) {
             return R.fail("任务不存在");
         }
@@ -898,7 +900,7 @@ public class TaskServiceImpl implements ITaskService {
 
         String taskId = taskParamDto.getTaskId();
 
-        TaskQuery taskQuery = taskService.createTaskQuery().taskTenantId(TenantUtil.get());
+        TaskQuery taskQuery = taskService.createTaskQuery() .active().taskTenantId(TenantUtil.get());
         Task task = taskQuery.taskId(taskId).singleResult();
 
         if (task == null) {
@@ -993,7 +995,7 @@ public class TaskServiceImpl implements ITaskService {
         List<String> taskIdList = taskParamDto.getTaskIdList();
 
         List<Task> taskList =
-                taskService.createTaskQuery().taskTenantId(TenantUtil.get()).processInstanceId(processInstanceId).taskIds(taskIdList).active().list();
+                taskService.createTaskQuery().taskTenantId(TenantUtil.get()) .active().processInstanceId(processInstanceId).taskIds(taskIdList).active().list();
         if (taskList.size() != taskIdList.size()) {
             return R.fail("有已完成的任务，不能撤回");
         }
