@@ -52,7 +52,7 @@ public class ProcessInstanceRecordServiceImpl extends ServiceImpl<ProcessInstanc
      */
     @Override
     public ProcessInstanceRecord getByProcessInstanceId(String processInstanceId) {
-        return this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId));
+        return TenantManager.withoutTenantCondition(() -> this.getOne(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.ALL_COLUMNS).eq(ProcessInstanceRecord::getProcessInstanceId, processInstanceId)));
     }
 
     @Override
