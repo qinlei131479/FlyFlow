@@ -365,14 +365,14 @@
         order by level asc
     </select>
     <select id="selectChildDeptList" databaseId="kingbase" resultType="cc.flyflow.upms.dto.response.DbDeptInnerVO">
-        WITH RECURSIVE r_t(id,parent_id_col,name_col,status_col,sort_col,tenant_id,level) AS (
+        WITH RECURSIVE r_t(id,parent_id_col,name_col,status_col,sort_col,tenant_id,`level`) AS (
         SELECT
         s1.id,
         s1.parent_id_col,
         s1.name_col,
         s1.status_col,
         s1.sort_col,
-        s1.tenant_id,  CAST (1 AS BIGINT) AS level
+        s1.tenant_id,  CAST (1 AS BIGINT) AS `level`
         FROM
         flyflow_dept s1
         <where>
@@ -396,7 +396,7 @@
         s2.name_col,
         s2.status_col,
         s2.sort_col,
-        s2.tenant_id, b.level + 1 AS level
+        s2.tenant_id, b.level + 1 AS `level`
         FROM
         flyflow_dept s2
         INNER JOIN r_t b ON s2.parent_id_col = b.id where s2.del_flag = 0 and s2.tenant_id=#{tenantId}
@@ -414,11 +414,11 @@
         <where>
 
             <if test="level!=null">
-                and a.level=#{level}
+                and a.`level`=#{level}
             </if>
             <if test="maxLevel!=null">
                 <![CDATA[
-      and a.level<=#{maxLevel}
+      and a.`level`<=#{maxLevel}
     ]]>
             </if>
         </where>
@@ -428,8 +428,8 @@
         a.status_col,
         a.sort_col,
         a.tenant_id,
-        a.level
-        order by level asc
+        a.`level`
+        order by `level` asc
     </select>
     <select id="list" resultType="cc.flyflow.upms.dto.response.DbDeptInnerVO" databaseId="mysql">
         SELECT
