@@ -111,7 +111,7 @@ public class FlowServiceImpl implements IFlowService {
         {
             //前置检查
 
-            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, TenantUtil.get()).getData();
+            FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, StrUtil.blankToDefault(processInstanceParamDto.getTenantId(),TenantUtil.get())).getData();
 
             R r = FlowUtil.frontCheck(processInstanceParamDto.getFlowId(), processInstanceParamDto.getParamMap(),
                     flowSettingDto, null, null);

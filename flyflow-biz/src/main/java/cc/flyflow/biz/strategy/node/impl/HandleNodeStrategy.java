@@ -34,7 +34,7 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
         handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
-                NodeTypeEnum.HANDLE.getValue(), nodeFormatUserVoList, flowId, tenantId, null);
+                NodeTypeEnum.HANDLE.getValue(), nodeFormatUserVoList, flowId, tenantId, processTenantId);
 
         HandleNode approveNode = (HandleNode) node;
 

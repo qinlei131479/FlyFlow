@@ -170,7 +170,7 @@ public class NodeUtil {
                     }
                     index++;
                 }
-                if (!findMatch) {
+                if (!findMatch && !conditionNodes.isEmpty()) {
                     findCurrentMatchNodeId(conditionNodes.get(conditionNodes.size() - 1), matchNodeIdList, true, tenantId,
                             paramMap);
 

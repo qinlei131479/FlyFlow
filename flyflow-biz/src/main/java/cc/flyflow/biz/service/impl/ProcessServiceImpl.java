@@ -16,11 +16,13 @@ import cc.flyflow.biz.utils.UserUtil;
 import cc.flyflow.biz.vo.ProcessVO;
 import cc.flyflow.common.constants.YesNoEnum;
 import cc.flyflow.common.dto.FlowSettingDto;
+import cc.flyflow.common.dto.PageQueryDto;
 import cc.flyflow.common.dto.R;
 import cc.flyflow.common.dto.flow.FormItemVO;
 import cc.flyflow.common.dto.flow.Node;
 import cc.flyflow.common.dto.flow.NodeUser;
 import cc.flyflow.common.dto.flow.node.RootNode;
+import cc.flyflow.common.dto.third.PageResultDto;
 import cc.flyflow.common.utils.JsonUtil;
 import cc.flyflow.common.utils.NodeUtil;
 import cc.flyflow.common.utils.TenantUtil;
@@ -29,6 +31,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.core.logicdelete.LogicDeleteManager;
+import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -75,23 +78,27 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
      * @param uniqueId
      * @return
      */
-    @Override
-    public R<List<ProcessVO>> getListByUniqueId(String uniqueId) {
-        List<Process> processList =
-                this
-                        .list(QueryWrapper.create()
-                                .select(PROCESS.DEFAULT_COLUMNS)
-                                .eq(Process::getUniqueId, uniqueId)
-                                .eq(Process::getTenantId, TenantUtil.get())
-                                .eq(Process::getHidden, YesNoEnum.NO.getValue())
-                                .orderBy(Process::getCreateTime, false));
+    public R<PageResultDto<ProcessVO>> getListByUniqueId(String uniqueId, PageQueryDto pageQueryDto) {
 
-        List<ProcessVO> processVOS = BeanUtil.copyToList(processList, ProcessVO.class);
+        Page<Process> page = this.page(new Page<>(pageQueryDto.getPageNum(), pageQueryDto.getPageSize()), QueryWrapper.create()
+                .select(PROCESS.DEFAULT_COLUMNS)
+                .eq(Process::getUniqueId, uniqueId)
+                .eq(Process::getTenantId, TenantUtil.get())
+                .eq(Process::getHidden, YesNoEnum.NO.getValue())
+                .orderBy(Process::getCreateTime, false));
 
+        PageResultDto<ProcessVO> pageResultDto = new PageResultDto<>();
 
-        return R.success(processVOS);
+        long totalRow = page.getTotalRow();
+        List<Process> records = page.getRecords();
+
+        List<ProcessVO> processVOS = BeanUtil.copyToList(records, ProcessVO.class);
+
+        pageResultDto.setTotal(totalRow);
+        pageResultDto.setRecords(processVOS);
+
+        return R.success(pageResultDto);
     }
-
     /**
      * 设置主流程
      *

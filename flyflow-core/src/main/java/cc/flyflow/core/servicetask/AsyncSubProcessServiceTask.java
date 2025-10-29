@@ -11,6 +11,7 @@ import cc.flyflow.common.dto.flow.node.AsyncSubProcessNode;
 import cc.flyflow.common.dto.third.UserDto;
 import cc.flyflow.common.service.core.IFlowService;
 import cc.flyflow.common.utils.JsonUtil;
+import cc.flyflow.common.utils.TenantUtil;
 import cc.flyflow.core.expression.ExpressionHandler;
 import cc.flyflow.core.node.MultiInstanceHandler;
 import cc.flyflow.core.param.ParamDataStoreFactory;
@@ -284,6 +285,9 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
 
         processInstanceParamDto.setTenantId(tenantId);
 
-        flowService.start(processInstanceParamDto);
+
+        TenantUtil.setAndReverse(tenantId,()->{
+            flowService.start(processInstanceParamDto);
+        });
     }
 }

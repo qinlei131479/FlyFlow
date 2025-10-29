@@ -27,7 +27,7 @@ public class VoteNodeStrategy implements NodeStrategy, InitializingBean {
     public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
                                String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask) {
         handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
-                NodeTypeEnum.VOTE.getValue(), nodeFormatUserVoList, flowId, tenantId, null);
+                NodeTypeEnum.VOTE.getValue(), nodeFormatUserVoList, flowId, tenantId, processTenantId);
 
 
     }
