@@ -105,6 +105,13 @@ public interface UserApi {
     List<String> loadPostIdListByUserId(String userId);
 
     /**
+     * 根据用户id查询所任部门主管的部门id集合
+     * @param userId
+     * @return
+     */
+    List<String> loadDeptIdOfLeaderListByUserId(String userId);
+
+    /**
      * 获取用户的标签id集合
      *
      * @param userId 用户id
