@@ -27,6 +27,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(org.flowable.common.engine.api.FlowableException.class)
     public R<Object> flowableExceptionHandler(org.flowable.common.engine.api.FlowableException e) {
+        log.error("FlowableException：", e);
+
         Throwable cause = e.getCause();
         if (cause != null) {
             String localizedMessage = cause.getLocalizedMessage();

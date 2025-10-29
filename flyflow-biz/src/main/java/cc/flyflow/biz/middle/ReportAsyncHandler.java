@@ -6,7 +6,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -16,7 +15,7 @@ import java.util.concurrent.LinkedBlockingQueue;
  * @version 1.0
  * @date 2024/7/6 8:57
  */
-@Component
+//@Component
 @Slf4j
 public class ReportAsyncHandler {
 

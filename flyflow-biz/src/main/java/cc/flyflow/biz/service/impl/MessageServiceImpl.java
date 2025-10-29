@@ -53,18 +53,15 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R<Object> queryUnreadNum(String lastId) {
+    public R<Object> queryUnreadNum(Long lastTime) {
 
         String userId = UserUtil.getCurrentUserId();
 
         Date lastCreateTime = null;
-
-        if (CharSequenceUtil.isNotBlank(lastId)) {
-            Message message = this.getById(lastId);
-            if (message != null) {
-                lastCreateTime = message.getCreateTime();
-            }
+        if (lastTime != null) {
+            lastCreateTime=new Date(lastTime);
         }
+
 
         Long num = this
                 .count(QueryWrapper.create().eq(Message::getReaded, YesNoEnum.NO.getValue())
@@ -74,11 +71,11 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         Message message = this.getOne(QueryWrapper.create()
                 .gt(Message::getCreateTime, lastCreateTime, lastCreateTime != null)
                 .eq(Message::getUserId, userId)
-                .ne(Message::getId, lastId, CharSequenceUtil.isNotBlank(lastId))
                 .orderBy(Message::getCreateTime, false));
 
         Dict set = Dict.create().set("num", num)
                 .set("maxId", message == null ? null : message.getId())
+                .set("maxTime", message == null ? null : message.getCreateTime().getTime())
                 .set("title", message == null ? null : message.getTitle())
                 .set("content", message == null ? null : message.getContent());
 
