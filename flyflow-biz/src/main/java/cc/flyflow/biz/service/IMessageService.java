@@ -21,7 +21,7 @@ public interface IMessageService extends IService<Message> {
      *
      * @return
      */
-    R<Object> queryUnreadNum(String lastId);
+    R<Object> queryUnreadNum(Long lastTime);
 
     /**
      * 查询未读数据 并返回消息数据

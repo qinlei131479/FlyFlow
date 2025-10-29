@@ -2,6 +2,7 @@ package cc.flyflow.server.config;
 
 import cn.hutool.core.thread.NamedThreadFactory;
 import com.alibaba.ttl.threadpool.TtlExecutors;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -16,6 +17,7 @@ import java.util.concurrent.TimeUnit;
  * @version 1.0
  * @date 2024/10/16 15:47
  */
+@Slf4j
 @Configuration
 public class ThreadPoolConfig {
     //参数初始化
@@ -32,6 +34,8 @@ public class ThreadPoolConfig {
     @Bean("flyflowThreadPoolConfig")
     @Primary
     public Executor buildAsyncExecutorPool() {
+
+        log.info("CPU数量：{}",CPU_COUNT);
 
         //jdk17 启用如下代码
         //----------------------------------------------------------------
