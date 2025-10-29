@@ -396,7 +396,7 @@
         s2.name_col,
         s2.status_col,
         s2.sort_col,
-        s2.tenant_id, b.level + 1 AS `level`
+        s2.tenant_id, b.`level` + 1 AS `level`
         FROM
         flyflow_dept s2
         INNER JOIN r_t b ON s2.parent_id_col = b.id where s2.del_flag = 0 and s2.tenant_id=#{tenantId}
