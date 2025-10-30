@@ -121,7 +121,9 @@ public interface EventListenerStrategy {
      */
     default void saveNodeStartEventContent(SaveNodeStartEventParam saveNodeStartEventParam) {
 
-        Assert.isFalse(CharSequenceUtil.isBlank(saveNodeStartEventParam.nodeUniqueId()));
+        Assert.notBlank(Convert.toStr(saveNodeStartEventParam.nodeUniqueId()));
+
+
 
         FlowElement flowNode = FlowableUtils.getFlowNode(saveNodeStartEventParam.processInstanceId(), saveNodeStartEventParam.activityId());
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);

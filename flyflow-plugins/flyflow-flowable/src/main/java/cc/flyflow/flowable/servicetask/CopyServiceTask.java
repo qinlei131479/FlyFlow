@@ -4,17 +4,16 @@ import cc.flyflow.flowable.node.AssignUserStrategyFactory;
 import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.CopyNode;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.MessageTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceCopyDto;
-import cc.flyflow.inner.api.dto.node.CopyNode;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
@@ -66,7 +65,7 @@ public class CopyServiceTask implements JavaDelegate {
 
                 //节点唯一d
                 Object nodeUniqueIdObj = execution.getVariable(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
-                Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
+                Assert.notBlank(Convert.toStr(nodeUniqueIdObj));
 
                 //发送抄送任务
                 ProcessInstanceCopyDto processInstanceCopyDto = new ProcessInstanceCopyDto();

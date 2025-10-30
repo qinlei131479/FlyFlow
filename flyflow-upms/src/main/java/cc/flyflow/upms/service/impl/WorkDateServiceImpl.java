@@ -37,7 +37,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
         return TenantManager.withoutTenantCondition(() -> {
 
 
-            Date current = ObjectUtil.defaultIfNull(startDate,new Date());
+            Date current = ObjectUtil.defaultIfNull(startDate, new Date());
 
             List<WorkDate> workDateList = this.queryChain()
                     .orderBy(WorkDate::getDate, true)
@@ -48,7 +48,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
                             WorkDate::getType));
             int num = 0;
             int index = 1;
-            while (num<day) {
+            while (num < day) {
 
 
                 //增加天数
@@ -74,6 +74,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
 
     /**
      * 判断周一到周五是否是休息日
+     *
      * @param dateTypeMap
      * @param dateTime
      * @param num
@@ -89,6 +90,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
 
     /**
      * 判断周末是否是工作日
+     *
      * @param dateTypeMap
      * @param dateTime
      * @param num

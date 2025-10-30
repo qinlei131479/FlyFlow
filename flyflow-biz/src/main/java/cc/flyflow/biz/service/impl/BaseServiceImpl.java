@@ -32,7 +32,6 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
@@ -781,7 +780,9 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R<Object> queryVoteResult(VoteResultParamDto taskParamDto) {
 
-        Assert.isFalse(CharSequenceUtil.isBlank(taskParamDto.getNodeUniqueId()));
+        if(CharSequenceUtil.isBlank(taskParamDto.getNodeUniqueId())){
+            return R.fail("流程节点唯一ID不能为空");
+        }
 
         String processInstanceId = taskParamDto.getProcessInstanceId();
 

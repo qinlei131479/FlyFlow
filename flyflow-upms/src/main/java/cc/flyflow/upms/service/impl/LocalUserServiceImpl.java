@@ -18,7 +18,6 @@ import cc.flyflow.upms.mapper.UserMapper;
 import cc.flyflow.upms.service.*;
 import cc.flyflow.upms.utils.PinYinUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
@@ -119,11 +118,15 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
         Long count = this.count(QueryWrapper.create().eq(User::getPhone, phone)
                 .eq(User::getTenantId, tenantId, CharSequenceUtil.isNotBlank(tenantId)));
 
-        Assert.isFalse(count > 0, "手机号已注册");
+        if (count > 0) {
+            return R.fail("手机号已注册");
+        }
 
         List<String> deptIdList = createUserDto.getDeptIdList();
 
-        Assert.isFalse(CollUtil.isEmpty(deptIdList), "请选择部门");
+        if (CollUtil.isEmpty(deptIdList)) {
+            return R.fail("请选择部门");
+        }
 
         User user = new User();
         user.setName(createUserDto.getName());

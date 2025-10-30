@@ -11,7 +11,6 @@ import cc.flyflow.upms.service.ILocalDictService;
 import cc.flyflow.upms.service.ILocalDictTypeService;
 import cc.flyflow.upms.service.ITenantClearService;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryChain;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -43,7 +42,7 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
         // 查询参数
         String keywords = queryParams.getKeywords();
         QueryChain<DictType> queryChain = this.queryChain().eq(DictType::getDataType, queryParams.getDataType(), CharSequenceUtil.isNotBlank(queryParams.getDataType()));
-        if(CharSequenceUtil.isNotBlank(keywords)){
+        if (CharSequenceUtil.isNotBlank(keywords)) {
             queryChain.and(DICT_TYPE.NAME.like(keywords).or(DICT_TYPE.CODE.like(keywords)));
         }
 
@@ -148,8 +147,9 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
     @Override
     @Transactional
     public R<Object> deleteDictTypes(List<String> codeList) {
-
-        Assert.notEmpty(codeList, "删除数据为空");
+        if (CollUtil.isEmpty(codeList)) {
+            return R.fail("删除数据为空");
+        }
 
         if (CollUtil.contains(codeList, FlyFlowConstant.DICT_TYPE_SEAL_TYPE_KEY)) {
             return R.fail("印章类型不能删除");

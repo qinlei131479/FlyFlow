@@ -7,7 +7,6 @@ import cc.flyflow.upms.mapper.DictMapper;
 import cc.flyflow.upms.service.ILocalDictService;
 import cc.flyflow.upms.service.ITenantClearService;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -154,7 +153,9 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
      */
     @Override
     public R<Object> deleteDict(List<String> valueList, String typeCode) {
-        Assert.isTrue(CollUtil.isNotEmpty(valueList), "删除数据为空");
+        if (CollUtil.isEmpty(valueList)) {
+            return R.fail("删除数据为空");
+        }
 
 
         // 删除字典数据项
