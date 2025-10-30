@@ -242,8 +242,8 @@ public class TestController {
     }
 
     @PostMapping("trigger")
-    public Object trigger(@RequestBody String s,  @RequestHeader Map<String, Object> headermap) {
-        log.info("收到触发器：{}  {}", s,headermap);
+    public Object trigger(@RequestBody String s, @RequestHeader Map<String, Object> headermap) {
+        log.info("收到触发器：{}  {}", s, headermap);
 
 
         return Dict.create().set("ok", true).set("data", Dict.create().set("rty", IdUtil.fastSimpleUUID()));

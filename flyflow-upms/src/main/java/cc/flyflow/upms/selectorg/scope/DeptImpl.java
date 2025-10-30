@@ -1,9 +1,9 @@
 package cc.flyflow.upms.selectorg.scope;
 
+import cc.flyflow.inner.api.dto.node.FromOtherNodeScope;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
-import cc.flyflow.inner.api.dto.node.FromOtherNodeScope;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserDto;

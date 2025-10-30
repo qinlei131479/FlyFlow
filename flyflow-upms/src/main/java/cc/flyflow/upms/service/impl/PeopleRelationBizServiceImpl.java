@@ -6,7 +6,6 @@ import cc.flyflow.upms.mapper.PeopleRelationBizMapper;
 import cc.flyflow.upms.service.IPeopleRelationBizService;
 import cc.flyflow.upms.service.ITenantClearService;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -122,7 +121,9 @@ public class PeopleRelationBizServiceImpl extends ServiceImpl<PeopleRelationBizM
     @Override
     public R<Object> delList(List<String> idsStr) {
 
-        Assert.isTrue(CollUtil.isNotEmpty(idsStr), "删除数据为空");
+        if (CollUtil.isEmpty(idsStr)) {
+            return R.fail("删除数据为空");
+        }
 
 
         this.removeByIds(idsStr);

@@ -6,7 +6,6 @@ import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -46,7 +45,7 @@ public class ActivityCanceledEventListener implements EventListenerStrategy, Ini
 
         //节点唯一id
         Object nodeUniqueIdObj = execution.getVariable(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
-        Assert.isFalse(StrUtil.isBlankIfStr(nodeUniqueIdObj));
+        Assert.notBlank(Convert.toStr(nodeUniqueIdObj));
 
 
         //节点取消了

@@ -605,7 +605,7 @@ public class TaskServiceImpl implements TaskApi {
         List<String> targetTaskIdList = taskParamDto.getTargetTaskIdList();
         if(CollUtil.isNotEmpty(targetTaskIdList)){
             List<Task> list = taskService.createTaskQuery().taskTenantId(TenantUtil.get()).taskIds(targetTaskIdList).list();
-            Assert.isTrue(list.size() == targetTaskIdList.size(),"减签任务不存在");
+            Assert.equals(list.size(), targetTaskIdList.size(),"减签任务不存在");
             for (Task t : list) {
                 runtimeService.deleteMultiInstanceExecution(t.getExecutionId(), false);
 

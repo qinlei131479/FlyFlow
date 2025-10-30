@@ -19,7 +19,6 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -148,7 +147,9 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
                 //上级节点的唯一节点id
                 Object parentNodeUniqueIdObj = runtimeService.getVariable(parentExecutionId, NODE_UNIQUE_ID);
-                Assert.isFalse(StrUtil.isBlankIfStr(parentNodeUniqueIdObj));
+
+                Assert.notBlank(Convert.toStr(parentNodeUniqueIdObj));
+
 
                 processInstanceRecordParamDto.setParentProcessNodeUniqueId(Convert.toStr(parentNodeUniqueIdObj));
             } else if (MapUtil.getBool(variables, IS_ASYNC_SUB_PROCESS, false)) {

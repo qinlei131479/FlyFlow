@@ -9,6 +9,9 @@ import org.springframework.core.env.Environment;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * @author huiju
+ */
 @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 @Slf4j
 public class LoginStrategyFactory {

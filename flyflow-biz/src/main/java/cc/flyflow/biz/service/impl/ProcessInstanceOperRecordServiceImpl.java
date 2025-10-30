@@ -21,10 +21,10 @@ import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -82,7 +82,9 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         }
 
         TaskResultDto taskResultDto = taskResultDtoR.getData();
-        Assert.isFalse(StrUtil.isBlankIfStr(taskResultDto.getNodeUniqueId()));
+
+        Assert.notBlank(Convert.toStr(taskResultDto.getNodeUniqueId()));
+
 
         processInstanceOperRecord.setNodeId(taskResultDto.getNodeId());
         processInstanceOperRecord.setNodeName(taskResultDto.getNodeName());

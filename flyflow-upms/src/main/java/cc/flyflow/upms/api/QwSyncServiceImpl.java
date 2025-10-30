@@ -140,7 +140,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     public void syncUser() {
 
         //是否需要中断循环
-        boolean needBreak =false;
+        boolean needBreak = false;
 
         String cursor = null;
         while (!needBreak) {
@@ -177,7 +177,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
             if (CharSequenceUtil.isBlank(cursor)) {
-                needBreak=true;
+                needBreak = true;
             }
         }
 
