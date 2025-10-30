@@ -113,7 +113,7 @@ public class LocalLabelGroupServiceImpl extends ServiceImpl<LabelGroupMapper, La
         count = this.count(QueryWrapper.create().ne(LabelGroup::getKey, key)
                 .eq(LabelGroup::getName, name));
 
-        Assert.isTrue(count > 0, "标签组名字已存在");
+        Assert.isFalse(count > 0, "标签组名字已存在");
         //处理标签
         List<LabelDto> labelList = CollUtil.newArrayList(labelGroupDto.getLabelList());
 
