@@ -41,7 +41,7 @@ public class ProcessController {
     @SaCheckPermission({"flowmain:manage"})
     @Parameter(name = "uniqueId", description = "", in = ParameterIn.PATH, required = true)
     @Operation(summary = "根据流程唯一标识查询流程列表", description = "根据流程唯一标识查询流程列表")
-    @GetMapping("/getListByUniqueId/{uniqueId}")
+    @PostMapping("/getListByUniqueId/{uniqueId}")
     public R<PageResultDto<ProcessVO>> getListByUniqueId(@PathVariable String uniqueId, @RequestBody PageQueryDto pageQueryDto) {
         return processService.getListByUniqueId(uniqueId, pageQueryDto);
     }

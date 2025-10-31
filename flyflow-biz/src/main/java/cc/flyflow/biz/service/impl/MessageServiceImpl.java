@@ -54,32 +54,28 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
      * @return
      */
     @Override
-    public R queryUnreadNum(String lastId) {
-
+    public R queryUnreadNum(Long lastTime) {
         String userId = UserUtil.getCurrentUserId();
 
         Date lastCreateTime = null;
-
-        if (StrUtil.isNotBlank(lastId)) {
-            Message message = this.getById(lastId);
-            if (message != null) {
-                lastCreateTime = message.getCreateTime();
-            }
+        if (lastTime != null) {
+            lastCreateTime=new Date(lastTime);
         }
 
-        Long num = this
-              .count(QueryWrapper.create()  .eq(Message::getReaded, YesNoEnum.NO.getValue())
 
-                      .eq(Message::getUserId, userId));
+        Long num = this
+                .count(QueryWrapper.create().eq(Message::getReaded, YesNoEnum.NO.getValue())
+
+                        .eq(Message::getUserId, userId));
 
         Message message = this.getOne(QueryWrapper.create()
-                .gt( Message::getCreateTime, lastCreateTime,lastCreateTime != null)
+                .gt(Message::getCreateTime, lastCreateTime, lastCreateTime != null)
                 .eq(Message::getUserId, userId)
-                .ne(Message::getId, lastId,StrUtil.isNotBlank(lastId))
-                .orderBy(Message::getCreateTime,false));
+                .orderBy(Message::getCreateTime, false));
 
         Dict set = Dict.create().set("num", num)
                 .set("maxId", message == null ? null : message.getId())
+                .set("maxTime", message == null ? null : message.getCreateTime().getTime())
                 .set("title", message == null ? null : message.getTitle())
                 .set("content", message == null ? null : message.getContent());
 
