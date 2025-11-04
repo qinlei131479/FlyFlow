@@ -595,13 +595,22 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
     public void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced) {
 
 
-        formItemVO.setPerm(FlyFlowConstant.FormPermClass.READ);
+
+        String perm = formPerms.get(formItemVO.getId());
+
+
+        formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
+        if (CharSequenceUtil.isNotBlank(editPermReplaced) && CharSequenceUtil.equals(formItemVO.getPerm(),
+                FlyFlowConstant.FormPermClass.EDIT)) {
+            formItemVO.setPerm(editPermReplaced);
+        }
+
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
 
         Object oriForm = formItemVOProps.getOriForm();
 
         List<List<List<FormItemVO>>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                new JsonUtil.TypeReference<>() {
                 });
 
 
