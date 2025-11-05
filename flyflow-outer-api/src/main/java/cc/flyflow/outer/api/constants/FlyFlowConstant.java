@@ -591,6 +591,10 @@ public class FlyFlowConstant {
         public static final String RANGE_DEPT = "rangeDept";
         //角色
         public static final String ROLE = "role";
+        //岗位
+        public static final String POST = "post";
+        //是否是部门主管
+        public static final String IS_DEPT_LEADER = "deptLeader";
         //不为空
         public static final String NOT_EMPTY = "notempty";
         //空

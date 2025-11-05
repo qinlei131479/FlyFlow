@@ -11,7 +11,9 @@ import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -51,6 +53,7 @@ public class PeopleRelationQueryHandleUserStrategyImpl implements ApprovalNodeAs
         SuperUserNode superUserNode = (SuperUserNode) node;
 
         PeopleRelationConfig peopleRelationConfig = superUserNode.getPeopleRelationConfig();
+        Assert.notNull(peopleRelationConfig, StrUtil.format("请完善节点[{}]配置",node.getNodeName()));
         String bizCode = peopleRelationConfig.getBizCode();
 
         //人员来源
