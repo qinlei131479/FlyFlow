@@ -279,7 +279,7 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
 
 
                     }
-                    String formatTd = StrUtil.format("<td valign='top' style=\"width:{}%\" colspan={} rowspan={}>{}</td>",colWidth, colspan, rowspan, innerSb.toString());
+                    String formatTd = StrUtil.format("<td valign='top' style=\"width:{}%\" colspan={} rowspan={}>{}</td>", colWidth, colspan, rowspan, innerSb.toString());
 
                     tdSb.append(formatTd.toString());
                 }
@@ -575,10 +575,10 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
                     List<List<List<FormItemVO>>> l1 = new ArrayList<>();
 
                     for (List<List<FormItemVO>> formItemVOS : oriList) {
-                        List<List<FormItemVO>> l2=new ArrayList<>();
+                        List<List<FormItemVO>> l2 = new ArrayList<>();
 
                         for (List<FormItemVO> a : formItemVOS) {
-                            List<FormItemVO> l3=new ArrayList<>();
+                            List<FormItemVO> l3 = new ArrayList<>();
                             for (FormItemVO itemVO : a) {
                                 FormStrategyFactory.getStrategy(itemVO.getType()).handleFormBlankValue(itemVO, map);
                                 l3.add(itemVO);
@@ -610,7 +610,15 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
     public void handFormPerm(FormItemVO formItemVO, Map<String, String> formPerms, String defaultPerm, String editPermReplaced) {
 
 
-        formItemVO.setPerm(FlyFlowConstant.FormPermClass.READ);
+        String perm = formPerms.get(formItemVO.getId());
+
+        formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
+        if (StrUtil.isNotBlank(editPermReplaced) && StrUtil.equals(formItemVO.getPerm(),
+                FlyFlowConstant.FormPermClass.EDIT)) {
+            formItemVO.setPerm(editPermReplaced);
+        }
+
+
         FormItemVO.Props formItemVOProps = formItemVO.getProps();
 
         Object oriForm = formItemVOProps.getOriForm();
@@ -831,7 +839,6 @@ public class ChildFormLayoutStrategyImpl implements InitializingBean, FormStrate
         List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
                 new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
                 });
-
 
 
         int y = 0;
