@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.dto.node;
 
-import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import com.fasterxml.jackson.annotation.JsonTypeName;

@@ -150,11 +150,6 @@ public class FlyFlowConstant {
          */
         public static final String START_PROCESS_LIMIT_KEY = "FLYFLOW:START:LIMIT:{}";
 
-        //流程唯一id
-        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "FLYFLOW:FLOW_UNIQUE_ID:{}";
-
-        //动态表单
-        public static final String DYNAMIC_FORM_KEY = "FLYFLOW:DYNAMIC_FORM_KEY:{}:{}";
 
         //流程编码
         public static final String BIZ_CODE = "FLYFLOW:PROCESS:BIZ_CODE:{}:{}";
@@ -372,6 +367,8 @@ public class FlyFlowConstant {
 
         //是否是节点开始
         public static final String IS_NODE_START_KEY = "isNodeStart";
+        //分组审批用户顺序
+        public static final String GROUP_APPROVAL_USER_INDEX = "groupApprovalUserIndex";
         //是否是节点结束
         public static final String IS_NODE_END_KEY = "isNodeEnd";
         //跨租户id
@@ -444,6 +441,8 @@ public class FlyFlowConstant {
         public static final String NODE_TYPE = "nodeType";
         //节点唯一id
         public static final String NODE_UNIQUE_ID = "FlyFLow_Unique_Node_Id";
+        //flyflow的节点唯一id
+        public static final String MAIN_NODE_UNIQUE_ID = "FlyFLow_Main_Unique_Node_Id";
 
         //签署合同 任务下的印章类型
         public static final String SIGN_CONTRACT_TASK_SEAL_TYPE = "FlyFlowSignContractSealType";
@@ -625,5 +624,15 @@ public class FlyFlowConstant {
         public static final int INPUT = 1;
         //来自表单
         public static final int FORM = 2;
+    }
+    /**
+     *  是否是主业务节点的开始结束节点
+     */
+    @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
+    public static class ProcessMainNodeStartEndType {
+        //开始
+        public static final int START = 1;
+        //结束
+        public static final int END = 2;
     }
 }

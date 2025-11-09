@@ -1051,11 +1051,11 @@ public class RemoteServiceImpl implements BizApi {
                 ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignUserParamDto.getType());
         if (strategy != null) {
             List<NodeUser> nodeUserList = strategy.handle(assignUserParamDto.getNode(), assignUserParamDto.getProcessInstanceId(),
-                    assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get(), TenantUtil.get());
+                    assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get(), TenantUtil.get(), assignUserParamDto.getMainNodeId());
 
             List<NodeFormatUserVo> nodeFormatUserVos = NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUser(nodeUserList,
                     false, TenantUtil.get(), true);
-            List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).collect(Collectors.toList());
+            List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).toList();
             userIdList.addAll(collect);
 
 

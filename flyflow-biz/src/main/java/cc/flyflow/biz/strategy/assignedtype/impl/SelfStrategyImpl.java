@@ -3,10 +3,10 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cn.hutool.core.text.CharSequenceUtil;
 import lombok.RequiredArgsConstructor;
@@ -43,10 +43,11 @@ public class SelfStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
      * @param flowId
      * @param tenantId
      * @param processTenantId
+     * @param mainNodeId
      */
     @Override
-    public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
+    public List<NodeUser> handle(SuperUserNode superUserNode, String processInstanceId,
+                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId, String mainNodeId) {
 
         //返回的数据
         List<NodeUser> dataList = new ArrayList<>();

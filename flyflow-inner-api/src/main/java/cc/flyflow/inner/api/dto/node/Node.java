@@ -44,7 +44,7 @@ public class Node {
     /**
      * 节点唯一id
      */
-    private String nodeUniqueId;
+    private String mainNodeUniqueId;
 
     /**
      * 临时id

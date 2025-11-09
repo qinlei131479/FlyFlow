@@ -48,7 +48,15 @@ public class ProcessInstanceAssignUserExceptionRecordParamDto {
     @Schema(description = "用户id")
     private String userId;
 
+    /**
+     * 主id 即flyflow的节点id
+     */
+    private String mainNodeId;
 
+    /**
+     * 业务节点唯一id
+     */
+    private String mainNodeUniqueId;
 
     /**
      * 任务id

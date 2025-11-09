@@ -1,7 +1,6 @@
 package cc.flyflow.inner.api.dto.node;
 
 import cc.flyflow.inner.api.dto.node.config.ExpireSetting;
-import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -21,12 +20,6 @@ import java.util.List;
 public class ClaimNode extends SuperUserNode {
 
     /**
-     * 没有人时处理方式
-     */
-
-    @Schema(description = "没有人时处理方式")
-    private Nobody nobody;
-    /**
      * 过期设置
      */
 
@@ -38,12 +31,7 @@ public class ClaimNode extends SuperUserNode {
 
     @Schema(description = "操作列表")
     private List<Object> operList;
-    /**
-     * 审批节点--审批人是来自其他审批节点指定 此处存储的就是可以指定的其他审批节点id
-     */
 
-    @Schema(description = "审批节点--审批人是来自其他审批节点指定 此处存储的就是可以指定的其他审批节点id")
-    private List<Node> fromOtherNodeList;
 
 
 }

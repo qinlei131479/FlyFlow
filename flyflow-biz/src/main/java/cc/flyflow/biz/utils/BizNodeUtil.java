@@ -54,13 +54,13 @@ public class BizNodeUtil {
         if (!sameNode) {
             return false;
         }
-        boolean sameExecution = CharSequenceUtil.equals(rootNode.getNodeUniqueId(), parentNodeUniqueId);
+        boolean sameExecution = CharSequenceUtil.equals(rootNode.getMainNodeUniqueId(), parentNodeUniqueId);
 
         if (!sameExecution) {
             return false;
         }
         Node childNode = rootNode.getChildNode();
-        return !NodeUtil.isNode(childNode) || CharSequenceUtil.isBlank(childNode.getNodeUniqueId());
+        return !NodeUtil.isNode(childNode) || CharSequenceUtil.isBlank(childNode.getMainNodeUniqueId());
 
 
     }
@@ -127,7 +127,7 @@ public class BizNodeUtil {
             }
 
             //找到网关节点 并且网关节点没有执行过
-            if (CharSequenceUtil.isNotBlank(outGatewayNodeUniqueId) && CharSequenceUtil.equals(outGatewayNodeUniqueId, gatewayNode.getNodeUniqueId()) && CharSequenceUtil.equals(outGatewayNodeId, gatewayNode.getId())) {
+            if (CharSequenceUtil.isNotBlank(outGatewayNodeUniqueId) && CharSequenceUtil.equals(outGatewayNodeUniqueId, gatewayNode.getMainNodeUniqueId()) && CharSequenceUtil.equals(outGatewayNodeId, gatewayNode.getId())) {
 
                 //将网关下面的所有节点标注下 不能使用了  因为网关下面的节点驳回了
                 setChildNodeRemarkedNodeShow(gatewayNode);
@@ -261,7 +261,7 @@ public class BizNodeUtil {
             }
         }
 
-        if (CharSequenceUtil.equals(node.getId(), gatewayNodeId) && CharSequenceUtil.equals(node.getNodeUniqueId(), nodeUniqueId)) {
+        if (CharSequenceUtil.equals(node.getId(), gatewayNodeId) && CharSequenceUtil.equals(node.getMainNodeUniqueId(), nodeUniqueId)) {
 
 
             //找到分支了
@@ -273,7 +273,7 @@ public class BizNodeUtil {
                     if (children != null) {
 
                         String id = children.getId();
-                        String nodeUniqueId1 = children.getNodeUniqueId();
+                        String nodeUniqueId1 = children.getMainNodeUniqueId();
 
 
                         long count = processInstanceNodeRecordParamDtoList.stream()
@@ -727,7 +727,7 @@ public class BizNodeUtil {
         List<ProcessInstanceNodeRecord> instanceNodeRecordList = processInstanceNodeRecordService
 
                 .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
+                        .eq(ProcessInstanceNodeRecord::getMainNodeId, gatewayNodeId)
                         .ne(ProcessInstanceNodeRecord::getNodeUniqueId, targetNodeUniqueId)
                         .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
         return instanceNodeRecordList.get(0);
@@ -739,20 +739,20 @@ public class BizNodeUtil {
      * 处理节点添加执行id和流程唯一id
      *
      * @param node
-     * @param nodeId
-     * @param nodeUniqueId
+     * @param mainNodeId
+     * @param mainNodeUniqueId
      */
-    public static void handleNodeAddExecutionId(Node node, String nodeId,
-                                                String nodeUniqueId) {
+    public static void handleNodeAddExecutionId(Node node, String mainNodeId,
+                                                String mainNodeUniqueId) {
 
         if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
 
-        if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) && (((CharSequenceUtil.contains(nodeId, node.getId()) && CharSequenceUtil.startWith(nodeId,
+        if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) && (((CharSequenceUtil.contains(mainNodeId, node.getId()) && CharSequenceUtil.startWith(mainNodeId,
                 FlyFlowConstant.VariableKey.START_NODE)) ||
-                (CharSequenceUtil.equals(nodeId, node.getId()))) && CharSequenceUtil.isBlank(node.getNodeUniqueId()))) {
-            node.setNodeUniqueId(nodeUniqueId);
+                (CharSequenceUtil.equals(mainNodeId, node.getId()))) && CharSequenceUtil.isBlank(node.getMainNodeUniqueId()))) {
+            node.setMainNodeUniqueId(mainNodeUniqueId);
             return;
         }
 
@@ -768,12 +768,12 @@ public class BizNodeUtil {
             if (CollUtil.isNotEmpty(branchs)) {
                 for (Node branch : branchs) {
                     Node children = branch.getChildNode();
-                    handleNodeAddExecutionId(children, nodeId, nodeUniqueId);
+                    handleNodeAddExecutionId(children, mainNodeId, mainNodeUniqueId);
                 }
             }
         }
 
-        handleNodeAddExecutionId(node.getChildNode(), nodeId, nodeUniqueId);
+        handleNodeAddExecutionId(node.getChildNode(), mainNodeId, mainNodeUniqueId);
     }
 
     /**
@@ -864,13 +864,13 @@ public class BizNodeUtil {
         }
         log.info("添加评论下级节点：{} - {} ", childNode.getId(), childNode.getNodeName());
 
-        if (childNode.getType() != NodeTypeEnum.END.getValue().intValue() && (NodeTypeEnum.COMMENT.getValue().intValue() == childNode.getType() || CharSequenceUtil.isNotBlank(childNode.getNodeUniqueId()))) {
+        if (childNode.getType() != NodeTypeEnum.END.getValue().intValue() && (NodeTypeEnum.COMMENT.getValue().intValue() == childNode.getType() || CharSequenceUtil.isNotBlank(childNode.getMainNodeUniqueId()))) {
             addCommentNode(childNode, userId, value);
             return;
         }
 
 
-        if (CharSequenceUtil.isNotBlank(node.getNodeUniqueId()) || NodeTypeEnum.COMMENT.getValue().intValue() == node.getType() || childNode.getType() == NodeTypeEnum.END.getValue().intValue()) {
+        if (CharSequenceUtil.isNotBlank(node.getMainNodeUniqueId()) || NodeTypeEnum.COMMENT.getValue().intValue() == node.getType() || childNode.getType() == NodeTypeEnum.END.getValue().intValue()) {
             CommentNode tempNode = new CommentNode();
             tempNode.setId("N" + IdUtil.fastSimpleUUID());
             tempNode.setNodeName("评论");
@@ -1175,11 +1175,11 @@ public class BizNodeUtil {
             if (NodeTypeEnum.getByValue(nodeType).getBranch().booleanValue()) {
                 //分支
                 nodeQueryVO.setContainGateway(true);
-                nodeQueryVO.setGatewayId(list.get(0).getNodeId());
+                nodeQueryVO.setGatewayId(list.get(0).getMainNodeId());
                 nodeQueryVO.setGatewayType(nodeType);
 
                 NextNodeQueryVO nodeQueryVO1 = queryNextNode(instanceNodeRecord.getProcessInstanceId(),
-                        instanceNodeRecord.getNodeId(), instanceNodeRecord.getStartTime());
+                        instanceNodeRecord.getMainNodeId(), instanceNodeRecord.getStartTime());
                 processInstanceNodeRecordList.addAll(nodeQueryVO1.getProcessInstanceNodeRecordList());
                 if (nodeQueryVO1.getContainGateway().booleanValue()) {
                     nodeQueryVO.setContainGateway(true);

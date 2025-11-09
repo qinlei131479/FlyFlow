@@ -1,6 +1,6 @@
 package cc.flyflow.inner.api.dto.request;
 
-import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import lombok.Data;
 
 import java.util.Map;
@@ -17,7 +17,9 @@ public class AssignUserParamDto {
 
     private String processInstanceId;
 
-    private Node node;
+    private String mainNodeId;
+
+    private SuperUserNode node;
 
     private String rootUserId;
     /**

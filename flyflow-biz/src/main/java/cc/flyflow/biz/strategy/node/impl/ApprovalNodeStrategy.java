@@ -5,12 +5,12 @@ import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.TaskResultDto;
-import cc.flyflow.inner.api.dto.node.ApproveNode;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
@@ -38,21 +38,24 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap,
-                               String nodeId,
-                               List<NodeFormatUserVo> nodeFormatUserVoList,
+                               String mainNodeId,
                                String processInstanceId,
-                               Node node,
+                               Node approveNode,
                                NodeShowVo nodeVo,
                                List<String> selectUserNodeIdList,
                                String flowId,
                                String tenantId,
                                String processTenantId,
                                String currentTaskId,
-                               String currentNodeIdOfTask, String currentNodeUniqueIdOfTask) {
-        handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
-                NodeTypeEnum.APPROVAL.getValue(), nodeFormatUserVoList, flowId, tenantId, processTenantId);
+                               String currentMainNodeIdOfTask,
+                               String currentNodeUniqueIdOfTask,
+                               String currentNodeIdOfTask) {
 
-        ApproveNode approveNode = (ApproveNode) node;
+        SuperUserNode superUserNode= (SuperUserNode) approveNode;
+
+        handleUserNode(superUserNode, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
+                NodeTypeEnum.APPROVAL.getValue(), flowId, tenantId, processTenantId, mainNodeId, mainNodeId, approveNode.getMainNodeUniqueId(), currentNodeUniqueIdOfTask);
+
 
         //判断任务过期的时间  同一个节点 才去查询 提高效率
         if (CharSequenceUtil.isNotBlank(currentTaskId) && CharSequenceUtil.equals(currentNodeUniqueIdOfTask, nodeVo.getNodeUniqueId())) {
@@ -62,20 +65,20 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
                 nodeVo.setTaskDueDate(DateUtil.format(dueDate, "yyyy-MM-dd HH:mm"));
             }
         }
-
+        List<NodeFormatUserVo> nodeFormatUserVoList = nodeVo.getNodeFormatUserCombineVo().getMultiUserVoList();
         //处理是会签 获取 还是顺签
         if (CollUtil.isNotEmpty(nodeFormatUserVoList)) {
-            Integer multipleMode = approveNode.getMultipleMode();
+            Integer multipleMode = superUserNode.getMultipleMode();
             nodeVo.setApproveMultipleMode(multipleMode);
 
             if (multipleMode.intValue() == FlyFlowConstant.MULTIPLE_MODE_ONE) {
                 //或签
                 nodeVo.setApproveMultipleModeShow("或签");
-                Boolean completeType = approveNode.getCompleteType();
+                Boolean completeType = superUserNode.getCompleteType();
 
-                Integer completeNum = approveNode.getCompleteNum();
+                Integer completeNum = superUserNode.getCompleteNum();
 
-                BigDecimal completeRate = approveNode.getCompleteRate();
+                BigDecimal completeRate = superUserNode.getCompleteRate();
                 nodeVo.setApproveMultipleModeCompleteRate(completeRate);
                 if (completeType.booleanValue()) {
                     //按比例
@@ -95,11 +98,11 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
                 //会签
                 nodeVo.setApproveMultipleModeShow("会签[全部通过]");
 
-                Boolean completeType = approveNode.getCompleteType();
+                Boolean completeType = superUserNode.getCompleteType();
 
-                Integer completeNum = approveNode.getCompleteNum();
+                Integer completeNum = superUserNode.getCompleteNum();
 
-                BigDecimal completeRate = approveNode.getCompleteRate();
+                BigDecimal completeRate = superUserNode.getCompleteRate();
                 nodeVo.setApproveMultipleModeCompleteRate(completeRate);
                 if (completeType.booleanValue()) {
                     //按比例
@@ -118,11 +121,11 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
                 //并签
                 nodeVo.setApproveMultipleModeShow("并签[全部通过]");
 
-                Boolean completeType = approveNode.getCompleteType();
+                Boolean completeType = superUserNode.getCompleteType();
 
-                Integer completeNum = approveNode.getCompleteNum();
+                Integer completeNum = superUserNode.getCompleteNum();
 
-                BigDecimal completeRate = approveNode.getCompleteRate();
+                BigDecimal completeRate = superUserNode.getCompleteRate();
                 nodeVo.setApproveMultipleModeCompleteRate(completeRate);
                 if (completeType.booleanValue()) {
                     //按比例
@@ -148,7 +151,7 @@ public class ApprovalNodeStrategy implements NodeStrategy, InitializingBean {
 
                     //查询变量
                     Map<String, Object> params =
-                            CoreHttpUtil.queryExecutionVariablesOfProcessing(processInstanceId,node.getNodeUniqueId()).getData();
+                            CoreHttpUtil.queryExecutionVariablesOfProcessing(processInstanceId,approveNode.getMainNodeUniqueId()).getData();
 
                     //所有的执行人
                     List<String> userList = (List<String>) params.get(FlyFlowConstant.VariableKey.ASSIGNEE_LIST);

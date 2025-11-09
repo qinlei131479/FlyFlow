@@ -4,10 +4,11 @@ import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.inner.api.dto.node.HandleNode;
-import cc.flyflow.inner.api.dto.node.Node;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -31,12 +32,15 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
     }
 
     @Override
-    public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask, String currentNodeUniqueIdOfTask) {
-        handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
-                NodeTypeEnum.HANDLE.getValue(), nodeFormatUserVoList, flowId, tenantId, processTenantId);
+    public void handleNodeShow(Map<String, Object> paramMap, String mainNodeId,
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask) {
+        handleUserNode((SuperUserNode) node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
+                NodeTypeEnum.HANDLE.getValue(), flowId, tenantId, processTenantId, mainNodeId, mainNodeId, node.getMainNodeUniqueId(), currentMainNodeIdOfTask);
 
         HandleNode approveNode = (HandleNode) node;
+
+
+        List<NodeFormatUserVo> nodeFormatUserVoList = nodeVo.getNodeFormatUserCombineVo().getMultiUserVoList();
 
         //处理是会签 获取 还是顺签
         if (CollUtil.isNotEmpty(nodeFormatUserVoList)) {
@@ -73,14 +77,14 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
 
                 if (nodeVo.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
-                    List<NodeFormatUserVo> list = new ArrayList<>();
-                    buildNoExecutionNodeInfo(node, paramMap, processInstanceId, list, flowId, tenantId, processTenantId);
+                    List<NodeFormatUserVo> formatUserVoList = buildNoExecutionNodeInfo((SuperUserNode) node, paramMap, processInstanceId, flowId, tenantId, processTenantId, mainNodeId);
+
 
 
                     //最大的问题是如何定位到未执行的人员  因为涉及到转办 委派等 甚至一段时间之后 重新计算的人员和当时创建节点的人员不一样
                     List<NodeFormatUserVo> tempList = new ArrayList<>();
 
-                    for (NodeFormatUserVo nodeFormatUserVo : list) {
+                    for (NodeFormatUserVo nodeFormatUserVo : formatUserVoList) {
                         //用户存在了 就不处理了
                         boolean b = nodeFormatUserVoList.stream().anyMatch(w -> CharSequenceUtil.equals(w.getId(), nodeFormatUserVo.getId()));
                         if (b) {
@@ -90,8 +94,9 @@ public class HandleNodeStrategy implements NodeStrategy, InitializingBean {
 
 
                     }
-                    nodeFormatUserVoList.addAll(tempList);
 
+
+                    nodeVo.getNodeFormatUserCombineVo().getMultiUserVoList().addAll(tempList);
 
                 }
 

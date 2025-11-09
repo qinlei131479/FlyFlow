@@ -6,7 +6,6 @@ import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.SignContractNode;
-import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.SealMethodEnum;
@@ -43,10 +42,11 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
      * 返回执行人id列表
      *
      * @param execution
+     * @param uIdex
      * @return
      */
     @Override
-    public List<String> resolveAssignee(DelegateExecution execution) {
+    public List<String> resolveAssignee(DelegateExecution execution, Integer uIdex) {
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
         String executionId = execution.getId();
@@ -168,16 +168,7 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
     }
 
 
-    /**
-     * 查询处理人为空的配置
-     *
-     * @param node 节点
-     * @return
-     */
-    @Override
-    public Nobody getNobody(Node node) {
-        return null;
-    }
+
 
 
 }

@@ -4,8 +4,8 @@ import cc.flyflow.flowable.node.AssignUserStrategyFactory;
 import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
-import cc.flyflow.inner.api.dto.node.CopyNode;
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.MessageTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceCopyDto;
@@ -49,12 +49,12 @@ public class CopyServiceTask implements JavaDelegate {
 
             Map<String, Object> variables = execution.getVariables();
 
-            CopyNode copyNode = (CopyNode) node;
+            SuperUserNode copyNode = (SuperUserNode) node;
 
             Integer assignedType = copyNode.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
-                    variables, tenantId, assignedType, processInstanceId, flowId);
+            List<String> userIdList = AssignUserStrategyFactory.getUserIdList(copyNode, rootUserId,
+                    variables, tenantId, assignedType, processInstanceId, flowId, nodeId);
 
 
             log.info("抄送人数量：{}", userIdList.size());

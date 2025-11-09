@@ -29,7 +29,7 @@ public class ApproveTaskServiceImpl extends AbstractTaskBaseService {
      */
     @Override
     protected R<Object> checkNodeRight(int nodeType) {
-        if (nodeType != NodeTypeEnum.APPROVAL.getValue() && nodeType != NodeTypeEnum.ROOT.getValue() && nodeType != NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
+        if (nodeType != NodeTypeEnum.APPROVAL.getValue() && nodeType != NodeTypeEnum.ROOT.getValue() && nodeType != NodeTypeEnum.GROUP_APPROVAL.getValue() && nodeType != NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
             return R.fail("非审批节点");
         }
         return R.success();

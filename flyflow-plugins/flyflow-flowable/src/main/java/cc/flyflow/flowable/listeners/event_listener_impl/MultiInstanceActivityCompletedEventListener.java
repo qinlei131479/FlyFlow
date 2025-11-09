@@ -68,6 +68,12 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         //多实例任务
         FlowableMultiInstanceActivityCompletedEventImpl flowableActivityEvent = (FlowableMultiInstanceActivityCompletedEventImpl) event;
         String activityId = flowableActivityEvent.getActivityId();
+        String processInstanceId = flowableActivityEvent.getProcessInstanceId();
+
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+
+        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+
         String activityName = flowableActivityEvent.getActivityName();
 
         log.info("实例完成1 节点id：{} 名字:{}", activityId, activityName);
@@ -77,7 +83,6 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         String executionId = flowableActivityEvent.getExecutionId();
         Map<String, Object> variables = runtimeService.getVariables(executionId);
 
-        String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
         String processDefinitionId = flowableActivityEvent.getProcessDefinitionId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
@@ -87,16 +92,12 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
         Assert.notNull(nodeUniqueIdObj,"节点唯一id不能为空");
 
-        saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
+        saveNodeEndEventContent(flowId, processInstanceId, nodeId, activityName, tenantId,
                 variables, Convert.toStr(nodeUniqueIdObj));
 
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
-        //节点结束通知
-        FlowElement flowNode = FlowableUtils.getFlowNode(execution.getProcessInstanceId(), activityId);
-        String isEndNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_END_KEY, null);
-        log.info("多实例节点：{} {} 是否是结束节点：{}", activityId, activityName, isEndNode);
 
         //判断下 如果是子流程  处理多实例子流程 子主参数传递
         if (node.getType() == NodeTypeEnum.SUB_PROCESS.getValue().intValue()) {
@@ -130,7 +131,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                             HistoricProcessInstanceEntityImpl historicProcessInstanceEntity = (HistoricProcessInstanceEntityImpl) historicProcessInstance;
 
                             //相等说明是当前最后一个子流程实例
-                            if (CharSequenceUtil.equals(historicProcessInstanceEntity.getEndActivityId(), activityId)) {
+                            if (CharSequenceUtil.equals(historicProcessInstanceEntity.getEndActivityId(), nodeId)) {
                                 continue;
                             }
 
@@ -219,7 +220,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
         //将当前节点的执行id存入到redis里
         stringRedisTemplate.opsForValue().set(CharSequenceUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY
-                , activityId), executionId, Duration.ofMinutes(1));
+                , nodeId), executionId, Duration.ofMinutes(1));
 
     }
 

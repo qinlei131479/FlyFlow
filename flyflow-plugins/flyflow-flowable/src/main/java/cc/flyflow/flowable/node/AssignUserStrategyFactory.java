@@ -1,7 +1,7 @@
 package cc.flyflow.flowable.node;
 
 import cc.flyflow.flowable.utils.BizHttpUtil;
-import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -21,10 +21,11 @@ public class AssignUserStrategyFactory {
      * @param type
      * @param processInstanceId
      * @param flowId
+     * @param mainNodeId
      * @return
      */
-    public static List<String> getUserIdList(Node node, String rootUserId, Map<String, Object> variables, String tenantId,
-                                             Integer type, String processInstanceId, String flowId) {
+    public static List<String> getUserIdList(SuperUserNode node, String rootUserId, Map<String, Object> variables, String tenantId,
+                                             Integer type, String processInstanceId, String flowId, String mainNodeId) {
 
 
         cc.flyflow.inner.api.dto.request.AssignUserParamDto assignUserParamDto = new cc.flyflow.inner.api.dto.request.AssignUserParamDto();
@@ -34,6 +35,7 @@ public class AssignUserStrategyFactory {
         assignUserParamDto.setProcessInstanceId(processInstanceId);
         assignUserParamDto.setRootUserId(rootUserId);
         assignUserParamDto.setFlowId(flowId);
+        assignUserParamDto.setMainNodeId(mainNodeId);
 
         return BizHttpUtil.queryAssignUserIdList(assignUserParamDto, tenantId);
     }

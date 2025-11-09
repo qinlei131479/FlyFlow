@@ -22,6 +22,7 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -76,15 +77,17 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         }
 
 
+        //实例id
+        String processInstanceId = task.getProcessInstanceId();
         String executionId = task.getExecutionId();
 
         //查询父级执行id
         String parentExecutionId = ExecutionUtil.getParentExecutionId(executionId);
         //nodeid
         String nodeId = task.getTaskDefinitionKey();
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, nodeId);
+        String currentNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
-        //实例id
-        String processInstanceId = task.getProcessInstanceId();
 
         String processDefinitionId = task.getProcessDefinitionId();
         //流程的租户id
@@ -95,9 +98,10 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
-
+        processInstanceAssignUserRecordParamDto.setMainNodeId(currentNodeId);
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
         processInstanceAssignUserRecordParamDto.setNodeUniqueId((String) runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID));
+        processInstanceAssignUserRecordParamDto.setMainNodeUniqueId((String) runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID));
         processInstanceAssignUserRecordParamDto.setUserId((taskAssgnee));
         processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());

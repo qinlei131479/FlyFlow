@@ -36,13 +36,23 @@ public class ProcessInstanceAssignUserRecord extends BaseEntity {
     @Schema(description = "流程id")
     @com.mybatisflex.annotation.Column("flow_id_col")
     private String flowId;
-
+    /**
+     * 业务节点唯一id
+     */
+    @com.mybatisflex.annotation.Column("main_node_unique_id_col")
+    private String mainNodeUniqueId;
     /**
      * 流程实例id
      */
     @Schema(description = "流程实例id")
     @com.mybatisflex.annotation.Column("process_instance_id_col")
     private String processInstanceId;
+
+    /**
+     * 主id  即flyflow的节点id
+     */
+    @com.mybatisflex.annotation.Column("main_node_id_col")
+    private String mainNodeId;
 
     /**
      * 表单数据

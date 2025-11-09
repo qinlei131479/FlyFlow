@@ -6,7 +6,6 @@ import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -39,12 +38,12 @@ public class ParentMultiLevelLeaderStrategyImpl implements ApprovalNodeAssignedT
      * @param flowId
      * @param tenantId
      * @param processTenantId
+     * @param mainNodeId
      */
     @Override
-    public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
+    public List<NodeUser> handle(SuperUserNode superUserNode, String processInstanceId,
+                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId, String mainNodeId) {
 
-        SuperUserNode superUserNode = (SuperUserNode) node;
 
         Boolean querySortAsc = superUserNode.getQuerySortAsc();
         Integer level = superUserNode.getDeptLeaderLevel();

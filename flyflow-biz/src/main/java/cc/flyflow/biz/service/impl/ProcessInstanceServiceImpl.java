@@ -721,16 +721,19 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         Map<String, Integer> nodeStatuMap = new HashMap<>();
         for (ProcessInstanceNodeRecord processInstanceNodeRecord : processNodeRecordList) {
-            String nodeId = processInstanceNodeRecord.getNodeId();
+            String mainNodeId = processInstanceNodeRecord.getMainNodeId();
+            if (mainNodeId == null) {
+                continue;
+            }
             Integer status = processInstanceNodeRecord.getStatus();
-            Integer s = nodeStatuMap.get(nodeId);
+            Integer s = nodeStatuMap.get(mainNodeId);
             if (s == null) {
-                nodeStatuMap.put(nodeId, status);
+                nodeStatuMap.put(mainNodeId, status);
             } else {
                 if (status.intValue() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
-                    nodeStatuMap.put(nodeId, status);
+                    nodeStatuMap.put(mainNodeId, status);
                 } else if (s.intValue() != ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
-                    nodeStatuMap.put(nodeId, status);
+                    nodeStatuMap.put(mainNodeId, status);
                 }
             }
 

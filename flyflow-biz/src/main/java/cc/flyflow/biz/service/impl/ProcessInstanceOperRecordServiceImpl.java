@@ -87,6 +87,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
 
 
         processInstanceOperRecord.setNodeId(taskResultDto.getNodeId());
+        processInstanceOperRecord.setMainNodeId(taskResultDto.getMainNodeId());
         processInstanceOperRecord.setNodeName(taskResultDto.getNodeName());
         processInstanceOperRecord.setFlowId(taskResultDto.getFlowId());
         processInstanceOperRecord.setContractUrl(taskParamDto.getContractUrl());
@@ -209,6 +210,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setProcessInstanceId(processInstanceId);
         processInstanceOperRecord.setFlowId(flowId);
         processInstanceOperRecord.setNodeId(START_NODE);
+        processInstanceOperRecord.setMainNodeId(START_NODE);
         processInstanceOperRecord.setProcessTenantId(TenantUtil.get());
         processInstanceOperRecord.setTenantId(TenantUtil.get());
         processInstanceOperRecord.setNodeName("开始");

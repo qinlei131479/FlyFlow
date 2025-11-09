@@ -9,10 +9,8 @@ import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.servicetask.*;
 import cc.flyflow.inner.api.convert.MatchConditionConvert;
 import cc.flyflow.inner.api.dto.node.*;
-import cc.flyflow.inner.api.dto.node.config.ExpireSetting;
-import cc.flyflow.inner.api.dto.node.config.FlowDelayTimeConfig;
-import cc.flyflow.inner.api.dto.node.config.FormMappingData;
-import cc.flyflow.inner.api.dto.node.config.SubProcessTimeOutConfig;
+import cc.flyflow.inner.api.dto.node.config.*;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
@@ -27,6 +25,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -348,6 +347,12 @@ public class ModelUtil {
 
             flowElementList.addAll(buildApproveNode(node));
         }
+        //分组审批
+        if (node.getType() == NodeTypeEnum.GROUP_APPROVAL.getValue().intValue()) {
+
+
+            flowElementList.addAll(buildGroupApproveNode(node));
+        }
         //跨租户审批
         if (node.getType() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue().intValue()) {
 
@@ -505,7 +510,7 @@ public class ModelUtil {
 
             serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                     CollUtil.newArrayList(
-                            FlowableUtils.generateFlowNodeIdExtension(userTaskId),
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
                             FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY, "true")
                     )
             ));
@@ -568,6 +573,184 @@ public class ModelUtil {
 
         return flowElementList;
     }
+
+    /**
+     * 构建分组审批节点
+     * @param node
+     * @return
+     */
+    private static List<FlowElement> buildGroupApproveNode(Node node) {
+
+        GroupApproveNode groupApproveNode= (GroupApproveNode) node;
+
+        List<FlowElement> flowElementList = new ArrayList<>();
+
+        //并行网关节点 - 多个审批节点 -并行网关节点  -- 服务任务节点
+
+        node.setHeadId(CharSequenceUtil.format("{}_head_gateway", node.getId()));
+        node.setTailId(CharSequenceUtil.format("{}_service_task_tail", node.getId()));
+
+        ParallelGateway inclusiveGateway = new ParallelGateway();
+        inclusiveGateway.setId(node.getHeadId());
+        inclusiveGateway.setName(CharSequenceUtil.format("{}_并行网关", node.getNodeName()));
+        inclusiveGateway.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY, "true")
+                )
+        ));
+        flowElementList.add(inclusiveGateway);
+        //审批节点
+        int uIdex =-1;
+        for (SuperUserNode baseApproveConfig : groupApproveNode.getGroupUserList()) {
+
+            uIdex++;
+
+            //创建了任务执行监听器
+            //先执行指派人 后创建
+            //https://tkjohn.github.io/flowable-userguide/#eventDispatcher
+            FlowableListener createListener = new FlowableListener();
+            createListener.setImplementation(GroupApprovalCreateListener.class.getCanonicalName());
+            createListener.setImplementationType("class");
+            createListener.setEvent("create");
+
+
+            UserTask userTask = buildUserTask(baseApproveConfig.getId(),StrUtil.format("{}_{}",node.getNodeName(),uIdex), node.getId(), createListener);
+            //设置过期时间
+            ExpireSetting expireSetting = groupApproveNode.getExpireSetting();
+            if (expireSetting != null && expireSetting.getEnable()) {
+                Integer value = expireSetting.getValue();
+                String valueUnit = expireSetting.getValueUnit();
+                String iso8601BPMN = cc.flyflow.flowable.utils.DateUtil.buildISO8601BPMN(value, valueUnit);
+                userTask.setDueDate(iso8601BPMN);
+                if (valueUnit.equals("WD")) {
+                    //工作日
+                    userTask.setBusinessCalendarName(ChinaWorkDayDurationBusinessCalendar.NAME);
+                }
+
+
+                //定时器边界事件
+
+                BoundaryEvent boundaryEvent = new BoundaryEvent();
+                boundaryEvent.setId(CharSequenceUtil.format("id_boundary_{}", node.getId()));
+                //不中断任务
+                boundaryEvent.setCancelActivity(false);
+                boundaryEvent.setAttachedToRef(userTask);
+                TimerEventDefinition eventDefinition = new TimerEventDefinition();
+                if (!expireSetting.getOnce()) {
+                    //非一次--永远重复
+                    eventDefinition.setCalendarName(ChinaWorkDayCycleBusinessCalendar.NAME);
+                    eventDefinition.setTimeCycle(CharSequenceUtil.format("R{}/{}|{}", expireSetting.getAlertTimes(),
+                            userTask.getDueDate(),
+                            cc.flyflow.flowable.utils.DateUtil.buildISO8601BPMN(expireSetting.getAlertValue(),
+                                    expireSetting.getAlertValueUnit())
+
+                    ));
+
+                } else {
+                    eventDefinition.setTimeDuration(userTask.getDueDate());
+                    if (valueUnit.equals("WD")) {
+                        //工作日
+                        eventDefinition.setCalendarName(ChinaWorkDayDurationBusinessCalendar.NAME);
+                    }
+                }
+                boundaryEvent.addEventDefinition(eventDefinition);
+
+                ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
+
+                boundaryEvent.addExtensionElement(extensionElement);
+                flowElementList.add(boundaryEvent);
+
+            }
+            userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY, "false"),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_USER_INDEX, String.valueOf(uIdex))
+                    )
+            ));
+
+
+
+            {
+
+
+                //执行人处理
+
+                String inputDataItem =StrUtil.format( "${multiInstanceHandler.resolveGroupAssignee(execution,{})}",uIdex);
+
+
+                //默认并行
+                boolean isSequential = false;
+
+                Integer multipleMode = baseApproveConfig.getMultipleMode();
+                //多人
+                if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME)) {
+                    //并行会签
+                    isSequential = false;
+                }
+                if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT)) {
+
+                    //串行会签
+                    isSequential = true;
+                }
+                if ((multipleMode == FlyFlowConstant.MULTIPLE_MODE_ONE)) {
+
+                    //或签
+                    isSequential = false;
+                }
+
+                MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
+                loopCharacteristics.setSequential(isSequential);
+
+                loopCharacteristics.setInputDataItem(inputDataItem);
+                loopCharacteristics.setElementVariable(CharSequenceUtil.format("{}_{}_assignee_temp", node.getId(),uIdex));
+
+                loopCharacteristics.setCompletionCondition(StrUtil.format("${multiInstanceHandler.completionConditionOfGroupApproval(execution,{})}",uIdex));
+
+                userTask.setLoopCharacteristics(loopCharacteristics);
+                String format = CharSequenceUtil.format("${{}_{}_assignee_temp}", node.getId(),uIdex);
+                userTask.setAssignee(format);
+
+            }
+            flowElementList.add(userTask);
+
+        }
+
+
+
+        //合并网关
+        ParallelGateway parallelGateway = new ParallelGateway();
+        parallelGateway.setId(CharSequenceUtil.format("{}{}", node.getId(), MERGE_GATEWAY_FLAG));
+        parallelGateway.setName(CharSequenceUtil.format("{}_合并网关", node.getNodeName()));
+        parallelGateway.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY, "false")
+                )
+        ));
+        flowElementList.add(parallelGateway);
+
+        //服务任务
+
+        ServiceTask serviceTask = new ServiceTask();
+        serviceTask.setId(node.getTailId());
+        serviceTask.setName(CharSequenceUtil.format("{}_服务任务", node.getNodeName()));
+        serviceTask.setImplementationType("class");
+        serviceTask.setImplementation(GroupApproveServiceTask.class.getCanonicalName());
+        serviceTask.setAsynchronous(false);
+
+
+        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY, "true")
+                )
+        ));
+        flowElementList.add(serviceTask);
+        return flowElementList;
+    }
+
 
     /**
      * 构建审批节点
@@ -1348,9 +1531,13 @@ public class ModelUtil {
      * @return
      */
     private static UserTask buildUserTask(Node node, String oriNodeId, FlowableListener... flowableListeners) {
+       return  buildUserTask(node.getId(),node.getNodeName(),oriNodeId,flowableListeners);
+
+    }
+    private static UserTask buildUserTask(String taskId,String taskname, String oriNodeId, FlowableListener... flowableListeners) {
         UserTask userTask = new UserTask();
-        userTask.setId(node.getId());
-        userTask.setName(node.getNodeName());
+        userTask.setId(taskId);
+        userTask.setName(taskname);
 
         if (flowableListeners != null) {
             List<FlowableListener> taskListeners = new ArrayList<>();
@@ -2253,6 +2440,35 @@ public class ModelUtil {
 
             {
                 SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, gatewayId, "${12==12}", null, null, null);
+                sequenceFlowList.add(sequenceFlow);
+            }
+
+
+        }
+        if (node.getType() == NodeTypeEnum.GROUP_APPROVAL.getValue().intValue()) {
+
+            //分组审批
+            GroupApproveNode groupApproveNode= (GroupApproveNode) node;
+
+            String headId = CharSequenceUtil.format("{}_head_gateway", node.getId());
+            String mergeGatewayId = CharSequenceUtil.format("{}{}", node.getId(), MERGE_GATEWAY_FLAG);
+
+            for (SuperUserNode baseApproveConfig : groupApproveNode.getGroupUserList()) {
+
+
+                {
+                    SequenceFlow sequenceFlow = buildSingleSequenceFlow(headId, baseApproveConfig.getId(), "${12==12}", null, null, null);
+                    sequenceFlowList.add(sequenceFlow);
+                }
+                {
+                    SequenceFlow sequenceFlow = buildSingleSequenceFlow(baseApproveConfig.getId(), mergeGatewayId, "${12==12}", null, null, null);
+                    sequenceFlowList.add(sequenceFlow);
+                }
+            }
+
+            String tailId = CharSequenceUtil.format("{}_service_task_tail", node.getId());
+            {
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(mergeGatewayId, tailId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
             }
 

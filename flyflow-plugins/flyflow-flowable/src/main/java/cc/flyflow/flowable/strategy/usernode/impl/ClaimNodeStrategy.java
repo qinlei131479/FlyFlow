@@ -4,9 +4,8 @@ import cc.flyflow.flowable.node.AssignUserStrategyFactory;
 import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.strategy.usernode.NodeStrategy;
 import cc.flyflow.flowable.utils.FlowableUtils;
-import cc.flyflow.inner.api.dto.node.ClaimNode;
 import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.config.Nobody;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
@@ -35,10 +34,11 @@ public class ClaimNodeStrategy implements NodeStrategy, InitializingBean {
      * 返回执行人id列表
      *
      * @param execution
+     * @param uIdex
      * @return
      */
     @Override
-    public List<String> resolveAssignee(DelegateExecution execution) {
+    public List<String> resolveAssignee(DelegateExecution execution, Integer uIdex) {
 
         String tenantId = execution.getTenantId();
         String currentActivityId = execution.getCurrentActivityId();
@@ -47,7 +47,7 @@ public class ClaimNodeStrategy implements NodeStrategy, InitializingBean {
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, currentActivityId, tenantId);
-        ClaimNode claimNode = (ClaimNode) node;
+        SuperUserNode claimNode = (SuperUserNode) node;
         Map<String, Object> variables = execution.getVariables();
 
         //发起人
@@ -56,8 +56,8 @@ public class ClaimNodeStrategy implements NodeStrategy, InitializingBean {
 
         Integer assignedType = claimNode.getAssignedType();
 
-        List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
-                variables, tenantId, assignedType, processInstanceId, flowId);
+        List<String> userIdList = AssignUserStrategyFactory.getUserIdList(claimNode, rootUserId,
+                variables, tenantId, assignedType, processInstanceId, flowId, currentActivityId);
 
         if (CollUtil.isEmpty(userIdList)) {
             //抢单人没有 直接指派
@@ -80,17 +80,6 @@ public class ClaimNodeStrategy implements NodeStrategy, InitializingBean {
     }
 
 
-    /**
-     * 查询处理人为空的配置
-     *
-     * @param node 节点
-     * @return
-     */
-    @Override
-    public Nobody getNobody(Node node) {
-        ClaimNode claimNode = (ClaimNode) node;
-        return claimNode.getNobody();
-    }
 
 
 }

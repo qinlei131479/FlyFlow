@@ -2,7 +2,6 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.inner.api.api.upms.PeopleRelationApi;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.PeopleRelationConfig;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.utils.FlowUtil;
@@ -11,9 +10,7 @@ import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.utils.JsonUtil;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
@@ -45,15 +42,14 @@ public class PeopleRelationQueryHandleUserStrategyImpl implements ApprovalNodeAs
      * @param flowId
      * @param tenantId
      * @param processTenantId
+     * @param mainNodeId
      */
     @Override
-    public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
+    public List<NodeUser> handle(SuperUserNode superUserNode, String processInstanceId,
+                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId, String mainNodeId) {
 
-        SuperUserNode superUserNode = (SuperUserNode) node;
 
-        PeopleRelationConfig peopleRelationConfig = superUserNode.getPeopleRelationConfig();
-        Assert.notNull(peopleRelationConfig, StrUtil.format("请完善节点[{}]配置",node.getNodeName()));
+        PeopleRelationConfig peopleRelationConfig = superUserNode.getPeopleRelation();
         String bizCode = peopleRelationConfig.getBizCode();
 
         //人员来源

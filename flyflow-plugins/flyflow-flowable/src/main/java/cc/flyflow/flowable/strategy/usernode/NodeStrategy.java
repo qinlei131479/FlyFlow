@@ -18,6 +18,7 @@ import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
@@ -49,17 +50,11 @@ public interface NodeStrategy {
      * 返回执行人id列表
      *
      * @param execution
+     * @param uIdex
      * @return
      */
-    List<String> resolveAssignee(DelegateExecution execution);
+    List<String> resolveAssignee(DelegateExecution execution, Integer uIdex);
 
-    /**
-     * 查询处理人为空的配置
-     *
-     * @param node 节点
-     * @return
-     */
-    Nobody getNobody(Node node);
 
     /**
      * 根据不同节点 处理发起人为空的场景
@@ -69,35 +64,39 @@ public interface NodeStrategy {
      * @param tenantId
      * @return
      */
-    default List<String> handleEmptyAssign(Node node, String flowId, String tenantId) {
-        Nobody nobody = getNobody(node);
+    default List<String> handleEmptyAssign(SuperUserNode node, String flowId, String tenantId) {
+        Nobody nobody = node.getNobody();
         return FlowableUtils.handleNobodyAssign(nobody, flowId, tenantId, node);
     }
 
     /**
      * 处理审批人和发起人一致的情况
      *
-     * @param node       节点
-     * @param userIdList 已经计算出来的用户id列表
+     * @param userIdList    已经计算出来的用户id列表
      * @param flowId
      * @param execution
+     * @param mainNodeId
+     * @param nodeName
+     * @param superUserNode
      * @return
      */
-    default void handleSameAsStarter(Node node, List<String> userIdList, String rootUserId, String flowId,
-                                     DelegateExecution execution) {
+    default void handleSameAsStarter(List<String> userIdList, String rootUserId, String flowId,
+                                     DelegateExecution execution, String mainNodeId, String nodeName, SuperUserNode superUserNode) {
     }
 
     /**
      * 处理流程中人员去重的数据
      *
-     * @param node
      * @param userIdList
      * @param rootUserId
      * @param flowId
      * @param execution
+     * @param mainNodeId
+     * @param nodeName
+     * @param nodeId
      */
-    default void handleSameAtFlow(Node node, List<String> userIdList, String rootUserId, String flowId,
-                                  DelegateExecution execution) {
+    default void handleSameAtFlow(List<String> userIdList, String rootUserId, String flowId,
+                                  DelegateExecution execution, String mainNodeId, String nodeName, String nodeId) {
     }
 
     /**
@@ -146,25 +145,27 @@ public interface NodeStrategy {
         //节点数据
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
+        Assert.notNull(node,"节点不能为空");
+        SuperUserNode superUserNode = (SuperUserNode) node;
+
         if (node != null) {
 
 
 
-            SuperUserNode superUserNode = (SuperUserNode) node;
 
             Map<String, Object> variables = execution.getVariables();
 
             Integer assignedType = superUserNode.getAssignedType();
 
             //通过策略实现查询用户id的功能
-            List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
-                    variables, tenantId, assignedType, processInstanceId, flowId);
+            List<String> userIdList = AssignUserStrategyFactory.getUserIdList(superUserNode, rootUserId,
+                    variables, tenantId, assignedType, processInstanceId, flowId, nodeId);
 
 
             //处理发起人和审批人一致的问题
             //跨租户的排除 因为 跨租户的 是指定人员 一般都一个
             if (!NodeTypeEnum.isCrossTenant(node.getType())) {
-                handleSameAsStarter(node, userIdList, rootUserId, flowId, execution);
+                handleSameAsStarter(userIdList, rootUserId, flowId, execution, node.getId(), node.getNodeName(), superUserNode);
             }
 
             //从上级节点驳回的节点
@@ -181,7 +182,7 @@ public interface NodeStrategy {
             if (CharSequenceUtil.isBlank(Convert.toStr(rejectParentId))) {
                 //跨租户的排除 因为 跨租户的 是指定人员 一般都一个
                 if (!NodeTypeEnum.isCrossTenant(node.getType())) {
-                    handleSameAtFlow(node, userIdList, rootUserId, flowId, execution);
+                    handleSameAtFlow(userIdList, rootUserId, flowId, execution, node.getId(), node.getNodeName(), null);
                 }
             }
             assignSet.addAll(userIdList);
@@ -193,7 +194,7 @@ public interface NodeStrategy {
 
         if (CollUtil.isEmpty(assignSet)) {
             StaticLog.info("没有找到执行人 开始设置默认执行人");
-            List<String> list = handleEmptyAssign(node, flowId, tenantId);
+            List<String> list = handleEmptyAssign(superUserNode, flowId, tenantId);
             StaticLog.info("设置默认执行人：{}", JsonUtil.toJSONString(list));
             if (CollUtil.isNotEmpty(list)) {
                 assignSet.addAll(list);
@@ -204,8 +205,9 @@ public interface NodeStrategy {
             userIdList = new ArrayList<>(assignSet);
         } else {
             //设置代理人
-            Object variableLocal = runtimeService.getVariableLocal(executionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
-            userIdList = handleAgentUser(node, assignSet, tenantId, flowId, processInstanceId, executionId, (String) variableLocal);
+            Object nodeUniqueIdObj = runtimeService.getVariableLocal(executionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+            Object mainNodeUniqueIdObj = runtimeService.getVariableLocal(executionId, FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
+            userIdList = handleAgentUser(node, assignSet, tenantId, flowId, processInstanceId, (String) nodeUniqueIdObj, (String)mainNodeUniqueIdObj);
         }
 
 
@@ -224,9 +226,11 @@ public interface NodeStrategy {
      * @param assignSet
      * @param processTenantId
      * @param nodeUniqueId
+     * @param mainNodeUniqueId
      * @return
      */
-    default List<String> handleAgentUser(Node node, Set<String> assignSet, String processTenantId, String flowId, String processInstanceId, String executionId, String nodeUniqueId) {
+    default List<String> handleAgentUser(Node node, Set<String> assignSet, String processTenantId, String flowId,
+                                         String processInstanceId, String nodeUniqueId, String mainNodeUniqueId) {
         List<String> userIdList = new ArrayList<>(assignSet);
 
         StaticLog.info("设置执行人 assignSet={}", userIdList);
@@ -265,20 +269,21 @@ public interface NodeStrategy {
             if (NodeTypeEnum.isCrossTenant(node.getType())) {
                 List<String> keySplit = CharSequenceUtil.split(key, CROSS_ASSIGNEE_SPLIT_SYMBOL);
                 List<String> valueSplit = CharSequenceUtil.split(value, CROSS_ASSIGNEE_SPLIT_SYMBOL);
-                saveRemovedUserToBiz(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, node, keySplit.get(0), processTenantId, nodeUniqueId);
+                saveRemovedUserToBiz(keySplit.get(1), flowId, processInstanceId, node.getId(), keySplit.get(0),
+                        processTenantId, nodeUniqueId, node.getNodeName(), node.getId(), mainNodeUniqueId);
                 //添加代理记录
                 //查询代理人信息
                 UserDto userDto = BizHttpUtil.queryUserInfo(valueSplit.get(1), valueSplit.get(0));
                 if (userDto != null) {
-                    saveAssignUserExceptionRecord(keySplit.get(1), flowId, processInstanceId, node.getId(), executionId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), CharSequenceUtil.format("由代理人『{}』处理", userDto.getName()), processTenantId, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), valueSplit.get(0), nodeUniqueId);
+                    saveAssignUserExceptionRecord(keySplit.get(1), flowId, processInstanceId, node.getId(), processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), CharSequenceUtil.format("由代理人『{}』处理", userDto.getName()), processTenantId, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), valueSplit.get(0), nodeUniqueId, node.getId(), mainNodeUniqueId);
                 }
             } else {
-                saveRemovedUserToBiz(key, flowId, processInstanceId, node.getId(), executionId, node, processTenantId, processTenantId, nodeUniqueId);
+                saveRemovedUserToBiz(key, flowId, processInstanceId, node.getId(), processTenantId, processTenantId, nodeUniqueId, node.getNodeName(), node.getId(), mainNodeUniqueId);
                 //添加代理记录
                 //查询代理人信息
                 UserDto userDto = BizHttpUtil.queryUserInfo(value, processTenantId);
                 if (userDto != null) {
-                    saveAssignUserExceptionRecord(key, flowId, processInstanceId, node.getId(), executionId, processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), CharSequenceUtil.format("由代理人『{}』处理", userDto.getName()), value, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), processTenantId, nodeUniqueId);
+                    saveAssignUserExceptionRecord(key, flowId, processInstanceId, node.getId(), processTenantId, ApproveAssignUserExceptionTypeEnum.USER_AGENT.getValue(), CharSequenceUtil.format("由代理人『{}』处理", userDto.getName()), value, ApproveAssignUserExceptionBizTypeEnum.AGENT_USER.getValue(), processTenantId, nodeUniqueId, node.getId(), mainNodeUniqueId);
                 }
             }
 
@@ -302,8 +307,8 @@ public interface NodeStrategy {
         return userIdList;
     }
 
-    default void saveRemovedUserToBiz(String userId, String flowId, String processInstanceId, String nodeId, String executionId,
-                                      Node node, String tenantId, String processTenantId, String nodeUniqueId) {
+    default void saveRemovedUserToBiz(String userId, String flowId, String processInstanceId, String nodeId,
+                                      String tenantId, String processTenantId, String nodeUniqueId, String nodeName, String mainNodeId, String mainNodeUniqueId) {
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
@@ -312,21 +317,23 @@ public interface NodeStrategy {
         processInstanceAssignUserRecordParamDto.setNodeUniqueId(nodeUniqueId);
         processInstanceAssignUserRecordParamDto.setUserId(userId);
         processInstanceAssignUserRecordParamDto.setTaskId(null);
-        processInstanceAssignUserRecordParamDto.setNodeName(node.getNodeName());
+        processInstanceAssignUserRecordParamDto.setNodeName(nodeName);
 
         processInstanceAssignUserRecordParamDto.setTenantId(tenantId);
         processInstanceAssignUserRecordParamDto.setProcessTenantId(processTenantId);
         processInstanceAssignUserRecordParamDto.setAuto(true);
+        processInstanceAssignUserRecordParamDto.setMainNodeId(mainNodeId);
+        processInstanceAssignUserRecordParamDto.setMainNodeUniqueId(mainNodeUniqueId);
 
         BizHttpUtil.addCanceledTask(processInstanceAssignUserRecordParamDto, tenantId);
     }
 
     default void saveAssignUserExceptionRecord(String userId, String flowId,
                                                String processInstanceId,
-                                               String nodeId, String executionId,
+                                               String nodeId,
                                                String processTenantId, int type,
                                                String content, String targetUserId,
-                                               int bizType, String tenantId, String nodeUniqueId) {
+                                               int bizType, String tenantId, String nodeUniqueId, String mainNodeId, String mainNodeUniqueId) {
         //记录异常日志
         ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto = new ProcessInstanceAssignUserExceptionRecordParamDto();
         processInstanceAssignUserExceptionRecordParamDto.setFlowId(flowId);
@@ -342,6 +349,8 @@ public interface NodeStrategy {
         processInstanceAssignUserExceptionRecordParamDto.setBizType(bizType);
         processInstanceAssignUserExceptionRecordParamDto.setTargetUserId(targetUserId);
         processInstanceAssignUserExceptionRecordParamDto.setNodeUniqueId(nodeUniqueId);
+        processInstanceAssignUserExceptionRecordParamDto.setMainNodeId(mainNodeId);
+        processInstanceAssignUserExceptionRecordParamDto.setMainNodeUniqueId(mainNodeUniqueId);
         BizHttpUtil.addAssignUserExceptionRecord(processInstanceAssignUserExceptionRecordParamDto, tenantId);
     }
 }

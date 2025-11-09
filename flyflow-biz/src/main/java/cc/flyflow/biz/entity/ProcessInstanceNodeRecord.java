@@ -57,6 +57,11 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
      */
     @com.mybatisflex.annotation.Column("node_unique_id_col")
     private String nodeUniqueId;
+    /**
+     * 业务节点唯一id
+     */
+    @com.mybatisflex.annotation.Column("main_node_unique_id_col")
+    private String mainNodeUniqueId;;
 
 
 
@@ -103,7 +108,11 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
     @com.mybatisflex.annotation.Column("end_time_col")
     private Date endTime;
 
-
+    /**
+     * 开始结束节点类型  1 开始节点 2结束节点
+     */
+    @com.mybatisflex.annotation.Column("start_end_main_node_type_col")
+    private Integer startEndMainNodeType;
 
     /**
      * 上一层级id

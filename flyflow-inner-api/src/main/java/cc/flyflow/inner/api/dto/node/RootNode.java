@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.dto.node;
 
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
-import cc.flyflow.inner.api.dto.node.parent.SuperUserRootNode;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -18,7 +18,7 @@ import java.util.List;
 @Schema(description = ": TODO")
 @JsonTypeName("0")
 @Data
-public class RootNode extends SuperUserRootNode {
+public class RootNode extends SuperUserNode {
 
 
     /**

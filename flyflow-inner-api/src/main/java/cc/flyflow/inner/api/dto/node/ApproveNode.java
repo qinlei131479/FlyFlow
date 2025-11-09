@@ -2,7 +2,6 @@ package cc.flyflow.inner.api.dto.node;
 
 import cc.flyflow.inner.api.dto.node.config.ExpireSetting;
 import cc.flyflow.inner.api.dto.node.config.Refuse;
-import cc.flyflow.inner.api.dto.node.config.SameAsStarter;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -33,12 +32,6 @@ public class ApproveNode extends HandleNode {
     @Schema(description = "审批拒绝时")
     private Refuse refuse;
 
-    /**
-     * 和发起人一致时
-     */
-
-    @Schema(description = "和发起人一致时")
-    private SameAsStarter sameAsStarter;
 
     /**
      * 是否需要签名

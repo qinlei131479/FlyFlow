@@ -23,10 +23,8 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.RandomUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.BpmnModel;
-import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
+import org.flowable.bpmn.model.*;
 import org.flowable.bpmn.model.Process;
-import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.*;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.task.Attachment;
@@ -738,7 +736,13 @@ public class TaskServiceImpl implements TaskApi {
             runtimeService.setVariable(executionId,
                     FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
-        runtimeService.setVariable(executionId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), task.getTaskDefinitionKey());
+
+        //获取主节点id
+        FlowElement flowNode = FlowableUtils.getFlowNode(task.getProcessInstanceId(), task.getTaskDefinitionKey());
+
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+
+        runtimeService.setVariable(executionId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), mainNodeId);
         runtimeService.setVariableLocal(executionId, FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.REJECT.getValue());
 
@@ -749,7 +753,7 @@ public class TaskServiceImpl implements TaskApi {
         //判断是自动跳回
         if (Convert.toBool(taskParamDto.getJumpBack(), false)) {
             runtimeService.setVariable(executionId, CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey),
-                    taskParamDto.getNodeId());
+                    taskParamDto.getMainNodeId());
 
         }
 
@@ -794,7 +798,7 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-        runtimeService.setVariable(processInstanceId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), taskParamDto.getNodeId());
+        runtimeService.setVariable(processInstanceId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), taskParamDto.getMainNodeId());
 
 
         String gatewayId = CharSequenceUtil.format("REVOKE_{}{}{}", DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN),
@@ -993,6 +997,9 @@ public class TaskServiceImpl implements TaskApi {
                 assignee = historicTaskInstance.getAssignee();
                 dueDate = historicTaskInstance.getDueDate();
                 processDefinitionId = historicTaskInstance.getProcessDefinitionId();
+
+
+
                 List<HistoricVariableInstance> list = historyService.createHistoricVariableInstanceQuery()
                         .processInstanceId(processInstanceId)
                         .taskId(taskId)
@@ -1037,6 +1044,11 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, taskDefinitionKey);
+
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+
+
         //流程id
         String flowId = FlowableUtils.getFlowId(processDefinitionId, CharSequenceUtil.blankToDefault(processTenantId, tenantId));
 
@@ -1048,6 +1060,7 @@ public class TaskServiceImpl implements TaskApi {
         taskResultDto.setUserId(assignee);
         taskResultDto.setDueDate(dueDate);
         taskResultDto.setNodeId(taskDefinitionKey);
+        taskResultDto.setMainNodeId(mainNodeId);
         taskResultDto.setNodeType(MapUtil.getInt(variableAll, NODE_TYPE));
         taskResultDto.setNodeName(nodeName);
         taskResultDto.setCurrentTask(taskExist && CharSequenceUtil.equals(userId, assignee));

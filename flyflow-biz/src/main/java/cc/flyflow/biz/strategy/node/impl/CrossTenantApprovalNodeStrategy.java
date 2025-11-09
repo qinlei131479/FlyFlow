@@ -1,10 +1,10 @@
 package cc.flyflow.biz.strategy.node.impl;
 
 import cc.flyflow.biz.strategy.node.NodeStrategy;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -24,10 +24,10 @@ public class CrossTenantApprovalNodeStrategy implements NodeStrategy, Initializi
     }
 
     @Override
-    public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask, String currentNodeUniqueIdOfTask) {
-        handleUserNode(node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
-                NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue(), nodeFormatUserVoList, flowId, tenantId, processTenantId);
+    public void handleNodeShow(Map<String, Object> paramMap, String mainNodeId,
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask) {
+        handleUserNode((SuperUserNode) node, nodeVo, selectUserNodeIdList, paramMap, processInstanceId,
+                NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue(), flowId, tenantId, processTenantId, mainNodeId, mainNodeId, node.getMainNodeUniqueId(), currentMainNodeIdOfTask);
 
     }
 }

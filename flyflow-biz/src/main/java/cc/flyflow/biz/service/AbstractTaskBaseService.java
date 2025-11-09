@@ -93,9 +93,9 @@ public abstract class AbstractTaskBaseService {
         }
         TaskResultDto taskResultDto = re.getData();
 
-        String nodeId = taskResultDto.getNodeId();
+        String mainNodeId = taskResultDto.getMainNodeId();
         String flowId = taskResultDto.getFlowId();
-        Node node = paramDataService.getNode(flowId, nodeId, taskResultDto.getProcessTenantId()).getData();
+        Node node = paramDataService.getNode(flowId, mainNodeId, taskResultDto.getProcessTenantId()).getData();
         Assert.notNull(node);
 
         Integer type = node.getType();
@@ -121,7 +121,7 @@ public abstract class AbstractTaskBaseService {
 
 
         //发起流程 前置检查
-        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+        if (CharSequenceUtil.startWith(mainNodeId, FlyFlowConstant.VariableKey.START_NODE)) {
 
             FlowSettingDto flowSettingDto = process.getSettings();
             R<Object> r = FlowUtil.frontCheck(flowId, paramMap, flowSettingDto, taskResultDto.getProcessInstanceId(),

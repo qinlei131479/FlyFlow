@@ -3,6 +3,7 @@ package cc.flyflow.biz.strategy.node.impl;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
+import cc.flyflow.biz.vo.node.NodeFormatUserCombineVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.outer.api.constants.IBaseEnum;
@@ -30,8 +31,8 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
     }
 
     @Override
-    public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask, String currentNodeUniqueIdOfTask) {
+    public void handleNodeShow(Map<String, Object> paramMap, String mainNodeId,
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask) {
 
         //评论节点
 
@@ -67,8 +68,12 @@ public class CommentNodeStrategy implements NodeStrategy, InitializingBean {
 
         descList.add(descVo);
 
-
-        nodeVo.setApproveDescList(descList);
+        NodeFormatUserCombineVo nodeFormatUserCombineVo = nodeVo.getNodeFormatUserCombineVo();
+        if (nodeFormatUserCombineVo == null) {
+            nodeFormatUserCombineVo=new NodeFormatUserCombineVo(new ArrayList<>(),new ArrayList<>());
+        }
+        nodeFormatUserCombineVo.setApproveDescList(descList);
+        nodeVo.setNodeFormatUserCombineVo(nodeFormatUserCombineVo);
 
 
     }

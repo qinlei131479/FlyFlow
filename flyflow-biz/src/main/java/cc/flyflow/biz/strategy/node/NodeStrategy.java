@@ -10,17 +10,16 @@ import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
+import cc.flyflow.biz.vo.node.NodeFormatUserCombineVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.inner.api.api.biz.BizApi;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
-import cc.flyflow.outer.api.constants.*;
-import cc.flyflow.outer.api.dto.SimpleApproveDescDto;
-import cc.flyflow.inner.api.dto.node.ClaimNode;
-import cc.flyflow.inner.api.dto.node.HandleNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
+import cc.flyflow.outer.api.constants.*;
+import cc.flyflow.outer.api.dto.SimpleApproveDescDto;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
@@ -30,6 +29,7 @@ import cc.flyflow.outer.api.utils.FlowCollUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
 import java.util.*;
@@ -51,11 +51,22 @@ public interface NodeStrategy {
         NodeStrategyFactory.register(key, this);
     }
 
+
+    /**
+     * 处理节点基础信息
+     *
+     * @param nodeShowVo        显示的节点对象
+     * @param node              业务节点
+     * @param processInstanceId 流程实例id
+     */
+    default void handleNodeBaseInfo(NodeShowVo nodeShowVo, Node node, String processInstanceId) {
+
+    }
+
     /**
      *
      * @param paramMap
-     * @param nodeId
-     * @param nodeFormatUserVoList
+     * @param mainNodeId
      * @param processInstanceId
      * @param node
      * @param nodeVo
@@ -63,100 +74,117 @@ public interface NodeStrategy {
      * @param flowId
      * @param tenantId
      * @param processTenantId
-     * @param currentTaskId 当前任务id
-     * @param currentNodeIdOfTask 当前任务所属的节点id
+     * @param currentTaskId             当前任务id
+     * @param currentMainNodeIdOfTask   当前任务所属的节点id
      * @param currentNodeUniqueIdOfTask 当前任务所属的节点唯一id 比如驳回再审批  节点id一样 当时这个字段不一样
+     * @param currentNodeIdOfTask
      */
-    void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
+    void handleNodeShow(Map<String, Object> paramMap, String mainNodeId,
                         String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
                         String flowId, String tenantId,
-                        String processTenantId, String currentTaskId, String currentNodeIdOfTask, String currentNodeUniqueIdOfTask);
+                        String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask);
 
     /**
      * 处理用户相关节点
      *
-     * @param node
      * @param nodeShowVo
      * @param selectUserNodeIdList
      * @param paramMap
      * @param processInstanceId
      * @param type
-     * @param nodeFormatUserVoList
      * @param flowId
      * @param tenantId
      * @param processTenantId
+     * @param mainNodeId
+     * @param nodeId
+     * @param mainNodeUniqueId
+     * @param nodeUniqueId
      */
-    default void handleUserNode(Node node, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList,
+    default void handleUserNode(SuperUserNode superUserNode, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList,
                                 Map<String, Object> paramMap,
-                                String processInstanceId, int type, List<NodeFormatUserVo> nodeFormatUserVoList,
-                                String flowId, String tenantId, String processTenantId) {
-
-        SuperUserNode superUserNode = (SuperUserNode) node;
+                                String processInstanceId,
+                                int type,
+                                String flowId,
+                                String tenantId,
+                                String processTenantId,
+                                String mainNodeId,
+                                String nodeId,
+                                String mainNodeUniqueId,
+                                String nodeUniqueId) {
 
         nodeShowVo.setSelectUser(false);
 
 
-            //是否需要选择用户
-            boolean selectUser = selectUserNodeIdList.contains(node.getId());
-            nodeShowVo.setSelectUser(selectUser);
-            if (selectUser) {
-                nodeShowVo.setMultiple(superUserNode.getMultiple());
-            }
+        //是否需要选择用户
+        boolean selectUser = selectUserNodeIdList.contains(mainNodeId);
+        nodeShowVo.setSelectUser(selectUser);
+        if (selectUser) {
+            nodeShowVo.setMultiple(superUserNode.getMultiple());
+        }
 
 
         //数据库存储的用户任务数量
         long dbAssignUserNum = 0;
-        if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId())) {
+        if (CharSequenceUtil.isAllNotBlank(processInstanceId, mainNodeUniqueId)) {
             //抢单节点 可能没有数据
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
             dbAssignUserNum = processInstanceAssignUserRecordList.stream()
-                    .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                    .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId()))
+                    .filter(w -> BizNodeUtil.getFinalNodeIdList(mainNodeId).contains(w.getMainNodeId()))
+                    .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), mainNodeUniqueId))
                     .count();
         }
 
         // 用户列表
-        if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
+        if (CharSequenceUtil.isAllNotBlank(processInstanceId, mainNodeUniqueId) &&
                 (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum > 0) {
             //当前是抢单节点 有办理人了
-            buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-        } else if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
+            NodeFormatUserCombineVo nodeFormatUserCombineVo = buildApproveDesc(processInstanceId, mainNodeUniqueId, mainNodeId, nodeId);
+
+            nodeShowVo.setNodeFormatUserCombineVo(nodeFormatUserCombineVo);
+        } else if (CharSequenceUtil.isAllNotBlank(processInstanceId, mainNodeUniqueId) &&
                 (type == NodeTypeEnum.CLAIM.getValue()) && dbAssignUserNum == 0) {
             //当前是抢单节点 没有办理人
-            buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
+            List<NodeFormatUserVo> formatUserVoList = buildNoExecutionNodeInfo(superUserNode, paramMap, processInstanceId, flowId, tenantId, processTenantId, mainNodeId);
             //先查询出子级的执行id
-            List<String> taskIdList = CoreHttpUtil.getTaskIdByNodeUniqueId(processInstanceId, node.getNodeUniqueId()).getData();
+            List<String> taskIdList = CoreHttpUtil.getTaskIdByNodeUniqueId(processInstanceId, nodeUniqueId).getData();
 
             //构建评论信息
+            List<ProcessFormatNodeApproveDescVo> approveDescList = new ArrayList<>();
+
             if (CollUtil.isNotEmpty(taskIdList)) {
-                buildUserDesc(nodeShowVo, CollUtil.newHashSet(taskIdList));
+                approveDescList = buildUserDesc(CollUtil.newHashSet(taskIdList));
+
             }
-        } else if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) &&
+            nodeShowVo.setNodeFormatUserCombineVo(new NodeFormatUserCombineVo(formatUserVoList, approveDescList));
+        } else if (CharSequenceUtil.isAllNotBlank(processInstanceId, mainNodeUniqueId) &&
                 (type != NodeTypeEnum.CLAIM.getValue())) {
 
-            if (type == NodeTypeEnum.APPROVAL.getValue()) {
-                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-            }
-            if (type == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
-                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-            }
-            if (type == NodeTypeEnum.CROSS_TENANT_HANDLE.getValue()) {
-                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-            }
-            if (type == NodeTypeEnum.HANDLE.getValue()) {
-                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
-            }
-            if (type == NodeTypeEnum.VOTE.getValue()) {
-                buildApproveDesc(node, processInstanceId, nodeShowVo, nodeFormatUserVoList);
+            if (type == NodeTypeEnum.APPROVAL.getValue()
+                    || type == NodeTypeEnum.VOTE.getValue()
+                    || type == NodeTypeEnum.HANDLE.getValue()
+                    || type == NodeTypeEnum.CROSS_TENANT_HANDLE.getValue()
+                    || type == NodeTypeEnum.GROUP_APPROVAL.getValue()
+                    || type == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
+                NodeFormatUserCombineVo nodeFormatUserCombineVo = buildApproveDesc(processInstanceId, mainNodeUniqueId, mainNodeId, nodeId);
+                nodeShowVo.setNodeFormatUserCombineVo(nodeFormatUserCombineVo);
             }
 
 
             //构建异常记录显示
-            buildApproveException(node, processInstanceId, nodeShowVo);
+            List<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecords = buildApproveException(mainNodeId, mainNodeUniqueId, nodeId, processInstanceId, nodeShowVo);
+
+            NodeFormatUserCombineVo nodeFormatUserCombineVo = nodeShowVo.getNodeFormatUserCombineVo();
+            if (nodeFormatUserCombineVo == null) {
+                nodeFormatUserCombineVo = new NodeFormatUserCombineVo();
+                nodeFormatUserCombineVo.setAssignUserExceptionRecordList(assignUserExceptionRecords);
+                nodeShowVo.setNodeFormatUserCombineVo(nodeFormatUserCombineVo);
+            } else {
+                nodeFormatUserCombineVo.setAssignUserExceptionRecordList(assignUserExceptionRecords);
+            }
         } else {
 
-            buildNoExecutionNodeInfo(node, paramMap, processInstanceId, nodeFormatUserVoList, flowId, tenantId, processTenantId);
-
+            List<NodeFormatUserVo> formatUserVoList = buildNoExecutionNodeInfo(superUserNode, paramMap, processInstanceId, flowId, tenantId, processTenantId, mainNodeId);
+            nodeShowVo.setNodeFormatUserCombineVo(new NodeFormatUserCombineVo(formatUserVoList, new ArrayList<>()));
 
         }
 
@@ -164,26 +192,20 @@ public interface NodeStrategy {
 
 
     //未执行的
-    default void buildNoExecutionNodeInfo(Node node, Map<String, Object> paramMap, String processInstanceId,
-                                          List<NodeFormatUserVo> nodeFormatUserVoList, String flowId, String tenantId, String processTenantId) {
-        SuperUserNode superUserNode = (SuperUserNode) node;
+    default List<NodeFormatUserVo> buildNoExecutionNodeInfo(SuperUserNode superUserNode, Map<String, Object> paramMap, String processInstanceId,
+                                                            String flowId, String tenantId, String processTenantId, String mainNodeId) {
+
+        List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
+
         ApprovalNodeAssignedTypeStrategy strategy =
                 ApprovalNodeAssignedTypeStrategyFactory.getStrategy(superUserNode.getAssignedType());
         if (strategy != null) {
-            List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId, processTenantId);
+            List<NodeUser> nodeUserList = strategy.handle(superUserNode, processInstanceId, paramMap, flowId, tenantId, processTenantId, mainNodeId);
 
             if (CollUtil.isEmpty(nodeUserList)) {
                 //没有处理人
                 //走审批人为空策略
-                Nobody nobody = null;
-                if (node instanceof HandleNode handleNode) {
-                    nobody = handleNode.getNobody();
-                }
-
-
-                if (node instanceof ClaimNode claimNode) {
-                    nobody = claimNode.getNobody();
-                }
+                Nobody nobody = superUserNode.getNobody();
 
 
                 if (nobody != null) {
@@ -216,6 +238,8 @@ public interface NodeStrategy {
                     false, processTenantId, true);
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
         }
+
+        return nodeFormatUserVoList;
     }
 
     /**
@@ -398,26 +422,29 @@ public interface NodeStrategy {
     /**
      * 构建审批异常显示
      *
-     * @param node
      * @param processInstanceId
      * @param nodeVo
      */
-    default void buildApproveException(Node node, String processInstanceId, NodeShowVo nodeVo) {
+    default List<NodeShowVo.AssignUserExceptionRecord> buildApproveException(String mainNodeId, String mainNodeUniqueId, String nodeId, String processInstanceId, NodeShowVo nodeVo1) {
+
         if (CharSequenceUtil.isBlank(processInstanceId)) {
-            return;
+            return new ArrayList<>();
         }
         List<ProcessInstanceAssignUserExceptionRecord> tempList = ThreadLocalBizUtil.getProcessInstanceAssignUserExceptionRecordList();
 
 
         List<ProcessInstanceAssignUserExceptionRecord> processInstanceAssignUserExceptionRecordList = tempList.stream()
-                .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
+                .filter(w -> BizNodeUtil.getFinalNodeIdList(mainNodeId).contains(w.getMainNodeId()))
+                .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), mainNodeUniqueId))
+                .filter(w -> StrUtil.isBlank(nodeId) || CharSequenceUtil.equals(w.getNodeId(), nodeId))
+                .collect(Collectors.toList());
 
-        ArrayList<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecordList = new ArrayList<>();
         if (CollUtil.isEmpty(processInstanceAssignUserExceptionRecordList)) {
-            nodeVo.setAssignUserExceptionRecordList(assignUserExceptionRecordList);
-            return;
+            return new ArrayList<>();
         }
+
+        List<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecordList = new ArrayList<>();
+
         for (ProcessInstanceAssignUserExceptionRecord processInstanceAssignUserExceptionRecord : processInstanceAssignUserExceptionRecordList) {
 
             NodeShowVo.AssignUserExceptionRecord e = new NodeShowVo.AssignUserExceptionRecord();
@@ -432,36 +459,41 @@ public interface NodeStrategy {
 
             assignUserExceptionRecordList.add(e);
         }
-        nodeVo.setAssignUserExceptionRecordList(assignUserExceptionRecordList);
+
+        return assignUserExceptionRecordList;
     }
 
     /**
      * 针对的是已经在执行的 或者执行完成的节点
      * 构建审批评论内容
      *
-     * @param node
      * @param processInstanceId
-     * @param nodeVo
-     * @param nodeFormatUserVoList
+     * @param mainNodeUniqueId
+     * @param mainNodeId
+     * @param nodeId
      * @return
      */
-    default void buildApproveDesc(Node node, String processInstanceId, NodeShowVo nodeVo,
-                                  List<NodeFormatUserVo> nodeFormatUserVoList) {
+    default NodeFormatUserCombineVo buildApproveDesc(String processInstanceId,
+                                                     String mainNodeUniqueId, String mainNodeId, String nodeId) {
 
+        NodeFormatUserCombineVo nodeFormatUserCombineVo = new NodeFormatUserCombineVo();
         if (CharSequenceUtil.isBlank(processInstanceId)) {
-            return;
+            return nodeFormatUserCombineVo;
         }
-
+        List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
 
         List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
-                .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
+                .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), mainNodeUniqueId))
+                .filter(w -> StrUtil.isBlank(nodeId) || CharSequenceUtil.equals(w.getNodeId(), nodeId))
+                .collect(Collectors.toList());
 
         //处理用户评论
         if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
             Set<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toSet());
 
-            buildUserDesc(nodeVo, taskIdList);
+            List<ProcessFormatNodeApproveDescVo> processFormatNodeApproveDescVos = buildUserDesc(taskIdList);
+            nodeFormatUserCombineVo.setApproveDescList(processFormatNodeApproveDescVos);
 
         }
 
@@ -471,7 +503,7 @@ public interface NodeStrategy {
         )).collect(Collectors.toList());
 
 
-        if (CollUtil.isEmpty(userIdSet) && node.getId().equals(FlyFlowConstant.VariableKey.START_NODE)) {
+        if (CollUtil.isEmpty(userIdSet) && mainNodeId.equals(FlyFlowConstant.VariableKey.START_NODE)) {
 
             ProcessInstanceRecord processInstanceRecord = ThreadLocalBizUtil.getProcessInstanceRecord();
             String userId = processInstanceRecord.getUserId();
@@ -497,7 +529,7 @@ public interface NodeStrategy {
                                     CharSequenceUtil.equals(k.getUserId(), userId) &&
                                             CharSequenceUtil.equals(k.getTenantId(), userTenantId)
                             )
-                            .collect(Collectors.toList());
+                            .toList();
             ProcessInstanceAssignUserRecord w = list.get(list.size() - 1);
 
 
@@ -514,15 +546,16 @@ public interface NodeStrategy {
 
             nodeFormatUserVoList.add(nodeFormatUserVo);
         }
+        nodeFormatUserCombineVo.setMultiUserVoList(nodeFormatUserVoList);
+        return nodeFormatUserCombineVo;
     }
 
     /**
      * 根据任务id渲染用户的评论
      *
-     * @param nodeVo
      * @param taskIdList
      */
-    default void buildUserDesc(NodeShowVo nodeVo, Set<String> taskIdList) {
+    default List<ProcessFormatNodeApproveDescVo> buildUserDesc(Set<String> taskIdList) {
 
         List<ProcessFormatNodeApproveDescVo> descList = new ArrayList<>();
 
@@ -536,7 +569,6 @@ public interface NodeStrategy {
                 simpleApproveDescDtoList = new ArrayList<>();
             }
 
-            //34a5a7ea-529d-11f0-aac7-00155d4d1104
             for (SimpleApproveDescDto simpleApproveDescDto : simpleApproveDescDtoList) {
                 NodeFormatUserVo nodeFormatUserVo = buildUser(simpleApproveDescDto.getUserId(), simpleApproveDescDto.getTenantId());
                 ProcessFormatNodeApproveDescVo descVo = ProcessFormatNodeApproveDescVo.builder()
@@ -565,7 +597,7 @@ public interface NodeStrategy {
             return time0 > time1 ? 1 : -1;
         });
 
-        nodeVo.setApproveDescList(descList);
+        return descList;
     }
 
     /**

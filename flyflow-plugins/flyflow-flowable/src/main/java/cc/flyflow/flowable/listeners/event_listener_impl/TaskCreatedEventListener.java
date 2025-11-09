@@ -4,12 +4,14 @@ import cc.flyflow.flowable.listeners.EventListenerStrategy;
 import cc.flyflow.flowable.node.AssignUserStrategyFactory;
 import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.inner.api.dto.node.ClaimNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID;
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.NODE_UNIQUE_ID;
 
 /**
@@ -53,7 +56,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
 
         //nodeid
-        String nodeId = task.getTaskDefinitionKey();
+        String activityId = task.getTaskDefinitionKey();
 
         //实例id
         String processInstanceId = task.getProcessInstanceId();
@@ -74,17 +77,23 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
                 processTenantId
         );
         String nodeUniqueId = taskService.getVariable(task.getId(), NODE_UNIQUE_ID, String.class);
+        String mainNodeUniqueId = taskService.getVariable(task.getId(), MAIN_NODE_UNIQUE_ID, String.class);
 
         //设置节点唯一id
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.NODE_UNIQUE_ID,
                 nodeUniqueId
         );
+        taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID,
+                mainNodeUniqueId
+        );
 
 
         String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
 
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, processTenantId);
         if (node != null) {
             taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.NODE_TYPE, node.getType());
         }
@@ -98,8 +107,8 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
             Integer assignedType = claimNode.getAssignedType();
 
-            List<String> userIdList = AssignUserStrategyFactory.getUserIdList(node, rootUserId,
-                    variables, processTenantId, assignedType, processInstanceId, flowId);
+            List<String> userIdList = AssignUserStrategyFactory.getUserIdList((SuperUserNode) node, rootUserId,
+                    variables, processTenantId, assignedType, processInstanceId, flowId, mainNodeId);
 
 
             for (String s : userIdList) {

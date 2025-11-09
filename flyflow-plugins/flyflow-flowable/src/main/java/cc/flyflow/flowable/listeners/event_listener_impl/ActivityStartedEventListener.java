@@ -7,7 +7,9 @@ import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.inner.api.dto.node.Node;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
@@ -16,6 +18,8 @@ import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.event.impl.FlowableActivityEventImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
+
+import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID;
 
 /**
  * 实例节点开始了
@@ -64,6 +68,8 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         if (oriNode != null) {
             //每个节点设置本地变量的节点类型
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, oriNode.getType());
+
+
         }
 
 
@@ -73,8 +79,26 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
             //设置节点唯一id
             String nodeUniqueId = IdUtil.fastSimpleUUID();
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId);
+
+            //是否是flyflow的开始节点
+            String mainNodeUniqueId = null;
+            String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
+            if (Convert.toBool(isStartNode, false).booleanValue()) {
+                mainNodeUniqueId = IdUtil.fastSimpleUUID();
+
+                //存储
+                ParamDataStoreFactory.getInstance().saveAll(processInstanceId,currentNodeId,mainNodeUniqueId,tenantId);
+
+                execution.setVariable(StrUtil.format("{}_{}",MAIN_NODE_UNIQUE_ID,currentNodeId),mainNodeUniqueId);
+
+            } else {
+                //要去获取主节点的唯一id
+                mainNodeUniqueId =Convert.toStr(   execution.getVariable(StrUtil.format("{}_{}",MAIN_NODE_UNIQUE_ID,currentNodeId)));
+            }
+            execution.setVariableLocal(MAIN_NODE_UNIQUE_ID, mainNodeUniqueId);
+
             saveNodeStartEventContent(
-                    new SaveNodeStartEventParam(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId, execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId, nodeUniqueId));
+                    new SaveNodeStartEventParam(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId, execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId, nodeUniqueId,mainNodeUniqueId));
         }
 
 

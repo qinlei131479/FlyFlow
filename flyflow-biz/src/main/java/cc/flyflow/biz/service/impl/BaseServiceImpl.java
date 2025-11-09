@@ -8,10 +8,7 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.*;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.inner.api.dto.node.ApproveNode;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.RootNode;
-import cc.flyflow.inner.api.dto.node.VoteNode;
+import cc.flyflow.inner.api.dto.node.*;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.*;
 import cc.flyflow.outer.api.dto.*;
@@ -300,6 +297,7 @@ public class BaseServiceImpl implements IBaseService {
 
 
         String currentUserId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
+        String currentMainNodeIdOfTask = null;
         String currentNodeIdOfTask = null;
         String currentNodeUniqueIdOfTask = null;
         if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
@@ -310,20 +308,21 @@ public class BaseServiceImpl implements IBaseService {
             TaskResultDto taskResultDto = r.getData();
             if (r.isOk() && taskResultDto.getCurrentTask().booleanValue()) {
                 //待办任务
-                currentNodeIdOfTask = taskResultDto.getNodeId();
+                currentMainNodeIdOfTask = taskResultDto.getMainNodeId();
                 currentNodeUniqueIdOfTask = taskResultDto.getNodeUniqueId();
+                currentNodeIdOfTask = taskResultDto.getNodeId();
                 //判断是不是子流程的发起人任务
                 Object subProcessStarterNode =
                         paramMap.get(FlyFlowConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
                 Object rejectStarterNode = paramMap.get(FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE);
                 disableSelectUser =
                         //不是发起人节点
-                        (!CharSequenceUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE))
+                        (!CharSequenceUtil.startWith(currentMainNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE))
                                 ||
                                 (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));
 
-                List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(currentNodeIdOfTask);
-                if (CollUtil.isEmpty(list) && CharSequenceUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE)) {
+                List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(currentMainNodeIdOfTask);
+                if (CollUtil.isEmpty(list) && CharSequenceUtil.startWith(currentMainNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE)) {
                     list = selectUserNodeConfig.get(FlyFlowConstant.VariableKey.START_NODE);
                 }
                 if (CollUtil.isNotEmpty(list)) {
@@ -376,7 +375,8 @@ public class BaseServiceImpl implements IBaseService {
                                 .eq(ProcessInstanceOperRecord::getProcessInstanceId,
                                         processInstanceidFinal)
                         );
-                List<ProcessInstanceOperRecord> notBlankList = processInstanceOperRecordList.stream().filter(w -> CharSequenceUtil.isNotBlank(w.getTaskId())).collect(Collectors.toList());
+                List<ProcessInstanceOperRecord> notBlankList = processInstanceOperRecordList.stream()
+                        .filter(w -> CharSequenceUtil.isNotBlank(w.getTaskId())).toList();
                 Map<String, List<SimpleApproveDescDto>> operRecordMap=new HashMap<>();
                 for (ProcessInstanceOperRecord processInstanceOperRecord : notBlankList) {
                     List<SimpleApproveDescDto> simpleApproveDescDtos = operRecordMap.get(processInstanceOperRecord.getTaskId());
@@ -441,7 +441,7 @@ public class BaseServiceImpl implements IBaseService {
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
-                TenantUtil.get(), processTenantId, taskId, currentNodeIdOfTask, currentNodeUniqueIdOfTask);
+                TenantUtil.get(), processTenantId, taskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask);
 
         //开始标记当前用户任务分支
         if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
@@ -606,7 +606,7 @@ public class BaseServiceImpl implements IBaseService {
             return R.fail("流程不存在");
         }
         //当前节点数据
-        String nodeId = taskResultDto.getNodeId();
+        String nodeId = taskResultDto.getMainNodeId();
         if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
@@ -632,6 +632,11 @@ public class BaseServiceImpl implements IBaseService {
 
         if (node instanceof RootNode rootNode) {
             List<Object> operList = rootNode.getOperList();
+            taskOperDataResultVO.setOperList(operList);
+        }
+
+        if (node instanceof GroupApproveNode groupApproveNode) {
+            List<Object> operList = groupApproveNode.getOperList();
             taskOperDataResultVO.setOperList(operList);
         }
 

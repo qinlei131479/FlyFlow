@@ -13,6 +13,7 @@ import cc.flyflow.outer.api.exception.NotFoundExecUserException;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.AccessLevel;
@@ -27,8 +28,10 @@ import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.history.HistoricActivityInstance;
+import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.repository.ProcessDefinitionQuery;
+import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 
 import java.util.ArrayList;
@@ -177,10 +180,25 @@ public class FlowableUtils {
      */
     public static FlowElement getFlowNode(String processInstanceId, String nodeId) {
 
+
+
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
         RepositoryService repositoryService = SpringUtil.getBean(RepositoryService.class);
         //获取bpm（模型）对象
-        String definitionld = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult().getProcessDefinitionId();
+        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery().processInstanceId(processInstanceId).singleResult();
+        String definitionld = null;
+        if (processInstance != null) {
+              definitionld = processInstance.getProcessDefinitionId();
+
+        }else{
+            HistoryService historyService = SpringUtil.getBean(HistoryService.class);
+            HistoricProcessInstance historicProcessInstance = historyService.createHistoricProcessInstanceQuery().processInstanceId(processInstanceId).singleResult();
+            definitionld= historicProcessInstance.getProcessDefinitionId();
+
+        }
+
+        Assert.notBlank(definitionld,"未查询到流程定义id");
+
         BpmnModel bpmnModel = repositoryService.getBpmnModel(definitionld);
         //传节点定义key获取当前节点
         return bpmnModel.getFlowElement(nodeId);

@@ -13,10 +13,7 @@ import cc.flyflow.biz.vo.DynamicFormIndexVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
-import cc.flyflow.inner.api.dto.node.CopyNode;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.RootNode;
-import cc.flyflow.inner.api.dto.node.VoteNode;
+import cc.flyflow.inner.api.dto.node.*;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.HttpUtil;
@@ -740,12 +737,12 @@ public class FormServiceImpl implements IFormService {
 
 
         //当前节点数据
-        String nodeId = taskResultDto.getNodeId();
-        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
-            nodeId = FlyFlowConstant.VariableKey.START_NODE;
+        String mainNodeId = taskResultDto.getMainNodeId();
+        if (CharSequenceUtil.startWith(mainNodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+            mainNodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
 
-        Node node = paramDataService.getNode(flowId, nodeId, oaForms.getTenantId()).getData();
+        Node node = paramDataService.getNode(flowId, mainNodeId, oaForms.getTenantId()).getData();
         Map<String, String> formPerms = null;
 
         if (node instanceof RootNode rootNode) {
@@ -753,6 +750,10 @@ public class FormServiceImpl implements IFormService {
         }
 
         if (node instanceof SuperUserNode rootNode) {
+            formPerms = rootNode.getFormPerms();
+        }
+
+        if (node instanceof GroupApproveNode rootNode) {
             formPerms = rootNode.getFormPerms();
         }
 

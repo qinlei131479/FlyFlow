@@ -74,10 +74,10 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
         try {
             String flowId = processInstanceNodeRecordParamDto.getFlowId();
 
-            String nodeId = processInstanceNodeRecordParamDto.getNodeId();
-            String parentNodeId = processInstanceNodeRecordParamDto.getParentNodeId();
+            String parentMainNodeId = processInstanceNodeRecordParamDto.getParentMainNodeId();
             String nodeUniqueId = processInstanceNodeRecordParamDto.getNodeUniqueId();
-
+            String mainNodeUniqueId = processInstanceNodeRecordParamDto.getMainNodeUniqueId();
+            String mainNodeId = processInstanceNodeRecordParamDto.getMainNodeId();
 
             String processInstanceId = processInstanceNodeRecordParamDto.getProcessInstanceId();
 
@@ -108,7 +108,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             }
 
             //设置来源的上级id
-            String lastNodeId = BizNodeUtil.getLastNodeId(flowId, nodeId, parentNodeId);
+            String lastNodeId = BizNodeUtil.getLastNodeId(flowId, mainNodeId, parentMainNodeId);
             processNodeRecord.setParentNodeId(lastNodeId);
 
             this.save(processNodeRecord);
@@ -118,7 +118,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             Process process = processService.getByFlowId(flowId);
             final Node rootNode =process.getContent();
             //当前节点的上级节点
-            Node currentNodeParentNode = NodeUtil.getParentNode(rootNode, nodeId, false);
+            Node currentNodeParentNode = NodeUtil.getParentNode(rootNode, mainNodeId, false);
 
             //当前流程
 
@@ -132,16 +132,16 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
 
             if (currentNodeParentNode != null && currentNodeParentNode.getType().intValue() == NodeTypeEnum.EXCLUSIVE_GATEWAY.getValue() && Convert.toBool(currentNodeParentNode.getMarkIsBranchNode(), false).booleanValue()) {
                 //处理排他分支为线性
-                BizNodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, currentNodeParentNode.getId(), nodeId);
+                BizNodeUtil.handleExclusiveGatewayAsLine(currentProcessRootNode, currentNodeParentNode.getId(), mainNodeId);
                 processInstanceRecord.setContent((currentProcessRootNode));
 
             }
 
-            log.info("{}-{}上级跳转过来的id:{}", nodeId, processInstanceNodeRecordParamDto.getNodeName(), parentNodeId);
+            log.info("{}-{}上级跳转过来的id:{}", mainNodeId, processInstanceNodeRecordParamDto.getNodeName(), parentMainNodeId);
 
 
-            Node currentNode = processNodeDataService.getNode(flowId, nodeId).getData();
-            if (CharSequenceUtil.isNotBlank(parentNodeId)) {
+            Node currentNode = processNodeDataService.getNode(flowId, mainNodeId).getData();
+            if (CharSequenceUtil.isNotBlank(parentMainNodeId)) {
 
                 //说明是跳转过来的 要重新构建流程树
 
@@ -151,26 +151,26 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 List<ProcessInstanceNodeRecord> instanceNodeRecordList = this
 
                         .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                                .eq(ProcessInstanceNodeRecord::getNodeId, parentNodeId)
+                                .eq(ProcessInstanceNodeRecord::getMainNodeId, parentMainNodeId)
                                 .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
                 ProcessInstanceNodeRecord processInstanceNodeRecord = instanceNodeRecordList.get(0);
                 String parentNodeUniqueId = processInstanceNodeRecord.getNodeUniqueId();
 
 
                 //跳转过来的节点
-                Node jumpNode = processNodeDataService.getNode(flowId, parentNodeId).getData();
+                Node jumpNode = processNodeDataService.getNode(flowId, parentMainNodeId).getData();
 
                 //找出来跳转路径的网关执行id
-                ProcessInstanceNodeRecord jumpNodeRelatedGateWayNodeInfo = BizNodeUtil.getJumpNodeRelatedGateWayNodeInfo(rootNode, parentNodeId, nodeId,
+                ProcessInstanceNodeRecord jumpNodeRelatedGateWayNodeInfo = BizNodeUtil.getJumpNodeRelatedGateWayNodeInfo(rootNode, parentMainNodeId, mainNodeId,
                         processInstanceId, nodeUniqueId);
                 String jumpNodeRelatedGatewayNodeUniqueId = Opt.ofNullable(jumpNodeRelatedGateWayNodeInfo).map(ProcessInstanceNodeRecord::getNodeUniqueId).get();
                 String jumpNodeRelatedGatewayNodeId = Opt.ofNullable(jumpNodeRelatedGateWayNodeInfo).map(ProcessInstanceNodeRecord::getNodeId).get();
 
                 if (jumpNode != null && NodeTypeEnum.getByValue(jumpNode.getType()).getBranch()) {
-                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentNodeUniqueId, currentNode, true,
+                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentMainNodeId, parentNodeUniqueId, currentNode, true,
                             jumpNodeRelatedGatewayNodeUniqueId, jumpNodeRelatedGatewayNodeId);
                 } else {
-                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentNodeId, parentNodeUniqueId, currentNode, false,
+                    BizNodeUtil.handleChildrenAfterJump(currentProcessRootNode, parentMainNodeId, parentNodeUniqueId, currentNode, false,
                             jumpNodeRelatedGatewayNodeUniqueId, jumpNodeRelatedGatewayNodeId);
                 }
 
@@ -180,19 +180,19 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             }
 
             //设置executionId
-            if (!FlyFlowConstant.VariableKey.START_NODE.equals(nodeId)) {
+            if (!FlyFlowConstant.VariableKey.START_NODE.equals(mainNodeId)) {
                 //不是发起节点  即不是root节点 才设置执行id
                 BizNodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
-                        nodeId,
-                        processInstanceNodeRecordParamDto.getNodeUniqueId()
+                        mainNodeId,
+                       mainNodeUniqueId
                 );
             }
             processInstanceRecord.setContent((currentProcessRootNode));
 
             //判断是聚合网关--处理条件分支和包容分支 删除没用执行的
-            if (CharSequenceUtil.endWith(processInstanceNodeRecordParamDto.getNodeId(), MERGE_GATEWAY_FLAG)) {
+            if (CharSequenceUtil.endWith(mainNodeId, MERGE_GATEWAY_FLAG)) {
                 Node node = processNodeDataService.getNode(processInstanceNodeRecordParamDto.getFlowId(),
-                        CharSequenceUtil.replace(processInstanceNodeRecordParamDto.getNodeId(), MERGE_GATEWAY_FLAG, "")).getData();
+                        CharSequenceUtil.replace(mainNodeId, MERGE_GATEWAY_FLAG, "")).getData();
                 if (node != null) {
 
 
@@ -279,6 +279,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
                 .eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                 .eq(ProcessInstanceNodeRecord::getStatus, ProcessInstanceNodeRecordStatusEnum.JXZ.getValue())
                 .eq(ProcessInstanceNodeRecord::getNodeUniqueId, processInstanceNodeRecordParamDto.getNodeUniqueId())
+                .set(ProcessInstanceNodeRecord::getStartEndMainNodeType, processInstanceNodeRecordParamDto.getStartEndMainNodeType())
                 .eq(ProcessInstanceNodeRecord::getNodeId, processInstanceNodeRecordParamDto.getNodeId())
                 .eq(ProcessInstanceNodeRecord::getTenantId, processInstanceNodeRecordParamDto.getTenantId())
                 .update();

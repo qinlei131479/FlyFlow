@@ -55,7 +55,7 @@ public class ProcessInstanceNodeRecordParamDto {
      */
 
     @Schema(description = "上级节点id")
-    private String parentNodeId;
+    private String parentMainNodeId;
 
 
     /**
@@ -84,6 +84,14 @@ public class ProcessInstanceNodeRecordParamDto {
      * 主id  即flyflow的节点id
      */
     private String mainNodeId;
+    /**
+     * 业务主节点唯一id
+     */
+    private String mainNodeUniqueId;
+    /**
+     * 开始结束节点类型  1 开始节点 2结束节点
+     */
+    private Integer startEndMainNodeType;
 
     /**
      * 变量

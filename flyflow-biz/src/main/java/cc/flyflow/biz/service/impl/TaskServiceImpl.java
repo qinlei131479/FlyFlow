@@ -606,13 +606,15 @@ public class TaskServiceImpl implements ITaskService {
 
         List<String> nodeIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).collect(Collectors.toList());
 
-        taskParamDto.setTargetNodeId(processInstanceNodeRecord.getNodeId());
+        taskParamDto.setTargetNodeId(processInstanceNodeRecord.getMainNodeId());
         taskParamDto.setNodeIdList(nodeIdList);
         taskParamDto.setTaskIdList(taskIdList);
-        if (!nodeQueryVO.getContainGateway().booleanValue()) {
+        if (!nodeQueryVO.getContainGateway()) {
             taskParamDto.setNodeId(nodeQueryVO.getProcessInstanceNodeRecordList().get(0).getNodeId());
+            taskParamDto.setMainNodeId(nodeQueryVO.getProcessInstanceNodeRecordList().get(0).getMainNodeId());
         } else {
             taskParamDto.setNodeId(nodeQueryVO.getGatewayId());
+            taskParamDto.setMainNodeId(nodeQueryVO.getGatewayId());
         }
 
         R<Object> r = CoreHttpUtil.revoke(taskParamDto);

@@ -5,7 +5,6 @@ import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.utils.JsonUtil;
@@ -39,17 +38,17 @@ public class RemoteLoadStrategyImpl implements ApprovalNodeAssignedTypeStrategy,
      * @param flowId
      * @param tenantId
      * @param processTenantId
+     * @param mainNodeId
      */
     @Override
-    public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
+    public List<NodeUser> handle(SuperUserNode superUserNode, String processInstanceId,
+                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId, String mainNodeId) {
 
-        SuperUserNode superUserNode = (SuperUserNode) node;
 
         HttpSetting remoteAssigneConfig = superUserNode.getRemoteAssigneConfig();
 
         String result = HttpUtil.flowExtensionHttpRequest(
-                new HttpUtil.ExtensionHttpRequestParams(remoteAssigneConfig, paramMap, flowId, processInstanceId, null, null, null, tenantId, node.getId(), MapUtil.getInt(paramMap,
+                new HttpUtil.ExtensionHttpRequestParams(remoteAssigneConfig, paramMap, flowId, processInstanceId, null, null, null, tenantId, mainNodeId, MapUtil.getInt(paramMap,
                         FlyFlowConstant.VariableKey.NODE_TYPE), null, null, null));
 
 
