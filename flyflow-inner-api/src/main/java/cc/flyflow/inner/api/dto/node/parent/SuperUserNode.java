@@ -32,7 +32,7 @@ public class SuperUserNode extends SuperUserRootNode {
     /**
      * 业务管理设置
      */
-    private PeopleRelationConfig peopleRelationConfig;
+    private PeopleRelationConfig peopleRelation;
     /**
      * 其他节点指定的人员选择范围
      */

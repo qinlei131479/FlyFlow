@@ -50,7 +50,7 @@ public class PeopleRelationQueryJoinUserStrategyImpl implements ApprovalNodeAssi
 
         SuperUserNode superUserNode = (SuperUserNode) node;
 
-        PeopleRelationConfig peopleRelationConfig = superUserNode.getPeopleRelationConfig();
+        PeopleRelationConfig peopleRelationConfig = superUserNode.getPeopleRelation();
         String bizCode = peopleRelationConfig.getBizCode();
 
         //人员来源

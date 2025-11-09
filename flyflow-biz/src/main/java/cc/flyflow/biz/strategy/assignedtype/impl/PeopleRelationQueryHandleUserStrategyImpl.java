@@ -52,7 +52,7 @@ public class PeopleRelationQueryHandleUserStrategyImpl implements ApprovalNodeAs
 
         SuperUserNode superUserNode = (SuperUserNode) node;
 
-        PeopleRelationConfig peopleRelationConfig = superUserNode.getPeopleRelationConfig();
+        PeopleRelationConfig peopleRelationConfig = superUserNode.getPeopleRelation();
         Assert.notNull(peopleRelationConfig, StrUtil.format("请完善节点[{}]配置",node.getNodeName()));
         String bizCode = peopleRelationConfig.getBizCode();
 
