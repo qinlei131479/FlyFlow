@@ -291,6 +291,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         BizNodeUtil.handleCopyNode(node, formItemVOList);
         BizNodeUtil.handleClaimNode(node, formItemVOList);
         BizNodeUtil.handleApproveNode(node, formItemVOList);
+        BizNodeUtil.handleGroupApproveNode(node, formItemVOList);
         BizNodeUtil.handleHandleNode(node, formItemVOList);
         BizNodeUtil.handleSignContractNode(node, formItemVOList);
         BizNodeUtil.handEmptyNode(node);

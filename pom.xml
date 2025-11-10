@@ -20,7 +20,7 @@
     <properties>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <common.version>V3.1.10</common.version>
+        <common.version>V3.1.11</common.version>
         <java.version>17</java.version>
         <knife4j.version>4.0.0</knife4j.version>
         <hutool.version>5.8.41</hutool.version>

@@ -24,6 +24,11 @@ import java.util.Map;
 @JsonTypeName("22")
 public class GroupApproveNode extends Node {
     /**
+     * 通过数量即认为审批通过
+     */
+    private Integer approvePassNum;
+
+    /**
      * 分组人
      */
     private List<SuperUserNode> groupUserList;

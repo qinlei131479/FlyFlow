@@ -156,7 +156,6 @@ public class NodeFormatUtil {
      * 从指定的执行id向上查找的 标记的
      *
      * @param nodeShowVoList
-     * @param currentNodeExecutionId 节点id
      */
     public static boolean markIsCurrentBranchOfBeforeByTaskNodeExecutionId(List<NodeShowVo> nodeShowVoList,
                                                                            String currentNodeUniqueId,

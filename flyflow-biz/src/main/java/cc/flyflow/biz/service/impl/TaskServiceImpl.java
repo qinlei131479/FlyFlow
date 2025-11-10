@@ -508,6 +508,19 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R<Object> reject(TaskParamDto taskParamDto) {
         taskParamDto.setUserId(UserUtil.getCurrentUserId());
+
+        String taskId = taskParamDto.getTaskId();
+
+        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId(), TenantUtil.get()).checkOk();
+        Boolean currentTask = taskResultDto.getCurrentTask();
+        if (!currentTask) {
+            return R.fail("任务不存在，请检查");
+        }
+        Integer nodeType = taskResultDto.getNodeType();
+        if (NodeTypeEnum.GROUP_APPROVAL.getValue().intValue() == nodeType) {
+            return R.fail("分组审批不支持驳回");
+        }
+
         R<Object> r = CoreHttpUtil.reject(taskParamDto);
 
         if (!r.isOk()) {
@@ -574,7 +587,7 @@ public class TaskServiceImpl implements ITaskService {
 
         //查询下级的节点
         NextNodeQueryVO nodeQueryVO = BizNodeUtil.queryNextNode(processInstanceNodeRecord.getProcessInstanceId(),
-                processInstanceNodeRecord.getNodeId(), processInstanceNodeRecord.getStartTime());
+                processInstanceNodeRecord.getMainNodeId(), processInstanceNodeRecord.getStartTime());
         List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = nodeQueryVO.getProcessInstanceNodeRecordList();
         if (CollUtil.isEmpty(processInstanceNodeRecordList)) {
             return R.fail("未找到下级节点，不能撤回");
@@ -681,7 +694,7 @@ public class TaskServiceImpl implements ITaskService {
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
-        processInstanceOperRecordService.saveAdminCancelProcessRecord(currentUserId, adminCancelProcessInstanceParam.getProcessInstanceId(),adminCancelProcessInstanceParam.getReason() );
+        processInstanceOperRecordService.saveAdminCancelProcessRecord(currentUserId, adminCancelProcessInstanceParam.getProcessInstanceId(), adminCancelProcessInstanceParam.getReason());
 
         return R.success();
     }

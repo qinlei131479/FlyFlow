@@ -76,11 +76,13 @@ public class GroupApproveServiceTask extends ManualServiceTask {
 
         }
 
-        //TODO
-        int result=0;
+        //判断是否是否审批通过
+        Integer approvePassNum = approveNode.getApprovePassNum();
+        long passNum = resultList.stream().filter(w -> w == ApproveResultEnum.PASS.getValue().intValue()).count();
+        int result=passNum>=approvePassNum?ApproveResultEnum.PASS.getValue():ApproveResultEnum.REFUSE.getValue();
 
         //判断整体流程是通过还是拒绝
-        if (CollUtil.isNotEmpty(resultList)) {
+        {
             execution.setVariable(CharSequenceUtil.format(strTemplate, flowId, APPROVE_RESULT),
                     result);
 

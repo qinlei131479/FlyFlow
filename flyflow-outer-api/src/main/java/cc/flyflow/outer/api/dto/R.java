@@ -77,11 +77,11 @@ public class R<T> {
         return r;
     }
 
-    public R<T>  checkOk() {
+    public T  checkOk() {
         if (!ok) {
             throw new BusinessException(msg);
         }
 
-        return this;
+        return this.getData();
     }
 }
