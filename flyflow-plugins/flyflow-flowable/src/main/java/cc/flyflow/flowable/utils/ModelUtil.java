@@ -587,16 +587,36 @@ public class ModelUtil {
 
         //并行网关节点 - 多个审批节点 -并行网关节点  -- 服务任务节点
 
-        node.setHeadId(CharSequenceUtil.format("{}_head_gateway", node.getId()));
         node.setTailId(CharSequenceUtil.format("{}_service_task_tail", node.getId()));
 
-        ParallelGateway inclusiveGateway = new ParallelGateway();
-        inclusiveGateway.setId(node.getHeadId());
-        inclusiveGateway.setName(CharSequenceUtil.format("{}_并行网关", node.getNodeName()));
-        inclusiveGateway.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+
+        //服务任务
+
+        ServiceTask headServiceTask = new ServiceTask();
+        headServiceTask.setId(node.getId());
+        headServiceTask.setName(CharSequenceUtil.format("{}_服务任务_开始", node.getNodeName()));
+        headServiceTask.setImplementationType("class");
+        headServiceTask.setImplementation(EmptyServiceTask.class.getCanonicalName());
+        headServiceTask.setAsynchronous(false);
+
+
+        headServiceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                 CollUtil.newArrayList(
                         FlowableUtils.generateFlowNodeIdExtension(node.getId()),
                         FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY, "true")
+
+                )
+        ));
+        flowElementList.add(headServiceTask);
+
+
+
+        ParallelGateway inclusiveGateway = new ParallelGateway();
+        inclusiveGateway.setId(CharSequenceUtil.format("{}_head_gateway", node.getId()));
+        inclusiveGateway.setName(CharSequenceUtil.format("{}_并行网关", node.getNodeName()));
+        inclusiveGateway.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                CollUtil.newArrayList(
+                        FlowableUtils.generateFlowNodeIdExtension(node.getId())
                 )
         ));
         flowElementList.add(inclusiveGateway);
@@ -740,21 +760,21 @@ public class ModelUtil {
 
         //服务任务
 
-        ServiceTask serviceTask = new ServiceTask();
-        serviceTask.setId(node.getTailId());
-        serviceTask.setName(CharSequenceUtil.format("{}_服务任务", node.getNodeName()));
-        serviceTask.setImplementationType("class");
-        serviceTask.setImplementation(GroupApproveServiceTask.class.getCanonicalName());
-        serviceTask.setAsynchronous(false);
+        ServiceTask tailServiceTask = new ServiceTask();
+        tailServiceTask.setId(node.getTailId());
+        tailServiceTask.setName(CharSequenceUtil.format("{}_服务任务_结束", node.getNodeName()));
+        tailServiceTask.setImplementationType("class");
+        tailServiceTask.setImplementation(GroupApproveServiceTask.class.getCanonicalName());
+        tailServiceTask.setAsynchronous(false);
 
 
-        serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+        tailServiceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                 CollUtil.newArrayList(
                         FlowableUtils.generateFlowNodeIdExtension(node.getId()),
                         FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY, "true")
                 )
         ));
-        flowElementList.add(serviceTask);
+        flowElementList.add(tailServiceTask);
         return flowElementList;
     }
 
@@ -2473,6 +2493,11 @@ public class ModelUtil {
             GroupApproveNode groupApproveNode= (GroupApproveNode) node;
 
             String headId = CharSequenceUtil.format("{}_head_gateway", node.getId());
+
+            {
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(node.getId(), headId, "${12==12}", null, null, null);
+                sequenceFlowList.add(sequenceFlow);
+            }
             String mergeGatewayId = CharSequenceUtil.format("{}{}", node.getId(), MERGE_GATEWAY_FLAG);
 
             for (SuperUserNode baseApproveConfig : groupApproveNode.getGroupUserList()) {

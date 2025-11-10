@@ -9,6 +9,7 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
@@ -58,6 +59,11 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         String tenantId = execution.getTenantId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+
+
         DelegateExecution parent = execution.getParent();
         if (parent != null && parent.isMultiInstanceRoot()) {
             //上级是多实例
@@ -74,7 +80,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
             Assert.notNull(nodeUniqueIdObj, "节点唯一id不能为空");
 
             saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
-                    variables, Convert.toStr(nodeUniqueIdObj));
+                    variables, Convert.toStr(nodeUniqueIdObj), mainNodeId);
 
 
         }

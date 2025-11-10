@@ -27,14 +27,14 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 分组审批任务处理器--java服务任务
+ *
  * @author huiju
  */
 @Slf4j
 public class GroupApproveServiceTask extends ManualServiceTask {
 
 
-
-    private final  String strTemplate = "{}_{}";
+    private final String strTemplate = "{}_{}";
 
     /**
      * 执行 业务
@@ -53,22 +53,20 @@ public class GroupApproveServiceTask extends ManualServiceTask {
         String processInstanceId = entity.getProcessInstanceId();
 
 
-
-
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
-        GroupApproveNode approveNode = (GroupApproveNode)ParamDataStoreFactory.getInstance().getNode(flowId, bizNodeId, execution.getTenantId());
+        GroupApproveNode approveNode = (GroupApproveNode) ParamDataStoreFactory.getInstance().getNode(flowId, bizNodeId, execution.getTenantId());
 
         List<SuperUserNode> groupUserList = approveNode.getGroupUserList();
 
         //多个节点的审批结果汇总
         List<Integer> resultList = new java.util.ArrayList<>();
 
-        int uIndex= 0;
+        int uIndex = 0;
         for (SuperUserNode superUserNode : groupUserList) {
 
 
-            Integer result = execution.getVariable(CharSequenceUtil.format("{}_{}_{}", bizNodeId, APPROVE_NODE_RESULT,uIndex), Integer.class);
+            Integer result = execution.getVariable(CharSequenceUtil.format("{}_{}_{}", bizNodeId, APPROVE_NODE_RESULT, uIndex), Integer.class);
 
             Assert.notNull(result, "审批结果不能为空");
             uIndex++;
@@ -79,7 +77,7 @@ public class GroupApproveServiceTask extends ManualServiceTask {
         //判断是否是否审批通过
         Integer approvePassNum = approveNode.getApprovePassNum();
         long passNum = resultList.stream().filter(w -> w == ApproveResultEnum.PASS.getValue().intValue()).count();
-        int result=passNum>=approvePassNum?ApproveResultEnum.PASS.getValue():ApproveResultEnum.REFUSE.getValue();
+        int result = passNum >= approvePassNum ? ApproveResultEnum.PASS.getValue() : ApproveResultEnum.REFUSE.getValue();
 
         //判断整体流程是通过还是拒绝
         {
@@ -123,7 +121,7 @@ public class GroupApproveServiceTask extends ManualServiceTask {
             //跳转
             String targetKey = FlyFlowConstant.VariableKey.END_NODE_ID;
 
-           {
+            {
 
 
                 Refuse refuse = approveNode.getRefuse();
@@ -175,6 +173,6 @@ public class GroupApproveServiceTask extends ManualServiceTask {
 
         boolean isStartNode = CharSequenceUtil.startWith(bizNodeId, START_NODE);
         Integer result = execution.getVariable(CharSequenceUtil.format(strTemplate, bizNodeId, APPROVE_NODE_RESULT), Integer.class);
-        return  (isStartNode || (result != null && result == ApproveResultEnum.PASS.getValue().intValue()));
+        return (isStartNode || (result != null && result == ApproveResultEnum.PASS.getValue().intValue()));
     }
 }

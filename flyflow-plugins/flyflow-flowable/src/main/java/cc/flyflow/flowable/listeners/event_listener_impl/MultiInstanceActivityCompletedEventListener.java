@@ -92,8 +92,10 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
         Assert.notNull(nodeUniqueIdObj,"节点唯一id不能为空");
 
-        saveNodeEndEventContent(flowId, processInstanceId, nodeId, activityName, tenantId,
-                variables, Convert.toStr(nodeUniqueIdObj));
+
+
+        saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
+                variables, Convert.toStr(nodeUniqueIdObj), nodeId);
 
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);

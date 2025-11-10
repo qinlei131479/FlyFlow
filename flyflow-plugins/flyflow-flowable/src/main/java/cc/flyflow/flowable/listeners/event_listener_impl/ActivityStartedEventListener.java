@@ -83,11 +83,10 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
             //是否是flyflow的开始节点
             String mainNodeUniqueId = null;
             String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
-            if (Convert.toBool(isStartNode, false).booleanValue()) {
+            if (Convert.toBool(isStartNode, false)) {
                 mainNodeUniqueId = IdUtil.fastSimpleUUID();
 
                 //存储
-                ParamDataStoreFactory.getInstance().saveAll(processInstanceId,currentNodeId,mainNodeUniqueId,tenantId);
 
                 execution.setVariable(StrUtil.format("{}_{}",MAIN_NODE_UNIQUE_ID,currentNodeId),mainNodeUniqueId);
 

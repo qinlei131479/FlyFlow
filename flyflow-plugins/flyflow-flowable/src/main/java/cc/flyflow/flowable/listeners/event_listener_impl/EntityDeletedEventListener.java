@@ -5,9 +5,11 @@ import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
+import cc.flyflow.inner.api.dto.node.GroupApproveNode;
 import cc.flyflow.inner.api.dto.node.HandleNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Nobody;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.constants.ApproveResultEnum;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
@@ -18,6 +20,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -79,29 +82,57 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
                     String executionId = e.getId();
 
                     log.info("节点删除了 没有执行人:{}", e.getId());
+                    FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
 
-                    Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+                    String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+
+                    Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
                     if (node != null) {
-                        Nobody nobody = null;
-                        if (node instanceof HandleNode handleNode) {
-                            nobody = handleNode.getNobody();
+                        {
+                            Nobody nobody = null;
+                            if (node instanceof HandleNode handleNode) {
+                                nobody = handleNode.getNobody();
+                            }
+                            if (nobody != null && node instanceof ApproveNode) {
+
+
+                                String handler = nobody.getHandler();
+
+                                if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
+                                    //直接通过
+                                    e.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                                            ApproveResultEnum.PASS.getValue());
+
+                                }
+                                if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
+                                    //自动拒绝
+                                    e.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
+                                            ApproveResultEnum.REFUSE.getValue());
+                                }
+                            }
                         }
-                        if (nobody != null && node instanceof ApproveNode) {
+                        if (node instanceof GroupApproveNode groupApproveNode) {
 
+                            //分组审批
+                            String uIndex = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.GROUP_APPROVAL_USER_INDEX, null);
+                            SuperUserNode superUserNode = groupApproveNode.getGroupUserList().get(Convert.toInt(uIndex));
+                            Nobody nobody = superUserNode.getNobody();
+                            if (nobody != null) {
+                                String handler = nobody.getHandler();
 
-                            String handler = nobody.getHandler();
+                                if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
+                                    //直接通过
+                                    e.setVariable(CharSequenceUtil.format("{}_{}_{}", node.getId(), APPROVE_NODE_RESULT,uIndex),
+                                            ApproveResultEnum.PASS.getValue());
 
-                            if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_PASS)) {
-                                //直接通过
-                                e.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
-                                        ApproveResultEnum.PASS.getValue());
-
+                                }
+                                if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
+                                    //自动拒绝
+                                    e.setVariable(CharSequenceUtil.format("{}_{}_{}", node.getId(), APPROVE_NODE_RESULT,uIndex),
+                                            ApproveResultEnum.REFUSE.getValue());
+                                }
                             }
-                            if (CharSequenceUtil.equals(handler, FlyFlowConstant.UserTaskNobodyStrategyClass.USER_TASK_NOBODY_HANDLER_TO_REFUSE)) {
-                                //自动拒绝
-                                e.setVariable(CharSequenceUtil.format("{}_{}", node.getId(), APPROVE_NODE_RESULT),
-                                        ApproveResultEnum.REFUSE.getValue());
-                            }
+
                         }
 
                     }
@@ -118,7 +149,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
                     Assert.notNull(nodeUniqueIdObj,"节点唯一id不能为空");
 
                     saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
-                            variables, Convert.toStr(nodeUniqueIdObj));
+                            variables, Convert.toStr(nodeUniqueIdObj), mainNodeId);
 
                 }
             }

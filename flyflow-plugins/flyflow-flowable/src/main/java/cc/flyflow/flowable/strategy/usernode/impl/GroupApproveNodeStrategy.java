@@ -103,6 +103,7 @@ public class GroupApproveNodeStrategy implements NodeStrategy, InitializingBean 
         Assert.notNull(node,"节点不能为空");
         GroupApproveNode groupApproveNode= (GroupApproveNode) node;
         SuperUserNode superUserNode =groupApproveNode.getGroupUserList().get(index);
+        superUserNode.setNodeName(node.getNodeName());
         if (node != null) {
 
             Map<String, Object> variables = execution.getVariables();

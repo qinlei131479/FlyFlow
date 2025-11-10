@@ -685,7 +685,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             //进行中  查询谁在处理
             List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskDto.getProcessInstanceId(),
-                    false, null).getData();
+                    false, null, null).getData();
 
 
             if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue()) && !taskDtoList.isEmpty()) {
@@ -829,7 +829,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                     //进行中  查询谁在处理
                     List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskDto1.getProcessInstanceId(),
-                            false, null).getData();
+                            false, null, null).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
                         Set<String> taskAssign =
@@ -1002,7 +1002,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                     //进行中  查询谁在处理
                     List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, processInstanceRecordVO.getProcessInstanceId(),
-                            false, null).getData();
+                            false, null, null).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
                         Set<String> taskAssign =
@@ -1120,7 +1120,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                     //进行中  查询谁在处理
                     List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, processInstanceCopyVo.getProcessInstanceId(),
-                            false, null).getData();
+                            false, null, null).getData();
                     if (!taskDtoList.isEmpty()) {
                         //正则处理人
                         Set<String> taskAssign =

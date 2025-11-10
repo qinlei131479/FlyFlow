@@ -54,11 +54,11 @@ public class InjectRevokeGatewayCmd extends InjectUserTaskInProcessInstanceCmd {
         process.addFlowElement(gateway);
 
         //网关->撤回的任务节点连线
-        UserTask userTask = (UserTask) process.getFlowElement(targetNodeId);
+        FlowElement flowElement =  process.getFlowElement(targetNodeId);
         SequenceFlow newFlow = new SequenceFlow();
         newFlow.setSourceRef(gatewayId);
         newFlow.setTargetRef(targetNodeId);
-        newFlow.setTargetFlowElement(userTask);
+        newFlow.setTargetFlowElement(flowElement);
         newFlow.setId((CharSequenceUtil.format("id_{}", IdUtil.fastSimpleUUID())));
 
         process.addFlowElement(newFlow);

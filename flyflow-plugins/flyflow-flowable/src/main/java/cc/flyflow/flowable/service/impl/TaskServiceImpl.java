@@ -21,6 +21,7 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.*;
@@ -822,7 +823,7 @@ public class TaskServiceImpl implements TaskApi {
 
 
         //创建节点
-        managementService.executeCommand(new InjectRevokeGatewayCmd(processInstanceId, null, currentTaskMainNodeId, gatewayId));
+        managementService.executeCommand(new InjectRevokeGatewayCmd(processInstanceId, null,currentTaskMainNodeId, gatewayId));
 
 
         //下级节点id
@@ -1201,13 +1202,21 @@ public class TaskServiceImpl implements TaskApi {
             taskQuery = taskQuery.taskVariableValueEquals(NODE_UNIQUE_ID, taskParamDto.getNodeUniqueId());
         }
 
-        List<Task> list = taskQuery.processInstanceId(taskParamDto.getProcessInstanceId()).list();
+        if(StrUtil.isNotBlank(taskParamDto.getProcessInstanceId())){
+            taskQuery = taskQuery.processInstanceId(taskParamDto.getProcessInstanceId());
+        }
+        if(CollUtil.isNotEmpty(taskParamDto.getProcessInstanceIdList())){
+            taskQuery = taskQuery.processInstanceIdIn(taskParamDto.getProcessInstanceIdList());
+        }
+        List<Task> list = taskQuery.list();
 
 
         List<TaskDto> taskDtoList = new ArrayList<>();
 
         //是否包含空执行人的任务
         Boolean containEmptyAssignee = taskParamDto.getContainEmptyAssignee();
+
+
 
         for (Task task : list) {
 
@@ -1218,15 +1227,14 @@ public class TaskServiceImpl implements TaskApi {
                     continue;
                 }
             }
-            Map<String, Object> taskServiceVariables = taskService.getVariables(task.getId());
+
 
             //流程租户id
-            String processTenantId = MapUtil.getStr(taskServiceVariables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
+            String processTenantId = taskService.getVariable(task.getId(), FlyFlowConstant.VariableKey.PROCESS_TENANT_ID,String.class);
 
 
             TaskDto taskDto = new TaskDto();
             taskDto.setAssign(assignee);
-//            taskDto.setExecutionId(task.getExecutionId());
             taskDto.setTaskId(task.getId());
             taskDto.setTaskName(task.getName());
             taskDto.setNodeId(task.getTaskDefinitionKey());

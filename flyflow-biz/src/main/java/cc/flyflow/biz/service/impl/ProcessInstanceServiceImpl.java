@@ -127,7 +127,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
         if (endTime == null) {
             List<TaskDto> taskDtoList =
-                    CoreHttpUtil.queryTaskAssignee(null, processInstanceId, false, null).getData();
+                    CoreHttpUtil.queryTaskAssignee(null, processInstanceId, false, null, null).getData();
 
             if (CollUtil.isNotEmpty(taskDtoList)) {
                 List<String> userNameList = new ArrayList<>();
@@ -1134,7 +1134,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R<Object> urgeProcessInstance(TaskParamDto taskParamDto) {
         List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskParamDto.getProcessInstanceId(),
-                false, null).getData();
+                false, null, null).getData();
         if (taskDtoList.isEmpty()) {
             return R.fail("暂无待审批任务需要催办");
         }
@@ -1187,7 +1187,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R<List<TaskDto>> queryTaskListInProgress(String processInstanceId) {
 
-        R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(null, processInstanceId, false, null);
+        R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(null, processInstanceId, false, null, null);
         if (!listR.isOk()) {
             return listR;
         }
