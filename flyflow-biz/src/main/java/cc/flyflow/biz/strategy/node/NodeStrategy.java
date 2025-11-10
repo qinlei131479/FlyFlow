@@ -39,6 +39,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLI
 
 /**
  * 节点策略
+ * @author huiju
  */
 public interface NodeStrategy {
 
@@ -483,6 +484,7 @@ public interface NodeStrategy {
         List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
 
         List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
+        assert templist != null;
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
                 .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), mainNodeUniqueId))
                 .filter(w -> StrUtil.isBlank(nodeId) || CharSequenceUtil.equals(w.getNodeId(), nodeId))
