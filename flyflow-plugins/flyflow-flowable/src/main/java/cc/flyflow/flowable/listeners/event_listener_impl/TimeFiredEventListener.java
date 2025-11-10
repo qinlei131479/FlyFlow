@@ -4,14 +4,15 @@ import cc.flyflow.flowable.listeners.EventListenerStrategy;
 import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.ApproveNode;
+import cc.flyflow.inner.api.dto.node.CrossTenantApproveNode;
+import cc.flyflow.inner.api.dto.node.GroupApproveNode;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.config.ExpireSetting;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.MessageTypeEnum;
 import cc.flyflow.outer.api.constants.NodeExpireSettingTypeEnum;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.inner.api.dto.node.ApproveNode;
-import cc.flyflow.inner.api.dto.node.CrossTenantApproveNode;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.config.ExpireSetting;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.map.MapUtil;
@@ -75,32 +76,48 @@ public class TimeFiredEventListener implements EventListenerStrategy, Initializi
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
 
-        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+
+        //主业务节点id
+
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
 
         String taskTenantId = processTenantId;
 
         TaskService taskService = SpringUtil.getBean(TaskService.class);
 
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, processTenantId);
         if (node != null) {
-            if (node.getType().intValue() == NodeTypeEnum.APPROVAL.getValue() || node.getType().intValue() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
+            if (node.getType().intValue() == NodeTypeEnum.APPROVAL.getValue()
+                    || node.getType().intValue() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()
+                    || node.getType().intValue() == NodeTypeEnum.GROUP_APPROVAL.getValue()
+            ) {
 
-                ApproveNode approveNode = (ApproveNode) node;
                 if (node.getType().intValue() == NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
                     CrossTenantApproveNode crossTenantApproveNode = (CrossTenantApproveNode) node;
                     taskTenantId = crossTenantApproveNode.getTargetTenantId();
                 }
 
+                //分组审批时 有多个任务节点 查询任务时  要具体到某个任务节点的id
+                String taskNodeId =  FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, mainNodeId);;
+
+
                 //查询所有进行中的用户任务
                 List<Task> taskList = taskService.createTaskQuery()
-                        .taskDefinitionKey(nodeId)
+                        .taskDefinitionKey(taskNodeId)
                         .taskTenantId(taskTenantId)
+                        .active()
                         .processInstanceId(processInstanceId)
                         .list();
 
                 //审批节点
-                ExpireSetting expireSetting = approveNode.getExpireSetting();
+                ExpireSetting expireSetting = null;
+                if (node instanceof ApproveNode approveNode) {
+                    expireSetting = approveNode.getExpireSetting();
+                } else if (node instanceof GroupApproveNode approveNode) {
+                    expireSetting = approveNode.getExpireSetting();
+                }
+
                 if (expireSetting != null && expireSetting.getEnable()) {
                     //启用了
                     if (expireSetting.getType() == NodeExpireSettingTypeEnum.PASS.getValue().intValue()) {

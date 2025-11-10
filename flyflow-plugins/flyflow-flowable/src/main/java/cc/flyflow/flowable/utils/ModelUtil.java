@@ -656,9 +656,16 @@ public class ModelUtil {
                 }
                 boundaryEvent.addEventDefinition(eventDefinition);
 
-                ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
 
-                boundaryEvent.addExtensionElement(extensionElement);
+
+                boundaryEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                        CollUtil.newArrayList(
+                                FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                                FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, baseApproveConfig.getId()),
+                                FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_USER_INDEX, String.valueOf(uIdex))
+
+                        )
+                ));
                 flowElementList.add(boundaryEvent);
 
             }
@@ -818,9 +825,15 @@ public class ModelUtil {
             }
             boundaryEvent.addEventDefinition(eventDefinition);
 
-            ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
 
-            boundaryEvent.addExtensionElement(extensionElement);
+
+            boundaryEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, node.getId()))
+
+                    )
+            );
             flowElementList.add(boundaryEvent);
 
         }
@@ -962,9 +975,14 @@ public class ModelUtil {
             }
             boundaryEvent.addEventDefinition(eventDefinition);
 
-            ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
 
-            boundaryEvent.addExtensionElement(extensionElement);
+            boundaryEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                            CollUtil.newArrayList(
+                                    FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                                    FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, node.getId()))
+
+                    )
+            );
             flowElementList.add(boundaryEvent);
 
         }
@@ -2362,9 +2380,13 @@ public class ModelUtil {
 
             boundaryEvent.addEventDefinition(eventDefinition);
 
-            ExtensionElement extensionElement = FlowableUtils.generateFlowNodeIdExtension(node.getId());
+            boundaryEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                            CollUtil.newArrayList(
+                                    FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                                    FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, node.getId()))
 
-            boundaryEvent.addExtensionElement(extensionElement);
+                    )
+            );
             flowElementList.add(boundaryEvent);
 
         }

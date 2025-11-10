@@ -369,6 +369,8 @@ public class FlyFlowConstant {
         public static final String IS_NODE_START_KEY = "isNodeStart";
         //分组审批用户顺序
         public static final String GROUP_APPROVAL_USER_INDEX = "groupApprovalUserIndex";
+        //分组审批子节点id
+        public static final String GROUP_APPROVAL_CHILD_NODE_ID = "groupApprovalChildNodeId";
         //是否是节点结束
         public static final String IS_NODE_END_KEY = "isNodeEnd";
         //跨租户id

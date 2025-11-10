@@ -260,19 +260,20 @@ public class NodeFormatUtil {
 
                 List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = ThreadLocalBizUtil.getProcessInstanceNodeRecordList();
 
+                assert processInstanceNodeRecordList != null;
                 List<ProcessInstanceNodeRecord> processNodeRecordList = processInstanceNodeRecordList.stream()
                         .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), mainNodeUniqueId))
                         .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getMainNodeId()))
                         .toList();
 
-                if(CollUtil.isNotEmpty(processNodeRecordList)){
+                if (CollUtil.isNotEmpty(processNodeRecordList)) {
                     processNodeRecord = processNodeRecordList.get(0);
                     nodeShowVo.setStatus(processNodeRecord.getStatus());
                     nodeShowVo.setNodeUniqueId(processNodeRecord.getNodeUniqueId());
 
                 }
 
-                nodeShowVo.setMainNodeUniqueId(mainNodeUniqueId) ;
+                nodeShowVo.setMainNodeUniqueId(mainNodeUniqueId);
                 nodeShowVo.setProcessInstanceId(processInstanceId);
 
             }
@@ -291,7 +292,6 @@ public class NodeFormatUtil {
         }
 
 
-
         NodeStrategy strategy = NodeStrategyFactory.getStrategy(type);
         if (strategy != null) {
 
@@ -301,9 +301,9 @@ public class NodeFormatUtil {
                 //单独处理 主要还是 分组审批的节点显示
                 strategy.handleNodeBaseInfo(nodeShowVo, node, processInstanceId);
 
-                    //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
-                    strategy.handleNodeShow(paramMap, node.getId(), processInstanceId,
-                             node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask);
+                //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
+                strategy.handleNodeShow(paramMap, node.getId(), processInstanceId,
+                        node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask);
 
             });
 
@@ -345,7 +345,7 @@ public class NodeFormatUtil {
 
 
         //分支了
-        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
 
             GatewayNode gatewayNode = (GatewayNode) node;
             List<Node> branchList = gatewayNode.getConditionNodes();
