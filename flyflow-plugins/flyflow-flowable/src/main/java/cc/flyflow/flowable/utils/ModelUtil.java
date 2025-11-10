@@ -632,7 +632,7 @@ public class ModelUtil {
                 //定时器边界事件
 
                 BoundaryEvent boundaryEvent = new BoundaryEvent();
-                boundaryEvent.setId(CharSequenceUtil.format("id_boundary_{}", node.getId()));
+                boundaryEvent.setId(CharSequenceUtil.format("id_boundary_{}_{}", node.getId(),uIdex));
                 //不中断任务
                 boundaryEvent.setCancelActivity(false);
                 boundaryEvent.setAttachedToRef(userTask);
