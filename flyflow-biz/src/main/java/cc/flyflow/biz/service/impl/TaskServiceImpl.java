@@ -574,6 +574,7 @@ public class TaskServiceImpl implements ITaskService {
         //如果节点还是在进行中 则应该是从当前节点把任务撤销 不是撤回节点
         if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
+            //这个节点是多实例节点 当前用户完成任务了 但是其他人没有完成任务 这个时候撤回 就是再添加当前用户到节点执行中
             R<Object> r = CoreHttpUtil.revokeAtCurrentNode(taskParamDto);
 
             if (!r.isOk()) {
@@ -588,14 +589,18 @@ public class TaskServiceImpl implements ITaskService {
         //查询下级的节点
         NextNodeQueryVO nodeQueryVO = BizNodeUtil.queryNextNode(processInstanceNodeRecord.getProcessInstanceId(),
                 processInstanceNodeRecord.getMainNodeId(), processInstanceNodeRecord.getStartTime());
-        List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = nodeQueryVO.getProcessInstanceNodeRecordList();
-        if (CollUtil.isEmpty(processInstanceNodeRecordList)) {
+        List<ProcessInstanceNodeRecord> nextNodeRecordList = nodeQueryVO.getProcessInstanceNodeRecordList();
+        if (CollUtil.isEmpty(nextNodeRecordList)) {
             return R.fail("未找到下级节点，不能撤回");
         }
-        for (ProcessInstanceNodeRecord instanceNodeRecord : processInstanceNodeRecordList) {
+        for (ProcessInstanceNodeRecord instanceNodeRecord : nextNodeRecordList) {
             //如果不是用户任务 直接不能撤回
             Integer nodeType = instanceNodeRecord.getNodeType();
-            if (nodeType != NodeTypeEnum.APPROVAL.getValue().intValue() && nodeType != NodeTypeEnum.HANDLE.getValue().intValue() && nodeType != NodeTypeEnum.VOTE.getValue().intValue()) {
+            if (nodeType != NodeTypeEnum.APPROVAL.getValue().intValue()
+                    && nodeType != NodeTypeEnum.HANDLE.getValue().intValue()
+                    && nodeType != NodeTypeEnum.VOTE.getValue().intValue()
+                    && nodeType != NodeTypeEnum.GROUP_APPROVAL.getValue().intValue()
+            ) {
                 return R.fail("下级节点非审批/办理节点，不能撤回");
             }
             //判断是否进行中
@@ -608,7 +613,7 @@ public class TaskServiceImpl implements ITaskService {
 
 
         //节点的执行id
-        List<String> nodeUniqueIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeUniqueId).collect(Collectors.toList());
+        List<String> nodeUniqueIdList = nextNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeUniqueId).collect(Collectors.toList());
 
         //根据节点的执行id 找到任务的执行id
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processInstanceAssignUserRecordService
@@ -617,20 +622,21 @@ public class TaskServiceImpl implements ITaskService {
                         .in(ProcessInstanceAssignUserRecord::getNodeUniqueId, nodeUniqueIdList));
         List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
 
-        List<String> nodeIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).collect(Collectors.toList());
+        List<String> nodeIdList = nextNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).collect(Collectors.toList());
 
-        taskParamDto.setTargetNodeId(processInstanceNodeRecord.getMainNodeId());
-        taskParamDto.setNodeIdList(nodeIdList);
-        taskParamDto.setTaskIdList(taskIdList);
+
+        RevokeTaskParamDto revokeTaskParamDto=new RevokeTaskParamDto();
+
+        revokeTaskParamDto.setCurrentMainNodeId(processInstanceNodeRecord.getMainNodeId());
+        revokeTaskParamDto.setNextNodeIdList(nodeIdList);
+        revokeTaskParamDto.setNextTaskIdList(taskIdList);
         if (!nodeQueryVO.getContainGateway()) {
-            taskParamDto.setNodeId(nodeQueryVO.getProcessInstanceNodeRecordList().get(0).getNodeId());
-            taskParamDto.setMainNodeId(nodeQueryVO.getProcessInstanceNodeRecordList().get(0).getMainNodeId());
+            revokeTaskParamDto.setNextMainNodeId(nodeQueryVO.getProcessInstanceNodeRecordList().get(0).getMainNodeId());
         } else {
-            taskParamDto.setNodeId(nodeQueryVO.getGatewayId());
-            taskParamDto.setMainNodeId(nodeQueryVO.getGatewayId());
+            revokeTaskParamDto.setNextMainNodeId(nodeQueryVO.getGatewayId());
         }
 
-        R<Object> r = CoreHttpUtil.revoke(taskParamDto);
+        R<Object> r = CoreHttpUtil.revoke(revokeTaskParamDto);
 
         if (!r.isOk()) {
             throw new BusinessException(r.getMsg());

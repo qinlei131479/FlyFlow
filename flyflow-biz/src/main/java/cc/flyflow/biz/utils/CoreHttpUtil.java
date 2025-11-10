@@ -538,7 +538,7 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<Object> revoke(TaskParamDto jsonObject) {
+    public static R<Object> revoke(RevokeTaskParamDto jsonObject) {
         TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.revoke(jsonObject);
 

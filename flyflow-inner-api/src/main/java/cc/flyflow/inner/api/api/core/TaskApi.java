@@ -140,7 +140,7 @@ public interface TaskApi {
      * @param taskParamDto
      * @return
      */
-    R<Object> revoke(TaskParamDto taskParamDto);
+    R<Object> revoke(RevokeTaskParamDto taskParamDto);
 
     /**
      * 当前节点撤回

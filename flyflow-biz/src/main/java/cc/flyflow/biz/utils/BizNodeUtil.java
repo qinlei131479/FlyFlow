@@ -1222,7 +1222,7 @@ public class BizNodeUtil {
                 NextNodeQueryVO nodeQueryVO1 = queryNextNode(instanceNodeRecord.getProcessInstanceId(),
                         instanceNodeRecord.getMainNodeId(), instanceNodeRecord.getStartTime());
                 processInstanceNodeRecordList.addAll(nodeQueryVO1.getProcessInstanceNodeRecordList());
-                if (nodeQueryVO1.getContainGateway().booleanValue()) {
+                if (nodeQueryVO1.getContainGateway()) {
                     nodeQueryVO.setContainGateway(true);
                 }
 

@@ -774,14 +774,15 @@ public class TaskServiceImpl implements TaskApi {
      */
     @Transactional
     @Override
-    public R<Object> revoke(TaskParamDto taskParamDto) {
+    public R<Object> revoke(RevokeTaskParamDto taskParamDto) {
 
 
-        String targetKey = taskParamDto.getTargetNodeId();
+        //当前任务的节点id
+        String currentTaskMainNodeId = taskParamDto.getCurrentMainNodeId();
 
         String processInstanceId = taskParamDto.getProcessInstanceId();
 
-        List<String> taskIdList = taskParamDto.getTaskIdList();
+        List<String> taskIdList = taskParamDto.getNextTaskIdList();
 
         List<Task> taskList =
                 taskService.createTaskQuery().taskTenantId(TenantUtil.get()).processInstanceId(processInstanceId).taskIds(taskIdList).active().list();
@@ -789,25 +790,20 @@ public class TaskServiceImpl implements TaskApi {
             return R.fail("有已完成的任务，不能撤回");
         }
 
-        for (Task task : taskList) {
 
-            if (task.isSuspended()) {
-                return R.fail("有任务处于挂起状态");
-            }
-
-        }
+        //下级的节点id   从nextMainNodeId 跳回 currentTaskMainNodeId
+        String nextMainNodeId = taskParamDto.getNextMainNodeId();
+        runtimeService.setVariable(processInstanceId, CharSequenceUtil.format(NODE_JUMP_KEY, currentTaskMainNodeId), nextMainNodeId);
 
 
-        runtimeService.setVariable(processInstanceId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), taskParamDto.getMainNodeId());
-
-
+        //聚合的网关id
         String gatewayId = CharSequenceUtil.format("REVOKE_{}{}{}", DateUtil.format(new Date(), DatePattern.PURE_DATETIME_PATTERN),
                 RandomUtil.randomString(6), MERGE_GATEWAY_FLAG);
 
         // 当前任务 task
 
-        if (CharSequenceUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
-            targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
+        if (CharSequenceUtil.equals(currentTaskMainNodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+            currentTaskMainNodeId = CharSequenceUtil.format("{}_user_task", currentTaskMainNodeId);
             runtimeService.setVariable(processInstanceId,
                     FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
@@ -826,21 +822,23 @@ public class TaskServiceImpl implements TaskApi {
 
 
         //创建节点
-        managementService.executeCommand(new InjectRevokeGatewayCmd(processInstanceId, null, targetKey, gatewayId));
+        managementService.executeCommand(new InjectRevokeGatewayCmd(processInstanceId, null, currentTaskMainNodeId, gatewayId));
 
 
-        List<String> nodeIdList = taskParamDto.getNodeIdList();
+        //下级节点id
+        List<String> nextNodeIdList = taskParamDto.getNextNodeIdList();
 
 
         runtimeService.createChangeActivityStateBuilder()
                 .processInstanceId(processInstanceId)
-                .moveActivityIdsToSingleActivityId(nodeIdList, gatewayId)
+                .moveActivityIdsToSingleActivityId(nextNodeIdList, gatewayId)
                 .changeState();
         return R.success();
     }
 
     /**
      * 当前节点撤回
+     * 模拟的新增加一个审批人
      *
      * @param taskParamDto 撤回参数对象
      * @return
@@ -883,7 +881,7 @@ public class TaskServiceImpl implements TaskApi {
         if (loopCharacteristics.isSequential()) {
             return R.fail("串行多实例不支持撤回");
         }
-        //判断当前节点已经有执行中的用户了 不能再次撤回
+        //当前用户已经是处理中了 不能增加当前用户
         long userCount = taskService.createTaskQuery()
                 .taskTenantId(tenantId)
                 .processInstanceId(processInstanceId)
@@ -899,8 +897,6 @@ public class TaskServiceImpl implements TaskApi {
         );
 
 
-        //删除评论
-        taskService.deleteComments(taskId, processInstanceId);
 
         return R.success();
     }
