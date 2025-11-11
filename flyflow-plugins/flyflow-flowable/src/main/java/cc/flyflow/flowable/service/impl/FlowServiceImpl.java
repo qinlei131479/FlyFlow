@@ -287,20 +287,21 @@ public class FlowServiceImpl implements FlowApi {
                                 taskQueryParamDto.getPageSize());
         long count = taskQuery.count();
 
+
         List<TaskDto> taskDtoList = new ArrayList<>();
-        log.debug("当前有" + count + " 个任务:");
+
         for (int i = 0; i < tasks.size(); i++) {
             Task task = tasks.get(i);
             String taskId = task.getId();
             String processInstanceId = task.getProcessInstanceId();
-            log.debug((i + 1) + ") (" + taskId + ") " + task.getName() + " processInstanceId={} executrionId={}",
-                    processInstanceId, task.getExecutionId());
 
-            Map<String, Object> taskServiceVariables = taskService.getVariables(task.getId());
-            log.debug("任务变量:{}", JsonUtil.toJSONString(taskServiceVariables));
+            long l1 = System.currentTimeMillis();
+            Map<String, Object> taskServiceVariables = taskService.getVariablesLocal(taskId);
+            long l2 = System.currentTimeMillis();
+            log.info("获取任务变量耗时：{}", l2 - l1);
+
 
             String processTenantId = MapUtil.getStr(taskServiceVariables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID);
-
 
             //nodeid
             String taskDefinitionKey = task.getTaskDefinitionKey();
@@ -309,19 +310,28 @@ public class FlowServiceImpl implements FlowApi {
             //流程id
             String flowId = FlowableUtils.getFlowId(processDefinitionId, CharSequenceUtil.blankToDefault(processTenantId, TenantUtil.get()));
 
+            //业务节点id
+            String mainNodeId = FlowableUtils.getNodeIdFromExtension(task.getProcessInstanceId(), task.getTaskDefinitionKey());
+            //节点类型
+            Integer nodeType = MapUtil.getInt(taskServiceVariables, NODE_TYPE);
+
+            Assert.notNull(nodeType,"节点类型不能为空");
+            Assert.notNull(processTenantId,"流程租户id不能为空");
+
 
             TaskDto taskDto = new TaskDto();
             taskDto.setFlowId(flowId);
             taskDto.setTaskCreateTime(task.getCreateTime());
             taskDto.setNodeId(taskDefinitionKey);
-            taskDto.setParamMap(taskServiceVariables);
+//            taskDto.setParamMap(taskServiceVariables);
             taskDto.setProcessInstanceId(processInstanceId);
             taskDto.setTaskId(taskId);
             taskDto.setAssign(task.getAssignee());
             taskDto.setTaskName(task.getName());
             taskDto.setTaskTenantId(task.getTenantId());
             taskDto.setProcessTenantId(CharSequenceUtil.blankToDefault(processTenantId, task.getTenantId()));
-            taskDto.setNodeType(MapUtil.getInt(taskServiceVariables, NODE_TYPE));
+            taskDto.setNodeType(nodeType);
+            taskDto.setMainNodeId(mainNodeId);
             taskDtoList.add(taskDto);
 
         }

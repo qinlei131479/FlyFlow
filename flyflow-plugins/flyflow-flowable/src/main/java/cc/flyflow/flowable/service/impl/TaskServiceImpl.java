@@ -24,8 +24,10 @@ import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.*;
+import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.bpmn.model.MultiInstanceLoopCharacteristics;
 import org.flowable.bpmn.model.Process;
+import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.*;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.task.Attachment;
@@ -739,9 +741,8 @@ public class TaskServiceImpl implements TaskApi {
         }
 
         //获取主节点id
-        FlowElement flowNode = FlowableUtils.getFlowNode(task.getProcessInstanceId(), task.getTaskDefinitionKey());
 
-        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(task.getProcessInstanceId(), task.getTaskDefinitionKey());
 
         runtimeService.setVariable(executionId, CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), mainNodeId);
         runtimeService.setVariableLocal(executionId, FlyFlowConstant.VariableKey.TASK_TYPE,
@@ -1041,9 +1042,8 @@ public class TaskServiceImpl implements TaskApi {
         }
 
 
-        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, taskDefinitionKey);
 
-        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, taskDefinitionKey);
 
 
         //流程id
@@ -1232,6 +1232,7 @@ public class TaskServiceImpl implements TaskApi {
             //流程租户id
             String processTenantId = taskService.getVariable(task.getId(), FlyFlowConstant.VariableKey.PROCESS_TENANT_ID,String.class);
 
+            String mainNodeId = FlowableUtils.getNodeIdFromExtension(task.getProcessInstanceId(), task.getTaskDefinitionKey());
 
             TaskDto taskDto = new TaskDto();
             taskDto.setAssign(assignee);
@@ -1241,7 +1242,7 @@ public class TaskServiceImpl implements TaskApi {
             taskDto.setProcessInstanceId(task.getProcessInstanceId());
             taskDto.setTaskTenantId(task.getTenantId());
             taskDto.setProcessTenantId(processTenantId);
-
+            taskDto.setMainNodeId(mainNodeId);
             String processDefinitionId = task.getProcessDefinitionId();
             //流程id
             String flowId = FlowableUtils.getFlowId(processDefinitionId, CharSequenceUtil.blankToDefault(processTenantId, task.getTenantId()));

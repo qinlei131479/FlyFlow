@@ -12,7 +12,6 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.ServiceTask;
 import org.flowable.common.engine.impl.de.odysseus.el.ExpressionFactoryImpl;
 import org.flowable.common.engine.impl.de.odysseus.el.util.SimpleContext;
 import org.flowable.common.engine.impl.javax.el.ExpressionFactory;
@@ -29,6 +28,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.NODE_JU
 
 /**
  * 子流程节点  过期了  先跳转到这里 然后跳转到指定节点--java服务任务
+ * @author huiju
  */
 @Slf4j
 public class SubProcessTimeOutServiceTask implements JavaDelegate {
@@ -40,13 +40,11 @@ public class SubProcessTimeOutServiceTask implements JavaDelegate {
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
-        ServiceTask currentFlowElement = (ServiceTask) entity.getCurrentFlowElement();
 
-
-        String nodeId = FlowableUtils.getNodeIdFromExtension(currentFlowElement);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId,entity.getActivityId());
 
         String tenantId = entity.getTenantId();
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
         SubProcessNode subProcessNode = (SubProcessNode) node;
 
@@ -64,8 +62,9 @@ public class SubProcessTimeOutServiceTask implements JavaDelegate {
                     FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
 
-        runtimeService.setVariable(execution.getId(), CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
+        runtimeService.setVariable(execution.getId(), CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), mainNodeId);
 
+        log.info("跳转节点：{} 当前节点：{} {}",targetKey,mainNodeId,entity.getActivityId());
 
         //跳转
         runtimeService.createChangeActivityStateBuilder()

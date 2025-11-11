@@ -15,6 +15,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -33,7 +34,10 @@ import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.repository.ProcessDefinitionQuery;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.variable.api.history.HistoricVariableInstance;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -152,6 +156,21 @@ public class FlowableUtils {
         return getValueFromExtension(flowElement, "nodeId", null);
     }
 
+    public static String getNodeIdFromExtension(String processInstanceId,String activityId) {
+        StringRedisTemplate redisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
+
+        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.FLOW_MAIN_NODE_ID_CACHE, processInstanceId, activityId);
+        String s = redisTemplate.opsForValue().get(redisKey);
+        if(StrUtil.isNotBlank(s)){
+            return s;
+        }
+
+        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
+        String mainNodeId = getNodeIdFromExtension(flowNode);
+        redisTemplate.opsForValue().set(redisKey,mainNodeId, Duration.ofDays(1));
+        return mainNodeId;
+    }
+
     public static String getValueFromExtension(FlowElement flowElement, String key, String defaultValue) {
         if (flowElement == null) {
             return defaultValue;
@@ -247,6 +266,17 @@ public class FlowableUtils {
      * @return
      */
     public static String getFlowId(String processDefinitionId, String tenantId) {
+
+        StringRedisTemplate redisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
+
+        String redisKey = StrUtil.format(FlyFlowConstant.RedisKeyClass.FLOW_ID_CACHE, processDefinitionId, tenantId);
+
+        ValueOperations<String, String> opsedForValue = redisTemplate.opsForValue();
+        String s = opsedForValue.get(redisKey);
+        if(StrUtil.isNotBlank(s)){
+            return  s;
+        }
+
         RepositoryService repositoryService = SpringUtil.getBean(RepositoryService.class);
 
 
@@ -260,7 +290,9 @@ public class FlowableUtils {
                 .singleResult();
 
 
-        return processDefinition.getKey();
+        String key = processDefinition.getKey();
+        opsedForValue.set(redisKey,key,Duration.ofDays(1));
+        return key;
     }
 
 

@@ -2087,9 +2087,27 @@ public class ModelUtil {
 
 
         List<FlowElement> flowElementList = new ArrayList<>();
+        //子流程前面跟着的服务任务
+        {
+            ServiceTask serviceTask = new ServiceTask();
+            serviceTask.setId(node.getId());
+            serviceTask.setName(CharSequenceUtil.format("{}_开始服务任务", node.getNodeName()));
+            serviceTask.setImplementationType("class");
+            serviceTask.setImplementation(EmptyServiceTask.class.getCanonicalName());
+            serviceTask.setAsynchronous(false);
+
+            serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY, "true")
+                    )
+            ));
+            flowElementList.add(serviceTask);
+        }
+
 
         CallActivity callActivity = new CallActivity();
-        callActivity.setId(subProcessNode.getId());
+        callActivity.setId(StrUtil.format("{}_call_activity",subProcessNode.getId()));
         callActivity.setName(subProcessNode.getNodeName());
         callActivity.setCalledElement(subProcessNode.getSubFlowId());
         ProcessDto processDto = BizHttpUtil.queryProcess(subProcessNode.getSubFlowId(), TenantUtil.get()).getData();
@@ -2097,8 +2115,7 @@ public class ModelUtil {
         callActivity.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                 CollUtil.newArrayList(
                         FlowableUtils.generateFlowNodeIdExtension(node.getId()),
-                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY, "true"),
-                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY, "true")
+                        FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY, "true")
                 )
         ));
         if (subProcessNode.getMultiple()) {
@@ -2463,7 +2480,7 @@ public class ModelUtil {
             boundaryEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                             CollUtil.newArrayList(
                                     FlowableUtils.generateFlowNodeIdExtension(node.getId()),
-                                    FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, node.getId()))
+                                    FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, callActivity.getId()))
 
                     )
             );
@@ -2597,9 +2614,13 @@ public class ModelUtil {
         if (node.getType() == NodeTypeEnum.SUB_PROCESS.getValue().intValue()) {
             //子流程 要处理 定时器边界事件连线
             String serviceId = CharSequenceUtil.format("sub_process_service_task_{}", node.getId());
+            String callActivityId = CharSequenceUtil.format("{}_call_activity", node.getId());
 
             {
-                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, serviceId, "${12==12}", null, null, null);
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(callActivityId, serviceId, "${12==12}", null, null, null);
+                sequenceFlowList.add(sequenceFlow);
+            }   {
+                SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, callActivityId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
             }
 

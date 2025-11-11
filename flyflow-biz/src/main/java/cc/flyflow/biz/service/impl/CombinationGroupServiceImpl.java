@@ -10,6 +10,8 @@ import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserRootNode;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.UserUtil;
@@ -18,8 +20,6 @@ import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.constants.RequestFromEnum;
 import cc.flyflow.outer.api.constants.YesNoEnum;
 import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.parent.SuperUserRootNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.third.DeptDto;
@@ -34,6 +34,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -663,7 +664,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordList.stream().filter(w -> CharSequenceUtil.equals(w.getProcessInstanceId(),
                     taskDto.getProcessInstanceId())).findAny().orElse(null);
-            String nodeId = taskDto.getNodeId();
             if (processInstanceRecord != null) {
 
                 taskDto.setProcessName(processInstanceRecord.getName());
@@ -683,57 +683,48 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
             }
 
 
-            //进行中  查询谁在处理
-            List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskDto.getProcessInstanceId(),
-                    false, null, null).getData();
-
-
-            if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue()) && !taskDtoList.isEmpty()) {
-                //待办任务  查询当前流程中 都有谁在处理任务
-
-                //正则处理人
-                Set<String> taskAssign =
-                        taskDtoList.stream().map(TaskDto::getAssign).filter(CharSequenceUtil::isNotBlank).collect(Collectors.toSet());
-                if (CollUtil.isNotEmpty(taskAssign)) {
-                    //待办任务 肯定有当前登录人
-                    UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(UserUtil.getCurrentUserId(), TenantUtil.get());
-                    if (taskAssign.size() == 1) {
-                        taskDto.setTaskAssignShow(userDto1.getName());
-                    } else {
-                        String format = CharSequenceUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
-                        taskDto.setTaskAssignShow(format);
-                    }
-                }
-
-
-            }
 
 
             //节点下是否有人员
-            taskDto.setContainTaskAssigneeOfCurrentNode(false);
+            taskDto.setContainTaskAssigneeOfCurrentNode(StrUtil.isNotBlank(taskDto.getAssign()));
 
-            if (!taskDtoList.isEmpty()) {
-                //当前节点处理人
-                Set<String> taskAssign =
-                        taskDtoList.stream().filter(w -> CharSequenceUtil.equals(w.getNodeId(), nodeId)).map(TaskDto::getAssign).filter(CharSequenceUtil::isNotBlank).collect(Collectors.toSet());
-                if (CollUtil.isNotEmpty(taskAssign)) {
-                    //有人员
-                    taskDto.setContainTaskAssigneeOfCurrentNode(true);
-                }
 
-            }
+
 
 
             //只有H5请求才在列表显示表单数据
             if (CharSequenceUtil.equals(ThreadLocalUtil.getRequestFrom(), RequestFromEnum.H5.getValue())) {
-                //是否是子流程发起任务
-                Map<String, Object> paramMap = taskDto.getParamMap();
 
 
+
+                //进行中  查询谁在处理
+                List<TaskDto> taskDtoList = CoreHttpUtil.queryTaskAssignee(null, taskDto.getProcessInstanceId(),
+                        false, null, null).getData();
+
+                if (!taskDtoList.isEmpty()) {
+                    //待办任务  查询当前流程中 都有谁在处理任务
+
+                    //正则处理人
+                    Set<String> taskAssign =
+                            taskDtoList.stream().map(TaskDto::getAssign).filter(CharSequenceUtil::isNotBlank).collect(Collectors.toSet());
+                    if (CollUtil.isNotEmpty(taskAssign)) {
+                        //待办任务 肯定有当前登录人
+                        UserDto userDto1 = ApiStrategyFactory.getStrategy().getUser(UserUtil.getCurrentUserId(), TenantUtil.get());
+                        if (taskAssign.size() == 1) {
+                            taskDto.setTaskAssignShow(userDto1.getName());
+                        } else {
+                            String format = CharSequenceUtil.format("{}等{}人", userDto1.getName(), taskAssign.size());
+                            taskDto.setTaskAssignShow(format);
+                        }
+                    }
+
+
+                }
                 ProcessForm processForm = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto.getFlowId())).findFirst().orElseThrow();
                 List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto.getFlowId()))
                         .map(ProcessForm::getContent).collect(Collectors.toList());
                 if (CollUtil.isNotEmpty(collect)) {
+                    Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(taskDto.getProcessInstanceId()).checkOk();
                     List<Dict> formValueShowList = getFormValueShowList(collect, taskDto.getFlowId(), taskDto.getNodeId(), paramMap, processForm.getTenantId());
 
                     taskDto.setFormValueShowList(formValueShowList);

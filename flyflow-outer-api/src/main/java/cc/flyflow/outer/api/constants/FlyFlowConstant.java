@@ -136,6 +136,10 @@ public class FlyFlowConstant {
         public static final String FLOW_VARIABLE_EVENT_KEY = "FLYFLOW:flow_variable:{}";
         //定时任务刷新签章证书 此key防止分布式环境 重复生成
         public static final String REFRESH_CERT_BY_TASK_KEY = "FLYFLOW:refreshCertUniqueKey";
+        //流程中的主节点缓存
+        public static final String FLOW_MAIN_NODE_ID_CACHE = "FLYFLOW:Cache:MainNodeId:{}:{}";
+        //流程定义id缓存
+        public static final String FLOW_ID_CACHE = "FLYFLOW:Cache:FlowId:{}:{}";
 
         /**
          * 系统版本号 redis key
