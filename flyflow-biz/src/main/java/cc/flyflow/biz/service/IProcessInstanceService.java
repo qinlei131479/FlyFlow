@@ -16,10 +16,10 @@ public interface IProcessInstanceService {
     /**
      * 消息通知事件
      *
-     * @param messageDto
+     * @param processNotifyReceiveTaskDto
      * @return
      */
-    R<Object> notifyMsgEvent(ProcessNotifyMessageDto messageDto);
+    R<Object> notifyReceiveTask(ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto);
 
     /**
      * 启动流程

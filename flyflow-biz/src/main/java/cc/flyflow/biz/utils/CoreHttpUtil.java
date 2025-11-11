@@ -234,18 +234,16 @@ public class CoreHttpUtil {
     }
 
     /**
-     * 通知消息事件继续执行
-     * 异步触发器中使用的
-     *
+     *换新接收任务--异步触发器
      * @param jsonObject
      * @return
      */
-    public static R<Object> notifyMsgEvent(ProcessNotifyMessageDto jsonObject) {
+    public static R<Object> notifyReceiveTask(ProcessNotifyReceiveTaskDto jsonObject) {
 
 
         FlowApi service = SpringUtil.getBean(FlowApi.class);
 
-        return service.notifyMsg(jsonObject);
+        return service.notifyReceiveTask(jsonObject);
 
 
     }

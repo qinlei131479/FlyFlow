@@ -132,7 +132,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                                 .set("taskId", task.getId());
                         String s = HttpUtil.flowExtensionHttpRequest(
                                 new HttpUtil.ExtensionHttpRequestParams(complete, variables, flowId, processInstanceId,
-                                        null, null, set, tenantId, null, null, null,
+                                        null, set, tenantId, null, null, null,
                                         null, Convert.toStr(nodeUniqueIdObj)));
                         if (CharSequenceUtil.isNotBlank(s)) {
                             R<Object> r = JsonUtil.parseObject(s, R.class);

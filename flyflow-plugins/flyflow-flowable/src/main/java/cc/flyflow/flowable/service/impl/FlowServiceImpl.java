@@ -1,6 +1,5 @@
 package cc.flyflow.flowable.service.impl;
 
-import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.flowable.utils.ModelUtil;
@@ -17,6 +16,7 @@ import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.RandomUtil;
@@ -143,26 +143,26 @@ public class FlowServiceImpl implements FlowApi {
 
 
     /**
-     * 消息唤醒异步触发器
+     * 唤醒接收任务
      *
-     * @param messageDto
+     * @param processNotifyReceiveTaskDto
      * @return
      */
     @Transactional
     @Override
-    public R<Object> notifyMsg(ProcessNotifyMessageDto messageDto) {
-        String msgId = ParamDataStoreFactory.getInstance().get("msgId", messageDto.getMessageNotifyId(), TenantUtil.get());
-        String nodeId = ParamDataStoreFactory.getInstance().get("nodeId", messageDto.getMessageNotifyId(),
-                TenantUtil.get());
+    public R<Object> notifyReceiveTask(ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
+
+        String nodeId = processNotifyReceiveTaskDto.getTriggerNodeId();
 
 
         Execution execution = runtimeService.createExecutionQuery()
                 .activityId(nodeId)
-                .executionTenantId(TenantUtil.get())
-                .processInstanceId(messageDto.getProcessInstanceId())
+                .processInstanceId(processNotifyReceiveTaskDto.getProcessInstanceId())
                 .singleResult();
 
-        runtimeService.messageEventReceived(msgId, execution.getId());
+        Assert.notNull(execution,"未找到激活的节点");
+
+        runtimeService.trigger(execution.getId());
         return R.success();
     }
 

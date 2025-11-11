@@ -31,10 +31,10 @@ public interface FlowApi {
     /**
      * 消息唤醒异步触发器
      *
-     * @param messageDto
+     * @param processNotifyReceiveTaskDto
      * @return
      */
-    R<Object> notifyMsg(ProcessNotifyMessageDto messageDto);
+    R<Object> notifyReceiveTask(ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto);
 
     /**
      * 清理所有的流程

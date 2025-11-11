@@ -153,15 +153,13 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     }
 
     /**
-     * 消息通知事件
-     * 异步触发器中使用的
-     *
-     * @param messageDto
+     *  换新接收任务--异步触发器
+     * @param processNotifyReceiveTaskDto
      * @return
      */
     @Override
-    public R<Object> notifyMsgEvent(ProcessNotifyMessageDto messageDto) {
-        return CoreHttpUtil.notifyMsgEvent(messageDto);
+    public R<Object> notifyReceiveTask(ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
+        return CoreHttpUtil.notifyReceiveTask(processNotifyReceiveTaskDto);
     }
 
     /**

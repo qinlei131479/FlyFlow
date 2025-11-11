@@ -37,17 +37,17 @@ public class ProcessInstanceController {
     private IProcessInstanceUserCopyService processInstanceUserCopyService;
 
     /**
-     * 消息通知事件
+     *   换新接收任务--异步触发器
      *
-     * @param messageDto
+     * @param processNotifyReceiveTaskDto
      * @return
      */
 
 
     @Operation(summary = "消息通知事件", description = "消息通知事件")
-    @PostMapping("notifyMsgEvent")
-    public R<Object> notifyMsgEvent(@RequestBody ProcessNotifyMessageDto messageDto) {
-        return processInstanceService.notifyMsgEvent(messageDto);
+    @PostMapping("notifyReceiveTask")
+    public R<Object> notifyReceiveTask(@RequestBody ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
+        return processInstanceService.notifyReceiveTask(processNotifyReceiveTaskDto);
     }
 
     /**

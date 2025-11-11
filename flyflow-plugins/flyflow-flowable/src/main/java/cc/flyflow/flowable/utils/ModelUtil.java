@@ -430,7 +430,7 @@ public class ModelUtil {
         if (node.getType() == NodeTypeEnum.ASYN_TRIGGER.getValue().intValue()) {
 
 
-            flowElementList.addAll(buildAsynTriggerNode(node, bpmnModel));
+            flowElementList.addAll(buildAsyncTriggerNode(node, bpmnModel));
         }
         //路由
         if (node.getType() == NodeTypeEnum.ROUTE.getValue().intValue()) {
@@ -1904,7 +1904,67 @@ public class ModelUtil {
      * @param bpmnModel
      * @return
      */
-    private static List<FlowElement> buildAsynTriggerNode(Node node, BpmnModel bpmnModel) {
+    private static List<FlowElement> buildAsyncTriggerNode(Node node, BpmnModel bpmnModel) {
+
+
+        node.setTailId(StrUtil.format("{}_receive_task",node.getId()));
+
+        List<FlowElement> flowElementList = new ArrayList<>();
+
+
+
+        {
+            ServiceTask serviceTask = new ServiceTask();
+            serviceTask.setId(node.getId());
+            serviceTask.setName(CharSequenceUtil.format("{}_开始", node.getNodeName()));
+            serviceTask.setImplementationType("class");
+            serviceTask.setImplementation(AsynTriggerServiceTask.class.getCanonicalName());
+            serviceTask.setAsynchronous(false);
+
+            ExtensionElement e = new ExtensionElement();
+            {
+
+
+                e.setName("flowable:failedJobRetryTimeCycle");
+                //上面的例子会让作业执行器重试5次，并在每次重试前等待10秒。
+                e.setElementText("R5/PT10S");
+
+            }
+
+            serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY, "true"),
+                            e
+                    )
+            ));
+
+            flowElementList.add(serviceTask);
+
+        }
+        {
+
+            ReceiveTask receiveTask=new ReceiveTask();
+            receiveTask.setId(node.getTailId());
+            receiveTask.setName(node.getNodeName());
+
+
+
+            receiveTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY, "true")
+
+                    )
+            ));
+
+            flowElementList.add(receiveTask);
+        }
+
+
+        return flowElementList;
+    }
+    private static List<FlowElement> buildAsyncTriggerNode1(Node node, BpmnModel bpmnModel) {
         node.setHeadId(CharSequenceUtil.format("asyn_trigger_service_task_{}", node.getId()));
 
 
@@ -2633,19 +2693,7 @@ public class ModelUtil {
 
 
         }
-        if (node.getType() == NodeTypeEnum.ASYN_TRIGGER.getValue().intValue()) {
 
-
-            String gatewayId = CharSequenceUtil.format("asyn_trigger_service_task_{}", nodeId);
-
-
-            {
-                SequenceFlow sequenceFlow = buildSingleSequenceFlow(gatewayId, nodeId, "${12==12}", null, null, null);
-                sequenceFlowList.add(sequenceFlow);
-            }
-
-
-        }
 
         if (node.getType() == NodeTypeEnum.ROOT.getValue().intValue()) {
 
@@ -2657,6 +2705,16 @@ public class ModelUtil {
                     node.getId()), CharSequenceUtil.format("{}_service_task",
                     node.getId()), "${12==12}", null, null, null);
             sequenceFlowList.add(sequenceFlow2);
+
+
+        }
+        if (node.getType() == NodeTypeEnum.ASYN_TRIGGER.getValue().intValue()) {
+
+
+            SequenceFlow sequenceFlow1 = buildSingleSequenceFlow(node.getId(), CharSequenceUtil.format("{}_receive_task",
+                    node.getId()), "${12==12}", null, null, null);
+            sequenceFlowList.add(sequenceFlow1);
+
 
 
         }

@@ -165,7 +165,7 @@ public class HttpUtil {
         bodyMap.put("flowId", extensionHttpRequestParams.flowId());
         bodyMap.put("parentProcessInstanceId", extensionHttpRequestParams.parentProcessInstanceId());
         bodyMap.put("processInstanceId", extensionHttpRequestParams.processInstanceId());
-        bodyMap.put("messageNotifyId", extensionHttpRequestParams.messageNotifyId());
+//        bodyMap.put("messageNotifyId", extensionHttpRequestParams.messageNotifyId());
         bodyMap.put("nodeId", extensionHttpRequestParams.nodeId());
         bodyMap.put("processUniqueId", extensionHttpRequestParams.processUniqueId());
         bodyMap.put("nodeType", extensionHttpRequestParams.nodeType());
@@ -235,11 +235,10 @@ public class HttpUtil {
     }
 
     public static record ExtensionHttpRequestParams(HttpSetting httpSetting, Map<String, Object> paramMap,
-                                                    String flowId, String processInstanceId, String messageNotifyId,
+                                                    String flowId, String processInstanceId,
                                                     Boolean cancel, Map<String, Object> extraMap, String tenantId,
                                                     String nodeId, Integer nodeType, String processUniqueId,
                                                     String parentProcessInstanceId,
-
                                                     String nodeUniqueId) {
     }
 }

@@ -48,7 +48,7 @@ public class RemoteLoadStrategyImpl implements ApprovalNodeAssignedTypeStrategy,
         HttpSetting remoteAssigneConfig = superUserNode.getRemoteAssigneConfig();
 
         String result = HttpUtil.flowExtensionHttpRequest(
-                new HttpUtil.ExtensionHttpRequestParams(remoteAssigneConfig, paramMap, flowId, processInstanceId, null, null, null, tenantId, mainNodeId, MapUtil.getInt(paramMap,
+                new HttpUtil.ExtensionHttpRequestParams(remoteAssigneConfig, paramMap, flowId, processInstanceId, null, null, tenantId, mainNodeId, MapUtil.getInt(paramMap,
                         FlyFlowConstant.VariableKey.NODE_TYPE), null, null, null));
 
 
