@@ -4,9 +4,8 @@ import cc.flyflow.flowable.listeners.EventListenerStrategy;
 import cc.flyflow.flowable.listeners.SaveNodeStartEventParam;
 import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.FlowableUtils;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -73,9 +72,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         }
 
 
-        if ((executionParent != null && executionParent.isMultiInstanceRoot()) || (node != null && node.getType() == NodeTypeEnum.SUB_PROCESS.getValue().intValue())) {
-            //上级是多实例
-        } else {
+        if (!(executionParent != null && executionParent.isMultiInstanceRoot())) {
             //设置节点唯一id
             String nodeUniqueId = IdUtil.fastSimpleUUID();
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID, nodeUniqueId);

@@ -90,7 +90,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         "/js/*",
                         "*.ico",
                         "/error",
-                        "/process-instance/notifyMsgEvent",
+                        "/process-instance/notifyReceiveTask",
                         "/file/show/*/*",
                         "/file/show/*",
                         "/koTime",

@@ -37,6 +37,8 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import com.baomidou.lock.LockInfo;
@@ -698,7 +700,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         }
         String flowId = processInstanceRecord.getFlowId();
         Process process = processService.getByFlowId(flowId, processInstanceRecord.getTenantId());
-//        String content = process.getProcess();
         Node node = process.getContent();
 
         NodeImageVO imageVO = new NodeImageVO();
@@ -707,14 +708,14 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         //获取所有执行的节点
 
 
-        List<ProcessInstanceNodeRecord> processNodeRecordList = TenantManager.withoutTenantCondition(() -> {
-            return processNodeRecordService.list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, procInsId)
-                    .eq(ProcessInstanceNodeRecord::getTenantId, process.getTenantId())
-                    .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue(),
-                            ProcessInstanceNodeRecordStatusEnum.YJS.getValue(),
-                            ProcessInstanceNodeRecordStatusEnum.YCX.getValue()
-                    )));
-        });
+        List<ProcessInstanceNodeRecord> processNodeRecordList = TenantManager.withoutTenantCondition(() ->
+                processNodeRecordService.list(QueryWrapper.create()
+                        .eq(ProcessInstanceNodeRecord::getProcessInstanceId, procInsId)
+                .eq(ProcessInstanceNodeRecord::getTenantId, process.getTenantId())
+                .in(ProcessInstanceNodeRecord::getStatus, CollUtil.newArrayList(ProcessInstanceNodeRecordStatusEnum.JXZ.getValue(),
+                        ProcessInstanceNodeRecordStatusEnum.YJS.getValue(),
+                        ProcessInstanceNodeRecordStatusEnum.YCX.getValue()
+                ))));
 
 
         Map<String, Integer> nodeStatuMap = new HashMap<>();
@@ -732,6 +733,28 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                     nodeStatuMap.put(mainNodeId, status);
                 } else if (s.intValue() != ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
                     nodeStatuMap.put(mainNodeId, status);
+                }
+                if (processInstanceNodeRecord.getNodeType() == NodeTypeEnum.GROUP_APPROVAL.getValue().intValue()) {
+                    //分组审批
+                    List<ProcessInstanceNodeRecord> list = processNodeRecordList.stream().filter(w -> StrUtil.equalsAny(w.getMainNodeUniqueId(), processInstanceNodeRecord.getMainNodeUniqueId())).toList();
+
+                    ProcessInstanceNodeRecord processInstanceNodeRecordOfEnd = list.stream()
+                            .filter(w -> ObjectUtil.equals(w.getStartEndMainNodeType(), FlyFlowConstant.ProcessMainNodeStartEndType.END))
+                            .findFirst().orElse(null);
+
+                    if (processInstanceNodeRecordOfEnd != null) {
+                        nodeStatuMap.put(mainNodeId, processInstanceNodeRecordOfEnd.getStatus());
+
+                    }else {
+                        //判断是否有撤销的
+                        ProcessInstanceNodeRecord processInstanceNodeRecordYcx = list.stream()
+                                .filter(w -> ObjectUtil.equals(w.getStatus(), ProcessInstanceNodeRecordStatusEnum.YCX.getValue()))
+                                .findFirst().orElse(null);
+                        if (processInstanceNodeRecordYcx != null) {
+                            nodeStatuMap.put(mainNodeId, processInstanceNodeRecordYcx.getStatus());
+
+                        }
+                    }
                 }
             }
 

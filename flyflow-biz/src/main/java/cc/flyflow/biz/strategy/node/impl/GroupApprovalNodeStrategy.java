@@ -67,6 +67,14 @@ public class GroupApprovalNodeStrategy implements NodeStrategy, InitializingBean
                 nodeShowVo.setStatus(ProcessInstanceNodeRecordStatusEnum.YJS.getValue());
                 processNodeRecord = processInstanceNodeRecordOfEnd;
 
+            }else{
+                //判断是否有撤销的
+                ProcessInstanceNodeRecord processInstanceNodeRecordYcx = processNodeRecordList.stream()
+                        .filter(w -> ObjectUtil.equals(w.getStatus(), ProcessInstanceNodeRecordStatusEnum.YCX.getValue()))
+                        .findFirst().orElse(null);
+                if (processInstanceNodeRecordYcx != null) {
+                    nodeShowVo.setStatus(ProcessInstanceNodeRecordStatusEnum.YCX.getValue());
+                }
             }
 
             nodeShowVo.setNodeUniqueId(processNodeRecord.getNodeUniqueId());
