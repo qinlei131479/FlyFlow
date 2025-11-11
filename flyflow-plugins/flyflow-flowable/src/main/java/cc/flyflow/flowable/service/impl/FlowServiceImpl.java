@@ -160,7 +160,11 @@ public class FlowServiceImpl implements FlowApi {
                 .processInstanceId(processNotifyReceiveTaskDto.getProcessInstanceId())
                 .singleResult();
 
-        Assert.notNull(execution,"未找到激活的节点");
+
+        if (execution == null) {
+            return R.fail("没有找到要激活的流程实例");
+        }
+
 
         runtimeService.trigger(execution.getId());
         return R.success();

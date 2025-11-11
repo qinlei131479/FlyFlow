@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -46,7 +47,7 @@ public class ProcessInstanceController {
 
     @Operation(summary = "消息通知事件", description = "消息通知事件")
     @PostMapping("notifyReceiveTask")
-    public R<Object> notifyReceiveTask(@RequestBody ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
+    public R<Object> notifyReceiveTask(@Validated @RequestBody ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
         return processInstanceService.notifyReceiveTask(processNotifyReceiveTaskDto);
     }
 

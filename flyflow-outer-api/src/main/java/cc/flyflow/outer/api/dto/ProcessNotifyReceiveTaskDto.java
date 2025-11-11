@@ -1,6 +1,7 @@
 package cc.flyflow.outer.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
@@ -20,11 +21,13 @@ public class ProcessNotifyReceiveTaskDto {
      */
 
     @Schema(description = "流程实例id")
+    @NotBlank(message = "流程实例ID不能为空")
     private String processInstanceId;
 
     /**
      * 节点id
      */
+    @NotBlank(message = "触发器节点ID不能为空")
     private String triggerNodeId;
 
 }
