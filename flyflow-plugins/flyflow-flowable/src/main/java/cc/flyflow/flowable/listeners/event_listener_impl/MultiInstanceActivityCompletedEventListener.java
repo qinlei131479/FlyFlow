@@ -20,7 +20,6 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.HistoryService;
@@ -70,9 +69,8 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         String activityId = flowableActivityEvent.getActivityId();
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
-        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
 
-        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String nodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
 
         String activityName = flowableActivityEvent.getActivityName();
 

@@ -5,15 +5,15 @@ import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.ExecutionUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.ApproveNode;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.config.Listener;
 import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.MessageTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
-import cc.flyflow.inner.api.dto.node.ApproveNode;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.config.Listener;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
@@ -22,7 +22,6 @@ import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -85,8 +84,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         String parentExecutionId = ExecutionUtil.getParentExecutionId(executionId);
         //nodeid
         String nodeId = task.getTaskDefinitionKey();
-        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, nodeId);
-        String currentNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String currentNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, nodeId);
 
 
         String processDefinitionId = task.getProcessDefinitionId();

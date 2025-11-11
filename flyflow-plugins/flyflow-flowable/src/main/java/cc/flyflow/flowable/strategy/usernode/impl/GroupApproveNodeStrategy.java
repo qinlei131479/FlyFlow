@@ -25,7 +25,6 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.FlowElement;
 import org.flowable.engine.HistoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -71,9 +70,8 @@ public class GroupApproveNodeStrategy implements NodeStrategy, InitializingBean 
 
 
         String flowId = entity.getProcessDefinitionKey();
-        FlowElement flowNode = FlowableUtils.getFlowNode(entity.getProcessInstanceId(), entity.getActivityId());
 
-        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String nodeId = FlowableUtils.getNodeIdFromExtension(entity.getProcessInstanceId(), entity.getActivityId());
 
         String processInstanceId = entity.getProcessInstanceId();
 

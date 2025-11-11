@@ -9,7 +9,6 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.RuntimeService;
@@ -59,9 +58,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         String tenantId = execution.getTenantId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
-        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
-
-        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
 
 
         DelegateExecution parent = execution.getParent();

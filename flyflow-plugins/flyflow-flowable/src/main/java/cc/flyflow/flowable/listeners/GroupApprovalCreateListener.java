@@ -26,6 +26,7 @@ import java.util.Map;
 
 /**
  * 审批节点
+ * @author huiju
  */
 @Slf4j
 public class GroupApprovalCreateListener implements TaskListener {
@@ -43,8 +44,6 @@ public class GroupApprovalCreateListener implements TaskListener {
 
 
         String tenantId = taskEntity.getTenantId();
-
-//        String nodeId = taskEntity.getTaskDefinitionKey();
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, taskEntity.getTaskDefinitionKey());
 

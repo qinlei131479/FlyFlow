@@ -4,14 +4,13 @@ import cc.flyflow.flowable.listeners.EventListenerStrategy;
 import cc.flyflow.flowable.node.AssignUserStrategyFactory;
 import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.FlowableUtils;
+import cc.flyflow.inner.api.dto.node.ClaimNode;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.inner.api.dto.node.ClaimNode;
-import cc.flyflow.inner.api.dto.node.Node;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.bpmn.model.FlowElement;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEntityEvent;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
@@ -90,8 +89,7 @@ public class TaskCreatedEventListener implements EventListenerStrategy, Initiali
 
         String flowId = FlowableUtils.getFlowId(processDefinitionId, processTenantId);
 
-        FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
-        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, processTenantId);
         if (node != null) {

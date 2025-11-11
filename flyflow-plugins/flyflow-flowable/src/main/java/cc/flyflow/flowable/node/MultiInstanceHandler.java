@@ -276,8 +276,7 @@ public class MultiInstanceHandler {
 
         String flowId = entity.getProcessDefinitionKey();
 
-        UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
-        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String nodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), entity.getActivityId());
 
 
         log.info("execution tenantId:{}", execution.getTenantId());
@@ -720,8 +719,7 @@ public class MultiInstanceHandler {
 
         String flowId = entity.getProcessDefinitionKey();
 
-        UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
-        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String nodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), entity.getActivityId());
 
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
@@ -796,8 +794,7 @@ public class MultiInstanceHandler {
 
         String flowId = entity.getProcessDefinitionKey();
 
-        UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
-        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String nodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), entity.getActivityId());
 
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
@@ -880,14 +877,6 @@ public class MultiInstanceHandler {
      */
     public boolean completionConditionAtSignContract(DelegateExecution execution) {
 
-        ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        String flowId = entity.getProcessDefinitionKey();
-
-        UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
-        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
-
-
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
 
 
         //实例总数
