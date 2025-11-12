@@ -1704,3 +1704,9 @@ ALTER TABLE  `flyflow_process_instance_assign_user_exception_record`
 
 ALTER TABLE  `flyflow_process_instance_oper_record`
     ADD COLUMN `main_node_id_col` varchar(150) NULL COMMENT '业务主节点id' AFTER `node_id_col`;
+
+ALTER TABLE  `flyflow_process_instance_node_record`
+    ADD COLUMN `approve_result_col` int NULL COMMENT '审批结果 1通过2拒绝' AFTER `main_node_unique_id_col`;
+
+
+

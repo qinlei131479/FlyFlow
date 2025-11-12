@@ -4,7 +4,6 @@ import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -43,7 +42,6 @@ public class NodeShowVo {
     /**
      * 节点唯一id
      */
-    private String nodeUniqueId;
     private String mainNodeUniqueId;
     private String processInstanceId;
     /**
@@ -80,22 +78,7 @@ public class NodeShowVo {
     @Schema(description = "是否多选")
     private Boolean multiple;
 
-    /**
-     * 审批节点 审批方式 会签或签扥等
-     */
-    private Integer approveMultipleMode;
-    /**
-     * 审批节点 审批方式显示
-     */
-    private String approveMultipleModeShow;
-    /**
-     * 任务过期时间
-     */
-    private String taskDueDate;
-    /**
-     * 会签审批通过比例
-     */
-    private BigDecimal approveMultipleModeCompleteRate;
+
     /**
      * 子级列表
      */

@@ -1,8 +1,10 @@
 package cc.flyflow.biz.strategy.node;
 
 import cc.flyflow.biz.constants.NodeFormatUserVoStatusEnum;
+import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserExceptionRecord;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
+import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
@@ -20,6 +22,7 @@ import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.*;
 import cc.flyflow.outer.api.dto.SimpleApproveDescDto;
+import cc.flyflow.outer.api.dto.TaskResultDto;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
@@ -32,6 +35,7 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -39,6 +43,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLI
 
 /**
  * 节点策略
+ *
  * @author huiju
  */
 public interface NodeStrategy {
@@ -75,15 +80,16 @@ public interface NodeStrategy {
      * @param flowId
      * @param tenantId
      * @param processTenantId
-     * @param currentTaskId             当前任务id
-     * @param currentMainNodeIdOfTask   当前任务所属的节点id
-     * @param currentNodeUniqueIdOfTask 当前任务所属的节点唯一id 比如驳回再审批  节点id一样 当时这个字段不一样
+     * @param currentTaskId                 当前任务id
+     * @param currentMainNodeIdOfTask       当前任务所属的节点id
+     * @param currentNodeUniqueIdOfTask     当前任务所属的节点唯一id 比如驳回再审批  节点id一样 当时这个字段不一样
      * @param currentNodeIdOfTask
+     * @param currentMainNodeUniqueIdOfTask
      */
     void handleNodeShow(Map<String, Object> paramMap, String mainNodeId,
                         String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList,
                         String flowId, String tenantId,
-                        String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask);
+                        String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask, String currentMainNodeUniqueIdOfTask);
 
     /**
      * 处理用户相关节点
@@ -623,5 +629,178 @@ public interface NodeStrategy {
         return NodeFormatUserVo.builder().id(userId).name(user.getName())
                 .avatar(user.getAvatarUrl())
                 .build();
+    }
+
+    /**
+     * 构建审批节点额外显示
+     * 包括过期时间  或签 会签等显示
+     * @param processInstanceId  流程实例id
+     * @param processTenantId  流程租户id
+     * @param currentTaskId 当前任务id
+     * @param currentMainNodeUniqueIdOfTask 当前任务的主业务节点唯一id
+     * @param nodeFormatUserCombineVo  基础数据承载对象
+     * @param superUserNode 对应的节点对象
+     * @param mainNodeUniqueId 正在处理的节点主业务id
+     * @param nodeStatus 节点的状态
+     * @param nodeId 节点id
+     * @param currentTaskNodeId 当前任务的节点id
+     */
+    default void buildApproveNodeExtraShow(String processInstanceId, String processTenantId,
+                                           String currentTaskId, String currentMainNodeUniqueIdOfTask,
+                                           NodeFormatUserCombineVo nodeFormatUserCombineVo, SuperUserNode superUserNode,
+                                           String mainNodeUniqueId, Integer nodeStatus, String nodeId, String currentTaskNodeId) {
+        //判断任务过期的时间  同一个节点 才去查询 提高效率
+
+        if (CharSequenceUtil.isNotBlank(currentTaskId) && CharSequenceUtil.equals( currentMainNodeUniqueIdOfTask, mainNodeUniqueId) && CharSequenceUtil.equals(nodeId, currentTaskNodeId)) {
+            TaskResultDto taskResultDto = CoreHttpUtil.queryTask(currentTaskId, null, processTenantId).getData();
+            Date dueDate = taskResultDto.getDueDate();
+            if (dueDate != null) {
+                nodeFormatUserCombineVo.setTaskDueDate(cn.hutool.core.date.DateUtil.format(dueDate, "yyyy-MM-dd HH:mm"));
+            }
+        }
+        //审批结果
+        List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = CollUtil.newArrayList(ThreadLocalBizUtil.getProcessInstanceNodeRecordList());
+        //获取具体的当前节点
+
+
+        ProcessInstanceNodeRecord processInstanceNodeRecord = processInstanceNodeRecordList.stream()
+                .filter(w -> StrUtil.equals(w.getNodeId(), nodeId))
+                .filter(w -> StrUtil.equals(w.getMainNodeUniqueId(), mainNodeUniqueId))
+                .findFirst().orElse(null);
+
+        if (processInstanceNodeRecord != null) {
+            nodeFormatUserCombineVo.setApproveResult(processInstanceNodeRecord.getApproveResult());
+            if(processInstanceNodeRecord.getApproveResult()!=null){
+                nodeFormatUserCombineVo.setApproveResultShow(IBaseEnum.getLabelByValue(processInstanceNodeRecord.getApproveResult(), ApproveResultEnum.class));
+
+            }
+        }
+
+        List<NodeFormatUserVo> nodeFormatUserVoList = nodeFormatUserCombineVo.getMultiUserVoList();
+        //处理是会签 获取 还是顺签
+        if (CollUtil.isNotEmpty(nodeFormatUserVoList)) {
+            Integer multipleMode = superUserNode.getMultipleMode();
+            nodeFormatUserCombineVo.setApproveMultipleMode(multipleMode);
+
+            if (multipleMode == FlyFlowConstant.MULTIPLE_MODE_ONE) {
+                //或签
+                nodeFormatUserCombineVo.setApproveMultipleModeShow("或签");
+                Boolean completeType = superUserNode.getCompleteType();
+
+                Integer completeNum = superUserNode.getCompleteNum();
+
+                BigDecimal completeRate = superUserNode.getCompleteRate();
+                nodeFormatUserCombineVo.setApproveMultipleModeCompleteRate(completeRate);
+                if (completeType) {
+                    //按比例
+                    if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
+                        nodeFormatUserCombineVo.setApproveMultipleModeShow(CharSequenceUtil.format("或签比例：{}%", completeRate));
+
+                    }
+                } else {
+                    //按数量
+                    if (completeNum != null) {
+                        nodeFormatUserCombineVo.setApproveMultipleModeShow(CharSequenceUtil.format("或签数量：{}", completeNum));
+
+                    }
+                }
+
+            } else if (multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SAME) {
+                //会签
+                nodeFormatUserCombineVo.setApproveMultipleModeShow("会签[全部通过]");
+
+                Boolean completeType = superUserNode.getCompleteType();
+
+                Integer completeNum = superUserNode.getCompleteNum();
+
+                BigDecimal completeRate = superUserNode.getCompleteRate();
+                nodeFormatUserCombineVo.setApproveMultipleModeCompleteRate(completeRate);
+                if (completeType) {
+                    //按比例
+                    if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
+                        nodeFormatUserCombineVo.setApproveMultipleModeShow(CharSequenceUtil.format("会签比例：{}%", completeRate));
+
+                    }
+                } else {
+                    //按数量
+                    if (completeNum != null) {
+                        nodeFormatUserCombineVo.setApproveMultipleModeShow(CharSequenceUtil.format("会签数量：{}", completeNum));
+
+                    }
+                }
+            } else if (multipleMode == FlyFlowConstant.MULTIPLE_MODE_PART_SAME) {
+                //并签
+                nodeFormatUserCombineVo.setApproveMultipleModeShow("并签[全部通过]");
+
+                Boolean completeType = superUserNode.getCompleteType();
+
+                Integer completeNum = superUserNode.getCompleteNum();
+
+                BigDecimal completeRate = superUserNode.getCompleteRate();
+                nodeFormatUserCombineVo.setApproveMultipleModeCompleteRate(completeRate);
+                if (completeType) {
+                    //按比例
+                    if (completeRate != null && completeRate.compareTo(BigDecimal.valueOf(100)) != 0) {
+                        nodeFormatUserCombineVo.setApproveMultipleModeShow(CharSequenceUtil.format("并签比例：{}%", completeRate));
+                    }
+                } else {
+                    //按数量
+                    if (completeNum != null) {
+                        nodeFormatUserCombineVo.setApproveMultipleModeShow(CharSequenceUtil.format("并签数量：{}", completeNum));
+                    }
+                }
+
+            } else if (multipleMode == FlyFlowConstant.MULTIPLE_MODE_ALL_SORT) {
+                //顺签
+                nodeFormatUserCombineVo.setApproveMultipleModeShow("依次审批");
+
+                //判断如果是正在处理中 渲染未执行的用户数据
+
+
+                if (nodeStatus != null && nodeStatus == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
+
+                    //获取nodeUniqueId
+                    //获取具体的当前节点
+
+
+
+                    //查询变量
+                    Map<String, Object> params =
+                            CoreHttpUtil.queryExecutionVariablesOfProcessing(processInstanceId, processInstanceNodeRecord.getNodeUniqueId()).getData();
+
+                    //所有的执行人
+                    List<String> userList = (List<String>) params.get(FlyFlowConstant.VariableKey.ASSIGNEE_LIST);
+
+
+                    //实例总数
+                    int nrOfInstances = (int) params.get(FlyFlowConstant.FlowableVariable.NR_OF_INSTANCES);
+                    //完成的实例数
+                    int nrOfCompletedInstances = (int) params.get(FlyFlowConstant.FlowableVariable.NR_OF_COMPLETED_INSTANCES);
+
+                    List<NodeFormatUserVo> tempList = new ArrayList<>();
+
+                    //此处根据执行的数量 计算出未执行的 截取 添加到后面
+                    List<String> sub = CollUtil.sub(userList, nrOfCompletedInstances + 1, nrOfInstances);
+
+                    if (CollUtil.isNotEmpty(sub)) {
+
+                        List<NodeUser> nodeUserList = new ArrayList<>();
+                        for (String s : sub) {
+                            NodeUser nodeUser = NodeUser.builder().id(s).type(NodeUserTypeEnum.USER.getValue()).build();
+                            nodeUserList.add(nodeUser);
+                        }
+
+                        List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, true, processTenantId, true);
+                        tempList.addAll(nodeFormatUserVos);
+                    }
+
+
+                    nodeFormatUserVoList.addAll(tempList);
+
+
+                }
+
+            }
+        }
     }
 }

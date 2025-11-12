@@ -635,7 +635,7 @@ public class ModelUtil {
             createListener.setEvent("create");
 
 
-            UserTask userTask = buildUserTask(baseApproveConfig.getId(),StrUtil.format("{}_{}",node.getNodeName(),uIdex), node.getId(), createListener);
+            UserTask userTask = buildUserTask(baseApproveConfig.getId(),StrUtil.format("{}_{}",node.getNodeName(),uIdex+1), node.getId(), createListener);
             //设置过期时间
             ExpireSetting expireSetting = groupApproveNode.getExpireSetting();
             if (expireSetting != null && expireSetting.getEnable()) {
@@ -742,6 +742,25 @@ public class ModelUtil {
             }
             flowElementList.add(userTask);
 
+
+            //跟着一个serviceTask
+                ServiceTask tailServiceTask = new ServiceTask();
+            tailServiceTask.setId(StrUtil.format("{}_service_task",baseApproveConfig.getId()));
+            tailServiceTask.setName(CharSequenceUtil.format("{}_子服务任务_{}", node.getNodeName(),uIdex+1));
+            tailServiceTask.setImplementationType("class");
+            tailServiceTask.setImplementation(GroupApproveUserTaskServiceTask.class.getCanonicalName());
+            tailServiceTask.setAsynchronous(false);
+
+
+            tailServiceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
+                    CollUtil.newArrayList(
+                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, baseApproveConfig.getId()),
+                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_USER_INDEX, String.valueOf(uIdex))
+
+                    )
+            ));
+            flowElementList.add(tailServiceTask);
         }
 
 
@@ -2579,13 +2598,18 @@ public class ModelUtil {
 
             for (SuperUserNode baseApproveConfig : groupApproveNode.getGroupUserList()) {
 
+                String childServiceTaskId = StrUtil.format("{}_service_task", baseApproveConfig.getId());
 
                 {
                     SequenceFlow sequenceFlow = buildSingleSequenceFlow(headId, baseApproveConfig.getId(), "${12==12}", null, null, null);
                     sequenceFlowList.add(sequenceFlow);
                 }
                 {
-                    SequenceFlow sequenceFlow = buildSingleSequenceFlow(baseApproveConfig.getId(), mergeGatewayId, "${12==12}", null, null, null);
+                    SequenceFlow sequenceFlow = buildSingleSequenceFlow(baseApproveConfig.getId(), childServiceTaskId, "${12==12}", null, null, null);
+                    sequenceFlowList.add(sequenceFlow);
+                }
+                {
+                    SequenceFlow sequenceFlow = buildSingleSequenceFlow(childServiceTaskId, mergeGatewayId, "${12==12}", null, null, null);
                     sequenceFlowList.add(sequenceFlow);
                 }
             }

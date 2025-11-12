@@ -300,6 +300,7 @@ public class BaseServiceImpl implements IBaseService {
         String currentMainNodeIdOfTask = null;
         String currentNodeIdOfTask = null;
         String currentNodeUniqueIdOfTask = null;
+        String currentMainNodeUniqueIdOfTask = null;
         if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
             R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId, processTenantId);
@@ -311,6 +312,7 @@ public class BaseServiceImpl implements IBaseService {
                 currentMainNodeIdOfTask = taskResultDto.getMainNodeId();
                 currentNodeUniqueIdOfTask = taskResultDto.getNodeUniqueId();
                 currentNodeIdOfTask = taskResultDto.getNodeId();
+                currentMainNodeUniqueIdOfTask = taskResultDto.getMainNodeUniqueId();
                 //判断是不是子流程的发起人任务
                 Object subProcessStarterNode =
                         paramMap.get(FlyFlowConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
@@ -441,7 +443,7 @@ public class BaseServiceImpl implements IBaseService {
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
-                TenantUtil.get(), processTenantId, taskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask);
+                TenantUtil.get(), processTenantId, taskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask, currentMainNodeUniqueIdOfTask);
 
         //开始标记当前用户任务分支
         if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
@@ -452,13 +454,12 @@ public class BaseServiceImpl implements IBaseService {
                             nodeFormatParamVo.getTaskId()));
             if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.get(0);
-                String parentNodeUniqueId = processInstanceAssignUserRecord.getNodeUniqueId();
                 //根据节点执行id去标记节点是否默认的分支
-                Set<String> currentMatchBranchNodeUniqueIdList = new LinkedHashSet<>();
-                NodeFormatUtil.markIsCurrentBranchOfBeforeByTaskNodeExecutionId(processNodeShowDtos, parentNodeUniqueId,
-                        currentMatchBranchNodeUniqueIdList);
+                Set<String> currentMatchBranchMainNodeUniqueIdList = new LinkedHashSet<>();
+                NodeFormatUtil.markIsCurrentBranchOfBeforeByTaskNodeExecutionId(processNodeShowDtos, processInstanceAssignUserRecord.getMainNodeUniqueId(),
+                        currentMatchBranchMainNodeUniqueIdList);
                 NodeFormatUtil.markIsCurrentBranchOfAfterByTaskNodeExecutionId(processNodeShowDtos, flowId, paramMap,
-                        TenantUtil.get(), currentMatchBranchNodeUniqueIdList);
+                        TenantUtil.get(), currentMatchBranchMainNodeUniqueIdList);
             } else {
                 NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                         false);

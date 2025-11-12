@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,5 +42,28 @@ public class NodeFormatUserCombineVo {
      * 人员异常记录
      */
     private List<NodeShowVo.AssignUserExceptionRecord> assignUserExceptionRecordList=new ArrayList<>();
+
+    /**
+     * 审批节点 审批方式 会签或签扥等
+     */
+    private Integer approveMultipleMode;
+    /**
+     * 审批节点 审批方式显示
+     */
+    private String approveMultipleModeShow;
+    /**
+     * 审批结果
+     */
+    private Integer approveResult;
+    private String approveResultShow;
+    /**
+     * 任务过期时间
+     */
+    private String taskDueDate;
+    /**
+     * 会签审批通过比例
+     */
+    private BigDecimal approveMultipleModeCompleteRate;
+
 
 }

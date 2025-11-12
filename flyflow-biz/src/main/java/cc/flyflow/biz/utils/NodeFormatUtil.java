@@ -127,10 +127,10 @@ public class NodeFormatUtil {
                                                                        String flowId,
                                                                        Map<String, Object> paramMap,
                                                                        String tenantId,
-                                                                       Set<String> nodeUniqueIdList) {
+                                                                       Set<String> mainNodeUniqueIdList) {
         boolean find = false;
         for (NodeShowVo nodeShowVo : nodeShowVoList) {
-            if (!find && CollUtil.contains(nodeUniqueIdList, nodeShowVo.getNodeUniqueId())) {
+            if (!find && CollUtil.contains(mainNodeUniqueIdList, nodeShowVo.getMainNodeUniqueId())) {
                 find = true;
             }
             if (!find) {
@@ -158,25 +158,25 @@ public class NodeFormatUtil {
      * @param nodeShowVoList
      */
     public static boolean markIsCurrentBranchOfBeforeByTaskNodeExecutionId(List<NodeShowVo> nodeShowVoList,
-                                                                           String currentNodeUniqueId,
-                                                                           Set<String> nodeUniqueIdSet) {
+                                                                           String currentMainNodeUniqueId,
+                                                                           Set<String> mainNodeUniqueIdSet) {
         for (NodeShowVo nodeShowVo : nodeShowVoList) {
-            if (CharSequenceUtil.equals(nodeShowVo.getNodeUniqueId(), currentNodeUniqueId)) {
+            if (CharSequenceUtil.equals(nodeShowVo.getMainNodeUniqueId(), currentMainNodeUniqueId)) {
                 nodeShowVo.setCurrentBranch(true);
-                if (CharSequenceUtil.isNotBlank(nodeShowVo.getNodeUniqueId())) {
-                    nodeUniqueIdSet.add(nodeShowVo.getNodeUniqueId());
+                if (CharSequenceUtil.isNotBlank(nodeShowVo.getMainNodeUniqueId())) {
+                    mainNodeUniqueIdSet.add(nodeShowVo.getMainNodeUniqueId());
                 }
                 return true;
             }
 
             List<NodeShowVo> branch = nodeShowVo.getBranch();
             if (CollUtil.isNotEmpty(branch)) {
-                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(branch, currentNodeUniqueId,
-                        nodeUniqueIdSet);
+                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(branch, currentMainNodeUniqueId,
+                        mainNodeUniqueIdSet);
                 nodeShowVo.setCurrentBranch(b);
                 if (b) {
-                    if (CharSequenceUtil.isNotBlank(nodeShowVo.getNodeUniqueId())) {
-                        nodeUniqueIdSet.add(nodeShowVo.getNodeUniqueId());
+                    if (CharSequenceUtil.isNotBlank(nodeShowVo.getMainNodeUniqueId())) {
+                        mainNodeUniqueIdSet.add(nodeShowVo.getMainNodeUniqueId());
                     }
 
                     return b;
@@ -184,12 +184,12 @@ public class NodeFormatUtil {
             }
             List<NodeShowVo> children = nodeShowVo.getChildren();
             if (CollUtil.isNotEmpty(children)) {
-                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(children, currentNodeUniqueId,
-                        nodeUniqueIdSet);
+                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(children, currentMainNodeUniqueId,
+                        mainNodeUniqueIdSet);
                 nodeShowVo.setCurrentBranch(b);
                 if (b) {
-                    if (CharSequenceUtil.isNotBlank(nodeShowVo.getNodeUniqueId())) {
-                        nodeUniqueIdSet.add(nodeShowVo.getNodeUniqueId());
+                    if (CharSequenceUtil.isNotBlank(nodeShowVo.getMainNodeUniqueId())) {
+                        mainNodeUniqueIdSet.add(nodeShowVo.getMainNodeUniqueId());
                     }
                     return b;
                 }
@@ -219,6 +219,7 @@ public class NodeFormatUtil {
      * @param currentMainNodeIdOfTask
      * @param currentNodeUniqueIdOfTask
      * @param currentNodeIdOfTask
+     * @param currentMainNodeUniqueIdOfTask
      */
     public static List<NodeShowVo> formatProcessNodeShow(Node node,
                                                          String processInstanceId,
@@ -226,7 +227,7 @@ public class NodeFormatUtil {
                                                          List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList,
                                                          List<String> selectUserNodeIdList,
                                                          String flowId, String tenantId,
-                                                         String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask) {
+                                                         String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask, String currentMainNodeUniqueIdOfTask) {
         List<NodeShowVo> list = new ArrayList<>();
 
         if (!NodeUtil.isNode(node)) {
@@ -269,7 +270,7 @@ public class NodeFormatUtil {
                 if (CollUtil.isNotEmpty(processNodeRecordList)) {
                     processNodeRecord = processNodeRecordList.get(0);
                     nodeShowVo.setStatus(processNodeRecord.getStatus());
-                    nodeShowVo.setNodeUniqueId(processNodeRecord.getNodeUniqueId());
+//                    nodeShowVo.setNodeUniqueId(processNodeRecord.getNodeUniqueId());
 
                 }
 
@@ -303,7 +304,7 @@ public class NodeFormatUtil {
 
                 //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
                 strategy.handleNodeShow(paramMap, node.getId(), processInstanceId,
-                        node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask);
+                        node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask, currentMainNodeUniqueIdOfTask);
 
             });
 
@@ -386,7 +387,7 @@ public class NodeFormatUtil {
                     if (!executed || (childrenCount > 0)) {
 
                         List<NodeShowVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap,
-                                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask);
+                                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask, currentMainNodeUniqueIdOfTask);
 
                         NodeShowVo p = new NodeShowVo();
                         p.setChildren(processNodeShowDtos);
@@ -404,7 +405,7 @@ public class NodeFormatUtil {
         list.add(nodeShowVo);
 
         List<NodeShowVo> next = formatProcessNodeShow(node.getChildNode(), processInstanceId, paramMap,
-                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask);
+                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask, currentMainNodeUniqueIdOfTask);
         list.addAll(next);
 
 

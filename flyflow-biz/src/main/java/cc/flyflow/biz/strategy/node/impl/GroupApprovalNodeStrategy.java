@@ -12,8 +12,11 @@ import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Opt;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -77,7 +80,7 @@ public class GroupApprovalNodeStrategy implements NodeStrategy, InitializingBean
                 }
             }
 
-            nodeShowVo.setNodeUniqueId(processNodeRecord.getNodeUniqueId());
+//            nodeShowVo.setNodeUniqueId(processNodeRecord.getNodeUniqueId());
 
 
             nodeShowVo.setMainNodeUniqueId(mainNodeUniqueId);
@@ -109,7 +112,7 @@ public class GroupApprovalNodeStrategy implements NodeStrategy, InitializingBean
                                String tenantId,
                                String processTenantId,
                                String currentTaskId,
-                               String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask) {
+                               String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask, String currentMainNodeUniqueIdOfTask) {
 
         GroupApproveNode groupApproveNode = (GroupApproveNode) node;
 
@@ -126,11 +129,31 @@ public class GroupApprovalNodeStrategy implements NodeStrategy, InitializingBean
 
 
 
+            //获取具体的当前节点
+            List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = CollUtil.newArrayList(ThreadLocalBizUtil.getProcessInstanceNodeRecordList());
+
+            ProcessInstanceNodeRecord processInstanceNodeRecord = processInstanceNodeRecordList.stream()
+                    .filter(w -> StrUtil.equals(w.getNodeId(), superUserNode.getId()))
+                    .filter(w -> StrUtil.equals(w.getMainNodeUniqueId(), nodeVo.getMainNodeUniqueId()))
+                    .findFirst().orElse(null);
+            buildApproveNodeExtraShow(processInstanceId, processTenantId, currentTaskId, currentMainNodeUniqueIdOfTask,
+                    nodeFormatUserCombineVo, superUserNode,nodeVo.getMainNodeUniqueId(),
+                    Opt.ofNullable(processInstanceNodeRecord).map(ProcessInstanceNodeRecord::getStatus).orElse(null)
+                    , superUserNode.getId(), currentNodeIdOfTask);
+
+
+
             multiUserVoList.add(nodeFormatUserCombineVo);
+
+
+
         }
         nodeVo.setNodeFormatUserCombineVo(null);
 
         nodeVo.setNodeFormatUserCombineVoList(multiUserVoList);
+
+
+
 
     }
 }

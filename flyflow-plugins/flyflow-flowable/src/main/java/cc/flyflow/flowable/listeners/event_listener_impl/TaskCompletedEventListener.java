@@ -6,6 +6,7 @@ import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
 import cc.flyflow.inner.api.dto.node.GroupApproveNode;
+import cc.flyflow.inner.api.dto.node.HandleNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Listener;
 import cc.flyflow.inner.api.utils.HttpUtil;
@@ -64,7 +65,8 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         String assignee = task.getAssignee();
 
         //nodeid
-        String nodeId = task.getTaskDefinitionKey();
+        String taskDefinitionKey = task.getTaskDefinitionKey();
+
 
         //实例id
         String processInstanceId = task.getProcessInstanceId();
@@ -82,7 +84,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
         processInstanceAssignUserRecordParamDto.setData(JsonUtil.toJSONString(variables));
         processInstanceAssignUserRecordParamDto.setLocalData(JsonUtil.toJSONString(taskService.getVariablesLocal(task.getId())));
-        processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+        processInstanceAssignUserRecordParamDto.setNodeId(taskDefinitionKey);
         processInstanceAssignUserRecordParamDto.setUserId((assignee));
         processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
@@ -112,15 +114,21 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setNodeUniqueId(Convert.toStr(nodeUniqueIdObj));
         BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto, tenantId);
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
+
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(task.getProcessInstanceId(), taskDefinitionKey);
+
+
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, processTenantId);
         Listener listener = null;
         if (node instanceof ApproveNode approveNode) {
             listener = approveNode.getListener();
         }
-        if (node instanceof GroupApproveNode approveNode) {
-            listener = approveNode.getListener();
+        if (node instanceof GroupApproveNode groupApproveNode) {
+            listener = groupApproveNode.getListener();
         }
-
+        if (node instanceof HandleNode handleNode) {
+            listener = handleNode.getListener();
+        }
         //任务监听器
 
 
@@ -131,7 +139,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                 if (enable) {
                     Dict set = Dict.create()
                             .set("userId", assignee)
-                            .set("nodeId", nodeId)
+                            .set("nodeId", taskDefinitionKey)
                             .set("taskType", taskType)
                             //是否自动完成
                             .set("autoComplete", processInstanceAssignUserRecordParamDto.getAuto())

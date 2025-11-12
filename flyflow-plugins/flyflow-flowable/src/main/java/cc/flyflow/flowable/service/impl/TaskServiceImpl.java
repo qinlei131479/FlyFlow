@@ -967,6 +967,7 @@ public class TaskServiceImpl implements TaskApi {
         //nodeid
         String taskDefinitionKey = null;
         String nodeUniqueId = null;
+        String mainNodeUniqueId = null;
         String assignee = null;
         String nodeName = null;
 
@@ -1003,8 +1004,10 @@ public class TaskServiceImpl implements TaskApi {
                         .taskId(taskId)
                         .list();
                 HistoricVariableInstance historicVariableInstanceOfNodeUniqueId = list.stream().filter(w -> CharSequenceUtil.equals(w.getVariableName(), NODE_UNIQUE_ID)).findFirst().orElse(null);
+                HistoricVariableInstance historicVariableInstanceOfMainNodeUniqueId = list.stream().filter(w -> CharSequenceUtil.equals(w.getVariableName(), MAIN_NODE_UNIQUE_ID)).findFirst().orElse(null);
 
                 nodeUniqueId = historicVariableInstanceOfNodeUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfNodeUniqueId.getValue());
+                mainNodeUniqueId = historicVariableInstanceOfMainNodeUniqueId == null ? null : Convert.toStr(historicVariableInstanceOfMainNodeUniqueId.getValue());
 
                 for (HistoricVariableInstance historicVariableInstance : list) {
                     variableAll.put(historicVariableInstance.getVariableName(), historicVariableInstance.getValue());
@@ -1021,6 +1024,7 @@ public class TaskServiceImpl implements TaskApi {
                 delegateVariable = taskService.getVariableLocal(taskId, "delegate");
 
                 nodeUniqueId = taskService.getVariable(taskId, NODE_UNIQUE_ID, String.class);
+                mainNodeUniqueId = taskService.getVariable(taskId, MAIN_NODE_UNIQUE_ID, String.class);
 
             }
         }
@@ -1065,6 +1069,7 @@ public class TaskServiceImpl implements TaskApi {
         taskResultDto.setVariableAll(variableAll);
         taskResultDto.setProcessInstanceId(processInstanceId);
         taskResultDto.setNodeUniqueId(nodeUniqueId);
+        taskResultDto.setMainNodeUniqueId(mainNodeUniqueId);
         taskResultDto.setFrontJoinTask(delegationState == null ? false : CharSequenceUtil.equals(delegationState.toString(), FlyFlowConstant.VariableKey.PENDING));
 
         return R.success(taskResultDto);

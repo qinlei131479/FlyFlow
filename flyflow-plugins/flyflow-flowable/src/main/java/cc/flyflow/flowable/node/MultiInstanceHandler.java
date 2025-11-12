@@ -487,9 +487,6 @@ public class MultiInstanceHandler {
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
 
 
-        log.info("开始检查会签或者或签完成条件检查 {}是否是多实例根节点:{}", entity.getId(), entity.isMultiInstanceRoot());
-
-
         String flowId = entity.getProcessDefinitionKey();
 
         UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
@@ -497,7 +494,6 @@ public class MultiInstanceHandler {
         String groupUserIndex = FlowableUtils.getValueFromExtension(flowNode,FlyFlowConstant.VariableKey.GROUP_APPROVAL_USER_INDEX,null);
 
 
-        log.info("execution tenantId:{}", execution.getTenantId());
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
         GroupApproveNode groupApproveNode = (GroupApproveNode) node;
 

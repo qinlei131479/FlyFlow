@@ -13,7 +13,6 @@ import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.SelectValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -67,10 +66,11 @@ public class GroupApproveServiceTask extends ManualServiceTask {
 
 
             Integer result = execution.getVariable(CharSequenceUtil.format("{}_{}_{}", bizNodeId, APPROVE_NODE_RESULT, uIndex), Integer.class);
+            if (result != null) {
+                uIndex++;
+                resultList.add(result);
+            }
 
-            Assert.notNull(result, "审批结果不能为空");
-            uIndex++;
-            resultList.add(result);
 
         }
 
@@ -78,7 +78,8 @@ public class GroupApproveServiceTask extends ManualServiceTask {
         Integer approvePassNum = approveNode.getApprovePassNum();
         long passNum = resultList.stream().filter(w -> w == ApproveResultEnum.PASS.getValue().intValue()).count();
         int result = passNum >= approvePassNum ? ApproveResultEnum.PASS.getValue() : ApproveResultEnum.REFUSE.getValue();
-
+        //节点的审批结果
+        ((ExecutionEntityImpl) execution).setVariable(CharSequenceUtil.format(strTemplate, bizNodeId, APPROVE_NODE_RESULT), result);
         //判断整体流程是通过还是拒绝
         {
             execution.setVariable(CharSequenceUtil.format(strTemplate, flowId, APPROVE_RESULT),
@@ -171,8 +172,7 @@ public class GroupApproveServiceTask extends ManualServiceTask {
     @Override
     public boolean allowJumBack(DelegateExecution execution, String bizNodeId, String activityId) {
 
-        boolean isStartNode = CharSequenceUtil.startWith(bizNodeId, START_NODE);
         Integer result = execution.getVariable(CharSequenceUtil.format(strTemplate, bizNodeId, APPROVE_NODE_RESULT), Integer.class);
-        return (isStartNode || (result != null && result == ApproveResultEnum.PASS.getValue().intValue()));
+        return (result != null && result == ApproveResultEnum.PASS.getValue().intValue());
     }
 }

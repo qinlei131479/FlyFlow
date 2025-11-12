@@ -53,17 +53,7 @@ public class RemoteDataStoreHandler implements IDataStoreHandler {
 
     }
 
-    /**
-     * 根据条件组key查询 所有内容
-     *
-     * @param paramGroupKey
-     * @param tenantId
-     * @return
-     */
-    @Override
-    public List<ParamDataDto> queryParamListByGroupKey(String paramGroupKey, String tenantId) {
-        return BizHttpUtil.queryParamListByGroupKey(paramGroupKey, tenantId);
-    }
+
 
     /**
      * 获取节点数据

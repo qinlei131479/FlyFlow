@@ -7,6 +7,7 @@ import cc.flyflow.flowable.utils.ExecutionUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
 import cc.flyflow.inner.api.dto.node.GroupApproveNode;
+import cc.flyflow.inner.api.dto.node.HandleNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Listener;
 import cc.flyflow.inner.api.utils.HttpUtil;
@@ -88,7 +89,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         String parentExecutionId = ExecutionUtil.getParentExecutionId(executionId);
         //nodeid
         String nodeId = task.getTaskDefinitionKey();
-        String currentNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, nodeId);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, nodeId);
 
 
         String processDefinitionId = task.getProcessDefinitionId();
@@ -100,7 +101,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
-        processInstanceAssignUserRecordParamDto.setMainNodeId(currentNodeId);
+        processInstanceAssignUserRecordParamDto.setMainNodeId(mainNodeId);
         processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
         processInstanceAssignUserRecordParamDto.setNodeUniqueId((String) runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID));
         processInstanceAssignUserRecordParamDto.setMainNodeUniqueId((String) runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID));
@@ -145,15 +146,18 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                 .readed(false).build();
         BizHttpUtil.sendMessage(messageDto, taskTenantId);
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, processTenantId);
 
 
         Listener listener = null;
         if (node instanceof ApproveNode approveNode) {
             listener = approveNode.getListener();
         }
-        if (node instanceof GroupApproveNode approveNode) {
-            listener = approveNode.getListener();
+        if (node instanceof HandleNode handleNode) {
+            listener = handleNode.getListener();
+        }
+        if (node instanceof GroupApproveNode groupApproveNode) {
+            listener = groupApproveNode.getListener();
         }
 
         //任务监听器

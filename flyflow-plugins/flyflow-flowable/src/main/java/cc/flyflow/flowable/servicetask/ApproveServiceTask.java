@@ -6,6 +6,7 @@ import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Refuse;
+import cc.flyflow.inner.api.dto.request.UpdateNodeApproveResultDto;
 import cc.flyflow.outer.api.constants.ApproveResultEnum;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.ProcessDto;
@@ -64,6 +65,17 @@ public class ApproveServiceTask extends ManualServiceTask {
         if (result != null) {
             execution.setVariable(CharSequenceUtil.format(strTemplate, flowId, APPROVE_RESULT),
                     result);
+            String mainNodeUniqueId = (String) runtimeService.getVariableLocal(execution.getId(), FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
+
+            //每个节点的审批结果
+            UpdateNodeApproveResultDto approveResultDto = new UpdateNodeApproveResultDto();
+            approveResultDto.setProcessInstanceId(processInstanceId);
+            approveResultDto.setMainNodeId(bizNodeId);
+            approveResultDto.setNodeId(bizNodeId);
+            approveResultDto.setMainNodeUniqueId(mainNodeUniqueId);
+            approveResultDto.setApproveResult(result);
+            BizHttpUtil.updateNodeApproveResult(approveResultDto, execution.getTenantId());
+
 
             //判断是否有审批结果回传表单
             if (node instanceof ApproveNode approveNode) {

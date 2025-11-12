@@ -127,5 +127,9 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
      */
     @com.mybatisflex.annotation.Column("main_node_id_col")
     private String mainNodeId;
-
+    /**
+     * 审批结果
+     */
+    @com.mybatisflex.annotation.Column("approve_result_col")
+    private Integer approveResult;
 }

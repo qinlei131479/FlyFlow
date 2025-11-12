@@ -7,6 +7,7 @@ import cc.flyflow.inner.api.api.contract.ContractNodeUserApi;
 import cc.flyflow.inner.api.api.upms.WorkDateApi;
 import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
 import cc.flyflow.inner.api.dto.request.AssignUserParamDto;
+import cc.flyflow.inner.api.dto.request.UpdateNodeApproveResultDto;
 import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import cc.flyflow.inner.api.dto.request.core.SignContractFinishedParam;
 import cc.flyflow.outer.api.dto.*;
@@ -1193,6 +1194,16 @@ public class BizHttpUtil {
             }
         }
     }
-
+    /**
+     * 修改审批节点的审批结果
+     * @param approveResultDto 参数
+     * @return
+     */
+    public  static void updateNodeApproveResult(UpdateNodeApproveResultDto approveResultDto,String tenantId){
+        TenantUtil.setAndReverse(tenantId,()->{
+            BizApi remoteService = SpringUtil.getBean(BizApi.class);
+            remoteService.updateNodeApproveResult(approveResultDto).checkOk();
+        });
+    }
 
 }
