@@ -5,6 +5,7 @@ import cc.flyflow.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
+import cc.flyflow.inner.api.dto.node.GroupApproveNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Listener;
 import cc.flyflow.inner.api.utils.HttpUtil;
@@ -12,8 +13,10 @@ import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
@@ -29,6 +32,7 @@ import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -84,7 +88,6 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
 
 
-
         String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
 
@@ -110,41 +113,60 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto, tenantId);
 
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
-
-
+        Listener listener = null;
         if (node instanceof ApproveNode approveNode) {
-            //任务监听器
+            listener = approveNode.getListener();
+        }
+        if (node instanceof GroupApproveNode approveNode) {
+            listener = approveNode.getListener();
+        }
 
-            Listener listener = approveNode.getListener();
-            if (listener != null) {
-                HttpSetting complete = listener.getComplete();
-                if (complete != null) {
-                    Boolean enable = complete.getEnable();
-                    if (enable.booleanValue()) {
-                        Dict set = Dict.create()
-                                .set("userId", assignee)
-                                .set("nodeId", nodeId)
-                                .set("taskType", taskType)
-                                //是否自动完成
-                                .set("autoComplete", processInstanceAssignUserRecordParamDto.getAuto())
-                                //true同意  false拒绝
-                                .set("approveResult", approveResult)
-                                .set("taskId", task.getId());
-                        String s = HttpUtil.flowExtensionHttpRequest(
-                                new HttpUtil.ExtensionHttpRequestParams(complete, variables, flowId, processInstanceId,
-                                        null, set, tenantId, null, null, null,
-                                        null, Convert.toStr(nodeUniqueIdObj)));
-                        if (CharSequenceUtil.isNotBlank(s)) {
-                            R<Object> r = JsonUtil.parseObject(s, R.class);
-                            assert r != null;
-                            if (!r.isOk()) {
-                                throw new BusinessException(r.getMsg());
+        //任务监听器
+
+
+        if (listener != null) {
+            HttpSetting complete = listener.getComplete();
+            if (complete != null) {
+                Boolean enable = complete.getEnable();
+                if (enable) {
+                    Dict set = Dict.create()
+                            .set("userId", assignee)
+                            .set("nodeId", nodeId)
+                            .set("taskType", taskType)
+                            //是否自动完成
+                            .set("autoComplete", processInstanceAssignUserRecordParamDto.getAuto())
+                            //true同意  false拒绝
+                            .set("approveResult", approveResult)
+                            .set("taskId", task.getId());
+                    String s = HttpUtil.flowExtensionHttpRequest(
+                            new HttpUtil.ExtensionHttpRequestParams(complete, variables, flowId, processInstanceId,
+                                    null, set, tenantId, null, null, null,
+                                    null, Convert.toStr(nodeUniqueIdObj)));
+                    if (CharSequenceUtil.isNotBlank(s)) {
+                        R<Object> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<>(){});
+                        assert r != null;
+                        if (!r.isOk()) {
+                            throw new BusinessException(r.getMsg());
+                        }
+
+                        List<HttpSettingData> resultSetting = complete.getResult();
+                        if (resultSetting != null) {
+                            for (HttpSettingData httpSettingData : resultSetting) {
+                                String value = httpSettingData.getValue();
+
+                                BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                                Object o = beanPath.get(r.getData());
+                                runtimeService.setVariable(processInstanceId, value, o);
+
                             }
                         }
+
+
                     }
                 }
             }
         }
+
     }
 
     @Override

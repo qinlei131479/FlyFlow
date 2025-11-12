@@ -5,6 +5,9 @@ import lombok.Data;
 
 import java.util.List;
 
+/**
+ * @author huiju
+ */
 @Schema
 @Data
 public class HttpSetting {

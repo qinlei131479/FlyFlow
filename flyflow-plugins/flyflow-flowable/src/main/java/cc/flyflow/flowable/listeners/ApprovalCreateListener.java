@@ -9,8 +9,10 @@ import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -21,6 +23,7 @@ import org.flowable.task.service.delegate.DelegateTask;
 import org.flowable.task.service.delegate.TaskListener;
 import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -65,7 +68,7 @@ public class ApprovalCreateListener implements TaskListener {
             HttpSetting create = listener.getCreate();
             if (create != null) {
                 Boolean enable = create.getEnable();
-                if (enable.booleanValue()) {
+                if (enable) {
                     //任务通知第三方接口
                     Dict set = Dict.create()
                             .set("userId", assignee)
@@ -74,10 +77,23 @@ public class ApprovalCreateListener implements TaskListener {
                     String s = HttpUtil.flowExtensionHttpRequest(
                             new HttpUtil.ExtensionHttpRequestParams(create, variables, flowId, processInstanceId, null, set, tenantId, nodeId, null, null, null, Convert.toStr(nodeUniqueIdObj)));
                     if (CharSequenceUtil.isNotBlank(s)) {
-                        R<Object> r = JsonUtil.parseObject(s, R.class);
+                        R<Object> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<>(){});
+                        assert r != null;
                         if (!r.isOk()) {
                             throw new BusinessException(r.getMsg());
                         }
+
+                        List<HttpSettingData> resultSetting = create.getResult();
+                        if (resultSetting != null) {
+                            for (HttpSettingData httpSettingData : resultSetting) {
+                                String value = httpSettingData.getValue();
+                                BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                                Object o = beanPath.get(r.getData());
+                                taskService.setVariable(taskId, value, o);
+
+                            }
+                        }
+
                     }
                 }
             }

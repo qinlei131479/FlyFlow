@@ -6,6 +6,7 @@ import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.ExecutionUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
+import cc.flyflow.inner.api.dto.node.GroupApproveNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Listener;
 import cc.flyflow.inner.api.utils.HttpUtil;
@@ -14,9 +15,11 @@ import cc.flyflow.outer.api.constants.MessageTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.third.MessageDto;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -30,6 +33,7 @@ import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
 
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL;
@@ -105,7 +109,6 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setNodeName(task.getName());
 
 
-
         String taskType = task.getVariableLocal(FlyFlowConstant.VariableKey.TASK_TYPE, String.class);
 
         processInstanceAssignUserRecordParamDto.setTaskType(taskType);
@@ -145,37 +148,49 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, processTenantId);
 
 
-        //非审批节点
-        if (!(node instanceof ApproveNode)) {
-            return;
+        Listener listener = null;
+        if (node instanceof ApproveNode approveNode) {
+            listener = approveNode.getListener();
         }
-        ApproveNode approveNode = (ApproveNode) node;
+        if (node instanceof GroupApproveNode approveNode) {
+            listener = approveNode.getListener();
+        }
 
-        {
-            //任务监听器
+        //任务监听器
+        if (listener != null) {
+            HttpSetting assign = listener.getAssign();
+            if (assign != null) {
+                Boolean enable = assign.getEnable();
+                if (enable) {
+                    Dict set = Dict.create()
+                            .set("userId", assignee)
+                            .set("nodeId", nodeId)
+                            .set("taskId", taskId);
+                    String s = HttpUtil.flowExtensionHttpRequest(
+                            new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, set, taskTenantId, null, null, null, null, Convert.toStr(nodeUniqueIdObj)));
+                    if (CharSequenceUtil.isNotBlank(s)) {
+                        R<Object> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<>(){});
 
-            Listener listener = approveNode.getListener();
-            if (listener != null) {
-                HttpSetting assign = listener.getAssign();
-                if (assign != null) {
-                    Boolean enable = assign.getEnable();
-                    if (enable.booleanValue()) {
-                        Dict set = Dict.create()
-                                .set("userId", assignee)
-                                .set("nodeId", nodeId)
-                                .set("taskId", taskId);
-                        String s = HttpUtil.flowExtensionHttpRequest(
-                                new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, set, taskTenantId, null, null, null, null, Convert.toStr(nodeUniqueIdObj)));
-                        if (CharSequenceUtil.isNotBlank(s)) {
-                            R<Object> r = JsonUtil.parseObject(s, R.class);
-                            if (!r.isOk()) {
-                                throw new BusinessException(r.getMsg());
+                        assert r != null;
+                        if (!r.isOk()) {
+                            throw new BusinessException(r.getMsg());
+                        }
+                        List<HttpSettingData> resultSetting = assign.getResult();
+                        if (resultSetting != null) {
+                            for (HttpSettingData httpSettingData : resultSetting) {
+                                String value = httpSettingData.getValue();
+                                BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                                Object o = beanPath.get(r.getData());
+                                runtimeService.setVariable(processInstanceId, value, o);
+
                             }
                         }
+
                     }
                 }
             }
         }
+
 
     }
 

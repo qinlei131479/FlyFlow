@@ -97,17 +97,17 @@ public class TriggerServiceTask implements JavaDelegate {
 
         if (CharSequenceUtil.isNotBlank(result)) {
             R<Map<String, Object>> r = JsonUtil.parseObject(result,
-                    new JsonUtil.TypeReference<R<Map<String, Object>>>() {
+                    new JsonUtil.TypeReference<>() {
                     });
+            assert r != null;
             if (r.isOk()) {
                 List<HttpSettingData> resultSetting = backNotify.getResult();
                 for (HttpSettingData httpSettingData : resultSetting) {
                     String value = httpSettingData.getValue();
-                    if (CharSequenceUtil.isNotBlank(value)) {
-                        BeanPath beanPath = new BeanPath(httpSettingData.getField());
-                        Object o = beanPath.get(r.getData());
-                        execution.setVariable(value, o);
-                    }
+
+                    BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                    Object o = beanPath.get(r.getData());
+                    execution.setVariable(value, o);
                 }
             } else {
                 //异常处理机制
