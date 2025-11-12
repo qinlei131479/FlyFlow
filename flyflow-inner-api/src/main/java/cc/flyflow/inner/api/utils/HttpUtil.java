@@ -25,6 +25,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * @author huiju
+ */
 @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 @Slf4j
 public class HttpUtil {
@@ -34,7 +37,7 @@ public class HttpUtil {
      * 请求超时时间
      */
     public static final int TIME_OUT = 60000;
-    private static TLogHutoolhttpInterceptor tLogHutoolhttpInterceptor = new TLogHutoolhttpInterceptor();
+    private static final TLogHutoolhttpInterceptor T_LOG_HUTOOLHTTP_INTERCEPTOR = new TLogHutoolhttpInterceptor();
 
     public static String post(Object object, String url, String baseUrl, String tenantId) {
 
@@ -79,7 +82,7 @@ public class HttpUtil {
                 //读取超时
                 .setReadTimeout(TIME_OUT)
 
-                .addInterceptor(tLogHutoolhttpInterceptor)
+                .addInterceptor(T_LOG_HUTOOLHTTP_INTERCEPTOR)
                 .execute();
         int status = httpResponse.getStatus();
 
