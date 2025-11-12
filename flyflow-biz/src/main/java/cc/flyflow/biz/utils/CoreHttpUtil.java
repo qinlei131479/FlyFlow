@@ -5,9 +5,8 @@ import cc.flyflow.inner.api.api.core.FlowApi;
 import cc.flyflow.inner.api.api.core.ProcessInstanceApi;
 import cc.flyflow.inner.api.api.core.TaskApi;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
-import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
@@ -16,7 +15,6 @@ import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.springframework.core.env.Environment;
 
 import java.util.List;
 import java.util.Map;
@@ -24,35 +22,8 @@ import java.util.Map;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CoreHttpUtil {
 
-    public static String getBaseUrl() {
-        Environment environment = SpringUtil.getBean(Environment.class);
-        return  environment.getProperty("core.url");
-    }
 
 
-    public static String post(Object object, String url, String tenantId) {
-
-        String baseUrl = getBaseUrl();
-
-        return HttpUtil.post(object, url, baseUrl, tenantId);
-
-
-    }
-
-    public static String get(String url) {
-        return get(url, TenantUtil.get());
-
-
-    }
-
-    public static String get(String url, String tenantId) {
-
-        String baseUrl = getBaseUrl();
-
-        return HttpUtil.get(url, baseUrl, tenantId);
-
-
-    }
 
     /**
      * 查询当前存在的任务变量

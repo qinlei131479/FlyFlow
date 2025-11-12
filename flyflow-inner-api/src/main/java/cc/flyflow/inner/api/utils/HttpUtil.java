@@ -1,7 +1,6 @@
 package cc.flyflow.inner.api.utils;
 
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.exception.BusinessException;
@@ -95,44 +94,6 @@ public class HttpUtil {
     }
 
 
-    public static String get(String url, String baseUrl, String tenantId, Map<String, String> headerParamMap) {
-        log.info("get请求地址：{} {} 租户id:{}", url, baseUrl, tenantId);
-
-        String value = TenantUtil.get();
-        if (CharSequenceUtil.isNotBlank(tenantId)) {
-            value = tenantId;
-        }
-
-
-        String body = HttpRequest
-                .get(CharSequenceUtil.format("{}{}", baseUrl, url))
-                //头信息，多个头信息多次调用此方法即可
-                .header(Header.USER_AGENT,
-                        ThreadLocalUtil.getUserAgentStr() + " " + FlyFlowConstant.VariableKey.SYS_CODE)
-                .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
-                .headerMap(headerParamMap, true)
-
-                .timeout(TIME_OUT)
-                .addInterceptor(tLogHutoolhttpInterceptor).execute().body();
-        log.info("Get请求返回值：{}", body);
-        return body;
-    }
-
-    public static String get(String url, String baseUrl, String tenantId) {
-
-        return get(url, baseUrl, tenantId, new HashMap<>());
-
-
-    }
-
-
-    public static void checkResult(R<?> r) {
-
-        if (!r.isOk()) {
-            throw new BusinessException(r.getMsg());
-        }
-    }
-
     /**
      * 流程扩展请求
      *
@@ -149,7 +110,7 @@ public class HttpUtil {
             if (CharSequenceUtil.isBlank(field)) {
                 continue;
             }
-            if (httpSettingData.getValueMode().booleanValue()) {
+            if (httpSettingData.getValueMode()) {
                 headerParamMap.put(field, httpSettingData.getValue());
             } else if (extensionHttpRequestParams.paramMap() != null) {
                 Object object = extensionHttpRequestParams.paramMap().get(httpSettingData.getValue());
@@ -165,7 +126,6 @@ public class HttpUtil {
         bodyMap.put("flowId", extensionHttpRequestParams.flowId());
         bodyMap.put("parentProcessInstanceId", extensionHttpRequestParams.parentProcessInstanceId());
         bodyMap.put("processInstanceId", extensionHttpRequestParams.processInstanceId());
-//        bodyMap.put("messageNotifyId", extensionHttpRequestParams.messageNotifyId());
         bodyMap.put("nodeId", extensionHttpRequestParams.nodeId());
         bodyMap.put("processUniqueId", extensionHttpRequestParams.processUniqueId());
         bodyMap.put("nodeType", extensionHttpRequestParams.nodeType());
