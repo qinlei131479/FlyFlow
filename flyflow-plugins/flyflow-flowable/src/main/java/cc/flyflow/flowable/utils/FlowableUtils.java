@@ -167,7 +167,9 @@ public class FlowableUtils {
 
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String mainNodeId = getNodeIdFromExtension(flowNode);
-        redisTemplate.opsForValue().set(redisKey,mainNodeId, Duration.ofDays(1));
+        if(StrUtil.isNotBlank(mainNodeId)) {
+            redisTemplate.opsForValue().set(redisKey, mainNodeId, Duration.ofDays(1));
+        }
         return mainNodeId;
     }
 
